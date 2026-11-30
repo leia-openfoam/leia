@@ -85,6 +85,14 @@ class pointValueScheme
         const bool closestPoint
     ) const;
 
+protected:
+
+    //- True (default): advance() advances the boundary state of the
+    //  reconstruction after the cell values. A derived scheme that calls
+    //  advance() several times per time step sets it to false for the calls
+    //  that must not move the boundary state (added 2026-12-01, inert here).
+    bool advanceBoundary_ = true;
+
 public:
 
     TypeName("pointValue");

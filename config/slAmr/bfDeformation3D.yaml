@@ -1,0 +1,62 @@
+# ============================================================================
+# THE BACK-AND-FORTH CORRECTED STEP (scheme pointValueBackAndForth, 2026-12-01; supervisor:
+# find the problem of the deformation flow and solve it). MEASURED: the error of the
+# deformation flow is the damping of the sheet, which is 2 to 4 cells thick at N = 128, by
+# the plain step (deformationCflProbe3D, deformationFootProbe3D; symbol
+# damping_marginal_waves.py). DERIVED: the corrected step has |G_c| = |G| (3 - |G|^2)/2; a
+# wave of 8 cells keeps 0.994 over 100 cells at Co 0.3 against 0.31.
+# A numpy prototype of the step with the exact velocity (laptop, N = 32) gave a sign-mismatch
+# volume at T of 0.0086 against 0.386 for the plain step, and NO change at T/2 (2.79 against
+# 2.73): at N = 32 the sheet is thinner than one cell. So the error at T of a reversed flow
+# is not a sufficient measure; the fields at T/2 are kept and compared with the exact field
+# (workflow/scripts/sl_exact_field.py).
+# The config equals paperDeformationUnitCube3D with SL_SCHEME pointValueBackAndForth; the fields at
+# 0, T/2 and T are kept. CONTROL (plain step, paperDeformationUnitCube3D), shape error at T,
+# N = 32, 64, 128: quadratic 3.79e-1, 1.53e-1, 5.81e-2; distance 2.62e-1, 1.02e-1, 3.68e-2.
+# PRE-REGISTERED READ-OUT (before the run):
+#   Q1  every arm completes (the boundary cells are not corrected; the stability of the
+#       composite step in the solver is not known from a symbol).
+#   Q2  the shape error at T is at most 1/5 of the plain step at N = 64 and N = 128 (deformation).
+#   Q3  at T/2 against the exact field, N = 128: the mean displacement of the interface
+#       cells (DELTA_L1 of exactError.csv) and the volume error are at most 0.7 times those
+#       of the plain step (deformationDiag3D).
+#   FALSIFIED if an arm diverges; Q3 is falsified if the error at T/2 at N = 128 is within
+#   10 % of the plain step: then the gain at T is the cancellation of the reversed flow
+#   only, and the corrected step is not a remedy for the resolution of the sheet.
+# ============================================================================
+study_name: bfDeformation3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32', '64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValueBackAndForth]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['0']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr

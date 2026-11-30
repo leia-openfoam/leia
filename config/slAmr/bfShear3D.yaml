@@ -1,0 +1,59 @@
+# ============================================================================
+# THE BACK-AND-FORTH CORRECTED STEP (scheme pointValueBackAndForth, 2026-12-01; supervisor:
+# find the problem of the deformation flow and solve it). MEASURED: the error of the
+# deformation flow is the damping of the sheet, which is 2 to 4 cells thick at N = 128, by
+# the plain step (deformationCflProbe3D, deformationFootProbe3D; symbol
+# damping_marginal_waves.py). DERIVED: the corrected step has |G_c| = |G| (3 - |G|^2)/2; a
+# wave of 8 cells keeps 0.994 over 100 cells at Co 0.3 against 0.31.
+# A numpy prototype of the step with the exact velocity (laptop, N = 32) gave a sign-mismatch
+# volume at T of 0.0086 against 0.386 for the plain step, and NO change at T/2 (2.79 against
+# 2.73): at N = 32 the sheet is thinner than one cell. So the error at T of a reversed flow
+# is not a sufficient measure; the fields at T/2 are kept and compared with the exact field
+# (workflow/scripts/sl_exact_field.py).
+# The config equals paperShearUnitCube3D with SL_SCHEME pointValueBackAndForth; the fields at
+# 0, T/2 and T are kept. CONTROL (plain step, paperShearUnitCube3D), shape error at T,
+# N = 32, 64, 128: quadratic 3.92e-2, 5.48e-3, 7.80e-4; distance 7.88e-2, 1.78e-2, 2.10e-3.
+# PRE-REGISTERED READ-OUT (before the run):
+#   Q1  every arm completes (the boundary cells are not corrected; the stability of the
+#       composite step in the solver is not known from a symbol).
+#   Q2  the shape error at T is at most 1/5 of the plain step at N = 64 and N = 128, or below it where the plain error is already at the level of the dispersion.
+#   Q3  the order of the shape error between N = 64 and 128 is >= 1.8 in both arms.
+#   FALSIFIED if an arm diverges or a shape error is above the plain step by more than
+#   1.5 times (the correction must not harm a resolved flow).
+# ============================================================================
+study_name: bfShear3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32', '64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValueBackAndForth]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['0']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr

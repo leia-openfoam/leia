@@ -1,0 +1,92 @@
+# ============================================================================
+# THE BACK-AND-FORTH CORRECTED STEP (scheme pointValueBackAndForth, 2026-12-01; supervisor:
+# find the problem of the deformation flow and solve it). MEASURED: the error of the
+# deformation flow is the damping of the sheet, which is 2 to 4 cells thick at N = 128, by
+# the plain step (deformationCflProbe3D, deformationFootProbe3D; symbol
+# damping_marginal_waves.py). DERIVED: the corrected step has |G_c| = |G| (3 - |G|^2)/2; a
+# wave of 8 cells keeps 0.994 over 100 cells at Co 0.3 against 0.31.
+# A numpy prototype of the step with the exact velocity (laptop, N = 32) gave a sign-mismatch
+# volume at T of 0.0086 against 0.386 for the plain step, and NO change at T/2 (2.79 against
+# 2.73): at N = 32 the sheet is thinner than one cell. So the error at T of a reversed flow
+# is not a sufficient measure; the fields at T/2 are kept and compared with the exact field
+# (workflow/scripts/sl_exact_field.py).
+# EXACTNESS AND THE WALL CLASS. The config equals wallHooksIdentity3Dserial (translation of the
+# quadratic sphere through the outflow boundary, exact patch data, serial, N = 32 and 64,
+# the classes cubicLatticeWallTensor and cubicLatticeWallTensorKeptInflow) with SL_SCHEME
+# pointValueBackAndForth. A round trip of an exact step returns psi^n, so the correction is
+# zero for a quadratic field and a constant velocity.
+# PRE-REGISTERED READ-OUT (before the run):
+#   X1  every arm completes, and the shape error and the volume error at every step equal
+#       those of the plain step (wallTensorExact3Dserial) within 1e-9 absolute (round-off of
+#       the two extra steps; not tolerance 0).
+#   FALSIFIED if an error is above 1e-6: the corrected step is not exact, or the boundary
+#   state is advanced more than once.
+# ============================================================================
+study_name: bfWallExact3Dserial
+case: 3Dtranslation
+mesh: hex
+mode: serial
+np: 1
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC:
+  - rigidMotionProfile
+  N_CELLS:
+  - '32'
+  - '64'
+  CFL:
+  - '0.5'
+  END_TIME:
+  - '1.6'
+  OSCILLATION:
+  - 'off'
+  END_REFERENCE:
+  - translate
+  ADVECTION:
+  - semiLagrangian
+  PHASE_INDICATOR:
+  - detrixheAslam
+  PROFILE:
+  - quadraticSphere
+  SL_SCHEME:
+  - pointValueBackAndForth
+  SL_RECONSTRUCTION:
+  - cubicLatticeWallTensor
+  - cubicLatticeWallTensorKeptInflow
+  SL_VALUE_BOUND:
+  - none
+  SL_LIMITER:
+  - none
+  SL_FOOT_INTEGRATOR:
+  - taylor
+  SL_STENCIL_BOUNDARY_FACES:
+  - inflowOnly
+  SL_STENCIL:
+  - point
+  SL_CLIP:
+  - 'false'
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  SL_SOURCE:
+  - none
+  FLUX_PROJECTION:
+  - none
+  SDPLS_SOURCE:
+  - noSource
+  SOURCE_SCHEME:
+  - explicit
+  DYNAMIC_MESH:
+  - staticMesh
+  SL_MESH_TRANSFER:
+  - none
+  PURGE_WRITE:
+  - '2'
+  REPORT_WRITE_ONLY:
+  - 'false'
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

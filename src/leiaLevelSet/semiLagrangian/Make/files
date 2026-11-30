@@ -30,6 +30,7 @@ foot/slFootIntegrator.C
 foot/slRk2FootIntegrator.C
 foot/slTaylorCellGradientFootIntegrator.C
 pointValueScheme.C
+pointValueBackAndForthScheme.C
 fluxFormScheme.C
 normalProjectedScheme.C
 slAdvection.C
