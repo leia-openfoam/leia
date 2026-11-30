@@ -9,6 +9,12 @@
 #   H2  the derived-class arms equal the base-class arms at tolerance 0: every patch of this
 #       case fixes the value, so that the derived class must not change anything.
 #   FALSIFIED if any column differs: the hooks are not inert.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-b, binaries of ae7a6249, serial).
+# H1 PASS and H2 PASS: the four arms (two classes, N = 32 and 64) equal the CSVs of
+# wallTensorExact3Dserial (clone leia-amr-d, before the hooks) in every column of
+# leiaSemiLagrangeLevelSetFoam.csv and gradPsiError.csv, tolerance 0, except the two
+# elapsed-time columns (workflow/scripts/compare_metrics_csv.py). The hooks are inert.
 # ============================================================================
 study_name: wallHooksIdentity3Dserial
 case: 3Dtranslation

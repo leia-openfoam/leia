@@ -15,6 +15,13 @@
 #       not the cause.
 #   Both arms complete (rk2 evaluates the velocity at the midpoint; its stability in this
 #   flow is not known, a divergence is a result).
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-c, binaries of ee6c1270, np 16).
+# Quadratic arm, shape error at T: taylor 1.532e-1, rk2 1.530e-1, control taylorCellGradient
+# 1.532e-1. F2 holds (the three agree within 0.2 %); F1 is not met. The departure point is
+# not the cause. Laptop check (2026-12-01): the Taylor departure point with the exact
+# velocity and gradient displaces the interface by 5e-7 over the run (shape error 1e-5).
+# The distance arms were not read when this block was written.
 # ============================================================================
 study_name: deformationFootProbe3D
 case: 3Ddeformation
