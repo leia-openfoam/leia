@@ -21,6 +21,12 @@
 #   times that of arm 0. FALSIFIED (the paper configuration) if arm 0 fails A1 or its shape
 #   order is below 1.5; the fallback is the unit-cube class with the standard boundary data.
 # NOT TESTED: an interface near a wall with rescaling (the boundary values are not rescaled).
+#
+# RESULT (MEASURED 2026-11-30, FE host, binaries of 92d8b077, np 16). Shape error at T,
+#   events 0 (wall treatment): 3.78e-1, 1.53e-1, 5.81e-2, equal to the unit-cube fit with
+#   the standard data in three digits (paperDeformationUnitCube3D): the wall treatment is
+#   inert in this case (the velocity vanishes on the boundary). Arms with events: destroyed
+#   (N = 64: 1.79 and 2.12). A2 FAIL (order 1.40), A3/A4 FAIL; FALSIFIED for the events.
 # ============================================================================
 study_name: paperDeformation3D
 case: 3Ddeformation

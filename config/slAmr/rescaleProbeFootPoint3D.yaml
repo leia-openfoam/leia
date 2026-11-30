@@ -12,6 +12,16 @@
 # and the cells that it does not. PREDICTION: the shape error at T = 0.75 stays above 10
 # times the arm without an event. FALSIFIED (the order was the cause) if it is within 3
 # times of that arm.
+#
+# RESULT (MEASURED 2026-11-30, FE host, binaries of 5c3ca7b8, np 16, N = 64). Shape error at T:
+#   T = 0.75: quadratic 3.58e-2, distance 3.35e-2 (without an event 3.82e-4 / 7.07e-4; with
+#   the second-order map in the band 1.16e-1 / 9.82e-2). 4,855 and 4,874 of 262,144 cells
+#   have a foot point and are set; the others keep their value.
+#   T = 3: quadratic 4.05e-1, distance 3.99e-1 (without an event 5.48e-3 / 1.78e-2).
+#   The prediction holds: the exact distance to the fit is about 3 times better than the
+#   second-order map, and still 47 to 94 times worse than no event. The order of the map is
+#   not the cause. The map changes only the cells within one stencil radius of the
+#   interface; the mismatch with the cells around them remains.
 # ============================================================================
 study_name: rescaleProbeFootPoint3D
 case: 3Dshear

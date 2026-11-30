@@ -12,6 +12,10 @@
 # error of at most 1.5 times the arm without it, and its band gradient error drops at the
 # event by at least 3 times. FALSIFIED if the event at T = 0.75 raises the shape error by
 # more than 3 times in both profiles: the scheduled rescaling then leaves version 1.
+#
+# RESULT (MEASURED 2026-11-30, FE host, N = 64): T = 0.75: quadratic 3.97e-4 without and
+#   5.42e-2 with the event; distance 4.28e-4 and 7.17e-2. T = 1.5: 3.46e-3 and 1.68e-1;
+#   2.55e-3 and 1.37e-1. FALSIFIED.
 # ============================================================================
 study_name: paperRescaleProbeDeformation3D
 case: 3Ddeformation

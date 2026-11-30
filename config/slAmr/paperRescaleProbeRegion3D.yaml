@@ -14,6 +14,12 @@
 # paperShearDiscriminator3D; T = 0.75: from paperRescaleProbeShear3D) for at least one of
 # the two maps. FALSIFIED if every whole-domain arm is more than 3 times above the arm
 # without an event: the scheduled rescaling then leaves version 1.
+#
+# RESULT (MEASURED 2026-11-30, FE host, N = 64, one event). Shape error at T = 0.75,
+#   band of 3 layers first / second order, whole domain first / second order:
+#   quadratic 1.61e-1 / 1.16e-1 / 1.39e-1 / 1.65;  distance 7.60e-2 / 9.82e-2 / 8.05e-2 / 1.74.
+#   At T = 3 every arm is above 0.77. FALSIFIED: no whole-domain arm is within 3 times of the
+#   arm without an event (3.82e-4 / 7.07e-4). The scheduled rescaling leaves version 1.
 # ============================================================================
 study_name: paperRescaleProbeRegion3D
 case: 3Dshear

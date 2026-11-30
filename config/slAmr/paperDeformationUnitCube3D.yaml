@@ -14,6 +14,13 @@
 #   U3  the shape error of the quadratic arm at N = 128 is at most 1.5 times that of the
 #       distance arm.
 #   FALSIFIED if an arm diverges or an order (N = 64 to 128) is below 1.5.
+#
+# RESULT (MEASURED 2026-11-30, FE host, binaries of 92d8b077, np 16). Shape error at T:
+#   quadratic 3.79e-1, 1.53e-1, 5.81e-2 (orders 1.31, 1.40); distance 2.62e-1, 1.02e-1,
+#   3.68e-2 (orders 1.36, 1.47). Volume error: quadratic 8.42e-2, 3.43e-2, 1.90e-2;
+#   distance 1.06e-1, 2.34e-2, 8.47e-3. U1 PASS. U2 FAIL and FALSIFIED by the threshold
+#   (orders below 1.5): these meshes do not resolve the thin sheet of this flow at T/2.
+#   U3 FAIL: the quadratic arm is 1.58 times the distance arm at N = 128.
 # ============================================================================
 study_name: paperDeformationUnitCube3D
 case: 3Ddeformation
