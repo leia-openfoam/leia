@@ -102,7 +102,7 @@ characteristicProfileFvPatchScalarField
     feet_(),
     sFeet_(0)
 {
-    const fvSolution& sol = patch().boundaryMesh().mesh().solutionDict();
+    const dictionary& sol = patch().boundaryMesh().mesh().solutionDict();
     if (sol.isDict("levelSet") && sol.isDict("velocityModel"))
     {
         fvPatchField<scalar>::operator=(exact());
@@ -161,7 +161,7 @@ characteristicProfileFvPatchScalarField
 void Foam::characteristicProfileFvPatchScalarField::updateCoeffs()
 {
     if (updated()) { return; }
-    const fvSolution& sol = patch().boundaryMesh().mesh().solutionDict();
+    const dictionary& sol = patch().boundaryMesh().mesh().solutionDict();
     if (sol.isDict("levelSet") && sol.isDict("velocityModel"))
     {
         fvPatchField<scalar>::operator=(exact());
