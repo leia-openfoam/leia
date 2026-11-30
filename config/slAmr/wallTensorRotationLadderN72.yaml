@@ -1,0 +1,83 @@
+# ============================================================================
+# MESH LADDER OF THE ROTATION NEAR THE WALLS (2026-11-30), rung N = 72 of 72 / 102 / 144
+# (h ratio 1.41, all even; R/h = 10.8 at N = 72). Method: cubicLatticeWallTensor and the foot
+# integrator taylorCellGradient (STATUS 11.45 item 7). The time step follows the mesh at a
+# fixed Courant number: dt = 2 pi/(1600 N/128), 900 steps here. Everything else as
+# wallTensorRotationCellGradDt3D (exact inflow data, inflowOnly, no limiter).
+# PRE-REGISTERED READ-OUT (before the run), over the three rungs:
+#   M1  every rung completes; the log reports 0 wall cells with the base fit.
+#   M2  the observed order of the ABSOLUTE psi error (L1 and L2 over the interface cells
+#       |d| < h; E h, since E is in units of the own h) is >= 1.8 between both pairs.
+#   M3  the order of the absolute mean wall-cell error is >= 1.8 between both pairs.
+#   FALSIFIED if an order is below 1.5.
+# ============================================================================
+study_name: wallTensorRotationLadderN72
+case: 3DsphereRotation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC:
+  - rigidMotionProfile
+  SL_STENCIL_BOUNDARY_FACES:
+  - inflowOnly
+  ADJUST_TIME_STEP:
+  - 'no'
+  DELTA_T:
+  - '0.006981317007977318'
+  N_CELLS:
+  - '72'
+  CFL:
+  - '0.5'
+  END_TIME:
+  - '6.283185307179586'
+  OSCILLATION:
+  - 'off'
+  END_REFERENCE:
+  - none
+  ADVECTION:
+  - semiLagrangian
+  PHASE_INDICATOR:
+  - detrixheAslam
+  PROFILE:
+  - quadraticSphere
+  SL_SCHEME:
+  - pointValue
+  SL_RECONSTRUCTION:
+  - cubicLatticeWallTensor
+  SL_VALUE_BOUND:
+  - none
+  SL_LIMITER:
+  - none
+  SL_FOOT_INTEGRATOR:
+  - taylorCellGradient
+  SL_STENCIL:
+  - point
+  SL_CLIP:
+  - 'false'
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  SL_SOURCE:
+  - none
+  FLUX_PROJECTION:
+  - none
+  SDPLS_SOURCE:
+  - noSource
+  SOURCE_SCHEME:
+  - explicit
+  DYNAMIC_MESH:
+  - staticMesh
+  SL_MESH_TRANSFER:
+  - none
+  PURGE_WRITE:
+  - '2'
+  REPORT_WRITE_ONLY:
+  - 'false'
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
