@@ -7,6 +7,8 @@
 \section{Mathematical model}
 \label{sec:model}
 
+\input{fig_domain}
+
 The model determines what the level-set method must deliver to the flow solver. We consider
 an incompressible two-phase flow without phase change (\cref{fig:domain}). The flow domain
 $\Omega\subset\mathbb{R}^3$ with the boundary $\partial\Omega$ is partitioned into the
@@ -46,8 +48,6 @@ $\Interface(t)$, positive for a droplet: $\kappa = 2/R$ for a sphere $\Omega^-$ 
 so that $\fSigma$ points into the droplet. The second equality holds because
 $\nabla\chi = -\nSigma\,\delta_\Interface$.
 
-\input{fig_domain}
-
 We describe the interface as the zero level set of a level-set function $\ls(\x,t)$
 \citep{osher1988,sussman1994},
 \begin{equation}
@@ -67,7 +67,9 @@ velocity $\v$, so that $\ls$ satisfies a transport equation,
   \label{eq:transport}
 \end{gather}
 In other words, $\ls$ is constant along the characteristics, the solutions of
-$\dot{\x}(t) = \v(\x(t),t)$.
+$\dot{\x}(t) = \v(\x(t),t)$. We do not discretize the divergence in
+\cref{eq:normalcurvature}: \cref{sec:curvature} evaluates it in closed form for the
+quadratic polynomial of each cell.
 
 The level-set function $\ls$ is any sufficiently smooth function with the signs of
 \cref{eq:levelset} and a non-vanishing gradient on $\Interface(t)$. It is not required to
@@ -83,8 +85,8 @@ level-set function $\ls^{n+1}$ at the new time $\tnn$ from \cref{eq:transport}
 $\alpha_c := \frac{1}{|\Cell{c}|}\int_{\Cell{c}}\chi\,dV$ of every cell $\Cell{c}$, which
 replaces $\chi$ in \cref{eq:indicator} and in the surface tension force,
 $\fSigma\approx\sigma\kappa\,\nabla\alpha$, and the curvature $\kappa$ (\cref{sec:geometry}).
-We verify these three quantities in this version of the manuscript. We solve
+We verify these three quantities in this work. We solve
 \cref{eq:continuity,eq:momentum} with the unstructured finite volume method in \OF{}, with
 the surface tension force and the pressure gradient discretized at the cell faces by the same
 face-normal gradient, i.e., in a balanced-force way \citep{francois2006,popinet2009}; the
-verification of this coupled solution follows in a later version.
+verification of this coupled solution is future work.

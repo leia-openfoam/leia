@@ -35,25 +35,25 @@ $k\in\mathcal{S}^{\mathrm{f}}_c$ by unweighted least squares
 $(\mathbf{p}_0,\mathbf{p}_1)$ of this face give a tetrahedron $T$ with the vertices $\xc$,
 $\x_f$, $\mathbf{p}_0$ and $\mathbf{p}_1$, where $\x_f$ is the face centroid. With the
 values of $\ls^l_c$ at the four vertices sorted as
-$\varphi_1\le\varphi_2\le\varphi_3\le\varphi_4$, the fraction of $T$ with $\ls^l_c < 0$ is
+$\ell_1\le\ell_2\le\ell_3\le\ell_4$, the fraction of $T$ with $\ls^l_c < 0$ is
 \begin{equation}
   \lambda_T =
   \begin{cases}
-    1 - \dfrac{\varphi_4^3}
-        {(\varphi_4-\varphi_1)(\varphi_4-\varphi_2)(\varphi_4-\varphi_3)},
-      & \varphi_3 \le 0 < \varphi_4, \\[0.9ex]
-    \dfrac{\varphi_3\varphi_4(\varphi_1^2+\varphi_1\varphi_2+\varphi_2^2)
-           - \varphi_1\varphi_2(\varphi_1+\varphi_2)(\varphi_3+\varphi_4)
-           + \varphi_1^2\varphi_2^2}
-          {(\varphi_3-\varphi_1)(\varphi_4-\varphi_1)(\varphi_3-\varphi_2)(\varphi_4-\varphi_2)},
-      & \varphi_2 \le 0 < \varphi_3, \\[0.9ex]
-    -\dfrac{\varphi_1^3}
-        {(\varphi_2-\varphi_1)(\varphi_3-\varphi_1)(\varphi_4-\varphi_1)},
-      & \varphi_1 \le 0 < \varphi_2,
+    1 - \dfrac{\ell_4^3}
+        {(\ell_4-\ell_1)(\ell_4-\ell_2)(\ell_4-\ell_3)},
+      & \ell_3 \le 0 < \ell_4, \\[0.9ex]
+    \dfrac{\ell_3\ell_4(\ell_1^2+\ell_1\ell_2+\ell_2^2)
+           - \ell_1\ell_2(\ell_1+\ell_2)(\ell_3+\ell_4)
+           + \ell_1^2\ell_2^2}
+          {(\ell_3-\ell_1)(\ell_4-\ell_1)(\ell_3-\ell_2)(\ell_4-\ell_2)},
+      & \ell_2 \le 0 < \ell_3, \\[0.9ex]
+    -\dfrac{\ell_1^3}
+        {(\ell_2-\ell_1)(\ell_3-\ell_1)(\ell_4-\ell_1)},
+      & \ell_1 \le 0 < \ell_2,
   \end{cases}
   \label{eq:tet-fraction}
 \end{equation}
-with $\lambda_T = 1$ for $\varphi_4\le 0$ and $\lambda_T = 0$ for $\varphi_1 > 0$
+with $\lambda_T = 1$ for $\ell_4\le 0$ and $\lambda_T = 0$ for $\ell_1 > 0$
 (\cref{fig:volume-fraction}b,c), and the volume fraction is the volume-weighted mean
 $\alpha_c = \sum_T \lambda_T\,|T| / \sum_T |T|$ over the tetrahedra of the cell. We checked
 the three cases of \cref{eq:tet-fraction}, as written here, against a direct numerical

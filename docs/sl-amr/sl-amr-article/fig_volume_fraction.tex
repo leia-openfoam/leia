@@ -84,11 +84,11 @@
     \draw[thin] (v1) -- (v3) -- (v2) -- (v4) -- cycle;
     \draw[thin] (v3) -- (v4);
     \foreach \p in {v1,v2,v3,v4} \fill (\p) circle (1.1pt);
-    \node[anchor=east, inner sep=2pt] at (v1) {$\varphi_1$};
-    \node[anchor=west, inner sep=2pt] at (v2) {$\varphi_3$};
-    \node[anchor=north west, inner sep=1.5pt] at (v3) {$\varphi_2$};
-    \node[anchor=south, inner sep=2.5pt] at (v4) {$\varphi_4$};
-    \node[anchor=base] (panel) at (1.55,-1.80) {(b)\ \ $\varphi_1\le 0<\varphi_2$};
+    \node[anchor=east, inner sep=2pt] at (v1) {$\ell_1$};
+    \node[anchor=west, inner sep=2pt] at (v2) {$\ell_3$};
+    \node[anchor=north west, inner sep=1.5pt] at (v3) {$\ell_2$};
+    \node[anchor=south, inner sep=2.5pt] at (v4) {$\ell_4$};
+    \node[anchor=base] (panel) at (1.55,-1.80) {(b)\ \ $\ell_1\le 0<\ell_2$};
   \end{tikzpicture}
   \hspace{3mm}
   % ---------------------------------------------------------------- (c) two negative values
@@ -116,18 +116,18 @@
     \draw[thin] (v1) -- (v2) -- (v3) -- (v4) -- cycle;
     \draw[thin] (v2) -- (v4);
     \foreach \p in {v1,v2,v3,v4} \fill (\p) circle (1.1pt);
-    \node[anchor=east, inner sep=2pt] at (v1) {$\varphi_1$};
-    \node[anchor=north west, inner sep=1.5pt] at (v2) {$\varphi_2$};
-    \node[anchor=west, inner sep=2pt] at (v3) {$\varphi_3$};
-    \node[anchor=south, inner sep=2.5pt] at (v4) {$\varphi_4$};
-    \node[anchor=base] (panel) at (1.55,-1.80) {(c)\ \ $\varphi_2\le 0<\varphi_3$};
+    \node[anchor=east, inner sep=2pt] at (v1) {$\ell_1$};
+    \node[anchor=north west, inner sep=1.5pt] at (v2) {$\ell_2$};
+    \node[anchor=west, inner sep=2pt] at (v3) {$\ell_3$};
+    \node[anchor=south, inner sep=2.5pt] at (v4) {$\ell_4$};
+    \node[anchor=base] (panel) at (1.55,-1.80) {(c)\ \ $\ell_2\le 0<\ell_3$};
   \end{tikzpicture}
   \caption{Volume fraction of a cell of the narrow band. (a)~The plane $\ls^l_c = 0$ of the
     linear fit, with the gradient $\mathbf{m}_c$, cuts the cell $\Cell{c}$; the side
     $\ls^l_c<0$ is shaded. The blue lines show one tetrahedron of the decomposition: cell
     centroid $\xc$, face centroid $\x_f$, and the points $\mathbf{p}_0$, $\mathbf{p}_1$ of a
     face edge. (b),~(c)~A tetrahedron with the sorted vertex values
-    $\varphi_1,\dots,\varphi_4$ and the cut $\ls^l_c = 0$ (dark gray); \cref{eq:tet-fraction}
+    $\ell_1,\dots,\ell_4$ and the cut $\ls^l_c = 0$ (dark gray); \cref{eq:tet-fraction}
     gives the volume fraction $\lambda_T$ of the part with $\ls^l_c<0$ (light gray).}
   \label{fig:volume-fraction}
 \end{figure}

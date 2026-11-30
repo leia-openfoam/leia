@@ -4,7 +4,9 @@ restores a signed distance adds a differential equation with its own parameters.
 a semi-Lagrangian transport that evaluates, at the departure point of each cell center, a
 quadratic polynomial fitted by weighted least squares to the $26$ point neighbors of the
 cell; on cubic cells, the fit is one fixed matrix. The same polynomial provides the
-curvature, so that a quadratic level-set function can replace the signed distance. At the
+curvature, so that a quadratic level-set function can replace the signed distance. The
+volume fraction, which we use as the phase indicator, is computed from a linear
+approximation of $\ls$ in each interface cell. At the
 domain boundary, we transport the values of $\ls$ on the boundary faces, edges and corners
 as additional unknowns, which requires a prescribed $\ls$ at inflow. On uniform cubic
 meshes, the translation of a quadratic level-set function through an outflow boundary is
@@ -14,5 +16,5 @@ this wall treatment with $N \in (32, 64, 128)$ cells per unit length, converge w
 above two and of $1.3$ to $1.5$, respectively. For a sphere and an ellipsoid, the volume
 error converges with second order, and the curvature of the quadratic level-set function
 has a relative error below $10^{-7}$. The two-phase Navier--Stokes equations are stated as
-the model; their coupled verification follows in later versions. The implementation is
+the model; their coupled verification is future work. The implementation is
 available as an OpenFOAM module at \url{https://github.com/leia-openfoam/leia}.

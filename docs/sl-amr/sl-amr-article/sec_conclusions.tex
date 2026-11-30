@@ -18,10 +18,10 @@ level-set function where the flow enters the domain; without them, as in the she
 is not uniformly more accurate than the signed distance: it gives the smaller shape error in
 the shear flow and the larger one in the deformation flow, whose thin interfacial sheet the
 tested meshes do not resolve and for which neither function reaches second-order
-convergence. No test of this version shows the order of the transport in the mesh size in the asymptotic range: the shear flow is pre-asymptotic, and the rotation test measures the error of the departure point only. The stability statements are numerical evaluations for sampled Courant numbers and flow directions and not proofs, the wall analysis leaves a growth of up to $2.6\times10^{-4}$ per step at a Courant number of $0.0164$, all runs use Courant numbers of at most one half, and
+convergence. No test in this work shows the order of the transport in the mesh size in the asymptotic range: the shear flow is pre-asymptotic, and the rotation test measures the error of the departure point only. The stability statements are numerical evaluations for sampled Courant numbers and flow directions and not proofs, the wall analysis leaves a growth of up to $2.6\times10^{-4}$ per step at a Courant number of $0.0164$, all runs use Courant numbers of at most one half, and
 the meshes are static and uniform.
 
-In the next versions of this manuscript, we couple the transport with the solution of the
+In future work, we couple the transport with the solution of the
 two-phase Navier--Stokes equations of \cref{sec:model}, verify the coupled method with
 stationary and oscillating droplets, and extend it to dynamic adaptive mesh refinement with a
 uniform band of the finest cells around the interface. A formulation of the wall treatment
@@ -35,4 +35,10 @@ of the TU Darmstadt.
 \section*{Data availability}
 The method is developed in a publicly available git repository \citep{leia_repo}. The
 configuration files of all tests, the scripts that generate the tables from the output of the
-runs, and the tables of this manuscript are part of the repository; the header of every configuration file records the commit of the binaries of its run.
+runs, and the tables of this manuscript are part of the repository; the header of every configuration file records the commit of the binaries of its run. The code and the configuration files name the level-set function \texttt{psi}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work the authors used Claude (Anthropic) to draft the text
+and the schematic figures, to write parts of the software and the analysis scripts, and to
+run the verification studies. The authors reviewed and edited the content and take full
+responsibility for the content of the publication.

@@ -400,8 +400,8 @@ def table_translation_exact(studies_dir, out):
     body = [[f"${r['N']}$", f"${r['ranks']}$", tex_num(r["E_ALL_L1"]), tex_num(r["E_ALL_L2"]),
              tex_num(r["E_ALL_MAX"])] for r in recs]
     write_tex(os.path.join(out, "translation_exact.tex"), "rrccc",
-              [["$N$", "processes", r"$E_{\psi}^{L_1}(C)$", r"$E_{\psi}^{L_2}(C)$",
-                r"$E_{\psi}^{\max}(C)$"]], body,
+              [["$N$", "processes", r"$E_{\phi}^{L_1}(C)$", r"$E_{\phi}^{L_2}(C)$",
+                r"$E_{\phi}^{\max}(C)$"]], body,
               f"Studies: {', '.join(s for s, _ in EXACT_STUDIES)}; file {PSI_CSV}; "
               f"commits {git_commits(metas)}.")
     return True
@@ -465,8 +465,8 @@ def table_rotation_dt(studies_dir, out):
                          tex_order(r["O_E_L1"]), tex_num(r["E_L2"]), tex_num(r["E_WALL_L1"]),
                          tex_order(r["O_E_WALL_L1"])])
     write_tex(os.path.join(out, "rotation_dt.tex"), "lrccccc",
-              [[r"$\Delta t$", "steps", r"$E_{\psi}^{L_1}(\mathcal{I})$", r"$\mathcal{O}$",
-                r"$E_{\psi}^{L_2}(\mathcal{I})$", r"$E_{\psi}^{L_1}(\mathcal{W})$",
+              [[r"$\Delta t$", "steps", r"$E_{\phi}^{L_1}(\mathcal{I})$", r"$\mathcal{O}$",
+                r"$E_{\phi}^{L_2}(\mathcal{I})$", r"$E_{\phi}^{L_1}(\mathcal{W})$",
                 r"$\mathcal{O}$"]], body,
               f"Studies: {', '.join(used)}; file {PSI_CSV}; orders in the time step; "
               f"commits {git_commits(metas_all)}.")
@@ -503,9 +503,9 @@ def table_rotation_ladder(studies_dir, out):
              tex_num(r["ABS_E_L2"]), tex_order(r["O_ABS_E_L2"]),
              tex_num(r["ABS_E_WALL_L1"]), tex_order(r["O_ABS_E_WALL_L1"])] for r in recs]
     write_tex(os.path.join(out, "rotation_ladder.tex"), "rllcccccc",
-              [["$N$", "$h$", r"$\Delta t$", r"$h\,E_{\psi}^{L_1}(\mathcal{I})$", r"$\mathcal{O}$",
-                r"$h\,E_{\psi}^{L_2}(\mathcal{I})$", r"$\mathcal{O}$",
-                r"$h\,E_{\psi}^{L_1}(\mathcal{W})$", r"$\mathcal{O}$"]], body,
+              [["$N$", "$h$", r"$\Delta t$", r"$h\,E_{\phi}^{L_1}(\mathcal{I})$", r"$\mathcal{O}$",
+                r"$h\,E_{\phi}^{L_2}(\mathcal{I})$", r"$\mathcal{O}$",
+                r"$h\,E_{\phi}^{L_1}(\mathcal{W})$", r"$\mathcal{O}$"]], body,
               f"Studies: {', '.join(ROT_LADDER)}; file {PSI_CSV}; orders in h; "
               f"commits {git_commits(metas)}.")
     return True
@@ -878,8 +878,11 @@ def table_volume_fraction(studies_dir, out, radius=None, axes=None):
 # ----------------------------------------------------------------------------- driver
 
 # ----------------------------------------------------------------------------- T9, T10
-LADDER_STUDIES = (("shear flow", "paperShearUnitCube3D"),
-                  ("deformation flow", "paperDeformationUnitCube3D"))
+# Per flow: the studies of the ladder. A later study adds rungs only; a rung that an earlier
+# study has (the N = 64 control of the N = 256 studies) is not replaced.
+LADDER_STUDIES = (("shear flow", ("paperShearUnitCube3D", "paperShearUnitCubeN256")),
+                  ("deformation flow", ("paperDeformationUnitCube3D",
+                                        "paperDeformationUnitCubeN256")))
 PROFILE_ARM = {"quadraticSphere": "quadratic", "signedDistance": "distance"}
 
 
@@ -899,20 +902,24 @@ def table_advection_ladders(studies_dir, out):
     Shape error E_GEOM_ALPHA_REL and volume error |E_VOL_ALPHA_REL| at T with the observed
     orders between consecutive rungs."""
     recs, metas, body = [], [], []
-    for flow, study in LADDER_STUDIES:
-        arms = {}
-        for case in study_cases(studies_dir, study):
-            tok, meta = load_params(case)
-            n, end = n_cells(tok), _f(tok.get("END_TIME"))
-            arm = PROFILE_ARM.get(str(tok.get("PROFILE")))
-            fe = _final_errors(case)
-            if not n or arm is None or fe is None:
-                continue
-            if end and abs(fe["TIME"] - end) > 1e-6 * end:
-                note(f"{_rel(case)}: not at END_TIME, skipped")
-                continue
-            metas.append(meta)
-            arms.setdefault(arm, {})[n] = fe
+    for flow, studies in LADDER_STUDIES:
+        arms, study_of = {}, {}
+        for study in studies:
+            for case in study_cases(studies_dir, study):
+                tok, meta = load_params(case)
+                n, end = n_cells(tok), _f(tok.get("END_TIME"))
+                arm = PROFILE_ARM.get(str(tok.get("PROFILE")))
+                fe = _final_errors(case)
+                if not n or arm is None or fe is None:
+                    continue
+                if end and abs(fe["TIME"] - end) > 1e-6 * end:
+                    note(f"{_rel(case)}: not at END_TIME, skipped")
+                    continue
+                if n in arms.get(arm, {}):
+                    continue
+                metas.append(meta)
+                arms.setdefault(arm, {})[n] = fe
+                study_of[(arm, n)] = study
         if not arms:
             continue
         ns = sorted({n for a in arms.values() for n in a})
@@ -926,7 +933,8 @@ def table_advection_ladders(studies_dir, out):
                     pe, pn = prev.get((arm, key), (None, None))
                     o = order(pe, e, 1.0 / pn, 1.0 / n) if pe and e and pn else None
                     row += [tex_num(e), tex_order(o)]
-                    recs.append({"flow": flow, "study": study, "arm": arm, "N": n,
+                    recs.append({"flow": flow, "study": study_of.get((arm, n), ""),
+                                 "arm": arm, "N": n,
                                  "h": 1.0 / n, "metric": key, "value": e, "order": o})
                     if e:
                         prev[(arm, key)] = (e, n)
@@ -941,7 +949,8 @@ def table_advection_ladders(studies_dir, out):
             ["$N$", "quadratic", "order", "distance", "order",
              "quadratic", "order", "distance", "order"]]
     write_tex(os.path.join(out, "advection_ladders.tex"), "rrrrrrrrr", head, body,
-              f"studies {', '.join(s for _, s in LADDER_STUDIES)}; commits {git_commits(metas)}",
+              f"studies {', '.join(s for _, ss in LADDER_STUDIES for s in ss)}; "
+              f"commits {git_commits(metas)}",
               cmidrules=r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}")
     return True
 

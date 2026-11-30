@@ -102,7 +102,7 @@ We have not derived a bound for the three-dimensional stencil; we evaluated \cre
 runs in this work use $\Co \le 0.5$. Consequently, we use no slope limiter, no clipping to
 the range of the stencil values and no reinitialization. The implementation keeps a wide
 safety cap, the mid-range of the stencil values plus or minus ten times their range, which
-is not expected to act for smooth fields and whose activity is not counted in this version.
+is not expected to act for smooth fields and whose activity is not counted in this work.
 
 For the one-sided stencil of a boundary cell, the same evaluation gives a growth factor
 above one if $\xd$ lies outside the data of the cell, i.e., if the polynomial is

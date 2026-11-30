@@ -2,7 +2,7 @@
 % The interface is the curve r = rS(theta) in polar coordinates (theta in degrees); the dashed
 % level sets are scaled copies of it, i.e. level sets of the function |x|/rS(theta) - 1, which
 % is negative inside, positive outside, and not a signed distance.
-\begin{figure}[htb]
+\begin{figure}[!ht]
   \centering
   \begin{tikzpicture}[scale=0.72,
       >={Stealth[length=1.9mm,width=1.4mm]},
@@ -42,8 +42,8 @@
     \fill (P) circle (1pt);
     \node[anchor=south west, inner sep=1pt] at (Q) {$\nSigma$};
     % labels of the two phases
-    \node[align=center] at (0,0) {$\Omega^-(t)$\\[-1pt]$\ls<0$};
-    \node[align=center] at (-3.3,1.55) {$\Omega^+(t)$\\[-1pt]$\ls>0$};
+    \node[align=center] at (0,0) {$\Omega^-(t)$\\[-1pt]$\chi=1$,\ $\ls<0$};
+    \node[align=left, anchor=west] at (-4.3,1.55) {$\Omega^+(t)$\\[-1pt]$\chi=0$,\ $\ls>0$};
     % label of the interface
     \coordinate (S) at ({rS(222)*cos(222)}, {rS(222)*sin(222)});
     \node[lab, anchor=west] (Slab) at (-4.25,-1.85) {$\Interface(t):\ \ls=0$};
@@ -59,8 +59,8 @@
     \fill (Lout) circle (0.8pt);
   \end{tikzpicture}
   \caption{Two-phase flow domain $\Omega$ with the boundary $\partial\Omega$: the phase
-    $\Omega^-(t)$ (gray), where the level-set function $\ls$ is negative, the phase
-    $\Omega^+(t)$, where $\ls$ is positive, and the interface $\Interface(t)$ (solid line)
+    $\Omega^-(t)$ (gray), where the phase indicator is $\chi=1$ and the level-set function
+    $\ls$ is negative, the phase $\Omega^+(t)$, where $\chi=0$ and $\ls$ is positive, and the interface $\Interface(t)$ (solid line)
     with the normal $\nSigma$, which points out of $\Omega^-(t)$. The level sets
     $\ls=\text{const.}\neq 0$ (dashed lines) are not equidistant: $\ls$ is not required to
     be a signed distance.}
