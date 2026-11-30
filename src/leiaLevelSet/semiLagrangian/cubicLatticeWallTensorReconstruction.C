@@ -354,18 +354,16 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
     const volScalarField& psi
 )
 {
-    // Faces: the patch values of psi.
-    const polyBoundaryMesh& pbm = mesh_.boundaryMesh();
+    // Faces: the patch values of psi (initialFaceValue; a derived class may
+    // read the cell values of the stencil, so they are collected first).
+    stencil_.collectData(psi, stPsi_);
     forAll(tensor_, c)
     {
         if (!tensor_[c]) { continue; }
         for (label a = 0; a < 3; ++a)
         {
-            const label f = wallFace_[c][a];
-            if (side_[c][a] == 0 || f < 0) { continue; }
-            const label pi = pbm.whichPatch(f);
-            state_[1 + a].primitiveFieldRef()[c] =
-                psi.boundaryField()[pi][f - pbm[pi].start()];
+            if (side_[c][a] == 0 || wallFace_[c][a] < 0) { continue; }
+            state_[1 + a].primitiveFieldRef()[c] = initialFaceValue(c, a, psi);
         }
     }
     // Edges and corners: the plane quadratics through the boundary data.
@@ -405,6 +403,20 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
         }
     }
     stateSet_ = true;
+}
+
+
+Foam::scalar Foam::cubicLatticeWallTensorReconstruction::initialFaceValue
+(
+    const label c,
+    const label a,
+    const volScalarField& psi
+) const
+{
+    const polyBoundaryMesh& pbm = mesh_.boundaryMesh();
+    const label f = wallFace_[c][a];
+    const label pi = pbm.whichPatch(f);
+    return psi.boundaryField()[pi][f - pbm[pi].start()];
 }
 
 
@@ -467,7 +479,7 @@ Foam::cubicLatticeWallTensorReconstruction::cubicLatticeWallTensorReconstruction
     side_(), tensor_(), h_(), wallFace_(), tRaw_(), tKind_(), tVal_(),
     state_(), stState_(), stPsi_(), stC_(),
     wallBuilt_(false), stateSet_(false), wallReported_(false),
-    nOutside_(0), nInflowPoints_(0), nAdvectedPoints_(0)
+    nOutside_(0), nInflowPoints_(0), nAdvectedPoints_(0), nKeptPoints_(0)
 {}
 
 
@@ -576,7 +588,7 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
         return xi;
     };
 
-    nInflowPoints_ = nAdvectedPoints_ = 0;
+    nInflowPoints_ = nAdvectedPoints_ = nKeptPoints_ = 0;
     // new values per cell and kind; NaN marks "from boundary data, later"
     const scalar unset = -GREAT;
     List<FixedList<scalar, 8>> nv(mesh_.nCells());
@@ -605,6 +617,12 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
             {
                 nv[c][k] = tensorValue(c, xi);
                 ++nAdvectedPoints_;
+            }
+            else if (!hasBoundaryDatum(c, k, psi))
+            {
+                // no datum (derived classes only): the value is kept
+                nv[c][k] = state_[k].primitiveField()[c];
+                ++nKeptPoints_;
             }
             else if (k <= 3)
             {
@@ -668,8 +686,12 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
         label a = nAdvectedPoints_, i = nInflowPoints_;
         reduce(a, sumOp<label>());
         reduce(i, sumOp<label>());
+        label kp = nKeptPoints_;
+        reduce(kp, sumOp<label>());
         Info<< "cubicLatticeWallTensor: boundary points advected " << a
-            << ", from boundary data " << i << endl;
+            << ", from boundary data " << i;
+        if (kp > 0) { Info<< ", kept (no datum) " << kp; }
+        Info<< endl;
         wallReported_ = true;
     }
 }

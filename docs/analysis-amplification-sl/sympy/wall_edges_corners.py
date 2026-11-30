@@ -42,7 +42,26 @@ exactness 4.3e-14 (P6a PASS); every arm decays (growth -4.4e-3 or less for Co >=
 -2.5e-4 or less for Co < 0.1; P6b, P6c PASS); P6d not run for the corner (343 unknowns,
 2000 powers per arm).
 
+INFLOW WITHOUT BOUNDARY DATA (2026-12-01, option --inflow kept). The class
+cubicLatticeWallTensorKeptInflow: a boundary point whose departure point lies outside the
+domain keeps its value; the value is then the Dirichlet datum of that boundary point. A cell
+whose departure point lies outside evaluates its tensor interpolant outside its nodes.
+PRE-REGISTERED READ-OUT (before the first run with --inflow kept).
+  P7a growth (largest |eigenvalue| - 1) <= 1e-10 for every direction and 0.1 <= Co <= 0.5
+      (the wall-normal Courant number of a wall cell is at most 1/2 there, so that no cell
+      extrapolates).
+  P7b the largest ||A^n||_2, n <= 2000, is <= 10 for Co <= 0.5 (--powers): a kept value has
+      the eigenvalue 1, and it must not drive a growing interior response.
+  FALSIFIED if P7a fails; for Co > 0.5 the result is recorded and sets the limit of use.
+RESULT (2026-12-01, laptop; MEASURED). Edge, K = 6, 6 waves, and corner, K = 5: growth 0
+(at most 2.2e-16) for 0.1 <= Co <= 0.75 in every direction (P7a PASS). Co < 0.1 at the
+edge: at most 2.2e-4, the remainder of the option data. Largest ||A^n||_2, n <= 2000, edge,
+Co <= 0.5: 9.03 (P7b PASS, close to the limit 10). At Co = 1 a wall-normal direction grows
+by 1.15 to 1.29 per step: the rule is for wall-normal Courant numbers below 1; the scan
+has no point between 0.75 and 1.
+
 Usage: python3 wall_edges_corners.py [--K 6] [--waves 12] [--domain edge|corner|both]
+                                     [--inflow data|kept] [--powers]
 """
 import argparse, itertools
 import numpy as np
@@ -67,6 +86,7 @@ def lagrange(nodes, x):
     return out
 
 class Box:
+    inflow = "data"      # "data": exact boundary data at inflow (a zero row); "kept": no data
     def __init__(self, K, bounded):
         self.K = K; self.bounded = bounded          # bounded[a]: walls on axis a
         self.index = {}; self.pos = []
@@ -107,7 +127,12 @@ class Box:
         return np.array([min(max(p[a], 0), self.K - 1) if self.bounded[a] else p[a] for a in range(3)], float)
     def rule(self, p, d):
         """Weights of the update of unknown p: list of (weight, absolute point); None = BC."""
-        if not self.inside(p - d): return None
+        if not self.inside(p - d):
+            if self.inflow == "data": return None
+            # no boundary data: a boundary point keeps its value (the value is the datum),
+            # a cell evaluates its tensor interpolant outside its nodes (as the class does)
+            if self.is_boundary_point(p): return [(1.0, np.array(p, float))]
+            return self.tensor(np.array(p, float), -d)
         if self.is_boundary_point(p):
             c = self.host(p); return self.tensor(c, p - d - c)
         if self.touches(p): return self.tensor(p, -d)
@@ -137,11 +162,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--K", type=int, default=6); ap.add_argument("--waves", type=int, default=12)
     ap.add_argument("--domain", default="both"); ap.add_argument("--powers", action="store_true")
-    a = ap.parse_args()
+    ap.add_argument("--inflow", default="data", choices=("data", "kept"))
+    ap.add_argument("--comax", type=float, default=1.0, help="largest Courant number of the scan")
+    a = ap.parse_args(); Box.inflow = a.inflow
     dirs = {"x": (1, 0, 0), "z (along the edge)": (0, 0, 1), "(1 1 0)": (1, 1, 0), "(1 -1 0)": (1, -1, 0),
             "(1 1 1)": (1, 1, 1), "(-1 2 1)": (-1, 2, 1), "(0.05 0.05 1)": (0.05, 0.05, 1),
             "(1 0.05 0)": (1, 0.05, 0)}
-    Cos = (0.0164, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0)
+    Cos = tuple(c for c in (0.0164, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0) if c <= a.comax + 1e-12)
     doms = {"edge": (True, True, False), "corner": (True, True, True)}
     for name, bounded in doms.items():
         if a.domain not in ("both", name): continue
@@ -162,7 +189,7 @@ def main():
                             P = A @ P
                             if n < 50 or n % 20 == 0: best = max(best, np.linalg.norm(P, 2))
                         pm = max(pm, best)
-                ex = box.exactness(d); worst_ex = max(worst_ex, ex); worst_p = max(worst_p, pm)
+                ex = box.exactness(d) if a.inflow == "data" else 0.0; worst_ex = max(worst_ex, ex); worst_p = max(worst_p, pm)
                 if Co >= 0.1: worst_hi = max(worst_hi, g)
                 else: worst_lo = max(worst_lo, g)
                 row.append(f"Co {Co:g}: {g:+.2e}" + (f" P {pm:.2f}" if a.powers else ""))

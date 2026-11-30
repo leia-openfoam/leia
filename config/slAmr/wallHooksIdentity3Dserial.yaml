@@ -1,0 +1,80 @@
+# ============================================================================
+# INERTNESS GATE OF THE TWO HOOKS OF cubicLatticeWallTensor (2026-12-01): hasBoundaryDatum
+# and initialFaceValue, added for the derived class cubicLatticeWallTensorKeptInflow. The
+# config equals wallTensorExact3Dserial (serial, N = 32 and 64, exact patch data
+# rigidMotionProfile), with the base class and the derived class as arms.
+# PRE-REGISTERED READ-OUT (before the run):
+#   H1  the base-class arms equal the CSVs of wallTensorExact3Dserial (binaries before the
+#       hooks) in every column except the two elapsed-time columns, tolerance 0.
+#   H2  the derived-class arms equal the base-class arms at tolerance 0: every patch of this
+#       case fixes the value, so that the derived class must not change anything.
+#   FALSIFIED if any column differs: the hooks are not inert.
+# ============================================================================
+study_name: wallHooksIdentity3Dserial
+case: 3Dtranslation
+mesh: hex
+mode: serial
+np: 1
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC:
+  - rigidMotionProfile
+  N_CELLS:
+  - '32'
+  - '64'
+  CFL:
+  - '0.5'
+  END_TIME:
+  - '1.6'
+  OSCILLATION:
+  - 'off'
+  END_REFERENCE:
+  - translate
+  ADVECTION:
+  - semiLagrangian
+  PHASE_INDICATOR:
+  - detrixheAslam
+  PROFILE:
+  - quadraticSphere
+  SL_SCHEME:
+  - pointValue
+  SL_RECONSTRUCTION:
+  - cubicLatticeWallTensor
+  - cubicLatticeWallTensorKeptInflow
+  SL_VALUE_BOUND:
+  - none
+  SL_LIMITER:
+  - none
+  SL_FOOT_INTEGRATOR:
+  - taylor
+  SL_STENCIL_BOUNDARY_FACES:
+  - inflowOnly
+  SL_STENCIL:
+  - point
+  SL_CLIP:
+  - 'false'
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  SL_SOURCE:
+  - none
+  FLUX_PROJECTION:
+  - none
+  SDPLS_SOURCE:
+  - noSource
+  SOURCE_SCHEME:
+  - explicit
+  DYNAMIC_MESH:
+  - staticMesh
+  SL_MESH_TRANSFER:
+  - none
+  PURGE_WRITE:
+  - '2'
+  REPORT_WRITE_ONLY:
+  - 'false'
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

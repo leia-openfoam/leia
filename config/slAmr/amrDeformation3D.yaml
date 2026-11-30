@@ -1,0 +1,57 @@
+# ============================================================================
+# DYNAMIC AMR ON THE DEFORMATION FLOW (2026-12-01; supervisor: improve the method for dynamic
+# local AMR with blastAMR for these advection cases). The config equals paperDeformationUnitCube3D
+# with DYNAMIC_MESH blastAMR (two levels, the band of 6 finest layers, 2 buffer cells),
+# SL_MESH_TRANSFER quadraticFit, and the base meshes N = 16 and 32: the finest cell size is
+# 1/64 and 1/128. The fit is the unit-cube class with ghost cells at the transitions.
+# CONTROL on record, uniform meshes with the same finest cell size (paperDeformationUnitCube3D),
+# shape error at T: quadratic 1.53e-1 (N = 64), 5.81e-2 (N = 128); distance 1.02e-1, 3.68e-2.
+# The error report of a dynamic mesh uses the exact reference on the present mesh
+# (referenceOnPresentMesh.H), so that the shape error at T is comparable.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL at T:
+#   A1  every arm completes, and no false sign change refines the mesh to a wall (the
+#       failure of the rotation of 2026-11-25).
+#   A2  the shape error is at most 1.5 times the uniform control with the same finest cell
+#       size, in both arms and on both rungs.
+#   FALSIFIED if an arm diverges or a shape error is above 3 times the control: the AMR
+#   line as built does not carry these flows.
+# NOT matched with the control in one point: the control ran on the binaries of 92d8b077.
+# ============================================================================
+study_name: amrDeformation3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16', '32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMR]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

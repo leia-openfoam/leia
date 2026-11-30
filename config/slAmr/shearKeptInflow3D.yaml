@@ -1,0 +1,59 @@
+# ============================================================================
+# THE WALL TREATMENT ON A BOUNDARY WITHOUT DATA (2026-12-01; supervisor: fix the wall
+# influence of the reconstruction). The config equals paperShearUnitCube3D; only the
+# reconstruction changes to cubicLatticeWallTensorKeptInflow: the tensor interpolant of the
+# wall cells with advected boundary values, and a boundary point whose departure point is
+# outside the domain KEEPS its value where the patch gives no datum (zeroGradient here).
+# This re-opens the negative-log line of 2026-11-30 under its written condition ("a rule
+# that gives an inflow boundary without data a stable value"). Symbol: wall_edges_corners.py
+# --inflow kept, no growth for Co <= 0.75 (2026-12-01).
+# CONTROLS on record: paperShearUnitCube3D (unit-cube fit, zeroGradient face values as
+# data): shape error quadratic 3.92e-2, 5.48e-3, 7.80e-4; distance 7.88e-2, 1.78e-2,
+# 2.10e-3; paperShear3D (base wall class, patch value at inflow): 2.8e-2 (N = 64), 2.1e-1
+# (N = 128). The controls ran on other binaries; the fit of the interior is the same class.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL at T:
+#   K1  every arm completes.
+#   K2  the shape error is at most 1.2 times the control paperShearUnitCube3D on every rung
+#       and in both arms, and the order between N = 64 and 128 is >= 1.8.
+#   K3  HYPOTHESIS test: the largest |grad psi| in the narrow band over the run at N = 128
+#       stays below 100 (control: 9.7e3 quadratic, 2.0e3 distance, between t = 0.7 and
+#       2.2). If K3 holds, the transient of the control came from the inflow boundary.
+#   FALSIFIED if a shape error is above 2 times the control: the rule does not make the
+#   wall treatment usable on a boundary without data.
+# ============================================================================
+study_name: shearKeptInflow3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32', '64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensorKeptInflow]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

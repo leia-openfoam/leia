@@ -60,6 +60,8 @@ class cubicLatticeWallTensorReconstruction
 :
     public cubicLatticeQuadraticWeightedLeastSquaresReconstruction
 {
+protected:
+
     //- Kind of a boundary point by its set of wall axes: 0 cell centre,
     //  1..3 face on the wall of axis 0..2, 4..6 edge of the axis pairs
     //  (0 1), (0 2), (1 2), 7 corner.
@@ -102,7 +104,7 @@ class cubicLatticeWallTensorReconstruction
     bool wallReported_;
 
     //- Counters of the last step.
-    label nOutside_, nInflowPoints_, nAdvectedPoints_;
+    label nOutside_, nInflowPoints_, nAdvectedPoints_, nKeptPoints_;
 
     //- Classify the walls and build the tensor maps. Called once.
     void buildWall();
@@ -132,6 +134,30 @@ class cubicLatticeWallTensorReconstruction
 
     //- Set the boundary state from the patch values of psi (the first call).
     void initialiseState(const volScalarField& psi);
+
+    // Hooks of a derived class (added 2026-12-01, inert in this class)
+
+        //- True if the boundary condition of psi is a datum for the boundary point
+        //  of kind k (1..7) of cell c. This class reads every boundary condition
+        //  as a datum.
+        virtual bool hasBoundaryDatum
+        (
+            const label c,
+            const label k,
+            const volScalarField& psi
+        ) const
+        {
+            return true;
+        }
+
+        //- The first value of the boundary face of cell c on axis a. This class
+        //  takes the patch value of psi.
+        virtual scalar initialFaceValue
+        (
+            const label c,
+            const label a,
+            const volScalarField& psi
+        ) const;
 
 public:
 
