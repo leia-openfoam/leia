@@ -4,6 +4,9 @@
 # old template and in a clone with the new one (serial, N = 32, uncached fit, taylor foot).
 # PRE-REGISTERED: both metric CSVs are bit-identical (compare_metrics_csv.py --tol 0,
 # timing columns skipped). FALSIFIED if a column differs.
+#
+# RESULT (MEASURED 2026-11-30, FE host): both CSVs bit-identical (old template in the clone
+# of 49325615 binaries, new template in the clone of 92d8b077). PASS.
 # ============================================================================
 study_name: paperTemplateIdentityDeformation3D
 case: 3Ddeformation

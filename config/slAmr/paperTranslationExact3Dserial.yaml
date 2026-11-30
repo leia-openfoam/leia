@@ -7,6 +7,9 @@
 #   X2  max e <= 1e-8 at N = 32 and 64, serial and on 4 ranks;
 #   X3  serial and 4 ranks agree to 1e-10 in max e.
 #   FALSIFIED if max e > 1e-6 in any case.
+#
+# RESULT (MEASURED 2026-11-30, FE host, binaries of 92d8b077, serial): max e over all
+# cells 1.6e-9 (N = 32) and 2.4e-9 (N = 64); L2 4.8e-10 and 8.5e-10. X1, X2 PASS (serial).
 # ============================================================================
 study_name: paperTranslationExact3Dserial
 case: 3Dtranslation

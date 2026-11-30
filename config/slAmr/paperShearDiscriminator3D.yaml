@@ -18,6 +18,18 @@
 # field match better, so one event must not destroy the field (shape error at most 2 times
 # the arm without the event); if it does also there, the scheduled rescaling is dropped
 # from version 1.
+#
+# RESULT (MEASURED 2026-11-30, FE host, binaries of 92d8b077 and later, np 16, N = 64).
+# Shape error at T, events 0 / events 1 (the two foot integrators agree to six digits):
+#   quadratic, unit-cube fit with the standard data:  5.48e-3 / 1.34
+#   quadratic, wall treatment:                        2.84e-2 / (not run to the end)
+#   distance,  unit-cube fit with the standard data:  1.78e-2 / 0.95
+#   distance,  wall treatment:                        (see the study folder) / 0.96
+#   The factor that lowers the error of the arm without an event by more than 3 times is
+#   the RECONSTRUCTION (5.2 times): hypothesis (2) holds, hypothesis (1) is falsified (the
+#   quadratic profile is 3.3 times BETTER than the signed distance here).
+#   One event destroys the field also with the signed distance: the scheduled rescaling as
+#   built (a band of 3 layers) is not usable. Follow-up: paperRescaleProbe*.
 # ============================================================================
 study_name: paperShearDiscriminator3D
 case: 3Dshear

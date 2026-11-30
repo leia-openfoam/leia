@@ -14,6 +14,15 @@
 #   FALSIFIED if K2 is above 1e-3 at N = 128, or the order of K3 is below 1.5.
 # Earlier record, other class: uncached fit, 2026-09-29 (ellipsoid: 2.1e-8 absolute L2 at
 # N = 128 for the quadratic arm; order 2.1 to 2.4 for the distance arm).
+#
+# RESULT (MEASURED 2026-11-30, FE host, binaries of 92d8b077, serial).
+#   Quadratic arm (implicitEllipsoid), solverFootEvalFace, absolute L2 (1/length): 3.9e-7,
+#   1.0e-7, 4.4e-8, 2.1e-8 at N = 32, 50, 80, 128 (relative to the mean exact curvature
+#   2.9e-8 to 1.5e-9). K2 PASS.
+#   Distance arm, solverCellCentreInverse, absolute L2: 0.698, 0.166, 0.0571, 0.0231;
+#   orders 3.22, 2.27, 1.93. K3 PASS.
+#   Relative volume error: quadratic 4.53e-2, 1.89e-2, 7.33e-3, 2.86e-3 (orders 1.96, 2.01,
+#   2.00); distance 2.82e-2, 1.15e-2, 4.52e-3, 1.75e-3 (orders 2.00, 1.99, 2.02). K4 PASS.
 # ============================================================================
 study_name: paperCurvatureEllipsoid3D
 case: ellipsoidDroplet3D
