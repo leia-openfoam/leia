@@ -1,0 +1,53 @@
+# ============================================================================
+# PRE-PRINT, VERSION 1 (2026-11-30): 3Dshear LADDER WITH THE UNIT-CUBE FIT AND THE STANDARD
+# BOUNDARY DATA. Reason (MEASURED, paperShear3D and paperShearDiscriminator3D): with the
+# wall treatment the shear case has a shape error of 2.8e-2 (N = 64) and 2.1e-1 (N = 128),
+# against 5.5e-3 at N = 64 with the unit-cube fit and the standard data. The shear flow
+# enters and leaves through the walls z = 0 and z = 1, the case has no boundary data for
+# psi there (zeroGradient), and the wall treatment needs a datum at an inflow boundary.
+# Arms: the level-set function is the quadratic sphere or its signed distance. No rescaling.
+# N = 32, 64, 128, CFL 0.3, T = 3, np 16, foot integrator taylorCellGradient.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL and volume error
+# E_VOL_ALPHA_REL at T:
+#   U1  every arm completes on every rung.
+#   U2  the order of the shape error between N = 64 and 128 is >= 1.8 in both arms.
+#   U3  the shape error of the quadratic arm at N = 128 is at most 1.5 times that of the
+#       distance arm.
+#   FALSIFIED if an arm diverges or an order (N = 64 to 128) is below 1.5.
+# ============================================================================
+study_name: paperShearUnitCube3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32', '64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
