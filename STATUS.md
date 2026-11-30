@@ -8889,3 +8889,90 @@ its RESULT block in `config/slAmr/`. All runs of the tables: FE host, Apptainer 
    not kept): growth at the inflow boundaries z = 0, 1 with the zero-gradient data, which
    the reversed flow carries out again. The rung N = 256 (`paper{Shear,Deformation}
    UnitCubeN256`, running) has twice the steps and is read with this in view.
+
+### 11.47 The deformation flow, the wall rule without data, dynamic AMR (2026-12-01, FE host)
+
+Branch `feature/slls-amr`. Job of the supervisor (2026-12-01): find the problem of the
+deformation flow and solve it; improve the method for dynamic AMR; fix the wall influence
+of the reconstruction. Runs on the FE host (image, clones `leia-amr`, `-b`, `-c`, `-d`,
+`-e`; cores 0-47, 80-95 and, as a loan of the full-stress session until 05:10Z, 160-191).
+Every study has its read-out in the config header, written before the run.
+
+**A. The deformation flow: the error is the damping of a sheet that the mesh does not
+resolve.**
+
+1. **Where the error is at T** (MEASURED, fields of `paperDeformationUnitCube3D`). One
+   patch of the sphere, direction (+0.77, -0.28, -0.28) from the centre: 5 % of the
+   interface cells at N = 128 have a displacement above 1 h (mean 4.9 h, a dent up to 15 h
+   deep); the median displacement of all interface cells is 0.21 h (N = 64) and 0.07 h
+   (N = 128). The same analysis of the shear flow at N = 128 gives at most 0.013 h.
+2. **The sheet** (DERIVED from the exact field, `workflow/scripts/sl_exact_field.py`:
+   psi_e(x, t) = psi_0 at the foot of the characteristic, RK4 in the pseudo-time
+   (T/pi) sin(pi t/T)). At T/2 the part of the exact phase that is at least 3 cells thick
+   is 4.5 % of its volume at N = 64 and 33 % at N = 128; at least 5 cells: 0 % and 4 %.
+3. **Not the departure point** (MEASURED). `deformationFootProbe3D`, N = 64, quadratic
+   arm, shape error at T: taylor 1.532e-1, rk2 1.530e-1, taylorCellGradient 1.532e-1. The
+   Taylor departure point with the exact velocity and gradient, without interpolation,
+   displaces the interface by 5e-7 over the run (laptop).
+4. **The error rises with the time step on a fixed mesh** (MEASURED,
+   `deformationCflProbe3D`, N = 64, CFL 0.15 / 0.3 / 0.6 / 0.9): quadratic 8.38e-2,
+   1.53e-1, 2.60e-1, 3.43e-1; distance 5.49e-2, 1.02e-1, 1.79e-1, 2.40e-1. Fewer steps
+   do not reduce the error (the pre-registered expectation C2 was wrong).
+5. **The mechanism** (DERIVED, `docs/analysis-amplification-sl/sympy/
+   damping_marginal_waves.py`). The symbol of the step damps a wave of 8 cells to 0.73,
+   0.53, 0.31, 0.19 of its amplitude over 100 cells at Co 0.075, 0.15, 0.3, 0.6, and a
+   wave of 12 cells to 0.94, 0.88, 0.78, 0.71: about in proportion to Co, as item 4. For
+   a wave vector along an oblique flow the least-squares fit damps more than the tensor
+   interpolant (0.29 against 0.86, 8 cells, Co 0.3); for an oblique flow parallel to the
+   wave fronts it damps less (0.93 against 0.72).
+6. **A numpy prototype of the step** (laptop, exact velocity, edge-padded boundary)
+   reproduces the solver: sign-mismatch volume at T 0.386 (N = 32) and 0.111 (N = 64)
+   against the shape errors 0.379 and 0.153 of the solver. So the error is in the
+   reconstruction and not in the velocity or the departure point.
+7. **The reversed flow hides the error at T/2** (MEASURED with the prototype). The step
+   with the back-and-forth error compensation (item C3) gives 8.6e-3 (N = 32) and 5e-4
+   (N = 64) at T. At T/2, against the exact field, it gives 2.79 and 1.25, the plain step
+   2.73 and 1.22: no difference. The phase volume at T/2 is 1.8 times the exact one at
+   N = 64 for both. The error at T measures the part of the error that the way back does
+   not undo (the damping); the error at T/2 is the resolution of the sheet.
+   CONSEQUENCE: the verification of a reversed flow needs the error at T/2 against the
+   exact field. The solver has it now (item C4).
+
+**B. Decided by measurement so far.**
+
+- NEGATIVE: a more accurate departure point as a remedy for the deformation flow (item 3).
+- NEGATIVE: a larger time step as a remedy (item 4).
+- OPEN, running: the corrected step and dynamic AMR at T/2 against the exact field
+  (`exactDeformation3D`, `exactShear3D`, `exactAmrDeformation3D`, `exactAmrShear3D`).
+
+**C. New code, every item a new run-time-selectable class or an opt-in key; the defaults
+are unchanged.**
+
+1. `cubicLatticeWallTensorKeptInflow` (reconstruction): the wall treatment on a boundary
+   without data. A boundary point whose departure point is outside the domain keeps its
+   value where the patch does not fix psi; the first values are the linear extrapolation
+   of two cell values. Two hooks in the base class (`hasBoundaryDatum`,
+   `initialFaceValue`). Symbol (`wall_edges_corners.py --inflow kept`): no growth for
+   Co <= 0.75 at an edge and a corner, largest power norm 9.03 for Co <= 0.5; growth 1.15
+   to 1.29 per step at Co = 1 normal to a wall. Inertness of the hooks: PASS, tolerance 0
+   (`wallHooksIdentity3Dserial`, four arms against `wallTensorExact3Dserial`).
+2. `slRefinementBand` is a family (root `slRefinementBand::New`, default `interface`);
+   `interfaceAndWalls` keeps 2 finest layers at the domain boundary, so that no 2:1
+   transition touches a wall (the count follows from the nodes {wall, 0, 1} of the wall
+   interpolant). The boundary state of `cubicLatticeWallTensor` lives in the mesh registry
+   with the cell size at which it was set; a cell that the mesh changed gets its state
+   again from the boundary data. Token `SL_REFINEMENT_BAND`. Gates queued.
+3. `pointValueBackAndForth` (scheme): three steps per time step, psi* = psi^n +
+   (psi^n - S_b S_f psi^n)/2, then S_f psi*. Symbol |G_c| = |G| (3 - |G|^2)/2: a wave of 8
+   cells keeps 0.994 over 100 cells at Co 0.3 against 0.31. Boundary cells are not
+   corrected; the boundary state is advanced once. Gates queued.
+4. `endReference characteristic` (solver `leiaSemiLagrangeLevelSetFoam`, cases 3Dshear
+   and 3Ddeformation): the reference of the error metrics is the exact field at the
+   report time, by RK4 along the characteristics; static and dynamic meshes; needs
+   `REPORT_WRITE_ONLY true`.
+
+**D. Void or not run.** `deformationDtScan3D` and `deformationN128Dt3D` were not run (the
+chain was stopped after item 3; items 5 to 7 answered their question). `bfDeformation3D`
+and `bfShear3D` are replaced by `exactDeformation3D` and `exactShear3D`, which have both
+schemes and the exact reference.
+

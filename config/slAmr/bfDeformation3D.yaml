@@ -23,6 +23,9 @@
 #   FALSIFIED if an arm diverges; Q3 is falsified if the error at T/2 at N = 128 is within
 #   10 % of the plain step: then the gain at T is the cancellation of the reversed flow
 #   only, and the corrected step is not a remedy for the resolution of the sheet.
+#
+# NOT RUN (2026-12-01): replaced by exactDeformation3D, which has both schemes and the exact
+# reference at T/2 in the solver.
 # ============================================================================
 study_name: bfDeformation3D
 case: 3Ddeformation

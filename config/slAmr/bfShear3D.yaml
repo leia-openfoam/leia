@@ -20,6 +20,8 @@
 #   Q3  the order of the shape error between N = 64 and 128 is >= 1.8 in both arms.
 #   FALSIFIED if an arm diverges or a shape error is above the plain step by more than
 #   1.5 times (the correction must not harm a resolved flow).
+#
+# NOT RUN (2026-12-01): replaced by exactShear3D.
 # ============================================================================
 study_name: bfShear3D
 case: 3Dshear

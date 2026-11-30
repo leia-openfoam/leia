@@ -16,6 +16,8 @@
 #       factor for every Courant number (the ratio E(N = 64)/E(N = 128) is 2.6 at CFL 0.3).
 #   The two readings exclude each other only in part; the table of the four values is the
 #   result.
+#
+# NOT RUN (2026-12-01), for the reason given in deformationDtScan3D.yaml.
 # ============================================================================
 study_name: deformationN128Dt3D
 case: 3Ddeformation

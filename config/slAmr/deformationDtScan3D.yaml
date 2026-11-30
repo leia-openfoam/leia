@@ -12,6 +12,9 @@
 #       the leading error at CFL 0.3, and the error of the mesh alone is below E(CFL 0.0375).
 #   FALSIFIED if E(CFL 0.075) >= 0.85 E(CFL 0.15): a floor of the mesh at about 7e-2, and
 #   the time step is not the leading error below CFL 0.15.
+#
+# NOT RUN (2026-12-01). The chain was stopped after the foot-integrator probe; the symbol
+# (damping_marginal_waves.py) and the prototype (STATUS 11.47 A6, A7) answered the question.
 # ============================================================================
 study_name: deformationDtScan3D
 case: 3Ddeformation
