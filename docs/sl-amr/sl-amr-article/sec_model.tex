@@ -75,8 +75,7 @@ be a signed distance, and we solve no reinitialization equation. Only the zero l
 of $\ls$ enters the model: $\chi$, $\nSigma$ and $\kappa$ do not change if $\ls$ is
 multiplied by a smooth positive function. The numerical method, however, evaluates $\ls$
 and its first and second derivatives in a band of a few cells around $\Interface(t)$, and
-it needs $\|\gradls\|$ bounded from above and away from zero there, which motivates the
-quadratic level-set functions in \cref{sec:geometry}.
+it needs $\|\gradls\|$ bounded from above and away from zero there, which the quadratic level-set functions of \cref{sec:verification} satisfy near $\Interface(t)$.
 
 The discretization must therefore deliver three quantities in every time step: the
 level-set function $\ls^{n+1}$ at the new time $\tnn$ from \cref{eq:transport}

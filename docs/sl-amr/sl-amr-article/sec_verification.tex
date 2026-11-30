@@ -120,11 +120,12 @@ gradient of the velocity in the departure point, the error in the wall cells is 
 first order in $\dt$, which isolates the role of the velocity gradient of
 \cref{eq:lsgrad} there. With the standard boundary data and the Gauss gradient, the
 error does not decrease with the time step, it increases at the smallest one, and the
-wall cells carry the largest error: by the log of the run, $32{,}256$ of the $33{,}280$ wall cells whose
-outflow faces are dropped fall back to a linear fit (\cref{sec:walls}). In the mesh
-refinement with $\dt = 2\pi/(12.5\,N)$ (\cref{tab:rotation-ladder}, bottom), the absolute
-error $h\,\Epsi$ is second-order convergent as expected, with the observed order $2.0$ in
-the interface cells and about $2.1$ in the wall cells.
+wall cells carry the largest error: by the log of the run (configuration \url{quadSphereRotationWallSource3D.yaml}), $32{,}256$ of the $33{,}280$ wall cells whose outflow faces are dropped fall back to a linear fit (\cref{sec:walls}). In the joint
+refinement at a fixed Courant number, $\dt = 2\pi/(12.5\,N)$ (\cref{tab:rotation-ladder},
+bottom), the absolute error $h\,\Epsi$ falls with the observed order $2.0$ in the interface
+cells and about $2.1$ in the wall cells. Because the fit is exact for this $\ls$, this is
+the departure-point error of the top table, which depends on $\dt$ only: the test confirms
+the wall treatment on three meshes and gives no order in $h$.
 
 \twotablesifexists{data/tables/rotation_dt.tex}{data/tables/rotation_ladder.tex}{Rigid
   rotation of the quadratic sphere, one revolution: errors of $\ls$ (\cref{eq:Epsi}) in
@@ -158,25 +159,20 @@ with $r := \sqrt{(x - 0.5)^2 + (y - 0.5)^2}$ and $R_0 = 0.5$. These tests do not
 wall treatment, which is a limitation: the shear flow enters and leaves the domain
 through the boundaries $z = 0$ and $z = 1$, the test defines no boundary data of $\ls$
 there (zero gradient), and the wall treatment needs a prescribed value where the flow
-enters. With the zero-gradient value, it degraded this test, to a shape error of
-$2.8\times10^{-2}$ at $N = 64$ and of $2.1\times10^{-1}$ at $N = 128$. The velocity of
+enters. With the zero-gradient value, it degraded this test: the shape error increased from $2.8\times10^{-2}$ at $N = 64$ to $2.1\times10^{-1}$ at $N = 128$ (configuration \url{paperShear3D.yaml}). The velocity of
 the deformation flow vanishes on $\partial\Omega$, and the wall treatment gives
 practically the same errors as the standard boundary data there.
 
 In the shear flow, the quadratic function has the smaller shape error on every mesh, by
 $2.7$ times at $N = 128$ (\cref{tab:advection-ladders}). The observed orders of the shape
-error, $2.1$ to $3.1$, exceed the expected second order, because the coarse meshes
-under-resolve the thin sheet into which the sphere is stretched. In the deformation flow,
-the observed orders are $1.3$ to $1.5$ for both functions, below second order: these
-meshes do not resolve the thin sheet of this flow at $T/2$, and the signed distance is more accurate, by $1.6$ times at
-$N = 128$. Hence, the quadratic level-set function is not uniformly better than the
+error, $2.1$ to $3.1$, exceed the expected second order, which we attribute to the coarse meshes: they under-resolve the thin sheet into which the sphere is stretched. In the deformation flow,
+the observed orders are $1.3$ to $1.5$ for both functions, below second order, which we attribute to the thin sheet of this flow at $T/2$ that these meshes do not resolve; the signed distance is more accurate, by $1.6$ times at $N = 128$. The volume error follows the shape error in the shear flow; in the deformation flow it is $1.9\times10^{-2}$ at $N = 128$ for the quadratic function, with an observed order below one. Hence, the quadratic level-set function is not uniformly better than the
 signed distance in the transport.
 
 \tableifexists{data/tables/advection_ladders.tex}{Shear flow (\cref{eq:shear}) and
   deformation flow (\cref{eq:deformation}), reversed with $T = 3$, $\Co = 0.3$: shape
   error $\Eg$ and volume error $\Ev$ (\cref{eq:Eg}) at $T$ with the observed orders, for
-  the quadratic level-set function and for the signed distance of the sphere. Unit-cube
-  fit with the standard boundary data.}{tab:advection-ladders}
+  the quadratic level-set function and for the signed distance of the sphere. Unit-cube fit; the wall cells use the zero-gradient values of $\ls$ on all boundary faces as data.}{tab:advection-ladders}
 
 \subsection{Static sphere and ellipsoid}\label{sec:static}
 
@@ -196,10 +192,7 @@ function at the foot point, and we apply the parallel-surface correction
 (\cref{eq:parallel-inverse}) to the signed distance. The fit reproduces a quadratic
 function, and we give no order for the remaining error: for the sphere it is at most
 about $10^{-11}$ of the exact curvature on every mesh, i.e., round-off, and for the
-ellipsoid at $N = 128$ it is $2\times10^{-8}$, about $10^{-9}$ of the mean exact
-curvature. For the
-signed distance, the correction is second-order convergent as expected, with the observed
-order $1.9$ between the two finest meshes. Hence, for an interface that is the zero level
+ellipsoid at $N = 128$ it is $2\times10^{-8}$, $1.5\times10^{-9}$ of the mean exact curvature. For the signed distance, the observed order of the correction decreases from about $2.1$ to $1.9$ over the four meshes of the sphere; a finer mesh is needed to confirm the second order. Hence, for an interface that is the zero level
 set of a quadratic function, the quadratic function is the better level-set function for
 the curvature. For a general interface, $\ls$ is not quadratic in the stencil, and the
 error of the fit sets the accuracy, which we have not tested here.

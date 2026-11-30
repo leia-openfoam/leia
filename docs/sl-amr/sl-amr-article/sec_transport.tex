@@ -98,11 +98,7 @@ $\exp(\mathrm{i}\,\boldsymbol{\theta}\cdot\boldsymbol{\xi})$ by
 \end{equation}
 the symbol of the update, and the growth factor of a step is
 $\max_{\boldsymbol{\theta}}|G(\boldsymbol{\theta})|$.
-We have not derived a bound for the three-dimensional stencil; we evaluated
-\cref{eq:symbol} numerically, for $96$ configurations with Courant numbers between
-$0.0164$ and $0.95$, which is not a proof of stability. The evaluation finds a growth
-factor of one for Courant numbers below one, and the first growth at $\Co = 1$ for a
-velocity along a mesh axis, where $\xd$ reaches the outermost datum of the stencil. All
+We have not derived a bound for the three-dimensional stencil; we evaluated \cref{eq:symbol} numerically, for velocities along a mesh axis and along the body diagonal and Courant numbers between $0.0164$ and $0.95$, which is not a proof of stability. The evaluation finds a growth factor of one, and a separate search locates the onset of growth at $\Co = 1$ for a velocity along a mesh axis, where $\xd$ reaches the outermost datum of the stencil. All
 runs in this work use $\Co \le 0.5$. Consequently, we use no slope limiter, no clipping to
 the range of the stencil values and no reinitialization. The implementation keeps a wide
 safety cap, the mid-range of the stencil values plus or minus ten times their range, which

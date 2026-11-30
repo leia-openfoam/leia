@@ -8827,3 +8827,45 @@ printed digit, the inflowOnly translation within round-off (largest relative dif
    rule of the refinement (no level transition in the stencil of a wall cell that the band
    reaches). A mesh ladder of the rotation (the dt sweeps above are at N = 128 only). The
    regression set with taylorCellGradient (not a default). The corner power bound (P6d).
+
+### 11.46 Pre-print, version 1: advection and geometry (2026-11-30, FE host)
+
+Folder `docs/sl-amr/sl-amr-article/` (`make article-sl-amr`, `make arxiv-sl-amr`), title "A
+semi-Lagrangian level-set method with a quadratic least-squares fit on cubic meshes". Scope
+decided by the supervisor on 2026-11-30 (plan section 6 items 10 to 12): transport, wall
+treatment, volume fraction, curvature; the Navier-Stokes equations as the model; no
+rescaling. Every table comes from `workflow/scripts/make_sl_amr_tables.py`; every study has
+its RESULT block in `config/slAmr/`. All runs of the tables: FE host, Apptainer image.
+
+1. **Exactness** (`paperTranslationExact3D{serial,np4}`): the quadratic sphere leaves through
+   the outflow boundary; max error over all cells 1.6e-9 h (N = 32), 2.4e-9 h (N = 64),
+   serial equal to 4 ranks.
+2. **Rotation along the walls.** Time-step sweep at N = 128: order 2.00 (section 11.45). The
+   joint refinement N = 72, 102, 144 with dt proportional to h gives 6.40e-6, 3.19e-6,
+   1.60e-6 (absolute, interface cells): this is the departure-point error, which depends on
+   dt only (the fit is exact for this field). It is NOT an order in h.
+3. **Shear, paper configuration** (`paperShear3D`): falsified. The wall treatment with a
+   zeroGradient value of psi at the inflow walls z = 0, 1 gives a shape error of 2.8e-2
+   (N = 64) and 2.1e-1 (N = 128). The wall treatment needs a prescribed psi at inflow.
+4. **Shear and deformation with the unit-cube fit and zeroGradient boundary data**
+   (`paper{Shear,Deformation}UnitCube3D`), shape error at T, N = 32, 64, 128. Shear:
+   quadratic 3.92e-2, 5.48e-3, 7.80e-4; distance 7.88e-2, 1.78e-2, 2.10e-3. Deformation:
+   quadratic 3.79e-1, 1.53e-1, 5.81e-2; distance 2.62e-1, 1.02e-1, 3.68e-2 (orders 1.3 to
+   1.5; the pre-registered order check fails). The wall treatment is inert in the
+   deformation flow (zero velocity on the boundary).
+5. **Static curvature and volume fraction** (`paperCurvature{Sphere,Ellipsoid}3D`, unit-cube
+   class, N = 32 to 128). Quadratic level set with the foot-point evaluation: 2e-12 to
+   1e-11 relative (sphere), 3e-8 to 1.5e-9 relative (ellipsoid). Signed distance with the
+   parallel-surface correction: orders 2.1 falling to 1.9. Volume error: order 2.0 in all
+   four arms (2.5e-3 quadratic, 1.6e-3 distance at N = 128, sphere).
+6. **Rescaling: negative in every tested form** (`scheduledRescaling`, events at k T/(n+1);
+   `paperShear3D`, `paperShearDiscriminator3D`, `paperRescaleProbe*`,
+   `rescaleProbeFootPoint3D`). One event raises the shape error from 3.8e-4 to between
+   3.6e-2 (exact distance to the fit) and 1.6 (second-order map, whole domain) in the T =
+   0.75 shear flow at N = 64. Not in the pre-print; roadmap item 11 of the plan.
+7. **Retraction** of the small-Courant inflow growth of the standard boundary data
+   (section 11.45 item 6; retraction log).
+8. **Review of the paper by an independent agent** (same day): the rotation ladder is not an
+   order in h, "standard boundary data" had two meanings, the abstract overstated; all
+   corrected in the text. What a referee can attack: the wall treatment is verified only
+   where it is exact by construction; no test shows a clean order in h for the transport.

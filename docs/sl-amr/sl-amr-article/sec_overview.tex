@@ -20,7 +20,7 @@ where $\ls_c^n$ is the value of $\ls$ at $\xc$ and $\tn$, and $\gfit$ and the sy
 tensor $\Hfit$ approximate the gradient and the Hessian of $\ls$ at $\xc$. On a mesh of
 cubes with the edge length $h$, we fit $\gfit$ and $\Hfit$ by weighted least squares to the
 values of $\ls^n$ in the $26$ cells that share a point with $\Cell{c}$. In the interior of
-the mesh, this update is exact for a quadratic $\ls$, and a numerical evaluation of its
+the mesh, the polynomial reproduces a quadratic $\ls$, so that the update is exact up to the error of $\xd$, and a numerical evaluation of its
 symbol finds no amplified Fourier mode for Courant numbers $\Co := \|\v\|\dt/h$ below one,
 with $\dt := \tnn - \tn$ (\cref{sec:transport}).
 
