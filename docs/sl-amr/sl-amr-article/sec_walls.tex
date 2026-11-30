@@ -1,20 +1,17 @@
 % Section 5: the fit of a wall cell, boundary values as advected unknowns, the tensor-product
-% interpolant of a wall cell, and the matrix-symbol analysis. Every statement on the
-% implementation was checked against
-%   src/leiaLevelSet/semiLagrangian/cubicLatticeWallTensorReconstruction.{H,C}
-%     (buildWall, tensorValue, advanceBoundary, inflowPointValue, initialiseState),
-%   src/leiaLevelSet/semiLagrangian/slReconstruction.C (buildKeep: the standard boundary data),
-% and every statement on the analysis against the output of
-%   docs/analysis-amplification-sl/sympy/{wall_face_unknowns,wall_edges_corners}.py
-% (data/tables/wall_symbol.csv). Symbols that this section introduces (no new macros): the
-% wall-normal components d_w, g_w, H_ww; a boundary point x_b with the value psi_b and the
-% departure point x_{d,b}; the interpolant I_c with the Lagrange basis ell.
+% interpolant of a wall cell, and the matrix-symbol analysis. Statements on the implementation
+% were checked against src/leiaLevelSet/semiLagrangian/cubicLatticeWallTensorReconstruction.{H,C}
+% and slReconstruction.C; statements on the analysis against the output of
+% docs/analysis-amplification-sl/sympy/{wall_face_unknowns,wall_edges_corners}.py
+% (data/tables/wall_symbol.csv). Symbols of this section (no new macros): the wall-normal
+% components d_w, g_w, H_ww; a boundary point x_b with the value psi_b and the departure point
+% x_{d,b}; the interpolant I_c with the Lagrange basis ell.
 \section{Walls: boundary values as advected unknowns}
 \label{sec:walls}
 
-\Cref{sec:transport} closed with a condition: every boundary cell needs data on both
-sides of its departure point. A cell at a wall violates this condition, and this section
-replaces the fit there.
+\Cref{sec:transport} closed with a condition: every boundary cell needs data on both sides
+of its departure point. The fit of a cell at a wall violates it, and this section replaces
+the fit there.
 
 \paragraph{What does not work}
 A cell at a wall keeps $17$ of its $26$ neighbors, at only two wall-normal positions
@@ -26,53 +23,40 @@ $d_w^2 = h\,d_w$ and
   \label{eq:wall-dependence}
 \end{equation}
 in every equation $\Pc(\dvec_k) = \ls_k$. The data determine only the sum
-$g_w + \tfrac{h}{2}H_{ww}$: the matrix $\mathbf{M}_c$ in \cref{eq:normal} is singular, and
-the fit drops to a linear one. Only a datum on the wall face, at $d_w = -h/2$, separates
-$g_w$ from $H_{ww}$. Our standard treatment takes this datum from the boundary condition,
-except where the flow leaves the domain and nothing is prescribed; a zero-gradient
-condition merely copies the adjacent cell value to the face. In both cases, the update
-is not exact for a quadratic $\ls$ in the wall cell, and a departure point between the
-cell center and a wall without a datum lies outside the data. The consequence is
-measurable: for a rigid rotation of a quadratic $\ls$, which every interior cell fits
-exactly, the error is generated in the wall cells and does not decrease with the time
-step (\cref{sec:verification}).
+$g_w + \tfrac{h}{2}H_{ww}$: the problem \labelcref{eq:lsq} is rank-deficient, and the fit
+falls back to a linear one. Only a datum on the wall face, at $d_w = -h/2$, separates $g_w$
+from $H_{ww}$. By default, the fit takes this datum from the boundary condition at inflow
+only (the \emph{standard boundary data}), and a zero-gradient condition merely copies the
+adjacent cell value to the face. The update of the wall cell is then not exact for a
+quadratic $\ls$, a departure point between the cell center and a wall without a datum lies
+outside the data, and a flow tangential to the wall does not carry the resulting error out
+of the domain.
 
 \input{fig_wall}
 
-\paragraph{The idea and the unknowns}
-\emph{The wall carries its own unknowns, and a wall cell interpolates between them and
-the cell values.} On the wall, boundary points carry values of $\ls$ that are transported
-like cell values; in a wall cell, the update interpolates through them instead of
-fitting; at inflow, the boundary condition supplies them. A wall cell owns the value
-$\ls_b$ at the center of each of its wall faces, for each pair of its walls the value on
-the boundary edge between them, at the height of the cell center, and on three walls the
-corner value (\cref{fig:wall}b). A cell on one, two or three walls thus owns one, three
-or seven boundary values, each with its own update equation.
-
-\paragraph{The interpolant of a wall cell}
-In the lattice coordinates $\boldsymbol{\xi} = \dvec/h$ of \cref{sec:unit}, let every axis
-on which the wall cell touches a wall point into the domain. The nodes along such an
-axis are $\xi \in \{-\tfrac12, 0, 1\}$, the wall, the cell center and the center of the
-inward neighbor, with the Lagrange basis
+\paragraph{The unknowns and the interpolant}
+We give the wall its own unknowns. A wall cell owns the value $\ls_b$ at the center of
+each of its wall faces, for each pair of its walls the value on the boundary edge between
+them, and on three walls the corner value (\cref{fig:wall}b): one, three or seven
+boundary values for a cell on one, two or three walls, each with its own update equation.
+In the lattice coordinates $\boldsymbol{\xi}$ of \cref{sec:fit}, let every axis on which
+the wall cell touches a wall point into the domain. The nodes along such an axis are the
+wall, the cell center and the center of the inward neighbor, $\xi \in \{-\tfrac12, 0, 1\}$,
+with the Lagrange basis $\ell_{-1/2}(\xi) = \tfrac{4}{3}\,\xi\,(\xi - 1)$,
+$\ell_{0}(\xi) = -(2\xi + 1)(\xi - 1)$ and $\ell_{1}(\xi) = \tfrac{1}{3}\,\xi\,(2\xi + 1)$;
+the nodes along the other axes are $\xi \in \{-1, 0, 1\}$. The interpolant of the wall
+cell is the tensor product on these $27$ points,
 \begin{equation}
-  \ell_{-1/2}(\xi) = \tfrac{4}{3}\,\xi\,(\xi - 1), \qquad
-  \ell_{0}(\xi) = -(2\xi + 1)(\xi - 1), \qquad
-  \ell_{1}(\xi) = \tfrac{1}{3}\,\xi\,(2\xi + 1),
-  \label{eq:wall-basis}
-\end{equation}
-and the nodes along the other axes are $\xi \in \{-1, 0, 1\}$. The interpolant is the
-tensor product on these $27$ points,
-\begin{equation}
-  I_c(\dvec) := \sum_{i,j,k=1}^{3}
-  \ell^{(1)}_i(\xi_1)\,\ell^{(2)}_j(\xi_2)\,\ell^{(3)}_k(\xi_3)\,\ls_{ijk},
+  I_c(\dvec) := \sum_{i_1,i_2,i_3}
+  \ell^{(1)}_{i_1}(\xi_1)\,\ell^{(2)}_{i_2}(\xi_2)\,\ell^{(3)}_{i_3}(\xi_3)\,
+  \ls_{i_1 i_2 i_3},
   \label{eq:wall-interpolant}
 \end{equation}
-where $\ell^{(a)}_i$ is the basis function of the node $i$ on the axis $a$, and
-$\ls_{ijk}$ is the value at the point with the node indices $(i,j,k)$: a cell value if no
-coordinate of the point is a wall node, and otherwise a boundary value of the wall cell
-next to the point ($18$ cell values and $9$ face values for a cell on one wall). The
-interpolant reproduces every polynomial of degree two or less in each variable, and
-$I_c(\mathbf{0}) = \ls_c$.
+where $\ell^{(a)}_{i}$ is the basis function of the node $i$ on the axis $a$, and
+$\ls_{i_1 i_2 i_3}$ is the value at the point with the nodes $(i_1,i_2,i_3)$: a boundary
+value if a coordinate of the point is a wall node, and a cell value otherwise ($9$ face
+values and $18$ cell values for a cell on one wall). The interpolant reproduces every
+polynomial of degree two or less in each variable, and $I_c(\mathbf{0}) = \ls_c$.
 
 \paragraph{The updates}
 A wall cell is updated by \cref{eq:update} with $I_c^n$ in place of $\Pc^n$, and a
@@ -84,38 +68,30 @@ boundary point $\x_b$ of the wall cell in the same way, from its own departure p
 \end{equation}
 which is \cref{eq:departure} with the velocity $\v_b := \v_c^{n+1} + (\x_b - \xc)\cdot
 (\nabla\v)_c^{n+1}$ and the acceleration $\mathbf{a}_b := (\v_c^{n+1} - \v_c^{n})/\dt +
-\v_b\cdot(\nabla\v)_c^{n+1}$ at the boundary point. In a wall cell, the gradient
-\labelcref{eq:lsgrad} is a one-sided difference normal to the wall and a central
-difference along it. If $\x_{d,b}$ lies outside the domain, the boundary condition
-supplies the value at $\tnn$ (\cref{fig:wall}c): the prescribed value for a face point,
-and for an edge or a corner point the least-squares quadratic through its eight
-neighbors among the nodes of one plane. The same data initialize the boundary values.
-The departure point of the wall cell itself stays inside the nodes for a flow along the
-wall or out of the domain, and for an inflow up to a wall-normal Courant number of
-$\tfrac12$. A cell that touches no wall keeps the fit of \cref{sec:transport} and reads
-no boundary data.
+\v_b\cdot(\nabla\v)_c^{n+1}$ at the boundary point. The velocity gradient is that of
+\cref{eq:lsgrad}, which in a wall cell of a mesh of cubes is a one-sided difference normal
+to the wall and a central difference along it. If $\x_{d,b}$ lies outside the domain, the
+boundary point takes its value at $\tnn$ from the boundary condition (\cref{fig:wall}c):
+the prescribed value for a face point, and for an edge or a corner point the
+least-squares quadratic through its eight neighbors among the nodes of one plane. The same
+data initialize the boundary values. A wall cell, in contrast, is always evaluated with
+its interpolant, and its departure point must not pass the wall node: the implementation
+is limited to a wall-normal Courant number of $\tfrac12$ at an inflow wall. A wall cell
+whose $27$ points do not belong to cubes of the same size keeps the least-squares fit with
+the standard boundary data.
 
 \paragraph{Stability}
-With boundary unknowns, the symbol \labelcref{eq:symbol} becomes a matrix: on a slab of
-cell layers between two walls, a Fourier mode along the walls reduces the step at a
-uniform velocity to a matrix that acts on the cell values of the layers and the boundary
-values of the mode, and the growth factor is the largest modulus of its eigenvalues over
-all modes. A domain between four walls and a closed box cover the edges and the corners
-(\cref{tab:wall-symbol}). The standard treatment is not exact, and it amplifies, most
-strongly for a flow along the wall. Advected face values as additional data of the
-least-squares fit make the update exact but amplify at the outflow wall; we discarded
-this variant. With the interpolant \labelcref{eq:wall-interpolant}, the update is exact,
-and we find no growth at walls, edges and corners for $0.1 \le \Co \le 0.75$. At the
-small Courant number of a time step limited by the capillary constraint, a growth of the
-order of $10^{-4}$ per step remains in a mode that spans the whole slab; it decreases as
-the slab becomes thicker. For $\Co = 1$ normal to an inflow wall, the departure point of
-the wall cell lies outside the domain: the first and the third treatment in
-\cref{tab:wall-symbol} then extrapolate, with a growth factor of about two, whereas the
-interpolant decays if this cell takes the boundary datum, as the analysis assumes. The
-implementation does not yet apply this rule to cells, which limits it to a wall-normal
-Courant number of $\tfrac12$ at an inflow wall. The analysis is numerical, on finite
-domains and for finitely many directions and Courant numbers; it is not a proof of
-stability.
+With boundary unknowns, the symbol \labelcref{eq:symbol} becomes a matrix that acts on the
+cell values and the boundary values of a Fourier mode along the walls, and the growth
+factor is the largest modulus of its eigenvalues over all modes (\cref{tab:wall-symbol}).
+As in \cref{sec:properties}, the evaluation is numerical, for finite domains and finitely
+many directions and Courant numbers, and not a proof. For $0.1 \le \Co \le 0.75$, the
+least-squares fit of the wall cell amplifies in this analysis with each kind of wall data,
+also with advected face values, which make the update exact but amplify at the outflow
+wall. With the interpolant \labelcref{eq:wall-interpolant}, we find no growth at walls,
+edges and corners in this range. At the very small Courant number of a time step limited
+by the capillary constraint, a small growth per step remains in a mode that spans all cell
+layers between two walls; it decreases as the number of layers increases.
 
 \begin{table}[tb]
   \centering
@@ -124,20 +100,12 @@ stability.
     four walls (edge) and in a closed cube (corner): exactness for a quadratic $\ls$ and
     the largest growth factor minus one over eight flow directions and $12$ Fourier modes
     per periodic direction, for $\Co \in \{0.1, 0.25, 0.3, 0.5, 0.75\}$ (edge and corner
-    without $0.3$) and for $\Co = 0.0164$. A negative entry means that every mode decays;
-    entries below $10^{-14}$ are round-off. In the first row, the wall faces are data at
-    inflow only. In the first three rows, the cells of the second layer also read the
-    wall-face values. With the tensor interpolant, a cell with a departure point outside
-    the domain takes the boundary datum.}
+    without $0.3$) and for $\Co = 0.0164$. A negative entry means that every mode decays.
+    In the first row, the wall faces are data at inflow only. In the first three rows,
+    the analysis model lets the cells of the second layer also read the wall-face values,
+    which the implementation does not do. With the tensor interpolant, the analysis gives
+    the boundary datum also to a cell with a departure point outside the domain.}
   \label{tab:wall-symbol}
-  \small
+  \footnotesize
   \input{data/tables/wall_symbol}
 \end{table}
-
-\paragraph{Scope}
-The construction requires a wall cell that is a cube aligned with the coordinate axes
-and whose $27$ points belong to cells of the same size; any other wall cell keeps the
-least-squares fit with the standard boundary data. A formulation for an unstructured
-wall cell, on a local point set that brackets its departure points, is future work. The
-wall cells matter for two-phase flows: an interface that approaches or touches a wall,
-as at a contact line, is transported by exactly these cells.

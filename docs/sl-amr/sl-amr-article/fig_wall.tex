@@ -70,8 +70,8 @@
       \node[lab, gray!40!black, anchor=south west] at (1.53,0.52) {data};
       \node[ttl] at (1.36,3.66) {(a) fit of a wall cell};
       \node[eqn] at (1.36,-0.6)
-        {$d_w \in \{0, h\}$ \labelcref{eq:wall-dependence}: the fit drops to\\
-         linear and extrapolates at $\xd$};
+        {$d_w \in \{0, h\}$ \labelcref{eq:wall-dependence}: the fit falls back\\
+         to linear and extrapolates at $\xd$};
     \end{scope}
 
     % ================= (b) unknowns and nodes =================
@@ -126,11 +126,11 @@
     hatched). (a) The data of the fit of a wall cell with the value $\ls_c$ (gray dots,
     shaded) lie at two wall-normal positions $d_w$; a departure point $\xd$ (open circle)
     between the wall and the cell center lies outside of them. (b) Cell values (black
-    dots) and boundary values $\ls_b$ at the wall faces (squares) and on the boundary
-    edge (diamond); the dashed frame marks the nodes of the interpolant $I_c$ of the wall
-    cell. (c) For a velocity $\v$ that leaves through the left wall and enters through
-    the bottom wall, the departure points $\xd$ of $\ls_c$ and $\x_{d,b}$ of $\ls_b$ lie
-    inside the nodes of $I_c$; a face value on the bottom wall has its departure point
-    outside the domain and takes the boundary data (dashed arrow).}
+    dots), boundary values $\ls_b$ at the wall faces (squares) and on the boundary edge
+    (diamond), and the nodes of the interpolant $I_c$ of the wall cell (dashed frame).
+    (c) For a velocity $\v$ out of the left wall and in through the bottom wall, the
+    departure points $\xd$ of $\ls_c$ and $\x_{d,b}$ of $\ls_b$ lie inside the nodes of
+    $I_c$; a face value on the bottom wall, with its departure point outside the domain,
+    takes the boundary data (dashed arrow).}
   \label{fig:wall}
 \end{figure}

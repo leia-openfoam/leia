@@ -1,8 +1,8 @@
-% Section 1: context -> literature (one paragraph per family) -> gap -> main idea ->
-% contributions (i)-(iv) -> scope -> roadmap. No result numbers here: they are in the tables
-% of the verification section. Every statement on a cited work was checked against its
-% abstract (see the header of refs.bib); a work whose abstract was not accessible is
-% described at the level of its title only.
+% Section 1: context -> literature (one or two sentences per family) -> gap -> main idea (the
+% one emphasized statement of the paper) -> contributions (i)-(iv) -> scope -> roadmap. No
+% result numbers here: they are in the tables of the verification section. Every statement
+% on a cited work was checked against its abstract (see the header of refs.bib); a statement
+% without a source is labeled as our assessment.
 \section{Introduction}\label{sec:introduction}
 
 The level-set method represents the interface $\Interface(t)$ between two immiscible fluids
@@ -10,100 +10,80 @@ as the zero level set of a function $\ls(\x,t)$ \citep{osher1988,sussman1994}. A
 flow solver computes the curvature of the interface from the second derivatives of $\ls$,
 and the curvature enters the surface tension force. An error of the curvature is therefore
 an error of a force, and it drives the so-called \emph{spurious currents}
-\citep{francois2006,popinet2018}. Consequently, the accuracy of the surface tension force
-depends on how regular $\ls$ remains in the few layers of cells around $\Interface(t)$.
+\citep{francois2006,popinet2018}. In our assessment, three difficulties arise on an
+unstructured finite volume mesh: the transport does not keep $\ls$ a signed distance; a
+\emph{reinitialization} that restores it adds a differential equation with its own
+parameters and can displace the zero level set; and an Eulerian transport scheme of order
+higher than two needs cells beyond the face neighbors, also at domain and process
+boundaries.
 
-Three difficulties arise on an unstructured finite volume mesh. First, the transport deforms
-$\|\gradls\|$, so that a signed distance does not remain a signed distance. Second, a
-reinitialization restores $\|\gradls\| = 1$, but its discretization can displace the zero
-level set, and it adds a differential equation with its own parameters. Third, an Eulerian
-transport scheme with an order of accuracy higher than two needs cells beyond the face
-neighbors of a cell, which complicates the domain boundary and the process boundaries.
-
-\citet{osher1988} introduce the level-set method for fronts that propagate with a
-curvature-dependent speed. \citet{sussman1994} apply it to incompressible two-phase flows,
-with an iteration that maintains $\ls$ as the signed distance to the interface, the
-\emph{reinitialization}. \citet{sussman1999} add a constraint to this iteration and measure
-its accuracy by how well it keeps the zero level set. \citet{gibou2018} review the later
-developments of the method.
-
-Alternatively, the transport equation itself is modified. \citet{fricke2022} add a source
-term that preserves $\|\gradls\|$ on the interface, with a first-order upwind
-implementation. \citet{BotheFrickeSoga2024} prove for a class of such modified level-set
-equations that smooth solutions exist in a tubular neighborhood of the zero level set,
-globally in time, and that the zero level set does not change. \citet{BotheSoga2026} prove
-that the velocity extension method provides the local signed distance of the interface.
-Both analyses address the continuous equations.
+\citet{osher1988} introduce the level-set method, and \citet{sussman1994} apply it to
+incompressible two-phase flows, with an iteration that maintains $\ls$ as the signed
+distance to the interface, to which \citet{sussman1999} add a constraint;
+\citet{gibou2018} review the later developments. Alternatively, the transport equation
+itself is modified. \citet{fricke2022} add a source term that preserves $\|\gradls\|$ on
+the interface. For the continuous equations, \citet{BotheFrickeSoga2024} prove that a class
+of such modifications does not change the zero level set, and \citet{BotheSoga2026} prove
+that the velocity extension method provides the local signed distance.
 
 Semi-Lagrangian schemes follow the characteristics of the transport equation backward in
-time and interpolate the transported function at the departure point;
-\citet{staniforth1991} review them for atmospheric models. \citet{strain1999} combines the
-level-set method with an explicit, unconditionally stable semi-Lagrangian time stepping, and
+time and interpolate the transported function at the departure point
+\citep{staniforth1991}. \citet{strain1999} combines them with the level-set method, and
 \citet{strain1999tree} extends this combination to quadtree meshes with frequent
 redistancing. \citet{min2007} propose a second-order accurate semi-Lagrangian level-set
-transport on non-graded quadtree and octree grids, together with a reinitialization scheme,
-and demonstrate the accuracy in two and three dimensions. \citet{nave2010} transport the
-gradient of $\ls$ together with $\ls$ on a regular grid, which confines the stencil to a
-single grid cell, and \citet{bockmann2014} formulate this gradient-augmented method for
-unstructured grids.
-
-The flow solver also needs the volume fractions and the surface tension force.
+transport on non-graded quadtree and octree grids, together with a reinitialization scheme.
+\citet{nave2010} transport the gradient of $\ls$ together with $\ls$ on a regular grid,
+which confines the stencil to a single grid cell, and \citet{bockmann2014} formulate this
+gradient-augmented method for unstructured grids. For the flow solver,
 \citet{detrixhe2016} compute volume fractions from a level-set function at second-order
-accuracy, which they confirm on uniform and on tree-based adaptive grids.
-\citet{brackbill1992} model the surface tension as a volume force. \citet{francois2006}
-discretize this force and the pressure gradient so that they balance exactly, and they
-attribute the remaining spurious velocities of a static drop solely to the error of the
-curvature. \citet{popinet2009} combines this balance with a height-function curvature on
-quadtree and octree meshes.
+accuracy, and \citet{francois2006} discretize the surface tension force
+\citep{brackbill1992} and the pressure gradient so that they balance exactly, which leaves
+the error of the curvature as the source of the spurious velocities of a static drop.
 
 However, the semi-Lagrangian level-set methods above use the index structure of a regular
 or a tree-based grid, or they store the gradient as an additional unknown, and
-\citet{strain1999tree} and \citet{min2007} keep the reinitialization. The unstructured finite
-volume method stores one value of $\ls$ per cell, and a cell at the domain boundary has
-neighbors on one side only. Can such cell-centered values be transported on a compact
+\citet{strain1999tree} and \citet{min2007} keep the reinitialization. The unstructured
+finite volume method stores one value of $\ls$ per cell, and a cell at the domain boundary
+has neighbors on one side only, although these cells transport an interface that touches a
+wall, as at a contact line. Can such cell-centered values be transported on a compact
 stencil without amplification, up to the domain boundary? Does the curvature of the
 transported zero level set then need a signed distance at all?
 
 Our answer to both questions is one statement: \emph{the compact quadratic polynomial that
 transports $\ls$ also differentiates it, so that a quadratic level-set function can replace
 the signed distance, provided that every cell, the cells at the domain boundary included,
-has data on both sides of its departure point.} We fit this polynomial in every cell by
-least squares to the values of $\ls$ in the cells that share a point with it, and we
-evaluate it at the departure point of the cell center. Our contributions follow from this
+has data on both sides of its departure point.} Our contributions follow from this
 statement:
 \begin{enumerate}
   \setlength{\itemsep}{0pt}
-  \item[(i)] On a mesh of cubes, the fit is one fixed $9\times 26$ matrix for all cells in
-    the interior of the mesh, the \emph{unit-cube operator}. We transport $\ls$ with a
-    Courant number $\Co \le 1$ and solve no reinitialization equation.
+  \item[(i)] On a mesh of cubes, the least-squares fit of the polynomial is one fixed
+    $9\times 26$ matrix for all interior cells, the \emph{unit-cube operator}, and the
+    transport solves no reinitialization equation.
   \item[(ii)] A numerical evaluation of the Fourier symbol of the update finds no amplified
-    mode in the interior of a lattice of cubes for Courant numbers below one. It locates
-    the growth in the cells at the domain boundary whose departure point lies outside of
-    their data.
-  \item[(iii)] A wall treatment gives these cells the missing data. The values of $\ls$ at
-    the centers of the boundary faces, on the boundary edges and at the corners are
-    transported as unknowns, and a wall cell interpolates between them and the cell values
-    with a tensor-product quadratic polynomial. The update of a wall cell is then exact for
-    a quadratic $\ls$, and its matrix symbol shows no growth at the walls in the range of
-    Courant numbers given in \cref{sec:walls}.
-  \item[(iv)] Because the fit reproduces a quadratic polynomial exactly, the transport of a
-    quadratic level-set function, e.g., of a sphere or an ellipsoid, by a rigid translation
-    is exact up to round-off, and the gradient and the Hessian of the fit provide the
-    curvature. An algebraic rescaling of $\ls$ at chosen instants keeps $\|\gradls\|$ near
-    one in a deforming flow.
+    mode in the interior of a lattice of cubes for Courant numbers below one, and it
+    locates the growth in the cells at the domain boundary whose departure point lies
+    outside of their data.
+  \item[(iii)] A wall treatment gives these cells the missing data: the values of $\ls$ on
+    the boundary faces, edges and corners are transported as unknowns, and a wall cell
+    interpolates between them and the cell values with a tensor-product quadratic
+    polynomial, which makes its update exact for a quadratic $\ls$.
+  \item[(iv)] Because the fit reproduces a quadratic polynomial, the translation of a
+    quadratic level-set function, e.g., of a sphere or an ellipsoid, is exact up to
+    round-off, and the gradient and the Hessian of the fit provide the curvature. We
+    formulate an algebraic rescaling of $\ls$ with the same derivatives as an alternative
+    to a reinitialization equation.
 \end{enumerate}
 
 For the sake of conciseness, this first version of the manuscript covers the transport of
-$\ls$, the volume fractions and the curvature on static meshes of cubes, for $\Co \le 1$.
-The unit-cube operator and the wall treatment require cubic cells, and the formulation of
-the wall cell for general unstructured meshes is future work. We state the two-phase
+$\ls$, the volume fractions and the curvature on static meshes of cubes, for Courant numbers
+below one. The unit-cube operator and the wall treatment require cubic cells, and their
+formulation for general unstructured meshes is future work. We state the two-phase
 Navier--Stokes equations as the model, but the verification of the coupled solution and
 dynamic adaptive mesh refinement follow in later versions. The method is implemented in the
-module \texttt{leia} \citep{leia_repo} for \OF{} \citep{weller1998}, version v2606
-\citep{openfoam_v2606}.
+module \texttt{leia} \citep{leia_repo} for \OF{} v2606 \citep{weller1998,openfoam_v2606}.
 
 In \cref{sec:model} we state the mathematical model, and in \cref{sec:overview} we give an
 overview of the method. \Cref{sec:transport,sec:walls} detail the transport in the interior
-of the mesh and at the walls, and \cref{sec:geometry} details the volume fractions, the
-curvature and the rescaling. \Cref{sec:verification} verifies the method, and
-\cref{sec:conclusions} gives the conclusions and the outlook.
+of the mesh and at the walls, and \cref{sec:geometry} the volume fractions, the curvature
+and the rescaling. \Cref{sec:verification} verifies the method, and \cref{sec:conclusions}
+gives the conclusions and the outlook.

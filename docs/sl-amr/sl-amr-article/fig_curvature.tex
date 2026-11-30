@@ -9,6 +9,7 @@
   \colorlet{geomaccent}{blue!65!black}
   % ---------------------------------------------------------------- (a) curvature
   \begin{tikzpicture}[
+      scale=0.85,
       >={Stealth[length=1.6mm,width=1.2mm]},
       line cap=round, line join=round, baseline=(panel.base)]
     \small
@@ -50,7 +51,7 @@
   \hspace{4mm}
   % ---------------------------------------------------------------- (b) rescaling
   \begin{tikzpicture}[
-      scale=0.85,
+      scale=0.72,
       >={Stealth[length=1.6mm,width=1.2mm]},
       line cap=round, line join=round, baseline=(panel.base),
       declare function={prof(\s) = 0.40*\s + 0.085*\s*\s;}]
@@ -83,10 +84,11 @@
   \caption{Curvature and rescaling. (a)~The cell center $\xc$ lies on the level set
     $\Pc = \ls_c$ of the quadratic fit (dashed), which is parallel to the interface
     $\Interface$ (solid) if $\ls$ is a signed distance. The foot point $\x_\Interface$ of
-    $\xc$ (blue) lies at the signed offset $d_c$ from $\xc$, against the gradient $\gfit$. The curvature
-    $\kappa_c$ belongs to the dashed level set, $\kappa_{\Interface,c}$ to the interface.
-    (b)~Profile of $\ls$ along the normal coordinate $s$ before the rescaling (blue) and
-    after it (black, unit slope). The dots are cell-center values and the arrows show the map
-    \labelcref{eq:rescaling}; the zero crossing $\Interface$ and the signs do not change.}
+    $\xc$ (blue) lies at the signed offset $d_c$ from $\xc$, against the gradient $\gfit$.
+    The curvature $\kappa_c$ belongs to the dashed level set, $\kappa_{\Interface,c}$ to the
+    interface. (b)~Profile of $\ls$ along the normal coordinate $s$ before the rescaling
+    (blue) and after it (black). The dots are cell-center values and the arrows show the
+    map \labelcref{eq:rescaling}; the zero crossing $\Interface$ and the signs do not
+    change.}
   \label{fig:curvature}
 \end{figure}

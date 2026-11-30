@@ -1,5 +1,5 @@
 % Volume fraction of a narrow-band cell (\cref{sec:volume-fraction}). TikZ only, no external
-% data. (a) A cube cut by the plane varphi_c = 0 of the linear fit; (b), (c) one tetrahedron
+% data. (a) A cube cut by the plane psi^l_c = 0 of the linear fit; (b), (c) one tetrahedron
 % of the decomposition with one and with two negative vertex values. The plane in (a) is
 % z = 0.75 + 0.30 (x - 1) + 0.30 (y - 1) on the cube [0,2]^3; the tetrahedron in (a) has the
 % vertices x_c = (1,1,1), x_f = (1,0,1), p_0 = (2,0,0), p_1 = (2,0,2), of which only p_0 lies
@@ -9,7 +9,7 @@
   \colorlet{geomaccent}{blue!65!black}
   % ---------------------------------------------------------------- (a) the cell
   \begin{tikzpicture}[
-      x={(1.10cm,0cm)}, y={(0.46cm,0.33cm)}, z={(0cm,1.10cm)},
+      x={(0.95cm,0cm)}, y={(0.40cm,0.29cm)}, z={(0cm,0.95cm)},
       >={Stealth[length=1.6mm,width=1.2mm]},
       line cap=round, line join=round, baseline=(panel.base),
       lbl/.style={inner sep=1.5pt, fill=white, fill opacity=0.8, text opacity=1}]
@@ -47,15 +47,15 @@
     \node[anchor=north east, inner sep=1.5pt] at ($(xf) + (0.0,0,-0.02)$) {$\x_f$};
     \node[anchor=north west, inner sep=1.5pt] at (p0) {$\mathbf{p}_0$};
     \node[anchor=south west, inner sep=1.5pt] at ($(p1) + (0.03,0,-0.08)$) {$\mathbf{p}_1$};
-    % the unit normal n_c of the plane
+    % the gradient m_c of the linear fit (direction of the plane normal)
     \coordinate (q) at (0.25,0.50,0.375);
     \draw[->, semithick] (q) -- ($(q) + (-0.249,-0.249,0.829)$);
     \fill (q) circle (0.8pt);
-    \node[anchor=west, inner sep=2pt] at ($(q) + (-0.235,-0.235,0.80)$) {$\mathbf{n}_c$};
+    \node[anchor=west, inner sep=2pt] at ($(q) + (-0.235,-0.235,0.80)$) {$\mathbf{m}_c$};
     % labels
-    \node[anchor=west, inner sep=2pt] (lab) at (2.5,2,1.42) {$\varphi_c = 0$};
+    \node[anchor=west, inner sep=2pt] (lab) at (2.5,2,1.42) {$\ls^l_c = 0$};
     \draw[very thin] (lab.west) -- (1.85,2,1.30);
-    \node[anchor=west, inner sep=2pt] (neg) at (2.5,2,0.20) {$\varphi_c<0$};
+    \node[anchor=west, inner sep=2pt] (neg) at (2.5,2,0.20) {$\ls^l_c<0$};
     \draw[very thin] (neg.west) -- (2,1.1,0.45);
     \node[anchor=north] at (1.0,0,-0.08) {$\Cell{c}$};
     \node[anchor=base] (panel) at (1.0,0,-1.0) {(a)};
@@ -63,7 +63,7 @@
   \hspace{3mm}
   % ---------------------------------------------------------------- (b) one negative value
   \begin{tikzpicture}[
-      scale=0.80,
+      scale=0.68,
       line cap=round, line join=round, baseline=(panel.base)]
     \small
     \coordinate (v1) at (0.00,0.00);   % varphi_1 <= 0
@@ -93,7 +93,7 @@
   \hspace{3mm}
   % ---------------------------------------------------------------- (c) two negative values
   \begin{tikzpicture}[
-      scale=0.80,
+      scale=0.68,
       line cap=round, line join=round, baseline=(panel.base)]
     \small
     \coordinate (v1) at (0.00,0.00);   % varphi_1 <= 0
@@ -122,12 +122,12 @@
     \node[anchor=south, inner sep=2.5pt] at (v4) {$\varphi_4$};
     \node[anchor=base] (panel) at (1.55,-1.80) {(c)\ \ $\varphi_2\le 0<\varphi_3$};
   \end{tikzpicture}
-  \caption{Volume fraction of a cell of the narrow band. (a)~The plane $\varphi_c = 0$ of the
-    linear fit, with the unit normal $\mathbf{n}_c$, cuts the cell $\Cell{c}$; the side
-    $\varphi_c<0$ is shaded. The blue lines show one tetrahedron of the decomposition: cell
+  \caption{Volume fraction of a cell of the narrow band. (a)~The plane $\ls^l_c = 0$ of the
+    linear fit, with the gradient $\mathbf{m}_c$, cuts the cell $\Cell{c}$; the side
+    $\ls^l_c<0$ is shaded. The blue lines show one tetrahedron of the decomposition: cell
     centroid $\xc$, face centroid $\x_f$, and the points $\mathbf{p}_0$, $\mathbf{p}_1$ of a
     face edge. (b),~(c)~A tetrahedron with the sorted vertex values
-    $\varphi_1,\dots,\varphi_4$ and the cut $\varphi_c = 0$ (dark gray); \cref{eq:tet-fraction}
-    gives the volume fraction $\lambda_T$ of the part with $\varphi_c<0$ (light gray).}
+    $\varphi_1,\dots,\varphi_4$ and the cut $\ls^l_c = 0$ (dark gray); \cref{eq:tet-fraction}
+    gives the volume fraction $\lambda_T$ of the part with $\ls^l_c<0$ (light gray).}
   \label{fig:volume-fraction}
 \end{figure}

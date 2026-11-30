@@ -1,61 +1,54 @@
-% Section 6: the volume fraction, the curvature and the algebraic rescaling. Every statement on
-% the implementation was checked against
+% Section 6: the volume fraction, the curvature and the algebraic rescaling. Statements on the
+% implementation were checked against
 %   src/leiaLevelSet/phaseIndicator/{detrixheAslamPhaseIndicator,levelSetPlaneReconstruction}.{H,C},
 %   src/leiaLevelSet/narrowBand/signChangeNarrowBand.C,
 %   src/leiaLevelSet/semiLagrangian/cubicLatticeQuadraticWeightedLeastSquaresReconstruction.{H,C},
 %   applications/solvers/leiaSemiLagrangianLevelSetTwoPhaseFoam/{cellCentreInverseCurvature,
 %     stabilizedFootPointFaceCurvature,slAlphaEqn}.H,
 %   src/leiaLevelSet/surfaceTensionForce/reconstructedCurvature.C,
-%   src/leiaLevelSet/semiLagrangian/source/{slRescalingSource,slScheduledRescalingSource}.{H,C},
-%   src/leiaLevelSet/profile/rescaledDistance.H.
-% Symbols that this section introduces (no new macros): the linear fit m_c . x + b_c with the
-% unit normal n_c and the normalized plane varphi_c; the fraction lambda_T of a tetrahedron T;
-% the unit gradient direction \hat{g}_c of the quadratic fit, h_nn, the signed offset d_c, the
-% foot point x_Sigma, the Gaussian curvature K_c, and the interface curvature kappa_{Sigma,c}.
+%   src/leiaLevelSet/semiLagrangian/source/{slRescalingSource,slScheduledRescalingSource}.{H,C}.
+% Symbols of this section (no new macros): the linear fit psi^l_c = m_c . x + b_c; the fraction
+% lambda_T of a tetrahedron T with the sorted vertex values varphi_1..varphi_4; the unit
+% gradient direction \hat{g}_c of the quadratic fit, h_nn, the signed offset d_c, the foot point
+% x_Sigma = x_c + d_Sigma, the Gaussian curvature K_c, the interface curvature
+% kappa_{Sigma,c}, and the number n_r of rescaling instants.
 \section{Volume fraction, curvature and rescaling}
 \label{sec:geometry}
 
-The flow solver needs two quantities from the transported level-set function $\ls^{n+1}$: the
-volume fraction $\alpha_c$, for the density and the viscosity in \cref{eq:properties} and for
-the surface tension force, and the curvature $\kappa$. We compute both without the assumption
-that $\ls$ is a signed distance: a plane cuts every cell at the interface for $\alpha_c$, and
-the quadratic fit $\Pc$ of \cref{sec:transport} is differentiated for $\kappa$. A rescaling
-of $\ls$ with the derivatives of the same fit keeps the gradient of $\ls$ regular.
+This section details the last step of \cref{sec:overview}: the volume fraction $\alpha_c$
+and the curvature $\kappa$ of a level-set function that is not a signed distance, and its
+rescaling.
 
 \subsection{Volume fraction}
 \label{sec:volume-fraction}
 
-We compute $\alpha_c := \frac{1}{|\Cell{c}|}\int_{\Cell{c}}\chi\,dV$ with the method of
-\citet{detrixhe2016}, which integrates the indicator of a linear function over a tetrahedron
-in closed form. The so-called \emph{narrow band} $\mathcal{N}$ contains every cell $c$ that
-shares a face with a cell $k$ with $\ls_c\ls_k \le 0$. A cell outside of $\mathcal{N}$ has
-$\alpha_c = 1$ if $\ls_c < 0$ and $\alpha_c = 0$ otherwise. In a cell of $\mathcal{N}$, we fit
-the linear function
+We compute $\alpha_c$ with the method of \citet{detrixhe2016}, which integrates the
+indicator of a linear function over a tetrahedron in closed form. The so-called
+\emph{narrow band} $\mathcal{N}$ contains every cell $c$ that shares a face with a cell $k$
+with $\ls_c\ls_k \le 0$. A cell outside of $\mathcal{N}$ has $\alpha_c = 1$ if $\ls_c < 0$
+and $\alpha_c = 0$ otherwise. In a cell of $\mathcal{N}$, we fit the linear function
 \begin{equation}
-  \ls^l_c(\x) := \mathbf{m}_c\cdot\x + b_c, \qquad
-  \varphi_c(\x) := \frac{\ls^l_c(\x)}{\|\mathbf{m}_c\|}
-                 = \mathbf{n}_c\cdot\x + \frac{b_c}{\|\mathbf{m}_c\|},
-  \qquad \mathbf{n}_c := \frac{\mathbf{m}_c}{\|\mathbf{m}_c\|},
+  \ls^l_c(\x) := \mathbf{m}_c\cdot\x + b_c
   \label{eq:plane}
 \end{equation}
-to the cell-center values $\ls_k$ of the cell and of its face neighbors
-$k\in\mathcal{S}^{\mathrm{f}}_c$ by unweighted least squares, where $\varphi_c$ is the fit
-normalized to the unit normal $\mathbf{n}_c$ (\cref{fig:volume-fraction}a). Every face of
-the cell and every edge $(\mathbf{p}_0,\mathbf{p}_1)$ of this face give a tetrahedron $T$
-with the vertices $\xc$, $\x_f$, $\mathbf{p}_0$ and $\mathbf{p}_1$, where $\x_f$ is the face
-centroid. With the four vertex values of $\varphi_c$ sorted as
-$\varphi_1\le\varphi_2\le\varphi_3\le\varphi_4$, the fraction of $T$ with $\varphi_c < 0$ is
+to the values of $\ls$ in the cell and in its face neighbors
+$k\in\mathcal{S}^{\mathrm{f}}_c$ by unweighted least squares
+(\cref{fig:volume-fraction}a). Every face of the cell and every edge
+$(\mathbf{p}_0,\mathbf{p}_1)$ of this face give a tetrahedron $T$ with the vertices $\xc$,
+$\x_f$, $\mathbf{p}_0$ and $\mathbf{p}_1$, where $\x_f$ is the face centroid. With the
+values of $\ls^l_c$ at the four vertices sorted as
+$\varphi_1\le\varphi_2\le\varphi_3\le\varphi_4$, the fraction of $T$ with $\ls^l_c < 0$ is
 \begin{equation}
   \lambda_T =
   \begin{cases}
     1 - \dfrac{\varphi_4^3}
         {(\varphi_4-\varphi_1)(\varphi_4-\varphi_2)(\varphi_4-\varphi_3)},
-      & \varphi_3 \le 0 < \varphi_4, \\[1.6ex]
+      & \varphi_3 \le 0 < \varphi_4, \\[0.9ex]
     \dfrac{\varphi_3\varphi_4(\varphi_1^2+\varphi_1\varphi_2+\varphi_2^2)
            - \varphi_1\varphi_2(\varphi_1+\varphi_2)(\varphi_3+\varphi_4)
            + \varphi_1^2\varphi_2^2}
           {(\varphi_3-\varphi_1)(\varphi_4-\varphi_1)(\varphi_3-\varphi_2)(\varphi_4-\varphi_2)},
-      & \varphi_2 \le 0 < \varphi_3, \\[1.6ex]
+      & \varphi_2 \le 0 < \varphi_3, \\[0.9ex]
     -\dfrac{\varphi_1^3}
         {(\varphi_2-\varphi_1)(\varphi_3-\varphi_1)(\varphi_4-\varphi_1)},
       & \varphi_1 \le 0 < \varphi_2,
@@ -63,68 +56,52 @@ $\varphi_1\le\varphi_2\le\varphi_3\le\varphi_4$, the fraction of $T$ with $\varp
   \label{eq:tet-fraction}
 \end{equation}
 with $\lambda_T = 1$ for $\varphi_4\le 0$ and $\lambda_T = 0$ for $\varphi_1 > 0$
-(\cref{fig:volume-fraction}b,c). The volume fraction is the volume-weighted mean over the
-tetrahedra of the cell,
-\begin{equation}
-  \alpha_c = \frac{\sum_T \lambda_T\,|T|}{\sum_T |T|}.
-  \label{eq:alpha}
-\end{equation}
-The second case of \cref{eq:tet-fraction} is the form that we use; the expression printed in
-\citet[Eq.~(7)]{detrixhe2016} gave the fraction of the side $\varphi_c>0$ in our check
-against direct integration.
+(\cref{fig:volume-fraction}b,c), and the volume fraction is the volume-weighted mean
+$\alpha_c = \sum_T \lambda_T\,|T| / \sum_T |T|$ over the tetrahedra of the cell. The second
+case of \cref{eq:tet-fraction} is the form that we use; the expression printed in
+\citet[Eq.~(7)]{detrixhe2016} gave the fraction of the side $\ls^l_c>0$ in our check against
+direct integration.
 
 \input{fig_volume_fraction}
 
-\emph{Every expression in \cref{eq:tet-fraction} is homogeneous of degree zero in the vertex
-values: only the zero plane of the linear fit enters $\alpha_c$, and no distance property of
-$\ls$ is needed.} The closed-form fraction is the method of \citet{detrixhe2016}, which they
-report as second-order accurate; \cref{sec:verification} gives the measured volume error.
-Specific to this work are the plane fitted to cell-centered values of a level-set function
-that is not a distance, and the decomposition about the cell centroid, which is defined for
-polyhedral cells and is used here on cubes. A cell that the interface cuts near a corner,
-without a change of sign across one of its faces, is not in $\mathcal{N}$ and keeps
-$\alpha_c\in\{0,1\}$.
+Every expression in \cref{eq:tet-fraction} is homogeneous of degree zero in the vertex
+values. Therefore, only the zero plane of the linear fit enters $\alpha_c$, and no distance
+property of $\ls$ is needed. Compared to \citet{detrixhe2016}, we fit the plane to
+cell-centered values and decompose the cell about its centroid, which is defined for
+polyhedral cells. A cell that the interface cuts near a corner, without a change of sign
+across one of its faces, is not in $\mathcal{N}$ and keeps $\alpha_c\in\{0,1\}$.
 
 \subsection{Curvature}
 \label{sec:curvature}
 
-The quadratic fit $\Pc$ of \cref{eq:poly} has the gradient
-$\nabla\Pc(\dvec) = \gfit + \Hfit\,\dvec$ and the constant Hessian $\Hfit$, and
-\cref{eq:normalcurvature} applied to $\Pc$ gives
+The fit $\Pc$ of \cref{eq:poly} has the gradient $\nabla\Pc(\dvec) = \gfit + \Hfit\,\dvec$
+and the constant Hessian $\Hfit$, and \cref{eq:normalcurvature} applied to $\Pc$ gives
 \begin{equation}
   \kappa_c(\dvec) := \nabla\cdot\left(\frac{\nabla\Pc}{\|\nabla\Pc\|}\right)
   = \frac{\operatorname{tr}(\Hfit)\,\|\nabla\Pc\|^2 - \nabla\Pc\cdot\Hfit\,\nabla\Pc}
-         {\|\nabla\Pc\|^3},
+         {\|\nabla\Pc\|^3}.
   \label{eq:kappa-fit}
 \end{equation}
-where $\nabla\Pc$ is evaluated at the displacement $\dvec$ from the cell center. The value
-$\kappa_c := \kappa_c(\mathbf{0})$ is the curvature of the level set of $\Pc$ through $\xc$,
-not of the interface (\cref{fig:curvature}a). For a sphere of radius $R$ and a signed
-distance $\ls$, it is $2/(R+d)$, where $d$ is the signed distance of $\xc$ to the interface:
-an error of first order in the cell size. Two ways deliver the curvature to the interface.
+The value $\kappa_c := \kappa_c(\mathbf{0})$ is the curvature of the level set of $\Pc$
+through $\xc$, not of the interface (\cref{fig:curvature}a). For a sphere of radius $R$
+and a signed distance $\ls$, it is $2/(R+d)$ at the signed distance $d$ of $\xc$ from the
+interface, an error of first order in $h$. Two ways deliver the curvature to the interface.
 
 \emph{(i) Evaluation at the foot point.} We evaluate $\kappa_c(\dvec_\Interface)$ at the
-foot point $\x_\Interface = \xc + \dvec_\Interface$, the closest point on the zero set of
-$\Pc$ to the point that needs the curvature: the cell center or, for a face of the cell, the
-face center $\x_f$. The search alternates Newton steps along the gradient,
-$\dvec \leftarrow \dvec - \Pc(\dvec)\,\nabla\Pc/\|\nabla\Pc\|^2$, onto the zero set with
-projections of this point onto the tangent plane of the zero set and a parabola correction,
-until two successive points on the zero set agree within a tolerance, and it fails if it
-finds no foot point within the stencil radius, the largest distance of a stencil cell center
-from $\xc$. A face takes the linear interpolation of the values that its two cells give for
-the foot point of $\x_f$, the value of one cell if the search fails in the other, and the
-interpolated $\kappa_c$ if it fails in both.
-\emph{For a level-set function that is quadratic in the stencil, the fit reproduces it, and
-$\kappa_c(\dvec_\Interface)$ is the curvature of the interface at the foot point up to the
-tolerance of the iteration.} A quadratic level-set function, for example
-$\ls = \|\x - \x_0\|^2 - R^2$ for a sphere, can therefore replace the signed distance. For a
-signed distance, however, $\Hfit$ is constant and $\nabla\Pc$ hardly changes along the
-normal: $\kappa_c(\dvec_\Interface)\approx\kappa_c$, and the offset error remains.
+foot point $\x_\Interface = \xc + \dvec_\Interface$, the point on the zero set of $\Pc$
+that is closest to the point that needs the curvature, a cell center or a face center; a
+Newton iteration finds it. If $\ls$ is quadratic in the stencil, the fit reproduces it, and
+$\kappa_c(\dvec_\Interface)$ is the curvature of the interface at the foot point, up to
+the tolerance of the iteration: a quadratic level-set function, e.g.,
+$\ls = \|\x - \x_0\|^2 - R^2$ for a sphere, can replace the signed distance. For a signed
+distance, however, this evaluation does not help. Its Hessian has no component along the
+normal, so that $\nabla\Pc$ does not change between $\xc$ and the foot point, and
+$\kappa_c(\dvec_\Interface)\approx\kappa_c$.
 
-\emph{(ii) Parallel-surface correction.} If $\ls$ is close to a signed distance, its level
-sets are parallel surfaces of the interface, and a principal curvature $k_i$ of the interface
-becomes $k_i/(1 + d\,k_i)$ at the signed distance $d$. Inverted for $\kappa = k_1 + k_2$,
-this relation gives
+\emph{(ii) Parallel-surface correction.} The level sets of a signed distance are parallel
+surfaces of the interface, and a principal curvature $k_i$ of the interface becomes
+$k_i/(1 + d\,k_i)$ at the signed distance $d$. Inverted for $\kappa = k_1 + k_2$, this
+relation gives
 \begin{equation}
   \kappa_{\Interface,c} = \frac{\kappa_c - 2K_c\,d_c}{1 - d_c\,\kappa_c + K_c\,d_c^2},
   \qquad
@@ -137,32 +114,26 @@ where $K_c$ is the Gaussian curvature of the level set of $\Pc$ through $\xc$,
 $\operatorname{cof}(\Hfit)$ is the cofactor matrix of $\Hfit$, and
 $h_{nn} := \hat{\mathbf{g}}_c\cdot\Hfit\,\hat{\mathbf{g}}_c$ with
 $\hat{\mathbf{g}}_c := \gfit/\|\gfit\|$. The signed offset $d_c$ is the root of
-$\Pc(-d\,\hat{\mathbf{g}}_c) = 0$ that tends to $\ls_c/\|\gfit\|$ for $h_{nn}\to 0$, with the
-foot point $\x_\Interface = \xc - d_c\,\hat{\mathbf{g}}_c$. For the sphere above and the
-exact derivatives, $d_c = d$, $\kappa_c = 2/(R+d)$ and $K_c = 1/(R+d)^2$ return
-$\kappa_{\Interface,c} = 2/R$. The correction is applied in the cells with a full quadratic
-fit and $|\ls_c|/\|\gfit\|$ below three stencil radii; it uses $d_c = \ls_c/\|\gfit\|$ if the
-radicand falls below a fixed fraction of $\|\gfit\|^2$, and the cell keeps $\kappa_c$ if the
-magnitude of the denominator of $\kappa_{\Interface,c}$ is not above one half.
+$\Pc(-d\,\hat{\mathbf{g}}_c) = 0$ that tends to $\ls_c/\|\gfit\|$ for $h_{nn}\to 0$, with
+the foot point $\x_\Interface = \xc - d_c\,\hat{\mathbf{g}}_c$. For this sphere and exact
+derivatives, \cref{eq:parallel-inverse} returns $2/R$. The correction is not exact for a
+general $\ls$, whose level sets are not parallel surfaces, and a cell keeps $\kappa_c$ if
+the magnitude of the denominator of $\kappa_{\Interface,c}$ is not above one half.
 
 \input{fig_curvature}
 
-The surface tension force \citep{brackbill1992,francois2006} needs the curvature at the
-faces: (i) delivers it there, and (ii) is followed by the linear interpolation of the two
-cell values $\kappa_{\Interface,c}$. \Cref{eq:kappa-fit}, the relations of parallel surfaces
-and the Gaussian curvature of an implicit surface are classical differential geometry. This
-work adds their evaluation with $\gfit$ and $\Hfit$ of the fit that transports $\ls$, cell by
-cell and before the interpolation to the faces; no finite-volume operator differentiates
-$\ls$.
+The surface tension force needs the curvature at the faces: in (i), a face interpolates
+linearly between the values that its two cells give for the foot point of the face
+center, and in (ii) between the two cell values $\kappa_{\Interface,c}$. The relations
+above are classical differential geometry; this work evaluates them with $\gfit$ and
+$\Hfit$ of the fit that transports $\ls$, and no finite-volume operator differentiates it.
 
 \subsection{Algebraic rescaling}
 \label{sec:rescaling}
 
-The transport does not preserve $\|\gradls\|$: in a deforming flow, the gradient near the
-interface steepens or flattens, which degrades the quadratic fit and the plane of
-\cref{eq:plane}. Instead of solving a reinitialization equation, we rescale $\ls$
-algebraically in $\mathcal{N}$ extended by three layers of face neighbors, with one of the
-two maps
+The transport does not preserve $\|\gradls\|$ (\cref{sec:model}). As an alternative to a
+reinitialization equation, we rescale $\ls$ algebraically in $\mathcal{N}$ extended by three
+layers of face neighbors, with one of the two maps
 \begin{equation}
   \ls_c \leftarrow \frac{\ls_c}{\|\gfit\|}
   \qquad\text{or}\qquad
@@ -170,28 +141,15 @@ two maps
   \frac{2\,\ls_c}{\|\gfit\| + \sqrt{\bigl(\|\gfit\|^2 - 2\,\ls_c\,h_{nn}\bigr)^+}},
   \label{eq:rescaling}
 \end{equation}
-of first and of second order, where $\gfit$ and $h_{nn}$ belong to the fit of $\ls^{n+1}$ and
-$(\cdot)^+$ is the positive part. The second map is the offset $d_c$ of
-\cref{eq:parallel-inverse} with the positive part of the radicand: the new value estimates
-the signed distance of $\xc$ to the zero set of $\Pc$ with an error of third order in this
-distance, against second order for the first map (\cref{fig:curvature}b). All new values are
-computed before any value is assigned. A cell with a linear fit gets the first map; a cell
-with a constant fit, or with $\|\gfit\|$ below a floor, keeps its value.
-
-Both maps multiply $\ls_c$ by a positive factor, and a smooth positive factor does not
-change the zero set of $\ls$ (\cref{sec:model}). On the mesh, the sign of every cell value
-is preserved exactly, and with it $\mathcal{N}$ and the volume fractions outside of
-$\mathcal{N}$. The planes of \cref{eq:plane} are preserved only within the accuracy of the
-fit, because the factor is estimated cell by cell. The control of $\|\gradls\|$ without a
-reinitialization equation has its background in the analysis of modified level-set equations
-\citep{BotheFrickeSoga2024}; \cref{eq:rescaling} states the maps that we use.
-
-In this version, the rescaling acts at prescribed instants: the user of a study chooses the
-number $n$ of events of a run, here one or two, and the map is applied once in the first
-time step that reaches $t_k = kT/(n+1)$, $k = 1,\dots,n$, where $T$ is the end time. This is
-a limitation, not a trigger rule. We tested an automatic trigger, which applies the map if
-$\max_c\bigl|\|\gfit\| - 1\bigr|$ over the band exceeds a threshold, and discarded it: one
-event does not lower the deviation below the threshold, and the map then runs in every step.
-A deterministic trigger that its own action clears is open. The boundary values of
-\cref{sec:walls} are not rescaled, and the rescaling is not tested with an interface near a
-wall.
+of first and of second order, where $\gfit$ and $h_{nn}$ belong to the fit of $\ls^{n+1}$
+and $(\cdot)^+$ is the positive part. The second map is the offset $d_c$ of
+\cref{eq:parallel-inverse}, an estimate of the signed distance of $\xc$ to the zero set of
+$\Pc$ (\cref{fig:curvature}b). Both maps multiply $\ls_c$ by a positive factor: the sign of
+every cell value, $\mathcal{N}$ and the volume fractions outside of $\mathcal{N}$ do not
+change, whereas the planes of \cref{eq:plane} are preserved only within the accuracy of
+the fit, because the factor is estimated cell by cell. The map is applied at a prescribed
+number $n_{\mathrm{r}}$ of instants per run, in the first time step that reaches
+$t_j = jT/(n_{\mathrm{r}}+1)$, $j = 1,\dots,n_{\mathrm{r}}$, where $T$ is the end time; an
+automatic trigger is open. The construction has two limitations: the map acts in the band
+only, so that the rescaled band and the untouched far field can mismatch, and the
+boundary values of \cref{sec:walls} are not rescaled.

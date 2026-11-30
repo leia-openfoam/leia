@@ -1,77 +1,45 @@
+% Section 3: the method at the level of a blackboard lecture, in the four steps of the
+% story: what we have -> what does not work -> how we solve it -> what else is needed.
+% The update (eq:update) and the polynomial (eq:poly) are defined here; the detail sections
+% refer to them. The emphasized main idea is in the introduction, not here.
 \section{Method overview}\label{sec:overview}
 
-This section gives the complete method at the level of a blackboard lecture, before the
-details. The question is how to transport a level-set function that is not a signed
-distance on a compact stencil, and still recover the curvature of its zero level set.
-\Cref{tab:overview} lists the components and the sections that detail them.
+This section gives the complete method in four steps, which the following sections detail.
 
 \paragraph{What we have}
-The transport equation $\partial_t \ls + \v\cdot\gradls = 0$ of \cref{sec:model} states
-that $\ls$ is constant along the characteristics of $\v$. The semi-Lagrangian update
-\citep{staniforth1991,strain1999} uses this directly. For every cell $\Cell{c}$ of a mesh of cubes
-with the edge length $h$, we trace the characteristic that arrives at the cell center
-$\xc$ at $\tnn$ back to its \emph{departure point} $\xd$ at $\tn$, and we evaluate there
-a quadratic polynomial $\Pc^n$,
-\begin{equation}
-  \ls_c^{n+1} = \Pc^n(\xd - \xc),
-  \label{eq:overview-update}
-\end{equation}
-where $\ls_c^n$ is the value of $\ls$ at $\xc$ and $\tn$, and $\Pc^n$ is fitted by
-weighted least squares to the values of $\ls^n$ in the $26$ cells that share a point with
-the arrival cell $\Cell{c}$. In the interior of the mesh, this update reproduces a
-quadratic $\ls$ exactly, and a numerical evaluation of its symbol finds no amplified
-Fourier mode as long as the Courant number $\Co := \|\v\|\dt/h$ does not exceed one,
-where $\dt := \tnn - \tn$. The interior therefore needs no limiter
-(\cref{sec:transport}).
+By \cref{eq:transport}, $\ls(\xc,\tnn) = \ls(\xd,\tn)$ holds exactly for the characteristic
+that arrives at the center $\xc$ of the cell $\Cell{c}$ at $\tnn$ from its \emph{departure
+point} $\xd$ at $\tn$. The semi-Lagrangian update \citep{staniforth1991,strain1999}
+approximates $\xd$, and the value of $\ls^n$ at $\xd$ by a quadratic polynomial $\Pc^n$,
+\begin{align}
+  \ls_c^{n+1} &= \Pc^n(\xd - \xc), \label{eq:update} \\
+  \Pc(\dvec) &:= \ls_c + \gfit\cdot\dvec + \frac{1}{2}\,\dvec\cdot\Hfit\,\dvec,
+  \qquad \dvec := \x - \xc, \label{eq:poly}
+\end{align}
+where $\ls_c^n$ is the value of $\ls$ at $\xc$ and $\tn$, and $\gfit$ and the symmetric
+tensor $\Hfit$ approximate the gradient and the Hessian of $\ls$ at $\xc$. On a mesh of
+cubes with the edge length $h$, we fit $\gfit$ and $\Hfit$ by weighted least squares to the
+values of $\ls^n$ in the $26$ cells that share a point with $\Cell{c}$. In the interior of
+the mesh, this update is exact for a quadratic $\ls$, and a numerical evaluation of its
+symbol finds no amplified Fourier mode for Courant numbers $\Co := \|\v\|\dt/h$ below one,
+with $\dt := \tnn - \tn$ (\cref{sec:transport}).
 
 \paragraph{What does not work}
-A cell at the domain boundary has neighbors on one side only. If its departure point lies
-outside of its data, the polynomial is extrapolated, and the extrapolation amplifies. If
-the fit uses the cell values only, they occupy two positions in the wall-normal
-direction and do not determine the second derivative of $\ls$ normal to the wall, so the
-fit falls back to a linear one. When the flow is tangential to the wall, the resulting
-error is not carried out of the domain.
+A cell at the domain boundary has neighbors on one side only. Its data occupy two positions
+in the wall-normal direction and do not determine the second derivative of $\ls$ normal to
+the wall, and the extrapolation to a departure point outside of these data amplifies.
 
 \paragraph{How we solve it}
-The values of $\ls$ at the centers of the boundary faces, on the boundary edges and at
-the corners of the domain become additional unknowns, advected along their own
+The values of $\ls$ at the centers of the boundary faces, on the boundary edges and at the
+corners of the domain become additional unknowns, advected along their own
 characteristics. A wall cell is evaluated with a tensor-product quadratic interpolant
-through these values and the cell values, so that it has three positions in every
+through these values and the cell values, so that it has data at three positions in every
 direction, the wall included (\cref{sec:walls}).
 
 \paragraph{What else is needed}
-A two-phase flow solver needs the volume fractions and the curvature of the interface. We
-compute the volume fractions from $\ls$ with the method of Detrixhe and Aslam
-\citep{detrixhe2016}, and the curvature from the gradient $\gfit$ and the Hessian $\Hfit$
-of the polynomial that transports $\ls$. Because the transport does not keep
-$\|\gradls\| = 1$, we rescale $\ls$ algebraically at chosen instants, with a positive
-factor computed from the same $\gfit$ and $\Hfit$ (\cref{sec:geometry}).
-
-The idea behind these parts is one statement: \emph{the same compact quadratic that
-transports $\ls$ also differentiates it, so a quadratic level-set function is transported,
-and the curvature of its zero level set is recovered, without the signed-distance
-property, provided that every cell has data on both sides of its departure point.}
-
-\begin{table}[htb]
-  \centering
-  \caption{Components of the method and the sections that detail them.}
-  \label{tab:overview}
-  \small
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    Component & What it computes & Section \\
-    \midrule
-    Departure point & $\xd$, from a second-order Taylor expansion of the characteristic
-      & \ref{sec:transport} \\
-    Quadratic fit & $\gfit$ and $\Hfit$ ($9$ unknowns) from the $26$ point neighbors
-      & \ref{sec:transport} \\
-    Update & $\ls_c^{n+1} = \Pc^n(\xd - \xc)$ & \ref{sec:transport} \\
-    Boundary unknowns & $\ls$ at boundary faces, edges and corners; the interpolant of a
-      wall cell & \ref{sec:walls} \\
-    Volume fraction & $\alpha_c$ from $\ls$ \citep{detrixhe2016} & \ref{sec:geometry} \\
-    Curvature & $\kappa$ from $\gfit$ and $\Hfit$ & \ref{sec:geometry} \\
-    Rescaling & $\ls_c$ times a positive factor from $\gfit$ and $\Hfit$, at chosen
-      instants & \ref{sec:geometry} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+The flow solver needs the volume fractions and the curvature of the interface. We compute
+the volume fractions from a plane that is fitted to $\ls$ in every cell at the interface
+\citep{detrixhe2016}, and the curvature from $\gfit$ and $\Hfit$ of the polynomial that
+transports $\ls$. Because the transport does not keep $\|\gradls\| = 1$, $\ls$ can be
+rescaled algebraically at prescribed instants, with a positive factor from the same $\gfit$
+and $\Hfit$ (\cref{sec:geometry}).

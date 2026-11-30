@@ -4,7 +4,7 @@
 % is negative inside, positive outside, and not a signed distance.
 \begin{figure}[htb]
   \centering
-  \begin{tikzpicture}[scale=0.92,
+  \begin{tikzpicture}[scale=0.72,
       >={Stealth[length=1.9mm,width=1.4mm]},
       line cap=round, line join=round,
       lab/.style={inner sep=1.5pt, fill=white, fill opacity=0.9, text opacity=1},
@@ -58,11 +58,11 @@
     \fill (Lin) circle (0.8pt);
     \fill (Lout) circle (0.8pt);
   \end{tikzpicture}
-  \caption{Two-phase flow domain $\Omega$ with the boundary $\partial\Omega$: the droplet
-    $\Omega^-(t)$ (gray), where the level-set function $\ls$ is negative, the surrounding
-    phase $\Omega^+(t)$, where $\ls$ is positive, the interface $\Interface(t)$ as the zero
-    level set of $\ls$ (solid line), and the interface normal $\nSigma$, which points out of
-    $\Omega^-(t)$. The dashed lines are level sets $\ls=\text{const.}\neq 0$. Their distance
-    is not uniform, because $\ls$ is not required to be a signed distance.}
+  \caption{Two-phase flow domain $\Omega$ with the boundary $\partial\Omega$: the phase
+    $\Omega^-(t)$ (gray), where the level-set function $\ls$ is negative, the phase
+    $\Omega^+(t)$, where $\ls$ is positive, and the interface $\Interface(t)$ (solid line)
+    with the normal $\nSigma$, which points out of $\Omega^-(t)$. The level sets
+    $\ls=\text{const.}\neq 0$ (dashed lines) are not equidistant: $\ls$ is not required to
+    be a signed distance.}
   \label{fig:domain}
 \end{figure}

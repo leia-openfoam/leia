@@ -4,7 +4,7 @@
   \centering
   \colorlet{slaccent}{blue!65!black}
   \begin{tikzpicture}[
-      x=1.38cm, y=1.38cm, >={Stealth[length=1.6mm,width=1.2mm]},
+      x=1.32cm, y=1.32cm, >={Stealth[length=1.6mm,width=1.2mm]},
       cellline/.style={gray!60, line width=0.3pt},
       ctr/.style={circle, fill=black, inner sep=0pt, minimum size=3.2pt},
       nbr/.style={circle, fill=gray!65, inner sep=0pt, minimum size=3.2pt},
@@ -61,7 +61,7 @@
     \end{scope}
 
     % ================= (b) quadratic fit =================
-    \begin{scope}[xshift=5.15cm]
+    \begin{scope}[xshift=5.1cm]
       \fill[gray!14] (0,0) rectangle (3,3);
       \fill[white] (1,1) rectangle (2,2);
       \pic {slpatch};
@@ -82,7 +82,7 @@
     \end{scope}
 
     % ================= (c) evaluation =================
-    \begin{scope}[xshift=10.3cm]
+    \begin{scope}[xshift=10.2cm]
       % the cube spanned by the stencil centers: the data of the arrival cell
       \fill[slaccent!8] (0.5,0.5) rectangle (2.5,2.5);
       \pic {slpatch};
@@ -109,16 +109,14 @@
         {$\ls_c^{n+1} = \Pc^n(\xd - \xc)$ \quad\labelcref{eq:update}};
     \end{scope}
   \end{tikzpicture}
-  \caption{One semi-Lagrangian step for the cell $\Cell{c}$, on a two-dimensional slice
-    of the three-dimensional stencil. (a) The characteristic (blue curve) that arrives at
-    the cell center $\xc$ is traced back to the departure point $\xd$ (open circle): the
-    dashed line is the first-order displacement, the short arrow the correction with the
-    acceleration $\mathbf{a}_c$, which uses the velocities $\v_k^{n+1}$ of the face
-    neighbors (gray arrows). (b) The polynomial $\Pc^n$ is fitted to the values
-    $\ls_k^n$ at the centers $\x_k$ (gray dots) of the stencil $\mathcal{S}_c$ (shaded):
-    $8$ cells in the slice, $26$ in three dimensions. (c) The new value $\ls_c^{n+1}$ is
-    the value of $\Pc^n$ (gray level curves) at $\xd$. For $\Co \le 1$, $\xd$ lies in
-    the cube spanned by the stencil centers (shaded, half edge length $h$), so that
-    $\Pc^n$ interpolates.}
+  \caption{One semi-Lagrangian step for the cell $\Cell{c}$, on a slice of the
+    three-dimensional stencil. (a) The characteristic (blue curve) from the
+    departure point $\xd$ (open circle) to the cell center $\xc$: first-order displacement
+    (dashed line) and correction with the acceleration $\mathbf{a}_c$ (short arrow), which
+    uses the velocities $\v_k^{n+1}$ of the face neighbors (gray arrows). (b) The fit of
+    $\Pc^n$ to the values $\ls_k^n$ at the centers $\x_k$ (gray dots) of the stencil
+    $\mathcal{S}_c$ (shaded). (c) The value of $\Pc^n$ (gray level curves) at $\xd$, which
+    lies in the cube spanned by the stencil centers (shaded, half edge length $h$) for
+    $\Co < 1$.}
   \label{fig:sl-step}
 \end{figure}
