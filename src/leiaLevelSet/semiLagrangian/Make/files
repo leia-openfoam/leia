@@ -39,6 +39,7 @@ source/slSource.C
 source/slGradientControlSource.C
 source/slRescalingSource.C
 source/slScheduledRescalingSource.C
+source/slFootPointRescalingSource.C
 source/slConstantRescalingSource.C
 
 leiaStamp_leiaSemiLagrangian.C

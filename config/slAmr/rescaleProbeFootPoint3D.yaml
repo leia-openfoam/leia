@@ -1,0 +1,51 @@
+# ============================================================================
+# RESCALING PROBE 3, FOR THE SUPERVISOR, NOT FOR THE PRE-PRINT (2026-11-30): a HIGHER-ORDER
+# map. At the event, psi of a cell becomes the signed distance of the cell centre to the
+# zero set of the cell's quadratic fit (stabilized foot-point algorithm), the exact
+# distance to the fit, instead of the root along the gradient direction. A cell without a
+# foot point keeps its value. Shear flow, N = 64, unit-cube fit, one event at T/2,
+# T = 0.75 and T = 3, quadratic and signed-distance level set.
+# Reference without an event (MEASURED): T = 0.75: 3.82e-4 (quadratic), 7.07e-4 (distance);
+# T = 3: 5.48e-3, 1.78e-2. The second-order map gave 1.2e-1 / 9.8e-2 at T = 0.75.
+# PRE-REGISTERED READ-OUT (before the run). HYPOTHESIS: the order of the map is not the
+# cause of the failure; the cause is the mismatch between the cells that the map changes
+# and the cells that it does not. PREDICTION: the shape error at T = 0.75 stays above 10
+# times the arm without an event. FALSIFIED (the order was the cause) if it is within 3
+# times of that arm.
+# ============================================================================
+study_name: rescaleProbeFootPoint3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64']
+  CFL: ['0.3']
+  END_TIME: ['0.75', '3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [scheduledFootPointRescaling]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['1']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
