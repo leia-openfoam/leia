@@ -31,7 +31,9 @@ def main():
     times = sorted([d for d in os.listdir(case) if re.fullmatch(r"[0-9.e+-]+", d)], key=float)
     t = times[-1]
     psi = read_field(f"{case}/{t}/psi"); C = read_field(f"{case}/{t}/C")
-    h = float(np.min(np.diff(np.unique(np.round(C[:, 0], 12)))))
+    # cell size: the median spacing of the distinct x coordinates (rounded: the centres of a
+    # mesh with h not a power of 1/2 differ in the last digits)
+    h = float(np.median(np.diff(np.unique(np.round(C[:, 0], 9)))))
     r = np.linalg.norm(C - c, axis=1)
     e = np.abs(psi - (r*r - R*R)/(2*R))/h
     lo = C.min(axis=0); hi = C.max(axis=0)
