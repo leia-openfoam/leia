@@ -1,0 +1,57 @@
+# ============================================================================
+# PRE-PRINT, VERSION 1 (2026-12-01): THE RUNG N = 256 OF THE 3Dshear LADDER. Question of the
+# supervisor (review of 2026-11-30): do the shear and the deformation flow reach a higher
+# order on a finer mesh. The config equals paperShearUnitCube3D (unit-cube fit, standard
+# boundary data, taylorCellGradient, no limiter, no rescaling, CFL 0.3, T = 3, np 16); only
+# N_CELLS changes. N = 64 is the control of the binaries: paperShearUnitCube3D ran
+# on the binaries of 92d8b077, this study runs on the binaries of the clone leia-amr-d
+# (5c3ca7b8, which added one RTS class that this config does not select).
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL and volume error
+# E_VOL_ALPHA_REL at T:
+#   S1  every arm completes.
+#   S2  CONTROL: the N = 64 arms equal the N = 64 arms of paperShearUnitCube3D (binaries of
+#       92d8b077) in every column except the two elapsed-time columns, tolerance 0. If
+#       they differ, the N = 256 rung is not on the same method state as the ladder, and
+#       the whole ladder is re-run on the present binaries.
+#   S3  the order of the shape error between N = 128 and N = 256 is >= 1.8 in both arms
+#       (N = 128 values: quadratic 7.80e-4, distance 2.10e-3). HYPOTHESIS: the order falls
+#       from the pre-asymptotic values (2.81, 3.08) toward 2.
+#   FALSIFIED if an arm diverges or an order (N = 128 to 256) is below 1.5: then the
+#   orders of the coarser rungs do not continue, and the pre-print says so.
+# ============================================================================
+study_name: paperShearUnitCubeN256
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64', '256']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

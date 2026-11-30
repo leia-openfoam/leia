@@ -1,0 +1,60 @@
+# ============================================================================
+# PRE-PRINT, VERSION 1 (2026-12-01): THE RUNG N = 256 OF THE 3Ddeformation LADDER. Question of the
+# supervisor (review of 2026-11-30): do the shear and the deformation flow reach a higher
+# order on a finer mesh. The config equals paperDeformationUnitCube3D (unit-cube fit, standard
+# boundary data, taylorCellGradient, no limiter, no rescaling, CFL 0.3, T = 3, np 16); only
+# N_CELLS changes. N = 64 is the control of the binaries: paperDeformationUnitCube3D ran
+# on the binaries of 92d8b077, this study runs on the binaries of the clone leia-amr-d
+# (5c3ca7b8, which added one RTS class that this config does not select).
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL and volume error
+# E_VOL_ALPHA_REL at T:
+#   D1  every arm completes.
+#   D2  CONTROL: the N = 64 arms equal the N = 64 arms of paperDeformationUnitCube3D
+#       (binaries of 92d8b077) in every column except the two elapsed-time columns,
+#       tolerance 0. If they differ, the whole ladder is re-run on the present binaries.
+#   D3  the order of the shape error between N = 128 and N = 256 is above the order between
+#       N = 64 and N = 128 in both arms (1.40 quadratic, 1.47 distance; N = 128 values
+#       5.81e-2 and 3.68e-2). HYPOTHESIS (the earlier ladder with the uncached fit gave
+#       1.53 and 1.73 on the rungs to N = 128 and N = 160): the thin sheet of this flow at
+#       T/2 is under-resolved, and the order rises with N.
+#   D4  the order (N = 128 to 256) is >= 1.7 in both arms.
+#   FALSIFIED if an arm diverges, or if the order (N = 128 to 256) is not above the order
+#   (N = 64 to 128) in either arm: then the under-resolution is not the explanation that
+#   this rung supports, and the pre-print states the orders without it.
+# ============================================================================
+study_name: paperDeformationUnitCubeN256
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64', '256']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
