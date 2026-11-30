@@ -1,0 +1,25 @@
+flow,study,arm,N,h,metric,value,order
+shear flow,paperShearUnitCube3D,quadratic,32,0.03125,E_GEOM_ALPHA_REL,0.039174627223,
+shear flow,paperShearUnitCube3D,distance,32,0.03125,E_GEOM_ALPHA_REL,0.0787598615886,
+shear flow,paperShearUnitCube3D,quadratic,32,0.03125,E_VOL_ALPHA_REL,0.0131646483825,
+shear flow,paperShearUnitCube3D,distance,32,0.03125,E_VOL_ALPHA_REL,0.0197986638669,
+shear flow,paperShearUnitCube3D,quadratic,64,0.015625,E_GEOM_ALPHA_REL,0.00547863186614,2.8380319755399346
+shear flow,paperShearUnitCube3D,distance,64,0.015625,E_GEOM_ALPHA_REL,0.0178187496425,2.144064470652817
+shear flow,paperShearUnitCube3D,quadratic,64,0.015625,E_VOL_ALPHA_REL,0.00115140713615,3.515199024647014
+shear flow,paperShearUnitCube3D,distance,64,0.015625,E_VOL_ALPHA_REL,0.00331245772303,2.5794291251930797
+shear flow,paperShearUnitCube3D,quadratic,128,0.0078125,E_GEOM_ALPHA_REL,0.000779893238421,2.8124671173549136
+shear flow,paperShearUnitCube3D,distance,128,0.0078125,E_GEOM_ALPHA_REL,0.00210283641866,3.0829875740810846
+shear flow,paperShearUnitCube3D,quadratic,128,0.0078125,E_VOL_ALPHA_REL,0.000152271202088,2.918683032251171
+shear flow,paperShearUnitCube3D,distance,128,0.0078125,E_VOL_ALPHA_REL,0.000208460355972,3.990057091746185
+deformation flow,paperDeformationUnitCube3D,quadratic,32,0.03125,E_GEOM_ALPHA_REL,0.378938339673,
+deformation flow,paperDeformationUnitCube3D,distance,32,0.03125,E_GEOM_ALPHA_REL,0.262129604033,
+deformation flow,paperDeformationUnitCube3D,quadratic,32,0.03125,E_VOL_ALPHA_REL,0.0842077437639,
+deformation flow,paperDeformationUnitCube3D,distance,32,0.03125,E_VOL_ALPHA_REL,0.106156054671,
+deformation flow,paperDeformationUnitCube3D,quadratic,64,0.015625,E_GEOM_ALPHA_REL,0.153176878609,1.3067645690493983
+deformation flow,paperDeformationUnitCube3D,distance,64,0.015625,E_GEOM_ALPHA_REL,0.102118659148,1.3600337960618174
+deformation flow,paperDeformationUnitCube3D,quadratic,64,0.015625,E_VOL_ALPHA_REL,0.0343479737031,1.2937279176112784
+deformation flow,paperDeformationUnitCube3D,distance,64,0.015625,E_VOL_ALPHA_REL,0.0234094910026,2.181021187435565
+deformation flow,paperDeformationUnitCube3D,quadratic,128,0.0078125,E_GEOM_ALPHA_REL,0.0581262827864,1.3979359897396169
+deformation flow,paperDeformationUnitCube3D,distance,128,0.0078125,E_GEOM_ALPHA_REL,0.0367581304232,1.4741112040675879
+deformation flow,paperDeformationUnitCube3D,quadratic,128,0.0078125,E_VOL_ALPHA_REL,0.018993481846,0.8547205907387139
+deformation flow,paperDeformationUnitCube3D,distance,128,0.0078125,E_VOL_ALPHA_REL,0.00847338303542,1.4660835739519513

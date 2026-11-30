@@ -877,6 +877,129 @@ def table_volume_fraction(studies_dir, out, radius=None, axes=None):
 
 # ----------------------------------------------------------------------------- driver
 
+# ----------------------------------------------------------------------------- T9, T10
+LADDER_STUDIES = (("shear flow", "paperShearUnitCube3D"),
+                  ("deformation flow", "paperDeformationUnitCube3D"))
+PROFILE_ARM = {"quadraticSphere": "quadratic", "signedDistance": "distance"}
+
+
+def _final_errors(case):
+    rows = case_csv(case, SOLVER_CSV)
+    last = last_row(rows, "E_GEOM_ALPHA_REL") if rows else None
+    if last is None:
+        return None
+    ev = _f(last.get("E_VOL_ALPHA_REL"))
+    return {"TIME": _f(last.get("TIME")), "E_GEOM_ALPHA_REL": _f(last.get("E_GEOM_ALPHA_REL")),
+            "E_VOL_ALPHA_REL": abs(ev) if ev is not None else None}
+
+
+def table_advection_ladders(studies_dir, out):
+    """T9: the shear and the deformation ladder with the unit-cube fit and the standard
+    boundary data, arms: the quadratic level set and the signed distance (token PROFILE).
+    Shape error E_GEOM_ALPHA_REL and volume error |E_VOL_ALPHA_REL| at T with the observed
+    orders between consecutive rungs."""
+    recs, metas, body = [], [], []
+    for flow, study in LADDER_STUDIES:
+        arms = {}
+        for case in study_cases(studies_dir, study):
+            tok, meta = load_params(case)
+            n, end = n_cells(tok), _f(tok.get("END_TIME"))
+            arm = PROFILE_ARM.get(str(tok.get("PROFILE")))
+            fe = _final_errors(case)
+            if not n or arm is None or fe is None:
+                continue
+            if end and abs(fe["TIME"] - end) > 1e-6 * end:
+                note(f"{_rel(case)}: not at END_TIME, skipped")
+                continue
+            metas.append(meta)
+            arms.setdefault(arm, {})[n] = fe
+        if not arms:
+            continue
+        ns = sorted({n for a in arms.values() for n in a})
+        body.append(block_header(9, flow))
+        prev = {}
+        for n in ns:
+            row = [f"${n}$"]
+            for key in ("E_GEOM_ALPHA_REL", "E_VOL_ALPHA_REL"):
+                for arm in ("quadratic", "distance"):
+                    e = arms.get(arm, {}).get(n, {}).get(key)
+                    pe, pn = prev.get((arm, key), (None, None))
+                    o = order(pe, e, 1.0 / pn, 1.0 / n) if pe and e and pn else None
+                    row += [tex_num(e), tex_order(o)]
+                    recs.append({"flow": flow, "study": study, "arm": arm, "N": n,
+                                 "h": 1.0 / n, "metric": key, "value": e, "order": o})
+                    if e:
+                        prev[(arm, key)] = (e, n)
+            body.append(row)
+    if not recs:
+        note("advection_ladders: no data, table skipped")
+        return False
+    write_csv(os.path.join(out, "advection_ladders.csv"),
+              ["flow", "study", "arm", "N", "h", "metric", "value", "order"], recs)
+    head = [["", r"\multicolumn{4}{c}{shape error $\Eg$}",
+             r"\multicolumn{4}{c}{volume error $\Ev$}"],
+            ["$N$", "quadratic", "order", "distance", "order",
+             "quadratic", "order", "distance", "order"]]
+    write_tex(os.path.join(out, "advection_ladders.tex"), "rrrrrrrrr", head, body,
+              f"studies {', '.join(s for _, s in LADDER_STUDIES)}; commits {git_commits(metas)}",
+              cmidrules=r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}")
+    return True
+
+
+PROBE_STUDIES = ("paperRescaleProbeShear3D", "paperRescaleProbeDeformation3D",
+                 "paperRescaleProbeRegion3D")
+
+
+def table_rescaling_probe(studies_dir, out, end_time=0.75):
+    """T10: one rescaling event at T/2 of the flows with the short period T = end_time,
+    N = 64, unit-cube fit: shape error without the event and with it, for the region of the
+    map (the band of 3 layers, or the whole domain) and its order. A negative result."""
+    cell, metas, recs = {}, [], []
+    for study in PROBE_STUDIES:
+        flow = "deformation" if "Deformation" in study else "shear"
+        for case in study_cases(studies_dir, study):
+            tok, meta = load_params(case)
+            end = _f(tok.get("END_TIME"))
+            if end is None or abs(end - end_time) > 1e-9:
+                continue
+            arm = PROFILE_ARM.get(str(tok.get("PROFILE")))
+            fe = _final_errors(case)
+            if arm is None or fe is None:
+                continue
+            ev = rescale_events(tok)
+            layers = int(_f(tok.get("SL_RESCALE_BAND_LAYERS")) or 3)
+            order_ = str(tok.get("SL_RESCALE_ORDER", "second"))
+            key = "none" if ev == 0 else f"{'band' if layers <= 3 else 'domain'}-{order_}"
+            metas.append(meta)
+            cell[(flow, arm, key)] = fe["E_GEOM_ALPHA_REL"]
+            recs.append({"flow": flow, "study": study, "arm": arm, "END_TIME": end,
+                         "events": ev, "bandLayers": layers, "order": order_, "variant": key,
+                         "E_GEOM_ALPHA_REL": fe["E_GEOM_ALPHA_REL"],
+                         "E_VOL_ALPHA_REL": fe["E_VOL_ALPHA_REL"]})
+    if not recs:
+        note("rescaling_probe: no data, table skipped")
+        return False
+    write_csv(os.path.join(out, "rescaling_probe.csv"),
+              ["flow", "study", "arm", "END_TIME", "events", "bandLayers", "order", "variant",
+               "E_GEOM_ALPHA_REL", "E_VOL_ALPHA_REL"], recs)
+    cols = ("none", "band-first", "band-second", "domain-first", "domain-second")
+    body = []
+    for flow in ("shear", "deformation"):
+        for arm in ("quadratic", "distance"):
+            if not any((flow, arm, c) in cell for c in cols):
+                continue
+            body.append([flow, arm] + [tex_num(cell.get((flow, arm, c))) for c in cols])
+    head = [["", "", "", r"\multicolumn{2}{c}{band of 3 layers}",
+             r"\multicolumn{2}{c}{whole domain}"],
+            ["flow", "level set", "no event", "first order", "second order",
+             "first order", "second order"]]
+    write_tex(os.path.join(out, "rescaling_probe.tex"), "llrrrrr", head, body,
+              f"studies {', '.join(PROBE_STUDIES)}; commits {git_commits(metas)}",
+              cmidrules=r"\cmidrule(lr){4-5}\cmidrule(lr){6-7}")
+    return True
+
+
+
 def make_all(studies_dir, out, history_rows=600, radius=None, axes=None, floor=ORDER_FLOOR):
     done = {
         "translation_exact": table_translation_exact(studies_dir, out),
@@ -892,6 +1015,8 @@ def make_all(studies_dir, out, history_rows=600, radius=None, axes=None, floor=O
                                                   CURV_ELLIPSOID, "PSI_SURFACE", ELLIPSOID_ARM,
                                                   relative=False, floor=floor)
     done["volume_fraction"] = table_volume_fraction(studies_dir, out, radius, axes)
+    done["advection_ladders"] = table_advection_ladders(studies_dir, out)
+    done["rescaling_probe"] = table_rescaling_probe(studies_dir, out)
     note("tables written: " + (", ".join(k for k, v in done.items() if v) or "none")
          + "; skipped: " + (", ".join(k for k, v in done.items() if not v) or "none"))
     return done
@@ -1056,7 +1181,9 @@ def self_test(out=None, history_rows=600):
         _synthetic_tree(studies)
         tables = out or os.path.join(tmp, "tables")
         done = make_all(studies, tables, history_rows)
-        assert all(done.values()), f"a table was skipped on the full tree: {done}"
+        # the synthetic tree has no unit-cube ladder and no rescaling probe studies (T9, T10)
+        core = {k: v for k, v in done.items() if k not in ("advection_ladders", "rescaling_probe")}
+        assert all(core.values()), f"a table was skipped on the full tree: {done}"
         names = ["translation_exact", "rotation_dt", "rotation_ladder", "shear", "deformation",
                  "curvature_sphere", "curvature_ellipsoid", "volume_fraction"]
         for n in names:
