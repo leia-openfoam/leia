@@ -1,0 +1,45 @@
+# ============================================================================
+# THE QUADRATIC ARM OF paperShearUnitCubeN256, STARTED IN PARALLEL (2026-12-01). MEASURED: one
+# N = 256 arm of the shear flow takes about 3.2 hours on 16 ranks, and the study
+# paperShearUnitCubeN256 runs its two arms one after the other. This study is the same case
+# (N = 256, quadratic level set, every token equal) in the clone leia-amr-c, whose binaries
+# are built from the same source as those of leia-amr-d (no source change between 5c3ca7b8
+# and ee6c1270). The read-out is the one of paperShearUnitCubeN256 (S1, S3); its N = 64
+# control arms are finished there.
+# ============================================================================
+study_name: paperShearUnitCubeN256q
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['256']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
