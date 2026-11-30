@@ -33,9 +33,13 @@ Description
     axes along x, y, z, whose wall faces are normal to those axes, and whose 27
     points exist at its own level. Every other wall cell keeps the base fit and
     is counted in the log. The unstructured formulation is a roadmap item
-    (plan section 6 item 9). Static meshes only: after a topology change the
-    owner constructs a new object, and the boundary values start again from
-    the patch values.
+    (plan section 6 item 9). Dynamic meshes (since 2026-12-01): the
+    boundary values are fields of the mesh registry, which the mesh maps. A
+    wall cell that the mesh refines or merges does not keep its transported
+    boundary values: they are set again from the boundary data (exact where
+    the patch prescribes psi, the first values of the class otherwise). So the
+    wall cells should not change: use the refinement band `interfaceAndWalls`,
+    which keeps the boundary layers at the finest level.
 
     Requires the direct corrector: advanceBoundary uses the interpolants of
     psi^n that update() built.
@@ -87,8 +91,18 @@ protected:
     //- The values of the 27 points of every tensor cell, gathered in update().
     List<FixedList<scalar, 27>> tVal_;
 
-    //- Boundary state: the value of each kind (1..7) owned by a cell.
-    PtrList<volScalarField> state_;
+    //- Boundary state: the value of each kind (1..7) owned by a cell. The
+    //  fields belong to the registry of the mesh (wallTensorState1..7), so
+    //  that a dynamic mesh maps them and an object that is constructed after
+    //  a change of the mesh finds them (since 2026-12-01).
+    UPtrList<volScalarField> state_;
+
+    //- The cell size at which the boundary state of a cell was set (registry
+    //  field wallTensorStateH, zero: never). The mesh maps it with the state.
+    //  A cell whose size differs from this value was made by a refinement or
+    //  a merge: its mapped state is not used, and update() sets it again from
+    //  the boundary data (initialiseState).
+    volScalarField* stateH_;
 
     //- The state of the raw stencil entries, collected in update().
     List<List<List<scalar>>> stState_;
@@ -100,7 +114,6 @@ protected:
     List<List<vector>> stC_;
 
     bool wallBuilt_;
-    bool stateSet_;
     bool wallReported_;
 
     //- Counters of the last step.
@@ -132,8 +145,10 @@ protected:
         const List<FixedList<scalar, 3>>& faceNew
     ) const;
 
-    //- Set the boundary state from the patch values of psi (the first call).
-    void initialiseState(const volScalarField& psi);
+    //- Set the boundary state of the cells `need` from the boundary data of
+    //  psi: all tensor cells at the first call; on a dynamic mesh the cells
+    //  that a change of the mesh made.
+    void initialiseState(const volScalarField& psi, const boolList& need);
 
     // Hooks of a derived class (added 2026-12-01, inert in this class)
 

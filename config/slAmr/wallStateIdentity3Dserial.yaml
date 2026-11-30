@@ -1,0 +1,80 @@
+# ============================================================================
+# INERTNESS GATE (2026-12-01) of two changes for the dynamic mesh: the boundary state of
+# cubicLatticeWallTensor is kept in fields of the mesh registry (with the cell size at which
+# it was set), and the refinement band is a family with the root slRefinementBand::New in
+# the solver. On a static mesh neither must change a result. The config equals
+# wallTensorExact3Dserial (serial, N = 32 and 64), with the base class and the derived class.
+# PRE-REGISTERED READ-OUT (before the run):
+#   I1  the four arms equal the CSVs of wallTensorExact3Dserial (binaries before the hooks
+#       and before this change) in every column except the two elapsed-time columns,
+#       tolerance 0.
+#   FALSIFIED if any column differs.
+# ============================================================================
+study_name: wallStateIdentity3Dserial
+case: 3Dtranslation
+mesh: hex
+mode: serial
+np: 1
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC:
+  - rigidMotionProfile
+  N_CELLS:
+  - '32'
+  - '64'
+  CFL:
+  - '0.5'
+  END_TIME:
+  - '1.6'
+  OSCILLATION:
+  - 'off'
+  END_REFERENCE:
+  - translate
+  ADVECTION:
+  - semiLagrangian
+  PHASE_INDICATOR:
+  - detrixheAslam
+  PROFILE:
+  - quadraticSphere
+  SL_SCHEME:
+  - pointValue
+  SL_RECONSTRUCTION:
+  - cubicLatticeWallTensor
+  - cubicLatticeWallTensorKeptInflow
+  SL_VALUE_BOUND:
+  - none
+  SL_LIMITER:
+  - none
+  SL_FOOT_INTEGRATOR:
+  - taylor
+  SL_STENCIL_BOUNDARY_FACES:
+  - inflowOnly
+  SL_STENCIL:
+  - point
+  SL_CLIP:
+  - 'false'
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  SL_SOURCE:
+  - none
+  FLUX_PROJECTION:
+  - none
+  SDPLS_SOURCE:
+  - noSource
+  SOURCE_SCHEME:
+  - explicit
+  DYNAMIC_MESH:
+  - staticMesh
+  SL_MESH_TRANSFER:
+  - none
+  PURGE_WRITE:
+  - '2'
+  REPORT_WRITE_ONLY:
+  - 'false'
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

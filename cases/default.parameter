@@ -356,6 +356,12 @@ DYNAMIC_MESH staticMesh; // constant/dynamicMeshDict of 3Dtranslation, 3Dshear, 
                         // before 2026-11-23) | blastAMR (adaptive refinement with load
                         // balancing, a uniform band of finest cells around the interface).
                         // Measured: open, STATUS 11.44.
+SL_REFINEMENT_BAND interface; // levelSet.semiLagrangian.refinementBand, read on a dynamic
+                        // mesh only: interface (default, the band of 6 finest layers around
+                        // the interface, as before 2026-12-01) | interfaceAndWalls (in
+                        // addition 2 finest layers at the domain boundary, so that no 2:1
+                        // transition touches a wall; needed by cubicLatticeWallTensor on a
+                        // dynamic mesh). Measured: STATUS 11.47.
 SL_MESH_TRANSFER none;  // levelSet.semiLagrangian.meshTransfer: none | quadraticFit (psi on
                         // new child cells and merged cells from the quadratic fit, exact
                         // for a quadratic field). Read on a dynamic mesh only.

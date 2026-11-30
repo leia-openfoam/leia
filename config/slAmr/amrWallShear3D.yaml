@@ -1,0 +1,53 @@
+# ============================================================================
+# DYNAMIC AMR WITH THE WALL RULE ON THE SHEAR FLOW (2026-12-01). The config equals
+# amrShear3D (base N = 16 and 32, two levels) with the reconstruction
+# cubicLatticeWallTensorKeptInflow (advected boundary values; a boundary point without a
+# datum keeps its value) and the refinement band interfaceAndWalls (2 finest layers at the
+# domain boundary). The patches of this case give no datum (zeroGradient).
+# CONTROLS: amrShear3D (the same mesh rule without the wall layers, unit-cube fit with the
+# zero-gradient face values as data) and the uniform ladder paperShearUnitCube3D.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL at T:
+#   W1  every arm completes.
+#   W2  the shape error is at most 1.5 times the uniform control with the same finest cell
+#       size (N = 64 and 128 of paperShearUnitCube3D), in both arms.
+#   FALSIFIED if an arm diverges or a shape error is above 3 times the uniform control.
+# ============================================================================
+study_name: amrWallShear3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16', '32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensorKeptInflow]
+  SL_REFINEMENT_BAND: [interfaceAndWalls]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMR]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

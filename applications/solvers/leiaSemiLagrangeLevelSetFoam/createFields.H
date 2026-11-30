@@ -99,7 +99,7 @@ autoPtr<profile> referenceProfile;
 vector referenceShift(Zero);
 if (dynamicMesh)
 {
-    refinementBand.reset(new slRefinementBand(mesh));
+    refinementBand = slRefinementBand::New(mesh);   // default `interface` (inert)
     const dictionary& lsDict = mesh.solutionDict().subDict("levelSet");
     const dictionary& surfDict = lsDict.subDict("implicitSurface");
     referenceSurface = implicitSurface::New(surfDict.get<word>("type"), surfDict);

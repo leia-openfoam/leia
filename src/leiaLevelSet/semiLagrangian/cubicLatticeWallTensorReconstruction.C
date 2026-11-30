@@ -285,22 +285,50 @@ void Foam::cubicLatticeWallTensorReconstruction::buildWall()
         if (returnReduce(nPruned, sumOp<label>()) == 0) { break; }
     }
 
-    // -- the state fields (index 1..7)
+    // -- the state fields (index 1..7): fields of the mesh registry. If they
+    //    exist, an earlier object of this run set them and the mesh mapped them
+    //    through its changes; they are the boundary state.
     state_.setSize(8);
+    label nFound = 0;
     for (label k = 1; k < 8; ++k)
     {
-        state_.set
-        (
-            k,
-            new volScalarField
+        const word name("wallTensorState" + Foam::name(k));
+        volScalarField* fPtr = mesh_.getObjectPtr<volScalarField>(name);
+        if (fPtr)
+        {
+            ++nFound;
+        }
+        else
+        {
+            fPtr = new volScalarField
             (
-                IOobject("wallTensorState" + Foam::name(k), mesh_.time().timeName(),
-                         mesh_, IOobject::NO_READ, IOobject::NO_WRITE,
-                         IOobject::NO_REGISTER),
+                IOobject(name, mesh_.time().timeName(), mesh_,
+                         IOobject::NO_READ, IOobject::NO_WRITE,
+                         IOobject::REGISTER),
                 mesh_, dimensionedScalar(dimLength, 0),
                 calculatedFvPatchScalarField::typeName
-            )
+            );
+            fPtr->store();
+        }
+        state_.set(k, fPtr);
+    }
+    if (nFound != 0 && nFound != 7)
+    {
+        FatalErrorInFunction
+            << nFound << " of the 7 boundary state fields exist"
+            << exit(FatalError);
+    }
+    stateH_ = mesh_.getObjectPtr<volScalarField>("wallTensorStateH");
+    if (!stateH_)
+    {
+        stateH_ = new volScalarField
+        (
+            IOobject("wallTensorStateH", mesh_.time().timeName(), mesh_,
+                     IOobject::NO_READ, IOobject::NO_WRITE, IOobject::REGISTER),
+            mesh_, dimensionedScalar(dimLength, 0),
+            calculatedFvPatchScalarField::typeName
         );
+        stateH_->store();
     }
     stState_.setSize(8);
     tVal_.setSize(nCells);
@@ -351,7 +379,8 @@ Foam::scalar Foam::cubicLatticeWallTensorReconstruction::tensorValue
 
 void Foam::cubicLatticeWallTensorReconstruction::initialiseState
 (
-    const volScalarField& psi
+    const volScalarField& psi,
+    const boolList& need
 )
 {
     // Faces: the patch values of psi (initialFaceValue; a derived class may
@@ -359,7 +388,7 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
     stencil_.collectData(psi, stPsi_);
     forAll(tensor_, c)
     {
-        if (!tensor_[c]) { continue; }
+        if (!tensor_[c] || !need[c]) { continue; }
         for (label a = 0; a < 3; ++a)
         {
             if (side_[c][a] == 0 || wallFace_[c][a] < 0) { continue; }
@@ -368,7 +397,6 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
     }
     // Edges and corners: the plane quadratics through the boundary data.
     List<FixedList<scalar, 3>> dummy;
-    boolList all(mesh_.nCells(), true);
     // kinds 4..6, then 7 (inflowPointValue reads the collected state)
     for (label pass = 0; pass < 2; ++pass)
     {
@@ -380,7 +408,7 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
         stencil_.collectData(psi, stPsi_);
         forAll(tensor_, c)
         {
-            if (!tensor_[c]) { continue; }
+            if (!tensor_[c] || !need[c]) { continue; }
             const label nw =
                 (side_[c][0] != 0) + (side_[c][1] != 0) + (side_[c][2] != 0);
             if (pass == 0 && nw >= 2)
@@ -402,7 +430,11 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
             }
         }
     }
-    stateSet_ = true;
+    scalarField& sh = stateH_->primitiveFieldRef();
+    forAll(tensor_, c)
+    {
+        if (tensor_[c] && need[c]) { sh[c] = h_[c]; }
+    }
 }
 
 
@@ -477,8 +509,8 @@ Foam::cubicLatticeWallTensorReconstruction::cubicLatticeWallTensorReconstruction
 :
     cubicLatticeQuadraticWeightedLeastSquaresReconstruction(mesh),
     side_(), tensor_(), h_(), wallFace_(), tRaw_(), tKind_(), tVal_(),
-    state_(), stState_(), stPsi_(), stC_(),
-    wallBuilt_(false), stateSet_(false), wallReported_(false),
+    state_(), stateH_(nullptr), stState_(), stPsi_(), stC_(),
+    wallBuilt_(false), wallReported_(false),
     nOutside_(0), nInflowPoints_(0), nAdvectedPoints_(0), nKeptPoints_(0)
 {}
 
@@ -492,7 +524,27 @@ void Foam::cubicLatticeWallTensorReconstruction::update
 {
     cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update(psiOld);
     if (!wallBuilt_) { buildWall(); }
-    if (!stateSet_) { initialiseState(psiOld); }
+    {
+        // the cells whose boundary state is not set at their own size: all at
+        // the first call; on a dynamic mesh the cells that a change made
+        boolList need(mesh_.nCells(), false);
+        label nNeed = 0, nTensor = 0;
+        const scalarField& sh = stateH_->primitiveField();
+        forAll(tensor_, c)
+        {
+            if (!tensor_[c]) { continue; }
+            ++nTensor;
+            if (mag(sh[c] - h_[c]) > 1e-6*h_[c]) { need[c] = true; ++nNeed; }
+        }
+        reduce(nNeed, sumOp<label>());
+        if (nNeed > 0)
+        {
+            reduce(nTensor, sumOp<label>());
+            initialiseState(psiOld, need);
+            Info<< "cubicLatticeWallTensor: boundary state set from the boundary"
+                << " data in " << nNeed << " of " << nTensor << " wall cells" << endl;
+        }
+    }
 
     for (label k = 1; k < 8; ++k)
     {

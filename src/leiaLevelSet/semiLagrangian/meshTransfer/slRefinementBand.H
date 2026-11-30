@@ -36,22 +36,43 @@ SourceFiles
 
 #include "fvMesh.H"
 #include "volFields.H"
+#include "runTimeSelectionTables.H"
 
 namespace Foam
 {
 
 class slRefinementBand
 {
+protected:
+
     const fvMesh& mesh_;
     label nLayers_;
     volScalarField band_;
 
 public:
 
+    //- This class is the default of the family (since 2026-12-01): the band of
+    //  the interface. Selected with `refinementBand interface`.
+    TypeName("interface");
+
+    declareRunTimeSelectionTable
+    (
+        autoPtr,
+        slRefinementBand,
+        Mesh,
+        (const fvMesh& mesh),
+        (mesh)
+    );
+
     explicit slRefinementBand(const fvMesh& mesh);
 
+    //- levelSet.semiLagrangian.refinementBand, default `interface`.
+    static autoPtr<slRefinementBand> New(const fvMesh& mesh);
+
+    virtual ~slRefinementBand() = default;
+
     //- Set the indicator from psi. Call before mesh.update().
-    void calc(const volScalarField& psi);
+    virtual void calc(const volScalarField& psi);
 
     label nLayers() const { return nLayers_; }
 

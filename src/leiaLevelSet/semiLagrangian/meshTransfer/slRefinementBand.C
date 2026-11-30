@@ -6,6 +6,36 @@ License
 #include "slRefinementBand.H"
 #include "zeroGradientFvPatchFields.H"
 #include "syncTools.H"
+#include "addToRunTimeSelectionTable.H"
+
+namespace Foam
+{
+    defineTypeNameAndDebug(slRefinementBand, 0);
+    defineRunTimeSelectionTable(slRefinementBand, Mesh);
+    addToRunTimeSelectionTable(slRefinementBand, slRefinementBand, Mesh);
+}
+
+
+Foam::autoPtr<Foam::slRefinementBand> Foam::slRefinementBand::New(const fvMesh& mesh)
+{
+    const word modelType
+    (
+        mesh.solutionDict().subOrEmptyDict("levelSet")
+            .subOrEmptyDict("semiLagrangian")
+            .getOrDefault<word>("refinementBand", "interface")
+    );
+
+    auto* ctorPtr = MeshConstructorTable(modelType);
+    if (!ctorPtr)
+    {
+        FatalErrorInLookup
+        (
+            "slRefinementBand", modelType, *MeshConstructorTablePtr_
+        ) << exit(FatalError);
+    }
+    return autoPtr<slRefinementBand>(ctorPtr(mesh));
+}
+
 
 Foam::slRefinementBand::slRefinementBand(const fvMesh& mesh)
 :

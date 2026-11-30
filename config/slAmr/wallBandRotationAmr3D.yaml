@@ -1,0 +1,95 @@
+# ============================================================================
+# THE WALL TREATMENT ON A DYNAMIC MESH (2026-12-01; supervisor: fix the wall influence, and
+# improve the method for dynamic AMR). Rotation of the quadratic sphere along the walls, one
+# revolution, base N = 32, two levels (finest 1/128), exact inflow data rigidMotionProfile,
+# fixed time step 2 pi/1600: the case that FAILED on 2026-11-25 (quadSphereRotationAmrExact3D:
+# a level-0 wall cell next to the level-1 buffer grew by 2.4 per step, false sign changes at
+# step 30, volume error 26 %).
+# CHANGES against that run: the reconstruction cubicLatticeWallTensor (boundary values as
+# advected unknowns, now kept through a change of the mesh), the refinement band
+# interfaceAndWalls (2 finest layers at the domain boundary, so that no transition touches a
+# wall), the foot integrator taylorCellGradient.
+# CONTROL on record: the uniform mesh N = 128 with the same class, foot integrator and time
+# step (wallTensorRotationCellGradDt3D, first arm); its solver CSV gives the shape error and
+# the volume error of the control.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL and volume error
+# E_VOL_ALPHA_REL at T:
+#   B1  the run completes; the cell count of the last mesh is within 1.5 times the count
+#       after the initial adaptation (no false sign change refines the mesh).
+#   B2  the shape error is at most 3 times the uniform control, and the volume error is
+#       below 1e-3.
+#   FALSIFIED if the run diverges, the volume error is above 1e-2, or the cell count grows
+#   by more than 3 times: the wall rule does not carry the dynamic mesh.
+# ============================================================================
+study_name: wallBandRotationAmr3D
+case: 3DsphereRotation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC:
+  - rigidMotionProfile
+  SL_STENCIL_BOUNDARY_FACES:
+  - inflowOnly
+  ADJUST_TIME_STEP:
+  - 'no'
+  DELTA_T:
+  - '0.003926990816987241'
+  N_CELLS:
+  - '32'
+  CFL:
+  - '0.5'
+  END_TIME:
+  - '6.283185307179586'
+  OSCILLATION:
+  - 'off'
+  END_REFERENCE:
+  - none
+  ADVECTION:
+  - semiLagrangian
+  PHASE_INDICATOR:
+  - detrixheAslam
+  PROFILE:
+  - quadraticSphere
+  SL_SCHEME:
+  - pointValue
+  SL_RECONSTRUCTION:
+  - cubicLatticeWallTensor
+  SL_REFINEMENT_BAND:
+  - interfaceAndWalls
+  SL_VALUE_BOUND:
+  - none
+  SL_LIMITER:
+  - none
+  SL_FOOT_INTEGRATOR:
+  - taylorCellGradient
+  SL_STENCIL:
+  - point
+  SL_CLIP:
+  - 'false'
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  SL_SOURCE:
+  - none
+  FLUX_PROJECTION:
+  - none
+  SDPLS_SOURCE:
+  - noSource
+  SOURCE_SCHEME:
+  - explicit
+  DYNAMIC_MESH:
+  - blastAMR
+  SL_MESH_TRANSFER:
+  - quadraticFit
+  PURGE_WRITE:
+  - '2'
+  REPORT_WRITE_ONLY:
+  - 'false'
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
