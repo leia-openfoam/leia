@@ -1,0 +1,57 @@
+# ============================================================================
+# DISCRIMINATOR (2026-11-30). paperShear3D, first rungs (MEASURED, FE host, 92d8b077):
+# arm without rescaling: shape error 3.90e-2 (N = 32), 2.84e-2 (N = 64): order 0.46; the
+# older record of this case (uncached fit, signed distance, taylor foot) has about 2e-3 at
+# N = 128 and second order. One rescaling event at N = 64: shape error 1.23 (destroyed).
+# Which factor causes it? 2 x 2 x 2 x 2 at N = 64, np 16, everything else as paperShear3D:
+#   PROFILE            quadraticSphere | signedDistance
+#   SL_RECONSTRUCTION  cubicLatticeWallTensor | cubicLatticeQuadraticWeightedLeastSquares
+#                      (the second: the unit-cube fit with the standard boundary data)
+#   SL_FOOT_INTEGRATOR taylorCellGradient | taylor
+#   SL_RESCALE_EVENTS  0 | 1
+# PRE-REGISTERED READ-OUT (before the run): the factor whose change lowers the shape error of
+# the arm without rescaling by at least 3 times is the cause. HYPOTHESES, in the order of
+# my expectation: (1) the quadratic profile: its values grow with the square of the
+# distance, and under shear the field far from the interface is strongly deformed;
+# (2) the inflow through the walls z = 0, 1 of this case with zeroGradient data in the
+# boundary unknowns. For the rescaling: with the signed distance the band and the far
+# field match better, so one event must not destroy the field (shape error at most 2 times
+# the arm without the event); if it does also there, the scheduled rescaling is dropped
+# from version 1.
+# ============================================================================
+study_name: paperShearDiscriminator3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor, cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient, taylor]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [scheduledRescaling]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0', '1']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

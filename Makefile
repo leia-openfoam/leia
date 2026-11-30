@@ -93,6 +93,7 @@ EULER_STUDIES ?= $(SDPLS_STUDIES) \
                  3DshearGRL 3DdeformationGRL
 
 ART_SL := docs/semi-lagrangian-level-set/sl-level-set-article
+ART_SLAMR := docs/sl-amr/sl-amr-article
 ART_LSL := docs/linear-semi-lagrangian-level-set/lsl-level-set-article
 ART_GRL := docs/geometrically-redistanced-levelset/grl-level-set-article
 ART_GCLS := docs/gradient-controlled-level-set/gcls-level-set-article
@@ -211,6 +212,16 @@ decks:
 article-sl:
 	@command -v latexmk >/dev/null && (cd $(ART_SL) && latexmk -pdf -interaction=nonstopmode -halt-on-error *.tex) \
 	  || echo "[skip] latexmk not found; install a LaTeX toolchain to build the article PDF"
+# The pre-print on the semi-Lagrangian level set with a quadratic fit on cubic meshes
+# (docs/sl-amr). Its tables come from workflow/scripts/make_sl_amr_tables.py
+# (studies/slAmr -> $(ART_SLAMR)/data/tables); arxiv-sl-amr builds and test-compiles the
+# arXiv package in $(ART_SLAMR)/_build.
+.PHONY: article-sl-amr arxiv-sl-amr
+article-sl-amr:
+	@command -v latexmk >/dev/null && (cd $(ART_SLAMR) && latexmk -pdf -interaction=nonstopmode -halt-on-error ms.tex) \
+	  || echo "[skip] latexmk not found; install a LaTeX toolchain to build the article PDF"
+arxiv-sl-amr:
+	bash $(ART_SLAMR)/make_arxiv_package.sh
 article-sdpls:
 	cd docs/sdpls-level-set/sdpls-article && latexmk -pdf sdplsLevelSet.tex
 

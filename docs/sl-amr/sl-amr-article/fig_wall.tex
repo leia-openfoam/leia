@@ -5,7 +5,7 @@
   \centering
   \colorlet{wallaccent}{blue!65!black}
   \begin{tikzpicture}[
-      x=1.15cm, y=1.15cm, >={Stealth[length=1.6mm,width=1.2mm]},
+      x=1.0cm, y=1.0cm, >={Stealth[length=1.6mm,width=1.2mm]},
       cellline/.style={gray!60, line width=0.3pt},
       ctr/.style={circle, fill=black, inner sep=0pt, minimum size=3.2pt},
       nbr/.style={circle, fill=gray!65, inner sep=0pt, minimum size=3.2pt},
@@ -70,34 +70,34 @@
       \node[lab, gray!40!black, anchor=south west] at (1.53,0.52) {data};
       \node[ttl] at (1.36,3.66) {(a) fit of a wall cell};
       \node[eqn] at (1.36,-0.6)
-        {$d_w \in \{0, h\}$ \labelcref{eq:wall-dependence}: the fit drops\\
-         to linear and extrapolates at $\xd$};
+        {$d_w \in \{0, h\}$ \labelcref{eq:wall-dependence}: the fit drops to\\
+         linear and extrapolates at $\xd$};
     \end{scope}
 
     % ================= (b) unknowns and nodes =================
-    \begin{scope}[xshift=4.85cm]
+    \begin{scope}[xshift=4.9cm]
       \fill[wallaccent!8] (0,0.5) rectangle (1.5,2.5);
       \pic {wallpatch};
       \pic {wallaxis};
       \draw[wallaccent!70, densely dashed, line width=0.4pt]
-        (-0.13,0.37) rectangle (1.63,2.63);
+        (-0.11,0.37) rectangle (1.63,2.63);
       \pic {cellvalues};
       \pic {boundaryvalues};
       \node[lab, anchor=south west] at (0.52,1.52) {$\ls_c$};
       \node[lab, anchor=east] at (-0.25,1.5) {$\ls_b$};
       \node[ttl] at (1.36,3.66) {(b) unknowns and nodes};
       \node[eqn] at (1.36,-0.6)
-        {$I_c$ on the nodes $d_w \in \{-\tfrac{h}{2}, 0, h\}$
-         \ \labelcref{eq:wall-interpolant}};
+        {$I_c$ \labelcref{eq:wall-interpolant} on the nodes\\
+         $d_w \in \{-\tfrac{h}{2}, 0, h\}$};
     \end{scope}
 
     % ================= (c) the updates =================
     % v dt = (-0.45, 0.30): out of the left wall, in through the bottom wall
-    \begin{scope}[xshift=9.7cm]
+    \begin{scope}[xshift=9.8cm]
       \fill[wallaccent!8] (0,0.5) rectangle (1.5,2.5);
       \pic {wallpatch};
       \draw[wallaccent!70, densely dashed, line width=0.4pt]
-        (-0.13,0.37) rectangle (1.63,2.63);
+        (-0.11,0.37) rectangle (1.63,2.63);
       \pic {cellvalues};
       \pic {boundaryvalues};
       % velocity
@@ -124,14 +124,13 @@
   \end{tikzpicture}
   \caption{The wall treatment on a two-dimensional slice at a corner of the domain (walls
     hatched). (a) The data of the fit of a wall cell with the value $\ls_c$ (gray dots,
-    shaded) lie at two wall-normal positions $d_w$, and a departure point $\xd$ (open
-    circle) between the wall and the cell center lies outside of them. (b) The unknowns:
-    cell values (black dots) and boundary values $\ls_b$ at the centers of the wall faces
-    (squares) and on the boundary edge (diamond). The dashed frame marks the nodes of the
-    interpolant $I_c$ of the wall cell in this slice. (c) The updates for a velocity $\v$
-    that leaves through the left wall and enters through the bottom wall: the departure
-    points $\xd$ of $\ls_c$ and $\x_{d,b}$ of $\ls_b$ lie inside the nodes of $I_c$; the
-    departure point of a face value on the bottom wall lies outside the domain, and the
-    boundary data supply this value (dashed arrow).}
+    shaded) lie at two wall-normal positions $d_w$; a departure point $\xd$ (open circle)
+    between the wall and the cell center lies outside of them. (b) Cell values (black
+    dots) and boundary values $\ls_b$ at the wall faces (squares) and on the boundary
+    edge (diamond); the dashed frame marks the nodes of the interpolant $I_c$ of the wall
+    cell. (c) For a velocity $\v$ that leaves through the left wall and enters through
+    the bottom wall, the departure points $\xd$ of $\ls_c$ and $\x_{d,b}$ of $\ls_b$ lie
+    inside the nodes of $I_c$; a face value on the bottom wall has its departure point
+    outside the domain and takes the boundary data (dashed arrow).}
   \label{fig:wall}
 \end{figure}

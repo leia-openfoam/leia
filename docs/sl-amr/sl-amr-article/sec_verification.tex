@@ -45,8 +45,9 @@ fractions are
   \label{eq:Eg}
 \end{equation}
 where $\alpha_c^e$ are the reference volume fractions and $V^e$ is the reference volume
-of $\Omega^-$. In the transport tests, $\alpha_c^e$ are the volume fractions that
-\cref{eq:alpha} gives for the exact level-set function on the same mesh, and
+of $\Omega^-$. In the transport tests, $\alpha_c^e$ are the volume fractions that the
+method of \cref{sec:volume-fraction} gives for the exact level-set function on the same
+mesh, and
 $V^e := \sum_{c\in C}|\Cell{c}|\,\alpha_c^e$, so that $\Eg$ and $\Ev$ contain the error of
 the transport only. In the static test of \cref{sec:static}, $V^e$ is the exact volume.
 The error of the level-set function itself is measured over a set $S$ of cells in units
@@ -126,7 +127,9 @@ the exact $\ls$ is prescribed, and it leaves through $x = 2$: boundary faces, ed
 corners of every kind are exercised. The resolutions are $N \in (32, 64)$, on one process
 and on four processes. The error measure is $\Epsi$ over all cells. We expect round-off,
 i.e., the precision of $12$ significant digits of the written fields from which the
-error is evaluated. \Cref{tab:translation-exact} lists the errors at $T$.
+error is evaluated.
+\IfFileExists{data/tables/translation_exact.tex}{\Cref{tab:translation-exact} lists the
+errors at $T$.}{}
 % RESULT-TODO: verdict from data/tables/translation_exact.tex: is E_psi^max(C) at the level of
 %   the written precision for both N (give the largest value, in units of h), and are the
 %   serial and the four-process rows equal in every printed digit? (config X2: <= 1e-8,
@@ -162,8 +165,9 @@ $\dt = 2\pi/1600$. As a reference we repeat the runs with the standard treatment
 \cref{sec:walls} replaces: the least-squares fit also in the wall cells, with the
 boundary-face values as data at inflow only, and the Gauss gradient of the velocity in
 \cref{eq:departure}. The reference thus differs from the method in two components, and
-the comparison does not separate them. \Cref{tab:rotation-dt} lists the errors and the
-observed orders in $\dt$.
+the comparison does not separate them.
+\IfFileExists{data/tables/rotation_dt.tex}{\Cref{tab:rotation-dt} lists the errors and the
+observed orders in $\dt$.}{}
 % RESULT-TODO: verdict from data/tables/rotation_dt.tex. (a) the method: observed orders of
 %   E_psi^{L_1}(I) and E_psi^{L_1}(W) in dt (expected 2). (b) the reference: does its error
 %   decrease with dt at all, in I and in W? One number at most: the ratio of the wall-cell
@@ -179,11 +183,12 @@ observed orders in $\dt$.
   of \cref{eq:lsgrad}; the standard boundary data are the boundary-face values at inflow
   only, with the least-squares fit in the wall cells.}{tab:rotation-dt}
 
-\paragraph{Mesh refinement} We refine the mesh with a time step proportional to the cell
-size, $N \in (72, 102, 144)$ with $\dt = 2\pi/(12.5\,N)$, which is the largest time step
-of the refinement above at $N = 128$. Because $\Epsi$ is measured in units of $h$,
-\cref{tab:rotation-ladder} lists the absolute errors $h\,\Epsi$, for which we expect the
-second order in $h$.
+\paragraph{Mesh refinement} We refine the mesh and the time step together, with
+$N \in (72, 102, 144)$ and $\dt = 2\pi/(12.5\,N)$, which is the largest time step of the
+refinement above at $N = 128$. Because $\Epsi$ is measured in units of $h$, we
+consider the absolute errors $h\,\Epsi$, for which we expect the second order in $h$.
+\IfFileExists{data/tables/rotation_ladder.tex}{\Cref{tab:rotation-ladder} lists them with
+the observed orders.}{}
 % RESULT-TODO: verdict from data/tables/rotation_ladder.tex: observed orders of h E_psi^{L_1}(I),
 %   h E_psi^{L_2}(I) and h E_psi^{L_1}(W) between the two pairs (config M2, M3: >= 1.8).
 %   Form: "As expected, the method is second-order convergent in the interface cells and in
@@ -230,8 +235,10 @@ within one step, and that it changes $\Eg$ and $\Ev$ at $T$ only within the accu
 the fit, because it multiplies every cell value by a positive factor
 (\cref{sec:rescaling}). Note that $\Egrad$ is not zero at $t = 0$: for
 \cref{eq:quadratic-sphere}, $\|\gradls\| - 1 = d/R$ at the signed distance $d$ from the
-interface, which is $\mathcal{O}(h/R)$ in the narrow band. \Cref{tab:shear} lists the
-errors, and \cref{fig:gradient-history} shows $\Egrad$ over time on the finest mesh.
+interface, which is $\mathcal{O}(h/R)$ in the narrow band.
+\IfFileExists{data/tables/shear.tex}{\Cref{tab:shear} lists the errors.}{}
+\IfFileExists{data/tables/shear_gradient_history.csv}{\Cref{fig:gradient-history}a shows
+$\Egrad$ over time on the finest mesh.}{}
 % RESULT-TODO: verdict from data/tables/shear.tex (numbers in shear.csv). (a) without
 %   rescaling: observed order of E_g between N = 64 and 128 (config A2: >= 1.8) and the
 %   order of E_v. (b) with events: are the orders within 0.3 of (a) and the errors at
@@ -315,8 +322,11 @@ in $\Omega = [0,1]^3$, and the quadratic sphere of \cref{eq:quadratic-sphere} ha
 and $\x_0 = (0.35, 0.35, 0.35)$. Resolutions, Courant number, rescaling events, error
 measures and expectations are those of \cref{sec:shear}. At the largest deformation the
 interface is stretched into a thin sheet \citep{enright2002}. Whether a mesh resolves the
-thickness of this sheet bounds what an observed order means on that mesh. \Cref{tab:deformation} lists the
-errors, and \cref{fig:gradient-history} shows $\Egrad$ over time.
+thickness of this sheet bounds what an observed order means on that mesh.
+\IfFileExists{data/tables/deformation.tex}{\Cref{tab:deformation} lists the errors.}{}
+\IfFileExists{data/tables/shear_gradient_history.csv}{%
+\IfFileExists{data/tables/deformation_gradient_history.csv}{\Cref{fig:gradient-history}b
+shows $\Egrad$ over time on the finest mesh.}{}}{}
 % RESULT-TODO: verdict from data/tables/deformation.tex (numbers in deformation.csv), the
 %   same three points as for the shear flow (config A2, A3, A4 of paperDeformation3D.yaml).
 %   State the bound of the claim: on which resolutions the sheet at T/2 is resolved (compare
@@ -348,13 +358,15 @@ $N \in (32, 50, 80, 128)$.
 For the volume fraction, the error measure is $\Ev$ of \cref{eq:Eg} with the exact volume,
 $V^e = \frac{4}{3}\pi R^3$ and $V^e = \frac{4}{3}\pi a_1 a_2 a_3$. Each cell of the narrow
 band replaces the interface by a plane (\cref{eq:plane}), so that we expect the second
-order for both level-set functions. \Cref{tab:volume-fraction} lists the errors.
+order for both level-set functions.
+\IfFileExists{data/tables/volume_fraction.tex}{\Cref{tab:volume-fraction} lists the
+errors.}{}
 % RESULT-TODO: verdict from data/tables/volume_fraction.tex: observed orders of E_v for the
 %   four columns (config K4: >= 1.8); if useful one number, E_v at N = 128. Say whether the
 %   quadratic and the distance function differ in the size of the error (the sign is in
 %   volume_fraction.csv, column E_VOL_SIGNED_REL).
 
-\tableifexists{data/tables/volume_fraction.tex}{Volume fractions (\cref{eq:alpha}) of a
+\tableifexists{data/tables/volume_fraction.tex}{Volume fractions (\cref{sec:volume-fraction}) of a
   static sphere ($R = 0.15$) and of a static ellipsoid (half-axes $0.21$, $0.15$,
   $0.107$): volume error $\Ev$ (\cref{eq:Eg}) relative to the exact volume, with the
   observed orders (\cref{eq:order}), for a quadratic level-set function and for the signed
@@ -366,10 +378,12 @@ distance we apply the parallel-surface correction (\cref{eq:parallel-inverse}). 
 reproduces a quadratic function, so that for the quadratic functions we expect an error
 at the level of the tolerance of the foot-point iteration, which does not converge with
 $h$; we give no order there. For the signed distance we expect the second order. The
-exact curvature of the sphere is $\kappa^e = 2/R$, and \cref{tab:curvature-sphere} gives
-the error relative to it. The exact curvature of the ellipsoid varies over the interface,
-by a factor of about four between its smallest and its largest value, so that
-\cref{tab:curvature-ellipsoid} gives the absolute error.
+exact curvature of the sphere is $\kappa^e = 2/R$, and we give the error relative to
+it\IfFileExists{data/tables/curvature_sphere.tex}{ (\cref{tab:curvature-sphere})}{}. The
+exact curvature of the ellipsoid varies over the interface, by a factor of about four
+between its smallest and its largest value, so that we give the absolute
+error\IfFileExists{data/tables/curvature_ellipsoid.tex}{
+(\cref{tab:curvature-ellipsoid})}{}.
 % RESULT-TODO: verdict from data/tables/curvature_sphere.tex and curvature_ellipsoid.tex.
 %   (a) quadratic functions: the level of the error (config K2: relative error <= 1e-6 on
 %   every rung); one number, the largest relative error. (b) signed distance: observed
