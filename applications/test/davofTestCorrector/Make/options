@@ -1,5 +1,6 @@
 /* OpenFOAM v2606 + libleiaDavof only (docs/davof/PORT-DESIGN.md, 2026-11-06). */
 EXE_INC = \
+    -fopenmp \
     -std=c++17 \
     -I../../../src/davof/lnInclude \
     -I../../../src/leiaLevelSet/davof \
@@ -12,6 +13,7 @@ EXE_INC = \
     -I$(LIB_SRC)/transportModels/geometricVoF/lnInclude
 
 EXE_LIBS = \
+    -fopenmp \
     -L$(FOAM_USER_LIBBIN) \
     -lfiniteVolume \
     -lmeshTools \

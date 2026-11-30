@@ -78,10 +78,33 @@ Description
       between the repetitions (the restore is not timed); the mean and the
       minimum wall time of each are printed.
 
+    Extension of 2026-11-30 (the sheared interface, shearedState.H; test
+    application only, no change of src/):
+    - -sheared s: the volume fraction is replaced by the exact one of the
+      sphere of system/initAlphaFieldDict after the pseudo-time s of the 3D
+      shear flow (T2 of docs/davof/REPORT-sheared.md; -leafDiv n sets the leaf
+      size h/n, default 32), the face fractions by the linear interpolation of
+      alpha (the face fractions of the exact state are not computed), and the
+      exact normal of the evaluation is that of the sheared interface (T1,
+      at the plane centre, unit vector into the liquid as sphere::grad);
+    - -shearedWrite T: with -sheared, write alpha.water, alphaf.water and U
+      into the time directory T and stop;
+    - -exactS s: the exact normal of the sheared interface of pseudo-time s
+      for the evaluation of the state as read (-time T), alpha as read;
+    - -faceInterp: replace alpha_f of the state by the linear interpolation of
+      alpha before the first pass;
+    - -alphaExactTime T: read alpha.water of the time directory T as the
+      exact field, print E_shape = sum_c V_c |alpha_c - alpha_exact,c| (the
+      volumeFractionError formula), with -eShapeOnly stop afterwards;
+    - -evalPasses a,b,c: evaluate and print only these passes (the exact
+      normal costs several flow-map integrations per cell);
+    - -flowCheck: the forward/back trace check of the flow map.
 Usage
     davofTestCorrector [-normalModel exact|ringArea|ringLinear] [-passes N]
                        [-time T] [-dump TAG] [-plicRDF] [-writeTime T]
-                       [-timing R]
+                       [-timing R] [-sheared s] [-shearedWrite T] [-exactS s]
+                       [-faceInterp] [-alphaExactTime T] [-eShapeOnly]
+                       [-evalPasses list] [-leafDiv n] [-noScreen] [-flowCheck]
     in a rendered case of the DAVOF advection studies (system/fvSolution with
     the alpha.water solver dictionary, 0/alpha.water, 0/alphaf.water, 0/U).
 
@@ -96,7 +119,8 @@ Usage
 
 #include <chrono>
 #include <fstream>
-
+#include <sstream>
+#include "shearedState.H"
 using namespace Foam;
 
 namespace
@@ -109,6 +133,9 @@ struct Evaluator
     autoPtr<implicitFunction> func;
     point origin;
     scalar radius;
+    const davofShear::Flow* flow = nullptr;   // the exact sheared interface (if set)
+    double sShear = 0;
+    std::vector<int> evalPasses;              // empty: every pass
     vectorField prevN;
     bool havePrev = false;
 
@@ -139,7 +166,59 @@ struct Evaluator
         scalar sumDn = 0, maxDn = 0;
         label nPlane = 0, nCommon = 0;
         vectorField curN(nCells, vector::zero);
-
+        const bool doEval = evalPasses.empty()
+         || std::find(evalPasses.begin(), evalPasses.end(), int(p)) != evalPasses.end();
+        if (!doEval)
+        {
+            forAll(normal, celli)
+            {
+                if (mag(normal[celli]) != 0) curN[celli] = normal[celli]/mag(normal[celli]);
+            }
+            prevN = curN;
+            havePrev = true;
+            return;
+        }
+        label nNeg = 0;
+        scalarField neX, neY, neZ, dcE, kpE;
+        if (flow)
+        {
+            neX.setSize(nCells, 0); neY.setSize(nCells, 0); neZ.setSize(nCells, 0);
+            dcE.setSize(nCells, 0);
+            if (dump) kpE.setSize(nCells, 0);
+            const davofShear::Flow& F = *flow;
+            const double s = sShear;
+            #pragma omp parallel for schedule(dynamic, 8)
+            for (label celli = 0; celli < nCells; ++celli)
+            {
+                if (mag(normal[celli]) == 0) continue;
+                const double x[3] = {centre[celli].x(), centre[celli].y(), centre[celli].z()};
+                double nn[3], dist;
+                F.normal(x, s, nn, dist);
+                neX[celli] = nn[0]; neY[celli] = nn[1]; neZ[celli] = nn[2]; dcE[celli] = dist;
+                if (dump)
+                {
+                    // curvature proxy: max over two tangents of |n_e(x + h t) - n_e(x)|/h, h the cell width
+                    const double hc = std::cbrt(mesh.V()[celli]);
+                    double a[3] = {1, 0, 0};
+                    if (std::fabs(nn[0]) > 0.9) { a[0] = 0; a[1] = 1; }
+                    double t1[3] = {nn[1]*a[2] - nn[2]*a[1], nn[2]*a[0] - nn[0]*a[2], nn[0]*a[1] - nn[1]*a[0]};
+                    double m1 = std::sqrt(t1[0]*t1[0] + t1[1]*t1[1] + t1[2]*t1[2]);
+                    for (int c = 0; c < 3; ++c) t1[c] /= m1;
+                    double t2[3] = {nn[1]*t1[2] - nn[2]*t1[1], nn[2]*t1[0] - nn[0]*t1[2], nn[0]*t1[1] - nn[1]*t1[0]};
+                    double best = 0;
+                    for (int k = 0; k < 2; ++k)
+                    {
+                        const double* tt = (k == 0) ? t1 : t2;
+                        const double x2[3] = {x[0] + hc*tt[0], x[1] + hc*tt[1], x[2] + hc*tt[2]};
+                        double n2[3], d2;
+                        F.normal(x2, s, n2, d2);
+                        const double dd = std::sqrt(sqr(n2[0] - nn[0]) + sqr(n2[1] - nn[1]) + sqr(n2[2] - nn[2]))/hc;
+                        best = std::max(best, dd);
+                    }
+                    kpE[celli] = best;
+                }
+            }
+        }
         std::ofstream os;
         if (dump)
         {
@@ -148,7 +227,7 @@ struct Evaluator
                 mesh.time().path()/("cellErr_" + tag + "_p" + Foam::name(p) + ".csv")
             );
             os.open(fn.c_str());
-            os << "cell,nx,ny,nz,dn,cosErr,dc\n";
+            os << (flow ? "cell,nx,ny,nz,dn,cosErr,dc,kp\n" : "cell,nx,ny,nz,dn,cosErr,dc\n");
             os.precision(17);
         }
 
@@ -156,11 +235,22 @@ struct Evaluator
         {
             if (mag(normal[celli]) == 0) continue;
             const vector n = normal[celli]/mag(normal[celli]);
-            vector ne = func->grad(centre[celli]);
-            ne /= mag(ne);
+            vector ne;
+            scalar dc;
+            if (flow)
+            {
+                ne = vector(neX[celli], neY[celli], neZ[celli]);
+                dc = dcE[celli];
+            }
+            else
+            {
+                ne = func->grad(centre[celli]);
+                ne /= mag(ne);
+                dc = mag(radius - mag(centre[celli] - origin));
+            }
             const scalar d = mag(n - ne);
             const scalar cosErr = 1 - (n & ne);
-            const scalar dc = mag(radius - mag(centre[celli] - origin));
+            if ((n & ne) < 0) ++nNeg;
             ++nPlane;
             sumD += d; maxD = max(maxD, d);
             sumCos += cosErr; maxCos = max(maxCos, cosErr);
@@ -175,7 +265,9 @@ struct Evaluator
             if (dump)
             {
                 os << celli << ',' << n.x() << ',' << n.y() << ',' << n.z()
-                   << ',' << d << ',' << cosErr << ',' << dc << '\n';
+                   << ',' << d << ',' << cosErr << ',' << dc;
+                if (flow) os << ',' << kpE[celli];
+                os << '\n';
             }
         }
         reduce(sumD, sumOp<scalar>()); reduce(maxD, maxOp<scalar>());
@@ -195,6 +287,8 @@ struct Evaluator
             << " L1centre " << sumC/np << " identity " << identity
             << " negW " << negW << " y0 " << y0 << " maxWy " << maxWy << endl;
 
+        reduce(nNeg, sumOp<label>());
+        Info<< "NEG tag " << tag << " pass " << p << " negCos " << nNeg << endl;
         prevN = curN;
         havePrev = true;
     }
@@ -212,6 +306,16 @@ int main(int argc, char *argv[])
     argList::addBoolOption("plicRDF", "evaluate the plicRDF reconstruction on the state (reference row)");
     argList::addOption("writeTime", "scalar", "write alpha.water and alphaf.water into this time directory after the passes");
     argList::addOption("timing", "label", "time R repetitions of plicRDF reconstruct, davof reconstruct and one corrector pass");
+    argList::addOption("sheared", "scalar", "alpha := the exact sheared sphere at the pseudo-time s (exact normal of the sheared interface)");
+    argList::addOption("shearedWrite", "scalar", "with -sheared: write alpha.water, alphaf.water, U into this time directory and stop");
+    argList::addOption("exactS", "scalar", "the exact normal of the sheared interface of the pseudo-time s for the evaluation");
+    argList::addBoolOption("faceInterp", "replace alpha_f by the linear interpolation of alpha");
+    argList::addOption("alphaExactTime", "scalar", "time directory of the exact alpha.water: print E_shape");
+    argList::addBoolOption("eShapeOnly", "stop after the E_shape line");
+    argList::addOption("evalPasses", "word", "comma-separated passes to evaluate and print (default all)");
+    argList::addOption("leafDiv", "label", "leaf size h/leafDiv of the exact alpha (default 32)");
+    argList::addBoolOption("noScreen", "no screening of the far cells for the candidate test");
+    argList::addBoolOption("flowCheck", "forward/back trace check of the flow map and stop");
     #include "setRootCase.H"
     #include "createTime.H"
     if (args.found("time"))
@@ -236,6 +340,135 @@ int main(int argc, char *argv[])
         fvc::flux(U)
     );
 
+    // ---- the sheared interface (shearedState.H) ----
+    davofShear::Flow shearFlow;
+    const bool haveShear = args.found("sheared") || args.found("exactS") || args.found("flowCheck");
+    double sShear = 0;
+    if (haveShear)
+    {
+        IOdictionary initDict0
+        (
+            IOobject("initAlphaFieldDict", runTime.system(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE)
+        );
+        const point o0 = initDict0.get<point>("origin");
+        shearFlow.cx = o0.x(); shearFlow.cy = o0.y(); shearFlow.cz = o0.z();
+        shearFlow.R = initDict0.get<scalar>("radius");
+        if (args.found("sheared")) sShear = args.get<scalar>("sheared");
+        else if (args.found("exactS")) sShear = args.get<scalar>("exactS");
+        Info<< "sheared interface: sphere origin " << o0 << " radius " << shearFlow.R
+            << ", pseudo-time s " << sShear << ", max RK4 step " << shearFlow.maxStep
+            << ", OpenMP threads " << omp_get_max_threads() << endl;
+    }
+    if (args.found("flowCheck"))
+    {
+        const double pts[5][3] =
+        {{0.3, 0.4, 0.2}, {0.5, 0.75, 0.25}, {0.2, 0.8, 1.0}, {0.7, 0.3, 1.5}, {0.55, 0.6, 0.9}};
+        const double pi = constant::mathematical::pi;
+        const double sv[3] = {1/pi, 2/pi, 3/pi};
+        double maxErr = 0, maxStep = 0;
+        for (double s : sv)
+        {
+            for (int k = 0; k < 5; ++k)
+            {
+                double Y[3], Z[3], X1[3], X2[3];
+                shearFlow.integrate(pts[k], s, +1, Y);
+                shearFlow.integrate(Y, s, -1, Z);
+                const double e = std::sqrt(sqr(Z[0]-pts[k][0]) + sqr(Z[1]-pts[k][1]) + sqr(Z[2]-pts[k][2]));
+                maxErr = std::max(maxErr, e);
+                shearFlow.integrate(pts[k], s, -1, X1);
+                davofShear::Flow f2 = shearFlow; f2.maxStep = 0.0005;
+                f2.integrate(pts[k], s, -1, X2);
+                maxStep = std::max(maxStep, std::sqrt(sqr(X1[0]-X2[0]) + sqr(X1[1]-X2[1]) + sqr(X1[2]-X2[2])));
+                Info<< "FLOWCHECK s " << s << " x (" << pts[k][0] << " " << pts[k][1] << " " << pts[k][2]
+                    << ") X0 (" << X1[0] << " " << X1[1] << " " << X1[2] << ") forward-back error " << e << endl;
+            }
+        }
+        Info<< "FLOWCHECK max forward-back error " << maxErr
+            << ", max |X0(step 0.002) - X0(step 0.0005)| " << maxStep << endl;
+        return 0;
+    }
+    if (args.found("sheared"))
+    {
+        const label Lf = args.getOrDefault<label>("leafDiv", 32);
+        const label nC = mesh.nCells();
+        std::vector<double> lo(3*nC), hh(3*nC);
+        std::vector<std::vector<int>> nb(nC);
+        const labelListList& cp = mesh.cellPoints();
+        const pointField& P = mesh.points();
+        double maxBoxDev = 0;
+        forAll(cp, celli)
+        {
+            const boundBox bb(pointField(P, cp[celli]), false);
+            const vector sp = bb.span();
+            lo[3*celli] = bb.min().x(); lo[3*celli+1] = bb.min().y(); lo[3*celli+2] = bb.min().z();
+            hh[3*celli] = sp.x(); hh[3*celli+1] = sp.y(); hh[3*celli+2] = sp.z();
+            maxBoxDev = max(maxBoxDev, mag(sp.x()*sp.y()*sp.z() - mesh.V()[celli])/mesh.V()[celli]);
+        }
+        const labelListList& cc = mesh.cellCells();
+        forAll(cc, celli) { for (label j : cc[celli]) nb[celli].push_back(int(j)); }
+        std::vector<double> aNew;
+        long nNear = 0, nCand = 0, nCandPlus = 0, nEval = 0;
+        const double t0 = omp_get_wtime();
+        davofShear::computeAlpha(shearFlow, sShear, int(Lf), lo, hh, nb, args.found("noScreen"), aNew, nNear, nCand, nCandPlus, nEval);
+        const double wall = omp_get_wtime() - t0;
+        scalar maxDiff = 0, l1Diff = 0, volNew = 0, volOld = 0;
+        label nInt = 0;
+        forAll(alpha1, celli)
+        {
+            const scalar V = mesh.V()[celli];
+            maxDiff = max(maxDiff, mag(aNew[celli] - alpha1[celli]));
+            l1Diff += V*mag(aNew[celli] - alpha1[celli]);
+            volNew += V*aNew[celli];
+            volOld += V*alpha1[celli];
+            if (aNew[celli] > 1e-12 && aNew[celli] < 1 - 1e-12) ++nInt;
+        }
+        const scalar R = shearFlow.R;
+        const scalar volEx = 4.0/3.0*constant::mathematical::pi*R*R*R;
+        Info<< "SHEAREDALPHA s " << sShear << " leafDiv " << Lf << " cells " << nC << " maxBoxDev " << maxBoxDev
+            << " nearCells " << nNear << " candidates " << nCand << " candidatesPlusNeighbours " << nCandPlus
+            << " interfaceCells(0<a<1) " << nInt << " psiEvals " << nEval << " wall " << wall << " s" << endl;
+        Info<< "SHEAREDALPHA vol " << volNew << " exactVol " << volEx << " relDiff " << (volNew - volEx)/volEx
+            << " | against alpha as read: max|d| " << maxDiff << " L1(sum V|d|) " << l1Diff << " volAsRead " << volOld << endl;
+        forAll(alpha1, celli) alpha1[celli] = aNew[celli];
+        alpha1.correctBoundaryConditions();
+        if (args.found("shearedWrite"))
+        {
+            const scalar tw = args.get<scalar>("shearedWrite");
+            runTime.setTime(tw, 0);
+            volScalarField aOut(IOobject("alpha.water", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE), alpha1);
+            aOut.write();
+            surfaceScalarField afOut
+            (
+                IOobject("alphaf.water", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+                fvc::interpolate(alpha1)
+            );
+            afOut.write();
+            volVectorField uOut(IOobject("U", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE), U);
+            uOut.write();
+            Info<< "written alpha.water, alphaf.water (linear interpolation) and U into " << runTime.timeName() << nl << "End" << endl;
+            return 0;
+        }
+    }
+    if (args.found("alphaExactTime"))
+    {
+        volScalarField aEx
+        (
+            IOobject("alpha.water", Time::timeName(args.get<scalar>("alphaExactTime")), mesh, IOobject::MUST_READ, IOobject::NO_WRITE),
+            mesh
+        );
+        scalar E = 0, mx = 0, vA = 0, vE = 0;
+        forAll(alpha1, celli)
+        {
+            const scalar V = mesh.V()[celli];
+            const scalar d = mag(alpha1[celli] - aEx[celli]);
+            E += V*d; mx = max(mx, d); vA += V*alpha1[celli]; vE += V*aEx[celli];
+        }
+        reduce(E, sumOp<scalar>()); reduce(mx, maxOp<scalar>());
+        reduce(vA, sumOp<scalar>()); reduce(vE, sumOp<scalar>());
+        Info<< "ESHAPE time " << runTime.timeName() << " exactTime " << aEx.time().timeName() << " Eshape " << E
+            << " max|d| " << mx << " volAlpha " << vA << " volExact " << vE << endl;
+        if (args.found("eShapeOnly")) { Info<< "End" << endl; return 0; }
+    }
     // the alpha solver dictionary with the corrector forced on (one iteration per
     // pass, no tolerance stop) and the model of the command line
     dictionary dict(mesh.solverDict(alpha1.name()));
@@ -265,6 +498,11 @@ int main(int argc, char *argv[])
             << exit(FatalError);
     }
     reconstruction::davof& dv = refCast<reconstruction::davof>(*surfPtr);
+    if (args.found("faceInterp") || args.found("sheared"))
+    {
+        dv.alphaf() = fvc::interpolate(alpha1);
+        Info<< "alpha_f of the state replaced by the linear interpolation of alpha" << endl;
+    }
 
     // the exact sphere of the state (system/initAlphaFieldDict)
     Evaluator ev;
@@ -287,6 +525,17 @@ int main(int argc, char *argv[])
         fd.add("origin", ev.origin);
         fd.add("radius", ev.radius);
         ev.func = implicitFunction::New("sphere", fd);
+    }
+    if (haveShear)
+    {
+        ev.flow = &shearFlow;
+        ev.sShear = sShear;
+    }
+    if (args.found("evalPasses"))
+    {
+        std::stringstream ss(args.get<word>("evalPasses"));
+        std::string tok;
+        while (std::getline(ss, tok, ',')) ev.evalPasses.push_back(std::stoi(tok));
     }
     const word dumpTag = args.getOrDefault<word>("dump", word::null);
     const bool dump = !dumpTag.empty();
@@ -353,6 +602,7 @@ int main(int argc, char *argv[])
             Evaluator evp;
             evp.func = implicitFunction::New("sphere", [&]{ dictionary fd; fd.add("type", word("sphere")); fd.add("origin", ev.origin); fd.add("radius", ev.radius); return fd; }());
             evp.origin = ev.origin; evp.radius = ev.radius;
+            evp.flow = ev.flow; evp.sShear = ev.sShear; evp.evalPasses = ev.evalPasses;
             evp.line
             (
                 "plicRDF", c, mesh, plicPtr().normal(), plicPtr().centre(),
