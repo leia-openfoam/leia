@@ -1,0 +1,55 @@
+# ============================================================================
+# DEFORMATION FLOW, TIME STEP AGAINST COURANT NUMBER (2026-12-01). N = 128 with CFL 0.15 and
+# 0.6; everything else as paperDeformationUnitCube3D (N = 128, CFL 0.3: 5.81e-2 quadratic,
+# 3.68e-2 distance).
+# MEASURED before (deformationCflProbe3D, N = 64, quadratic arm, shape error at T): CFL 0.15:
+# 8.38e-2; CFL 0.3: 1.53e-1; CFL 0.6: 2.60e-1. The error falls with the time step on a fixed
+# mesh, about linearly. Two readings: (T) the departure point is the leading error and acts
+# as a first-order error in dt; (S) the fit is evaluated further from its anchor at a larger
+# Courant number, a spatial error that depends on Co = |u| dt / h.
+# THE 2 x 2. Equal time step: (N = 64, CFL 0.3) and (N = 128, CFL 0.6); (N = 64, CFL 0.075)
+# and (N = 128, CFL 0.15). Equal Courant number: the same CFL on both meshes.
+# PRE-REGISTERED READ-OUT (before the run), quadratic arm, shape error at T:
+#   M1  reading (T): at an equal time step the two meshes agree within a factor 1.5, and on
+#       N = 128 the error falls about linearly with the time step (E(0.6)/E(0.15) >= 2.5).
+#   M2  reading (S): at an equal Courant number the error falls with the mesh by the same
+#       factor for every Courant number (the ratio E(N = 64)/E(N = 128) is 2.6 at CFL 0.3).
+#   The two readings exclude each other only in part; the table of the four values is the
+#   result.
+# ============================================================================
+study_name: deformationN128Dt3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['128']
+  CFL: ['0.15', '0.6']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

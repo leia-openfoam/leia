@@ -1,0 +1,54 @@
+# ============================================================================
+# DEFORMATION FLOW, THE FOOT INTEGRATOR (2026-12-01). N = 64, CFL 0.3, foot integrators taylor
+# (dt^2 term with the Gauss gradient) and rk2 (midpoint, no velocity gradient); the control
+# with taylorCellGradient is paperDeformationUnitCube3D (1.53e-1 quadratic, 1.02e-1 distance).
+# MEASURED before (deformationCflProbe3D, N = 64, quadratic arm, shape error at T): CFL 0.15:
+# 8.38e-2; CFL 0.3: 1.53e-1; CFL 0.6: 2.60e-1. The error falls with the time step on a fixed
+# mesh, about linearly. Two readings: (T) the departure point is the leading error and acts
+# as a first-order error in dt; (S) the fit is evaluated further from its anchor at a larger
+# Courant number, a spatial error that depends on Co = |u| dt / h.
+# PRE-REGISTERED READ-OUT (before the run), shape error at T:
+#   F1  reading (T): rk2 or taylor changes the shape error by more than 20 % against the
+#       control. Then the departure point is a leading error, and a more accurate integrator
+#       is the remedy.
+#   F2  reading (S): the three integrators agree within 10 %. Then the departure point is
+#       not the cause.
+#   Both arms complete (rk2 evaluates the velocity at the midpoint; its stability in this
+#   flow is not known, a divergence is a result).
+# ============================================================================
+study_name: deformationFootProbe3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylor, rk2]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

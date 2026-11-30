@@ -1,0 +1,51 @@
+# ============================================================================
+# DEFORMATION FLOW, THE TIME STEP TOWARD ZERO ON A FIXED MESH (2026-12-01). N = 64, CFL 0.0375
+# and 0.075; everything else as paperDeformationUnitCube3D.
+# MEASURED before (deformationCflProbe3D, N = 64, quadratic arm, shape error at T): CFL 0.15:
+# 8.38e-2; CFL 0.3: 1.53e-1; CFL 0.6: 2.60e-1. The error falls with the time step on a fixed
+# mesh, about linearly. Two readings: (T) the departure point is the leading error and acts
+# as a first-order error in dt; (S) the fit is evaluated further from its anchor at a larger
+# Courant number, a spatial error that depends on Co = |u| dt / h.
+# PRE-REGISTERED READ-OUT (before the run), quadratic arm, shape error at T:
+#   T1  E(CFL 0.075) <= 0.65 E(CFL 0.15) = 5.4e-2 and E(CFL 0.0375) <= 0.65 E(CFL 0.075):
+#       the error keeps falling about linearly; the part that depends on the time step is
+#       the leading error at CFL 0.3, and the error of the mesh alone is below E(CFL 0.0375).
+#   FALSIFIED if E(CFL 0.075) >= 0.85 E(CFL 0.15): a floor of the mesh at about 7e-2, and
+#   the time step is not the leading error below CFL 0.15.
+# ============================================================================
+study_name: deformationDtScan3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64']
+  CFL: ['0.0375', '0.075']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
