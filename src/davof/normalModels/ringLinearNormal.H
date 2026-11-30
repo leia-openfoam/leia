@@ -114,6 +114,10 @@ class ringLinear
         //- Print only
         bool diag_;
 
+        //- Width (in cell lengths V_k^(1/3)) of the Gaussian distance weight
+        //  exp(-(d_j/(w L_k))^2) of the ring members; 0 = off
+        scalar kernelWidth_;
+
         //- Diagnostics of the last pass (reduced)
         label nYZero_;
         label nNegWeight_;

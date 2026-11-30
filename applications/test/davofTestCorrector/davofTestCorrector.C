@@ -300,6 +300,7 @@ struct Evaluator
 int main(int argc, char *argv[])
 {
     argList::addOption("normalModel", "word", "the normal model (default: the dictionary's)");
+    argList::addOption("kernelWidth", "scalar", "ringLinearKernelWidth: distance weight exp(-(d/(w L))^2) in the ring fit (default 0 = off)");
     argList::addOption("passes", "label", "the corrector passes (default 6)");
     argList::addOption("time", "scalar", "the time directory to read (default: the start time)");
     argList::addOption("dump", "word", "tag: write cellErr_<tag>_p<p>.csv for every pass");
@@ -484,6 +485,10 @@ int main(int argc, char *argv[])
     // the keys of the ring linear fit: one pass, the correction on, the diagnostics printed
     dict.set("ringLinearPasses", label(1));
     dict.set("ringLinearCorrection", true);
+    if (args.found("kernelWidth"))
+    {
+        dict.set("ringLinearKernelWidth", args.get<scalar>("kernelWidth"));
+    }
     dict.set("ringLinearDiag", true);
     const label passes = args.getOrDefault<label>("passes", 6);
 

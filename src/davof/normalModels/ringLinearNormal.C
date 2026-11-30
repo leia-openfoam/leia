@@ -55,6 +55,7 @@ Foam::davofNormalModels::ringLinear::ringLinear
     passes_(dict.getOrDefault<label>("ringLinearPasses", 1)),
     correction_(dict.getOrDefault<Switch>("ringLinearCorrection", Switch(true))),
     diag_(dict.getOrDefault<Switch>("ringLinearDiag", Switch(false))),
+    kernelWidth_(dict.getOrDefault<scalar>("ringLinearKernelWidth", 0)),
     nYZero_(0),
     nNegWeight_(0),
     maxWy_(0)
@@ -65,6 +66,9 @@ Foam::davofNormalModels::ringLinear::ringLinear
             << "normalModel ringLinear: ringLinearPasses " << passes_
             << " is not 1 or 2." << exit(FatalIOError);
     }
+
+    Info<< "davof: ringLinear kernel width " << kernelWidth_
+        << (kernelWidth_ > 0 ? " (distance weight on)" : " (off)") << endl;
 }
 
 
@@ -141,11 +145,19 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
             if (!(mag(nk) > 0)) continue;       // holds no plane
             const vector mj = exchange.getValue(mInterface_, mapM, gblIdx);
             const vector xj = exchange.getValue(centre, mapX, gblIdx);
-            ms.append(mj);
+            scalar g = 1;
+            if (kernelWidth_ > 0)
+            {
+                g = Foam::exp
+                (
+                    -sqr(mag(xj - xk)/(kernelWidth_*Foam::cbrt(mesh_.V()[celli])))
+                );
+            }
+            ms.append(g*mj);
             xs.append(xj);
-            ws.append(mag(mj));
-            W += mag(mj);
-            msum += mj;
+            ws.append(g*mag(mj));
+            W += g*mag(mj);
+            msum += g*mj;
         }
 
         if (!(W > 0))
