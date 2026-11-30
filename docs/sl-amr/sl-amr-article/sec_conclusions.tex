@@ -8,8 +8,8 @@ and provides its gradient and Hessian. On cubic cells, the fit is one fixed matr
 interior cells, and a numerical evaluation of its symbol finds no amplified mode for Courant
 numbers below one. The update is exact for a quadratic level-set function, which makes such
 a function an alternative to the signed distance: for a sphere and an ellipsoid, its
-curvature is recovered at the level of round-off on every tested mesh, whereas the curvature
-of the signed distance converges with second order. Values of the level-set function on the
+curvature is recovered with a relative error below $10^{-7}$ on every tested mesh, whereas
+the curvature of the signed distance converges with second order. Values of the level-set function on the
 boundary faces, edges and corners, transported as additional unknowns, give the cells at the
 domain boundary data on both sides of their departure points; with them, the transport
 through an outflow boundary remains exact for a quadratic function, and a rotation along the

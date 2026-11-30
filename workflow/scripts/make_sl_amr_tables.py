@@ -1000,14 +1000,19 @@ def table_rescaling_probe(studies_dir, out, end_time=0.75):
 
 
 
-def make_all(studies_dir, out, history_rows=600, radius=None, axes=None, floor=ORDER_FLOOR):
+def make_all(studies_dir, out, history_rows=600, radius=None, axes=None, floor=ORDER_FLOOR,
+             research=False):
     done = {
         "translation_exact": table_translation_exact(studies_dir, out),
         "rotation_dt": table_rotation_dt(studies_dir, out),
         "rotation_ladder": table_rotation_ladder(studies_dir, out),
     }
-    for name, study in RESCALE_STUDIES:
-        done[name] = table_rescaling(studies_dir, out, name, study, history_rows)
+    # The rescaling studies are not part of the pre-print (supervisor, 2026-11-30); their
+    # tables are written only with --research.
+    if research:
+        for name, study in RESCALE_STUDIES:
+            done[name] = table_rescaling(studies_dir, out, name, study, history_rows)
+        done["rescaling_probe"] = table_rescaling_probe(studies_dir, out)
     done["curvature_sphere"] = table_curvature(studies_dir, out, "curvature_sphere", CURV_SPHERE,
                                                "PROFILE", SPHERE_ARM, relative=True,
                                                floor=floor)
@@ -1016,7 +1021,6 @@ def make_all(studies_dir, out, history_rows=600, radius=None, axes=None, floor=O
                                                   relative=False, floor=floor)
     done["volume_fraction"] = table_volume_fraction(studies_dir, out, radius, axes)
     done["advection_ladders"] = table_advection_ladders(studies_dir, out)
-    done["rescaling_probe"] = table_rescaling_probe(studies_dir, out)
     note("tables written: " + (", ".join(k for k, v in done.items() if v) or "none")
          + "; skipped: " + (", ".join(k for k, v in done.items() if not v) or "none"))
     return done
@@ -1180,7 +1184,7 @@ def self_test(out=None, history_rows=600):
         studies = os.path.join(tmp, "studies", "slAmr")
         _synthetic_tree(studies)
         tables = out or os.path.join(tmp, "tables")
-        done = make_all(studies, tables, history_rows)
+        done = make_all(studies, tables, history_rows, research=True)
         # the synthetic tree has no unit-cube ladder and no rescaling probe studies (T9, T10)
         core = {k: v for k, v in done.items() if k not in ("advection_ladders", "rescaling_probe")}
         assert all(core.values()), f"a table was skipped on the full tree: {done}"
@@ -1249,7 +1253,7 @@ def self_test(out=None, history_rows=600):
         shutil.rmtree(os.path.join(studies2, "paperTranslationExact3Dnp4"))
         shutil.rmtree(os.path.join(studies2, "paperShear3D"))
         tables2 = os.path.join(tmp, "tables2")
-        done2 = make_all(studies2, tables2, history_rows=100)
+        done2 = make_all(studies2, tables2, history_rows=100, research=True)
         hist2 = read_csv(os.path.join(tables2, "deformation_gradient_history.csv"))
         assert len(hist2) <= 140, len(hist2)          # thinned, the rows at the events kept
         e_once = [_f(r["once"]) for r in hist2]
@@ -1283,6 +1287,8 @@ def main():
                          "case, 0.21 0.15 0.107)")
     ap.add_argument("--order-floor", type=float, default=ORDER_FLOOR,
                     help="relative curvature error below which no order is given (default 1e-6)")
+    ap.add_argument("--research", action="store_true",
+                    help="also write the tables of the rescaling studies (not in the pre-print)")
     ap.add_argument("--self-test", action="store_true",
                     help="run every table on a synthetic studies tree in a temporary folder")
     a = ap.parse_args()
@@ -1290,7 +1296,7 @@ def main():
         self_test(a.out, a.history_rows)
         return
     make_all(a.studies_dir, a.out or _DEFAULT_OUT, a.history_rows, a.sphere_radius,
-             a.ellipsoid_axes, a.order_floor)
+             a.ellipsoid_axes, a.order_floor, research=a.research)
 
 
 if __name__ == "__main__":

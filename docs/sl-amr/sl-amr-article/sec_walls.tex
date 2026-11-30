@@ -78,7 +78,9 @@ data initialize the boundary values. A wall cell, in contrast, is always evaluat
 its interpolant, and its departure point must not pass the wall node: the implementation
 is limited to a wall-normal Courant number of $\tfrac12$ at an inflow wall. A wall cell
 whose $27$ points do not belong to cubes of the same size keeps the least-squares fit with
-the standard boundary data.
+the standard boundary data. A boundary through which the flow enters needs a prescribed
+value of $\ls$; with a zero-gradient condition there, the wall treatment is not applicable
+(\cref{sec:verification}).
 
 \paragraph{Stability}
 With boundary unknowns, the symbol \labelcref{eq:symbol} becomes a matrix that acts on the

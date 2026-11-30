@@ -1,17 +1,14 @@
-% Curvature at the cell center and at the interface, and the rescaling
-% (\cref{sec:curvature,sec:rescaling}). TikZ only, no external data.
-% (a) Two parallel circular arcs about the center (0,-\RS): the interface (radius \RS) and
-%     the level set through x_c (radius \RS + \dc); x_c and the foot point at the angle \tc.
-% (b) The profile of psi along the normal before the rescaling, a s + b s^2 / 2 with the zero
-%     crossing at s = 0, and after it (unit slope); cell centers at a spacing of 0.8.
+% Curvature at the cell center and at the interface (\cref{sec:curvature}). TikZ only, no
+% external data. Two parallel circular arcs about the center (0,-\RS): the interface
+% (radius \RS) and the level set through x_c (radius \RS + \dc); x_c and the foot point at
+% the angle \tc.
 \begin{figure}[tb]
   \centering
   \colorlet{geomaccent}{blue!65!black}
-  % ---------------------------------------------------------------- (a) curvature
   \begin{tikzpicture}[
       scale=0.85,
       >={Stealth[length=1.6mm,width=1.2mm]},
-      line cap=round, line join=round, baseline=(panel.base)]
+      line cap=round, line join=round]
     \small
     \pgfmathsetmacro{\RS}{4.4}   % radius of the interface
     \pgfmathsetmacro{\dc}{0.95}  % signed offset of x_c
@@ -46,49 +43,12 @@
     \node[anchor=west, inner sep=2pt] at ($(O) + (62:\RS+\dc)$) {$\Pc = \ls_c$};
     \node at ($(O) + (113:\RS-0.42)$) {$\Omega^-$};
     \node at ($(O) + (113:\RS+0.45)$) {$\Omega^+$};
-    \node[anchor=base] (panel) at (0,-1.72) {(a)};
   \end{tikzpicture}
-  \hspace{4mm}
-  % ---------------------------------------------------------------- (b) rescaling
-  \begin{tikzpicture}[
-      scale=0.72,
-      >={Stealth[length=1.6mm,width=1.2mm]},
-      line cap=round, line join=round, baseline=(panel.base),
-      declare function={prof(\s) = 0.40*\s + 0.085*\s*\s;}]
-    \small
-    % axes: s along the normal, psi
-    \draw[->, thin] (-2.35,0) -- (2.75,0) node[anchor=west, inner sep=2pt] {$s$};
-    \draw[->, thin] (0,-1.80) -- (0,2.10) node[anchor=south, inner sep=2pt] {$\ls$};
-    % after the rescaling: unit slope
-    \draw[semithick] (-1.72,-1.72) -- (1.90,1.90);
-    % before the rescaling
-    \draw[geomaccent, semithick] plot[domain=-2.2:2.55, samples=30, smooth] (\x, {prof(\x)});
-    % cell-center values before (blue) and after (black), and the map
-    \foreach \s/\e in {-1.2/0.09, 1.2/-0.09} {
-      \pgfmathsetmacro{\pb}{prof(\s)}
-      \draw[->, very thin] (\s,\pb) -- (\s,{\s + \e});
-    }
-    \foreach \s in {-1.2, -0.4, 0.4, 1.2} {
-      \pgfmathsetmacro{\pb}{prof(\s)}
-      \fill[geomaccent] (\s,\pb) circle (1.2pt);
-      \fill (\s,\s) circle (1.2pt);
-    }
-    % the zero crossing, kept
-    \draw[thin] (0,0) circle (2.4pt);
-    \node[anchor=north west, inner sep=3pt] at (0.03,-0.02) {$\Interface$};
-    % labels
-    \node[geomaccent, anchor=west, inner sep=2pt] at (2.55,{prof(2.55)}) {before};
-    \node[anchor=south, inner sep=2pt] at (1.90,1.90) {after};
-    \node[anchor=base] (panel) at (0.2,-2.45) {(b)};
-  \end{tikzpicture}
-  \caption{Curvature and rescaling. (a)~The cell center $\xc$ lies on the level set
-    $\Pc = \ls_c$ of the quadratic fit (dashed), which is parallel to the interface
-    $\Interface$ (solid) if $\ls$ is a signed distance. The foot point $\x_\Interface$ of
-    $\xc$ (blue) lies at the signed offset $d_c$ from $\xc$, against the gradient $\gfit$.
-    The curvature $\kappa_c$ belongs to the dashed level set, $\kappa_{\Interface,c}$ to the
-    interface. (b)~Profile of $\ls$ along the normal coordinate $s$ before the rescaling
-    (blue) and after it (black). The dots are cell-center values and the arrows show the
-    map \labelcref{eq:rescaling}; the zero crossing $\Interface$ and the signs do not
-    change.}
+  \caption{Curvature at the cell center and at the interface. The cell center $\xc$ lies
+    on the level set $\Pc = \ls_c$ of the quadratic fit (dashed), which is parallel to the
+    interface $\Interface$ (solid) if $\ls$ is a signed distance. The foot point
+    $\x_\Interface$ of $\xc$ (blue) lies at the signed offset $d_c$ from $\xc$, against the
+    gradient $\gfit$. The curvature $\kappa_c$ belongs to the dashed level set,
+    $\kappa_{\Interface,c}$ to the interface.}
   \label{fig:curvature}
 \end{figure}

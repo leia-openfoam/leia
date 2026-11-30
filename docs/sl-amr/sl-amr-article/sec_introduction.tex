@@ -69,21 +69,21 @@ statement:
     polynomial, which makes its update exact for a quadratic $\ls$.
   \item[(iv)] Because the fit reproduces a quadratic polynomial, the translation of a
     quadratic level-set function, e.g., of a sphere or an ellipsoid, is exact up to
-    round-off, and the gradient and the Hessian of the fit provide the curvature. We
-    formulate an algebraic rescaling of $\ls$ with the same derivatives as an alternative
-    to a reinitialization equation.
+    round-off, and the gradient and the Hessian of the fit provide the curvature.
 \end{enumerate}
 
 For the sake of conciseness, this first version of the manuscript covers the transport of
 $\ls$, the volume fractions and the curvature on static meshes of cubes, for Courant numbers
 below one. The unit-cube operator and the wall treatment require cubic cells, and their
-formulation for general unstructured meshes is future work. We state the two-phase
+formulation for general unstructured meshes is future work. The wall treatment also
+requires a prescribed value of $\ls$ on a boundary through which the flow enters; the tests
+without such a value use the standard boundary data. We state the two-phase
 Navier--Stokes equations as the model, but the verification of the coupled solution and
 dynamic adaptive mesh refinement follow in later versions. The method is implemented in the
 module \texttt{leia} \citep{leia_repo} for \OF{} v2606 \citep{weller1998,openfoam_v2606}.
 
 In \cref{sec:model} we state the mathematical model, and in \cref{sec:overview} we give an
 overview of the method. \Cref{sec:transport,sec:walls} detail the transport in the interior
-of the mesh and at the walls, and \cref{sec:geometry} the volume fractions, the curvature
-and the rescaling. \Cref{sec:verification} verifies the method, and \cref{sec:conclusions}
+of the mesh and at the walls, and \cref{sec:geometry} the volume fractions and the
+curvature. \Cref{sec:verification} verifies the method, and \cref{sec:conclusions}
 gives the conclusions and the outlook.

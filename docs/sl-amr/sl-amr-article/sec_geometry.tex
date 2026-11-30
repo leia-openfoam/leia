@@ -1,23 +1,21 @@
-% Section 6: the volume fraction, the curvature and the algebraic rescaling. Statements on the
-% implementation were checked against
+% Section 6: the volume fraction and the curvature. Statements on the implementation were
+% checked against
 %   src/leiaLevelSet/phaseIndicator/{detrixheAslamPhaseIndicator,levelSetPlaneReconstruction}.{H,C},
 %   src/leiaLevelSet/narrowBand/signChangeNarrowBand.C,
 %   src/leiaLevelSet/semiLagrangian/cubicLatticeQuadraticWeightedLeastSquaresReconstruction.{H,C},
 %   applications/solvers/leiaSemiLagrangianLevelSetTwoPhaseFoam/{cellCentreInverseCurvature,
 %     stabilizedFootPointFaceCurvature,slAlphaEqn}.H,
-%   src/leiaLevelSet/surfaceTensionForce/reconstructedCurvature.C,
-%   src/leiaLevelSet/semiLagrangian/source/{slRescalingSource,slScheduledRescalingSource}.{H,C}.
+%   src/leiaLevelSet/surfaceTensionForce/reconstructedCurvature.C.
 % Symbols of this section (no new macros): the linear fit psi^l_c = m_c . x + b_c; the fraction
 % lambda_T of a tetrahedron T with the sorted vertex values varphi_1..varphi_4; the unit
 % gradient direction \hat{g}_c of the quadratic fit, h_nn, the signed offset d_c, the foot point
-% x_Sigma = x_c + d_Sigma, the Gaussian curvature K_c, the interface curvature
-% kappa_{Sigma,c}, and the number n_r of rescaling instants.
-\section{Volume fraction, curvature and rescaling}
+% x_Sigma = x_c + d_Sigma, the Gaussian curvature K_c, and the interface curvature
+% kappa_{Sigma,c}.
+\section{Volume fraction and curvature}
 \label{sec:geometry}
 
 This section details the last step of \cref{sec:overview}: the volume fraction $\alpha_c$
-and the curvature $\kappa$ of a level-set function that is not a signed distance, and its
-rescaling.
+and the curvature $\kappa$ of a level-set function that is not a signed distance.
 
 \subsection{Volume fraction}
 \label{sec:volume-fraction}
@@ -82,7 +80,7 @@ and the constant Hessian $\Hfit$, and \cref{eq:normalcurvature} applied to $\Pc$
   \label{eq:kappa-fit}
 \end{equation}
 The value $\kappa_c := \kappa_c(\mathbf{0})$ is the curvature of the level set of $\Pc$
-through $\xc$, not of the interface (\cref{fig:curvature}a). For a sphere of radius $R$
+through $\xc$, not of the interface (\cref{fig:curvature}). For a sphere of radius $R$
 and a signed distance $\ls$, it is $2/(R+d)$ at the signed distance $d$ of $\xc$ from the
 interface, an error of first order in $h$. Two ways deliver the curvature to the interface.
 
@@ -126,29 +124,3 @@ linearly between the values that its two cells give for the foot point of the fa
 center, and in (ii) between the two cell values $\kappa_{\Interface,c}$. The relations
 above are classical differential geometry; this work evaluates them with $\gfit$ and
 $\Hfit$ of the fit that transports $\ls$, and no finite-volume operator differentiates it.
-
-\subsection{Algebraic rescaling}
-\label{sec:rescaling}
-
-The transport does not preserve $\|\gradls\|$ (\cref{sec:model}). As an alternative to a
-reinitialization equation, we rescale $\ls$ algebraically in $\mathcal{N}$ extended by three
-layers of face neighbors, with one of the two maps
-\begin{equation}
-  \ls_c \leftarrow \frac{\ls_c}{\|\gfit\|}
-  \qquad\text{or}\qquad
-  \ls_c \leftarrow
-  \frac{2\,\ls_c}{\|\gfit\| + \sqrt{\bigl(\|\gfit\|^2 - 2\,\ls_c\,h_{nn}\bigr)^+}},
-  \label{eq:rescaling}
-\end{equation}
-of first and of second order, where $\gfit$ and $h_{nn}$ belong to the fit of $\ls^{n+1}$
-and $(\cdot)^+$ is the positive part. The second map is the offset $d_c$ of
-\cref{eq:parallel-inverse}, an estimate of the signed distance of $\xc$ to the zero set of
-$\Pc$ (\cref{fig:curvature}b). Both maps multiply $\ls_c$ by a positive factor: the sign of
-every cell value, $\mathcal{N}$ and the volume fractions outside of $\mathcal{N}$ do not
-change, whereas the planes of \cref{eq:plane} are preserved only within the accuracy of
-the fit, because the factor is estimated cell by cell. The map is applied at a prescribed
-number $n_{\mathrm{r}}$ of instants per run, in the first time step that reaches
-$t_j = jT/(n_{\mathrm{r}}+1)$, $j = 1,\dots,n_{\mathrm{r}}$, where $T$ is the end time; an
-automatic trigger is open. The construction has two limitations: the map acts in the band
-only, so that the rescaled band and the untouched far field can mismatch, and the
-boundary values of \cref{sec:walls} are not rescaled.
