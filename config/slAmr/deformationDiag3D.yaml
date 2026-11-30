@@ -1,0 +1,58 @@
+# ============================================================================
+# DIAGNOSIS OF THE DEFORMATION FLOW (2026-12-01; supervisor: find the problem and solve it).
+# The config equals paperDeformationUnitCube3D, N = 64 and 128, and KEEPS the fields at
+# t = 0, T/2 and T (PURGE_WRITE 0, keep_fields all). The fields are compared with the EXACT
+# level-set function at T/2, phi_e(x, t) = phi_0(X(0; x, t)), from the backward integration
+# of the characteristics with the analytic velocity (workflow/scripts/sl_exact_field.py).
+# MEASURED before (paperDeformationUnitCube3D, fields at T): the error at T sits in one
+# patch of the sphere, 5 % of the interface cells at N = 128 with a displacement of 4.9 h,
+# the median displacement of the rest is 0.07 h; the phase volume at T/2 is 51 % (N = 64)
+# and 10 % (N = 128) too large.
+# PRE-REGISTERED READ-OUT (before the run). S_k = the cells of the exact phase at T/2 that
+# survive k erosions with the 26-neighbourhood (k = 1: the phase is at least 3 cells thick
+# there). "Thin" = exact phase cells outside S_1.
+#   X1  the thin part holds more than half of the exact phase volume at N = 64 and less at
+#       N = 128 (the sheet is under-resolved on these meshes).
+#   X2  at T/2, at least 80 % of the cells with a wrong sign of phi lie in the thin part or
+#       within 2 cells of it.
+#   X3  the displacement |phi - phi_e| / (|grad phi_e| h) of the interface cells of S_1
+#       (the resolved part) at T/2 falls by at least 3 times from N = 64 to N = 128.
+#   FALSIFIED if X2 fails: then the error at T/2 is not located at the thin sheet, the
+#   under-resolution is not the cause, and the scheme has a defect in resolved regions.
+# ============================================================================
+study_name: deformationDiag3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['0']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
