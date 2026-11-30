@@ -73,6 +73,13 @@ tangential direction), and its growth falls with the slab thickness: Co 0.0164: 
 inflowOnly has 1.2e-3 (Co 0.0164) and 3.1e-3 (Co 0.05) at every K: a growth that sits at
 the wall and does not fall with K.
 
+CORRECTION 2026-11-30: in every variant except faceUnknownsTensorI2, `slots_of_cell` gives
+the wall faces also to the cells of the second layer. The stencil of the code gives a
+boundary face only to cells that share a point with it (the wall cells). The values of the
+standard data at small Courant numbers (1.2e-3 at Co 0.0164, 3.1e-3 at Co 0.05) come from
+that model and are RETRACTED; with faces for the wall cells only: -2.0e-5 (normal) and at
+most +2.4e-5 (tangential) at Co 0.0164. The values for 0.1 <= Co <= 0.75 do not change.
+
 Usage: python3 wall_face_unknowns.py [--layers K] [--waves N] [--powers]
 """
 import argparse, itertools, sys

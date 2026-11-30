@@ -8804,6 +8804,14 @@ printed digit, the inflowOnly translation within round-off (largest relative dif
    corners for Co >= 0.1; a slab-wide remainder 2.6e-4 at Co 0.0164 that falls with the slab
    thickness; the production inflowOnly grows by 1.2e-3 to 3.1e-3 at the inflow wall at every
    thickness. Plan section 6 items 8 and 9; the unstructured form is a roadmap item.
+   RETRACTED 2026-11-30: "the production inflowOnly grows by 1.2e-3 to 3.1e-3 at the inflow
+   wall at every thickness". The script lets the cells of the SECOND layer read the wall
+   faces (`slots_of_cell`, every variant but the last); OpenFOAM's point-neighbour stencil
+   gives a boundary face only to the cells that share a point with it. With faces for the
+   wall cells only, the growth of the standard data at Co 0.0164 is -2.0e-5 (normal) and at
+   most +2.4e-5 (tangential). What stands: the standard data are not exact for a quadratic,
+   and their growth for 0.1 <= Co <= 0.75 is 3.7e-2 (tangential flow). Found by the check of
+   the pre-print section against the code.
 7. **Class `cubicLatticeWallTensor`** (stage A, static cubic meshes).
    - Exactness gate (`wallTensorExact3D{serial,np4}`): the quadratic sphere translates out
      through the outflow wall; max error over all cells 1.6e-9 h (N = 32), 2.4e-9 h (N = 64),

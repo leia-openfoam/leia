@@ -26,7 +26,7 @@ sources: ["STATUS 11.45", "docs/plan-sl-amr-preprint.md section 6 items 8 and 9"
 
 | claim | number | where |
 |---|---|---|
-| production inflowOnly is inexact and grows at the inflow wall | linear fallback in 32,256 wall cells; symbol growth 1.2e-3 to 3.1e-3 at every slab thickness | STATUS 11.45 items 3 and 6 |
+| production inflowOnly is inexact; it grows in tangential flow | linear fallback in 32,256 wall cells; symbol growth 3.7e-2 for Co 0.1 to 0.75 (tangential). RETRACTED 2026-11-30: the growth 1.2e-3 to 3.1e-3 at the inflow wall at small Co (a stencil of the script that the code does not have; [[retraction-log]]) | STATUS 11.45 items 3 and 6 |
 | face unknowns with a least-squares wall fit amplify | 4.0e-2 per step at the outflow wall, mode (pi, pi) along the wall | `wall_face_unknowns.py` |
 | tensor interpolant + inner cells without face data + inflow from data | no growth at Co >= 0.1 at walls, edges, corners; 2.6e-4 at Co 0.0164, falling with thickness | `wall_face_unknowns.py`, `wall_edges_corners.py` |
 | exactness in the solver, sphere leaving through the outflow wall | max error 2.4e-9 h over all cells, serial = 4 ranks | `config/slAmr/wallTensorExact3Dserial.yaml` |
@@ -47,3 +47,7 @@ sources: ["STATUS 11.45", "docs/plan-sl-amr-preprint.md section 6 items 8 and 9"
 
 ### 2026-11-26
 Created. Symbol analysis (three candidates, the third decided), the class, the exactness gate and the rotation gates of STATUS 11.45 items 6 and 7.
+
+### 2026-11-30
+Retraction of the small-Courant inflow growth of the standard data (see the Evidence table). The implementation gives the boundary datum to boundary points only; a wall cell is always evaluated with its interpolant, which bounds the wall-normal Courant number at an inflow wall by 1/2. Mesh ladder of the rotation near the walls (N = 72, 102, 144, dt proportional to h): order 2.00 and 1.99 of the absolute interface error (`config/slAmr/wallTensorRotationLadderN*.yaml`).
+
