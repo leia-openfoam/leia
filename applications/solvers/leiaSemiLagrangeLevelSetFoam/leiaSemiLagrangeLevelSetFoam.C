@@ -131,6 +131,13 @@ int main(int argc, char *argv[])
         mesh.solutionDict().subOrEmptyDict("levelSet")
             .getOrDefault<Switch>("reportAtWriteTimesOnly", false)
     );
+    if (characteristicReference && !reportAtWriteTimesOnly)
+    {
+        FatalErrorInFunction
+            << "endReference characteristic traces a characteristic for every cell at"
+            << " each report: set levelSet.reportAtWriteTimesOnly true"
+            << exit(FatalError);
+    }
 
     #include "errorCalculation.H"
 
@@ -276,7 +283,7 @@ int main(int argc, char *argv[])
           < 0.5*runTime.deltaTValue();
         if (!reportAtWriteTimesOnly || runTime.writeTime() || finalStep)
         {
-            if (dynamicMesh)
+            if (dynamicMesh || characteristicReference)
             {
                 #include "referenceOnPresentMesh.H"
             }

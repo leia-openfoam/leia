@@ -97,6 +97,24 @@ autoPtr<slRefinementBand> refinementBand;
 autoPtr<implicitSurface> referenceSurface;
 autoPtr<profile> referenceProfile;
 vector referenceShift(Zero);
+// `endReference characteristic` (2026-12-01): the reference of the error metrics is
+// the EXACT field at the present time, psi_0 at the foot of the characteristic
+// through the cell centre (characteristicReference.H). It holds at every time of a
+// prescribed flow, also at T/2 of a reversed flow, on a static and on a dynamic mesh.
+// The default `none` is unchanged: a static mesh then never builds the profile.
+const bool characteristicReference
+(
+    mesh.solutionDict().getOrDefault<word>("endReference", "none") == "characteristic"
+);
+if (characteristicReference && !dynamicMesh)
+{
+    const dictionary& lsDict = mesh.solutionDict().subDict("levelSet");
+    const dictionary& surfDict = lsDict.subDict("implicitSurface");
+    referenceSurface = implicitSurface::New(surfDict.get<word>("type"), surfDict);
+    referenceProfile = profile::New(mesh, referenceSurface.ref());
+    Info<< "Error reference: characteristic (the exact field at the report time)"
+        << nl << endl;
+}
 if (dynamicMesh)
 {
     refinementBand = slRefinementBand::New(mesh);   // default `interface` (inert)
@@ -114,10 +132,10 @@ if (dynamicMesh)
             mesh.solutionDict().subDict("velocityModel").get<vector>("velocity")
            *runTime.endTime().value();
     }
-    else if (endReference != "none")
+    else if (endReference != "none" && endReference != "characteristic")
     {
         FatalErrorInFunction
-            << "endReference " << endReference << ": none | translate"
+            << "endReference " << endReference << ": none | translate | characteristic"
             << exit(FatalError);
     }
     Info<< "Dynamic mesh: meshTransfer " << meshTransfer->type()

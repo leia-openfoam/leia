@@ -54,6 +54,10 @@ def main():
     if mode in (None, "", "none"):
         print("write_end_reference: endReference none, nothing written")
         return 0
+    if mode == "characteristic":
+        print("write_end_reference: endReference characteristic, the solver computes the "
+              "reference at every report; nothing written")
+        return 0
     if mode != "translate":
         print(f"write_end_reference: unknown endReference '{mode}' (none | translate)")
         return 2

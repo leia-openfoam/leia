@@ -32,8 +32,13 @@ FLUX_PROJECTION none; // velocityModel.fluxProjection: none | helmholtz. helmhol
                      // reconstructs its velocity from it. helmholtz in cases/<case>_poly.parameter
                      // only (STATUS 11.25); none keeps every hex study bit-identical.
 END_REFERENCE none;  // none | translate: the exact end-time reference psiEnd/alphaEnd
-                     // (workflow/scripts/write_end_reference.py); only cases/2Dtranslation
-                     // references the token (2026-09-29). none = no reference, as before.
+                     // (workflow/scripts/write_end_reference.py); cases/2Dtranslation and
+                     // 3Dtranslation reference the token (2026-09-29). none = no reference,
+                     // as before. characteristic (2026-12-01, leiaSemiLagrangeLevelSetFoam,
+                     // cases 3Dshear and 3Ddeformation): the reference of the error metrics
+                     // is the exact field at the report time, traced back along the
+                     // characteristics of the prescribed flow; it holds at T/2 of a reversed
+                     // flow. Needs REPORT_WRITE_ONLY true.
 SL_RECONSTRUCTION quadraticWeightedLeastSquares; // leiaSemiLagrangeLevelSetFoam foot reconstruction;
                      // single value here (constant for velocity-extension studies,
                      // which ignore it) -> the SL configs axes_override the sweep

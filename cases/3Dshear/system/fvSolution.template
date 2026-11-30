@@ -86,6 +86,10 @@ velocityModel
     fluxProjection @!FLUX_PROJECTION!@;   // none | helmholtz (polyhedral meshes, STATUS 11.25)
 }
 
+// The reference of the error metrics: none (the initial fields; valid at t = T of a flow
+// that returns) | characteristic (the exact field at the report time, STATUS 11.47).
+endReference @!END_REFERENCE!@;
+
 levelSet
 {
     // Advection method: how psi^n becomes psi^{n+1} (unified solver).

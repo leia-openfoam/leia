@@ -1,0 +1,58 @@
+# ============================================================================
+# THE ERROR AT T/2 AGAINST THE EXACT FIELD, DEFORMATION FLOW (2026-12-01). The reversed flow
+# returns to its start, and its error at T does not see an error that the way back undoes.
+# MEASURED (numpy prototype of the step with the exact velocity, deformation flow, N = 64):
+# the corrected step pointValueBackAndForth has a sign-mismatch volume of 5e-4 at T against
+# 1.1e-1 for the plain step, and 1.25 against 1.22 at T/2. The honest measure is the error
+# at T/2. This study uses endReference characteristic: the solver computes the shape error
+# and the volume error against the exact field at every write time (0, T/2, T).
+# The config equals paperDeformationUnitCube3D with END_REFERENCE characteristic,
+# REPORT_WRITE_ONLY true, and two schemes as arms: pointValue (the method) and
+# pointValueBackAndForth. Meshes N = 32, 64, 128.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL:
+#   E1  at T the plain arms reproduce paperDeformationUnitCube3D within 1 % (the reference at T is
+#       the initial field in both; this checks the new reference).
+#   E2  at T/2 the shape error of the plain step falls with the mesh; its order between
+#       N = 64 and 128 is reported, with no threshold (first measurement of this quantity).
+#   E3  at T/2 the corrected step is within 20 % of the plain step at N = 64 (prototype), and
+#       the ratio at N = 128 is the result that decides whether the corrected step is a
+#       remedy for a marginally resolved sheet (ratio below 0.7) or not.
+#   FALSIFIED: E1 if the plain arm at T differs by more than 5 %: the reference is wrong.
+# ============================================================================
+study_name: exactDeformation3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32', '64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue, pointValueBackAndForth]
+  END_REFERENCE: [characteristic]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
