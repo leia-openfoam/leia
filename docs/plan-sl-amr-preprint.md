@@ -289,3 +289,21 @@ the result.
    values and the neighbouring cell centres that brackets every departure point and keeps
    the growth factor at 1. Until then, a wall cell that is not a cube keeps the per-cell
    fit.
+10. **Version 1 of the pre-print is advection and geometry only (2026-11-30, supervisor).**
+    Title: "A semi-Lagrangian level-set method with a quadratic least-squares fit on cubic
+    meshes". Content: the transport with the unit-cube fit, the wall treatment, the volume
+    fraction, the curvature, the Navier-Stokes equations as the model; outlook: dynamic AMR
+    and the full coupling. Folder `docs/sl-amr/sl-amr-article/`. The algebraic rescaling is
+    NOT in version 1 and is not addressed there (supervisor, 2026-11-30): in every tested
+    form one event degrades the transport (`config/slAmr/paperRescaleProbe*.yaml`,
+    `paperShear3D.yaml`).
+11. **Roadmap work item (2026-11-30, supervisor): investigate the rescaling deeper, after the
+    submission of version 1.** Open points from the probes: a map that is consistent with
+    the transport stencil (the band-only and the whole-domain forms both fail), the order of
+    the map (`config/slAmr/rescaleProbeFootPoint3D.yaml`), a trigger that its own action
+    clears, and the boundary values of the wall treatment.
+12. **Limit of the wall treatment found on 2026-11-30:** it needs a prescribed value of psi
+    at an inflow boundary. With a zero-gradient value there it degrades the 3D shear case
+    (shape error 2.8e-2 at N = 64, 2.1e-1 at N = 128, against 5.5e-3 and 7.8e-4 with the
+    standard boundary data). Work item: a rule for inflow boundaries without data.
+
