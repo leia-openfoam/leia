@@ -880,7 +880,8 @@ def table_volume_fraction(studies_dir, out, radius=None, axes=None):
 # ----------------------------------------------------------------------------- T9, T10
 # Per flow: the studies of the ladder. A later study adds rungs only; a rung that an earlier
 # study has (the N = 64 control of the N = 256 studies) is not replaced.
-LADDER_STUDIES = (("shear flow", ("paperShearUnitCube3D", "paperShearUnitCubeN256")),
+LADDER_STUDIES = (("shear flow", ("paperShearUnitCube3D", "paperShearUnitCubeN256",
+                                  "paperShearUnitCubeN256q")),
                   ("deformation flow", ("paperDeformationUnitCube3D",
                                         "paperDeformationUnitCubeN256")))
 PROFILE_ARM = {"quadraticSphere": "quadratic", "signedDistance": "distance"}
