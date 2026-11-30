@@ -37,6 +37,10 @@ fi
 # 1. the build
 latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=_build ms.tex > _build/latexmk.log 2>&1 \
   || { echo "build failed, see $HERE/_build/latexmk.log and $HERE/_build/ms.log"; exit 1; }
+# bibtex with -outdir can leave the .bbl next to ms.tex (or not find refs.bib); take the
+# bibliography of the regular build then, or run bibtex in the build folder.
+[ -f _build/ms.bbl ] || { [ -f ms.bbl ] && cp ms.bbl _build/ms.bbl; }
+[ -f _build/ms.bbl ] || ( cd _build && BIBINPUTS=..: BSTINPUTS=..: bibtex ms > bibtex.log 2>&1 )
 [ -f _build/ms.bbl ] || { echo "no _build/ms.bbl: the build did not run bibtex (no \\cite in the text yet?)"; }
 
 # 2. the sources, with their relative paths
