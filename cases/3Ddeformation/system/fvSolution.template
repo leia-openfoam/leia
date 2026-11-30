@@ -296,6 +296,19 @@ levelSet
         traceVelocity       @!SL_TRACE_VELOCITY!@;
 
 
+        // ---- scalar source after the characteristic step (RTS slSource) ----
+        //   none               : no source (the default; the step is not called).
+        //   rescaling          : the algebraic rescaling with the fit derivatives.
+        //   scheduledRescaling : the same map at `events` instants of the run.
+        source
+        {
+            type        @!SL_SOURCE!@;
+            order       @!SL_RESCALE_ORDER!@;     // first | second
+            trigger     @!SL_RESCALE_TRIGGER!@;   // gradientDeviation | everyStep
+            theta       @!SL_RESCALE_THETA!@;
+            events      @!SL_RESCALE_EVENTS!@;
+        }
+
         CFLmax              @!CFL!@;   // foot-radius guard (operational CFL<=1)
         analyticVelocity    true;      // prescribed velocityModel IS the cell velocity
                                        // (no velocity extension for the prescribed-flow tests)

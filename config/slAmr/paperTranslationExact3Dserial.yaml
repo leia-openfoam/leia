@@ -1,0 +1,77 @@
+# ============================================================================
+# PRE-PRINT, VERSION 1 (2026-11-30): EXACTNESS with the configuration of the paper.
+# wallTensorExact3D (the quadratic sphere translates out through the outflow wall, T = 1.6)
+# with the foot integrator taylorCellGradient instead of taylor; nothing else changes.
+# PRE-REGISTERED READ-OUT (before the run), e = |psi - exact|/h over ALL cells at T:
+#   X1  every case completes; 0 wall cells with the base fit;
+#   X2  max e <= 1e-8 at N = 32 and 64, serial and on 4 ranks;
+#   X3  serial and 4 ranks agree to 1e-10 in max e.
+#   FALSIFIED if max e > 1e-6 in any case.
+# ============================================================================
+study_name: paperTranslationExact3Dserial
+case: 3Dtranslation
+mesh: hex
+mode: serial
+np: 1
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC:
+  - rigidMotionProfile
+  N_CELLS:
+  - '32'
+  - '64'
+  CFL:
+  - '0.5'
+  END_TIME:
+  - '1.6'
+  OSCILLATION:
+  - 'off'
+  END_REFERENCE:
+  - translate
+  ADVECTION:
+  - semiLagrangian
+  PHASE_INDICATOR:
+  - detrixheAslam
+  PROFILE:
+  - quadraticSphere
+  SL_SCHEME:
+  - pointValue
+  SL_RECONSTRUCTION:
+  - cubicLatticeWallTensor
+  SL_VALUE_BOUND:
+  - none
+  SL_LIMITER:
+  - none
+  SL_FOOT_INTEGRATOR:
+  - taylorCellGradient
+  SL_STENCIL_BOUNDARY_FACES:
+  - inflowOnly
+  SL_STENCIL:
+  - point
+  SL_CLIP:
+  - 'false'
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  SL_SOURCE:
+  - none
+  FLUX_PROJECTION:
+  - none
+  SDPLS_SOURCE:
+  - noSource
+  SOURCE_SCHEME:
+  - explicit
+  DYNAMIC_MESH:
+  - staticMesh
+  SL_MESH_TRANSFER:
+  - none
+  PURGE_WRITE:
+  - '2'
+  REPORT_WRITE_ONLY:
+  - 'false'
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

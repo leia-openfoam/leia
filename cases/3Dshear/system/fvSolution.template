@@ -417,6 +417,8 @@ levelSet
             order       @!SL_RESCALE_ORDER!@;     // first | second
             trigger     @!SL_RESCALE_TRIGGER!@;   // gradientDeviation | everyStep
             theta       @!SL_RESCALE_THETA!@;
+            // scheduledRescaling only: the number of events of the run (0: none).
+            events      @!SL_RESCALE_EVENTS!@;
             qScheme     @!GC_Q_SCHEME!@;
             anchorInterface @!GC_ANCHOR_INTERFACE!@;
             strainNormal @!GC_STRAIN_NORMAL!@;

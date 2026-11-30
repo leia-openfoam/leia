@@ -38,6 +38,7 @@ meshTransfer/slRefinementBand.C
 source/slSource.C
 source/slGradientControlSource.C
 source/slRescalingSource.C
+source/slScheduledRescalingSource.C
 source/slConstantRescalingSource.C
 
 leiaStamp_leiaSemiLagrangian.C

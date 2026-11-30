@@ -1,0 +1,60 @@
+# ============================================================================
+# PRE-PRINT, VERSION 1 (2026-11-30): 3D DEFORMATION FLOW, with and without algebraic rescaling events.
+# Configuration of the paper: cubicLatticeWallTensor, foot integrator taylorCellGradient,
+# Detrixhe-Aslam, no limiter, no bound, quadratic sphere as the level-set function
+# (PROFILE quadraticSphere: psi = (|x - c|^2 - R^2)/(2R), not a signed distance).
+# Reversed flow, T = 3, CFL 0.3, N = 32, 64, 128 (h ratio 2), np 16.
+# Arms: SL_RESCALE_EVENTS 0 | 1 | 2 (source scheduledRescaling, second-order map): no
+# rescaling, one event at T/2, two events at T/3 and 2T/3. Arm 0 calls no map.
+#
+# PRE-REGISTERED READ-OUT (before the run). Shape error E_GEOM_ALPHA_REL and volume error
+# E_VOL_ALPHA_REL at T; band gradient error E_NARROW_L1_GRAD_PSI (against |grad psi| = 1;
+# for the quadratic sphere it is not zero at t = 0: |grad psi| - 1 = d/R in the band).
+#   A1  every arm completes on every rung; the log reports 0 wall cells with the base fit.
+#   A2  arm 0: the order of the shape error (L1) is >= 1.8 between N = 64 and 128.
+#   A3  arms 1 and 2: each event lowers the band gradient error by at least 3 times (the
+#       value in the step after the event against the step before it) at N = 64 and 128.
+#   A4  arms 1 and 2: the orders of the shape and the volume error are within 0.3 of arm 0
+#       (N = 64 to 128), and the errors at N = 128 are at most 1.5 times those of arm 0.
+#   FALSIFIED (the rescaling harms the transport) if an arm with events diverges, or its
+#   shape order is more than 0.5 below arm 0, or its shape error at N = 128 is more than 3
+#   times that of arm 0. FALSIFIED (the paper configuration) if arm 0 fails A1 or its shape
+#   order is below 1.5; the fallback is the unit-cube class with the standard boundary data.
+# NOT TESTED: an interface near a wall with rescaling (the boundary values are not rescaled).
+# ============================================================================
+study_name: paperDeformation3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32', '64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [scheduledRescaling]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0', '1', '2']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
