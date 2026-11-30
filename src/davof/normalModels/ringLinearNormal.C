@@ -30,6 +30,7 @@ License
 #include "zoneDistribute.H"
 #include "addToRunTimeSelectionTable.H"
 #include "profiling.H"
+#include "leastSquareGrad.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -56,6 +57,8 @@ Foam::davofNormalModels::ringLinear::ringLinear
     correction_(dict.getOrDefault<Switch>("ringLinearCorrection", Switch(true))),
     diag_(dict.getOrDefault<Switch>("ringLinearDiag", Switch(false))),
     kernelWidth_(dict.getOrDefault<scalar>("ringLinearKernelWidth", 0)),
+    gradAlpha_(dict.getOrDefault<Switch>("ringLinearGradAlpha", Switch(false))),
+    nGradAlpha_(0),
     nYZero_(0),
     nNegWeight_(0),
     maxWy_(0)
@@ -69,6 +72,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
 
     Info<< "davof: ringLinear kernel width " << kernelWidth_
         << (kernelWidth_ > 0 ? " (distance weight on)" : " (off)") << endl;
+
+    if (gradAlpha_)
+    {
+        Info<< "davof: ringLinear gradAlpha on (gradient of alpha where the ring holds no resolved interface)" << endl;
+    }
 }
 
 
@@ -103,6 +111,19 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     const Map<vector> mapX(exchange.getDatafromOtherProc(zone, centre));
     const Map<vector> mapN(exchange.getDatafromOtherProc(zone, normal));
 
+    const volScalarField& alpha1 = scheme_.alpha1();
+    Map<scalar> mapA;
+    Map<vector> mapCC;
+    if (gradAlpha_)
+    {
+        mapA = exchange.getDatafromOtherProc(zone, alpha1);
+        mapCC = exchange.getDatafromOtherProc(zone, mesh_.C());
+    }
+    leastSquareGrad<scalar> lsGrad("polyDegree1", mesh_.geometricD());
+    DynamicField<vector> gcs(100);
+    DynamicField<scalar> gas(100);
+    label nGrad = 0;
+
     const labelListList& stencil = exchange.getStencil();
     const DynamicField<label>& labels = scheme_.interfaceLabels();
     const vectorField& C = mesh_.cellCentres();
@@ -135,6 +156,34 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     {
         const label celli = labels[i];
         const point xk = (mag(normal[celli]) > 0) ? centre[celli] : C[celli];
+
+        if (gradAlpha_)
+        {
+            scalar aMin = GREAT;
+            scalar aMax = -GREAT;
+            gcs.clear();
+            gas.clear();
+            for (const label gblIdx : stencil[celli])
+            {
+                const scalar aj = exchange.getValue(alpha1, mapA, gblIdx);
+                aMin = min(aMin, aj);
+                aMax = max(aMax, aj);
+                gcs.append(exchange.getValue(mesh_.C(), mapCC, gblIdx));
+                gas.append(aj);
+            }
+            if (!(aMax > 0.5 && aMin < 0.5))
+            {
+                gcs -= C[celli];
+                const vector g = lsGrad.grad(gcs, gas);
+                const scalar gMag = mag(g);
+                if (gMag > 0 && gMag < ROOTVGREAT)
+                {
+                    nNew[i] = g/gMag;
+                    ++nGrad;
+                    continue;
+                }
+            }
+        }
 
         ms.clear(); xs.clear(); ws.clear();
         scalar W = 0;
@@ -273,6 +322,15 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     nYZero_ = nYZero;
     nNegWeight_ = nNegWeight;
     maxWy_ = maxWy;
+    reduce(nGrad, sumOp<label>());
+    nGradAlpha_ = nGrad;
+
+    if (gradAlpha_)
+    {
+        Info<< "davof: ringLinear gradAlpha in " << nGrad << " of "
+            << returnReduce(labels.size(), sumOp<label>())
+            << " interface cells" << endl;
+    }
 
     if (diag_)
     {

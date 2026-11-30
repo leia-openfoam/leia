@@ -301,7 +301,8 @@ int main(int argc, char *argv[])
 {
     argList::addOption("normalModel", "word", "the normal model (default: the dictionary's)");
     argList::addOption("kernelWidth", "scalar", "ringLinearKernelWidth: distance weight exp(-(d/(w L))^2) in the ring fit (default 0 = off)");
-    argList::addOption("passes", "label", "the corrector passes (default 6)");
+    argList::addBoolOption("gradAlpha", "ringLinearGradAlpha true: gradient of alpha where the ring holds no resolved interface");
+    argList::addOption("passes","label", "the corrector passes (default 6)");
     argList::addOption("time", "scalar", "the time directory to read (default: the start time)");
     argList::addOption("dump", "word", "tag: write cellErr_<tag>_p<p>.csv for every pass");
     argList::addBoolOption("plicRDF", "evaluate the plicRDF reconstruction on the state (reference row)");
@@ -489,6 +490,10 @@ int main(int argc, char *argv[])
     {
         dict.set("ringLinearKernelWidth", args.get<scalar>("kernelWidth"));
     }
+    if (args.found("gradAlpha"))
+    {
+        dict.set("ringLinearGradAlpha", true);
+    }
     dict.set("ringLinearDiag", true);
     const label passes = args.getOrDefault<label>("passes", 6);
 
@@ -651,6 +656,18 @@ int main(int argc, char *argv[])
             << " " << dv.correctorIdentity() << endl;
         label negW, y0; scalar maxWy;
         ringDiag(negW, y0, maxWy);
+        if
+        (
+            args.found("gradAlpha")
+         && isA<davofNormalModels::ringLinear>(dv.normalModel())
+         && (ev.evalPasses.empty()
+         || std::find(ev.evalPasses.begin(), ev.evalPasses.end(), int(p)) != ev.evalPasses.end())
+        )
+        {
+            Info<< "GRADALPHA pass " << p << " cells "
+                << refCast<const davofNormalModels::ringLinear>(dv.normalModel()).nGradAlpha()
+                << " of " << returnReduce(dv.interfaceLabels().size(), sumOp<label>()) << endl;
+        }
         ev.line
         (
             (dump ? dumpTag : word(dv.normalModel().type())), p, mesh, dv.normal(), dv.centre(),

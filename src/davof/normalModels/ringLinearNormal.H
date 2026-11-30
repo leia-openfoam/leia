@@ -64,13 +64,19 @@ Description
     (m_j unchanged). The scheme positions the final plane along the
     returned normal.
 
-    No fallback, no tolerance. x_j, the planes and m_j of the ring cells on
+    ringLinearGradAlpha true (default false): an interface cell k whose ring
+    (every ring cell, k included) does not hold both a cell with alpha > 1/2
+    and a cell with alpha < 1/2 takes the normalised least-squares gradient
+    of alpha over the ring (leastSquareGrad, polyDegree1, as
+    reconstruction::gradAlpha) instead of the fit; if the gradient vanishes
+    the fit stays. No tolerance. x_j, the planes and m_j of the ring cells on
     other processors come through zoneDistribute's exchange, as in ringFit.
 
         normalModel            ringLinear;
         ringLinearPasses       1;      // 1 | 2
         ringLinearCorrection   true;   // false: y = 0 everywhere
         ringLinearDiag         false;  // print only, per pass
+        ringLinearGradAlpha   false;  // gradient of alpha where the ring holds no resolved interface
 
     The diagnostics (always counted, printed with ringLinearDiag): the
     number of interface cells with y = 0 by the solvability condition, the
@@ -117,6 +123,14 @@ class ringLinear
         //- Width (in cell lengths V_k^(1/3)) of the Gaussian distance weight
         //  exp(-(d_j/(w L_k))^2) of the ring members; 0 = off
         scalar kernelWidth_;
+
+        //- In an interface cell whose ring does not hold both a cell with
+        //  alpha > 1/2 and a cell with alpha < 1/2 the normal is the
+        //  least-squares gradient of alpha over the ring
+        bool gradAlpha_;
+
+        //- Cells that took the gradient, last pass (reduced)
+        label nGradAlpha_;
 
         //- Diagnostics of the last pass (reduced)
         label nYZero_;
@@ -165,6 +179,12 @@ public:
         label nNegWeight() const noexcept
         {
             return nNegWeight_;
+        }
+
+        //- Cells that took the gradient of alpha (last pass)
+        label nGradAlpha() const noexcept
+        {
+            return nGradAlpha_;
         }
 
         //- Max over the cells of max_j |W (q_j - qbar).y| (last pass)
