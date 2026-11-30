@@ -1,0 +1,25 @@
+flow,study,arm,N,h,metric,value,order
+shear flow,paperShearUnitCube3D,quadratic,32,0.03125,E_L1,0.036461362908081295,
+shear flow,paperShearUnitCube3D,distance,32,0.03125,E_L1,0.09644673454036118,
+shear flow,paperShearUnitCube3D,quadratic,32,0.03125,E_L2,0.03957355001855828,
+shear flow,paperShearUnitCube3D,distance,32,0.03125,E_L2,0.10186009954026923,
+shear flow,paperShearUnitCube3D,quadratic,64,0.015625,E_L1,0.005256832811005772,2.794102732535262
+shear flow,paperShearUnitCube3D,distance,64,0.015625,E_L1,0.02734898158583578,1.8182452815190795
+shear flow,paperShearUnitCube3D,quadratic,64,0.015625,E_L2,0.005886005492676742,2.749175697065671
+shear flow,paperShearUnitCube3D,distance,64,0.015625,E_L2,0.02874585834582548,1.825163017082032
+shear flow,paperShearUnitCube3D,quadratic,128,0.0078125,E_L1,0.0006615779559825442,2.9902107826781195
+shear flow,paperShearUnitCube3D,distance,128,0.0078125,E_L1,0.004067000687600909,2.7494499714938687
+shear flow,paperShearUnitCube3D,quadratic,128,0.0078125,E_L2,0.0007255467001334495,3.020148506470699
+shear flow,paperShearUnitCube3D,distance,128,0.0078125,E_L2,0.004386726748041317,2.7121373621020184
+deformation flow,paperDeformationUnitCube3D,quadratic,32,0.03125,E_L1,0.4759734059338161,
+deformation flow,paperDeformationUnitCube3D,distance,32,0.03125,E_L1,0.315743479104382,
+deformation flow,paperDeformationUnitCube3D,quadratic,32,0.03125,E_L2,0.6628024590079475,
+deformation flow,paperDeformationUnitCube3D,distance,32,0.03125,E_L2,0.40041614225852973,
+deformation flow,paperDeformationUnitCube3D,quadratic,64,0.015625,E_L1,0.33592902670200614,0.5027245078090908
+deformation flow,paperDeformationUnitCube3D,distance,64,0.015625,E_L1,0.1954195750651668,0.6921779505777482
+deformation flow,paperDeformationUnitCube3D,quadratic,64,0.015625,E_L2,0.7507692318713811,-0.17979057166089182
+deformation flow,paperDeformationUnitCube3D,distance,64,0.015625,E_L2,0.373926001957111,0.09874733933891146
+deformation flow,paperDeformationUnitCube3D,quadratic,128,0.0078125,E_L1,0.21355941569009013,0.6535189534334078
+deformation flow,paperDeformationUnitCube3D,distance,128,0.0078125,E_L1,0.11596146632249141,0.7529295070892547
+deformation flow,paperDeformationUnitCube3D,quadratic,128,0.0078125,E_L2,0.7574913195015008,-0.012859829413249752
+deformation flow,paperDeformationUnitCube3D,distance,128,0.0078125,E_L2,0.3311633641679298,0.17520971671986849

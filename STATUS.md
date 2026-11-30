@@ -8869,3 +8869,23 @@ its RESULT block in `config/slAmr/`. All runs of the tables: FE host, Apptainer 
    order in h, "standard boundary data" had two meanings, the abstract overstated; all
    corrected in the text. What a referee can attack: the wall treatment is verified only
    where it is exact by construction; no test shows a clean order in h for the transport.
+9. **Review of the supervisor** (2026-11-30, `ms-review.pdf`, seven annotations): the
+   level-set function is phi in the paper (the code keeps `psi`); the abstract states the
+   linear approximation of the volume fraction; Figure 1 below the heading of the model
+   section, with the phase indicator; the curvature is the closed form of the cell
+   polynomial; "future work" replaces "later versions"; the declaration of generative AI.
+10. **Gradient error against the exact gradient** (supervisor, 2026-12-01; MEASURED, FE
+   host, `workflow/scripts/sl_grad_error.py`, read-out in its header). e_c = |g_c - grad
+   psi_e| / |grad psi_e| with the gradient g_c of the fit, L1 over the interface cells at
+   T, N = 32, 64, 128. Shear: quadratic 3.65e-2, 5.26e-3, 6.62e-4 (orders 2.79, 2.99);
+   distance 9.64e-2, 2.73e-2, 4.07e-3 (orders 1.82, 2.75). Deformation: quadratic 4.76e-1,
+   3.36e-1, 2.14e-1 (orders 0.50, 0.65); distance 3.16e-1, 1.95e-1, 1.16e-1 (orders 0.69,
+   0.75). The metric | |grad psi| - 1 | of `gradPsiErrorCSV` is an error only for a signed
+   distance at t = 0 and t = T, and is not used in the paper.
+11. **OPEN, a transient in the shear flow at N = 128** (MEASURED, `gradPsiError.csv` of
+   `paperShearUnitCube3D`): the largest |grad psi| in the narrow band rises to 9.7e3
+   (quadratic) and 2.0e3 (distance) between t = 0.7 and t = 2.2 and returns to 1.05 and
+   1.01 at T; at N = 64 it stays below 9.3. HYPOTHESIS (not tested, the fields at T/2 are
+   not kept): growth at the inflow boundaries z = 0, 1 with the zero-gradient data, which
+   the reversed flow carries out again. The rung N = 256 (`paper{Shear,Deformation}
+   UnitCubeN256`, running) has twice the steps and is read with this in view.

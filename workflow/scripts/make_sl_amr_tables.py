@@ -896,11 +896,42 @@ def _final_errors(case):
             "E_VOL_ALPHA_REL": abs(ev) if ev is not None else None}
 
 
+def _grad_errors(case):
+    """gradError.csv of workflow/scripts/sl_grad_error.py: the error of the fit gradient
+    against the exact gradient at T, interface cells."""
+    rows = case_csv(case, "gradError.csv")
+    last = last_row(rows, "E_L1") if rows else None
+    if last is None:
+        return None
+    return {"TIME": _f(last.get("TIME")), "E_L1": _f(last.get("E_L1")),
+            "E_L2": _f(last.get("E_L2"))}
+
+
 def table_advection_ladders(studies_dir, out):
     """T9: the shear and the deformation ladder with the unit-cube fit and the standard
     boundary data, arms: the quadratic level set and the signed distance (token PROFILE).
     Shape error E_GEOM_ALPHA_REL and volume error |E_VOL_ALPHA_REL| at T with the observed
     orders between consecutive rungs."""
+    head = [["", r"\multicolumn{4}{c}{shape error $\Eg$}",
+             r"\multicolumn{4}{c}{volume error $\Ev$}"],
+            ["$N$", "quadratic", "order", "distance", "order",
+             "quadratic", "order", "distance", "order"]]
+    return _ladder_table(studies_dir, out, "advection_ladders", _final_errors,
+                         ("E_GEOM_ALPHA_REL", "E_VOL_ALPHA_REL"), head)
+
+
+def table_gradient_ladders(studies_dir, out):
+    """T11: the same ladders, the error of the fit gradient against the exact gradient at
+    T (gradError.csv, E_L1 and E_L2 over the interface cells) with the observed orders."""
+    head = [["", r"\multicolumn{4}{c}{$\Egrad^{L_1}(\mathcal{I})$}",
+             r"\multicolumn{4}{c}{$\Egrad^{L_2}(\mathcal{I})$}"],
+            ["$N$", "quadratic", "order", "distance", "order",
+             "quadratic", "order", "distance", "order"]]
+    return _ladder_table(studies_dir, out, "gradient_ladders", _grad_errors,
+                         ("E_L1", "E_L2"), head)
+
+
+def _ladder_table(studies_dir, out, name, getter, keys, head):
     recs, metas, body = [], [], []
     for flow, studies in LADDER_STUDIES:
         arms, study_of = {}, {}
@@ -909,7 +940,7 @@ def table_advection_ladders(studies_dir, out):
                 tok, meta = load_params(case)
                 n, end = n_cells(tok), _f(tok.get("END_TIME"))
                 arm = PROFILE_ARM.get(str(tok.get("PROFILE")))
-                fe = _final_errors(case)
+                fe = getter(case)
                 if not n or arm is None or fe is None:
                     continue
                 if end and abs(fe["TIME"] - end) > 1e-6 * end:
@@ -927,7 +958,7 @@ def table_advection_ladders(studies_dir, out):
         prev = {}
         for n in ns:
             row = [f"${n}$"]
-            for key in ("E_GEOM_ALPHA_REL", "E_VOL_ALPHA_REL"):
+            for key in keys:
                 for arm in ("quadratic", "distance"):
                     e = arms.get(arm, {}).get(n, {}).get(key)
                     pe, pn = prev.get((arm, key), (None, None))
@@ -940,15 +971,11 @@ def table_advection_ladders(studies_dir, out):
                         prev[(arm, key)] = (e, n)
             body.append(row)
     if not recs:
-        note("advection_ladders: no data, table skipped")
+        note(f"{name}: no data, table skipped")
         return False
-    write_csv(os.path.join(out, "advection_ladders.csv"),
+    write_csv(os.path.join(out, f"{name}.csv"),
               ["flow", "study", "arm", "N", "h", "metric", "value", "order"], recs)
-    head = [["", r"\multicolumn{4}{c}{shape error $\Eg$}",
-             r"\multicolumn{4}{c}{volume error $\Ev$}"],
-            ["$N$", "quadratic", "order", "distance", "order",
-             "quadratic", "order", "distance", "order"]]
-    write_tex(os.path.join(out, "advection_ladders.tex"), "rrrrrrrrr", head, body,
+    write_tex(os.path.join(out, f"{name}.tex"), "rrrrrrrrr", head, body,
               f"studies {', '.join(s for _, ss in LADDER_STUDIES for s in ss)}; "
               f"commits {git_commits(metas)}",
               cmidrules=r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}")
@@ -1030,6 +1057,7 @@ def make_all(studies_dir, out, history_rows=600, radius=None, axes=None, floor=O
                                                   relative=False, floor=floor)
     done["volume_fraction"] = table_volume_fraction(studies_dir, out, radius, axes)
     done["advection_ladders"] = table_advection_ladders(studies_dir, out)
+    done["gradient_ladders"] = table_gradient_ladders(studies_dir, out)
     note("tables written: " + (", ".join(k for k, v in done.items() if v) or "none")
          + "; skipped: " + (", ".join(k for k, v in done.items() if not v) or "none"))
     return done
@@ -1195,7 +1223,7 @@ def self_test(out=None, history_rows=600):
         tables = out or os.path.join(tmp, "tables")
         done = make_all(studies, tables, history_rows, research=True)
         # the synthetic tree has no unit-cube ladder and no rescaling probe studies (T9, T10)
-        core = {k: v for k, v in done.items() if k not in ("advection_ladders", "rescaling_probe")}
+        core = {k: v for k, v in done.items() if k not in ("advection_ladders", "gradient_ladders", "rescaling_probe")}
         assert all(core.values()), f"a table was skipped on the full tree: {done}"
         names = ["translation_exact", "rotation_dt", "rotation_ladder", "shear", "deformation",
                  "curvature_sphere", "curvature_ellipsoid", "volume_fraction"]

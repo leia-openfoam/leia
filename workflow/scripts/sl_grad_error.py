@@ -42,6 +42,14 @@ paperShearUnitCube3D and paperDeformationUnitCube3D, N = 32, 64, 128):
   FALSIFIED: G2 if an order is below 1.5 (the gradient does not converge where the shape
   does); G3 is a prediction, and an order >= 1.8 falsifies the statement that the
   gradient follows the shape error in this flow.
+
+RESULT (MEASURED 2026-12-01, FE host, image, fields of the runs of 92d8b077; N = 32, 64,
+128). E_L1 at T, shear: quadratic 3.65e-2, 5.26e-3, 6.62e-4 (orders 2.79, 2.99);
+distance 9.64e-2, 2.73e-2, 4.07e-3 (orders 1.82, 2.75). Deformation: quadratic 4.76e-1,
+3.36e-1, 2.14e-1 (orders 0.50, 0.65); distance 3.16e-1, 1.95e-1, 1.16e-1 (orders 0.69,
+0.75); E_L2 of the quadratic arm does not fall (6.63e-1, 7.51e-1, 7.57e-1).
+G1 PASS (E0_L1 <= 7.1e-13; the field at time 0 equals the exact profile within 6.4e-10 h).
+G2 PASS. G3 PASS: the gradient does not converge in the deformation flow on these meshes.
 """
 import itertools, json, os, re, sys
 import numpy as np
