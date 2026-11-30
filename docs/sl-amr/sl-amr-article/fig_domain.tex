@@ -1,0 +1,68 @@
+% Two-phase domain and the level-set function (\cref{sec:model}). TikZ only, no external data.
+% The interface is the curve r = rS(theta) in polar coordinates (theta in degrees); the dashed
+% level sets are scaled copies of it, i.e. level sets of the function |x|/rS(theta) - 1, which
+% is negative inside, positive outside, and not a signed distance.
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}[scale=0.92,
+      >={Stealth[length=1.9mm,width=1.4mm]},
+      line cap=round, line join=round,
+      lab/.style={inner sep=1.5pt, fill=white, fill opacity=0.9, text opacity=1},
+      declare function={
+        rS(\t)  = 1.45*(1 + 0.20*cos(2*\t - 50) + 0.07*cos(3*\t + 30));
+        drS(\t) = 1.45*(-0.40*sin(2*\t - 50) - 0.21*sin(3*\t + 30));
+      }]
+    \small
+    % the domain Omega with its boundary
+    \draw[thin] (-4.4,-2.3) rectangle (4.4,2.3);
+    \node[anchor=north east] at (4.4,2.3) {$\Omega$};
+    \node[anchor=south east, inner sep=2pt] at (4.4,2.3) {$\partial\Omega$};
+    % Omega^-: light gray
+    \fill[black!9] plot[domain=0:350, samples=36, smooth cycle]
+      ({rS(\x)*cos(\x)}, {rS(\x)*sin(\x)});
+    % level sets psi = const on both sides of the interface (dashed)
+    \foreach \s in {0.64, 0.82, 1.20, 1.42}
+      \draw[very thin, densely dashed, black!65]
+        plot[domain=0:350, samples=36, smooth cycle]
+        ({\s*rS(\x)*cos(\x)}, {\s*rS(\x)*sin(\x)});
+    % the interface Sigma(t): psi = 0
+    \draw[semithick] plot[domain=0:350, samples=36, smooth cycle]
+      ({rS(\x)*cos(\x)}, {rS(\x)*sin(\x)});
+    % the normal n_Sigma, pointing out of Omega^-, at the polar angle \thN:
+    % tangent (\tx,\ty) = d/dtheta (r cos, r sin), outward normal = (\ty,-\tx)
+    \pgfmathsetmacro{\thN}{22}
+    \pgfmathsetmacro{\px}{rS(\thN)*cos(\thN)}
+    \pgfmathsetmacro{\py}{rS(\thN)*sin(\thN)}
+    \pgfmathsetmacro{\tx}{drS(\thN)*cos(\thN) - rS(\thN)*sin(\thN)}
+    \pgfmathsetmacro{\ty}{drS(\thN)*sin(\thN) + rS(\thN)*cos(\thN)}
+    \pgfmathsetmacro{\tl}{sqrt(\tx*\tx + \ty*\ty)}
+    \coordinate (P) at (\px,\py);
+    \coordinate (Q) at ($(P) + ({1.05*\ty/\tl}, {-1.05*\tx/\tl})$);
+    \draw[->, semithick] (P) -- (Q);
+    \fill (P) circle (1pt);
+    \node[anchor=south west, inner sep=1pt] at (Q) {$\nSigma$};
+    % labels of the two phases
+    \node[align=center] at (0,0) {$\Omega^-(t)$\\[-1pt]$\ls<0$};
+    \node[align=center] at (-3.3,1.55) {$\Omega^+(t)$\\[-1pt]$\ls>0$};
+    % label of the interface
+    \coordinate (S) at ({rS(222)*cos(222)}, {rS(222)*sin(222)});
+    \node[lab, anchor=west] (Slab) at (-4.25,-1.85) {$\Interface(t):\ \ls=0$};
+    \draw[very thin] (Slab.east) -- (S);
+    \fill (S) circle (0.8pt);
+    % label of the level sets, one leader to each side of the interface
+    \coordinate (Lin)  at ({0.82*rS(312)*cos(312)}, {0.82*rS(312)*sin(312)});
+    \coordinate (Lout) at ({1.20*rS(332)*cos(332)}, {1.20*rS(332)*sin(332)});
+    \node[lab, anchor=west] (Llab) at (2.45,-1.85) {$\ls=\text{const.}$};
+    \draw[very thin] (Llab.north west) -- (Lin);
+    \draw[very thin] (Llab.north west) -- (Lout);
+    \fill (Lin) circle (0.8pt);
+    \fill (Lout) circle (0.8pt);
+  \end{tikzpicture}
+  \caption{Two-phase flow domain $\Omega$ with the boundary $\partial\Omega$: the droplet
+    $\Omega^-(t)$ (gray), where the level-set function $\ls$ is negative, the surrounding
+    phase $\Omega^+(t)$, where $\ls$ is positive, the interface $\Interface(t)$ as the zero
+    level set of $\ls$ (solid line), and the interface normal $\nSigma$, which points out of
+    $\Omega^-(t)$. The dashed lines are level sets $\ls=\text{const.}\neq 0$. Their distance
+    is not uniform, because $\ls$ is not required to be a signed distance.}
+  \label{fig:domain}
+\end{figure}

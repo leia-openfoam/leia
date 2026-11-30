@@ -1,0 +1,77 @@
+\section{Method overview}\label{sec:overview}
+
+This section gives the complete method at the level of a blackboard lecture, before the
+details. The question is how to transport a level-set function that is not a signed
+distance on a compact stencil, and still recover the curvature of its zero level set.
+\Cref{tab:overview} lists the components and the sections that detail them.
+
+\paragraph{What we have}
+The transport equation $\partial_t \ls + \v\cdot\gradls = 0$ of \cref{sec:model} states
+that $\ls$ is constant along the characteristics of $\v$. The semi-Lagrangian update
+\citep{staniforth1991,strain1999} uses this directly. For every cell $\Cell{c}$ of a mesh of cubes
+with the edge length $h$, we trace the characteristic that arrives at the cell center
+$\xc$ at $\tnn$ back to its \emph{departure point} $\xd$ at $\tn$, and we evaluate there
+a quadratic polynomial $\Pc^n$,
+\begin{equation}
+  \ls_c^{n+1} = \Pc^n(\xd - \xc),
+  \label{eq:overview-update}
+\end{equation}
+where $\ls_c^n$ is the value of $\ls$ at $\xc$ and $\tn$, and $\Pc^n$ is fitted by
+weighted least squares to the values of $\ls^n$ in the $26$ cells that share a point with
+the arrival cell $\Cell{c}$. In the interior of the mesh, this update reproduces a
+quadratic $\ls$ exactly, and a numerical evaluation of its symbol finds no amplified
+Fourier mode as long as the Courant number $\Co := \|\v\|\dt/h$ does not exceed one,
+where $\dt := \tnn - \tn$. The interior therefore needs no limiter
+(\cref{sec:transport}).
+
+\paragraph{What does not work}
+A cell at the domain boundary has neighbors on one side only. If its departure point lies
+outside of its data, the polynomial is extrapolated, and the extrapolation amplifies. If
+the fit uses the cell values only, they occupy two positions in the wall-normal
+direction and do not determine the second derivative of $\ls$ normal to the wall, so the
+fit falls back to a linear one. When the flow is tangential to the wall, the resulting
+error is not carried out of the domain.
+
+\paragraph{How we solve it}
+The values of $\ls$ at the centers of the boundary faces, on the boundary edges and at
+the corners of the domain become additional unknowns, advected along their own
+characteristics. A wall cell is evaluated with a tensor-product quadratic interpolant
+through these values and the cell values, so that it has three positions in every
+direction, the wall included (\cref{sec:walls}).
+
+\paragraph{What else is needed}
+A two-phase flow solver needs the volume fractions and the curvature of the interface. We
+compute the volume fractions from $\ls$ with the method of Detrixhe and Aslam
+\citep{detrixhe2016}, and the curvature from the gradient $\gfit$ and the Hessian $\Hfit$
+of the polynomial that transports $\ls$. Because the transport does not keep
+$\|\gradls\| = 1$, we rescale $\ls$ algebraically at chosen instants, with a positive
+factor computed from the same $\gfit$ and $\Hfit$ (\cref{sec:geometry}).
+
+The idea behind these parts is one statement: \emph{the same compact quadratic that
+transports $\ls$ also differentiates it, so a quadratic level-set function is transported,
+and the curvature of its zero level set is recovered, without the signed-distance
+property, provided that every cell has data on both sides of its departure point.}
+
+\begin{table}[htb]
+  \centering
+  \caption{Components of the method and the sections that detail them.}
+  \label{tab:overview}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Component & What it computes & Section \\
+    \midrule
+    Departure point & $\xd$, from a second-order Taylor expansion of the characteristic
+      & \ref{sec:transport} \\
+    Quadratic fit & $\gfit$ and $\Hfit$ ($9$ unknowns) from the $26$ point neighbors
+      & \ref{sec:transport} \\
+    Update & $\ls_c^{n+1} = \Pc^n(\xd - \xc)$ & \ref{sec:transport} \\
+    Boundary unknowns & $\ls$ at boundary faces, edges and corners; the interpolant of a
+      wall cell & \ref{sec:walls} \\
+    Volume fraction & $\alpha_c$ from $\ls$ \citep{detrixhe2016} & \ref{sec:geometry} \\
+    Curvature & $\kappa$ from $\gfit$ and $\Hfit$ & \ref{sec:geometry} \\
+    Rescaling & $\ls_c$ times a positive factor from $\gfit$ and $\Hfit$, at chosen
+      instants & \ref{sec:geometry} \\
+    \bottomrule
+  \end{tabular}
+\end{table}

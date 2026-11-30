@@ -1,0 +1,10 @@
+wall_cell,wall_data,script_variant,region,layers,exact_for_quadratic,exactness_error,growth_max_Co_0.1_to_0.75,direction_of_max,Co_of_max,growth_max_Co_0.0164,direction_Co_0.0164,growth_max_Co_1,direction_Co_1
+least-squares fit,inflow faces (standard),inflowOnly,wall,6,no,6.60e-01,+3.74e-02,tangential y,0.75,+1.19e-03,normal -x,+1.04e+00,normal -x
+least-squares fit,zero-gradient face values,zeroGradient,wall,6,no,1.38e+01,+2.56e-02,normal -x,0.25,+4.68e-03,normal -x,+3.55e-15,oblique (1 1 0)
+least-squares fit,advected boundary values,faceUnknowns,wall,6,yes,2.13e-14,+3.96e-02,normal -x,0.25,+8.16e-03,normal -x,+1.04e+00,normal -x
+tensor interpolant,advected boundary values; inner cells read wall faces,faceUnknownsTensorI,wall,6,yes,3.55e-14,+4.92e-03,normal -x,0.1,+1.18e-03,normal -x,+1.04e+00,normal -x
+tensor interpolant,advected boundary values,faceUnknownsTensorI2,wall,6,yes,3.55e-14,+2.22e-16,tangential y,0.75,+2.56e-04,normal -x,+0.00e+00,tangential y
+tensor interpolant,advected boundary values,faceUnknownsTensorI2,wall,12,yes,1.14e-13,+2.22e-16,tangential y,0.75,+1.26e-04,normal -x,+0.00e+00,tangential y
+tensor interpolant,advected boundary values,faceUnknownsTensorI2,wall,24,yes,3.41e-13,+6.00e-15,normal -x,0.5,+5.12e-05,normal -x,+0.00e+00,tangential y
+tensor interpolant,advected boundary values,faceUnknownsTensorI2,edge,6,yes,2.10e-14,+2.22e-16,z (along the edge),0.1,+1.92e-04,x,+0.00e+00,z (along the edge)
+tensor interpolant,advected boundary values,faceUnknownsTensorI2,corner,5,yes,4.30e-14,-4.43e-03,z (along the edge),0.1,-2.52e-04,(1 1 0),-1.05e-01,z (along the edge)

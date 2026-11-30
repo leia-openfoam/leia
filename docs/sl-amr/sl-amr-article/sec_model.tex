@@ -1,0 +1,100 @@
+% Section 2: the mathematical model that the solver solves. Every statement on the solver was
+% checked against applications/solvers/leiaLevelSetTwoPhaseFoam/{UEqn,pEqn}.H (shared by
+% leiaSemiLagrangianLevelSetTwoPhaseFoam), src/leiaLevelSet/surfaceTensionForce and
+% src/leiaLevelSet/phaseIndicator. Sign convention: psi < 0 in Omega^-, n_Sigma out of Omega^-,
+% kappa = div(grad psi/|grad psi|) (2/R for a spherical droplet), f_Sigma = sigma kappa grad chi.
+\section{Mathematical model}
+\label{sec:model}
+
+We state the model first, because it determines what the level-set method must deliver to the
+flow solver and which properties of the level-set function it does not prescribe.
+\Cref{fig:domain} illustrates an incompressible two-phase flow system without phase change.
+The flow domain $\Omega\subset\mathbb{R}^3$ with the boundary $\partial\Omega$ is partitioned
+into two subdomains $\Omega^-(t)$ and $\Omega^+(t)$, separated by the fluid interface
+$\Interface(t)$ with the normal $\nSigma$ pointing out of $\Omega^-(t)$. The phase indicator
+\begin{equation}
+  \chi(\x,t) :=
+  \begin{cases}
+    1, & \x\in\Omega^-(t), \\
+    0, & \x\in\Omega^+(t),
+  \end{cases}
+  \label{eq:indicator}
+\end{equation}
+defines the single-field density and dynamic viscosity
+\begin{equation}
+  \rho = (\rho^- - \rho^+)\,\chi + \rho^+, \qquad
+  \mu  = (\mu^- - \mu^+)\,\chi + \mu^+,
+  \label{eq:properties}
+\end{equation}
+where $\rho^\pm$ and $\mu^\pm$ are the constant densities and dynamic viscosities of the two
+phases.
+
+\input{fig_domain}
+
+The single-field Navier--Stokes equations for the two-phase system are
+\begin{align}
+  \nabla\cdot\v &= 0, \label{eq:continuity} \\
+  \partial_t(\rho\v) + \nabla\cdot(\rho\,\v\otimes\v) &=
+    -\nabla p - (\g\cdot\x)\,\nabla\rho
+    + \nabla\cdot\bigl(\mu\,(\nabla\v + (\nabla\v)^{\sf T})\bigr) + \fSigma,
+    \label{eq:momentum}
+\end{align}
+where $\v$ is the velocity, $\x$ is the position, $\g$ is the gravitational acceleration, and
+$p$ is the modified pressure, which gives the total pressure as $P = p + \rho\,\g\cdot\x$. We
+model the surface tension as a continuum surface force \citep{brackbill1992},
+\begin{equation}
+  \fSigma = -\sigma\kappa\,\nSigma\,\delta_\Interface = \sigma\kappa\,\nabla\chi,
+  \label{eq:csf}
+\end{equation}
+where $\sigma$ is the constant surface tension coefficient, $\delta_\Interface$ is the Dirac
+distribution of the interface, and $\kappa$ is twice the local mean curvature of
+$\Interface(t)$, positive for a droplet: $\kappa = 2/R$ for a sphere $\Omega^-$ of radius $R$,
+so that $\fSigma$ points into the droplet. The second equality holds because $\chi$ jumps from
+one to zero in the direction of $\nSigma$, i.e., $\nabla\chi = -\nSigma\,\delta_\Interface$.
+
+We describe the interface as the zero level set of a level-set function $\ls(\x,t)$
+\citep{osher1988,sussman1994},
+\begin{equation}
+  \Interface(t) = \{\x\in\Omega \Such \ls(\x,t) = 0\}, \qquad
+  \ls < 0 \ \text{in}\ \Omega^-(t), \qquad \ls > 0 \ \text{in}\ \Omega^+(t),
+  \label{eq:levelset}
+\end{equation}
+so that $\chi = H(-\ls)$, where $H$ is the Heaviside function. The normal and the curvature
+of the interface follow from $\ls$ as
+\begin{equation}
+  \nSigma = \frac{\gradls}{\|\gradls\|}, \qquad
+  \kappa = \nabla\cdot\left(\frac{\gradls}{\|\gradls\|}\right)
+  \qquad \text{on}\ \Interface(t).
+  \label{eq:normalcurvature}
+\end{equation}
+Without phase change, the interface moves with the velocity $\v$, and $\ls$ satisfies
+\begin{equation}
+  \partial_t\ls + \v\cdot\gradls = 0.
+  \label{eq:transport}
+\end{equation}
+In other words, $\ls$ is constant along the characteristics, the solutions of
+$\dot{\x}(t) = \v(\x(t),t)$.
+
+\emph{The level-set function $\ls$ is any sufficiently smooth function with the signs of
+\cref{eq:levelset} and a non-vanishing gradient on $\Interface(t)$. It is not required to be a
+signed distance, and we solve no reinitialization equation.} Only the zero level set of $\ls$
+enters the model: $\chi$, $\nSigma$ and $\kappa$ in
+\cref{eq:indicator,eq:normalcurvature} do not change if $\ls$ is multiplied by a smooth
+positive function. Away from $\Interface(t)$, the model determines $\ls$ only through the
+transport of its initial values by \cref{eq:transport}. The numerical method, however,
+evaluates $\ls$ and its first and second derivatives in a band of a few cells around
+$\Interface(t)$, and it therefore needs $\ls$ to be regular in this band, with $\|\gradls\|$
+bounded from above and away from zero. This requirement motivates the quadratic level-set
+functions and the rescaling of $\ls$ in \cref{sec:geometry}.
+
+The discretization must therefore deliver three quantities in every time step: the level-set
+function $\ls^{n+1}$ at the new time $\tnn$ from \cref{eq:transport}
+(\cref{sec:transport,sec:walls}), the volume fraction
+$\alpha_c := \frac{1}{|\Cell{c}|}\int_{\Cell{c}}\chi\,dV$ of every cell $\Cell{c}$, which
+replaces $\chi$ in \cref{eq:properties} and in the surface tension force,
+$\fSigma\approx\sigma\kappa\,\nabla\alpha$, and the curvature $\kappa$ (\cref{sec:geometry}).
+In this version of the manuscript, we verify these three quantities. We solve
+\cref{eq:continuity,eq:momentum} with the unstructured finite volume method in \OF{}, with
+the surface tension force and the pressure gradient discretized at the cell faces by the same
+face-normal gradient, i.e., in a balanced-force way \citep{francois2006,popinet2009}. The
+verification of the coupled solution follows in a later version.

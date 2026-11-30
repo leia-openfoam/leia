@@ -1,0 +1,289 @@
+% Bibliography of the pre-print "A semi-Lagrangian level-set method with a quadratic
+% least-squares fit on cubic meshes".
+% Verification, 2026-11-30: every journal entry was compared with the Crossref record of its
+% DOI (authors, title, journal, volume, issue, pages or article number, year). The two
+% pre-prints were compared with their arXiv records. An entry that could not be verified is
+% not in this file (celik2008: Crossref has no author list for 10.1115/1.2960953).
+% Corrected against the repository-internal sources: the DOI of detrixhe2016 is
+% 10.1002/fld.4076 (10.1002/fld.4078 is another article of the same issue).
+% Keys: lower-case author and year, except BotheFrickeSoga2024 and BotheSoga2026, which the
+% section files already cite in this form.
+
+% --- level-set method and reinitialization
+
+@article{osher1988,
+  author  = {Osher, Stanley and Sethian, James A.},
+  title   = {Fronts propagating with curvature-dependent speed: Algorithms based on {H}amilton--{J}acobi formulations},
+  journal = {Journal of Computational Physics},
+  volume  = {79},
+  number  = {1},
+  pages   = {12--49},
+  year    = {1988},
+  doi     = {10.1016/0021-9991(88)90002-2}
+}
+
+@book{sethian1999,
+  author    = {Sethian, James A.},
+  title     = {Level Set Methods and Fast Marching Methods: Evolving Interfaces in
+               Computational Geometry, Fluid Mechanics, Computer Vision, and Materials Science},
+  edition   = {2},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {1999},
+  isbn      = {0-521-64557-3}
+}
+
+@article{sussman1994,
+  author  = {Sussman, Mark and Smereka, Peter and Osher, Stanley},
+  title   = {A level set approach for computing solutions to incompressible two-phase flow},
+  journal = {Journal of Computational Physics},
+  volume  = {114},
+  number  = {1},
+  pages   = {146--159},
+  year    = {1994},
+  doi     = {10.1006/jcph.1994.1155}
+}
+
+@article{sussman1999,
+  author  = {Sussman, Mark and Fatemi, Emad},
+  title   = {An efficient, interface-preserving level set redistancing algorithm and its application to interfacial incompressible fluid flow},
+  journal = {SIAM Journal on Scientific Computing},
+  volume  = {20},
+  number  = {4},
+  pages   = {1165--1191},
+  year    = {1999},
+  doi     = {10.1137/S1064827596298245}
+}
+
+@article{enright2002,
+  author  = {Enright, Douglas and Fedkiw, Ronald and Ferziger, Joel and Mitchell, Ian},
+  title   = {A hybrid particle level set method for improved interface capturing},
+  journal = {Journal of Computational Physics},
+  volume  = {183},
+  number  = {1},
+  pages   = {83--116},
+  year    = {2002},
+  doi     = {10.1006/jcph.2002.7166}
+}
+
+@article{gibou2018,
+  author  = {Gibou, Frederic and Fedkiw, Ronald and Osher, Stanley},
+  title   = {A review of level-set methods and some recent applications},
+  journal = {Journal of Computational Physics},
+  volume  = {353},
+  pages   = {82--109},
+  year    = {2018},
+  doi     = {10.1016/j.jcp.2017.10.006}
+}
+
+% --- semi-Lagrangian schemes
+
+@article{staniforth1991,
+  author  = {Staniforth, Andrew and C\^ot\'e, Jean},
+  title   = {Semi-{L}agrangian integration schemes for atmospheric models -- {A} review},
+  journal = {Monthly Weather Review},
+  volume  = {119},
+  number  = {9},
+  pages   = {2206--2223},
+  year    = {1991},
+  doi     = {10.1175/1520-0493(1991)119<2206:SLISFA>2.0.CO;2}
+}
+
+@article{strain1999,
+  author  = {Strain, John},
+  title   = {Semi-{L}agrangian methods for level set equations},
+  journal = {Journal of Computational Physics},
+  volume  = {151},
+  number  = {2},
+  pages   = {498--533},
+  year    = {1999},
+  doi     = {10.1006/jcph.1999.6194}
+}
+
+@article{strain1999tree,
+  author  = {Strain, John},
+  title   = {Tree methods for moving interfaces},
+  journal = {Journal of Computational Physics},
+  volume  = {151},
+  number  = {2},
+  pages   = {616--648},
+  year    = {1999},
+  doi     = {10.1006/jcph.1999.6205}
+}
+
+@article{min2007,
+  author  = {Min, Chohong and Gibou, Fr\'ed\'eric},
+  title   = {A second order accurate level set method on non-graded adaptive {C}artesian grids},
+  journal = {Journal of Computational Physics},
+  volume  = {225},
+  number  = {1},
+  pages   = {300--321},
+  year    = {2007},
+  doi     = {10.1016/j.jcp.2006.11.034}
+}
+
+@article{nave2010,
+  author  = {Nave, Jean-Christophe and Rosales, Rodolfo Ruben and Seibold, Benjamin},
+  title   = {A gradient-augmented level set method with an optimally local, coherent advection scheme},
+  journal = {Journal of Computational Physics},
+  volume  = {229},
+  number  = {10},
+  pages   = {3802--3827},
+  year    = {2010},
+  doi     = {10.1016/j.jcp.2010.01.029}
+}
+
+@article{bockmann2014,
+  author  = {B{\o}ckmann, Arne and Vartdal, Magnus},
+  title   = {A gradient augmented level set method for unstructured grids},
+  journal = {Journal of Computational Physics},
+  volume  = {258},
+  pages   = {47--72},
+  year    = {2014},
+  doi     = {10.1016/j.jcp.2013.10.024}
+}
+
+% --- level set to volume fraction
+
+@article{detrixhe2016,
+  author  = {Detrixhe, Miles and Aslam, Tariq D.},
+  title   = {From level set to volume of fluid and back again at second-order accuracy},
+  journal = {International Journal for Numerical Methods in Fluids},
+  volume  = {80},
+  number  = {4},
+  pages   = {231--255},
+  year    = {2016},
+  doi     = {10.1002/fld.4076}
+}
+
+% --- curvature and surface tension
+
+@article{brackbill1992,
+  author  = {Brackbill, J. U. and Kothe, D. B. and Zemach, C.},
+  title   = {A continuum method for modeling surface tension},
+  journal = {Journal of Computational Physics},
+  volume  = {100},
+  number  = {2},
+  pages   = {335--354},
+  year    = {1992},
+  doi     = {10.1016/0021-9991(92)90240-Y}
+}
+
+@article{francois2006,
+  author  = {Francois, Marianne M. and Cummins, Sharen J. and Dendy, Edward D. and
+             Kothe, Douglas B. and Sicilian, James M. and Williams, Matthew W.},
+  title   = {A balanced-force algorithm for continuous and sharp interfacial surface
+             tension models within a volume tracking framework},
+  journal = {Journal of Computational Physics},
+  volume  = {213},
+  number  = {1},
+  pages   = {141--173},
+  year    = {2006},
+  doi     = {10.1016/j.jcp.2005.08.004}
+}
+
+@article{popinet2009,
+  author  = {Popinet, St\'ephane},
+  title   = {An accurate adaptive solver for surface-tension-driven interfacial flows},
+  journal = {Journal of Computational Physics},
+  volume  = {228},
+  number  = {16},
+  pages   = {5838--5866},
+  year    = {2009},
+  doi     = {10.1016/j.jcp.2009.04.042}
+}
+
+@article{popinet2018,
+  author  = {Popinet, St\'ephane},
+  title   = {Numerical models of surface tension},
+  journal = {Annual Review of Fluid Mechanics},
+  volume  = {50},
+  number  = {1},
+  pages   = {49--75},
+  year    = {2018},
+  doi     = {10.1146/annurev-fluid-122316-045034}
+}
+
+% --- analysis of modified level-set equations
+
+@article{BotheFrickeSoga2024,
+  author  = {Bothe, Dieter and Fricke, Mathis and Soga, Kohei},
+  title   = {Mathematical analysis of modified level-set equations},
+  journal = {Mathematische Annalen},
+  volume  = {390},
+  number  = {3},
+  pages   = {4577--4617},
+  year    = {2024},
+  doi     = {10.1007/s00208-024-02868-y}
+}
+
+@article{BotheSoga2026,
+  author  = {Bothe, Dieter and Soga, Kohei},
+  title   = {Mathematical analysis of the velocity extension level set method},
+  journal = {Journal of Differential Equations},
+  volume  = {468},
+  pages   = {114265},
+  year    = {2026},
+  doi     = {10.1016/j.jde.2026.114265}
+}
+
+@misc{fricke2022,
+  author        = {Fricke, Mathis and Mari\'c, Tomislav and Vu\v{c}kovi\'c, Aleksandar and Roisman, Ilia and Bothe, Dieter},
+  title         = {A locally signed-distance preserving level set method ({SDPLS}) for moving interfaces},
+  year          = {2022},
+  eprint        = {2208.01269},
+  archivePrefix = {arXiv},
+  primaryClass  = {physics.flu-dyn},
+  doi           = {10.48550/arXiv.2208.01269}
+}
+
+% --- unstructured finite volume method, the group's earlier work, the software
+
+@article{maric2020,
+  author  = {Mari\'c, Tomislav and Kothe, Douglas B. and Bothe, Dieter},
+  title   = {Unstructured un-split geometrical {V}olume-of-{F}luid methods -- {A} review},
+  journal = {Journal of Computational Physics},
+  volume  = {420},
+  pages   = {109695},
+  year    = {2020},
+  doi     = {10.1016/j.jcp.2020.109695}
+}
+
+@article{liu2023,
+  author  = {Liu, Jun and Tolle, Tobias and Bothe, Dieter and Mari\'c, Tomislav},
+  title   = {An unstructured finite-volume level set / front tracking method for
+             two-phase flows with large density-ratios},
+  journal = {Journal of Computational Physics},
+  volume  = {493},
+  pages   = {112426},
+  year    = {2023},
+  doi     = {10.1016/j.jcp.2023.112426}
+}
+
+@article{weller1998,
+  author  = {Weller, H. G. and Tabor, G. and Jasak, H. and Fureby, C.},
+  title   = {A tensorial approach to computational continuum mechanics using object-oriented techniques},
+  journal = {Computers in Physics},
+  volume  = {12},
+  number  = {6},
+  pages   = {620--631},
+  year    = {1998},
+  doi     = {10.1063/1.168744}
+}
+
+@online{openfoam_v2606,
+  author  = {{OpenCFD Ltd.}},
+  title   = {{OpenFOAM} v2606},
+  year    = {2026},
+  url     = {https://www.openfoam.com/news/main-news/openfoam-v2606},
+  note    = {Release of June 2026}
+}
+
+@online{leia_repo,
+  author  = {{leia-openfoam}},
+  title   = {leia: an {OpenFOAM} module of unstructured {L}agrangian / {E}ulerian {I}nterface
+             {A}pproximation methods for multiphase flows},
+  year    = {2026},
+  url     = {https://github.com/leia-openfoam/leia},
+  note    = {Git repository}
+}

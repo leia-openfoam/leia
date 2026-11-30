@@ -1,0 +1,124 @@
+% Schematic of one semi-Lagrangian step on a 2D slice of the 3D stencil.
+% Input from sec_transport.tex. Uses only TikZ libraries loaded in ms.tex.
+\begin{figure}[tb]
+  \centering
+  \colorlet{slaccent}{blue!65!black}
+  \begin{tikzpicture}[
+      x=1.38cm, y=1.38cm, >={Stealth[length=1.6mm,width=1.2mm]},
+      cellline/.style={gray!60, line width=0.3pt},
+      ctr/.style={circle, fill=black, inner sep=0pt, minimum size=3.2pt},
+      nbr/.style={circle, fill=gray!65, inner sep=0pt, minimum size=3.2pt},
+      dep/.style={circle, draw=slaccent, fill=white, line width=0.6pt,
+                  inner sep=0pt, minimum size=3.6pt},
+      lab/.style={font=\footnotesize, inner sep=1.5pt},
+      eqn/.style={font=\footnotesize, anchor=north, align=center, inner sep=1pt},
+      ttl/.style={font=\small, anchor=south},
+      % the 3 x 3 patch of cells
+      slpatch/.pic={
+        \foreach \i in {0,1,2,3} {
+          \draw[cellline] (\i,0) -- (\i,3);
+          \draw[cellline] (0,\i) -- (3,\i);
+        }},
+      % the eight neighbor centers of the slice
+      slneighbors/.pic={
+        \foreach \i/\j in {0/0,1/0,2/0,0/1,2/1,0/2,1/2,2/2} {
+          \node[nbr] at (\i+0.5,\j+0.5) {};
+        }},
+    ]
+
+    % ================= (a) departure point =================
+    % x_c = (1.5,1.5), v dt = (0.56,0.70), a dt^2/2 = (-0.36,-0.04):
+    % first-order point (0.94,0.80), x_d = (0.58,0.76); the curve is the parabola
+    % x_c - v tau + a tau^2/2 as a Bezier curve.
+    \begin{scope}
+      \pic {slpatch};
+      % velocities of the four face neighbors (data of the velocity gradient)
+      \foreach \px/\py/\vx/\vy in {0.5/1.5/0.33/0.27, 2.5/1.5/0.21/0.37,
+                                   1.5/0.5/0.40/0.14, 1.5/2.5/0.17/0.39} {
+        \node[nbr] at (\px,\py) {};
+        \draw[->, gray!65, line width=0.5pt] (\px,\py) -- ++(\vx,\vy);
+      }
+      \node[lab, gray!40!black, anchor=north] at (2.55,1.44) {$\v_k^{n+1}$};
+      % first-order displacement and the second-order correction
+      \draw[gray!40!black, densely dashed, line width=0.4pt] (1.5,1.5) -- (0.94,0.80);
+      \draw[->, gray!40!black, line width=0.4pt] (0.94,0.80) -- (0.625,0.765);
+      \node[lab, anchor=north west] at (1.24,1.10) {$-\v_c^{n+1}\dt$};
+      \node[lab, anchor=north] at (0.80,0.73) {$\tfrac{\dt^2}{2}\mathbf{a}_c$};
+      % the characteristic
+      \draw[->, slaccent, line width=0.8pt]
+        (0.58,0.76) .. controls (1.007,1.02) and (1.313,1.267) .. (1.483,1.479);
+      % velocity at the arrival point
+      \draw[->, line width=0.6pt] (1.5,1.5) -- ++(0.27,0.34);
+      \node[lab, anchor=south west] at (1.72,1.80) {$\v_c^{n+1}$};
+      \node[ctr] at (1.5,1.5) {};
+      \node[lab, anchor=west] at (1.56,1.41) {$\xc$};
+      \node[dep] at (0.58,0.76) {};
+      \node[lab, slaccent, anchor=south east] at (0.56,0.78) {$\xd$};
+      \node[ttl] at (1.5,3.02) {(a) departure point};
+      \node[eqn] at (1.5,-0.12)
+        {$\xd = \xc - \v_c^{n+1}\dt + \tfrac{\dt^2}{2}\,\mathbf{a}_c$
+         \quad\labelcref{eq:departure}};
+    \end{scope}
+
+    % ================= (b) quadratic fit =================
+    \begin{scope}[xshift=5.15cm]
+      \fill[gray!14] (0,0) rectangle (3,3);
+      \fill[white] (1,1) rectangle (2,2);
+      \pic {slpatch};
+      \pic {slneighbors};
+      \draw[->, slaccent, line width=0.8pt] (1.5,1.5) -- (2.46,2.46);
+      \node[lab, slaccent, anchor=south east] at (2.06,2.02) {$\dvec_k$};
+      \node[ctr] at (1.5,1.5) {};
+      \node[lab, anchor=north] at (1.5,1.45) {$\xc,\ \ls_c^n$};
+      \node[lab, anchor=west] at (2.55,2.42) {$\ls_k^n$};
+      \node[lab, anchor=south] at (2.5,2.55) {$\x_k$};
+      \node[lab, anchor=south west] at (0.03,0.02) {$\mathcal{S}_c$};
+      \node[lab, anchor=north west] at (1.02,1.99) {$\Cell{c}$};
+      \node[ttl] at (1.5,3.02) {(b) quadratic fit};
+      \node[eqn] at (1.5,-0.12)
+        {$\displaystyle \min_{\gfit,\Hfit} \sum_{k\in\mathcal{S}_c}
+            \frac{\bigl[\ls_k^n - \Pc^n(\dvec_k)\bigr]^2}{\|\dvec_k\|^{2}}$
+         \quad\labelcref{eq:lsq}};
+    \end{scope}
+
+    % ================= (c) evaluation =================
+    \begin{scope}[xshift=10.3cm]
+      % the cube spanned by the stencil centers: the data of the arrival cell
+      \fill[slaccent!8] (0.5,0.5) rectangle (2.5,2.5);
+      \pic {slpatch};
+      \draw[slaccent!70, densely dashed, line width=0.4pt] (0.5,0.5) rectangle (2.5,2.5);
+      % level curves of the fitted polynomial
+      \begin{scope}
+        \clip (0.5,0.5) rectangle (2.5,2.5);
+        \foreach \r in {3.35,4.15,4.95} {
+          \draw[gray!50, line width=0.3pt] (-1.6,-1.9) circle [radius=\r];
+        }
+      \end{scope}
+      \pic {slneighbors};
+      \draw[->, slaccent, line width=0.8pt] (1.5,1.5) -- (0.612,0.786);
+      \node[ctr] at (1.5,1.5) {};
+      \node[lab, anchor=south west] at (1.5,1.52) {$\xc$};
+      \node[dep] at (0.58,0.76) {};
+      \node[lab, slaccent, anchor=north west] at (0.62,0.74) {$\xd$};
+      \node[lab, slaccent, anchor=north west] at (1.10,1.14) {$\xd - \xc$};
+      \node[lab, gray!40!black, anchor=north east] at (2.47,2.47) {$\Pc^n$};
+      \draw[|<->|, gray!40!black, line width=0.3pt] (1.5,0.26) -- (2.5,0.26)
+        node[pos=0.28, lab, anchor=north] {$h$};
+      \node[ttl] at (1.5,3.02) {(c) evaluation};
+      \node[eqn] at (1.5,-0.12)
+        {$\ls_c^{n+1} = \Pc^n(\xd - \xc)$ \quad\labelcref{eq:update}};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{One semi-Lagrangian step for the cell $\Cell{c}$, on a two-dimensional slice
+    of the three-dimensional stencil. (a) The characteristic (blue curve) that arrives at
+    the cell center $\xc$ is traced back to the departure point $\xd$ (open circle): the
+    dashed line is the first-order displacement, the short arrow the correction with the
+    acceleration $\mathbf{a}_c$, which uses the velocities $\v_k^{n+1}$ of the face
+    neighbors (gray arrows). (b) The polynomial $\Pc^n$ is fitted to the values
+    $\ls_k^n$ at the centers $\x_k$ (gray dots) of the stencil $\mathcal{S}_c$ (shaded):
+    $8$ cells in the slice, $26$ in three dimensions. (c) The new value $\ls_c^{n+1}$ is
+    the value of $\Pc^n$ (gray level curves) at $\xd$. For $\Co \le 1$, $\xd$ lies in
+    the cube spanned by the stencil centers (shaded, half edge length $h$), so that
+    $\Pc^n$ interpolates.}
+  \label{fig:sl-step}
+\end{figure}

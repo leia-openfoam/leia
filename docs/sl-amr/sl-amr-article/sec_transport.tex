@@ -1,0 +1,204 @@
+\section{Semi-Lagrangian transport with a quadratic least-squares fit}\label{sec:transport}
+
+This section details the first three components of \cref{tab:overview} for a cell with a
+complete stencil, the first step of \cref{sec:overview}. \Cref{fig:sl-step} shows the three
+operations of one step: the departure point, the fit and the evaluation.
+
+\input{fig_sl_step}
+
+\subsection{The update}\label{sec:update}
+
+We first separate what is exact from what is approximated. The level-set function $\ls$
+is constant along a characteristic $\mathbf{X}(t)$ of the velocity, $\mathrm{d}\mathbf{X}/
+\mathrm{d}t = \v(\mathbf{X},t)$. For the characteristic that arrives at the cell center,
+$\mathbf{X}(\tnn) = \xc$, from the departure point $\xd := \mathbf{X}(\tn)$,
+\begin{equation}
+  \ls(\xc,\tnn) = \ls(\xd,\tn)
+  \label{eq:characteristic}
+\end{equation}
+is still an exact equation. The method approximates the departure point
+(\cref{sec:departure}) and the value of $\ls^n$ at $\xd$, which is not a cell center
+(\cref{sec:fit}). For this value we evaluate the polynomial $\Pc^n$ of the \emph{arrival}
+cell $\Cell{c}$, not the polynomial of the cell that contains $\xd$,
+\begin{equation}
+  \ls_c^{n+1} = \Pc^n(\xd - \xc).
+  \label{eq:update}
+\end{equation}
+The update therefore needs no search for the cell that contains $\xd$ and no data beyond
+the stencil of $\Cell{c}$. In return, $\xd$ must stay inside the data of the arrival
+cell: the centers of the stencil cells span the cube with the edge length $2h$ about
+$\xc$, and $\|\xd - \xc\| \le h$ holds to leading order in $\dt$ if $\Co =
+\|\v_c\|\dt/h \le 1$. This is the time-step restriction of the method.
+
+\subsection{The departure point}\label{sec:departure}
+
+The first approximation is the position $\xd$ in \cref{eq:characteristic}. We expand the
+characteristic about the arrival time $\tnn$ to the second order and replace the time
+derivative of the velocity by a backward difference,
+\begin{equation}
+  \xd = \xc - \v_c^{n+1}\dt + \frac{\dt^2}{2}\,\mathbf{a}_c,
+  \qquad
+  \mathbf{a}_c := \frac{\v_c^{n+1} - \v_c^{n}}{\dt}
+    + \v_c^{n+1}\cdot(\nabla\v)_c^{n+1},
+  \label{eq:departure}
+\end{equation}
+where $\mathbf{a}_c$ approximates the material acceleration
+$\partial_t\v + (\v\cdot\nabla)\v$ at $(\xc,\tnn)$. The error of $\xd$ is
+$\mathcal{O}(\dt^3)$ per step. The finite volume solver holds the velocity as the
+volumetric fluxes $\Volflux$ through the faces $f \in F_c$ of the cell. The cell
+velocity in \cref{eq:departure} is reconstructed from these fluxes at both time levels,
+$\v_c = (\sum_{f\in F_c} \Sfhat\otimes\Sf)^{-1} \sum_{f\in F_c} \Sfhat\,\Volflux$,
+which is the operator \texttt{fvc::reconstruct} of \OF. The velocity gradient is a
+weighted least-squares fit to these cell velocities,
+\begin{equation}
+  (\nabla\v)_c = \Bigl(\sum_{k\in\mathcal{S}^{\mathrm{f}}_c} w_k\,\dvec_k\otimes\dvec_k\Bigr)^{-1}
+     \sum_{k\in\mathcal{S}^{\mathrm{f}}_c} w_k\,\dvec_k\otimes(\v_k - \v_c),
+  \qquad w_k := \frac{1}{\|\dvec_k\|^2},
+  \label{eq:lsgrad}
+\end{equation}
+where $\mathcal{S}^{\mathrm{f}}_c$ is the set of the cells that share a face with
+$\Cell{c}$ and $\dvec_k := \x_k - \xc$ is the displacement to the center of cell $k$.
+\Cref{eq:lsgrad} uses no boundary-face values and is exact for a linear velocity in
+every cell, also at a wall. The Gauss gradient is not, because the boundary values of the
+reconstructed velocity are copies of the adjacent cell values.
+
+\subsection{The quadratic fit}\label{sec:fit}
+
+The second approximation is the value of $\ls^n$ at $\xd$. In the cell $\Cell{c}$ we
+represent $\ls^n$ by the quadratic polynomial
+\begin{equation}
+  \Pc(\dvec) := \ls_c + \gfit\cdot\dvec + \frac{1}{2}\,\dvec\cdot\Hfit\,\dvec,
+  \qquad \dvec := \x - \xc,
+  \label{eq:poly}
+\end{equation}
+where $\gfit$ approximates the gradient and the symmetric tensor $\Hfit$ the Hessian of
+$\ls$ at $\xc$. The polynomial is anchored at the cell value, $\Pc(\mathbf{0}) = \ls_c$,
+so the constant is not an unknown. The unknowns are the three components of $\gfit$ and
+the six components of $\Hfit$: nine in three dimensions. The data are the values $\ls_k$
+in the stencil $\mathcal{S}_c$ of the cells that share at least a point with $\Cell{c}$.
+In the interior of a mesh of cubes, $|\mathcal{S}_c| = 26$: $6$ cells across the faces,
+$12$ across the edges and $8$ across the corners. The $6$ face neighbors alone are fewer
+than the unknowns and do not determine the mixed derivatives. With $26$ equations
+$\Pc(\dvec_k) = \ls_k$ for $9$ unknowns, the problem is overdetermined, and we solve it in
+the weighted least-squares sense,
+\begin{equation}
+  (\gfit,\Hfit) = \operatorname*{arg\,min}_{\mathbf{g},\,\mathbf{H}}
+   \sum_{k\in\mathcal{S}_c} w_k
+   \Bigl[\ls_k - \ls_c - \mathbf{g}\cdot\dvec_k
+         - \frac{1}{2}\,\dvec_k\cdot\mathbf{H}\,\dvec_k\Bigr]^2,
+  \label{eq:lsq}
+\end{equation}
+with the weights $w_k$ of \cref{eq:lsgrad}, so that a near neighbor counts more than a
+far one. With the monomials $\mathbf{b}(\dvec) := (d_x, d_y, d_z, \tfrac12 d_x^2,
+\tfrac12 d_y^2, \tfrac12 d_z^2, d_x d_y, d_x d_z, d_y d_z)^{\sf T}$ and the components of
+$\gfit$ and $\Hfit$ in the same order in $\mathbf{q}_c \in \mathbb{R}^9$, so that
+$\Pc(\dvec) = \ls_c + \mathbf{b}(\dvec)\cdot\mathbf{q}_c$, the minimizer of
+\cref{eq:lsq} solves the normal equations
+\begin{equation}
+  \mathbf{M}_c\,\mathbf{q}_c = \sum_{k\in\mathcal{S}_c} w_k\,\mathbf{b}(\dvec_k)\,(\ls_k - \ls_c),
+  \qquad
+  \mathbf{M}_c := \sum_{k\in\mathcal{S}_c} w_k\,\mathbf{b}(\dvec_k)\,\mathbf{b}(\dvec_k)^{\sf T},
+  \label{eq:normal}
+\end{equation}
+where the symmetric $9\times 9$ matrix $\mathbf{M}_c$ depends only on the positions of
+the stencil cells. If $\mathbf{M}_c$ is singular, the stencil does not determine a
+quadratic, and the fit keeps only the linear terms.
+
+\subsection{The unit-cube operator}\label{sec:unit}
+
+Solving \cref{eq:normal} in every cell and every step is the main cost of the fit, and on
+a mesh of cubes it is not necessary. In the lattice coordinates $\boldsymbol{\xi} :=
+\dvec/h$, the neighbors of every interior cell sit at the same $26$ positions
+$\boldsymbol{\xi}_k \in \{-1,0,1\}^3 \setminus \{\mathbf{0}\}$, and the weights
+$w_k = h^{-2}\|\boldsymbol{\xi}_k\|^{-2}$ depend on $h$ only through a common factor,
+which does not change the minimizer of \cref{eq:lsq}. The solution of \cref{eq:normal}
+in lattice coordinates is therefore one linear map for all these cells,
+\begin{equation}
+  \mathbf{q}_{\xi} = \mathbf{A}\,\mathbf{r}_c,
+  \qquad
+  \mathbf{A} := (\mathbf{B}^{\sf T}\mathbf{W}\mathbf{B})^{-1}\mathbf{B}^{\sf T}\mathbf{W}
+   \in \mathbb{R}^{9\times 26},
+  \label{eq:unit}
+\end{equation}
+where $\mathbf{r}_c \in \mathbb{R}^{26}$ holds the differences $\ls_k - \ls_c$, the rows
+of $\mathbf{B} \in \mathbb{R}^{26\times 9}$ are $\mathbf{b}(\boldsymbol{\xi}_k)^{\sf T}$,
+and $\mathbf{W} := \operatorname{diag}(\|\boldsymbol{\xi}_k\|^{-2})$. We compute
+$\mathbf{A}$ once, for the unit cube. The gradient and the Hessian in physical
+coordinates follow from $\mathbf{q}_\xi = (\mathbf{g}_\xi, \mathbf{H}_\xi)$ by scaling,
+\begin{equation}
+  \gfit = \mathbf{L}^{-1}\mathbf{g}_\xi = \frac{1}{h}\,\mathbf{g}_\xi,
+  \qquad
+  \Hfit = \mathbf{L}^{-1}\mathbf{H}_\xi\mathbf{L}^{-\sf T} = \frac{1}{h^2}\,\mathbf{H}_\xi ,
+  \label{eq:scaling}
+\end{equation}
+where the rows of $\mathbf{L}$ are the edge vectors of the cube, and the second form
+holds for a cube aligned with the coordinate axes. The fit of a cell with a complete
+stencil is thus one product of a fixed $9\times 26$ matrix with $26$ differences: no
+matrix is assembled, stored or solved per cell. A cell at the domain boundary has no
+complete stencil and cannot use $\mathbf{A}$ (\cref{sec:walls}).
+
+\subsection{Properties}\label{sec:properties}
+
+The update \labelcref{eq:update} has two properties that the rest of the method relies on.
+
+\paragraph{Exactness} A quadratic polynomial $\ls^n$ makes every term of \cref{eq:lsq}
+zero, and because the minimizer is unique, $\Pc^n = \ls^n$ in every cell with a complete
+stencil. The update is then exact up to the error of the departure point. For a uniform
+translation, $\mathbf{a}_c = \mathbf{0}$ and $\xd$ is exact as well, so that a quadratic
+level-set function is transported exactly, which \cref{sec:verification} verifies to
+round-off. For a smooth $\ls$, the error of $\Pc^n$ at $\xd$ is of third order in $h$
+per step, so we expect second-order convergence at a fixed Courant number.
+
+\paragraph{Stability} The update is linear in the data, $\ls_c^{n+1} = \ls_c^n +
+\sum_{k\in\mathcal{S}_c} \gamma_k\,(\ls_k^n - \ls_c^n)$ with $\gamma_k :=
+w_k\,\mathbf{b}(\xd - \xc)\cdot\mathbf{M}_c^{-1}\,\mathbf{b}(\dvec_k)$, and by the scaling
+of \cref{sec:unit} the coefficients $\gamma_k$ depend only on the displacement in cell
+widths, $(\xd - \xc)/h$, not on $h$. For a uniform velocity on a periodic lattice of
+cubes, the update multiplies the Fourier mode
+$\exp(\mathrm{i}\,\boldsymbol{\theta}\cdot\boldsymbol{\xi})$ by the symbol
+\begin{equation}
+  G(\boldsymbol{\theta}) = 1 + \sum_{k\in\mathcal{S}_c} \gamma_k
+     \bigl(\mathrm{e}^{\mathrm{i}\,\boldsymbol{\theta}\cdot\boldsymbol{\xi}_k} - 1\bigr),
+  \label{eq:symbol}
+\end{equation}
+and the growth factor of a step is $\max_{\boldsymbol{\theta}}|G(\boldsymbol{\theta})|$.
+We have not derived a bound for the three-dimensional stencil; we evaluated
+\cref{eq:symbol} numerically. For sampled Courant numbers between $0.0164$ and $0.95$, with the
+velocity along a mesh axis and along the body diagonal, the growth factor equals one to
+eight decimal places and is attained by the constant mode. It first exceeds one at
+$\Co = 1$ for a velocity along a mesh axis, where $\xd$ reaches the outermost datum of
+the stencil, and at slightly larger values for the diagonal directions. Consequently, we
+use no slope limiter, no clipping of $\ls_c^{n+1}$ to the range of the stencil values
+and no reinitialization.
+
+The same evaluation for the stencil of a boundary cell, which has cells on one side
+only, is a local indicator, because a boundary breaks the periodicity. It gives a growth
+factor of one if $\xd$ lies inside the data of the cell, and a growth factor that
+increases linearly with $\Co$ above one if it lies outside: a boundary cell amplifies
+exactly when its polynomial is extrapolated. The interior result
+therefore holds for the complete method only if every boundary cell has data on both
+sides of its departure point, which is the subject of \cref{sec:walls}.
+\Cref{alg:transport} summarizes one transport step.
+
+\begin{algorithm}[htb]
+  \caption{One semi-Lagrangian transport step from $\tn$ to $\tnn$. A cell at the
+    domain boundary replaces lines 4 and 5 by the interpolant of \cref{sec:walls}.}
+  \label{alg:transport}
+  {\small
+  \begin{algorithmic}[1]
+    \Require $\ls_c^n$, the face fluxes $\Volflux^{n}$ and $\Volflux^{n+1}$, and $\dt$
+      with $\Co \le 1$
+    \State Reconstruct the cell velocities $\v_c^{n}$ and $\v_c^{n+1}$ from the face
+      fluxes. \Comment \cref{sec:departure}
+    \State Compute the velocity gradient $(\nabla\v)_c^{n+1}$ from the velocities of the
+      face neighbors. \Comment \cref{eq:lsgrad}
+    \State Compute the departure point $\xd$ of every cell center $\xc$.
+      \Comment \cref{eq:departure}
+    \State Compute $\gfit$ and $\Hfit$ of $\Pc^n$ with the unit-cube operator.
+      \Comment \cref{eq:unit,eq:scaling}
+    \State Evaluate $\ls_c^{n+1} = \Pc^n(\xd - \xc)$. \Comment \cref{eq:update}
+    \State Advance the boundary unknowns from their own departure points.
+      \Comment \cref{sec:walls}
+  \end{algorithmic}
+  }
+\end{algorithm}

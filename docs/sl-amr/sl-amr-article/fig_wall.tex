@@ -1,0 +1,137 @@
+% Schematic of the wall treatment on a 2D slice at a corner of the domain: the fit of a wall
+% cell (a), the boundary unknowns and the nodes of the interpolant (b), the updates (c).
+% Input from sec_walls.tex. Uses only TikZ libraries loaded in ms.tex; style of fig_sl_step.tex.
+\begin{figure}[tb]
+  \centering
+  \colorlet{wallaccent}{blue!65!black}
+  \begin{tikzpicture}[
+      x=1.15cm, y=1.15cm, >={Stealth[length=1.6mm,width=1.2mm]},
+      cellline/.style={gray!60, line width=0.3pt},
+      ctr/.style={circle, fill=black, inner sep=0pt, minimum size=3.2pt},
+      nbr/.style={circle, fill=gray!65, inner sep=0pt, minimum size=3.2pt},
+      % boundary unknowns: face value (open square), edge value (open diamond)
+      bface/.style={rectangle, draw=black, fill=white, line width=0.5pt,
+                    inner sep=0pt, minimum size=4.4pt},
+      bedge/.style={rectangle, rotate=45, draw=black, fill=white, line width=0.5pt,
+                    inner sep=0pt, minimum size=4.8pt},
+      dep/.style={circle, draw=wallaccent, fill=white, line width=0.6pt,
+                  inner sep=0pt, minimum size=3.6pt},
+      lab/.style={font=\footnotesize, inner sep=1.5pt},
+      eqn/.style={font=\footnotesize, anchor=north, align=center, inner sep=1pt},
+      ttl/.style={font=\small, anchor=south},
+      % 3 x 3 cells with a wall on the left and a wall at the bottom
+      wallpatch/.pic={
+        \fill[pattern=north east lines, pattern color=gray!70]
+          (-0.2,-0.2) -- (3,-0.2) -- (3,0) -- (0,0) -- (0,3) -- (-0.2,3) -- cycle;
+        \foreach \i in {1,2,3} {
+          \draw[cellline] (\i,0) -- (\i,3);
+          \draw[cellline] (0,\i) -- (3,\i);
+        }
+        \draw[line width=0.7pt] (0,3) -- (0,0) -- (3,0);},
+      % the wall-normal coordinate of the left wall, above the patch
+      wallaxis/.pic={
+        \draw[->, gray!40!black, line width=0.3pt] (-0.2,3.16) -- (2.25,3.16);
+        \foreach \x in {0,0.5,1.5} {
+          \draw[gray!40!black, line width=0.3pt] (\x,3.11) -- (\x,3.21);
+        }
+        \node[lab, gray!40!black, anchor=south] at (0,3.2) {$-\tfrac{h}{2}$};
+        \node[lab, gray!40!black, anchor=south] at (0.5,3.2) {$0$};
+        \node[lab, gray!40!black, anchor=south] at (1.5,3.2) {$h$};
+        \node[lab, gray!40!black, anchor=west] at (2.27,3.16) {$d_w$};},
+      % the nine cell centers of the slice
+      cellvalues/.pic={
+        \foreach \i in {0.5,1.5,2.5} {
+          \foreach \j in {0.5,1.5,2.5} { \node[ctr] at (\i,\j) {}; }
+        }},
+      % the boundary unknowns of the slice
+      boundaryvalues/.pic={
+        \foreach \i in {0.5,1.5,2.5} {
+          \node[bface] at (0,\i) {};
+          \node[bface] at (\i,0) {};
+        }
+        \node[bedge] at (0,0) {};},
+    ]
+
+    % ================= (a) the fit of a wall cell =================
+    % wall cell c at (0.5,1.5); its data in the slice lie at d_w = 0 and d_w = h
+    \begin{scope}
+      \fill[gray!14] (0.5,0.5) rectangle (1.5,2.5);
+      \pic {wallpatch};
+      \pic {wallaxis};
+      \foreach \j in {0.5,1.5,2.5} {
+        \node[nbr] at (0.5,\j) {};
+        \node[nbr] at (1.5,\j) {};
+      }
+      \node[ctr] at (0.5,1.5) {};
+      \node[lab, anchor=south west] at (0.52,1.52) {$\ls_c$};
+      \draw[->, wallaccent, line width=0.8pt] (0.5,1.5) -- (0.235,1.268);
+      \node[dep] at (0.2,1.24) {};
+      \node[lab, wallaccent, anchor=north] at (0.23,1.19) {$\xd$};
+      \node[lab, gray!40!black, anchor=south west] at (1.53,0.52) {data};
+      \node[ttl] at (1.36,3.66) {(a) fit of a wall cell};
+      \node[eqn] at (1.36,-0.6)
+        {$d_w \in \{0, h\}$ \labelcref{eq:wall-dependence}: the fit drops\\
+         to linear and extrapolates at $\xd$};
+    \end{scope}
+
+    % ================= (b) unknowns and nodes =================
+    \begin{scope}[xshift=4.85cm]
+      \fill[wallaccent!8] (0,0.5) rectangle (1.5,2.5);
+      \pic {wallpatch};
+      \pic {wallaxis};
+      \draw[wallaccent!70, densely dashed, line width=0.4pt]
+        (-0.13,0.37) rectangle (1.63,2.63);
+      \pic {cellvalues};
+      \pic {boundaryvalues};
+      \node[lab, anchor=south west] at (0.52,1.52) {$\ls_c$};
+      \node[lab, anchor=east] at (-0.25,1.5) {$\ls_b$};
+      \node[ttl] at (1.36,3.66) {(b) unknowns and nodes};
+      \node[eqn] at (1.36,-0.6)
+        {$I_c$ on the nodes $d_w \in \{-\tfrac{h}{2}, 0, h\}$
+         \ \labelcref{eq:wall-interpolant}};
+    \end{scope}
+
+    % ================= (c) the updates =================
+    % v dt = (-0.45, 0.30): out of the left wall, in through the bottom wall
+    \begin{scope}[xshift=9.7cm]
+      \fill[wallaccent!8] (0,0.5) rectangle (1.5,2.5);
+      \pic {wallpatch};
+      \draw[wallaccent!70, densely dashed, line width=0.4pt]
+        (-0.13,0.37) rectangle (1.63,2.63);
+      \pic {cellvalues};
+      \pic {boundaryvalues};
+      % velocity
+      \draw[->, line width=0.6pt] (2.2,3.14) -- ++(-0.54,0.36);
+      \node[lab, anchor=west] at (2.02,3.36) {$\v$};
+      % wall cell: departure point inside the nodes
+      \draw[->, wallaccent, line width=0.8pt] (0.95,1.2) -- (0.535,1.477);
+      \node[dep] at (0.95,1.2) {};
+      \node[lab, wallaccent, anchor=west] at (0.99,1.2) {$\xd$};
+      \node[lab, anchor=south west] at (0.52,1.52) {$\ls_c$};
+      % boundary point of the wall cell: departure point inside the nodes
+      \draw[->, wallaccent, line width=0.8pt] (0.45,2.2) -- (0.04,2.473);
+      \node[dep] at (0.45,2.2) {};
+      \node[lab, wallaccent, anchor=west] at (0.49,2.2) {$\x_{d,b}$};
+      \node[lab, anchor=east] at (-0.25,2.5) {$\ls_b$};
+      % inflow face on the bottom wall: departure point outside the domain
+      \draw[->, wallaccent, densely dashed, line width=0.8pt] (1.95,-0.3) -- (1.545,-0.03);
+      \node[dep] at (1.95,-0.3) {};
+      \node[lab, wallaccent, anchor=west] at (2.03,-0.34) {boundary data};
+      \node[ttl] at (1.36,3.66) {(c) updates};
+      \node[eqn] at (1.36,-0.6)
+        {$\ls_b^{n+1} = I_c^{\,n}(\x_{d,b} - \xc)$ \ \labelcref{eq:wall-update}};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{The wall treatment on a two-dimensional slice at a corner of the domain (walls
+    hatched). (a) The data of the fit of a wall cell with the value $\ls_c$ (gray dots,
+    shaded) lie at two wall-normal positions $d_w$, and a departure point $\xd$ (open
+    circle) between the wall and the cell center lies outside of them. (b) The unknowns:
+    cell values (black dots) and boundary values $\ls_b$ at the centers of the wall faces
+    (squares) and on the boundary edge (diamond). The dashed frame marks the nodes of the
+    interpolant $I_c$ of the wall cell in this slice. (c) The updates for a velocity $\v$
+    that leaves through the left wall and enters through the bottom wall: the departure
+    points $\xd$ of $\ls_c$ and $\x_{d,b}$ of $\ls_b$ lie inside the nodes of $I_c$; the
+    departure point of a face value on the bottom wall lies outside the domain, and the
+    boundary data supply this value (dashed arrow).}
+  \label{fig:wall}
+\end{figure}
