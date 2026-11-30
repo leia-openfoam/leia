@@ -26,6 +26,7 @@ profile/signedDistance.C
 profile/quadraticSphere.C
 profile/tanh.C
 profile/rigidMotionProfileFvPatchScalarField.C
+profile/characteristicProfileFvPatchScalarField.C
 
 velocityModel/velocityModel.C
 velocityModel/prescribedVelocityModels.C

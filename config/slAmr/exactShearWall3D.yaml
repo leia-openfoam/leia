@@ -1,0 +1,61 @@
+# ============================================================================
+# THE WALL TREATMENT IN A DEFORMING FLOW WITH EXACT INFLOW DATA (2026-12-01). The 3D shear flow
+# enters and leaves through z = 0 and z = 1. Until now its case gave no datum there, and the
+# wall treatment failed with the zero-gradient value (negative log, 2026-11-30). The patch
+# value characteristicProfile gives the exact psi of the prescribed flow on every patch (psi_0
+# at the foot of the characteristic through the face centre), as rigidMotionProfile does for
+# a rigid motion. This is the configuration of the pre-print on a deforming flow:
+# cubicLatticeWallTensor, taylorCellGradient, exact data at inflow, no limiter.
+# The error reference is the exact field (END_REFERENCE characteristic), at T/2 and T.
+# CONTROLS: paperShearUnitCube3D (unit-cube fit, zero-gradient face values), shape error at T:
+# quadratic 3.92e-2, 5.48e-3, 7.80e-4; distance 7.88e-2, 1.78e-2, 2.10e-3; and exactShear3D
+# (the same fit as the control, with the exact reference at T/2).
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL:
+#   V1  every arm completes.
+#   V2  at T the shape error is at most 1.2 times the control on every rung and in both
+#       arms, and the order between N = 64 and 128 is >= 1.8.
+#   V3  the largest |grad psi| in the narrow band over the run at N = 128 is below 100 (the
+#       control has 9.7e3 and 2.0e3; the kept-inflow class has 6.5).
+#   V4  at T/2 the shape error is at most 1.2 times that of the plain arm of exactShear3D.
+#   FALSIFIED if a shape error is above 2 times the control: the wall treatment does not
+#   carry a deforming flow even with exact inflow data.
+# ============================================================================
+study_name: exactShearWall3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32', '64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  BC: [characteristicProfile]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  END_REFERENCE: [characteristic]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
