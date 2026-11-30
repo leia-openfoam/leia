@@ -419,6 +419,7 @@ levelSet
             theta       @!SL_RESCALE_THETA!@;
             // scheduledRescaling only: the number of events of the run (0: none).
             events      @!SL_RESCALE_EVENTS!@;
+            bandLayers  @!SL_RESCALE_BAND_LAYERS!@;   // rescaling: face layers around the narrow band
             qScheme     @!GC_Q_SCHEME!@;
             anchorInterface @!GC_ANCHOR_INTERFACE!@;
             strainNormal @!GC_STRAIN_NORMAL!@;

@@ -307,6 +307,7 @@ levelSet
             trigger     @!SL_RESCALE_TRIGGER!@;   // gradientDeviation | everyStep
             theta       @!SL_RESCALE_THETA!@;
             events      @!SL_RESCALE_EVENTS!@;
+            bandLayers  @!SL_RESCALE_BAND_LAYERS!@;   // rescaling: face layers around the narrow band
         }
 
         CFLmax              @!CFL!@;   // foot-radius guard (operational CFL<=1)

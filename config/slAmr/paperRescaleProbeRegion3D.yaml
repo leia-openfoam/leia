@@ -1,0 +1,54 @@
+# ============================================================================
+# RESCALING PROBE 2: THE REGION OF THE MAP (2026-11-30). First probe row (MEASURED): one
+# event at T/2 of the T = 0.75 shear flow, signed distance, N = 64: shape error 9.8e-2. The
+# interface is well resolved there, so the thin sheet is not the cause.
+# HYPOTHESIS (DERIVED): the map acts in a band of 3 layers only. Inside, psi becomes a
+# distance; outside, psi keeps its sheared values. The mismatch at the edge of the band is
+# a kink on a material surface a few cells from the interface. When the flow reverses and
+# compresses, the kink enters the stencils of the interface cells.
+# TEST: the same event with the region = the whole domain (bandLayers 200 at N = 64), for
+# the first-order map psi/|g| and the second-order map, against the band of 3 layers.
+# T = 0.75 and T = 3, quadratic and signed-distance level set, unit-cube fit, N = 64.
+# PRE-REGISTERED READ-OUT (before the run): with the whole domain the shape error is at
+# most 1.5 times the arm without an event (T = 3: 5.5e-3 quadratic, 1.8e-2 distance, from
+# paperShearDiscriminator3D; T = 0.75: from paperRescaleProbeShear3D) for at least one of
+# the two maps. FALSIFIED if every whole-domain arm is more than 3 times above the arm
+# without an event: the scheduled rescaling then leaves version 1.
+# ============================================================================
+study_name: paperRescaleProbeRegion3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64']
+  CFL: ['0.3']
+  END_TIME: ['0.75', '3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [scheduledRescaling]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [first, second]
+  SL_RESCALE_BAND_LAYERS: ['3', '200']
+  SL_RESCALE_EVENTS: ['1']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

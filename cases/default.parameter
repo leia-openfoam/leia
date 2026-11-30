@@ -1142,6 +1142,9 @@ SL_RESCALE_TRIGGER gradientDeviation;
 // t_k = k T/(n + 1). INERT: only that model reads the entry; 0 means no event. A study
 // instrument (the count is chosen by the study), not a trigger rule.
 SL_RESCALE_EVENTS 0;
+// The region of the rescaling models: the narrow band dilated by this number of face
+// layers. INERT: 3 is the code default of the key bandLayers (slRescalingSource).
+SL_RESCALE_BAND_LAYERS 3;
 // How the gradientControl source computes q = |grad psi| (inert default: centred, the
 // fvc::grad of the case's gradPsiSource scheme). upwindFit: the upwind-weighted mean of
 // the upwind face neighbours' fit gradients, evaluated at the cell centre (STATUS 11.26:
