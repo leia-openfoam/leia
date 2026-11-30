@@ -1,0 +1,44 @@
+% Conclusions and outlook, acknowledgements, data availability. Written by the main author
+% from the tables of sec_verification.tex; no number here that is not in a table.
+\section{Conclusions and outlook}\label{sec:conclusions}
+
+A single compact quadratic polynomial per cell, fitted by weighted least squares to the
+point neighbors of the cell, transports the level-set function along the characteristics
+and provides its gradient and Hessian. On cubic cells, the fit is one fixed matrix for all
+interior cells, and a numerical evaluation of its symbol finds no amplified mode for Courant
+numbers below one. The update is exact for a quadratic level-set function, which makes such
+a function an alternative to the signed distance: for a sphere and an ellipsoid, its
+curvature is recovered at the level of round-off on every tested mesh, whereas the curvature
+of the signed distance converges with second order. Values of the level-set function on the
+boundary faces, edges and corners, transported as additional unknowns, give the cells at the
+domain boundary data on both sides of their departure points; with them, the transport
+through an outflow boundary remains exact for a quadratic function, and a rotation along the
+walls converges with second order where the fit with the standard boundary data does not
+converge with the time step.
+
+These results hold within the following bounds. The unit-cube operator and the wall
+treatment require cubic cells, and the wall treatment requires prescribed values of the
+level-set function where the flow enters the domain; without them, as in the shear flow, we
+use the least-squares fit with the standard boundary data. The quadratic level-set function
+is not uniformly more accurate than the signed distance: it gives the smaller shape error in
+the shear flow and the larger one in the deformation flow, whose thin interfacial sheet the
+tested meshes do not resolve and for which neither function reaches second-order
+convergence. The stability statements are numerical evaluations for sampled Courant numbers
+and flow directions and not proofs, all runs use Courant numbers of at most one half, and
+the meshes are static and uniform.
+
+In the next versions of this manuscript, we couple the transport with the solution of the
+two-phase Navier--Stokes equations of \cref{sec:model}, verify the coupled method with
+stationary and oscillating droplets, and extend it to dynamic adaptive mesh refinement with a
+uniform band of the finest cells around the interface. A formulation of the wall treatment
+for general unstructured cells, and its extension to a prescribed contact angle, are further
+steps toward interfaces that touch the domain boundary.
+
+\section*{Acknowledgements}
+Calculations for this research were conducted on the Lichtenberg high performance computer
+of the TU Darmstadt.
+
+\section*{Data availability}
+The method is developed in a publicly available git repository \citep{leia_repo}. The
+configuration files of all tests, the scripts that generate the tables from the output of the
+runs, and the tables of this manuscript are part of the repository.

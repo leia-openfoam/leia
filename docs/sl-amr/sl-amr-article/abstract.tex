@@ -1,0 +1,21 @@
+The level-set method describes the interface of a two-phase flow as the zero level set of a
+function $\ls$, whose derivatives provide the interface normal and the curvature for the
+surface tension force. On unstructured finite volume meshes, the transport distorts the
+gradient of $\ls$, and a reinitialization that restores a signed distance adds a differential
+equation with its own parameters. We propose a semi-Lagrangian transport that evaluates, at
+the departure point of each cell center, a quadratic polynomial fitted by weighted least
+squares to the $26$ cells that share a point with the cell; on cubic cells, the fit is one
+fixed matrix for all interior cells. The same polynomial provides the curvature, so that a
+quadratic level-set function can replace the signed distance. At the domain boundary, where
+the one-sided fit loses its accuracy, we transport the values of $\ls$ at the boundary faces,
+edges and corners as additional unknowns and interpolate between them in the wall cells. We
+verify the method on uniform cubic meshes: the translation of a quadratic level-set function
+through an outflow boundary is exact up to round-off, a rigid rotation along the walls
+converges with second order in the time step and in the mesh size, and a shear and a
+deformation flow are computed with $N \in (32, 64, 128)$ cells per unit length. For a sphere
+and an ellipsoid, the volume fractions converge with second order, and the curvature of the
+quadratic level-set function is recovered with a relative error below $10^{-7}$ on every
+mesh. The two-phase Navier--Stokes equations are stated as the model; the verification of
+the coupled solution and dynamic adaptive mesh refinement follow in later versions of this
+manuscript. The implementation is available as an OpenFOAM module at
+\url{https://github.com/leia-openfoam/leia}.
