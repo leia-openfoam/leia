@@ -1,0 +1,40 @@
+% Shared notation of the pre-print. Every section file uses these macros and adds none of
+% its own for a quantity that is defined here. Convention: references/notation.md of the
+% writing skill (velocity v, phase indicator chi = 1 in Omega^-, volume fraction alpha_c).
+% --- two-phase model
+\newcommand{\Interface}{\Sigma}
+\newcommand{\nSigma}{\mathbf{n}_\Sigma}
+\let\textv\v
+\renewcommand{\v}{\TextOrMath{\textv}{\mathbf{v}}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\g}{\mathbf{g}}
+\newcommand{\fSigma}{\mathbf{f}_\Sigma}
+\newcommand{\rhoratio}{\rho^- / \rho^+}
+% --- level set (psi is a level-set function with psi < 0 in Omega^-; it is NOT required
+%     to be a signed distance)
+\newcommand{\ls}{\psi}
+\newcommand{\gradls}{\nabla\ls}
+% --- mesh
+\newcommand{\Cell}[1]{\Omega_{#1}}
+\newcommand{\Sf}{\mathbf{S}_f}
+\newcommand{\Sfhat}{\hat{\mathbf{S}}_f}
+\newcommand{\xc}{\x_c}                 % centre of cell c
+\newcommand{\xd}{\x_d}                 % departure point (foot) of the characteristic
+\newcommand{\dvec}{\mathbf{d}}         % displacement from a cell centre
+\newcommand{\Volflux}{\ensuremath{F_f}}
+\newcommand{\tn}{t^n}
+\newcommand{\tnn}{t^{n+1}}
+\newcommand{\dt}{\Delta t}
+\newcommand{\Co}{\mathrm{Co}}          % Courant number |v| dt / h
+% --- quadratic fit of cell c: psi_c + gfit . d + 1/2 d . Hfit . d
+\newcommand{\gfit}{\mathbf{g}_c}
+\newcommand{\Hfit}{\mathbf{H}_c}
+\newcommand{\Pc}{P_c}
+% --- errors (defined as numbered equations in the verification section)
+\newcommand{\Eg}{E_g}                  % shape (L1) error of the volume fractions
+\newcommand{\Ev}{E_v}                  % relative volume error
+\newcommand{\Epsi}{E_{\ls}}            % error of psi in the interface cells, in units of h
+\newcommand{\Ekappa}{E_{\kappa}}       % curvature error
+\newcommand{\Egrad}{E_{\nabla}}        % band error of | |grad psi| - 1 |
+\newcommand{\Such}{\ensuremath{\, : \,}}
+\newcommand{\OF}{OpenFOAM}

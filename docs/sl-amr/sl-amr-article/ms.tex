@@ -1,0 +1,67 @@
+% A semi-Lagrangian level-set method with a quadratic least-squares fit on cubic meshes.
+% Build: make article-sl-amr   (latexmk -pdf ms.tex)
+\documentclass[preprint,3p,11pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{calc,arrows.meta,positioning,fit,backgrounds,decorations.pathreplacing,angles,quotes,patterns}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\frenchspacing
+
+% No "Preprint submitted to ..." footer.
+\makeatletter
+\def\ps@pprintTitle{%
+ \let\@oddhead\@empty
+ \let\@evenhead\@empty
+ \let\@oddfoot\@empty
+ \let\@evenfoot\@oddfoot}
+\makeatother
+
+\graphicspath{{data/figures/}}
+\input{macros}
+% A section or a table that has not landed yet is skipped, not replaced by a placeholder.
+\newcommand{\inputifexists}[1]{\IfFileExists{#1}{\input{#1}}{}}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{A semi-Lagrangian level-set method with a quadratic least-squares fit on cubic meshes}
+
+\inputifexists{authors.tex}
+
+\begin{abstract}
+\inputifexists{abstract.tex}
+\end{abstract}
+
+\begin{keyword}
+level set \sep semi-Lagrangian \sep two-phase flow \sep least-squares reconstruction \sep
+curvature \sep unstructured finite volume method
+\end{keyword}
+
+\end{frontmatter}
+
+\inputifexists{sec_introduction.tex}
+\inputifexists{sec_model.tex}
+\inputifexists{sec_overview.tex}
+\inputifexists{sec_transport.tex}
+\inputifexists{sec_walls.tex}
+\inputifexists{sec_geometry.tex}
+\inputifexists{sec_verification.tex}
+\inputifexists{sec_conclusions.tex}
+
+\bibliographystyle{elsarticle-num-names}
+\bibliography{refs}
+
+\end{document}
