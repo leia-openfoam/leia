@@ -18,6 +18,27 @@
 #       (workflow/scripts/compare_metrics_csv.py --tol 0 --skip
 #       ELAPSED_CPU_TIME,ELAPSED_CLOCK_TIME).
 #   FALSIFIED if any other column differs: the change is not inert on a static mesh.
+#
+# RESULT (2026-12-01, FE host; pre-change tree leia-amr-p: binaries of 8772e47a, templates
+#   of fa92a906; post-change tree leia-amr-r at 25239e11; the solver compiled at the
+#   first build). I1 PASS.
+#   - Translating twin, 4 ranks: every CSV equal at tolerance 0 (13 steps).
+#   - Serial twin (twoPhaseStaticIdentitySerial3D): every CSV equal at tolerance 0.
+#   - This config, 4 ranks, five runs on each tree: the scotch decomposition of this
+#     symmetric case is NOT the same in every run (5 different decompositions in 10
+#     runs, digest of processor0/constant/polyMesh/cellProcAddressing). The runs with
+#     the decomposition 93e6968d are pre 1, 2, 3, 4 and post 3, 5; pre 1, 3, 4 and post
+#     3, 5 have the SAME droplet metrics, digest for digest. So the change is inert on
+#     4 ranks as well.
+#   FOUND, both older than this change (OPEN, not from the port):
+#   (a) the decomposition of the stationary 3D droplet differs from run to run, and the
+#       largest velocity follows it (4.9715197e-2 to 4.9715207e-2 at N = 20: 2e-7
+#       relative). A comparison at tolerance 0 on several ranks needs the digest of the
+#       decomposition next to it.
+#   (b) pre run 2 has the decomposition of pre run 1 and differs from it in 12 columns
+#       (pressure residuals, the m = 2 coefficients, the centroid error of 8e-13 by 6e-7
+#       relative; the largest velocity is equal to 10 digits): one run in five is not
+#       repeatable at round-off on the same binaries and the same decomposition.
 # ============================================================================
 study_name: twoPhaseStaticIdentity3D
 case: stationaryDroplet3D

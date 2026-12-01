@@ -1,0 +1,50 @@
+# ============================================================================
+# IDENTITY GATE OF THE DYNAMIC MESH ROOTS IN THE TWO-PHASE SOLVER, SERIAL TWIN (2026-12-01).
+# The config equals config/slAmr/twoPhaseStaticIdentity3D.yaml (stationary droplet 3D,
+# N = 20, END_TIME 7.6e-4, static mesh) with one rank. The header of that file holds the
+# reason and the read-out I1, which applies here without a change.
+# WHY. MEASURED 2026-12-01: two runs of the 4-rank config on the SAME tree and binaries
+# differ (12 columns of the droplet metrics above tolerance 0), because the scotch
+# decomposition of this symmetric case is not the same in two runs (the files
+# processor0/constant/polyMesh/owner differ). A comparison at tolerance 0 is then not
+# possible on 4 ranks for this case. The translating twin has the same decomposition in
+# every run and is bit-identical on 4 ranks.
+#
+# RESULT: I1 PASS, every CSV equal at tolerance 0 (2026-12-01); the record is in the
+#   header of config/slAmr/twoPhaseStaticIdentity3D.yaml.
+# ============================================================================
+study_name: twoPhaseStaticIdentitySerial3D
+case: stationaryDroplet3D
+mesh: hex
+mode: serial
+np: 1
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['20']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['7.6e-4']
+  WRITE_INTERVAL: ['0.0025']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
