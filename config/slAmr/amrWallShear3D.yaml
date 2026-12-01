@@ -11,6 +11,15 @@
 #   W2  the shape error is at most 1.5 times the uniform control with the same finest cell
 #       size (N = 64 and 128 of paperShearUnitCube3D), in both arms.
 #   FALSIFIED if an arm diverges or a shape error is above 3 times the uniform control.
+#
+# RESULT, ONE ARM ONLY (MEASURED 2026-12-01, FE host, clone leia-amr-g, binaries of
+# f6829d00, corrected time-step law). Base 16, quadratic: shape error at T 6.68e-2 (uniform
+# 5.48e-3: 12 times; amrShear3D without the wall rule and with the old time-step law:
+# 7.70e-2). 703 steps, up to 208 545 cells. W2 FAILS for this arm, and the falsifier (3
+# times) is met: the wall rule does not remove the deficit of the dynamic mesh on this
+# flow. I stopped the study after this arm (the distance arm at t = 0.44, the base 32 arms
+# not started): the deficit is the loss of information outside the band (STATUS 11.47 F),
+# which the pair amrGradedShear3D / exactAmrShear3D measures.
 # ============================================================================
 study_name: amrWallShear3D
 case: 3Dshear

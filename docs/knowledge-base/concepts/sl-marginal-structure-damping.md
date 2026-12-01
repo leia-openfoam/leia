@@ -43,3 +43,7 @@ Two tools follow from this:
 
 - 2026-12-01 · the error at T is located, the sheet thickness is derived from the exact field, the departure point and the number of steps are excluded, the damping symbol is derived · STATUS 11.47 A1 to A5
 - 2026-12-01 · the prototype reproduces the solver; the corrected step returns the sphere at T and does not change the error at T/2 at N = 32 and 64 · STATUS 11.47 A6, A7
+- 2026-12-01 · solver, exact reference: the shape error at T/2 is 1.32 and 3.52e-1 at N = 64 and 128 (quadratic; order 1.91), 6 times the error at T; the corrected step has the ratios 1.01 and 0.99 at T/2 and is not a remedy · `config/slAmr/exactDeformation3D.yaml`, STATUS 11.47 E1
+- 2026-12-01 · N = 256: the order of the shape error at T rises to 1.73 (quadratic) and 1.82 (distance); the volume error stays at first order · `config/slAmr/paperDeformationUnitCubeN256.yaml`
+- 2026-12-01 · the remedy is resolution; the state of the dynamic mesh on this flow is in [[concepts/sl-dynamic-amr]]
+
