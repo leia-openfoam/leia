@@ -24,6 +24,33 @@
 #   R4  reported: cells against the graded band, wall clock.
 #   FALSIFIED if with the tolerance 1 the error at T is above 0.9 times that of the graded
 #   band at base 32: the indicator as built gives nothing over the graded band.
+#
+# RESULT, BASE 16 (MEASURED 2026-12-01, FE host, clone leia-amr-k, binaries of 91bfe961,
+# np 16). Finest cell 1/64, shape error at T/2 | T (ratio to the uniform mesh N = 64), mean
+# and largest cell count (uniform 262 144):
+#   quadratic  tolerance 1   1.3671 | 1.8237e-1 (1.03, 1.19)   109 500 and 150 032 cells
+#              tolerance 2   1.3711 | 2.0198e-1 (1.04, 1.32)    89 100 and 126 372 cells
+#              graded band   1.3872 | 2.0463e-1 (1.05, 1.34)    67 800 and 113 842 cells
+#   distance   tolerance 1   1.0745 | 1.2205e-1 (1.01, 1.20)   105 400 and 145 783 cells
+#              tolerance 2   1.0759 | 1.2101e-1 (1.01, 1.18)    85 800 and 118 742 cells
+#              graded band   1.0702 | 1.1822e-1 (1.01, 1.16)    57 800 and  92 142 cells
+#   R1 PASS (1046 steps; largest count 57 % of the uniform mesh).
+#   R2 FAILS at base 16: 1.19 for the quadratic arm with the tolerance 1 (limit 1.15).
+#   R3 PASS: the two tolerances are within 11 % (quadratic) and 1 % (distance) at T.
+#   R4: 1.6 times the cells of the graded band (tolerance 1).
+#   READING. For the quadratic level set the tolerance 1 lowers the error at T from 1.34
+#   to 1.19 times the uniform error, for 1.6 times the cells. For the signed distance it
+#   gives nothing (1.20 against 1.16) for 1.8 times the cells. The prototype had 1.02 at
+#   0.42 of the uniform cells: there the residual at the coarse spacing was evaluated from
+#   the fine field; the class predicts it from the residual at the own size with a factor
+#   of 8 per level, which holds only for a smooth field. The largest |grad psi| in the
+#   narrow band over the run is 215 in the quadratic arm with the tolerance 1 (graded band
+#   77, uniform 74): one local value, not followed up; no norm of this report uses it.
+#   VERDICT at base 16: as built, the indicator is not a better use of cells than the
+#   graded band. The base 32 arm (amrResidualDeformationB32tol1) is the falsifier.
+#
+# NOT COMPLETED (this file): snakemake started the arm with the tolerance 2; I stopped it at
+# step 45 (04:03Z) to run the decisive arm first (amrResidualDeformationB32tol1).
 # ============================================================================
 study_name: amrResidualDeformationB32
 case: 3Ddeformation
