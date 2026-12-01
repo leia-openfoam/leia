@@ -1,0 +1,62 @@
+# ============================================================================
+# THE LINEAR LINE AGAINST THE QUADRATIC FIT ON THE DEFORMATION FLOW, MATCHED (2026-12-01).
+# Question of the supervisor (2026-11-30): the linear semi-Lagrangian method has a higher
+# order on the deformation flow than the quadratic method, which is suspicious. The number
+# of the linear line (shape order 2.28, a fit over five rungs N = 32 to 160 at CFL 0.5,
+# docs/linear-semi-lagrangian-level-set, study linearConv3Ddeformation of August) and the
+# orders of the quadratic fit (1.31, 1.40, 1.73 between N = 32, 64, 128, 256 at CFL 0.3)
+# come from different meshes, Courant numbers and fits of the order.
+# THIS STUDY: the configuration of the linear line (SL_RECONSTRUCTION quadraticTaylor with
+# SL_CLIP true, as in linearConv3Ddeformation) on the meshes, the Courant number, the
+# departure point, both level-set functions and the exact reference of exactDeformation3D.
+# CONTROL: exactDeformation3D, plain arms (unit-cube quadratic least-squares fit, no clip),
+# shape error at T/2 | T: quadratic 3.498 | 3.789e-1, 1.322 | 1.532e-1, 3.524e-1 | 5.813e-2;
+# distance 2.368 | 2.621e-1, 1.063 | 1.021e-1, 3.137e-1 | 3.676e-2.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL:
+#   M1  every arm completes.
+#   M2  HYPOTHESIS: the linear line has the larger shape error at T/2 and at T on every rung
+#       and for both functions. A higher observed order of the linear line then comes from
+#       its larger error on the coarse meshes, on a flow that no mesh of the ladder
+#       resolves.
+#   M3  reported: the orders of both methods between the rungs at T/2 and at T.
+#   FALSIFIED (M2) if the linear line has the smaller shape error at T/2 at N = 128 for
+#   either function: then the quadratic fit is not the more accurate transport on this
+#   flow, and the pre-print must say so.
+# ============================================================================
+study_name: linearQuadraticMatched3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32', '64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  END_REFERENCE: [characteristic]
+  SL_RECONSTRUCTION: [quadraticTaylor]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['true']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
