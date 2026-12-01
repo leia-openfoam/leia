@@ -56,3 +56,9 @@ The solver-iteration rule added (the void of the first static source test, [[ret
 
 ### 2026-10-31
 The laptop rule tightened by the author: nothing runs on the laptop; smoke tests and the 4-rank gate run on Lichtenberg too. Entered in [[decision-log#2026-10]].
+
+### 2026-12-01
+PROPOSED by the development session from three incidents of this day; not yet decided by the author, so not in the table above (STATUS 11.47, [[concepts/sl-dynamic-amr]], [[concepts/sl-marginal-structure-damping]]).
+- A study of a reversed flow reports the error against the exact field at T/2 next to the error at T (`endReference characteristic`). Incident: the error at T of the deformation flow was 6 times below its error at T/2, and a corrected step with a 200 times lower error at T had the same error at T/2.
+- An adapted run is compared with its uniform control only after a check of the step count. Incident: on a dynamic mesh the time step of a reversed flow stayed at its first value (1520 steps against 1046), which hid a part of the deficit of the dynamic mesh.
+- On a machine without a scheduler, a core set that spans two NUMA nodes needs an explicit binding of the MPI ranks to its cores, and the per-core load is checked after the start. Incident: with `--bind-to none` 16 ranks ran on 14 cores and a step took 20 times longer; `--bind-to core` without a core list bound ranks outside the allowed set.
