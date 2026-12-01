@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""AMR EMULATION (2026-12-01): sl_proto_amr.py N steps lsq quad plain L [r [sign|dist [L2]]]
+"""AMR EMULATION (2026-12-01): sl_proto_amr.py N steps lsq quad plain L [r [sign|dist [L2 [tau]]]]
 L2 > 0: graded, L finest layers, then L2 finest cell sizes at the ratio 2, then the ratio r.
 seed dist: the band also holds every cell with |psi|/|grad psi| <= L cells.
+L2 < 0: levels from the residual of the fit. Outside the L finest layers a block keeps the
+ratio 4 (or 2) only where the largest residual of the fit on the stencil of that spacing,
+|res| / (|grad psi| h), is at most tau finest cells in the whole block.
 
 RESULT (MEASURED 2026-12-01, laptop; N = 64, 1046 steps, lsq, quad, plain; sign-mismatch
 volume / V0 at T/2 | T; cell count / uniform count, mean over the run):
@@ -15,6 +18,14 @@ volume / V0 at T/2 | T; cell count / uniform count, mean over the run):
   L = 6,  r = 4, L2 = 12             1.220 | 0.1314   0.34
   L = 6,  r = 4, L2 = 24             1.223 | 0.1352   0.37
   L = 6,  r = 4, seed dist           1.236 | 0.1422   0.71
+  residual levels, L = 6, tau 0.02   1.219 | 0.1120   0.98
+  residual levels, L = 6, tau 0.1    1.211 | 0.1114   0.83
+  residual levels, L = 6, tau 0.5    1.214 | 0.1114   0.51
+  residual levels, L = 6, tau 1      1.222 | 0.1133   0.42
+  residual levels, L = 6, tau 2      1.230 | 0.1268   0.35
+  residual levels, L = 6, tau 4      1.261 | 0.1533   0.32
+  residual levels, L = 3, tau 1      1.232 | 0.1222   0.34
+(the cell count of the rows above "L = 6, r = 2" does not hold the coarse cells: add 0.01)
 
 After every step the cells outside the band (the cells with a sign change among their 26
 neighbours, dilated L-1 times, completed to whole blocks of r^3 cells, r = 4) are replaced
@@ -108,13 +119,35 @@ def band(psi,L=L,r=r):
         g,_=G.fit_gradient(psi,h); m=m|(np.abs(psi)<=L*h*np.sqrt((g**2).sum(0)))
     mb=m.reshape(Nc,r,Nc,r,Nc,r).any(axis=(1,3,5))
     return np.repeat(np.repeat(np.repeat(mb,r,0),r,1),r,2)
+tau=float(sys.argv[10]) if len(sys.argv)>10 else 0.0
+def fitres(psi,sp):
+    """Largest residual of the fit of every cell on the stencil of spacing sp cells, in units
+    of the displacement |res| / (|grad psi| h): what a cell of size sp h cannot represent."""
+    p=np.pad(psi,sp,mode="edge"); n=psi.shape[0]
+    def nbs(o): return p[sp+sp*o[2]:n+sp+sp*o[2], sp+sp*o[1]:n+sp+sp*o[1], sp+sp*o[0]:n+sp+sp*o[0]]
+    D=[nbs(o)-psi for o in offs]
+    coef=np.zeros((9,)+psi.shape)
+    for m in range(26):
+        for i in range(9):
+            if A[i,m]!=0: coef[i]+=A[i,m]*D[m]
+    res=np.zeros_like(psi)
+    for m in range(26):
+        res=np.maximum(res,np.abs(D[m]-sum(Bm[m,i]*coef[i] for i in range(9) if Bm[m,i]!=0)))
+    g=np.sqrt(coef[0]**2+coef[1]**2+coef[2]**2)/sp                       # gradient per fine cell size
+    return res/np.maximum(g,1e-12)
+def blockmax(f,rr):
+    n=f.shape[0]//rr; return np.repeat(np.repeat(np.repeat(f.reshape(n,rr,n,rr,n,rr).max(axis=(1,3,5)),rr,0),rr,1),rr,2)
 nfine=[]
 half=steps//2
 for n in range(1,steps+1):
     psi=step(psi,n*dt)
     if L>0:
         m=band(psi)
-        if L2>0:
+        if L2<0:
+            ok4=blockmax(fitres(psi,4),4)<=tau; ok2=blockmax(fitres(psi,2),2)<=tau
+            c2=~m&~ok4&ok2; c4=~m&ok4; f=~c2&~c4
+            psi=np.where(f,psi,np.where(c2,coarse(psi,2),coarse(psi,4))); nfine.append(f.mean()+c2.mean()/8+c4.mean()/64)
+        elif L2>0:
             m2=band(psi,L+L2,r); psi=np.where(m,psi,np.where(m2,coarse(psi,2),coarse(psi,r))); nfine.append(m.mean()+(m2&~m).mean()/8)
         else:
             psi=np.where(m,psi,coarse(psi)); nfine.append(m.mean()+(~m).mean()/r**3)
