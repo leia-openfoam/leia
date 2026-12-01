@@ -24,7 +24,7 @@
 #   quadratic, plain      3.498 | 3.789e-1    1.322 | 1.532e-1    3.524e-1 | 5.813e-2
 #   quadratic, corrected  3.637 | 1.609e-2    1.336 | 1.336e-3    3.475e-1 | 2.825e-4
 #   distance,  plain      2.368 | 2.621e-1    1.063 | 1.021e-1    3.137e-1 | 3.676e-2
-#   distance,  corrected  not run             1.070 | 9.66e-4     not run
+#   distance,  corrected  2.460 | 9.62e-3     1.070 | 9.66e-4     not run
 # Volume error at T/2, plain: quadratic 2.755, 1.004, 0.216; distance 1.410, 0.605, 0.148.
 #   E1 PASS: the plain arms at T equal paperDeformationUnitCube3D in the printed digits
 #   (0.378938, 0.153177, 0.262130, 0.102119).
@@ -35,8 +35,8 @@
 #   0.986 at N = 128 (quadratic). The ratio is not below 0.7: the corrected step is NOT a
 #   remedy for the marginally resolved sheet. It removes the part of the error that the
 #   way back does not undo (the error at T falls 113 and 206 times), and nothing at T/2.
-#   Two arms did not run (distance, corrected, N = 32 and 128): I stopped the chain after
-#   E3 was answered by the quadratic arms, to free the cores.
+#   One arm did not run (distance, corrected, N = 128): I stopped the chain after E3 was
+#   answered by the quadratic arms, to free the cores.
 #   VERDICT: the deformation error is the missing resolution of the sheet at T/2, and it
 #   converges with an order near 1.8 to 1.9 from N = 64 to 128 against the exact field.
 #   No change of the step repairs it at a fixed mesh; the remedy is resolution (AMR).
