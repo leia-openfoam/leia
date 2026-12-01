@@ -45,3 +45,11 @@ Falsifiers: DG fails or leaves the bounds of PDB2; the interface-cell count of D
 
 One mesh, one run per row, shared node (both rows in one job on the same cores); a chaotic flow after the
 impact, so only integral measures are compared.
+
+## Amendment before any run (2026-12-01)
+
+The tutorial's x-y mesh is kept as it is (9072 cells per layer; it is not refined), with 16 cells over a depth
+of 0.102 m: 145 152 cells. The front and back patch (defaultFaces) is a wall. maxCo is set to 0.5 like
+maxAlphaCo (the tutorial has maxCo 10; the studies never run above OpenFOAM Co 1). The alpha keys of the
+tutorial (isoFaceTol 1e-6, surfCellTol 1e-6, snapTol 1e-12, clip true, nAlphaBounds 3) are used in both rows.
+The tutorial's sampling function object is removed; fields are written in binary.
