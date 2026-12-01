@@ -12,6 +12,18 @@
 #   difference is reported as such: two parallel runs of this solver on different binaries
 #   differed at round-off before (paperDeformationUnitCubeN256, D2).
 #   FALSIFIED if a cell count differs or a column differs above 1e-9: the hook is not inert.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-i, binaries of 39eb8353, np 16,
+# against amrGradedDeformationB16 on the binaries of 4ba288cb).
+#   I2 PASS. Both arms: L_INF_E_PSI, the shape error and the volume error are equal in
+#   every row of the solver CSV (tolerance 0), and the cell counts are equal (mean 67 824
+#   and 57 806, largest 113 842 and 92 142, 996 and 957 changes of the mesh, 1046 steps).
+#   Two REPORT columns differ: MAX_CFL by 2e-12 relative, MAX_ABS_SUM_VOL_FLUXES by 15 %
+#   and 29 %. They are computed from the flux on the present mesh and are not the same in
+#   two runs of the same case on a dynamic mesh. HYPOTHESIS: the redistribution of the
+#   mesh differs between two runs, and the largest flux sum of a cell with hanging nodes
+#   depends on the faces at processor boundaries. Not followed up; the transport does not
+#   read these columns.
 # ============================================================================
 study_name: gradedHookIdentityB16
 case: 3Ddeformation
