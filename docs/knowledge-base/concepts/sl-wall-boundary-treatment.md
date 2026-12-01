@@ -60,3 +60,4 @@ Retraction of the small-Courant inflow growth of the standard data (see the Evid
 - The complete configuration on a dynamic mesh (wall treatment, exact inflow data, graded band with wall layers), shear flow, finest 1/64: the distance arm has 1.09 times the uniform wall-treated error at T, the quadratic arm 4.1 times. `config/slAmr/amrWallGradedShear3D.yaml`.
 - The pre-print draft uses the wall treatment with exact inflow data for the shear flow since f9ff8e81 (a proposal; the supervisor decides).
 
+- State at 06:47Z: the kept-inflow rule at N = 256 is complete (shape error 1.21e-4 at T, order 2.71 from N = 128, largest band gradient 6.0). `config/slAmr/shearKeptInflowN256.yaml`.

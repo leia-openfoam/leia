@@ -9292,4 +9292,9 @@ clip of the linear line; the state at the end of the sitting** (2026-12-01, 05:4
 5. **Documents**: technical report `docs/sl-amr/sl-amr-technical-report/` (`make
    report-sl-amr`, 10 pages); the pre-print draft with the proposal of f9ff8e81 (`make
    article-sl-amr`, 19 pages).
+6. **`shearKeptInflowN256` is complete** (MEASURED, 06:47Z): quadratic, N = 256, shape
+   error 1.205e-4 at T (order 2.71 from N = 128; N = 64, 128, 256: 5.48e-3, 7.88e-4,
+   1.21e-4), volume error 1.9e-5, largest band gradient 6.0 over the run. K4 and K5
+   PASS. The growth that destroyed the unit-cube fit at N = 256 came from the boundary
+   that the flow enters, and the kept-inflow rule removes it.
 

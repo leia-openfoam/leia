@@ -68,8 +68,9 @@ draft stands on this treatment, so I retract it as evidence. With the wall treat
 pre-print and exact data where the flow enters (a new patch value), the shear flow equals
 the old numbers at $T$ within $5\,\%$, has no growth of the gradient, and the quadratic
 level set converges with the orders $2.27$ and $2.05$ at $T/2$ against the exact field
-(\Meas{}). At $N=256$ the two wall-treated runs show no growth of the gradient up to
-$t=2.2$ and $t=2.6$; they had not ended when this report was written.
+(\Meas{}). At $N=256$ the run with the kept-inflow rule is complete: $\e{1.21}{-4}$ at
+$T$, order $2.71$, no growth. The run with exact inflow data had not ended when this
+report was written.
 
 \paragraph{3. The dynamic mesh.} Two defects were found. (a) After every change of the mesh
 the time step of a reversed flow came from the flux with its base amplitude: an adapted run
@@ -251,6 +252,7 @@ $N$ & configuration & quad., $T/2$ & quad., $T$ & dist., $T/2$ & dist., $T$ & gr
 32  & kept inflow & --- & $\e{9.11}{-2}$ & --- & $\e{8.05}{-2}$ & --- \\
 64  & kept inflow & --- & $\e{5.48}{-3}$ & --- & $\e{1.77}{-2}$ & $9.3$ \\
 128 & kept inflow & --- & $\e{7.88}{-4}$ & --- & $\e{2.11}{-3}$ & $6.5$ \\
+256 & kept inflow & --- & $\e{1.21}{-4}$ & --- & --- & $6.0$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -270,13 +272,13 @@ boundary, and a kept value is not the continuation of the field. A boundary that
 interface approaches needs data.
 \end{enumerate}
 
-\paragraph{The rung $N=256$ (state at 06:15Z).} With the kept-inflow rule the run is at
-$t=2.6$ of 3, and the largest $|\nabla\phi|$ in the narrow band over the run is $6.0$
-(the destroyed run: $\e{2}{9}$): the instability of the boundary that the flow enters is
-removed (\Meas{}, \path{shearKeptInflowN256}). The run with exact inflow data
-(\path{exactShearWallN256}) is at $t=2.2$ with the same largest gradient, $6.0$ at $T/2$.
-Both write their errors at $T$ when they end; the RESULT blocks of their configs do not
-hold them yet.
+\paragraph{The rung $N=256$.} With the kept-inflow rule the run is complete (\Meas{},
+\path{shearKeptInflowN256}, quadratic): the shape error at $T$ is $\e{1.21}{-4}$, the
+order from $N=128$ is $2.71$, and the largest $|\nabla\phi|$ in the narrow band over the
+run is $6.0$ (the destroyed run: $\e{2}{9}$). The instability of the boundary that the
+flow enters is removed, and the hypothesis on its cause holds. The run with exact inflow
+data (\path{exactShearWallN256}) was at $t=2.4$ of 3 when this report was written, with
+the same largest gradient; the RESULT block of its config does not hold its errors yet.
 
 %% ===========================================================================
 \section{The dynamic mesh}

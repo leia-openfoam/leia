@@ -39,6 +39,20 @@
 # size of round-off, as in paperDeformationUnitCubeN256 (D2). Two parallel runs of this
 # solver on two builds are equal in the printed results and not bit for bit in every row;
 # the cause (binaries or the parallel run) is not decided.
+#
+# RESULT (MEASURED 2026-12-01, 06:47Z, FE host, clone leia-amr-f, binaries of f98035d7,
+# np 16, 16 015 s). Quadratic arm, N = 256, 2686 steps, COMPLETED:
+#   shape error at T 1.205e-4, volume error 1.95e-5, largest error of psi 1.5e-5;
+#   the largest |grad psi| in the narrow band over the run is 6.0 (at T/2).
+#   K4 PASS: the run completes without the growth of the inflow boundary (the destroyed
+#   run paperShearUnitCubeN256 reached 2e9 and a shape error of 2.44).
+#   K5 PASS: the order of the shape error between N = 128 (7.88e-4) and N = 256 is 2.71.
+#   The distance arm at N = 256 was stopped at t = 0.10 (see above); K4 and K5 are read
+#   from the quadratic arm alone.
+#   VERDICT: the hypothesis holds. The growth of the unit-cube fit came from the boundary
+#   that the flow enters, and the kept-inflow rule removes it at every resolution tested
+#   (N = 64, 128, 256). Shape error at T, N = 64, 128, 256: 5.48e-3, 7.88e-4, 1.21e-4
+#   (orders 2.80, 2.71).
 # ============================================================================
 study_name: shearKeptInflowN256
 case: 3Dshear
