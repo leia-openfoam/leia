@@ -15,6 +15,20 @@
 #       overshoots of an under-resolved sheet) and does not change the error at T/2 by
 #       more than 10 %.
 #   FALSIFIED (C3) if the clip raises the error at T at N = 128 for either function.
+#
+# RESULT, ONE ARM (MEASURED 2026-12-01, FE host, clone leia-amr-l, binaries of 9e76300b,
+# np 16). N = 128, quadratic level set, shape error at T/2 | T and volume error at T:
+#   Taylor with the clip      3.2758e-1 | 2.4999e-1, volume error 2.45e-1
+#   Taylor without the clip   3.4579e-1 | 4.8448e-3, volume error 4.8e-3
+#   least-squares fit         3.5237e-1 | 5.8126e-2, volume error 1.9e-2
+#   C3 is FALSIFIED for this arm: the clip raises the error at T by 52 times. At T/2 the
+#   clipped run has the smallest shape error of the three (0.93 times the fit), and then
+#   it does not return: a quarter of the volume is lost at T. A clip to the bounds of the
+#   stencil cannot hold an extremum of the level-set function, and the quadratic level set
+#   has its minimum inside the sheet.
+#   I stopped the study after this arm (05:57Z) to run amrGradedBackAndForthB32 on its
+#   cores; the other five arms (N = 32, 64, and the signed distance, which is the level
+#   set of the linear line's own study) are queued again after it and are NOT read here.
 # ============================================================================
 study_name: linearQuadraticMatchedClip3D
 case: 3Ddeformation
