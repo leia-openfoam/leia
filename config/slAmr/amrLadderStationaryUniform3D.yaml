@@ -1,0 +1,70 @@
+# ============================================================================
+# THE RESOLUTION LADDER OF THE TWO-PHASE SOLVER ON THE ADAPTED MESH (2026-12-01; goal of
+# the supervisor: dynamic AMR with Navier-Stokes results until 2026-12-20; the ladder was
+# decided the same day). Six study files share this header: amrLadder{Stationary,
+# Translating,Oscillating}{Uniform,Amr}3D.
+# THE CASES are the three droplet arms of config/gates/methodGate3D.yaml with its
+# two-phase coupling and its horizon (stationary and oscillating END_TIME 0.025 s,
+# translating 0.02 s = 1 R of travel at 0.05 m/s), R = 1e-3 m in a box of 6e-3 m.
+# THE LADDER: N_CELLS = 60, 80, 104 (the FINE count; R/h = 10, 13.3, 17.3; h ratio 1.33
+# and 1.30, the 3D rule of CLAUDE.md "Method gates"; divisible by 4 for two levels; even).
+# Steps at N = 60, 80, 104: 2302, 3545, 5253 (dt = 0.010861/nRef^1.5).
+# THE ARMS: Uniform = static uniform mesh N^3. Amr = blastAMRgraded, base N/4 with two
+# levels, band interfaceStencil with the default guard (3 since 2026-12-01: 3 + 1 + 3 +
+# travel finest layers), psi and the velocity transferred with the quadratic fit
+# (quadraticFit; the velocity conservative, since f8d65ce6), adaptation in every step.
+# 16 ranks. Binaries of f8d65ce6 or later, the same for both arms.
+# PRE-REGISTERED READ-OUT (before the run), per case and rung, at T (and the volume error
+# also at T/2): shape error, volume error, gradient band error, spurious current (L2 and
+# L1 of the velocity relative to the exact flow), pressure-jump error, curvature error.
+#   L1  every case of both arms COMPLETES (foam_log_state.sh, steps counted).
+#   L2  THE SUPERVISOR'S STATEMENT: the interface is in the uniformly refined region, so
+#       the adapted mesh changes no error of the volume fraction or of the force. Every
+#       metric of the Amr arm is within 5 % of the Uniform arm at every rung, and the
+#       observed L1 and L2 orders over the three rungs differ by less than 0.2.
+#   L3  in every step of the time loop of the Amr arm no seed cell is below the finest
+#       level, and the complete finest layers around the seed are at least 3 + 1 + 3.
+#   L4  reported: mean and largest cell count and wall clock of both arms.
+#   FALSIFIED (L2) if a metric differs by more than 5 % at a rung or an order by more
+#   than 0.2. Then the per-step comparison (the step of the first difference, a mesh
+#   change in that step or not) locates the cause before anything else is run.
+#   NOT A CRITERION: any L_inf norm.
+# KNOWN (2026-12-01, 4 ranks, N = 60, 70 and 368 steps, short horizon): stationary adapted
+# = dynamic uniform to 3e-5; translating adapted within 0.06 % (velocity), 3.1 % (volume
+# error) of the uniform mesh, with first-order velocity mapping and the old start state.
+# ============================================================================
+study_name: amrLadderStationaryUniform3D
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60', '80', '104']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
