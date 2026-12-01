@@ -40,6 +40,12 @@
 #   T3: shape error 4.0109e-1 at T/2 | 8.5160e-2 at T = 1.14 | 1.47 times the uniform
 #     mesh (interfaceGraded: 1.26 | 1.89 times); cells: mean 300 225, largest 531 896
 #     (14 % and 25 % of 128^3); wall clock 804 s on 16 ranks.
+#
+# ADDED (2026-12-01): the arm with the adaptation in every step COMPLETED: shape error
+#   4.0104e-1 at T/2 | 8.3940e-2 at T (1.138 | 1.444 times the uniform mesh), 16 of 2052
+#   steps with a seed cell below the finest level (at most 39 cells), mean 303 199 cells,
+#   wall clock 1680 s (804 s with every third step). The second run of the arm with every
+#   third step on the tree leia-amr-o gave the same errors to 5 digits (8.5160e-2).
 # ============================================================================
 study_name: stencilBandDeformationB32
 case: 3Ddeformation

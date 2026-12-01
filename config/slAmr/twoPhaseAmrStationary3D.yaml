@@ -31,7 +31,9 @@
 #   disturb the balance, and the next step is the comparison with the static band.
 # THIS FILE: the adapted runs, base 15 with two levels, 1 and 3 guard layers.
 #
-# RESULT (2026-12-01, FE host, tree leia-amr-r, binaries of 25239e11, 4 ranks, 70 steps;
+# VOID FOR THE TWO ADAPTED ARMS (start volume fraction mapped from the coarse mesh, see
+#   the RESULT below); the control and the null arm stand.
+# FIRST RESULT (2026-12-01, FE host, tree leia-amr-r, binaries of 25239e11, 4 ranks, 70 steps;
 #   values at the last step, difference to the uniform control in percent):
 #     arm                     cells     largest velocity      volume error        Laplace pressure
 #     uniform N = 60          216 000   6.7113e-4 m/s         8.6989e-6           145.61962 Pa
@@ -55,6 +57,22 @@
 #     velocity, 1 % in the volume error and 2e-6 in the Laplace pressure, with 27 % and
 #     33 % of the cells. The two guard counts agree to 4 digits.
 #   One short horizon and one resolution: a smoke of the port, no statement on the method.
+#
+# RESULT, CORRECTED START (2026-12-01, binaries of e7eb5590: the initial adaptation
+#   computes the start volume fraction from psi on the adapted mesh; the folders of the
+#   first adapted runs are renamed _VOID_startAlphaMapped_2026-12-01):
+#     arm                       cells     largest velocity     volume error       Laplace pressure
+#     uniform N = 60, static    216 000   6.7113e-4 m/s        8.6989e-6          145.61962 Pa
+#     null (dynamic, 0 levels)  216 000   6.7516e-4            8.6482e-6          145.61967
+#     adapted, 1 guard layer     57 520   6.7518e-4            8.6494e-6          145.6197
+#     adapted, 3 guard layers    71 408   6.7517e-4            8.6488e-6          145.6197
+#   The adapted arms equal the NULL run to 3e-5 (largest velocity) and 1.4e-4 (volume
+#   error): on the droplet at rest the coarsening outside the band has no effect that
+#   this run can measure. Both differ from the static uniform mesh by +0.60 % and
+#   -0.57 %: that is the difference of the dynamic mesh formulation (A1), not of the
+#   mesh. A2 PASS as before (6 and 8 complete finest layers in every step, no seed cell
+#   below the finest level). A3 PASS. The first result (-1.9 %) came from the wrong
+#   start density.
 # ============================================================================
 study_name: twoPhaseAmrStationary3D
 case: stationaryDroplet3D

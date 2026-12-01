@@ -19,6 +19,18 @@
 # FALSIFIED if it stays above 1e-2: the start kick of the uniform case has another
 # cause, and the difference to the static band comes from the mesh.
 # One variable: the second call. Control: twoPhaseAmrTranslatingUniform3D (same binaries).
+#
+# RESULT (2026-12-01, tree leia-amr-r, binaries of e7eb5590, 4 ranks, 40 steps): the
+#   PREDICTION HOLDS. Largest velocity relative to the stream at step 1 | 2 | 3 | 10:
+#     leiaSetFields once (control)   2.346e-4 | 1.639e-2 | 1.954e-2 | 7.183e-3
+#     leiaSetFields twice            2.346e-4 | 3.771e-4 | 4.381e-4 | 3.959e-4
+#   The start kick of the uniform translating droplet (43 times larger at step 2) comes
+#   from the start volume fraction of the cells that the interface cuts at a corner. The
+#   run with two calls equals the static band (3.770e-4, 4.380e-4, 3.959e-4).
+#   CONSEQUENCE, for the decision of the supervisor: leiaSetFields should compute the
+#   narrow band AFTER it sets psi (one line moves). That changes the start state of
+#   every study whose 0.org psi is uniform, so it needs its gate; until then a study of
+#   a moving droplet has this kick in its first steps.
 # ============================================================================
 study_name: twoPhaseTranslatingStartAlpha3D
 case: translatingDroplet3D

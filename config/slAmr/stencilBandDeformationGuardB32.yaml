@@ -24,6 +24,18 @@
 #   excess with 1 guard layer at T/2 or at T. Then the deficit of the adapted mesh on
 #   this flow does not come from the width of the band; the candidates left are the
 #   steps in which the sheet is below the mesh size and the mesh transfer.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-q, binaries of 8772e47a, 16 ranks, both arms
+#   COMPLETED, 2053 steps). Shape error at T/2 | T, as a multiple of the uniform mesh
+#   N = 128, steps with a seed cell below the finest level, mean cells (part of 128^3):
+#     1 guard layer  (6 layers)   4.0109e-1 | 8.5160e-2   1.138 | 1.465   38 steps   14.3 %
+#     3 guard layers (8 layers)   3.7789e-1 | 7.3221e-2   1.072 | 1.260    5 steps   17.0 %
+#     5 guard layers (10 layers)  3.6466e-1 | 6.4599e-2   1.035 | 1.111    2 steps   20.9 %
+#   G1 PASS: the excess with 5 guard layers (3.5 % | 11.1 %) is below three quarters of
+#     the excess with 1 guard layer (13.8 % | 46.5 %); it is about a quarter of it.
+#   G2: wall clock 804 s, 920 s, 1553 s. The uniform mesh needs 2 097 152 cells.
+#   On this flow (a sheet that the mesh does not resolve at T/2) the width of the band
+#   decides most of the deficit of the adapted mesh. One resolution only.
 # ============================================================================
 study_name: stencilBandDeformationGuardB32
 case: 3Ddeformation

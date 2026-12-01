@@ -28,6 +28,30 @@
 #   volume error, the centroid error, the Laplace pressure, the curvature error.
 # NOT A PROMOTION: one case, one resolution, a short horizon. A change of the default
 # band needs the 2D method gate and the decision of the supervisor.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-r, binaries of 5ace8209, 4 ranks, both runs
+#   368 steps; control = twoPhaseAmrTranslatingUniform3D, band signChange):
+#                                          signChange          pointSignChange
+#     steps with a growth above 5           9                   0
+#     largest relative velocity, run        1.303e-1 m/s        1.135e-3 m/s
+#     relative velocity, median of the run  6.65e-3             6.08e-4
+#     relative velocity, last step          5.602e-3            3.276e-4
+#     phase volume change in one step,
+#       largest / median                    32                  3
+#     largest rhoClipL1                     2.1e-4              2.9e-7
+#     curvature error (L2, band), last step 3.963               2.759
+#     Laplace pressure, last step           145.644 Pa          145.624 Pa
+#     volume error, last step | median      1.32e-5 | 3.11e-5   4.21e-6 | 3.99e-5
+#     centroid error, last step             9.01e-7             8.38e-7
+#   P1 PASS, P2 PASS, P3 PASS. The hypothesis is not falsified: with the cells that the
+#   interface cuts at a corner in the narrow band, the periodic growth events and the
+#   start kick are absent, and the largest relative velocity of the run is 115 times
+#   smaller. The median of the volume error over the run is 28 % larger; its last value
+#   is 3 times smaller.
+#   LIMITS: one case, one resolution (R/h = 10), 2 cells of travel, 4 ranks. The narrow
+#   band has other readers than the phase indicator (curvature, band metrics, velocity
+#   extension); this run does not separate them. NEXT, for the decision of the
+#   supervisor: the candidate file config/candidates/ and the 2D method gate.
 # ============================================================================
 study_name: twoPhaseTranslatingPointBand3D
 case: translatingDroplet3D

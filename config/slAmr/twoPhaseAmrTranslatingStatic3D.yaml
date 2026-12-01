@@ -27,6 +27,20 @@
 # kick (a face quantity at the transition faces inside the droplet, where the density
 # is 1000 times the outer one, is not consistent with the flux).
 # THIS FILE: X2, the static band, no dynamic mesh.
+#
+# RESULT (2026-12-01, tree leia-amr-r, binaries of 25239e11, 4 ranks, 40 steps; largest
+#   velocity relative to the stream at step 1 | 2 | 3 | 10):
+#     uniform, static                      2.35e-4 | 1.639e-2 | 1.954e-2 | 7.18e-3
+#     X1 null (dynamic, no refinement)     1.66e-4 | 1.638e-2 | 1.953e-2 | 7.18e-3
+#     X2 static band (hexRefined)          2.35e-4 | 3.77e-4  | 4.38e-4  | 3.96e-4
+#     adapted, dynamic (void run)          8.2e-5  | 13.0     | 10.2     | 4.53
+#   X1: no. The dynamic mesh root is not the cause. X2: no; the written HYPOTHESIS is
+#   FALSIFIED: the solver on a mesh with refinement transitions and a flow through them
+#   has no kick. So the cause was the start state of the initial adaptation: the volume
+#   fraction file mapped from the coarse mesh (corrected in e7eb5590; after it the
+#   adapted run has 3.1e-4 at step 2).
+#   FOUND: the static band has a SMALLER start kick than the uniform mesh (3.8e-4
+#   against 1.64e-2). Followed up in config/slAmr/twoPhaseTranslatingStartAlpha3D.yaml.
 # ============================================================================
 study_name: twoPhaseAmrTranslatingStatic3D
 case: translatingDroplet3D

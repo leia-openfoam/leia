@@ -33,6 +33,34 @@
 #   changes in 5 steps, each with the line "the interface objects are built again", and
 #   the run went on. The template now renders N_CELLS_BASE; the uniform control is not
 #   affected (REFINE_LEVELS 0).
+#
+# VOID (second start, binaries of 25239e11, folder _VOID_startAlphaMapped_2026-12-01):
+#   the initial adaptation wrote the volume fraction mapped from the coarse mesh, and
+#   the solver builds its start density from that file. The largest velocity relative
+#   to the stream was 13 m/s at step 2 (stream 0.05 m/s). Discriminators:
+#   config/slAmr/twoPhaseAmrTranslatingNull3D.yaml and ...Static3D.yaml.
+# RESULT (2026-12-01, FE host, tree leia-amr-r, binaries of e7eb5590, 4 ranks, 368 steps,
+#   2 finest cells of travel; control twoPhaseAmrTranslatingUniform3D, 216 000 cells):
+#     arm              cells (mean)  mesh changes  wall clock   last step: largest relative velocity | volume error | centroid error | Laplace pressure | curvature error (L2, band)
+#     uniform N = 60   216 000       -             357 s        5.6017e-3 | 1.3243e-5 | 9.0089e-7 | 145.644 | 3.9626
+#     1 guard layer     56 742       31            110 s        5.5985e-3 (-0.06 %) | 1.2832e-5 (-3.1 %) | 8.9274e-7 (-0.9 %) | 145.644 | 3.9577 (-0.12 %)
+#     3 guard layers    70 365       31            140 s        5.5988e-3 (-0.05 %) | 1.2833e-5 (-3.1 %) | 8.9275e-7 (-0.9 %) | 145.644 | 3.9577 (-0.12 %)
+#     (the two adapted arms ran at the same time on the 16 cores of the chain)
+#   B0 PASS. B1 PASS: 31 mesh changes; in the 368 steps no seed cell is below the finest
+#     level, and the complete finest layers are 5 or 6 (1 guard layer) and 7 or 8
+#     (3 guard layers). B2 PASS: within 3.1 % in every reported quantity.
+#   B3: the adapted runs follow the control step by step (step 134 to 143: 7.522e-3,
+#     7.552e-3, ..., 1.302e-1, 1.205e-1 against 7.518e-3, 7.540e-3, ..., 1.303e-1,
+#     1.206e-1). The growth events of one step (factor 20 to 27) are at the SAME steps in
+#     the control (47, 83, 118, 140, 232, 267, 302, 325), with and without a mesh change
+#     in that step; the largest growth in a step with a mesh change that is not such an
+#     event is 1.24. No kick from the mesh changes is visible. The events themselves are
+#     a defect of the uniform run (config/slAmr/twoPhaseTranslatingPointBand3D.yaml).
+#   The start of the adapted runs has no kick (3.1e-4 at step 2 against 1.64e-2 of the
+#   control), because their start volume fraction is computed with the band of the
+#   solver (config/slAmr/twoPhaseTranslatingStartAlpha3D.yaml).
+#   One resolution, a short horizon, 4 ranks: the smoke of the port passes. No statement
+#   on the order.
 # ============================================================================
 study_name: twoPhaseAmrTranslating3D
 case: translatingDroplet3D

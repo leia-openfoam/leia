@@ -9463,3 +9463,100 @@ the accuracy of the stencil at a transition must not be relied on for the force.
    count 3 (8 finest layers at the adaptation in every step) as the default, because
    the accuracy of the force has priority; the default in `cases/default.parameter` is
    1 until then.
+
+**N. Dynamic AMR in the two-phase solver: the port, its gates, the first coupled runs; two
+defects of the start state and of the narrow band** (2026-12-01, 10:00Z to 10:50Z; commits
+25239e11, 1ea93b9e, 6770fa30, fa36495f, e7eb5590, 5ace8209 and the commit of this part; FE
+host trees `leia-amr-p` (pre-change) and `leia-amr-r`; every run on 4 ranks).
+
+1. **The deformation flow, guard layers** (MEASURED, `stencilBandDeformationGuardB32` and
+   `stencilBandDeformationB32`; shape error at T/2 | T as a multiple of the uniform mesh
+   N = 128; steps with a seed cell below the finest level; mean cells as a part of 128^3):
+   6 layers 1.138 | 1.465, 38 steps, 14.3 %; 8 layers 1.072 | 1.260, 5 steps, 17.0 %;
+   10 layers 1.035 | 1.111, 2 steps, 20.9 %. G1 PASS. With the adaptation in every step
+   and 6 layers: 1.138 | 1.444. On this flow the width of the band decides most of the
+   deficit of the adapted mesh.
+2. **The port** (`leiaSemiLagrangianLevelSetTwoPhaseFoam`; a one-time infrastructure
+   change, CLAUDE.md "Extension without modification", item 5). Three new includes:
+   `initialAdaptation.H` (before any field exists: the start fields are read, the mesh
+   is adapted to the band of the start interface, psi is set from the exact profile,
+   the volume fraction is computed from psi, mesh and fields are written at the start
+   time, and the solver then builds its start state with its own statements);
+   `createDynamicMeshFields.H` (the roots `slRefinementBand` and `slMeshTransfer`, on a
+   dynamic mesh only); `rebuildAfterMeshChange.H` (psi transferred with second order;
+   narrow band, phase indicator, source, advection, velocity extension and surface
+   tension objects built again; the pressure reference cell set again). The 3D droplet
+   cases have the mesh dictionary as a template (`DYNAMIC_MESH`, `maxRefinement` =
+   `REFINE_LEVELS`, so `N_CELLS` is the FINE count) and the keys of the band and the
+   transfer. The workflow accepts `REFINE_LEVELS` above 0 on `mesh: hex` for a dynamic
+   mesh. The solver compiled at the first build.
+3. **Identity gate: PASS** (`twoPhaseStaticIdentity3D` and twins, N = 20, 13 steps,
+   pre-change tree against post-change tree, tolerance 0): the translating droplet on
+   4 ranks and the stationary droplet in serial are equal in every CSV column. The
+   stationary droplet on 4 ranks is equal, digest for digest, in the runs with the same
+   decomposition. FOUND, older than the port: the scotch decomposition of this symmetric
+   case differs from run to run (5 decompositions in 10 runs; the largest velocity
+   follows it by 2e-7 relative), and one run in five differs at round-off on the same
+   decomposition.
+4. **Stationary droplet on the dynamic mesh** (MEASURED, R/h = 10 at the finest level,
+   70 steps; `twoPhaseAmr{Uniform,Null,Stationary}3D`):
+
+   | arm | cells | largest velocity | volume error | Laplace pressure |
+   |---|---|---|---|---|
+   | uniform N = 60, static mesh | 216 000 | 6.7113e-4 | 8.6989e-6 | 145.61962 |
+   | dynamic mesh, no refinement (null) | 216 000 | 6.7516e-4 | 8.6482e-6 | 145.61967 |
+   | adapted, 6 finest layers | 57 520 | 6.7518e-4 | 8.6494e-6 | 145.6197 |
+   | adapted, 8 finest layers | 71 408 | 6.7517e-4 | 8.6488e-6 | 145.6197 |
+
+   The adapted runs equal the null run to 3e-5 (velocity) and 1.4e-4 (volume error): on
+   the droplet at rest the coarsening outside the band has no measurable effect, as the
+   supervisor stated. A1 FAILS: the dynamic mesh without any refinement differs from the
+   static mesh by 0.6 % (limit 1e-3). HYPOTHESIS, not tested: the switch `correctPhi`
+   and the face velocity `Uf` in the pressure equation, which a dynamic mesh turns on.
+5. **Translating droplet on the dynamic mesh** (MEASURED, 0.05 m/s, 368 steps, 2 finest
+   cells of travel; `twoPhaseAmrTranslating3D` against `twoPhaseAmrTranslatingUniform3D`):
+   31 mesh changes; no seed cell below the finest level in any step, 5 to 6 and 7 to 8
+   complete finest layers. Last step, difference to the uniform mesh: largest relative
+   velocity -0.06 %, volume error -3.1 %, centroid error -0.9 %, curvature error
+   -0.12 %, Laplace pressure equal to 6 digits. The adapted run follows the uniform run
+   step by step, and a step with a mesh change shows no kick. 26 % and 33 % of the
+   cells; wall clock 110 s and 140 s against 357 s.
+6. **Two void starts on the way, and what they showed** (the folders are renamed):
+   (a) the mesh template of `translatingDroplet3D` rendered `N_CELLS`, not
+   `N_CELLS_BASE` (corrected); (b) the first initial adaptation wrote the volume fraction
+   MAPPED from the coarse mesh, and the solver builds its start density from that file:
+   13 m/s at step 2 of the translating droplet, nothing on the droplet at rest
+   (-1.9 % in item 4 before the correction). Discriminators: the dynamic mesh without
+   refinement has no kick; the static band has no kick (my written hypothesis, a defect
+   of the transition faces, was FALSIFIED). The lesson is the one of CLAUDE.md, "check
+   the measurement": a gate at rest does not test a term that scales with the velocity.
+7. **FOUND: the start kick and the periodic velocity spikes of the translating droplet
+   come from the cells that the interface cuts at a corner** (MEASURED on the UNIFORM
+   static mesh; the defect is older than the AMR line).
+   (a) `leiaSetFields` computes the narrow band before it sets psi. On its first call
+   every cell is in the band and a cell cut at a corner gets a volume fraction between
+   0 and 1; the solver uses the band `signChange` (a sign change of psi across a FACE),
+   which leaves that cell at 0 or 1. With a second call of `leiaSetFields` the largest
+   relative velocity at step 2 falls from 1.639e-2 to 3.771e-4 m/s
+   (`twoPhaseTranslatingStartAlpha3D`, prediction held).
+   (b) In the run itself the largest relative velocity grows by a factor of 9 to 27 in
+   one step, four times per cell of travel (steps 47, 83, 118, 140, 232, 267, 302, 325),
+   to 1.30e-1 m/s; at each event the phase volume jumps by 30 times its median change
+   and `rhoClipL1` rises from 1e-12 to 1e-4.
+   (c) CANDIDATE: the new narrow band class `pointSignChange` (the cells that share a
+   point with a cell of the other sign; default band unchanged). On the same case: no
+   growth event, largest relative velocity of the run 1.135e-3 (115 times smaller), last
+   step 3.28e-4 against 5.60e-3, curvature error 2.76 against 3.96, volume error at the
+   last step 4.2e-6 against 1.3e-5 (median of the run 4.0e-5 against 3.1e-5)
+   (`twoPhaseTranslatingPointBand3D`, P1 to P3 PASS). One case, one resolution, a short
+   horizon: NOT a promotion.
+8. **Open, in order.** (i) Decisions of the supervisor: the guard count (item M6; the
+   deformation supports 3 or more); the candidate band `pointSignChange` through the 2D
+   method gate; the order of the two statements in `leiaSetFields`. (ii) The dynamic
+   mesh formulation against the static one (0.6 %, item 4). (iii) The velocity is mapped
+   with first order in refined cells: not visible in a uniform stream; needs a case
+   with a velocity gradient at the band edge (oscillating droplet). (iv) The far field
+   at walls (item M4). (v) The ladder: three resolutions, the full horizon of the method
+   gate, 16 ranks, the three droplet cases. (vi) Found on the way and given to a
+   separate task: the floor of non-orthogonal correctors for perturbed meshes is dead
+   code in `workflow/scripts/materialize.py` since ac77c4aa.

@@ -24,6 +24,8 @@
 #   FALSIFIED (B2) if an adapted arm is outside 10 %, or diverges: the rebuild, the
 #   mapping of the velocity or the flux correction disturbs the solution.
 # THIS FILE: the control, static uniform mesh N = 60.
+#
+# RESULT: in the header of config/slAmr/twoPhaseAmrTranslating3D.yaml (2026-12-01).
 # ============================================================================
 study_name: twoPhaseAmrTranslatingUniform3D
 case: translatingDroplet3D

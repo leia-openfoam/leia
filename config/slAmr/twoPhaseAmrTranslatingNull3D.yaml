@@ -27,6 +27,8 @@
 # kick (a face quantity at the transition faces inside the droplet, where the density
 # is 1000 times the outer one, is not consistent with the flux).
 # THIS FILE: X1, the dynamic mesh that never refines.
+#
+# RESULT: in the header of config/slAmr/twoPhaseAmrTranslatingStatic3D.yaml (2026-12-01).
 # ============================================================================
 study_name: twoPhaseAmrTranslatingNull3D
 case: translatingDroplet3D
