@@ -1049,11 +1049,16 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
 
     normal_.correctBoundaryConditions();
     centre_.correctBoundaryConditions();
-    areaNormal_.correctBoundaryConditions();
-    sliverFlag_.correctBoundaryConditions();
-    pPlane_.correctBoundaryConditions();
-    planeVolDefect_.correctBoundaryConditions();
-    planeAreaDefect_.correctBoundaryConditions();
+
+    // the boundary values of the diagnostic fields are needed for output only
+    if (mesh_.time().writeTime())
+    {
+        areaNormal_.correctBoundaryConditions();
+        sliverFlag_.correctBoundaryConditions();
+        pPlane_.correctBoundaryConditions();
+        planeVolDefect_.correctBoundaryConditions();
+        planeAreaDefect_.correctBoundaryConditions();
+    }
 
     Info<< "davof: " << nInterface << " interface cells (wispTol " << wispTol_
         << "), ";

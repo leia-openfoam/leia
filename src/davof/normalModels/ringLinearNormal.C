@@ -179,18 +179,21 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
         {
             scalar aMin = GREAT;
             scalar aMax = -GREAT;
-            gcs.clear();
-            gas.clear();
             for (const label gblIdx : stencil[celli])
             {
                 const scalar aj = exchange.getValue(alpha1, mapA, gblIdx);
                 aMin = min(aMin, aj);
                 aMax = max(aMax, aj);
-                gcs.append(exchange.getValue(mesh_.C(), mapCC, gblIdx));
-                gas.append(aj);
             }
             if (!(aMax > 0.5 && aMin < 0.5))
             {
+                gcs.clear();
+                gas.clear();
+                for (const label gblIdx : stencil[celli])
+                {
+                    gcs.append(exchange.getValue(mesh_.C(), mapCC, gblIdx));
+                    gas.append(exchange.getValue(alpha1, mapA, gblIdx));
+                }
                 gcs -= C[celli];
                 const vector g = lsGrad.grad(gcs, gas);
                 const scalar gMag = mag(g);
@@ -410,8 +413,7 @@ void Foam::davofNormalModels::ringLinear::modelNormals
                 centre[celli] = Zero;
             }
         }
-        normal.correctBoundaryConditions();
-        centre.correctBoundaryConditions();
+        // no boundary correction here: the fit reads the ring through zoneDistribute and reconstruct() corrects both fields at its end
         n.resize(labels.size());
     }
     else
