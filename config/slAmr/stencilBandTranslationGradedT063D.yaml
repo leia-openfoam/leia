@@ -19,6 +19,8 @@
 # ADDED READ-OUT S0 (before the run): psi stays between -0.16 and 1.75 in every arm (the
 # log line of the band prints the range when a seed cell is below the finest level; the
 # end fields are checked). An arm that fails S0 is void.
+#
+# RESULT: in the header of config/slAmr/stencilBandTranslationT063D.yaml (2026-12-01).
 # ============================================================================
 study_name: stencilBandTranslationGradedT063D
 case: 3Dtranslation

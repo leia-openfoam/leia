@@ -19,6 +19,38 @@
 # ADDED READ-OUT S0 (before the run): psi stays between -0.16 and 1.75 in every arm (the
 # log line of the band prints the range when a seed cell is below the finest level; the
 # end fields are checked). An arm that fails S0 is void.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-o at 8772e47a, 16 ranks, all 10 arms of the
+#   three studies COMPLETED). Shape error | volume error at T = 0.6, and the difference
+#   to the uniform control (N = 64, 524 288 cells) in percent; cells = the mean count.
+#     Co 0.3    uniform                   1.9721e-2 | 4.4765e-3
+#               interfaceGraded           1.9129e-2 | 4.0025e-3   -3.00 | -10.59   46 285
+#               interfaceStencil, 1 guard 2.0061e-2 | 4.7764e-3   +1.72 |  +6.70   62 746
+#               interfaceStencil, 3 guard 1.9767e-2 | 4.5321e-3   +0.23 |  +1.24   82 296
+#               interfaceStencil, 5 guard 1.9711e-2 | 4.4622e-3   -0.05 |  -0.32  103 136
+#     Co 0.075  uniform                   1.9929e-2 | 5.5911e-3
+#               interfaceGraded           1.9390e-2 | 5.1647e-3   -2.70 |  -7.63   46 328
+#               interfaceStencil, 1 guard 2.0369e-2 | 5.9625e-3   +2.21 |  +6.64   62 837
+#               interfaceStencil, 3 guard 1.9956e-2 | 5.6476e-3   +0.14 |  +1.01   82 543
+#               interfaceStencil, 5 guard 1.9904e-2 | 5.5648e-3   -0.13 |  -0.47  103 597
+#   S0 PASS: psi at T between -0.117 and 1.108 in the six band arms.
+#   S1 PASS: no step with a seed cell below the finest level; the smallest count of
+#     complete finest layers around the seed is 5, 7, 9 for 1, 3, 5 guard layers
+#     (required 3 + 1 + guard), in 169 and 545 steps.
+#   S2: the shape error is within 5 % in every band arm (PASS). The volume error is
+#     within 5 % with 3 and 5 guard layers and is 6.7 % above the control with 1 guard
+#     layer (FAIL for that arm).
+#   S3 FALSIFIED: at Co 0.075 the arm with 1 guard layer is 2.2 % (shape) and 6.6 %
+#     (volume) above the control, not 1.5 times. The differences at Co 0.075 equal those
+#     at Co 0.3. The upstream mode of the prototype (a projection of the field outside
+#     the band onto cells 4 times larger in every step) does not appear in the solver
+#     with this band. The smallest guard count within 5 % in both errors is 3 (8 finest
+#     layers of neighbours); the difference falls with the count (volume: 6.7, 1.2,
+#     0.3 % at Co 0.3).
+#   The band interfaceGraded differs by -3 % and -8 to -11 %: a larger difference than
+#   the band by the rule with 3 guard layers, with the other sign.
+#   NOT measured here: more than one resolution (this is one finest cell size, 1/64); a
+#   statement on the order needs the ladder.
 # ============================================================================
 study_name: stencilBandTranslationT063D
 case: 3Dtranslation

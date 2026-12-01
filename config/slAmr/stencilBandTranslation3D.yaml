@@ -29,6 +29,17 @@
 #   FALSIFIED (S3) if the arm with 1 guard layer is within 5 % of the uniform control at
 #   Co 0.075: then the upstream mode of the prototype does not appear in the solver with
 #   this band, and the derived count needs no extra guard.
+#
+# VOID (2026-12-01, FE host, tree leia-amr-n at abc94fcf). The three studies with END_TIME
+#   1.0 ran and are void (folders renamed _VOID_outflowWall_2026-12-01). In the arms with
+#   1 guard layer the level set at the outflow wall x = 2 grows without bound from
+#   t = 0.954 (Co 0.3) and t = 0.938 (Co 0.075); the band refines the false sign changes
+#   (64, then 688 cells), and the volume error at T is 62 %. The arms with 3 and 5 guard
+#   layers and the two controls have no such event up to T = 1; they are void with the
+#   study, because the setup lets the band reach a wall that the fit does not treat.
+#   The diagnostic is config/slAmr/stencilBandOutflowWallDiagnostic3D.yaml; the valid
+#   study is config/slAmr/stencilBandTranslationT063D.yaml (END_TIME 0.6), and the
+#   read-out S1 to S3 above is evaluated there.
 # ============================================================================
 study_name: stencilBandTranslation3D
 case: 3Dtranslation

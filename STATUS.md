@@ -9360,3 +9360,106 @@ adaptive method with blastAMR and Navier-Stokes results until 2026-12-20.
    band edge must be small (a quadratic level set of a sphere is exact on the coarse
    cells: the adapted rotation equals the uniform run), or the edge needs a treatment.
 
+
+**M. The band by the rule of the supervisor: class `interfaceStencil`, the static curvature
+gate, translation and deformation** (2026-12-01, 09:00Z to 10:00Z; commits abc94fcf,
+8772e47a, ea2993b2, 4fb85ade, fa92a906 and the commit of this part).
+
+Rule of the supervisor (2026-12-01): the interface must stay in the uniformly refined
+region. The seed is the set of cells with a sign change of psi across a face. Layers of
+neighbours follow, with an efficient exchange across processor boundaries. The stencil of
+the curvature of the balanced force gives the count of layers. A longer adaptation
+interval needs a thicker band. The accuracy of the surface tension force has priority, and
+the accuracy of the stencil at a transition must not be relied on for the force.
+
+1. **The class** (`slInterfaceStencilRefinementBand`, TypeName `interfaceStencil`, a new
+   run-time-selectable class; nothing else changed). Seed: sign change across an internal
+   face or a coupled face. Layers: a front over point neighbours, one parallel point
+   exchange per layer, only the cells at changed points are visited. Count of finest
+   layers around the seed (DERIVED from the stencils): 3 (the face curvature is the
+   linear interpolation of cell curvatures; the force faces lie between layers 1 and 2;
+   the curvature of a layer-2 cell reads psi in layer 3) + 1 (so that the fit of a
+   layer-3 cell is complete) + guard (key `refinementBandGuardLayers`, default 1) +
+   travel (ceil(refineInterval x maxCo)). A cell is refined when ANY part of it lies in
+   the zone of a finer level (the class `interfaceGraded` tests the cell centre and is up
+   to two layers narrower than its count). The log line of every step gives the count of
+   seed cells below the finest level and the complete finest layers around the seed.
+2. **Static gate for the 3 + 1 layers: PASS** (MEASURED, `curvatureSphereBand3D`, sphere,
+   signed distance, statically refined meshes with two levels, N = 32, 52, 80, 128 at
+   the finest level, band 4, 5, 6, 8 requested, 4.2 to 8.8 measured). The delivered face
+   curvature of the force (`solverCellCentreInverse`) has the SAME error in the four band
+   arms to every printed digit (E_L2 8.016e-2, 3.107e-2, 1.269e-2, 5.263e-3; order 1.97).
+   With matched pre-processing the uniform mesh gives these errors to 10 digits. A band
+   of 4 complete finest layers on each side is enough for the curvature of the force on a
+   static field; the prediction "a larger error at 4 layers" is FALSIFIED.
+   Found on the way: (a) `leiaSetFields` computes the narrow band BEFORE it sets psi, so
+   the phase indicator of the cells that the interface cuts at a corner depends on the
+   file `0/psi` that it finds (28 cells and 66 active faces at N = 32; 1 % to 3 % in the
+   unweighted curvature norms, 1e-5 in the force-weighted norm); (b) OPEN: the
+   sign-change narrow band does not hold those cells in a solver run (6.5e-5 of the
+   volume at N = 32 against 2.6e-2 of the plane error; the same on every mesh).
+3. **Translation, guard layers** (MEASURED, `stencilBandTranslation{,Graded,Uniform}T063D`,
+   signed-distance sphere, velocity (1 0 0), T = 0.6, base 16 with two levels, finest
+   cell 1/64, 16 ranks; shape error | volume error at T, difference to the uniform
+   control N = 64 in percent, mean cell count as a part of the uniform count):
+
+   | arm | Co 0.3 | difference | Co 0.075 | difference | cells |
+   |---|---|---|---|---|---|
+   | uniform | 1.9721e-2 \| 4.4765e-3 | | 1.9929e-2 \| 5.5911e-3 | | 100 % |
+   | `interfaceGraded` | 1.9129e-2 \| 4.0025e-3 | -3.00 \| -10.59 | 1.9390e-2 \| 5.1647e-3 | -2.70 \| -7.63 | 8.8 % |
+   | `interfaceStencil`, 1 guard (6 layers) | 2.0061e-2 \| 4.7764e-3 | +1.72 \| +6.70 | 2.0369e-2 \| 5.9625e-3 | +2.21 \| +6.64 | 12.0 % |
+   | `interfaceStencil`, 3 guard (8 layers) | 1.9767e-2 \| 4.5321e-3 | +0.23 \| +1.24 | 1.9956e-2 \| 5.6476e-3 | +0.14 \| +1.01 | 15.7 % |
+   | `interfaceStencil`, 5 guard (10 layers) | 1.9711e-2 \| 4.4622e-3 | -0.05 \| -0.32 | 1.9904e-2 \| 5.5648e-3 | -0.13 \| -0.47 | 19.7 % |
+
+   S1 PASS: in no step is a seed cell below the finest level; the complete finest layers
+   are never below 3 + 1 + guard. S2: shape within 5 % in every arm; volume within 5 %
+   with 3 and 5 guard layers, 6.7 % with 1. **S3 FALSIFIED**: at Co 0.075 the arm with
+   1 guard layer is 2.2 % above the control, not 1.5 times; the differences do not
+   depend on the Courant number. One finest cell size only: no statement on the order.
+   CORRECTION of item L4, parts (b), (c) and "CONSEQUENCE": the prototype (a projection
+   of the field outside 6 layers onto cells 4 times larger in EVERY step) gave 4.9 times
+   the uniform error at Co 0.075, and the derived decay q = (1 - c)/(1 + c) is correct
+   for a disturbance HELD at the band edge. The solver does not hold such a disturbance:
+   it transports on the coarser cells and has the middle level. MEASURED in the solver:
+   no dependence on the Courant number between 0.3 and 0.075. The statement "near a
+   droplet at rest the band gives no shielding by itself" was a HYPOTHESIS from the
+   prototype and is not supported; a test at a Courant number near zero is still open.
+4. **The study with END_TIME 1.0 is VOID, and it found a defect** (MEASURED,
+   `stencilBandOutflowWallDiagnostic3D`). With 1 guard layer the level set at the outflow
+   wall x = 2 grows without bound from t = 0.954 (Co 0.3) and t = 0.938 (Co 0.075): the
+   first 64 cells with a false sign change have their centres in the box
+   (1.92 0.03 0.03) (1.97 0.97 0.97), psi is between -0.112 and 1.42 in that step and
+   between -3.19 and 3.94 one step later; the band refines the false sign changes, and
+   the volume error at T is 62 %. The arms with 3 and 5 guard layers and the controls
+   have no event up to T = 1. The unit-cube fit has no treatment of a wall with a
+   refinement transition (known: `concepts/sl-wall-boundary-treatment`); a band that
+   follows every sign change makes such a growth fatal. OPEN: the refinement levels at
+   the wall at the first event, and why only one band width has it. For the two-phase
+   solver this is a REQUIREMENT: psi far from the interface must stay stable where a
+   transition meets a wall, or the walls keep one level (the wall rule of the classes
+   `...AndWalls`).
+5. **Deformation flow, base 32, finest cell 1/128, quadratic level set**
+   (MEASURED, `stencilBandDeformationB32`, adaptation in every third step): shape error
+   4.0109e-1 at T/2 | 8.5160e-2 at T = 1.14 | 1.47 times the uniform mesh
+   (`interfaceGraded`: 1.26 | 1.89 times), cells 14 % (mean) and 25 % (largest) of 128^3.
+   T1 FAILS by one step: before t = 0.86 no seed cell is below the finest level, but the
+   step at t = 0.8148 has 4 complete layers where 5 are required. From t = 0.86, 38 of
+   1230 steps have a seed cell below the finest level (`interfaceGraded`: 86), in groups
+   of 1 to 59 cells INSIDE the domain (for example near (0.29, 0.555, 0.555) at
+   t = 0.87 and (0.90, 0.38, 0.38) at t = 0.96), not at a wall. HYPOTHESIS: the sheet is
+   thinner than the cell there, the sign change is lost and comes back in cells that
+   the band has coarsened in between. A seed by sign change cannot hold an interface
+   that the mesh does not resolve; a droplet case has no such sheet. ALSO SEEN, not
+   explained: the minimum of psi falls from -0.075 to -0.36 by t = 1.13 (the exact
+   transport keeps it). Running: the arm with the adaptation in every step, and
+   `stencilBandDeformationGuardB32` (3 and 5 guard layers; prediction G1 in its header).
+6. **What this means for the supervisor's statement.** Where the mesh resolves the
+   interface, the band by the rule keeps the interface and the stencils of the force in
+   the finest cells in every step (translation: S1). The volume and shape errors then
+   differ from the uniform run by 1.2 % and 0.2 % with 8 layers and by 0.3 % and 0.05 %
+   with 10 layers. The difference is not zero, because the transport stencil couples a
+   cell to its neighbours in every step; it falls with the layer count and does not
+   depend on the Courant number. PROPOSED for the decision of the supervisor: the guard
+   count 3 (8 finest layers at the adaptation in every step) as the default, because
+   the accuracy of the force has priority; the default in `cases/default.parameter` is
+   1 until then.

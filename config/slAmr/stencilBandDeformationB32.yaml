@@ -20,6 +20,26 @@
 #   T3  reported: the shape error at T/2 and T and the cell count against the controls.
 #   FALSIFIED (T1) if a step before t = 0.86 has a seed cell below the finest level or fewer
 #   than 5 complete layers: the class does not keep its own rule.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-n at abc94fcf, 16 ranks; the arm with the
+#   adaptation in every third step COMPLETED, 2052 steps; the arm with the adaptation in
+#   every step was at t = 1.0 when this was written).
+#   T1 FAILS by one step: in the 822 steps before t = 0.86 no seed cell is below the
+#     finest level, and 821 steps have 5 or 6 complete finest layers; the step at
+#     t = 0.8148 has 4 (both arms). The onset of the events is t = 0.815, not 0.86.
+#   T2: every third step: 38 of the 1230 steps from t = 0.86 have a seed cell below the
+#     finest level (at most 59 cells; interfaceGraded: 86 steps, at most 117 cells), and
+#     328 steps have fewer than 5 complete layers. Every step (up to t = 1.0): 5 steps.
+#     WHERE (same config on the binaries of 8772e47a, tree leia-amr-o): inside the
+#     domain, in groups of 1 to 59 cells, e.g. box (0.27 0.54 0.54) (0.30 0.57 0.57) at
+#     t = 0.870, (0.26 0.46 0.46) (0.27 0.48 0.48) at t = 0.921, (0.90 0.32 0.32)
+#     (0.90 0.45 0.45) at t = 0.964. Not at a wall. HYPOTHESIS: on the sheet where its
+#     thickness is below the mesh size (the sign change is lost and comes back).
+#     ALSO SEEN: the minimum of psi falls from -0.075 (t = 0) to -0.27 (t = 0.87) and
+#     -0.36 (t = 1.13); the exact transport keeps it. Not explained.
+#   T3: shape error 4.0109e-1 at T/2 | 8.5160e-2 at T = 1.14 | 1.47 times the uniform
+#     mesh (interfaceGraded: 1.26 | 1.89 times); cells: mean 300 225, largest 531 896
+#     (14 % and 25 % of 128^3); wall clock 804 s on 16 ranks.
 # ============================================================================
 study_name: stencilBandDeformationB32
 case: 3Ddeformation

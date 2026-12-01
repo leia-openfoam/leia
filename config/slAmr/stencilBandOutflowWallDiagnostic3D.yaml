@@ -15,6 +15,11 @@
 # SECOND ARM, END_TIME 0.955: the same run stopped at the first event, to keep the
 # fields and the cell levels of that step (which cells at the wall change sign, and
 # which refinement levels they and their neighbours have).
+#
+# SECOND ARM (END_TIME 0.955): ran; the solver does not write the mesh at an end time
+#   that is not a regular write time, so the fields of t = 0.955 have no cell levels and
+#   no cell centres to go with them. No reading. OPEN: the refinement levels at the wall
+#   at the first event, and why only the band with 1 guard layer has the event.
 # ============================================================================
 study_name: stencilBandOutflowWallDiagnostic3D
 case: 3Dtranslation
