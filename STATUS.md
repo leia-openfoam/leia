@@ -9273,7 +9273,8 @@ clip of the linear line; the state at the end of the sitting** (2026-12-01, 05:4
    runs have the orders 0.87 and 0.92 at T.
 2. **The corrected step on the adapted mesh does not help** (MEASURED,
    `amrGradedBackAndForthB32`, distance, finest 1/128): 3.57e-1 | 8.91e-2 at T/2 | T
-   against 3.41e-1 | 5.64e-2 of the plain step on the same mesh rule. P2 FALSIFIED. The
+   against 3.41e-1 | 5.64e-2 of the plain step on the same mesh rule; quadratic
+   5.13e-1 | 2.36e-1 against 4.44e-1 | 1.10e-1. P2 FALSIFIED in both arms. The
    deficit of the adapted mesh at T is not the damping of the fit on the coarse cells; it
    is information that the coarsening loses, as the prototype with a projection alone
    says. No change of the step repairs it. NEXT CANDIDATE (not built): a merge criterion

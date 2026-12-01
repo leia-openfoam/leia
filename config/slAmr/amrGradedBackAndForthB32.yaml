@@ -37,6 +37,15 @@
 #   damping keeps the disturbance that the coarsening makes. No change of the step repairs
 #   it; the remedy is to keep the cells whose content a coarser cell cannot hold (a merge
 #   criterion from the residual at the coarser spacing).
+#
+# RESULT, QUADRATIC ARM (MEASURED 2026-12-01, 06:35Z, same clone and binaries).
+#   corrected step, adapted   5.1343e-1 | 2.3573e-1 at T/2 | T
+#   plain step, adapted       4.4424e-1 | 1.1003e-1
+#   plain step, uniform       3.5237e-1 | 5.8126e-2;  corrected step, uniform 3.4746e-1 | 2.8249e-4
+#   P2 FALSIFIED also for this arm: 2.14 times the plain adapted arm at T. P3 FAILS for this
+#   arm (1.16 times at T/2). On the adapted mesh the corrected step is worse than the plain
+#   step at both times: the damping of the plain step removes a part of the disturbance
+#   that the coarsening makes, and the corrected step keeps it.
 # ============================================================================
 study_name: amrGradedBackAndForthB32
 case: 3Ddeformation
