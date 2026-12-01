@@ -9074,3 +9074,65 @@ header).
    the uniform error at T) holds for the distance and FAILS for the quadratic arm (1.34)
    on this mesh, whose base cell is 0.42 of the sphere radius. The base 32 rung decides.
 
+**G. Walls on the shear flow, the dynamic mesh at base 32, the cost** (2026-12-01, 02:40Z to
+03:15Z).
+
+1. **The wall treatment with exact inflow data carries the shear flow** (MEASURED,
+   `exactShearWall3D`; patch value `characteristicProfile`, `cubicLatticeWallTensor`).
+   Shape error at T/2 | T against the exact field, N = 32, 64, 128: quadratic
+   7.60e-1 | 3.72e-2, 1.58e-1 | 5.47e-3, 3.80e-2 | 7.88e-4 (orders 2.27, 2.05 at T/2; 2.77,
+   2.80 at T); distance 5.45e-1 | 7.80e-2, 2.35e-1 | 1.78e-2, 8.10e-2 | 2.11e-3 (orders 1.21,
+   1.54; 2.13, 3.08). The largest |grad psi| in the band is 14.7, 9.3, 6.5 (quadratic). The
+   unit-cube fit (`exactShear3D`) has the same errors at T, 1.60e-1 and 5.26e-2 at T/2
+   (N = 64, 128, quadratic) and a band gradient of 1.5e4 at N = 128. V1 to V4 PASS. The
+   gradient error against the exact gradient at T (`gradError.csv`): quadratic 3.58e-2,
+   5.74e-3, 7.94e-4; distance 9.63e-2, 2.74e-2, 4.07e-3.
+   Running: N = 256 with exact data (`exactShearWallN256`) and with the kept-inflow rule
+   (`shearKeptInflowN256`; the band gradient is 2.1 at t = 0.29, the destroyed run had
+   217 at t = 0.42).
+2. **The dynamic mesh at base 32 (finest 1/128), deformation flow** (MEASURED). Band
+   `interface`, 12 layers, quadratic: 3.87e-1 | 8.87e-2 at T/2 | T (uniform
+   3.52e-1 | 5.81e-2: 1.10 and 1.53 times) with 505 000 cells in the mean (24 % of the
+   uniform mesh). Band `interfaceGraded`, distance: 3.41e-1 | 5.74e-2 (uniform
+   3.14e-1 | 3.68e-2: 1.09 and 1.56 times) with 226 000 cells (11 %). H2 FAILS at this
+   rung. The quadratic arms of both bands with 6 layers are running.
+   READING. The adapted mesh adds an error of about the same size at T/2 and at T (graded,
+   distance: 0.027 and 0.021 at the finest size 1/128; 0.007 and 0.016 at 1/64). At T/2 this
+   is 9 % of the error; at T it is 56 %, because the reversal removes most of the other
+   error on the uniform mesh. At an equal cell count the adapted mesh is far ahead: 226 000
+   cells give 3.41e-1 | 5.74e-2, the uniform mesh N = 64 (262 144 cells) gives
+   1.06 | 1.02e-1.
+3. **The graded band on the shear flow** (MEASURED, `amrGradedShear3D`, unit-cube fit).
+   Finest 1/64: quadratic 2.22e-1 | 4.23e-2 (uniform 1.60e-1 | 5.48e-3: 1.39 and 7.7
+   times), distance 2.36e-1 | 2.64e-2 (uniform 2.36e-1 | 1.78e-2: 1.00 and 1.48 times).
+   Finest 1/128, distance: 8.52e-2 | 6.35e-3 (uniform 9.11e-2 | 2.10e-3: 0.93 and 3.02
+   times; 194 000 cells, 9 %). J2 FAILS, and at T the falsifier (3 times) is met for this
+   arm. With the wall rule and the kept-inflow value on the old band the quadratic arm had
+   6.68e-2 (`amrWallShear3D`, one arm). The quadratic level set is the weak arm on this
+   flow: its values at the boundary that the flow enters are large, and the base cells
+   treat that boundary. The complete configuration (wall treatment, exact inflow data,
+   graded band with wall layers) is queued: `amrWallGradedShear3D`.
+4. **A level indicator from the residual of the fit** (MEASURED, prototype only,
+   `sl_proto_amr.py` with L2 = -1). A block keeps the ratio 4 or 2 only where the fit on
+   that spacing represents the field within tau finest cells. Sign-mismatch volume at T
+   over the uniform value, and the cell count over the uniform count: tau 0.5: 1.00 at
+   0.51; tau 1: 1.02 at 0.42; tau 2: 1.14 at 0.35; tau 4: 1.38 at 0.32; with 3 finest
+   layers and tau 1: 1.10 at 0.34. The graded band has 1.18 at 0.34. The indicator removes
+   the deficit at T for about a quarter more cells at N = 64. It needs one tolerance and a
+   residual of the fit on a mesh with several levels: a candidate for the supervisor, not
+   built.
+5. **The cost of an adapted step** (MEASURED). The graded run with the finest cell 1/128
+   has 226 000 cells and takes 1363 s on 16 cores; one cell and step costs about 18 times
+   that of the static mesh, so this run costs more than the uniform mesh N = 128. In a
+   9 s sample of the log, more than half of the time is the construction and the update
+   of the two reconstruction objects (advection and mesh transfer) after every change of
+   the mesh. Two remedies: (a) adaptation in every third step, which the travel layer of
+   the band covers at CFL 0.3 (token `AMR_ADAPT_INTERVAL`, study `amrGradedIntervalB32`,
+   queued; `initialAdaptation.H` advances the time index to the next multiple of the
+   interval); (b) one shared reconstruction object, a change of two composition roots:
+   roadmap.
+6. **New code since F**: band `interfaceGradedAndWalls` (hook `raiseTargets` of the graded
+   band; identity gate `gradedHookIdentityB16` queued); `characteristicProfile` traces
+   its characteristics again when the faces of a patch change; the mesh dictionary
+   `blastAMRgraded` is a template with the token `AMR_ADAPT_INTERVAL` (default 1).
+
