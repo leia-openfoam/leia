@@ -8938,6 +8938,15 @@ resolve.**
    CONSEQUENCE: the verification of a reversed flow needs the error at T/2 against the
    exact field. The solver has it now (item C4).
 
+8. **The solver fields at T/2 against the exact field** (MEASURED, `deformationDiag3D`,
+   `exactError.csv`), N = 64 / 128. The thin part (less than 3 cells) is 95.5 % / 67.4 % of
+   the exact phase volume. The phase volume of the solution is 1.84 / 1.18 times the exact
+   one (quadratic) and 1.50 / 1.10 (distance): the sheet is too thick. 83 % / 94 % of the
+   cells with a wrong sign lie in the thin part or within 2 cells of it (quadratic; 92 % /
+   100 % distance). The mean displacement of the interface cells is 1.18 / 0.90 h
+   (quadratic) and 1.08 / 0.99 h (distance): about one cell on both meshes, so the
+   absolute error at T/2 falls with first order between these meshes.
+
 **B. Decided by measurement so far.**
 
 - NEGATIVE: a more accurate departure point as a remedy for the deformation flow (item 3).

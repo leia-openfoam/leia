@@ -19,6 +19,24 @@
 #       (the resolved part) at T/2 falls by at least 3 times from N = 64 to N = 128.
 #   FALSIFIED if X2 fails: then the error at T/2 is not located at the thin sheet, the
 #   under-resolution is not the cause, and the scheme has a defect in resolved regions.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-c, binaries of ee6c1270, np 16; analysis
+# workflow/scripts/sl_exact_field.py, file exactError.csv per case). At T/2 (t = 1.4976 and
+# 1.5015), N = 64 / N = 128:
+#   thin part of the exact phase volume: 0.955 / 0.674; at least 5 cells thick: 0 / 0.041.
+#   phase volume of the solution over the exact one: quadratic 1.84 / 1.18; distance 1.50 / 1.10.
+#   cells with a wrong sign (lost + spurious): quadratic 4475 / 11046; distance 3660 / 9216;
+#   share of them in the thin part or within 2 cells of it: quadratic 0.83 / 0.94; distance
+#   0.92 / 1.00.
+#   mean displacement of the interface cells in h: quadratic 1.18 / 0.90; distance 1.08 / 0.99;
+#   of the cells away from the thin part (871 / 607 of 8223 / 34608 cells, quadratic): 0.49 /
+#   0.33; distance (216 / 134 cells): 1.15 / 0.17.
+#   X1 FAILS in its second half: the thin part is 67 % at N = 128, not below one half. The
+#   sheet is less resolved than expected.
+#   X2 PASS: the error at T/2 is located at the thin sheet. Not falsified.
+#   X3: quadratic 2.97 times in absolute length (limit 3, missed by 1 %), distance 13.5 times;
+#   the set is 2 % of the interface cells, so that X3 says little.
+#   At T: mean displacement 0.53 / 0.40 h (quadratic), 0.32 / 0.23 h (distance).
 # ============================================================================
 study_name: deformationDiag3D
 case: 3Ddeformation
