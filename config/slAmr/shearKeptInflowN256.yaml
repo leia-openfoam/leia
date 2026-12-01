@@ -1,0 +1,62 @@
+# ============================================================================
+# THE SHEAR FLOW AT N = 256 WITH THE KEPT-INFLOW WALL RULE (2026-12-01). The config equals
+# shearKeptInflow3D; only the rungs change (N = 64 as the control of the binaries, N = 256).
+# WHY. paperShearUnitCubeN256 (unit-cube fit, zero-gradient face values as data) is
+# DESTROYED at N = 256 in both arms: the largest error of psi grows from t = 0.4 (1.5 at
+# t = 0.42, 2e8 at t = 1.4), the largest |grad psi| in the narrow band reaches 2e9, and the
+# shape error of the distance arm at T is 2.44 (N = 128: 2.1e-3). The growth starts at the
+# inflow boundary z = 0, where the fit reads a zero-gradient face value as a datum. The
+# amplification over the run at N = 128 was 9.7e3 (a transient that the reversal carried
+# out again); twice the steps give about its square, 1e8, which is what N = 256 shows.
+# HYPOTHESIS: the growth factor per step at the inflow boundary does not depend on h, so
+# every refinement squares the amplification. The kept-inflow rule has no growth in its
+# symbol (wall_edges_corners.py --inflow kept, Co <= 0.75) and removed the transient at
+# N = 128 (6.5 against 9.7e3, shearKeptInflow3D K3).
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL at T:
+#   K4  both N = 256 arms complete, and the largest |grad psi| in the narrow band over the
+#       run is below 100.
+#   K5  the order of the shape error between N = 128 (shearKeptInflow3D: quadratic 7.88e-4,
+#       distance 2.11e-3) and N = 256 is >= 1.8 in both arms.
+#   K6  the N = 64 arms equal those of shearKeptInflow3D (5.48e-3, 1.77e-2) in every
+#       physical column at tolerance 0 (binaries of f98035d7 against ae7a6249; the changes
+#       between them passed the inertness gate wallStateIdentity3Dserial).
+#   FALSIFIED if an N = 256 arm shows the growth (largest band |grad psi| above 1e3) or a
+#   shape error above its N = 128 value: the kept-inflow rule does not remove the
+#   instability of the inflow boundary, and the shear flow needs inflow data.
+# ============================================================================
+study_name: shearKeptInflowN256
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64', '256']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensorKeptInflow]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

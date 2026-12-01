@@ -18,6 +18,24 @@
 #       from the pre-asymptotic values (2.81, 3.08) toward 2.
 #   FALSIFIED if an arm diverges or an order (N = 128 to 256) is below 1.5: then the
 #   orders of the coarser rungs do not continue, and the pre-print says so.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-d, binaries of 5c3ca7b8, np 16).
+#   S1 FAILS, and the falsifier is met: the N = 256 runs do not diverge in the sense of the
+#   log classifier, but the field is destroyed. Distance arm (complete, 2686 steps): the
+#   largest error of psi is 0.29 at t = 0.31, 1.5 at t = 0.42, 51 at t = 0.55, 2.2e3 at
+#   t = 0.68, 2.2e8 at t = 1.39; the largest |grad psi| in the narrow band reaches 2.0e9;
+#   the shape error at T is 2.44 and the volume error 2.43 (N = 128: 2.10e-3). Quadratic
+#   arm: the same growth (7.6 at t = 0.42, 2.6e2 at t = 0.55, 1.2e4 at t = 0.68); I stopped
+#   it at t = 0.70 (917 steps) to free its cores, so it has no value at T.
+#   The N = 64 control arms print the values of the ladder (5.479e-3, 1.782e-2); S2 is
+#   compared formally with the tables. S3 has no value.
+#   CAUSE (HYPOTHESIS, tested by shearKeptInflowN256): the inflow boundary z = 0, where the
+#   fit reads a zero-gradient face value as a datum, has a growth factor above 1 per step
+#   that does not depend on h. N = 128 showed it as a transient of the band gradient (9.7e3)
+#   that the reversal carried out of the domain; N = 256 has twice the steps and about the
+#   square of that amplification. The ladder N = 32, 64, 128 of the unit-cube fit on the
+#   shear flow therefore stands on an unstable boundary treatment, and its orders (2.8,
+#   3.1) are not asymptotic values of a stable method.
 # ============================================================================
 study_name: paperShearUnitCubeN256
 case: 3Dshear
