@@ -83,3 +83,28 @@ PX3  G6xn against PLIC6: below G6x's ratio in every case; polyhedral at most 0.9
      of PLIC6's.
 Falsifiers: G6x above PLIC6 by more than 5 % in any 3D hexahedral or perturbed case; G6xs more than 2 % above
 G6x in any case (the rule is then not neutral).
+
+
+## Addendum 2, 2026-12-01, after round X (REPORT-roundX-n64-2d-tables.md 8bdadbfa, REPORT-roundX-rungs-tables.md 5f9dd14c)
+
+Verdicts. PS0 held. PS1 held on the sphere and at s = 1/pi (no member skipped); at s = 3/pi members are
+skipped in 29 to 30 % of the cells (predicted 2 to 20 %), L1 lower by 5 % on the first evaluation.
+PX1 held: G6x against PLIC6 is at or below 1.00 in E_shape in all 17 hexahedral and perturbed 3D cases and in
+all nine 2D cases (T = 8: 0.753, 0.790, 0.614 at N 64, 128, 256), and 0.976, 1.040, 1.038 on the polyhedral
+meshes; planes at the end 0.89 to 1.16 of PLIC6's. The bounds clause fails on hexahedral shear3D N 64
+(max alpha - 1 of 1.6e-6 against round-off) and shear2D N 128 (min alpha -1.5e-5 against -7e-7).
+PX2 falsified, the falsifier fired: the same-side rule raises E_shape by a factor 2.8 on shear2D T = 8 at
+N 128 and N 256 and by 25 % at N 64, raises max alpha - 1 to 2.5e-2 on the perturbed meshes and the mass
+error to 1e-8 on hexahedral shear3D. The rule is rejected (it lowers E_shape only on deformation3D N 64,
+by 6 and 10 %).
+PX3 held: with the gradient rule and the explicit centroids the width 0.75 is below the width 1.0 in E_shape
+in 22 of 23 cases (equal on shear2D N 256), 0.43 to 0.84 of PLIC6's, polyhedral 0.78 to 0.82, with the planes
+at 0.93 to 1.21 of PLIC6's.
+
+Information rows added before they are run (no method change; the width stays at Tomislav Maric's 1.0 until
+he decides otherwise): G6xw06 and G6xw05 = G6x with ringLinearKernelWidth 0.6 and 0.5, on the twelve cases of
+REPORT-roundX-n64-2d-tables.md, to bracket where narrowing stops paying.
+
+PW1  Width 0.6: E_shape below the width 0.75 in at least 8 of 12 cases; planes within 0.8 to 1.3 of PLIC6's.
+PW2  Width 0.5: the fit loses support somewhere: E_shape above the width 0.6 in at least 4 of 12 cases, or
+     planes above 1.3 times PLIC6's in at least one case.
