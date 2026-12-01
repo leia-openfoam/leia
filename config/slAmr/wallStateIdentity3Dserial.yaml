@@ -9,6 +9,14 @@
 #       and before this change) in every column except the two elapsed-time columns,
 #       tolerance 0.
 #   FALSIFIED if any column differs.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr, binaries of a7401470, serial; these
+# binaries also carry the flag of pointValueScheme for the back-and-forth scheme).
+# I1 PASS: leiaSemiLagrangeLevelSetFoam.csv of the four arms equals wallTensorExact3Dserial
+# at tolerance 0 (compare_metrics_csv.py, without the two elapsed-time columns).
+# gradPsiError.csv: equal in every column and row for N = 32. For N = 64 the file has 196
+# rows of a first start of this study that I stopped (chain reorganisation), then the
+# complete run: its 248 rows equal the old file without the row t = 0 in every column.
 # ============================================================================
 study_name: wallStateIdentity3Dserial
 case: 3Dtranslation

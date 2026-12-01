@@ -21,6 +21,12 @@
 #       the two extra steps; not tolerance 0).
 #   FALSIFIED if an error is above 1e-6: the corrected step is not exact, or the boundary
 #   state is advanced more than once.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr, binaries of a7401470, serial).
+# X1 PASS: over all steps the largest absolute difference of E_VOL_ALPHA, E_GEOM_ALPHA and
+# L_INF_E_PSI against the plain step (wallTensorExact3Dserial) is 1.0e-11 in the four arms
+# (two wall classes, N = 32 and 64). The corrected step is exact for a quadratic field and
+# a constant velocity, and the boundary state is advanced once per time step.
 # ============================================================================
 study_name: bfWallExact3Dserial
 case: 3Dtranslation

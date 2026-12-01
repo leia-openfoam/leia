@@ -20,6 +20,21 @@
 #       2.2). If K3 holds, the transient of the control came from the inflow boundary.
 #   FALSIFIED if a shape error is above 2 times the control: the rule does not make the
 #   wall treatment usable on a boundary without data.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-b, binaries of ae7a6249, np 16).
+# Shape error at T, N = 32, 64, 128:
+#   quadratic 9.11e-2, 5.48e-3, 7.88e-4 (control 3.92e-2, 5.48e-3, 7.80e-4; ratios 2.32, 1.00, 1.01)
+#   distance  8.05e-2, 1.77e-2, 2.11e-3 (control 7.88e-2, 1.78e-2, 2.10e-3; ratios 1.02, 1.00, 1.01)
+#   orders between N = 64 and 128: 2.80 and 3.07.
+#   K1 PASS. K2 PASS at N = 64 and 128 and for the distance at N = 32; it FAILS for the
+#   quadratic arm at N = 32 (2.32 times the control), where the falsifier (2 times) is met:
+#   on the coarsest mesh the sphere starts 3.2 cells from the inflow boundary z = 0, and the
+#   kept values are not the continuation of the field (largest |grad psi| in the band at T:
+#   14.8). K3 PASS: at N = 128 the largest |grad psi| in the narrow band over the run is
+#   6.5 (control 9.7e3). The transient of the control came from the inflow boundary.
+#   VERDICT: with the kept values the wall treatment equals the control from N = 64 on and
+#   removes its transient; it is not usable when the interface is within a few cells of an
+#   inflow boundary without data. That case needs data (exactShearWall3D).
 # ============================================================================
 study_name: shearKeptInflow3D
 case: 3Dshear
