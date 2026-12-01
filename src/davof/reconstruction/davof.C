@@ -912,6 +912,8 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     // The curvature tensor's per-cell records (requested by the face
     // update's model only; otherwise untouched)
     usedNormal_.resize(interfaceLabels_.size());
+    explicitCentre_.resize(interfaceLabels_.size());
+    explicitCut_.resize(interfaceLabels_.size());
     if (tensorRequested_)
     {
         polyMoment_.resize(interfaceLabels_.size());
@@ -987,6 +989,8 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
             const scalar alphaPlane =
                 (status == 0) ? cutCell_.VolumeOfFluid() : ((status < 0) ? 1 : 0);
             const vector areaPlane = (status == 0) ? cutCell_.faceArea() : vector(Zero);
+            explicitCut_[i] = (status == 0);
+            explicitCentre_[i] = (status == 0) ? cutCell_.faceCentre() : mesh_.cellCentres()[celli];
 
             planeVolDefect_[celli] = mag(alphaPlane - alpha1_[celli]);
             planeAreaDefect_[celli] =
@@ -997,6 +1001,8 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
         else
         {
             // no explicit plane without an area normal (alphaOnly)
+            explicitCut_[i] = false;
+            explicitCentre_[i] = mesh_.cellCentres()[celli];
             planeVolDefect_[celli] = 0;
             planeAreaDefect_[celli] = 0;
         }

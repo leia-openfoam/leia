@@ -77,6 +77,15 @@ Description
         ringLinearCorrection   true;   // false: y = 0 everywhere
         ringLinearDiag         false;  // print only, per pass
         ringLinearGradAlpha   false;  // gradient of alpha where the ring holds no resolved interface
+        ringLinearExplicitCentroids false;
+
+    ringLinearExplicitCentroids true (default false): stage 1 is not
+    computed; x_j is the centroid of the polygon that the explicit plane
+    {x : (x - x_c).n_c = p_c}, n_c = m_c/|m_c|, cuts from the cell j, a ring
+    cell is a member of the fit when its explicit plane cuts it, and x_k is
+    that centroid when the explicit plane of k cuts it, otherwise the cell
+    centre. The plane of the reconstruction is positioned by CCS from
+    alpha_k along the fitted normal as before.
 
     The diagnostics (always counted, printed with ringLinearDiag): the
     number of interface cells with y = 0 by the solvability condition, the
@@ -128,6 +137,11 @@ class ringLinear
         //  alpha > 1/2 and a cell with alpha < 1/2 the normal is the
         //  least-squares gradient of alpha over the ring
         bool gradAlpha_;
+
+        //- The ring's centroids x_j from the explicit planes (the cut of the
+        //  scheme's diagnostics) instead of a first positioning along the
+        //  ring-sum normal
+        bool explicitCentroids_;
 
         //- Cells that took the gradient, last pass (reduced)
         label nGradAlpha_;

@@ -302,6 +302,7 @@ int main(int argc, char *argv[])
     argList::addOption("normalModel", "word", "the normal model (default: the dictionary's)");
     argList::addOption("kernelWidth", "scalar", "ringLinearKernelWidth: distance weight exp(-(d/(w L))^2) in the ring fit (default 0 = off)");
     argList::addBoolOption("gradAlpha", "ringLinearGradAlpha true: gradient of alpha where the ring holds no resolved interface");
+    argList::addBoolOption("explicitCentroids", "ringLinearExplicitCentroids true: the ring's centroids from the explicit planes");
     argList::addOption("passes","label", "the corrector passes (default 6)");
     argList::addOption("time", "scalar", "the time directory to read (default: the start time)");
     argList::addOption("dump", "word", "tag: write cellErr_<tag>_p<p>.csv for every pass");
@@ -493,6 +494,10 @@ int main(int argc, char *argv[])
     if (args.found("gradAlpha"))
     {
         dict.set("ringLinearGradAlpha", true);
+    }
+    if (args.found("explicitCentroids"))
+    {
+        dict.set("ringLinearExplicitCentroids", true);
     }
     dict.set("ringLinearDiag", true);
     const label passes = args.getOrDefault<label>("passes", 6);

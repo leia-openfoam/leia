@@ -431,6 +431,12 @@ class davof
         //  along (indexed as interfaceLabels_; zero when none)
         vectorField usedNormal_;
 
+        //- The centroid of the polygon the explicit plane cuts from every
+        //  interface cell (the cell centre where it cuts none) and whether
+        //  it cuts the cell (indexed as interfaceLabels_)
+        vectorField explicitCentre_;
+        boolList explicitCut_;
+
 
         // The curvature tensor (see Description)
 

@@ -58,6 +58,7 @@ Foam::davofNormalModels::ringLinear::ringLinear
     diag_(dict.getOrDefault<Switch>("ringLinearDiag", Switch(false))),
     kernelWidth_(dict.getOrDefault<scalar>("ringLinearKernelWidth", 0)),
     gradAlpha_(dict.getOrDefault<Switch>("ringLinearGradAlpha", Switch(false))),
+    explicitCentroids_(dict.getOrDefault<Switch>("ringLinearExplicitCentroids", Switch(false))),
     nGradAlpha_(0),
     nYZero_(0),
     nNegWeight_(0),
@@ -76,6 +77,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
     if (gradAlpha_)
     {
         Info<< "davof: ringLinear gradAlpha on (gradient of alpha where the ring holds no resolved interface)" << endl;
+    }
+
+    if (explicitCentroids_)
+    {
+        Info<< "davof: ringLinear explicit centroids on (no first positioning)" << endl;
     }
 }
 
@@ -351,8 +357,40 @@ void Foam::davofNormalModels::ringLinear::modelNormals
 
     // Stage 1: the ring sums d_k (the ringArea normals, un-normalised here:
     // the positioning normalises), the planes positioned along them
-    ringAreaNormals(scheme_, mInterface_, filled_, n);
-    positionPlanes(n);
+    if (explicitCentroids_)
+    {
+        // m_j of the interface cells; the explicit planes' centroids as the
+        // planes of the ring (normal_ non-zero marks a member of the fit)
+        fillInterfaceNormals();
+        reconstruction::davof& scheme =
+            const_cast<reconstruction::davof&>(scheme_);
+        volVectorField& normal = const_cast<volVectorField&>(scheme_.normal());
+        volVectorField& centre = const_cast<volVectorField&>(scheme_.centre());
+        const DynamicField<label>& labels = scheme_.interfaceLabels();
+        const volVectorField& mA = scheme_.areaNormal();
+        forAll(labels, i)
+        {
+            const label celli = labels[i];
+            if (scheme.explicitCut_[i])
+            {
+                normal[celli] = mA[celli];
+                centre[celli] = scheme.explicitCentre_[i];
+            }
+            else
+            {
+                normal[celli] = Zero;
+                centre[celli] = Zero;
+            }
+        }
+        normal.correctBoundaryConditions();
+        centre.correctBoundaryConditions();
+        n.resize(labels.size());
+    }
+    else
+    {
+        ringAreaNormals(scheme_, mInterface_, filled_, n);
+        positionPlanes(n);
+    }
 
     // Stage 2 (and 3 between the passes)
     for (label pass = 1; pass <= passes_; ++pass)
