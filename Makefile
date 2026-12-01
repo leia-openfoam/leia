@@ -371,6 +371,9 @@ review-amplification: ## read the comments out of ms_reviewed.pdf AND archive th
 report-gcls: ## technical report on the gradient-control campaign (docs/gradient-controlled-level-set/gcls-technical-report)
 	cd docs/gradient-controlled-level-set/gcls-technical-report && latexmk -pdf -interaction=nonstopmode gclsTechnicalReport.tex
 
+report-sl-amr: ## technical report of 2026-12-01: deformation flow, walls, dynamic mesh (docs/sl-amr/sl-amr-technical-report)
+	cd docs/sl-amr/sl-amr-technical-report && latexmk -pdf -interaction=nonstopmode slAmrTechnicalReport.tex
+
 kb: ## knowledge base site: docs/knowledge-base -> build/kb/quartz/public (Quartz v5, Node >= 22; see .quartz/build.sh)
 	bash docs/knowledge-base/.quartz/build.sh
 

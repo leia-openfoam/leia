@@ -17,6 +17,7 @@
 \newcommand{\Der}{\textsc{derived}}
 \newcommand{\Hyp}{\textsc{hypothesis}}
 \newcommand{\e}[2]{#1\times10^{#2}}
+\DeclareRobustCommand{\cfg}[1]{\texttt{\detokenize{#1}}}
 \setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{2em}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -105,7 +106,7 @@ error against the exact field at every write time, also on a dynamic mesh.
 \begin{table}[h]
 \centering
 \caption{Deformation flow, unit-cube fit, shape error against the exact field at $T/2$ and at
-$T$ (\Meas{}, \path{exactDeformation3D}, \path{paperDeformationUnitCubeN256}; $T=3$, CFL
+$T$ (\Meas{}, \cfg{exactDeformation3D}, \cfg{paperDeformationUnitCubeN256}; $T=3$, CFL
 $0.3$). ``Corrected'' is the back-and-forth corrected step. The uniform mesh $N=256$ has no
 value at $T/2$.}
 \label{tab:def}
@@ -188,14 +189,15 @@ symbol has no growth for a Courant number up to $0.75$ (\Der{}).
 \begin{table}[h]
 \centering
 \caption{Shear flow, shape error at $T/2$ and at $T$ against the exact field (\Meas{}). Wall
-treatment with exact inflow data: \path{exactShearWall3D}. Unit-cube fit with the standard
-boundary data: \path{exactShear3D} and \path{paperShearUnitCube3D}. Kept inflow:
-\path{shearKeptInflow3D} (value at $T$ only). The last column is the largest
+treatment with exact inflow data: \cfg{exactShearWall3D}. Unit-cube fit with the standard
+boundary data: \cfg{exactShear3D} and \cfg{paperShearUnitCube3D}. Kept inflow:
+\cfg{shearKeptInflow3D} (value at $T$ only). The last column is the largest
 $|\nabla\phi|$ in the narrow band over the run, quadratic arm.}
 \label{tab:shear}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{rlrrrrr}
 \toprule
-$N$ & configuration & quad., $T/2$ & quad., $T$ & dist., $T/2$ & dist., $T$ & band gradient \\
+$N$ & configuration & quad., $T/2$ & quad., $T$ & dist., $T/2$ & dist., $T$ & gradient \\
 \midrule
 32  & wall treatment, exact data & $\e{7.60}{-1}$ & $\e{3.72}{-2}$ & $\e{5.45}{-1}$ & $\e{7.80}{-2}$ & $14.7$ \\
 64  & wall treatment, exact data & $\e{1.58}{-1}$ & $\e{5.47}{-3}$ & $\e{2.35}{-1}$ & $\e{1.78}{-2}$ & $9.3$ \\
@@ -302,16 +304,33 @@ treatment needs.
 \caption{Dynamic mesh, two levels, corrected time-step law (\Meas{}). Shape error against
 the exact field at $T/2\,|\,T$, in brackets the ratio to the uniform mesh with the same
 finest cell, and the mean cell count as a share of that uniform mesh. Deformation:
-\path{amrBandDeformationB16}, \path{amrBandDeformationB32},
-\path{amrGradedDeformationB16}, \path{amrGradedDeformationB32}. Shear (unit-cube fit):
-\path{amrGradedShear3D}, \path{exactAmrShear3D}.}
+\cfg{amrBandDeformationB16}, \cfg{amrBandDeformationB32},
+\cfg{amrGradedDeformationB16}, \cfg{amrGradedDeformationB32}. Shear (unit-cube fit):
+\cfg{amrGradedShear3D}, \cfg{exactAmrShear3D}.}
 \label{tab:amr}
-\small
-\begin{tabular}{llllr}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{27mm}L{37mm}L{43mm}L{43mm}r}
 \toprule
 flow, finest cell & band & quadratic & distance & cells \\
 \midrule
 %%AMRTABLE
+deformation, $1/64$ & \texttt{interface} & $1.45\,|\,0.251$ (1.09, 1.64) & $1.08\,|\,0.137$ (1.02, 1.34) & 30\,\% \\
+ & \texttt{interfaceGraded} & $1.39\,|\,0.205$ (1.05, 1.34) & $1.07\,|\,0.118$ (1.01, 1.16) & 24\,\% \\
+ & \texttt{interfaceResidual}, tol. 2 & $1.37\,|\,0.202$ (1.04, 1.32) & $1.08\,|\,0.121$ (1.01, 1.18) & 33\,\% \\
+ & \texttt{interfaceResidual}, tol. 1 & $1.37\,|\,0.182$ (1.03, 1.19) & $1.07\,|\,0.122$ (1.01, 1.20) & 41\,\% \\
+\addlinespace
+deformation, $1/128$ & \texttt{interface} & $0.458\,|\,0.149$ (1.30, 2.57) & --- & 14\,\% \\
+ & \texttt{interface}, 12 layers & $0.387\,|\,0.0887$ (1.10, 1.53) & --- & 24\,\% \\
+ & \texttt{interfaceGraded} & $0.444\,|\,0.112$ (1.26, 1.92) & $0.341\,|\,0.0574$ (1.09, 1.56) & 11\,\% \\
+ & \texttt{interfaceGraded}, every 3rd step & $0.444\,|\,0.11$ (1.26, 1.89) & $0.341\,|\,0.0564$ (1.09, 1.54) & 11\,\% \\
+\addlinespace
+shear, unit-cube fit, $1/64$ & \texttt{interface} & $0.237\,|\,0.0423$ (1.49, 7.72) & $0.233\,|\,0.0268$ (0.99, 1.50) & 23\,\% \\
+ & \texttt{interfaceGraded} & $0.222\,|\,0.0423$ (1.39, 7.73) & $0.236\,|\,0.0264$ (1.00, 1.48) & 20\,\% \\
+\addlinespace
+shear, unit-cube fit, $1/128$ & \texttt{interface} & --- & $0.0841\,|\,0.00802$ (0.92, 3.82) & 10\,\% \\
+ & \texttt{interfaceGraded} & $0.052\,|\,0.0106$ (0.99, 13.57) & $0.0852\,|\,0.00635$ (0.93, 3.02) & 9\,\% \\
+\addlinespace
+shear, wall treatment, $1/64$ & \texttt{interfaceGradedAndWalls} & $0.213\,|\,0.0227$ (1.35, 4.14) & $0.231\,|\,0.0193$ (0.98, 1.09) & 37\,\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -336,6 +355,44 @@ in every pair that is complete.
 \end{enumerate}
 
 %%AMRMORE
+\paragraph{The cost, and the adaptation interval.} One cell and step of an adapted run
+costs about 18 times that of the static mesh: the graded run with the finest cell $1/128$
+(226\,000 cells) takes 1363~s on 16 cores, more than the uniform mesh $N=128$ (\Meas{}).
+More than half of the time is the construction of the two reconstruction objects (for the
+advection and for the mesh transfer) after every change of the mesh. One layer of the band
+is the travel of the interface between two adaptations, so at a Courant number of $0.3$
+the mesh can adapt in every third step. This is measured: the errors change by at most
+$1.6\,\%$, and the run is $2.2$ to $2.3$ times faster (\path{amrGradedIntervalB32}, Table
+\ref{tab:amr}). The value $\lfloor 1/\mathrm{CFL}\rfloor$ is derived, not tuned. One
+shared reconstruction object is the next step; it changes two composition roots.
+
+\paragraph{The wall layers.} With the band \texttt{interfaceGradedAndWalls} the adapted
+rotation along the walls has the shape error $\e{4.0346}{-5}$ (uniform $\e{4.0307}{-5}$)
+with 349\,000 cells; the first band with wall layers needed 690\,000 to 1\,034\,000
+(\Meas{}, \path{wallGradedRotationAmr3D}).
+
+\paragraph{The complete configuration on the shear flow.} Wall treatment, exact inflow
+data, graded band with wall layers (\path{amrWallGradedShear3D}, the last rows of Table
+\ref{tab:amr}, ratios to the uniform wall-treated run). At the finest size $1/64$ the distance arm has $1.09$ times the uniform error at $T$ and
+the quadratic arm $4.1$ times; against the graded band with the unit-cube fit the error at
+$T$ falls by $1.4$ and $1.9$ times (\Meas{}).
+
+\paragraph{The band from the residual of the fit (a candidate).} The class
+\texttt{interfaceResidual} adds, to the graded band, a target level from the residual of
+the quadratic fit of the scheme on the 26 neighbours of a cell: a cell stays coarse only
+where this residual, as a displacement of the level sets, is below a tolerance in finest
+cell sizes. It needs one tolerance for every case. At the finest size $1/64$ and a tolerance of one cell it lowers the error at $T$ of the
+quadratic level set from $1.34$ to $1.19$ times the uniform error, for $1.6$ times the
+cells of the graded band; for the signed distance it gives nothing ($1.20$ against $1.16$)
+(\Meas{}, \path{amrResidualDeformationB16}). The prototype had $1.02$; it evaluated the
+residual at the coarse spacing from the fine field, and the class predicts it from the
+residual at the own size. As built, the indicator is not a better use of cells than the
+graded band.
+An indicator from the 6 face neighbours only is worse than the graded band in the
+prototype ($1.32$ times the uniform error at $0.36$ of the cells) and was not built.
+
+%%B64
+
 %%AMR-END
 
 %% ===========================================================================
