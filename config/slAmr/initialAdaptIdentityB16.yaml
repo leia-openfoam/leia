@@ -1,0 +1,54 @@
+# ============================================================================
+# INERTNESS GATE of two changes of 2026-12-01 at the adaptation interval 1: (a) the initial
+# adaptation advances the time index to the next multiple of refineInterval
+# (initialAdaptation.H, 92be983f); (b) the mesh dictionary blastAMRgraded is a template with
+# the token AMR_ADAPT_INTERVAL (88e61356, default 1). The config equals
+# amrGradedDeformationB16 (base 16, both profiles, graded band).
+# PRE-REGISTERED READ-OUT (before the run):
+#   I3  both arms equal amrGradedDeformationB16 (binaries of 4ba288cb) in L_INF_E_PSI, the
+#       shape error and the volume error of every row of the solver CSV, tolerance 0, and
+#       in the cell counts (mean, largest, number of changes).
+#   FALSIFIED if a cell count or one of these columns differs: the changes are not inert
+#   at the interval 1.
+# ============================================================================
+study_name: initialAdaptIdentityB16
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceGraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
