@@ -44,6 +44,29 @@
 #   the uniform mesh.
 #   The graded band has a lower error than the band `interface` with fewer cells. On this
 #   mesh the base cell is 0.42 of the sphere radius; the base 32 rung decides H2.
+#
+# RESULT, BASE 32 (MEASURED 2026-12-01, same clone and binaries). Finest cell 1/128, shape
+# error at T/2 | T (ratio to the uniform mesh N = 128), mean and largest cell count
+# (uniform 2 097 152), wall clock on 16 cores:
+#   quadratic  graded   4.4390e-1 | 1.1159e-1 (1.26, 1.92)   250 000 and 458 221 cells, 1573 s
+#              band `interface`, 6 layers   4.5761e-1 | 1.4914e-1 (1.30, 2.57)   297 000 and
+#              621 181 cells, 1620 s;   12 layers   3.8666e-1 | 8.8695e-2 (1.10, 1.53), 505 000
+#              uniform  3.5237e-1 | 5.8126e-2
+#   distance   graded   3.4114e-1 | 5.7369e-2 (1.09, 1.56)   226 000 and 388 949 cells, 1363 s
+#              uniform  3.1374e-1 | 3.6758e-2   (no arm of the band `interface` with the
+#              corrected time-step law; old law: 7.74e-2 at T)
+#   H1 PASS (2053 and 2050 steps). H2 FAILS in both arms (1.92 and 1.56 times the uniform
+#   error at T). H3 PASS for the distance (1.09) and FAILS for the quadratic arm (1.26).
+#   The falsifier is NOT met, by a small margin: the graded band has 0.748 times the error
+#   of the 6-layer band `interface` at T (limit 0.75), with 0.84 times its cells.
+#   H4: 12 % and 11 % of the uniform cells in the mean.
+#   VERDICT. The graded band is the better band (lower error with fewer cells on both
+#   rungs and both profiles), but it does not bring the adapted run to the uniform error
+#   at T, and the gap grows with the resolution: 1.34 to 1.92 (quadratic) and 1.16 to 1.56
+#   (distance) from the finest size 1/64 to 1/128. At an equal cell count the adapted mesh
+#   is far ahead of the uniform mesh (250 000 cells: 4.44e-1 | 1.12e-1; uniform N = 64 with
+#   262 144 cells: 1.32 | 1.53e-1). The quantity that the coarse cells lose is the residual
+#   of the fit (prototype, STATUS 11.47 G4): the next candidate.
 # ============================================================================
 study_name: amrGradedDeformationB16
 case: 3Ddeformation

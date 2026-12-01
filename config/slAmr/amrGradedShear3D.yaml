@@ -18,6 +18,22 @@
 #   J4  reported: the errors at T/2 and the cell counts of both bands.
 #   FALSIFIED if at base 32 the graded band is above 3 times the uniform control at T: the
 #   remedy of the deformation flow does not carry over to a flow through the domain.
+#
+# RESULT, GRADED BAND (MEASURED 2026-12-01, FE host, clone leia-amr-h, binaries of 4ba288cb,
+# np 16; the control exactAmrShear3D is added when it lands). Shape error at T/2 | T (ratio
+# to the uniform run exactShear3D with the same finest cell), mean cell count:
+#   finest 1/64   quadratic 2.2207e-1 | 4.2334e-2 (1.39, 7.73)   53 500 cells (20 %)
+#                 distance  2.3609e-1 | 2.6427e-2 (1.00, 1.48)   51 000 cells
+#   finest 1/128  quadratic 5.1958e-2 | 1.0586e-2 (0.99, 13.6)  202 500 cells (10 %)
+#                 distance  8.5150e-2 | 6.3523e-3 (0.93, 3.02)  194 000 cells (9 %)
+#   J1 PASS (703 and 1362 steps). J2 FAILS in three of four arms at T, and the falsifier
+#   (3 times at base 32) is met in both arms of base 32. At T/2 the adapted runs equal the
+#   uniform runs at the finest size 1/128 (0.99 and 0.93 times).
+#   READING. The uniform error at T of this flow is small (7.8e-4, quadratic, N = 128): the
+#   reversal removes almost all of the error at T/2 (5.3e-2). What the coarse cells lose
+#   is not removed. The adapted mesh adds about 1e-2 (quadratic) and 4e-3 (distance) at
+#   the finest size 1/128. The quadratic level set is the weak arm: its values far from
+#   the interface and at the boundary that the flow enters are large.
 # ============================================================================
 study_name: amrGradedShear3D
 case: 3Dshear

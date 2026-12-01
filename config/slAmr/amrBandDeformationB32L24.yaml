@@ -59,6 +59,18 @@
 # NOT COMPLETED (this file, base 32 with 24 layers): I stopped the run at t = 0.75 (743
 # steps, 1 591 080 cells at the peak against 2 097 152 of the uniform mesh) to free its
 # cores for the graded band. A band of this width is not a candidate.
+#
+# RESULT, BASE 32 (MEASURED 2026-12-01, same clone and binaries). Finest cell 1/128,
+# quadratic, shape error at T/2 | T (ratio to the uniform mesh N = 128, 3.5237e-1 | 5.8126e-2),
+# mean and largest cell count (uniform 2 097 152):
+#   6 layers   4.5761e-1 | 1.4914e-1 (1.30, 2.57)   297 000 and   621 181 cells, 2053 steps
+#   12 layers  3.8666e-1 | 8.8695e-2 (1.10, 1.53)   505 000 and 1 038 549 cells, 2053 steps
+#   24 layers  not completed (stopped at t = 0.75; 1 591 080 cells at that time)
+#   N2 PASS (2053 steps). N3 PASS at base 32: the 12-layer arm has 0.595 times the error of
+#   the 6-layer arm at T (limit 0.6). The falsifier is not met: the deficit falls with the
+#   width of the band, as the carry-in from the coarse region predicts. The price is
+#   twice the cells for 1.53 times the uniform error at T; the graded band and the
+#   prototype are the cheaper route (amrGradedDeformationB32).
 # ============================================================================
 study_name: amrBandDeformationB32L24
 case: 3Ddeformation
