@@ -77,3 +77,6 @@ A uniform mesh pays for the interface resolution everywhere: the droplet occupie
 
 ### 2026-09-28
 Created from the SL article sections on static refinement, STATUS section 4 (2026-09-04), the workflow README and the curated tables.
+
+### 2026-12-01
+A refined hexahedron at a level change is a polyhedron with non-orthogonal face connectors (25.2 degrees at a 2:1 change in 3D, DERIVED); the supervisor's rule [[decisions/non-orthogonal-correction-on-refined-meshes]] requires the non-orthogonal correction on `hexRefined` and `polyRefined`. The count of correctors on a refined mesh is not measured · STATUS 11.48

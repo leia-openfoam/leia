@@ -186,8 +186,13 @@ default smoke config sweeps both; drop it from `axes_override` to fix one.
   `leiaRefinePolyMesh.py` (need `REFINE_LEVELS >= 1`; see the static-refinement
   entries below). If the
   case exposes `N_NON_ORTHOGONAL_CORRECTORS`, materialisation also enforces a
-  minimum of 8: the frozen-circle velocity sweep is converged at 8--64 on
-  deterministic 10%-perturbed N=32,64,128 meshes, whereas 1 is insufficient.
+  minimum of 8 on `perturbed`: the frozen-circle velocity sweep is converged at
+  8--64 on deterministic 10%-perturbed N=32,64,128 meshes, whereas 1 is
+  insufficient. (This floor did not run from 2026-09-04, ac77c4aa, to 2026-12-01;
+  no `perturbed` study rendered a case that reads the token, STATUS 11.48.) On
+  `poly`, `hexRefined`, `polyRefined` and a dynamic mesh (`DYNAMIC_MESH` other
+  than `staticMesh`) materialisation refuses a value below 1 (CLAUDE.md, "A
+  refined mesh is non-orthogonal", 2026-12-01).
 - `np` is the single source of truth: it regenerates `system/decomposeParDict`,
   drives `mpirun -np {np}` / SLURM `--ntasks`, so the rank count and the
   decomposition can never disagree.

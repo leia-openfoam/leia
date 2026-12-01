@@ -36,6 +36,7 @@ The rules are in [CLAUDE.md](https://github.com/leia-openfoam/leia/blob/8867581/
 | concept | [[concepts/advection-regression-set]] | settled | hex 2D, hex 3D, poly 3D |
 | decision | [[decisions/process-gates-2d-first-and-no-best-yaml]] | settled | 2D before 3D; no best.yaml; METHOD.md in the same commit |
 | decision | [[decisions/mesh-family-hexahedral]] | settled | hexahedral production; polyhedral as the amplification rung |
+| decision | [[decisions/non-orthogonal-correction-on-refined-meshes]] | settled | a refined, perturbed or polyhedral mesh gets the non-orthogonal correction; the renderer refuses fewer than 1 corrector (2026-12-01) |
 | case | [[cases/benchmark-cases]], [[cases/exact-1d-stretch]] | settled | every case in one table; the 1D arm |
 | index | [[decision-log]], [[retraction-log]] | settled | the two logs |
 
@@ -52,3 +53,6 @@ Created.
 
 ### 2026-09-30
 Added [[concepts/ci-build-tests]] (Build Tests on OpenFOAM-v2606).
+
+### 2026-12-01
+Added [[decisions/non-orthogonal-correction-on-refined-meshes]] (the supervisor's rule) and [[retractions/perturbed-nonorthogonal-floor-unreachable]] (the floor of 8 for perturbed meshes did not run from 2026-09-04; no data lost) · STATUS 11.48

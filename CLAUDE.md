@@ -973,6 +973,42 @@ indistinguishable from a linear-algebra one in the log (there it was a symptom â
 max|U| had already grown 3.5x per step for six steps â€” but establishing that
 took a timing analysis that a robust Krylov solver would have made unnecessary).
 
+## A refined mesh is non-orthogonal: correct every Laplacian
+
+**As soon as a mesh has refinement, the run uses the non-orthogonal correction**
+(supervisor, 2026-12-01). This applies to a static refinement (`hexRefined`,
+`polyRefined`), to a dynamic mesh (`DYNAMIC_MESH` other than `staticMesh`), and also
+to `perturbed` and `poly` meshes.
+
+Why. A refined hexahedron next to a level change is a polyhedron. A coarse cell next
+to finer cells has four faces (two in 2D) in place of one, and hanging nodes. The
+vector between the two cell centres is not parallel to the face normal. At a 2:1
+level change on cubes the angle is atan(sqrt(2)/3) = 25.2 degrees in 3D and
+atan(1/3) = 18.4 degrees in 2D (DERIVED: coarse cell size h, fine cell centre at
+(3h/4, h/4, h/4) from the coarse cell centre). An `orthogonal` scheme drops the
+tangential part of the face gradient there.
+
+1. On such a mesh every `laplacianSchemes` and `snGradSchemes` entry that a run
+   reads is `corrected` (or `limited corrected`), never `orthogonal` or `uncorrected`.
+2. Every equation with a Laplacian (the pressure equation, `correctPhi`, the
+   `fluxCorrection` projection, a Laplacian of a model) runs
+   `nNonOrthogonalCorrectors >= 1`. `materialize.py` refuses a case that reads
+   `N_NON_ORTHOGONAL_CORRECTORS` with a value below 1 on such a mesh, and raises the
+   value to 8 on `perturbed` meshes (the measurement is in the comment at
+   `_MIN_PERTURBED_NONORTHOGONAL_CORRECTORS`).
+3. The count for refined meshes is not measured yet. Until a sweep measures it, use
+   the default 1, and report the count with every result on a refined mesh.
+
+MEASURED 2026-12-01: the floor of 8 for `perturbed` meshes did not run from
+2026-09-04 (ac77c4aa) to 2026-12-01. An edit put its block after a `raise`, and
+nothing failed. No study lost data: no case that a `perturbed` study rendered reads
+the token (STATUS 11.48). Known violations of item 1 (2026-12-01): `cases/2Dvortex`
+(`Gauss linear orthogonal` in the `-fluxCorrection` projection on `perturbed`), and
+the kinematic templates `3Dtranslation`, `3Ddeformation`, `3Dshear`,
+`3DsphereRotation` and `ellipsoidDroplet3D` (`orthogonal`, 0 correctors), which run
+on `hexRefined` and dynamic meshes. Which operator of the kinematic solvers reads
+these schemes is OPEN.
+
 ## Provenance and preservation
 
 - Raw output that a re-run will overwrite is preserved FIRST (rename the study

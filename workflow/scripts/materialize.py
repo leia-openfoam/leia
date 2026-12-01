@@ -44,6 +44,12 @@ _IGNORE = shutil.ignore_patterns(
 # passes.  Never let a general perturbed-mesh study silently inherit the
 # uniform-mesh default of one correction.
 _MIN_PERTURBED_NONORTHOGONAL_CORRECTORS = 8
+# Mesh kinds whose face-centre connectors are not parallel to the face normals: a
+# refined hexahedron next to a level change is a polyhedron with hanging nodes
+# (25.2 deg at a 2:1 change in 3D, 18.4 deg in 2D), the perturbed mesh moves every
+# vertex, and cfMesh polyhedra reach 54 deg (default.parameter). A dynamic mesh
+# (DYNAMIC_MESH other than staticMesh) belongs here too; materialize() tests it.
+_NONORTHOGONAL_MESHES = ("perturbed", "poly", "hexRefined", "polyRefined")
 
 
 def _render_templates(case_dir, tokens):
@@ -352,6 +358,11 @@ def materialize(base_case, tokens, out_dir, np_, mesh, mode, dims, case_name, in
         raise RuntimeError(f"[materialize] mesh: {mesh} is uniform but REFINE_LEVELS="
                            f"{refine_levels}; use mesh: hexRefined | polyRefined, or a "
                            "dynamic mesh (DYNAMIC_MESH)")
+    # The floor of the non-orthogonal correctors on a perturbed mesh (the comment at
+    # _MIN_PERTURBED_NONORTHOGONAL_CORRECTORS). Commit ac77c4aa (2026-09-04) inserted
+    # the REFINE_LEVELS checks above and lost this header line: the block below sat
+    # after the raise and did not run until 2026-12-01 (STATUS 11.48).
+    if mesh == "perturbed" and "N_NON_ORTHOGONAL_CORRECTORS" in tokens:
         try:
             current = int(tokens["N_NON_ORTHOGONAL_CORRECTORS"])
         except (TypeError, ValueError) as exc:
@@ -362,6 +373,28 @@ def materialize(base_case, tokens, out_dir, np_, mesh, mode, dims, case_name, in
         tokens["N_NON_ORTHOGONAL_CORRECTORS"] = str(
             max(current, _MIN_PERTURBED_NONORTHOGONAL_CORRECTORS)
         )
+    # Rule of the supervisor (2026-12-01, CLAUDE.md "A refined mesh is non-orthogonal"):
+    # a refined mesh (static or dynamic), a perturbed mesh and a polyhedral mesh are
+    # non-orthogonal, so a case that reads the token runs at least one non-orthogonal
+    # corrector there. Inert for every study of 2026-12-01: none sets the token below 1
+    # on such a mesh.
+    if ((mesh in _NONORTHOGONAL_MESHES or dynamic_mesh)
+            and "N_NON_ORTHOGONAL_CORRECTORS" in tokens):
+        try:
+            correctors = int(tokens["N_NON_ORTHOGONAL_CORRECTORS"])
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError(
+                "[materialize] N_NON_ORTHOGONAL_CORRECTORS must be an integer: "
+                + str(exc)
+            )
+    else:
+        correctors = None
+    if correctors is not None and correctors < 1:
+        raise RuntimeError(
+            f"[materialize] mesh: {mesh} (DYNAMIC_MESH "
+            f"{tokens.get('DYNAMIC_MESH', 'staticMesh')}) is non-orthogonal, but "
+            f"N_NON_ORTHOGONAL_CORRECTORS={tokens['N_NON_ORTHOGONAL_CORRECTORS']}; "
+            "set it to 1 or more (CLAUDE.md, \"A refined mesh is non-orthogonal\")")
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)
     shutil.copytree(base_case, out_dir, ignore=_IGNORE)

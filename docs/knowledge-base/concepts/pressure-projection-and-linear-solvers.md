@@ -70,3 +70,6 @@ On skewed meshes the exact, constant curvature leaves a residual that is insensi
 
 ### 2026-09-28
 Created from METHOD 5, CLAUDE's solver-convergence section, PCS 8 and 16.2, the roadmap's pressure gates of 2026-07-28 and 2026-07-30 and STATUS 4.
+
+### 2026-12-01
+The floor of 8 correctors on 10 % perturbed meshes did not run in the workflow renderer from 2026-09-04 to 2026-12-01 ([[retractions/perturbed-nonorthogonal-floor-unreachable]]); the pressure gates of this note kept their own floor and are not touched. The rule for refined meshes: [[decisions/non-orthogonal-correction-on-refined-meshes]] · STATUS 11.48

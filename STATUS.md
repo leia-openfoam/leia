@@ -9560,3 +9560,78 @@ host trees `leia-amr-p` (pre-change) and `leia-amr-r`; every run on 4 ranks).
    gate, 16 ranks, the three droplet cases. (vi) Found on the way and given to a
    separate task: the floor of non-orthogonal correctors for perturbed meshes is dead
    code in `workflow/scripts/materialize.py` since ac77c4aa.
+
+### 11.48 The floor of non-orthogonal correctors, and the rule for refined meshes (2026-12-01, laptop)
+
+Branch `fix/perturbed-nonorth-floor` from `feature/slls-amr` (1b495539). The task of the
+supervisor: restore the floor of non-orthogonal correctors for `mesh: perturbed`, find
+the studies that the defect touched, and record the result. No solver ran.
+
+1. **The defect** (MEASURED by a read of the code and of the history). In
+   `workflow/scripts/materialize.py`, `materialize()`, the block that raises
+   `N_NON_ORTHOGONAL_CORRECTORS` to `_MIN_PERTURBED_NONORTHOGONAL_CORRECTORS` (8) on
+   `mesh: perturbed` had its own header in d8444292 (2026-07-30):
+   `if mesh == "perturbed" and "N_NON_ORTHOGONAL_CORRECTORS" in tokens:`. Commit
+   ac77c4aa (2026-09-04, static local refinement) inserted the REFINE_LEVELS checks
+   and lost that line. The block then sat after a `raise RuntimeError(...)` in the
+   check `mesh in ("hex", "perturbed", "poly") and refine_levels != 0`, and never ran.
+   The branch `development` (835b8728) has the same defect; it is an ancestor of
+   `feature/slls-amr`.
+2. **The fix.** The header line is back, after the REFINE_LEVELS checks. Verified by
+   a Python call of `materialize()` against the version before the fix (no OpenFOAM
+   run): on `stationaryDroplet3D` (a case that reads the token) the values 0, 1, 3 on
+   `perturbed` become 8, and 8 and 12 stay; on `hex`, `poly`, `hexRefined`,
+   `polyRefined` and a dynamic mesh the rendered case equals the old one file for
+   file; on `2Dvortex` (a case that does not read the token) nothing changes on any
+   mesh. 48 of 48 combinations pass. The committed check
+   `workflow/scripts/check_nonorthogonal_floor.py` (32 render rows and the config
+   scan of item 4) gives PASS on the fix and 7 FAIL rows on the version before it
+   (the 3 floor rows of `perturbed` and the 4 refusal rows of item 4).
+3. **The studies that the defect touched: none in their data** (MEASURED). The token
+   grid of a case holds only the tokens that its templates read
+   (`foam_param.build_token_grid`), so the floor reaches only the six cases that read
+   `N_NON_ORTHOGONAL_CORRECTORS`: `oscISTDroplet2D`, `transISTDroplet2D`,
+   `oscillatingDroplet3D`, `stationaryDroplet3D`, `popinetTranslating2D`,
+   `popinetTranslating3D` (every ref, every commit: `git log --all -S`). Every
+   workflow study with `mesh: perturbed` on any branch tip uses another case:
+   `2Dvortex` (`benchVortexSLimprovedPerturbed`, 2026-09-28 the last edit), and
+   `davof/ellipsoidNormal3D`, `planeNormal3DLadder`, `sphereNormal3D` (2026-10-12/13),
+   `planeTranslation3D`, `sphereTranslation3D` (2026-10-14 and 10-25, also
+   `*Warped`, `*WarpedApex`), `isoDeformation3D`, `isoRotation3D`, `isoShear3D`
+   (2026-11-06). No template of these cases ever read the token, so their rendered
+   files and their `case_params.json` are the same with and without the floor. The
+   pressure gates (`run_pressure_*_gate.py`, `run_nonorthogonal_correction_sweep.py`,
+   `run_variable_curvature_velocity_oracle.py`, `run_curvature_mode_transfer_gate.py`)
+   render with `mesh "hex"`, perturb the mesh after that, and keep their own floor of
+   8 (the sweep sets 0 to 64 on purpose); the defect did not reach them. The local
+   `case_params.json` files with `"mesh": "perturbed"` (laptop, 6 files) are all
+   `benchVortexSLimprovedPerturbed` without the token. The study folders on
+   Lichtenberg were not read; the argument above does not need them. **No data is
+   void.**
+4. **The rule of the supervisor** (2026-12-01): as soon as a mesh has refinement, the
+   run uses the non-orthogonal correction, because a refined hexahedron at a level
+   change is a polyhedron with non-orthogonal face connectors (25.2 degrees at a 2:1
+   change in 3D, 18.4 degrees in 2D, DERIVED). Written in `CLAUDE.md` and `AGENTS.md`
+   (section "A refined mesh is non-orthogonal: correct every Laplacian"). The renderer
+   now refuses a case that reads the token with a value below 1 on `perturbed`
+   (after the floor), `poly`, `hexRefined`, `polyRefined` or a dynamic mesh. Inert
+   (MEASURED): the token grids of the 124 committed configs of the six cases have 75
+   variations on such meshes, and none is below 1.
+5. **Known violations of the rule, not changed** (MEASURED by a read of the
+   templates; a change of them is not inert and needs its own gate):
+   (a) `cases/2Dvortex` runs the `-fluxCorrection` projection on `perturbed` meshes
+   with `Gauss linear orthogonal` and one solve. The projected flux is divergence-free
+   with any consistent Laplacian, but the correction it removes is not the corrected
+   one. (b) The kinematic templates `3Dtranslation`, `3Ddeformation`, `3Dshear`,
+   `3DsphereRotation`, `ellipsoidDroplet3D` have `orthogonal` Laplacian and snGrad
+   schemes and 0 correctors, and run on `hexRefined` and dynamic meshes (the AMR line
+   of 11.47). Which operator of `leiaSemiLagrangeLevelSetFoam` reads these schemes in
+   the default configuration is OPEN. (c) The count of correctors for refined meshes
+   is not measured; the two-phase templates use the default 1 with `corrected`
+   schemes (`stationaryDroplet3D`, `oscillatingDroplet3D` by the token,
+   `translatingDroplet3D` fixed at 1).
+6. **Open, for the supervisor.** (i) Merge `fix/perturbed-nonorth-floor` into
+   `feature/slls-amr`, and the fix into `development` (cherry-pick; one conflict in
+   adjacent lines expected). (ii) A sweep 1 / 3 / 8 of the correctors on the
+   stationary droplet with static and dynamic refinement, as for the polyhedral rung
+   (`polyDroplet3D_r13p8_nonOrth`). (iii) The violations 5 (a) and (b).
