@@ -1,0 +1,54 @@
+# ============================================================================
+# THE BAND interfaceResidual AT BASE 32, THE ARM WITH THE TOLERANCE 1 ALONE (2026-12-01,
+# 04:03Z). The read-out is that of amrResidualDeformationB32 (R1, R2, the falsifier), written
+# before any run at base 32. WHY a separate file: the two arms of amrResidualDeformationB32
+# do not both finish before the borrowed cores must be free (05:10Z); snakemake started the
+# arm with the tolerance 2, and I stopped it at step 45. This file runs the decisive arm.
+# MEASURED before (base 16, finest 1/64, shape error at T over the uniform error; cells):
+# quadratic 1.19 (tolerance 1, 42 %), 1.32 (tolerance 2, 34 %), graded band 1.34 (26 %);
+# distance 1.20, 1.18, graded band 1.16 (22 %). R2 FAILS at base 16 (limit 1.15).
+#   FALSIFIED if the error at T is above 0.9 times that of the graded band at base 32
+#   (above 1.004e-1): the indicator as built gives nothing over the graded band.
+# ============================================================================
+study_name: amrResidualDeformationB32tol1
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceResidual]
+  SL_REFINEMENT_RESIDUAL_TOL: ['1']
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
