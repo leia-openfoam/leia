@@ -51,3 +51,35 @@ E_shape of G6s more than 2 % above G6 in any case of PS2 (the rule is not neutra
 
 N 64 (2D N 64 to 256), Co 0.5, one run per row. The reference direction is the cell's own m_k, which is
 itself perturbed in a cell that holds both sides of a filament.
+
+
+## Addendum, 2026-12-01, before any run with the key: the baseline is now the explicit-centroid row
+
+REPORT-explicit-centroids-tables.md (032ff5f9) arrived after this pre-registration was written. Row G3x (G3 +
+ringLinearExplicitCentroids true) against PLIC at N 64: E_shape 0.891, 0.965, 0.857, 0.892, 0.867, 1.040
+(polyhedral), 0.819 (shear2D N 128, T = 8; G3: 1.192); median ExecutionTime 0.43 to 0.70; reconstruction
+0.23 to 0.35 of plicRDF's. The 2D deficit that motivated the same-side rule is gone at N 128 without it.
+Reading (not tested): in a thin filament the ring-sum normal of stage 1 cancels, the planes positioned along
+it carry wrong centroids, and the fit inherits them; the explicit plane of a cell uses the cell's own m_k and
+p_k and is not affected.
+
+The rounds below therefore use the rows
+
+    PLIC6    existing runs (kgrad, roundR, roundD2), not recomputed
+    G6x      G6 + ringLinearExplicitCentroids true
+    G6xs     G6x + ringLinearSameSide true
+    G6xn     G6x with ringLinearKernelWidth 0.75 (information only, the width stays 1.0)
+
+on 23 cases: the seven of REPORT-gradalpha.md, the eleven of round R and the five of round D2.
+
+Predictions replacing PS2 to PS6 (PS0 and PS1 stay, the static check run with explicit centroids):
+
+PX1  G6x against PLIC6, E_shape: at most 1.00 in every hexahedral and perturbed 3D case; polyhedral 0.97 to
+     1.05; shear2D T = 2 and 4 at most 1.00; T = 8: at most 1.05 (N 64), 0.90 (N 128), 0.90 (N 256). Planes
+     at the end within 0.8 to 1.3 of PLIC6's; mass error and bounds within one decade of PLIC6's or below.
+PX2  G6xs against G6x, E_shape: within 2 % in every case except shear2D T = 8 at N 64, where it is lower.
+     (The same-side rule is expected to matter little once the centroids are explicit.)
+PX3  G6xn against PLIC6: below G6x's ratio in every case; polyhedral at most 0.95; planes within 0.8 to 1.3
+     of PLIC6's.
+Falsifiers: G6x above PLIC6 by more than 5 % in any 3D hexahedral or perturbed case; G6xs more than 2 % above
+G6x in any case (the rule is then not neutral).
