@@ -5,7 +5,7 @@ kind: session
 status: open
 part: all
 tags: [session]
-date: 2026-09-28
+date: 2026-12-01
 ---
 # Current handover
 
@@ -19,6 +19,13 @@ date: 2026-09-28
 > [[retraction-log#2026-09]] from 2026-09-26.
 
 ## What is being worked on
+
+00. 2026-12-01, branch `feature/slls-amr` (worktree `leia-integration` on the laptop; runs on the FE host in an Apptainer image, clones `leia-amr` to `leia-amr-l`): the campaign of one night on three jobs of the supervisor, STATUS 11.47 A to I, technical report `docs/sl-amr/sl-amr-technical-report/slAmrTechnicalReport.tex` (`make report-sl-amr`).
+   - The deformation flow: the error is the resolution of the sheet at T/2 and the damping of what the mesh does not resolve; three remedies are excluded; N = 256 has the orders 1.73 and 1.82 ([[concepts/sl-marginal-structure-damping]]). A reversed flow needs the error at T/2 against the exact field (`endReference characteristic`).
+   - The shear ladder of the pre-print draft with the unit-cube fit is RETRACTED as evidence ([[retraction-log]], 2026-12-01): the fit with zero-gradient data is unstable where the flow enters, N = 256 is destroyed. The wall treatment with exact inflow data (`characteristicProfile`) replaces it; the pre-print draft is updated as a proposal (commit f9ff8e81; revert it to return to the text of 2026-11-30) ([[concepts/sl-wall-boundary-treatment]]).
+   - The dynamic mesh: the time-step defect is corrected; the band `interfaceGraded` (and `interfaceGradedAndWalls`) with the mesh dictionary `blastAMRgraded`; adaptation in every floor(1/CFL)-th step; the deficit at T of a reversed flow remains (1.9 times at the finest cell 1/128, quadratic) and is the information that coarse cells lose; two indicator bands are negative ([[concepts/sl-dynamic-amr]], [[negative-log]]).
+   - OPEN at the end of the sitting: the runs `exactShearWallN256`, `shearKeptInflowN256`, `amrGradedDeformationB64`, `linearQuadraticMatched3D` (read their RESULT blocks; a block that is missing means the run had not ended); the decisions of the supervisor listed in the report, section "Decisions"; one shared reconstruction object for the advection and the mesh transfer; the report column MAX_ABS_SUM_VOL_FLUXES is not reproducible on a dynamic mesh.
+   - Traps of this sitting: a core set across two NUMA nodes needs bound MPI ranks ([[decisions/process-operating-rules]], log of 2026-12-01); a run with reports at write times showed its CSV rows only at its end (flushed since 9e76300b); two parallel runs of one case on two builds are equal in the printed results and not bit for bit in every row.
 
 0. 2026-11-13: the branch `integration/sl-pde` joins three lines: the PDE level-set work on the hub's `development` ([[concepts/pde-level-set-verification]], STATUS 11.29 and 11.30), the semi-Lagrangian amplification analysis that lived only in laptop commits ([[concepts/sl-amplification-symbol]]), and the ghost-cell reconstruction for 2:1 transitions ([[concepts/sl-ghost-cell-reconstruction]], STATUS 11.35).  The SLURM account is `special00005` since this date. Result: the identity check passes for 0ba14c08 against 87a70b22 (STATUS 11.37); the hub then moved to 4e89b060, which is merged, and round 2 passes for d9b1e2c2 against 4e89b060; `development` was fast-forwarded to 31c4a032 on 2026-11-14 and round 3 (31c4a032 against 45fa83f2) passes. The profile of the ghost class and its decomposition dependence are in STATUS 11.36.
 
