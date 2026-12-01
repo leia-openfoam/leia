@@ -64,6 +64,11 @@ Foam::coupledFaceNeighbours::coupledFaceNeighbours
     psiNei_(mesh.boundary().size()),
     CNei_(mesh.boundary().size())
 {
+    // Every rank constructs this object: fill the direction cache here, because
+    // leastSquaresPlaneCoeffs reads mesh.geometricD() in band cells only, and its first
+    // evaluation after a topology change reduces over all ranks (2026-12-01).
+    (void)mesh.geometricD();
+
     const auto& patches = mesh.boundary();
     const auto& psiBf = psi.boundaryField();
     const auto& CBf = mesh.C().boundaryField();

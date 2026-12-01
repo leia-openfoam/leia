@@ -1,0 +1,48 @@
+# ============================================================================
+# DIAGNOSTIC (2026-12-01), not a result: the adapted stationary droplet at N = 104 on 16
+# ranks HANGS after the initial adaptation (all ranks at 100 % CPU, the log stops after
+# "Selecting narrowBand type", nothing written), in the block of initialAdaptation.H that
+# computes the start volume fraction and writes the start state. The same block passed on
+# 4 ranks at N = 60. This config is the ladder rung N = 104 with END_TIME 2e-5 s (4 steps),
+# run on a debug build with one Pout marker per rank after every statement of the block
+# (not committed: workflow/... tree leia-amr-u on the FE host). No pass criterion.
+# ============================================================================
+study_name: amrHangDiagnostic3D
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 15
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['104']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['2e-5']
+  WRITE_INTERVAL: ['0.0025']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

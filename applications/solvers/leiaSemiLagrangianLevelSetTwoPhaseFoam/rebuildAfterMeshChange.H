@@ -11,6 +11,16 @@
 // pressure are mapped with first order in the refined cells; correctPhi.H of the
 // solver makes the flux divergence-free on the new faces.
 {
+    // Fill the direction caches of the mesh on EVERY rank now. OpenFOAM clears them at
+    // a topology change, and their computation (polyMesh::calcDirections) reduces over
+    // all ranks; code that reads them only in band cells (the plane fit of the phase
+    // indicator, mesh.geometricD()) then calls the reduction on the ranks with band
+    // cells only. MEASURED 2026-12-01: the adapted droplet at N = 104 on 16 ranks hung in
+    // the first phase indicator after the initial adaptation (8 ranks without band
+    // cells); 4 ranks, all with band cells, passed. The values do not change.
+    (void)mesh.geometricD();
+    (void)mesh.solutionD();
+
     // 0. The velocity and its old time levels on the new mesh: the quadratic fit of
     //    each component, conservative (the mean of the children is the parent value;
     //    slQuadraticFitMeshTransfer). Then the face velocity Uf and its old levels on

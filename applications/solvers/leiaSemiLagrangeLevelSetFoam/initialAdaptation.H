@@ -39,6 +39,15 @@
         refinementBand->calc(psi);
         meshTransfer->store(psi);
         mesh.update();
+        // Fill the direction caches of the mesh on EVERY rank now. OpenFOAM clears them at
+        // a topology change, and their computation (polyMesh::calcDirections) reduces over
+        // all ranks; code that reads them only in band cells (the plane fit of the phase
+        // indicator, mesh.geometricD()) then calls the reduction on the ranks with band
+        // cells only. MEASURED 2026-12-01: the adapted droplet at N = 104 on 16 ranks hung in
+        // the first phase indicator after the initial adaptation (8 ranks without band
+        // cells); 4 ranks, all with band cells, passed. The values do not change.
+        (void)mesh.geometricD();
+        (void)mesh.solutionD();
         if (!mesh.topoChanging()) { break; }
 
         #include "rebuildAfterMeshChange.H"
