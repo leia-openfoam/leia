@@ -6,6 +6,18 @@
 # 4 ranks at N = 60. This config is the ladder rung N = 104 with END_TIME 2e-5 s (4 steps),
 # run on a debug build with one Pout marker per rank after every statement of the block
 # (not committed: workflow/... tree leia-amr-u on the FE host). No pass criterion.
+#
+# RESULT (2026-12-01). Per-rank markers: every rank passes the narrow band and the
+#   construction of the phase indicator; the 8 ranks WITHOUT band cells pass a loop of the
+#   plane fit over the band cells (empty there) and report no non-finite value in psi,
+#   the cell centres or the coupled neighbour data; the 8 ranks WITH band cells never
+#   return from that loop. Cause: leastSquaresPlaneCoeffs reads mesh.geometricD(), whose
+#   cache OpenFOAM clears at a topology change (polyMeshClear.C) and whose first evaluation
+#   (polyMesh::calcDirections) reduces over all ranks; only the ranks with band cells
+#   entered the reduction. Fixed in e6bd699e (the caches are filled on every rank after
+#   every mesh change and in coupledFaceNeighbours). With the fix this config COMPLETED
+#   its 4 steps on 16 ranks. The three adapted ladder studies on the binaries of f8d65ce6
+#   hung at their start and are renamed _VOID_deadlock_2026-12-01.
 # ============================================================================
 study_name: amrHangDiagnostic3D
 case: stationaryDroplet3D

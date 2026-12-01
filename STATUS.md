@@ -9635,3 +9635,62 @@ the studies that the defect touched, and record the result. No solver ran.
    adjacent lines expected). (ii) A sweep 1 / 3 / 8 of the correctors on the
    stationary droplet with static and dynamic refinement, as for the polyhedral rung
    (`polyDroplet3D_r13p8_nonOrth`). (iii) The violations 5 (a) and (b).
+
+**O. Decisions of the supervisor (2026-12-01, 11:10Z) and what followed** (commits d3241c97 to
+6426a0a4; FE host trees `leia-amr-s` (before), `leia-amr-t` (f8d65ce6), `leia-amr-v`
+(e6bd699e); cores 96-143 lent by another session until about 15:54Z).
+
+The supervisor decided: (1) the guard default 3; (2) the candidate band `pointSignChange`
+through the 2D method gate; (3) `leiaSetFields` computes the narrow band after psi, with its
+own gate; (4) the ladder of the three droplet cases; (5) the velocity is transferred with
+the quadratics that are reconstructed there. Asked: what the 0.6 % is; what to do at walls.
+
+1. **Guard default 3** (`SL_REFINEMENT_BAND_GUARD_LAYERS 3`, `METHOD.md` 8.1): 3 + 1 + 3 +
+   travel finest layers around the seed. The key is read only by the band `interfaceStencil`.
+2. **`leiaSetFields`**: `narrowBand->calc()` after `setField`. Gate: one call of the new
+   binary writes the same start fields as two calls of the old binary (identical
+   `0/alpha.water` and `0/psi`); the serial twin is equal in every CSV column at tolerance
+   0 (`twoPhaseSetFieldsOrderSerial3D`, O3 PASS). Its effect on the 2D method gate is
+   measured by the baseline before and after; the run on the old binaries was stopped for
+   the deadlock diagnosis (item 5) and is to be run again.
+3. **Quadratic velocity transfer** (`slQuadraticFitMeshTransfer::storeAverage/applyAverage`,
+   inert in the base class): every component of the velocity and of its old time levels
+   (BDF2) is fitted with the quadratic of the reconstruction, and a child of a refined cell
+   gets u_child = u_parent + g.d + d.H.d/2 - (h_c^2/8) tr(H): the mean of the eight
+   children equals the parent value (momentum is conserved), and the form is exact for the
+   cell averages of a quadratic field. A merged cell keeps the mean of its children (the
+   exact average). The face velocity `Uf` and its old levels are set from the corrected
+   cells on their faces; `correctPhi.H` then makes the flux divergence-free. 4-rank smoke
+   (translating droplet, 31 mesh changes): the transfer corrects the same children as the
+   transfer of psi; in this uniform stream the result changes in the 6th digit. The
+   oscillating droplet of the ladder is the case that tests it.
+4. **The 0.6 % (dynamic mesh without refinement against the static mesh): CAUSE OPEN.**
+   What it is: on a mesh that is dynamic but never refines, the stationary droplet has the
+   largest velocity 29.5 % below the static mesh at step 1, then +1.3 % at step 5, -1.2 %
+   at step 10, +0.6 % at step 70: a start transient that decays into the capillary
+   oscillation. It is not `correctPhi` (MEASURED, `twoPhaseAmrCorrectPhi3D`, six arms). I
+   then stated it was the face velocity `Uf` in `ddtCorr`, and I was WRONG: with `Uf` from
+   the corrected start flux (f8d65ce6, kept: it is correct and harmless) the difference is
+   the same to 2e-5, and the two `ddtCorr` forms of the backward scheme are equal and zero
+   in step 1 for a droplet at rest. The first number that differs is the initial residual
+   of the first pressure solve. Next: `twoPhaseAmrNullCause3D` (transfer object on or off,
+   mesh update in the loop or not), when cores are free.
+5. **A deadlock after a mesh change, found by the ladder and fixed** (e6bd699e). The
+   adapted droplet at N = 104 on 16 ranks hung after the initial adaptation, all ranks at
+   100 % CPU. Per-rank markers located it: the plane fit of the phase indicator reads
+   `mesh.geometricD()` in band cells only; OpenFOAM clears that cache at a topology change,
+   and its first evaluation reduces over all ranks, so only the 8 ranks with band cells
+   entered the reduction. 4-rank runs passed because every rank had band cells. The caches
+   are now filled on every rank after every mesh change (both solvers, both initial
+   adaptations, `coupledFaceNeighbours`). Inert: equal at tolerance 0 (serial twin). The
+   hanging case completes. The three adapted ladder studies on f8d65ce6 are VOID
+   (`_VOID_deadlock_2026-12-01`) and run again on e6bd699e. This is the class of defect
+   that CLAUDE.md "Run it on 4 ranks" describes, and 4 ranks did not show it: a collective
+   call in a branch that depends on the local data needs a rank WITHOUT that data.
+6. **Candidate PB0 (band `pointSignChange`)**: the 2D smoke completes in every arm
+   (baseline and PB0, 20 steps; no effect over that horizon, as expected). The full 2D
+   gate runs (tree `leia-amr-t`, 0-47).
+7. **Running**: the full 2D gate (baseline + PB0); the ladder: uniform controls on
+   `leia-amr-t` (stationary 80-95, oscillating 96-111, translating 120-135), adapted arms
+   on `leia-amr-v` (112-119 and 136-143). The two binary states differ only by the
+   deadlock fix, which is equal at tolerance 0 on a static mesh.

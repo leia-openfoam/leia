@@ -9,6 +9,11 @@
 #       the change (tree leia-amr-s) at tolerance 0 (timing columns skipped). With two
 #       calls both binaries write the same start fields; the solver change of f8d65ce6
 #       (Uf) does nothing on a static mesh.
+#
+# RESULT (2026-12-01): O3 PASS. Every CSV of the binaries of f8d65ce6 equals the CSVs of
+#   the binaries before the change (tree leia-amr-s) at tolerance 0. Also equal at
+#   tolerance 0: the binaries of e6bd699e (the deadlock fix: the direction caches of the
+#   mesh filled on every rank), so that fix is inert on a static mesh.
 # ============================================================================
 study_name: twoPhaseSetFieldsOrderSerial3D
 case: translatingDroplet3D

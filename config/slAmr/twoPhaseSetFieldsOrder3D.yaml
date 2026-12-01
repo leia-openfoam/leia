@@ -15,6 +15,12 @@
 #   FALSIFIED if O1 or O2 differs in any column.
 # The effect on the method gates: the 2D method gate runs the baseline on the trees
 # before and after the change (STATUS 11.47 O).
+#
+# RESULT (2026-12-01): O1 and O2 cannot be read at tolerance 0 on 4 ranks: the three runs
+#   got three different scotch decompositions (digests 6bea5c61, 93681b45, 56afa117).
+#   The written start fields are IDENTICAL (0/alpha.water and 0/psi, md5 7890dc3a and
+#   4ddca021, in all three runs), and the leiaSetFields.csv files are equal. The solver
+#   comparison is the serial twin config/slAmr/twoPhaseSetFieldsOrderSerial3D.yaml: PASS.
 # ============================================================================
 study_name: twoPhaseSetFieldsOrder3D
 case: translatingDroplet3D

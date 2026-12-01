@@ -21,6 +21,23 @@
 #   C2  if (dynamic, off) still differs from (static, default) by about +0.6 %: the face
 #       velocity Uf in ddtCorr is the cause.
 #   Mixed results are reported as they are.
+#
+# RESULT (2026-12-01, FE host, 4 ranks, 70 steps; first on the tree leia-amr-s, binaries
+#   of 5ace8209; then on leia-amr-t, binaries of f8d65ce6 with Uf from the corrected start
+#   flux). Largest velocity at step 70:
+#     static   default | on | off    6.7113014e-4 | 6.7113025e-4 | 6.7113019e-4
+#     dynamic  default | on | off    6.7515536e-4 | 6.7515547e-4 | 6.7515557e-4
+#   C0 PASS (the include file acts as it says; differences at 2e-7, the decomposition
+#   noise). C1 NO: correctPhi is not the cause. C2 at first read as "Uf in ddtCorr", and
+#   that reading is WRONG: with Uf from the corrected start flux (f8d65ce6) the dynamic
+#   arm still has -29.5 % at step 1, +1.28 % at step 5, +0.60 % at step 70 (changed by
+#   2e-5), and the two ddtCorr forms of backwardDdtScheme.C are equal and zero in step 1
+#   for a droplet at rest. Per step (static against dynamic, correctPhi off): -29.5 %,
+#   -17.3 %, -9.8 %, -3.7 %, +1.3 % at steps 1 to 5, then -1.2 % (10), -2.6 % (20),
+#   -0.4 % (40), +0.6 % (70): a start transient that decays into the oscillation of the
+#   droplet. The first number that differs is the initial residual of the first pressure
+#   solve of step 1 (2.30e-4 static, 2.24e-4 dynamic). CAUSE OPEN; next discriminator:
+#   config/slAmr/twoPhaseAmrNullCause3D.yaml.
 # ============================================================================
 study_name: twoPhaseAmrCorrectPhi3D
 case: stationaryDroplet3D
