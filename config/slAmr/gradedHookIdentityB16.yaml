@@ -1,0 +1,56 @@
+# ============================================================================
+# INERTNESS GATE of the hook raiseTargets of the band interfaceGraded (2026-12-01). The
+# config equals amrGradedDeformationB16 (base 16, both profiles, graded band). The class got
+# a virtual hook for the wall layers of interfaceGradedAndWalls; the hook of the base class
+# changes nothing, and the patch value characteristicProfile (not selected here) got a
+# check of its face centres.
+# PRE-REGISTERED READ-OUT (before the run):
+#   I2  both arms equal amrGradedDeformationB16 (binaries of 4ba288cb) in the shape error
+#       and the volume error of every row of the solver CSV, tolerance 0, and in the cell
+#       count of every mesh change.
+#   If a column differs at round-off (below 1e-9 relative) with equal cell counts, the
+#   difference is reported as such: two parallel runs of this solver on different binaries
+#   differed at round-off before (paperDeformationUnitCubeN256, D2).
+#   FALSIFIED if a cell count differs or a column differs above 1e-9: the hook is not inert.
+# ============================================================================
+study_name: gradedHookIdentityB16
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceGraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

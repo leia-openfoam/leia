@@ -132,18 +132,24 @@ void Foam::slInterfaceGradedRefinementBand::calc(const volScalarField& psi)
         if (returnReduce(nChanged, sumOp<label>()) == 0) { break; }
     }
 
-    // -- the indicator
-    forAll(b, c)
+    // -- the target level of every cell
+    labelList target(nCells, Zero);
+    if (maxLevel_ > 0)
     {
-        label target = 0;
-        if (maxLevel_ > 0)
+        forAll(target, c)
         {
             forAll(D, k)
             {
-                if (d[c] <= D[k] + SMALL) { target = maxLevel_ - k; break; }
+                if (d[c] <= D[k] + SMALL) { target[c] = maxLevel_ - k; break; }
             }
         }
-        b[c] = (level[c] < target) ? 1.0 : (level[c] == target) ? 0.5 : 0.0;
+    }
+    raiseTargets(target, level, r);
+
+    // -- the indicator
+    forAll(b, c)
+    {
+        b[c] = (level[c] < target[c]) ? 1.0 : (level[c] == target[c]) ? 0.5 : 0.0;
     }
     band_.correctBoundaryConditions();
 }

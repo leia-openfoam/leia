@@ -39,6 +39,7 @@ meshTransfer/slQuadraticFitMeshTransfer.C
 meshTransfer/slRefinementBand.C
 meshTransfer/slInterfaceAndWallsRefinementBand.C
 meshTransfer/slInterfaceGradedRefinementBand.C
+meshTransfer/slInterfaceGradedAndWallsRefinementBand.C
 source/slSource.C
 source/slGradientControlSource.C
 source/slRescalingSource.C

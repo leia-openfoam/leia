@@ -1,0 +1,93 @@
+# ============================================================================
+# THE GRADED BAND WITH THE WALL LAYERS ON THE ADAPTED ROTATION (2026-12-01). The config
+# equals wallBandRotationAmr3D (rotation of the quadratic sphere along the walls, base 32,
+# finest 1/128, cubicLatticeWallTensor, exact inflow data rigidMotionProfile, fixed time
+# step 2 pi/1600); two tokens change: SL_REFINEMENT_BAND interfaceGradedAndWalls (6 cell
+# layers of every level around the interface, 2 finest layers at the boundary) and
+# DYNAMIC_MESH blastAMRgraded.
+# CONTROLS on record: wallBandRotationAmr3D (band interfaceAndWalls): shape error 4.0299e-5,
+# volume error 1.11e-7, 689 732 to 1 034 328 cells; the uniform mesh N = 128: 4.0307e-5 and
+# 1.01e-7 (wallTensorRotationCellGradDt3D).
+# PRE-REGISTERED READ-OUT (before the run), at T:
+#   B3  the run completes, and no wall cell keeps the fit of the base class (log line of
+#       cubicLatticeWallTensor: 0 with the fit of the base class in every step).
+#   B4  the shape error is at most 1.5 times the uniform control and the volume error is
+#       below 1e-3 (the flow is a rigid rotation: no compression, so the graded band is
+#       expected to equal the band interfaceAndWalls).
+#   B5  reported: the cell counts against wallBandRotationAmr3D.
+#   FALSIFIED if the run diverges, the volume error is above 1e-2, or the shape error is
+#   above 3 times the control: the graded band with wall layers does not carry the wall
+#   treatment.
+# ============================================================================
+study_name: wallGradedRotationAmr3D
+case: 3DsphereRotation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC:
+  - rigidMotionProfile
+  SL_STENCIL_BOUNDARY_FACES:
+  - inflowOnly
+  ADJUST_TIME_STEP:
+  - 'no'
+  DELTA_T:
+  - '0.003926990816987241'
+  N_CELLS:
+  - '32'
+  CFL:
+  - '0.5'
+  END_TIME:
+  - '6.283185307179586'
+  OSCILLATION:
+  - 'off'
+  END_REFERENCE:
+  - none
+  ADVECTION:
+  - semiLagrangian
+  PHASE_INDICATOR:
+  - detrixheAslam
+  PROFILE:
+  - quadraticSphere
+  SL_SCHEME:
+  - pointValue
+  SL_RECONSTRUCTION:
+  - cubicLatticeWallTensor
+  SL_REFINEMENT_BAND:
+  - interfaceGradedAndWalls
+  SL_VALUE_BOUND:
+  - none
+  SL_LIMITER:
+  - none
+  SL_FOOT_INTEGRATOR:
+  - taylorCellGradient
+  SL_STENCIL:
+  - point
+  SL_CLIP:
+  - 'false'
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  SL_SOURCE:
+  - none
+  FLUX_PROJECTION:
+  - none
+  SDPLS_SOURCE:
+  - noSource
+  SOURCE_SCHEME:
+  - explicit
+  DYNAMIC_MESH:
+  - blastAMRgraded
+  SL_MESH_TRANSFER:
+  - quadraticFit
+  PURGE_WRITE:
+  - '2'
+  REPORT_WRITE_ONLY:
+  - 'false'
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

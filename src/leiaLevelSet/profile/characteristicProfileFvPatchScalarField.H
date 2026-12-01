@@ -65,6 +65,8 @@ class characteristicProfileFvPatchScalarField
     //- The feet of the characteristics through the face centres, and the
     //  pseudo-time s to which they belong.
     mutable vectorField feet_;
+    //- The face centres from which feet_ were traced.
+    mutable vectorField Cf0_;
     mutable scalar sFeet_;
 
     //- Carry the points back along the steady flow v0 by the pseudo-time ds.

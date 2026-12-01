@@ -373,6 +373,9 @@ SL_REFINEMENT_BAND interface; // levelSet.semiLagrangian.refinementBand, read on
                         // finest layers, then 6 layers of the next level, ...; needs
                         // DYNAMIC_MESH blastAMRgraded, whose thresholds read its three
                         // values. Measured: STATUS 11.47 F).
+                        // | interfaceGradedAndWalls (the graded band and 2 finest layers
+                        // at the domain boundary, for cubicLatticeWallTensor; also with
+                        // blastAMRgraded).
 SL_REFINEMENT_BAND_LAYERS 6; // levelSet.semiLagrangian.refinementBandLayers: the finest cell
                         // layers on each side of the interface (6 = the default of the
                         // class, derived from the stencils). A token since 2026-12-01 for

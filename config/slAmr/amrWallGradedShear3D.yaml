@@ -1,0 +1,65 @@
+# ============================================================================
+# THE COMPLETE CONFIGURATION ON A FLOW THROUGH THE BOUNDARY WITH A DYNAMIC MESH (2026-12-01):
+# 3D shear flow, base N = 16 and 32 (finest cell 1/64 and 1/128), the wall treatment
+# cubicLatticeWallTensor with exact inflow data (patch value characteristicProfile), the
+# band interfaceGradedAndWalls with the mesh dictionary blastAMRgraded, transfer
+# quadraticFit, taylorCellGradient, exact reference at T/2 and T.
+# CONTROL: exactShearWall3D, the same configuration on the uniform mesh with the same finest
+# cell, shape error at T/2 | T: N = 64 quadratic 1.576e-1 | 5.474e-3, distance
+# 2.353e-1 | 1.781e-2; N = 128 quadratic 3.801e-2 | 7.876e-4, distance 8.105e-2 | 2.105e-3.
+# MEASURED before with other bands (shape error at T, finest 1/64, quadratic): band
+# interface with the unit-cube fit 7.70e-2 (old time-step law); band interfaceAndWalls with
+# the kept-inflow rule 6.68e-2. Both are 12 to 14 times the uniform error.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL:
+#   Q1  every arm completes; the step count is within 2 % of the uniform run (703, 1362);
+#       no wall cell keeps the fit of the base class.
+#   Q2  at T the shape error is at most 1.5 times the control, in every arm.
+#   Q3  at T/2 the shape error is at most 1.2 times the control, in every arm.
+#   FALSIFIED if a shape error at T is above 3 times the control: the complete
+#   configuration does not carry this flow on a dynamic mesh.
+# NOTE. The patch value traces its characteristics again when the faces of a patch change
+# (characteristicProfileFvPatchScalarField.C, since this commit); with the wall layers at
+# the finest level this happens in the initial adaptation and after a redistribution.
+# ============================================================================
+study_name: amrWallGradedShear3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16', '32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  BC: [characteristicProfile]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  END_REFERENCE: [characteristic]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND: [interfaceGradedAndWalls]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

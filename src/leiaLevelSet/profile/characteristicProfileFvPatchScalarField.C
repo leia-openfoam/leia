@@ -59,10 +59,21 @@ Foam::characteristicProfileFvPatchScalarField::exact() const
       : t;
 
     const vectorField& Cf = patch().Cf();
-    if (feet_.size() != Cf.size())
+    // The feet belong to the face centres Cf0_. On a dynamic mesh the faces of
+    // the patch can change or change their order: then trace again from the
+    // present face centres (since 2026-12-01; a static mesh never does this).
+    bool same = (feet_.size() == Cf.size() && Cf0_.size() == Cf.size());
+    if (same)
     {
-        // first use, or the patch changed: trace from the face centres
+        forAll(Cf, i)
+        {
+            if (magSqr(Cf[i] - Cf0_[i]) > sqr(1e-12)) { same = false; break; }
+        }
+    }
+    if (!same)
+    {
         feet_ = Cf;
+        Cf0_ = Cf;
         sFeet_ = 0;
     }
     carryBack(feet_, s - sFeet_);
@@ -86,6 +97,7 @@ characteristicProfileFvPatchScalarField
 :
     fixedValueFvPatchScalarField(p, iF),
     feet_(),
+    Cf0_(),
     sFeet_(0)
 {}
 
@@ -100,6 +112,7 @@ characteristicProfileFvPatchScalarField
 :
     fixedValueFvPatchScalarField(p, iF, dict, IOobjectOption::LAZY_READ),
     feet_(),
+    Cf0_(),
     sFeet_(0)
 {
     const dictionary& sol = patch().boundaryMesh().mesh().solutionDict();
@@ -127,6 +140,7 @@ characteristicProfileFvPatchScalarField
 :
     fixedValueFvPatchScalarField(ptf, p, iF, mapper),
     feet_(),
+    Cf0_(),
     sFeet_(0)
 {}
 
@@ -139,6 +153,7 @@ characteristicProfileFvPatchScalarField
 :
     fixedValueFvPatchScalarField(ptf),
     feet_(),
+    Cf0_(),
     sFeet_(0)
 {}
 
@@ -152,6 +167,7 @@ characteristicProfileFvPatchScalarField
 :
     fixedValueFvPatchScalarField(ptf, iF),
     feet_(),
+    Cf0_(),
     sFeet_(0)
 {}
 

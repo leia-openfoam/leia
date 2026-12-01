@@ -65,8 +65,21 @@ class slInterfaceGradedRefinementBand
 :
     public slRefinementBand
 {
+protected:
+
     //- maxRefinement of constant/dynamicMeshDict.
     label maxLevel_;
+
+    //- Hook of a derived class: raise the target level of cells for a reason
+    //  other than the interface. r is half the cell size in finest cell sizes.
+    //  This class changes nothing.
+    virtual void raiseTargets
+    (
+        labelList& target,
+        const labelList& level,
+        const scalarField& r
+    ) const
+    {}
 
 public:
 
