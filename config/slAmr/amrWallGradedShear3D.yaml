@@ -32,6 +32,12 @@
 #   Against the graded band with the unit-cube fit (amrGradedShear3D, 4.23e-2 and 2.64e-2 at
 #   T): the wall treatment with exact data and the wall layers lower the error at T by
 #   1.9 times (quadratic) and 1.4 times (distance), at 1.8 times the cells.
+#
+# RESULT, BASE 32, DISTANCE (MEASURED 2026-12-01, same clone and binaries; the quadratic
+# arm is running). Finest cell 1/128: 8.3038e-2 | 5.8185e-3 at T/2 | T (1.02 and 2.76 times
+# the control exactShearWall3D, N = 128), 397 000 cells in the mean (19 %), 1362 steps,
+# band gradient at most 7.4. Q1 PASS. Q2 FAILS (2.76; the falsifier 3 is not met).
+# Q3 PASS (1.02).
 # ============================================================================
 study_name: amrWallGradedShear3D
 case: 3Dshear
