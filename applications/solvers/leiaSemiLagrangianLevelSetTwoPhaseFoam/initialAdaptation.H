@@ -13,10 +13,9 @@
 // state (phase indicator, density, curvature, initial pressure) on the adapted mesh
 // with the same statements as on a static mesh.
 //
-// The band keeps every cell that changes its level outside the layers that the
-// interface and the surface tension force read. A uniform start field (velocity,
-// pressure) is mapped exactly. A start field that is not uniform is mapped with first
-// order in the refined cells.
+// psi comes from the exact profile and the phase indicator is computed from psi on the
+// adapted mesh. A uniform start field (velocity, pressure) is mapped exactly. A start
+// field that is not uniform is mapped with first order in the refined cells.
 if (mesh.dynamic() && runTime.timeIndex() == 0)
 {
     IOobjectList startObjects(mesh, runTime.timeName());
@@ -91,8 +90,48 @@ if (mesh.dynamic() && runTime.timeIndex() == 0)
 
     if (pass > 0)
     {
-        // The mesh and every mapped field at the start time. The solver reads them
-        // below; nothing of this block stays registered.
+        // The phase indicator of the start state, from psi on the adapted mesh, with
+        // the narrow band and the phase indicator model of the solver. The solver
+        // builds its start density from the phase indicator FILE (createFields.H)
+        // before it computes the phase indicator again. The mapped file holds the
+        // values of the coarse cells in their children, which are wrong by O(1) at the
+        // interface. MEASURED 2026-12-01 without this block: the translating droplet
+        // (0.05 m/s) has a velocity disturbance of 13 m/s at step 2; the droplet at
+        // rest shows nothing, because the error enters with ddt(rho) U.
+        {
+            const IOdictionary startTransport
+            (
+                IOobject
+                (
+                    "transportProperties",
+                    runTime.constant(),
+                    mesh,
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE,
+                    false
+                )
+            );
+            const wordList startPhases(startTransport.lookup("phases"));
+            const word alphaStartName("alpha." + startPhases[0]);
+            if (!mesh.foundObject<volScalarField>(alphaStartName))
+            {
+                FatalErrorInFunction
+                    << "the initial adaptation needs the phase indicator "
+                    << alphaStartName << " at time " << runTime.timeName()
+                    << exit(FatalError);
+            }
+            volScalarField& alphaStart =
+                mesh.lookupObjectRef<volScalarField>(alphaStartName);
+            autoPtr<Foam::narrowBand> startNarrowBand =
+                Foam::narrowBand::New(mesh, psiStart);
+            startNarrowBand->calc();
+            autoPtr<phaseIndicator> startPhaseInd = phaseIndicator::New(mesh);
+            startPhaseInd->calcPhaseIndicator(alphaStart, psiStart);
+            alphaStart.correctBoundaryConditions();
+        }
+
+        // The mesh and every field at the start time. The solver reads them below;
+        // nothing of this block stays registered.
         runTime.writeNow();
     }
 }

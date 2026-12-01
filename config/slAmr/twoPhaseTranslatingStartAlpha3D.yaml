@@ -1,0 +1,59 @@
+# ============================================================================
+# DISCRIMINATOR: THE START KICK OF THE TRANSLATING DROPLET ON THE UNIFORM MESH AND THE
+# START VOLUME FRACTION (2026-12-01). Translating droplet 3D, uniform static mesh N = 60,
+# the config of twoPhaseAmrTranslatingUniform3D with END_TIME 4.4e-4 s (40 steps) and ONE
+# change: the pre-processing calls leiaSetFields twice (setfields_app).
+# WHY. MEASURED the same day (largest velocity relative to the stream at step 2):
+#   uniform mesh, leiaSetFields once (the workflow default):        1.64e-2 m/s
+#   static band (mesh: hexRefined; its mesh rule calls leiaSetFields before the workflow
+#   does, so the last call finds psi already set):                  3.77e-4 m/s
+# leiaSetFields computes the narrow band BEFORE it sets psi (STATUS 11.47 M2). On its
+# first call the file 0/psi is the file of 0.org, every cell is in the narrow band, and
+# the cells that the interface cuts at a corner get a volume fraction between 0 and 1.
+# On a second call the narrow band is the sign-change set, as in the solver, and those
+# cells get 0 or 1. The solver builds its start density from the volume fraction FILE
+# and computes the volume fraction again with its own narrow band; with the file of
+# the first call the start density and the density of step 1 differ in the corner cells.
+# PREDICTION (before the run): with the second call the largest velocity relative to
+# the stream at step 2 is below 1e-3 m/s (it was 1.64e-2).
+# FALSIFIED if it stays above 1e-2: the start kick of the uniform case has another
+# cause, and the difference to the static band comes from the mesh.
+# One variable: the second call. Control: twoPhaseAmrTranslatingUniform3D (same binaries).
+# ============================================================================
+study_name: twoPhaseTranslatingStartAlpha3D
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+setfields_app: "leiaSetFields -alphaName alpha.water; leiaSetFields"
+axes_override:
+  N_CELLS: ['60']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['4.4e-4']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
