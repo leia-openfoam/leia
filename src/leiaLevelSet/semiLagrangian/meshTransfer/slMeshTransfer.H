@@ -32,6 +32,8 @@ SourceFiles
 #include "fvMesh.H"
 #include "volFields.H"
 #include "autoPtr.H"
+#include "boolList.H"
+#include "PtrList.H"
 #include "runTimeSelectionTables.H"
 
 namespace Foam
@@ -71,6 +73,27 @@ public:
     virtual label apply(volScalarField&)
     {
         return 0;
+    }
+
+    //- Keep the data of a field of CELL AVERAGES (the velocity of the two-phase
+    //  solver, with its old time levels) on the present mesh. Call after store(psi)
+    //  and before mesh.update(). Inert here (added 2026-12-01).
+    virtual void storeAverage(const volVectorField&)
+    {}
+
+    //- Correct the values that the mesh change gave to that field and to its old
+    //  time levels. Call after a topology change, BEFORE apply(psi). Returns the
+    //  number of cells corrected. Inert here.
+    virtual label applyAverage(volVectorField&)
+    {
+        return 0;
+    }
+
+    //- The cells whose values the last applyAverage changed (children of a refined
+    //  cell); empty when it changed nothing.
+    virtual const boolList& changedCells() const
+    {
+        return boolList::null();
     }
 };
 

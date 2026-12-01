@@ -125,7 +125,7 @@ levelSet
 
     narrowBand
     {
-      type  signChange;
+      type  @!NARROW_BAND!@;   // signChange (default) | pointSignChange | neighbours | distance
     }
 
 

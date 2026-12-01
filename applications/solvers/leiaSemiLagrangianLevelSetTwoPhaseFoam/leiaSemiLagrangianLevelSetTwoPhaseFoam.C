@@ -79,6 +79,7 @@ Description
 // Dynamic mesh (AMR): the band of finest cells, the transfer of psi, and the exact
 // start profile of the initial adaptation.
 #include "slMeshTransfer.H"
+#include "syncTools.H"
 #include "slRefinementBand.H"
 #include "levelSetImplicitSurfaces.H"
 #include "profile.H"
@@ -150,6 +151,18 @@ int main(int argc, char *argv[])
     #include "createDynamicMeshFields.H"
     #include "initCorrectPhi.H"
     #include "createUfIfPresent.H"
+
+    // The face velocity of a dynamic mesh from the CORRECTED start flux. createUfIfPresent.H
+    // builds Uf = interpolate(U), and fvc::ddtCorr(U, phi, Uf) uses Uf in place of phi on a
+    // dynamic mesh, so in the first steps the ddt correction read a flux that
+    // initCorrectPhi.H had already corrected away. MEASURED 2026-12-01
+    // (config/slAmr/twoPhaseAmrCorrectPhi3D.yaml): a dynamic mesh that never refines had
+    // the largest velocity 29 % below the static mesh at step 1 and +0.6 % at step 70;
+    // the switch correctPhi was not the cause. A static mesh has no Uf: no change there.
+    if (Uf.valid())
+    {
+        fvc::correctUf(Uf, U, phi);
+    }
 
     // #include "CourantNo.H"
     const volScalarField& alpha = alpha1;
@@ -356,6 +369,7 @@ int main(int argc, char *argv[])
                 {
                     refinementBand->calc(psi);
                     meshTransfer->store(psi);
+                    meshTransfer->storeAverage(U);
                 }
 
                 mesh.update();

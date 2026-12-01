@@ -278,7 +278,7 @@ levelSet
 
     narrowBand
     {
-        type    signChange;
+        type    @!NARROW_BAND!@;   // signChange (default) | pointSignChange | neighbours | distance
     }
 
     // Two-phase mass flux rhoPhi for the momentum convection div(rhoPhi,U):

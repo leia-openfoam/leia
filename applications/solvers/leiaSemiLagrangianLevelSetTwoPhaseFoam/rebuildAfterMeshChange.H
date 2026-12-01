@@ -11,6 +11,56 @@
 // pressure are mapped with first order in the refined cells; correctPhi.H of the
 // solver makes the flux divergence-free on the new faces.
 {
+    // 0. The velocity and its old time levels on the new mesh: the quadratic fit of
+    //    each component, conservative (the mean of the children is the parent value;
+    //    slQuadraticFitMeshTransfer). Then the face velocity Uf and its old levels on
+    //    every face of a corrected cell from the corrected cell values, so that the
+    //    ddt correction reads no flux of the old mesh there. correctPhi.H of the solver
+    //    then makes phi = Sf & Uf divergence-free on the new faces.
+    meshTransfer->applyAverage(U);
+    {
+        const boolList& changed = meshTransfer->changedCells();
+        if (Uf.valid() && changed.size() == mesh.nCells())
+        {
+            boolList nbrChanged;
+            syncTools::swapBoundaryCellList(mesh, changed, nbrChanged);
+            const labelUList& own = mesh.owner();
+            const labelUList& nei = mesh.neighbour();
+            surfaceVectorField* ufLevel = &Uf();
+            const volVectorField* uLevel = &U;
+            const label nLevels = 1 + min(Uf().nOldTimes(), U.nOldTimes());
+            for (label k = 0; k < nLevels; ++k)
+            {
+                const surfaceVectorField uI(fvc::interpolate(*uLevel));
+                vectorField& ufI = ufLevel->primitiveFieldRef();
+                forAll(own, f)
+                {
+                    if (changed[own[f]] || changed[nei[f]]) { ufI[f] = uI[f]; }
+                }
+                auto& ufB = ufLevel->boundaryFieldRef();
+                forAll(ufB, patchi)
+                {
+                    const fvPatch& pp = mesh.boundary()[patchi];
+                    const labelUList& fc = pp.faceCells();
+                    forAll(fc, i)
+                    {
+                        const label bf = pp.start() + i - mesh.nInternalFaces();
+                        const bool nbr = pp.coupled() && nbrChanged[bf];
+                        if (changed[fc[i]] || nbr)
+                        {
+                            ufB[patchi][i] = uI.boundaryField()[patchi][i];
+                        }
+                    }
+                }
+                if (k + 1 < nLevels)
+                {
+                    ufLevel = &ufLevel->oldTime();
+                    uLevel = &uLevel->oldTime();
+                }
+            }
+        }
+    }
+
     // 1. psi on the new mesh, second order.
     meshTransfer->apply(psi);
 

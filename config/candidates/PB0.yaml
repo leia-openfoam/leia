@@ -1,0 +1,34 @@
+# CANDIDATE PB0 (2026-12-01, supervisor's decision the same day): the narrow band
+# pointSignChange in place of signChange. The band then also holds the cells that the
+# interface cuts only at a corner (a cell that shares a point with a cell of the other
+# sign of psi). New class src/leiaLevelSet/narrowBand/pointSignChangeNarrowBand.C; the
+# default band stays signChange.
+# WHY (MEASURED 2026-12-01 on the uniform translating droplet 3D, R/h = 10, 0.05 m/s,
+#   368 steps, config/slAmr/twoPhaseTranslatingPointBand3D.yaml): with signChange the
+#   largest velocity relative to the stream grows by a factor of 9 to 27 in one step,
+#   four times per cell of travel, to 1.30e-1 m/s, and the phase volume jumps by 30
+#   times its median change per step; with pointSignChange no such step, 1.135e-3 m/s at
+#   most (115 times smaller), curvature error 2.76 against 3.96.
+# READERS OF THE BAND, which this gate tests together: the phase indicator (the volume
+#   fraction of the cells in the band), the curvature delivery, the band metrics, the
+#   velocity extension, leiaSetFields (since the same day it computes the band after psi).
+# PRE-REGISTERED READ-OUT (before any run of this candidate in the gate):
+#   prediction: the translating arm has a smaller spurious current at every rung (the
+#     corner cells enter the band before their volume fraction leaves 0 or 1); the
+#     stationary and the oscillating arm stay within the regression tolerance; the
+#     kinematic arms (1D, vortex) are unchanged within the tolerance, because their
+#     metrics are read from psi and from alpha on the band, and a corner cell has a
+#     volume fraction near 0 or 1.
+#   pass: the gate verdict AND the target below.
+#   falsified if: the translating arm's spurious current (l2MagUPrime) at the finest rung is above
+#     0.5 x the baseline, or any arm regresses beyond the gate tolerance, or an order
+#     drops by more than the gate tolerance.
+candidate: PB0
+line: semiLagrangian
+description: "narrow band pointSignChange: the cells that the interface cuts at a corner are in the band"
+tokens:
+  NARROW_BAND: pointSignChange
+target:
+  arms: [translating]
+  metric: l2MagUPrime          # the spurious current, L2 norm at T (make_gate_summary.py)
+  ratioToBaselineAtFinest: 0.5

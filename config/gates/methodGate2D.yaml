@@ -51,7 +51,7 @@ lineTokens:
   eulerian:       {ADVECTION: eulerian}
 
 # The only tokens a candidate may set. A token listed under lineOf belongs to that line.
-methodTokens: [VELOCITY_EXTENSION, HL_RADIUS_CELLS, HL_M, HL_BETA, HL_DIRECTION, HL_SAMPLER,
+methodTokens: [NARROW_BAND, VELOCITY_EXTENSION, HL_RADIUS_CELLS, HL_M, HL_BETA, HL_DIRECTION, HL_SAMPLER,
                SL_TRACE_FLUX, SL_SOURCE, SL_SOURCE_BAND_CELLS, GC_Q_SCHEME, GC_ANCHOR_INTERFACE, GC_STRAIN_NORMAL,
                SDPLS_SOURCE, SOURCE_SCHEME,
                GC_LAW, GC_STRAIN_WEIGHT, GC_MU, GC_EPS, GC_SAT_C,

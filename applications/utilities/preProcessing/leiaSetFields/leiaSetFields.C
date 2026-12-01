@@ -90,6 +90,14 @@ int main(int argc, char *argv[])
     #include "createFields.H"
 
     setField(psi, LSprofile_ptr);
+    // The narrow band of the NEW psi, before the phase indicator reads it. createFields.H
+    // computes the band from the psi FILE that it finds: on a first call (0/psi from
+    // 0.org) every cell is in the band, so a cell that the interface cuts only at a
+    // corner got a volume fraction between 0 and 1 that the solver, with its own band,
+    // does not keep. MEASURED 2026-12-01: the translating droplet 3D (R/h = 10) then has
+    // a velocity disturbance of 1.64e-2 m/s at step 2, against 3.77e-4 m/s with this
+    // order (config/slAmr/twoPhaseTranslatingStartAlpha3D.yaml).
+    narrowBand->calc();
     phaseInd->calcPhaseIndicator(alpha, psi);
 
     psi.write();

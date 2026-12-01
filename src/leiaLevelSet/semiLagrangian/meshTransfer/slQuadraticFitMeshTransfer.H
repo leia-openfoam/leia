@@ -31,6 +31,16 @@ Description
 
     Selected with `meshTransfer quadraticFit`.
 
+    storeAverage(U) and applyAverage(U) (2026-12-01): the same fit, applied to
+    every component of a field of CELL AVERAGES and of each of its old time
+    levels (the velocity and its levels for BDF2). A child of a refined cell gets
+        u_child = u_parent + g.d + d.H.d/2 - (h_c^2/8) tr(H)
+    with h_c the size of the child. The mean of the eight children equals the
+    parent value (momentum is conserved), and the form is exact for the cell
+    averages of a quadratic field: the average over a cube of size h is the
+    centre value plus (h^2/24) tr(H). A merged cell keeps the volume-weighted
+    mean of its children, which is the exact average.
+
 SourceFiles
     slQuadraticFitMeshTransfer.C
 
@@ -60,6 +70,16 @@ class slQuadraticFitMeshTransfer
 
     bool stored_;
 
+    //- Per old time level k of the averaged field and per component i: the
+    //  gradient (index 3k + i) and the Hessian of the fit. Registered: the mesh
+    //  maps them.
+    PtrList<volVectorField> avgGrad_;
+    PtrList<volSymmTensorField> avgHess_;
+    label nAvgLevels_;
+
+    //- The children that the last applyAverage corrected.
+    boolList changed_;
+
     //- Present refinement level of every cell (registered cellLevel, else 0).
     labelList presentLevel() const;
 
@@ -74,6 +94,15 @@ public:
     virtual void store(const volScalarField& psi);
 
     virtual label apply(volScalarField& psi);
+
+    virtual void storeAverage(const volVectorField& U);
+
+    virtual label applyAverage(volVectorField& U);
+
+    virtual const boolList& changedCells() const
+    {
+        return changed_;
+    }
 };
 
 } // End namespace Foam
