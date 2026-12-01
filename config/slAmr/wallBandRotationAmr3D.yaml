@@ -20,6 +20,17 @@
 #       below 1e-3.
 #   FALSIFIED if the run diverges, the volume error is above 1e-2, or the cell count grows
 #   by more than 3 times: the wall rule does not carry the dynamic mesh.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr, binaries of a7401470, np 16).
+#   B1 PASS: 1600 steps complete. Cells: 32768 (base), 1 034 328 after the initial
+#   adaptation, 689 732 at the end (the uniform mesh N = 128 has 2 097 152). 96 776 wall
+#   cells, every one with the tensor interpolant; no cell with the fit of the base class.
+#   B2 PASS: shape error 4.0299e-5 and volume error 1.11e-7 at T; the uniform control
+#   (wallTensorRotationCellGradDt3D, same time step) has 4.0307e-5 and 1.01e-7.
+#   VERDICT: with the boundary values kept through the changes of the mesh and the band
+#   interfaceAndWalls, the adapted rotation along the walls equals the uniform mesh. The
+#   failure of 2026-11-25 (volume error 26 %) is removed. Cost: the two finest layers at
+#   the six boundaries hold most of the cells of this case.
 # ============================================================================
 study_name: wallBandRotationAmr3D
 case: 3DsphereRotation
