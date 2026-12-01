@@ -2,7 +2,8 @@
 """AMR EMULATION (2026-12-01): sl_proto_amr.py N steps lsq quad plain L [r [sign|dist [L2 [tau]]]]
 L2 > 0: graded, L finest layers, then L2 finest cell sizes at the ratio 2, then the ratio r.
 seed dist: the band also holds every cell with |psi|/|grad psi| <= L cells.
-L2 < 0: levels from the residual of the fit. Outside the L finest layers a block keeps the
+L2 = -2: as L2 = -1 with a cheap indicator from the 6 face neighbours (eta7).
+L2 = -1: levels from the residual of the fit. Outside the L finest layers a block keeps the
 ratio 4 (or 2) only where the largest residual of the fit on the stencil of that spacing,
 |res| / (|grad psi| h), is at most tau finest cells in the whole block.
 
@@ -25,7 +26,15 @@ volume / V0 at T/2 | T; cell count / uniform count, mean over the run):
   residual levels, L = 6, tau 2      1.230 | 0.1268   0.35
   residual levels, L = 6, tau 4      1.261 | 0.1533   0.32
   residual levels, L = 3, tau 1      1.232 | 0.1222   0.34
+  face-neighbour indicator, tau 2    1.210 | 0.1166   0.74
+  face-neighbour indicator, tau 8    1.245 | 0.1468   0.36
+  face-neighbour indicator, tau 32   1.285 | 0.1946   0.30
 (the cell count of the rows above "L = 6, r = 2" does not hold the coarse cells: add 0.01)
+The face-neighbour indicator (the variation of the 7-point Laplacian between face
+neighbours) is WORSE than the graded band at an equal cell count: the quantity that
+matters is the residual of the fit of the scheme on its 26 neighbours.
+Signed distance, same set-up: uniform 0.984 | 0.0731; L = 6, r = 4: 0.988 | 0.1209 (0.27);
+face-neighbour indicator, tau 8: 0.987 | 0.0974 (0.34).
 
 After every step the cells outside the band (the cells with a sign change among their 26
 neighbours, dilated L-1 times, completed to whole blocks of r^3 cells, r = 4) are replaced
@@ -135,6 +144,18 @@ def fitres(psi,sp):
         res=np.maximum(res,np.abs(D[m]-sum(Bm[m,i]*coef[i] for i in range(9) if Bm[m,i]!=0)))
     g=np.sqrt(coef[0]**2+coef[1]**2+coef[2]**2)/sp                       # gradient per fine cell size
     return res/np.maximum(g,1e-12)
+AX=[(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)]
+def eta7(psi,sp):
+    """Third-order content from face neighbours of spacing sp cells: Lap = sum of the 6
+    differences, D3 = largest |Lap_n - Lap_c| over the 6 neighbours, G = largest |psi_n -
+    psi_c|; eta = sp D3 / G (third order in sp; a displacement in finest cells up to a
+    constant)."""
+    n=psi.shape[0]
+    def sh(f,o):
+        p=np.pad(f,sp,mode="edge"); return p[sp+sp*o[2]:n+sp+sp*o[2], sp+sp*o[1]:n+sp+sp*o[1], sp+sp*o[0]:n+sp+sp*o[0]]
+    D=[sh(psi,o)-psi for o in AX]; lap=sum(D); Gm=np.max(np.abs(D),axis=0)
+    D3=np.max([np.abs(sh(lap,o)-lap) for o in AX],axis=0)
+    return sp*D3/np.maximum(Gm,1e-12)
 def blockmax(f,rr):
     n=f.shape[0]//rr; return np.repeat(np.repeat(np.repeat(f.reshape(n,rr,n,rr,n,rr).max(axis=(1,3,5)),rr,0),rr,1),rr,2)
 nfine=[]
@@ -144,7 +165,8 @@ for n in range(1,steps+1):
     if L>0:
         m=band(psi)
         if L2<0:
-            ok4=blockmax(fitres(psi,4),4)<=tau; ok2=blockmax(fitres(psi,2),2)<=tau
+            ind=fitres if L2==-1 else eta7
+            ok4=blockmax(ind(psi,4),4)<=tau; ok2=blockmax(ind(psi,2),2)<=tau
             c2=~m&~ok4&ok2; c4=~m&ok4; f=~c2&~c4
             psi=np.where(f,psi,np.where(c2,coarse(psi,2),coarse(psi,4))); nfine.append(f.mean()+c2.mean()/8+c4.mean()/64)
         elif L2>0:
