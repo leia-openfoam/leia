@@ -35,6 +35,7 @@ License
 #include "coupledFvPatchField.H"
 #include "addToRunTimeSelectionTable.H"
 #include "profiling.H"
+#include "profilingTrigger.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -728,6 +729,7 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     const labelUList& own = mesh_.faceOwner();
     const cellList& cells = mesh_.cells();
 
+    profilingTrigger pA("davof::reconstruct::A areaNormal and cells");
     updateHasValue();
 
     // m_c = sum_f alpha_f S_f^out, formed in areaNormal_ itself over the
@@ -894,6 +896,7 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     // lists the owned faces first, then the faces the cell neighbours,
     // while the face moment used to be accumulated by one pass over all
     // faces in face order; the same order keeps its partial sums.
+    pA.stop(); profilingTrigger pB("davof::reconstruct::B explicit planes");
     DynamicList<label> sortedFaces(16);
 
     // The sliver flag, the explicit position and the realizability defects
@@ -1019,9 +1022,11 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     // alpha along the selected normal (nUse[i] is m_c itself where the
     // model does not replace it), or, with two passes, re-positioned where
     // the normal changed
+    pB.stop(); profilingTrigger pC("davof::reconstruct::C normal model");
     vectorField nUse;
     boolList changed;
     normalModel_->select(tState, m, nUse, changed);
+    pC.stop(); profilingTrigger pD("davof::reconstruct::D positioning");
 
     forAll(interfaceLabels_, i)
     {
@@ -1037,6 +1042,7 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
         usedNormal_[i] = (nMag > 0) ? nUse[i]/nMag : vector(Zero);
     }
 
+    pD.stop(); profilingTrigger pE("davof::reconstruct::E boundaries and report");
     maxPlaneVolDefect_ = returnReduce(maxPlaneVolDefect_, maxOp<scalar>());
     maxPlaneAreaDefect_ = returnReduce(maxPlaneAreaDefect_, maxOp<scalar>());
     const label nInterface = returnReduce(interfaceLabels_.size(), sumOp<label>());

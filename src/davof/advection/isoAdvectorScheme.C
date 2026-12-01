@@ -22,6 +22,8 @@ License
 #include "davof.H"
 #include "cutFacePLIC.H"
 #include "syncTools.H"
+#include "profiling.H"
+#include "bitSet.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -69,6 +71,7 @@ Foam::isoAdvectorScheme::isoAdvectorScheme
 
 void Foam::isoAdvectorScheme::predictFaceFractions()
 {
+    addProfilingInFunction(geometricVoF);
     const fvMesh& mesh = alpha1_.mesh();
     reconstruction::davof& dv = *davofPtr_;
     surfaceScalarField& af = dv.alphaf();
@@ -116,14 +119,20 @@ void Foam::isoAdvectorScheme::predictFaceFractions()
 
     label nPlane = 0, nAlpha = 0;
     scalarField& afIn = af.primitiveFieldRef();
-    for (label facei = 0; facei < nInt; ++facei)
+    const DynamicField<label>& icLabels = dv.interfaceLabels();
+    const cellList& cellFaces = mesh.cells();
+    bitSet faceDone(mesh.nFaces());
+    for (const label celli : icLabels)
     {
-        const label o = own[facei], n = nei[facei];
-        if (!(ic[o] || ic[n])) continue;
-        const bool oUp = (phiIn[facei] >= 0);
-        const label u = oUp ? o : n, d = oUp ? n : o;
-        afIn[facei] = value(facei, ic[u], nrm[u], ctr[u], Uc[u], aIn[u], ic[d], nrm[d], ctr[d], Uc[d]);
-        if ((ic[u] && mag(nrm[u]) > 0) || (ic[d] && mag(nrm[d]) > 0)) ++nPlane; else ++nAlpha;
+        for (const label facei : cellFaces[celli])
+        {
+            if (facei >= nInt || !faceDone.set(facei)) continue;
+            const label o = own[facei], n = nei[facei];
+            const bool oUp = (phiIn[facei] >= 0);
+            const label u = oUp ? o : n, d = oUp ? n : o;
+            afIn[facei] = value(facei, ic[u], nrm[u], ctr[u], Uc[u], aIn[u], ic[d], nrm[d], ctr[d], Uc[d]);
+            if ((ic[u] && mag(nrm[u]) > 0) || (ic[d] && mag(nrm[d]) > 0)) ++nPlane; else ++nAlpha;
+        }
     }
 
     // the boundary faces: the remote cell's plane, velocity, alpha and flag

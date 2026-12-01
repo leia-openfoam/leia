@@ -11,7 +11,7 @@ if (pimple.nCorrPIMPLE() > 1)
         // must store its current value before overwriting with the new
         // value
         alpha1.storePrevIter();
-        if (davofPtr) { davofPtr->alphaf().storePrevIter(); }
+        if (davofPtr) { profilingTrigger pS("davofInterIsoFoam::alphaf store"); davofPtr->alphaf().storePrevIter(); }
         // Storing initial phi and U for use in later outer iterations.
         phi.storePrevIter();
         U.storePrevIter();
@@ -21,7 +21,7 @@ if (pimple.nCorrPIMPLE() > 1)
         // Resetting alpha1 to value before advection in first PIMPLE
         // iteration.
         alpha1 = alpha1.prevIter();
-        if (davofPtr) { davofPtr->alphaf() = davofPtr->alphaf().prevIter(); }
+        if (davofPtr) { profilingTrigger pR("davofInterIsoFoam::alphaf reset"); davofPtr->alphaf() = davofPtr->alphaf().prevIter(); }
 
         // Temporarily setting U and phi with which to advect interface.
         U = 0.5*U.prevIter() + 0.5*U;

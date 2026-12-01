@@ -30,6 +30,7 @@ License
 #include "zoneDistribute.H"
 #include "addToRunTimeSelectionTable.H"
 #include "profiling.H"
+#include "profilingTrigger.H"
 #include "leastSquareGrad.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -111,6 +112,7 @@ void Foam::davofNormalModels::ringLinear::positionPlanes(const vectorField& n)
 
 void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
 {
+    addProfilingInFunction(geometricVoF);
     zoneDistribute& exchange = zoneDistribute::New(mesh_);
     const boolList& zone = scheme_.interfaceCell();
     exchange.setUpCommforZone(zone, true);
@@ -120,6 +122,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
 
     // m_j of the interface cells (mInterface_, zero elsewhere), the planes
     // and their centroids x_j of the ring cells
+    profilingTrigger pX("ringLinear::fit::exchange");
     const Map<vector> mapM(exchange.getDatafromOtherProc(zone, mInterface_));
     const Map<vector> mapX(exchange.getDatafromOtherProc(zone, centre));
     const Map<vector> mapN(exchange.getDatafromOtherProc(zone, normal));
@@ -132,6 +135,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
         mapA = exchange.getDatafromOtherProc(zone, alpha1);
         mapCC = exchange.getDatafromOtherProc(zone, mesh_.C());
     }
+    pX.stop();
     leastSquareGrad<scalar> lsGrad("polyDegree1", mesh_.geometricD());
     DynamicField<vector> gcs(100);
     DynamicField<scalar> gas(100);

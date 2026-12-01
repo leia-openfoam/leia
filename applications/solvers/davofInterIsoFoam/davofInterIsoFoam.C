@@ -59,6 +59,7 @@ Description
 #include "isoAdvection.H"
 #include "davofAdvectionScheme.H"
 #include "davof.H"
+#include "profilingTrigger.H"
 #include "EulerDdtScheme.H"
 #include "localEulerDdtScheme.H"
 #include "CrankNicolsonDdtScheme.H"
