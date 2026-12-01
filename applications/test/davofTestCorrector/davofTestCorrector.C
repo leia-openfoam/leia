@@ -302,6 +302,7 @@ int main(int argc, char *argv[])
     argList::addOption("normalModel", "word", "the normal model (default: the dictionary's)");
     argList::addOption("kernelWidth", "scalar", "ringLinearKernelWidth: distance weight exp(-(d/(w L))^2) in the ring fit (default 0 = off)");
     argList::addBoolOption("gradAlpha", "ringLinearGradAlpha true: gradient of alpha where the ring holds no resolved interface");
+    argList::addBoolOption("sameSide", "ringLinearSameSide true: ring members with m_j.m_k < 0 are skipped in the fit");
     argList::addBoolOption("explicitCentroids", "ringLinearExplicitCentroids true: the ring's centroids from the explicit planes");
     argList::addOption("passes","label", "the corrector passes (default 6)");
     argList::addOption("time", "scalar", "the time directory to read (default: the start time)");
@@ -499,6 +500,10 @@ int main(int argc, char *argv[])
     {
         dict.set("ringLinearExplicitCentroids", true);
     }
+    if (args.found("sameSide"))
+    {
+        dict.set("ringLinearSameSide", true);
+    }
     dict.set("ringLinearDiag", true);
     const label passes = args.getOrDefault<label>("passes", 6);
 
@@ -671,6 +676,18 @@ int main(int argc, char *argv[])
         {
             Info<< "GRADALPHA pass " << p << " cells "
                 << refCast<const davofNormalModels::ringLinear>(dv.normalModel()).nGradAlpha()
+                << " of " << returnReduce(dv.interfaceLabels().size(), sumOp<label>()) << endl;
+        }
+        if
+        (
+            args.found("sameSide")
+         && isA<davofNormalModels::ringLinear>(dv.normalModel())
+         && (ev.evalPasses.empty()
+         || std::find(ev.evalPasses.begin(), ev.evalPasses.end(), int(p)) != ev.evalPasses.end())
+        )
+        {
+            Info<< "SAMESIDE pass " << p << " cells "
+                << refCast<const davofNormalModels::ringLinear>(dv.normalModel()).nSameSide()
                 << " of " << returnReduce(dv.interfaceLabels().size(), sumOp<label>()) << endl;
         }
         ev.line

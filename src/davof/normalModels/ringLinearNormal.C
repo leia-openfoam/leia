@@ -59,7 +59,9 @@ Foam::davofNormalModels::ringLinear::ringLinear
     kernelWidth_(dict.getOrDefault<scalar>("ringLinearKernelWidth", 0)),
     gradAlpha_(dict.getOrDefault<Switch>("ringLinearGradAlpha", Switch(false))),
     explicitCentroids_(dict.getOrDefault<Switch>("ringLinearExplicitCentroids", Switch(false))),
+    sameSide_(dict.getOrDefault<Switch>("ringLinearSameSide", Switch(false))),
     nGradAlpha_(0),
+    nSameSide_(0),
     nYZero_(0),
     nNegWeight_(0),
     maxWy_(0)
@@ -82,6 +84,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
     if (explicitCentroids_)
     {
         Info<< "davof: ringLinear explicit centroids on (no first positioning)" << endl;
+    }
+
+    if (sameSide_)
+    {
+        Info<< "davof: ringLinear same side on (members with m_j.m_k < 0 skipped)" << endl;
     }
 }
 
@@ -152,6 +159,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     DynamicList<scalar> q1s(32);
     DynamicList<scalar> q2s(32);
 
+    label nSame = 0;
     label nYZero = 0;       // y = 0 by the solvability condition
     label nNegWeight = 0;   // a negative weight for some j
     scalar maxWy = 0;       // max over cells of max_j |W (q_j - qbar).y|
@@ -191,6 +199,8 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
             }
         }
 
+        const vector mk = mInterface_[celli];
+        bool skipped = false;
         ms.clear(); xs.clear(); ws.clear();
         scalar W = 0;
         vector msum(Zero);
@@ -199,6 +209,11 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
             const vector nk = exchange.getValue(normal, mapN, gblIdx);
             if (!(mag(nk) > 0)) continue;       // holds no plane
             const vector mj = exchange.getValue(mInterface_, mapM, gblIdx);
+            if (sameSide_ && (mj & mk) < 0)
+            {
+                skipped = true;
+                continue;
+            }
             const vector xj = exchange.getValue(centre, mapX, gblIdx);
             scalar g = 1;
             if (kernelWidth_ > 0)
@@ -214,6 +229,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
             W += g*mag(mj);
             msum += g*mj;
         }
+        if (skipped) ++nSame;
 
         if (!(W > 0))
         {
@@ -330,11 +346,19 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     maxWy_ = maxWy;
     reduce(nGrad, sumOp<label>());
     nGradAlpha_ = nGrad;
+    reduce(nSame, sumOp<label>());
+    nSameSide_ = nSame;
 
     if (gradAlpha_)
     {
         Info<< "davof: ringLinear gradAlpha in " << nGrad << " of "
             << returnReduce(labels.size(), sumOp<label>())
+            << " interface cells" << endl;
+    }
+
+    if (sameSide_)
+    {
+        Info<< "davof: ringLinear same side skipped members in " << nSame
             << " interface cells" << endl;
     }
 

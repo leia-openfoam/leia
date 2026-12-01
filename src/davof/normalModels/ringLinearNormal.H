@@ -78,6 +78,7 @@ Description
         ringLinearDiag         false;  // print only, per pass
         ringLinearGradAlpha   false;  // gradient of alpha where the ring holds no resolved interface
         ringLinearExplicitCentroids false;
+        ringLinearSameSide    false;
 
     ringLinearExplicitCentroids true (default false): stage 1 is not
     computed; x_j is the centroid of the polygon that the explicit plane
@@ -86,6 +87,10 @@ Description
     that centroid when the explicit plane of k cuts it, otherwise the cell
     centre. The plane of the reconstruction is positioned by CCS from
     alpha_k along the fitted normal as before.
+
+    ringLinearSameSide true (default false): in the fit of the cell k a ring
+    member j is skipped when m_j . m_k < 0, m_k the cell's own area vector;
+    with m_k = 0 nothing is skipped. No tolerance.
 
     The diagnostics (always counted, printed with ringLinearDiag): the
     number of interface cells with y = 0 by the solvability condition, the
@@ -143,8 +148,16 @@ class ringLinear
         //  ring-sum normal
         bool explicitCentroids_;
 
+        //- A ring member j is skipped in the fit of the cell k when
+        //  m_j . m_k < 0
+        bool sameSide_;
+
         //- Cells that took the gradient, last pass (reduced)
         label nGradAlpha_;
+
+        //- Interface cells with at least one skipped member, last pass
+        //  (reduced)
+        label nSameSide_;
 
         //- Diagnostics of the last pass (reduced)
         label nYZero_;
@@ -199,6 +212,12 @@ public:
         label nGradAlpha() const noexcept
         {
             return nGradAlpha_;
+        }
+
+        //- Interface cells with at least one skipped member (last pass)
+        label nSameSide() const noexcept
+        {
+            return nSameSide_;
         }
 
         //- Max over the cells of max_j |W (q_j - qbar).y| (last pass)
