@@ -10,6 +10,14 @@
 #       in the cell counts (mean, largest, number of changes).
 #   FALSIFIED if a cell count or one of these columns differs: the changes are not inert
 #   at the interval 1.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-k, binaries of 91bfe961, np 16,
+# against amrGradedDeformationB16 on the binaries of 4ba288cb).
+#   I3 PASS. Both arms: L_INF_E_PSI, the shape error and the volume error are equal in
+#   every row (tolerance 0); the cell counts are equal (mean 67 824 and 57 806, largest
+#   113 842 and 92 142, 996 and 957 changes, 1046 steps). The two report columns MAX_CFL
+#   (5.7e-12 relative) and MAX_ABS_SUM_VOL_FLUXES (12 % and 2 %) differ, as in
+#   gradedHookIdentityB16.
 # ============================================================================
 study_name: initialAdaptIdentityB16
 case: 3Ddeformation

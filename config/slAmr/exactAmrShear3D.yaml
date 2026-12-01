@@ -17,6 +17,19 @@
 # `interface` against the band `interfaceGraded`). MEASURED before (amrShear3D, old
 # time-step law, shape error at T): finest 1/64 quadratic 7.70e-2 (uniform 5.48e-3),
 # distance 2.26e-2 (1.78e-2); finest 1/128 distance 8.47e-3 (2.10e-3).
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-h, binaries of 4ba288cb, np 16; the
+# band `interface` with the corrected time-step law). Shape error at T/2 | T (ratio to the
+# uniform run exactShear3D with the same finest cell), mean cell count:
+#   finest 1/64   quadratic 2.3749e-1 | 4.2304e-2 (1.49, 7.72)   60 800 cells
+#                 distance  2.3273e-1 | 2.6771e-2 (0.99, 1.50)   58 000 cells
+#   finest 1/128  quadratic 6.3256e-2 | 3.5705e-2 (1.20, 45.8)  235 000 cells
+#                 distance  8.4150e-2 | 8.0249e-3 (0.92, 3.82)  201 000 cells
+#   R1 PASS. R2 FAILS at T in every arm, by more than 3 times at the finest size 1/128.
+#   Against the graded band (amrGradedShear3D): equal at the finest size 1/64 (4.23e-2 and
+#   2.64e-2 at T); at 1/128 the graded band has 1.06e-2 and 6.35e-3, which is 3.4 and 1.26
+#   times lower. J3 of amrGradedShear3D: PASS at base 32; at base 16 the two bands are
+#   equal within 1.3 % (the quadratic arm of the graded band is 0.07 % above).
 # ============================================================================
 study_name: exactAmrShear3D
 case: 3Dshear
