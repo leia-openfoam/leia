@@ -203,6 +203,11 @@ void Foam::slInterfaceStencilRefinementBand::calc(const volScalarField& psiF)
     labelList target(nCells, Zero);
     label nSeedCoarse = 0;
     scalar gap = GREAT;
+    // where the seed cells below the finest level are (diagnostic: a sign
+    // change far from the interface is a defect of the transport, not of the band)
+    const vectorField& cc = mesh_.cellCentres();
+    vector seedMin(GREAT, GREAT, GREAT);
+    vector seedMax(-GREAT, -GREAT, -GREAT);
     forAll(target, c)
     {
         const scalar dNear = d[c] - (r[c] - 0.5);
@@ -215,7 +220,12 @@ void Foam::slInterfaceStencilRefinementBand::calc(const volScalarField& psiF)
         }
         if (level[c] < maxLevel_)
         {
-            if (dNear <= SMALL) { ++nSeedCoarse; }
+            if (dNear <= SMALL)
+            {
+                ++nSeedCoarse;
+                seedMin = min(seedMin, cc[c]);
+                seedMax = max(seedMax, cc[c]);
+            }
             gap = min(gap, dNear);
         }
     }
@@ -226,6 +236,15 @@ void Foam::slInterfaceStencilRefinementBand::calc(const volScalarField& psiF)
     Info<< "slInterfaceStencilRefinementBand: seed cells below the finest level "
         << nSeedCoarse << ", complete finest layers of neighbours around the seed "
         << (gap >= GREAT ? scalar(-1) : gap - 1) << " (" << nPass << " passes)" << endl;
+    reduce(seedMin, minOp<vector>());
+    reduce(seedMax, maxOp<vector>());
+    if (nSeedCoarse > 0)
+    {
+        Info<< "slInterfaceStencilRefinementBand: the seed cells below the finest"
+            << " level have their centres in the box " << seedMin << " " << seedMax
+            << "; psi in the internal field from " << gMin(psi)
+            << " to " << gMax(psi) << endl;
+    }
 
     forAll(b, c)
     {

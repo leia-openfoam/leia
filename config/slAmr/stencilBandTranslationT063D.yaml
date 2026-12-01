@@ -1,0 +1,64 @@
+# ============================================================================
+# THE BAND BY THE RULE OF THE SUPERVISOR ON A TRANSLATION, END TIME 0.6 (2026-12-01).
+# This file is config/slAmr/stencilBandTranslation3D.yaml with END_TIME 0.6 in place of 1.0. The
+# header of config/slAmr/stencilBandTranslation3D.yaml holds the reason of the study and
+# the pre-registered read-out S1, S2, S3, which applies here without a change.
+# WHY THE END TIME CHANGED. MEASURED 2026-12-01 on the run with END_TIME 1.0 (band
+# interfaceStencil, 1 guard layer, Co 0.3): at t = 0.954 the level set at the outflow
+# wall x = 2 is unstable (psi from -3.1 to 7.2 in the cells with x from 1.91 to 2.0, over
+# the whole wall; the exact field is between -0.15 and 1.7). The time is the time at
+# which the middle refinement level of the band reaches the outflow wall. The band then
+# refines the false sign changes, and the volume error at T is 62 %. The defect is the
+# fit at a wall with a refinement transition (known: concepts/sl-wall-boundary-treatment),
+# and it is a defect of the SETUP of the study, not of the band. The studies with
+# END_TIME 1.0 are void (folders renamed _VOID_outflowWall_2026-12-01).
+# With END_TIME 0.6 the sphere centre moves from x = 0.5 to x = 1.1. The widest band
+# (5 guard layers: 10 finest layers, the middle level to 10 + 11*2 = 32 finest cell sizes
+# from the seed) ends at x = 1.1 + 0.15 + 32/64 = 1.75, which is 0.25 before the wall.
+# The run has 154 steps at Co 0.3 and 533 steps at Co 0.075.
+# ADDED READ-OUT S0 (before the run): psi stays between -0.16 and 1.75 in every arm (the
+# log line of the band prints the range when a seed cell is below the finest level; the
+# end fields are checked). An arm that fails S0 is void.
+# ============================================================================
+study_name: stencilBandTranslationT063D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [rigidMotionProfile]
+  N_CELLS: ['16']
+  CFL: ['0.3', '0.075']
+  END_TIME: ['0.6']
+  OSCILLATION: ['off']
+  END_REFERENCE: [translate]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['1', '3', '5']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

@@ -83,6 +83,43 @@
 # LEAN OUTPUT. keep_fields: last acts only on a parallel case; this study is serial,
 # so the key is without effect here. PURGE_WRITE 2 keeps at most two written times.
 #
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-n at abc94fcf, serial; curation:
+#   workflow/scripts/make_curvature_band_table.py <band study> <uniform study>).
+#   The 16 cases and the 4 cases of the uniform twin ran. Every mesh rule passed.
+#   MEASURED finest layers (fineLayersWorst), arms 4 | 5 | 6 | 8 requested:
+#     N = 32: 4.94 | 6.20 | 6.20 | 8.40    N = 52:  4.24 | 5.38 | 6.44 | 8.83
+#     N = 80: 4.75 | 6.05 | 6.05 | 8.42    N = 128: 4.17 | 5.35 | 6.52 | 8.81
+#   1. The four band arms have the SAME errors to every printed digit, at every rung,
+#      for every row of the CSV but the two rows fvmDivGradAlpha (a model with a
+#      linear solve; they differ in the seventh digit) (solverCellCentreInverse: E_L1 6.282e-2, 2.330e-2,
+#      9.293e-3, 3.846e-3; E_L2 8.016e-2, 3.107e-2, 1.269e-2, 5.263e-3; force-weighted
+#      L2 8.149e-2, 3.127e-2, 1.327e-2, 5.202e-3; fitted orders over N = 52, 80, 128:
+#      2.00, 1.97, 1.99). A band of 4.2 measured finest layers on each side is enough
+#      for the delivered face curvature of the force on a static field. The prediction
+#      "a larger error at N_band = 4" is FALSIFIED.
+#   2. Against the uniform twin as it ran: force-weighted L2 ratio 0.99998 to 1.00000;
+#      E_L1 ratio 1.014, 1.019, 1.015, 1.027; E_L2 ratio 1.014, 1.015, 1.011, 1.016;
+#      orders within 0.01. The prediction (within 5 %, order within 0.3) HOLDS.
+#   3. The 1 % to 3 % of item 2 is NOT an effect of the mesh. Cause, MEASURED cell by
+#      cell at N = 32: the uniform twin has 28 more cells with 0 < alpha < 1 (cells that
+#      the plane cuts at a corner, without a sign change of psi across a face) and so 66
+#      more active faces. leiaSetFields computes the narrow band BEFORE it sets psi. In
+#      the uniform twin 0/psi is the file of 0.org at that time (every cell is in the
+#      narrow band, every cell gets the plane). In the band cases the mesh rule has set
+#      psi already, the workflow calls leiaSetFields a second time, and the narrow band
+#      is the sign-change set (the cells cut at a corner are left at 0 or 1).
+#      CONTROL: the uniform cases with a second leiaSetFields call (copy
+#      slAmrCurvatureSphere3D_secondSetFields) give the errors of the band arms to 10
+#      digits at every rung (one difference in the tenth digit at N = 52). With matched
+#      pre-processing the band meshes and the uniform mesh give the same curvature.
+#   4. Found on the way, OPEN: the sign-change narrow band does not hold the cells that
+#      the interface cuts at a corner (the FIXME in signChangeNarrowBand.C). In a solver
+#      run the phase indicator of those cells is 0 or 1. Size at N = 32 on this sphere:
+#      6.5e-5 of the volume (the error of the linear plane is 2.6e-2). It acts on a
+#      uniform mesh and on an adapted mesh in the same way.
+#   This study has no transport: the guard layer and the travel layer are measured by
+#   the kinematic studies (config/slAmr/stencilBand*.yaml).
 #   snakemake --workflow-profile profiles/slurm --configfile config/slAmr/curvatureSphereBand3D.yaml
 study_name: slAmrCurvatureSphereBand3D
 case: 3Ddeformation
