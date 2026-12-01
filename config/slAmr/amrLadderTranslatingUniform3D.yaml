@@ -34,6 +34,10 @@
 # error) of the uniform mesh, with first-order velocity mapping and the old start state.
 #
 # RESULT: in the header of config/slAmr/amrLadderStationaryAmr3D.yaml (2026-12-01).
+#
+# VOID (2026-12-01): the droplet starts at the box centre and its front ends 1 mm from the
+#   outlet; the late growth of these runs is that setup (config/slAmr/amrTranslatingUpstreamAmr3D.yaml).
+#   Folders renamed _VOID_outletProximity_2026-12-01.
 # ============================================================================
 study_name: amrLadderTranslatingUniform3D
 case: translatingDroplet3D

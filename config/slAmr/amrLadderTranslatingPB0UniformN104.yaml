@@ -21,6 +21,10 @@
 # NOT A PROMOTION of PB0: the decision on the candidate is the supervisor's.
 #
 # RESULT: in the header of config/slAmr/amrLadderTranslatingPB0Amr3D.yaml (2026-12-01).
+#
+# VOID (2026-12-01): the droplet starts at the box centre and its front ends 1 mm from the
+#   outlet; the late growth of these runs is that setup (config/slAmr/amrTranslatingUpstreamAmr3D.yaml).
+#   Folders renamed _VOID_outletProximity_2026-12-01.
 # ============================================================================
 study_name: amrLadderTranslatingPB0UniformN104
 case: translatingDroplet3D

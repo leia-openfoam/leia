@@ -9885,3 +9885,20 @@ fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the 
    this reason since 2026-09-01). The 3D template now takes the droplet x from
    `DROPLET_CENTRE_X` (same rendered entry with offset 0), and the discriminator with the
    droplet 1.5 mm upstream runs (`amrTranslatingUpstream*`, prediction U1 in the header).
+6. **The cause of the late growth: the outlet** (MEASURED, `amrTranslatingUpstream*`, droplet
+   started 1.5 mm upstream, N = 60 and 80 complete, N = 104 running). The late growth is gone:
+   largest velocity relative to the stream at T 7.9e-3 (N = 60) and 1.5e-2 m/s (N = 80), the
+   same in both arms (centred: 3.05 m/s). Adapted against uniform within 3.1 % in every metric,
+   orders equal to 0.06 (U2 PASS). U1 as written fails, because the corner-cell spikes (up to
+   0.14 m/s in single steps all through the run) were not excluded from its threshold.
+   RETRACTED: item 4 above ("the baseline method is not stable on the 3D translating droplet
+   over one radius of travel"): the growth was the setup. VOID (renamed
+   `_VOID_outletProximity_2026-12-01`): the translating arm of the ladder and the three PB0
+   translating studies. The ladder's translating rung is now the upstream study.
+   ALSO MEASURED: with the band signChange the shape, pressure-jump and travelled-fraction errors
+   grow from N = 60 to 80 in both arms (orders -0.97, -1.39, -1.95): the translating droplet does
+   not converge there; the corner-cell spikes are the candidate cause.
+   FOR THE SUPERVISOR: the translating arm of `config/gates/methodGate3D.yaml` has the same setup
+   (centred droplet, END_TIME 0.02 s): its front ends 1 mm from the outlet. Proposed: the arm
+   takes `DROPLET_OFFSET_X -1.5e-3`, as the 2D arm has done since 2026-09-01; every 3D gate
+   verdict on the translating arm before this change is then void.

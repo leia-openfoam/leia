@@ -20,6 +20,8 @@
 #       2e-2 m/s in every run (with the droplet centred: up to 3.05 m/s).
 #   U2  Amr against Uniform at N = 60 and 80: every metric of the gate vector within 5 %.
 #   FALSIFIED (U1) if the growth remains: then the cause is not the outlet distance.
+#
+# RESULT: in the header of config/slAmr/amrTranslatingUpstreamAmr3D.yaml (2026-12-01).
 # ============================================================================
 study_name: amrTranslatingUpstreamUniformN104
 case: translatingDroplet3D
