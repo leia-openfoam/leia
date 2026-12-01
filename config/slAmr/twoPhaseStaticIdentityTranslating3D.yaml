@@ -1,0 +1,43 @@
+# ============================================================================
+# IDENTITY GATE OF THE DYNAMIC MESH ROOTS IN THE TWO-PHASE SOLVER, TRANSLATING DROPLET
+# (2026-12-01). The twin of config/slAmr/twoPhaseStaticIdentity3D.yaml, whose header holds
+# the reason and the pre-registered read-out I1; it applies here without a change.
+# Translating droplet 3D, the smoke rung of config/gates/methodGate3D.yaml (N = 20,
+# END_TIME 7.6e-4, 4 ranks, TRANSLATION_SPEED 0.05), static mesh.
+# ============================================================================
+study_name: twoPhaseStaticIdentityTranslating3D
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['20']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['7.6e-4']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

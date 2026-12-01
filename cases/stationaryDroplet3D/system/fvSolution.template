@@ -514,6 +514,14 @@ levelSet
     semiLagrangian
     {
         reconstruction      @!SL_RECONSTRUCTION!@;
+
+        // Dynamic mesh only (DYNAMIC_MESH blastAMRgraded): the band of finest cells
+        // and the transfer of psi. A static mesh does not read these keys.
+        meshTransfer        @!SL_MESH_TRANSFER!@;
+        refinementBand      @!SL_REFINEMENT_BAND!@;
+        refinementBandLayers @!SL_REFINEMENT_BAND_LAYERS!@;
+        refinementBandGuardLayers @!SL_REFINEMENT_BAND_GUARD_LAYERS!@;
+        refinementBandResidualTolerance @!SL_REFINEMENT_RESIDUAL_TOL!@;
         correction          direct;
 
         // Foot-point integrator. taylor (default, historical) needs a velocity

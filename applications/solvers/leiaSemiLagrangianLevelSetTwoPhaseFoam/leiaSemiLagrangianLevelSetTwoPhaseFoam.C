@@ -76,6 +76,14 @@ Description
 // Semi-Lagrangian level-set advection.
 #include "slAdvection.H"
 #include "velocityExtension.H"
+// Dynamic mesh (AMR): the band of finest cells, the transfer of psi, and the exact
+// start profile of the initial adaptation.
+#include "slMeshTransfer.H"
+#include "slRefinementBand.H"
+#include "levelSetImplicitSurfaces.H"
+#include "profile.H"
+#include "IOobjectList.H"
+#include "ReadFields.H"
 
 // Geometric face liquid-area fractions -> consistent two-phase mass flux.
 #include "faceAreaFraction.H"
@@ -130,11 +138,16 @@ int main(int argc, char *argv[])
     #include "createDynamicFvMesh.H"
     #include "initContinuityErrs.H"
     #include "createDyMControls.H"
+
+    // Dynamic mesh only: the mesh is adapted to the start interface before any
+    // field exists (initialAdaptation.H). A static mesh does not enter the block.
+    #include "initialAdaptation.H"
     // Semi-Lagrangian fields FIRST: kappa must be registered before createFields
     // constructs the reconstructedCurvature force (its ctor looks kappa up).
     #include "createSLFields.H"
     #include "createFields.H"
     #include "createTransportFields.H"
+    #include "createDynamicMeshFields.H"
     #include "initCorrectPhi.H"
     #include "createUfIfPresent.H"
 
@@ -337,7 +350,20 @@ int main(int argc, char *argv[])
                     // TODO(TM): recover the fluid interface on refined mesh.
                 }
 
+                // Dynamic mesh: the band of psi^n for the mesh, and what the
+                // transfer of psi needs, before the mesh changes.
+                if (slDynamicMesh)
+                {
+                    refinementBand->calc(psi);
+                    meshTransfer->store(psi);
+                }
+
                 mesh.update();
+
+                if (slDynamicMesh && mesh.topoChanging())
+                {
+                    #include "rebuildAfterMeshChange.H"
+                }
 
                 if (mesh.changing())
                 {

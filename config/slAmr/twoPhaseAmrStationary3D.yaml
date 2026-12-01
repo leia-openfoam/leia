@@ -1,0 +1,73 @@
+# ============================================================================
+# FIRST RUNS OF THE DYNAMIC MESH IN THE TWO-PHASE SOLVER (2026-12-01). Three study files
+# share this header: twoPhaseAmrUniform3D (static uniform mesh N = 60, the control),
+# twoPhaseAmrNull3D (mesh dictionary blastAMRgraded with REFINE_LEVELS 0: the mesh is
+# dynamic and never refines) and twoPhaseAmrStationary3D (base 15 with two levels, finest
+# cell 1/60 of the box, band interfaceStencil with 1 and 3 guard layers, transfer
+# quadraticFit). Stationary droplet 3D, R = 1e-3 m in a box of 6e-3 m (R/h = 10 at the
+# finest level), the two-phase coupling of config/gates/methodGate3D.yaml, the
+# reconstruction of the case (uncachedQuadraticWeightedLeastSquares), END_TIME 7.6e-4 s
+# (70 steps of 1.0861e-5 s), 4 ranks: this is the 4-rank smoke of the port, not a result
+# on the method. N_CELLS is the FINE count (the time step follows it); blockMesh renders
+# N_CELLS/2^REFINE_LEVELS.
+# PRE-REGISTERED READ-OUT (before the run), from the droplet metrics CSV at the last step
+# and from the log:
+#   A0  every arm completes its 70 steps (state from foam_log_state.sh, steps counted).
+#   A1  NULL: the largest velocity, the pressure jump error and the volume error of
+#       twoPhaseAmrNull3D differ from twoPhaseAmrUniform3D by less than 1e-3 relative.
+#       They need not be equal bit for bit: a dynamic mesh switches correctPhi on, and
+#       the load balance can change the decomposition.
+#   A2  ADAPTED: the initial adaptation ends with the finest level around the droplet;
+#       in every step the band reports no seed cell below the finest level and at least
+#       3 + 1 + guard complete finest layers.
+#   A3  ADAPTED: the largest velocity is within 10 % of the uniform control, and the
+#       pressure jump error and the volume error are within 10 % of it (the tolerance
+#       of the method gate). The static band of six layers reproduced the uniform mesh
+#       on this case (concepts/static-local-refinement, 2026-09-04); a droplet at rest
+#       does not move the band, so the same is expected.
+#   FALSIFIED (A1) if the null run differs by more than 1e-3: the dynamic mesh root
+#   changes the solution without a change of the mesh. FALSIFIED (A3) if an adapted arm
+#   is outside 10 %: then the start on the adapted mesh or the first mesh changes
+#   disturb the balance, and the next step is the comparison with the static band.
+# THIS FILE: the adapted runs, base 15 with two levels, 1 and 3 guard layers.
+# ============================================================================
+study_name: twoPhaseAmrStationary3D
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['1', '3']
+  SL_MESH_TRANSFER: [quadraticFit]
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['7.6e-4']
+  WRITE_INTERVAL: ['0.0025']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
