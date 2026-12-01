@@ -19,6 +19,17 @@
 #   FALSIFIED if the largest band gradient is above 1e3 or the shape error at T is above
 #   its N = 128 value: the wall treatment with exact data does not carry the shear flow to
 #   this resolution.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-f, binaries of f98035d7, np 16,
+# 16 664 s, 2686 steps).
+#   Shape error 9.5344e-3 at T/2 (t = 1.509) and 1.2087e-4 at T; volume error 4.26e-3 and
+#   1.91e-5. The largest |grad psi| in the narrow band over the run is 6.0 (at T/2).
+#   Gradient error against the exact gradient at T (gradError.csv): 1.04e-4 (L1).
+#   V5 PASS. V6 PASS: order 2.70 at T from N = 128. V7 PASS: order 2.00 at T/2.
+#   The ladder of the quadratic level set with the wall treatment and exact inflow data,
+#   N = 32, 64, 128, 256: 7.60e-1, 1.58e-1, 3.80e-2, 9.53e-3 at T/2 (orders 2.27, 2.05, 2.00)
+#   and 3.72e-2, 5.47e-3, 7.88e-4, 1.21e-4 at T (orders 2.77, 2.80, 2.70).
+#   With the kept-inflow rule (no data) the same rung has 1.205e-4 at T.
 # ============================================================================
 study_name: exactShearWallN256
 case: 3Dshear

@@ -11,6 +11,10 @@ shear flow,exactShearWall3D,quadratic,128,0.0078125,E_HALF,1.51203144771,0.03801
 shear flow,exactShearWall3D,quadratic,128,0.0078125,E_FINAL,3.0,0.000787568259135,2.7971585237433843
 shear flow,exactShearWall3D,distance,128,0.0078125,E_HALF,1.51203144771,0.0810466176832,1.5374495845063876
 shear flow,exactShearWall3D,distance,128,0.0078125,E_FINAL,3.0,0.00210525646789,3.080895490974787
+shear flow,exactShearWallN256,quadratic,256,0.00390625,E_HALF,1.50855818176,0.0095344428574,1.995310731519824
+shear flow,exactShearWallN256,quadratic,256,0.00390625,E_FINAL,3.0,0.000120867074572,2.703983675172415
+shear flow,,distance,256,0.00390625,E_HALF,,,
+shear flow,,distance,256,0.00390625,E_FINAL,,,
 deformation flow,exactDeformation3D,quadratic,32,0.03125,E_HALF,1.49674085388,3.49837700083,
 deformation flow,exactDeformation3D,quadratic,32,0.03125,E_FINAL,3.0,0.378938339673,
 deformation flow,exactDeformation3D,distance,32,0.03125,E_HALF,1.49674085388,2.36754539114,

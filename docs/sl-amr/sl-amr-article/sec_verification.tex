@@ -12,8 +12,9 @@
 %   32,256 of 33,280 wall cells   run log; header of config/slAmr/quadSphereRotationWallSource3D.yaml
 %   orders 2.0 and 2.1 in h       rotation_ladder.csv (O_ABS_E_L1, O_ABS_E_WALL_L1)
 %   2.8e-2, 2.1e-1                header of config/slAmr/paperShear3D.yaml (events 0, N = 64, 128)
-%   shear: orders 2.3, 2.1 (T/2), 2.8 (T), 1.2, 1.5; 48 times; 2.7 times
-%                                 exact_ladders.csv (exactShearWall3D), advection_ladders.csv
+%   shear: orders 2.3, 2.1, 2.0 (T/2), 2.7 to 2.8 (T), 1.2, 1.5; 48 times; 2.7 times
+%                                 exact_ladders.csv (exactShearWall3D, exactShearWallN256),
+%                                 advection_ladders.csv
 %   1e4 (two runs: 9.7e3, 1.5e4); "solution is lost"
 %                                 RESULT blocks of config/slAmr/shearKeptInflow3D.yaml, exactShear3D.yaml and
 %                                 paperShearUnitCubeN256.yaml (largest band |grad psi|; shape
@@ -190,14 +191,14 @@ deformation is the largest, and at $T$.
 The shear flow enters and leaves the domain through the boundaries $z = 0$ and $z = 1$.
 We compute it with the wall treatment of \cref{sec:walls} and prescribe
 \cref{eq:exact-characteristics} on the boundary faces, so that $\ls$ is exact where the
-flow enters, with $N \in (32, 64, 128)$. The velocity of the deformation flow vanishes on
+flow enters, with $N \in (32, 64, 128)$ and, for the quadratic function, $N = 256$. The velocity of the deformation flow vanishes on
 $\partial\Omega$, and the wall treatment gives practically the same errors as the standard
 boundary data there; we compute it with the least-squares fit and the standard boundary
 data, with $N \in (32, 64, 128, 256)$ at $T$ and $N \in (32, 64, 128)$ at $T/2$.
 
 In the shear flow, the shape error of the quadratic function converges with second order
-at $T/2$, with observed orders of $2.3$ and $2.1$ (\cref{tab:exact-ladders}). At $T$, the
-observed orders of $2.8$ exceed the second order: the reversal cancels most of the error
+at $T/2$, with observed orders of $2.3$, $2.1$ and $2.0$ (\cref{tab:exact-ladders}). At $T$, the
+observed orders of $2.7$ to $2.8$ exceed the second order: the reversal cancels most of the error
 at $T/2$, which is $48$ times the error at $T$ at $N = 128$. The signed distance converges
 with observed orders of $1.2$ and $1.5$ at $T/2$. The quadratic function has the smaller
 shape error at $T$ on every mesh, by $2.7$ times at $N = 128$, and at $T/2$ for

@@ -29,6 +29,23 @@
 #   I stopped the study after this arm (05:57Z) to run amrGradedBackAndForthB32 on its
 #   cores; the other five arms (N = 32, 64, and the signed distance, which is the level
 #   set of the linear line's own study) are queued again after it and are NOT read here.
+#
+# RESULT, ALL ARMS (MEASURED 2026-12-01, the five remaining arms ran after 06:50Z, same clone
+# and binaries). Shape error at T/2 | T, N = 32, 64, 128; controls below each line:
+#   quadratic  Taylor with the clip   2.559 | 9.95e-1    1.188 | 6.37e-1    3.276e-1 | 2.50e-1
+#              Taylor without it      3.583 | 1.57e-1    1.324 | 3.11e-2    3.458e-1 | 4.84e-3
+#              least-squares fit      3.498 | 3.79e-1    1.322 | 1.53e-1    3.524e-1 | 5.81e-2
+#   distance   Taylor with the clip   2.229 | 5.75e-1    1.029 | 1.34e-1    3.028e-1 | 5.67e-2
+#              Taylor without it      2.427 | 8.94e-2    1.062 | 2.13e-2    3.034e-1 | 3.35e-3
+#              least-squares fit      2.368 | 2.62e-1    1.063 | 1.02e-1    3.137e-1 | 3.68e-2
+#   C1 PASS. C3 FALSIFIED in every arm: the clip raises the error at T (by 6 to 52 times
+#   for the quadratic level set, by 6 to 17 times for the signed distance). At T/2 it
+#   lowers the error by 0 to 29 %.
+#   READING for the linear line as published (signed distance, with the clip): at T it has
+#   2.2, 1.3 and 1.5 times the error of the least-squares fit, and the orders 2.10 and
+#   1.25. Its high order between the coarse rungs comes from its large error on the
+#   coarsest mesh. The quadratic level set does not return with the clip (volume error
+#   1.0, 0.63, 0.25 at T).
 # ============================================================================
 study_name: linearQuadraticMatchedClip3D
 case: 3Ddeformation
