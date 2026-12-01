@@ -343,9 +343,15 @@ def materialize(base_case, tokens, out_dir, np_, mesh, mode, dims, case_name, in
     if mesh in ("hexRefined", "polyRefined") and refine_levels < 1:
         raise RuntimeError(f"[materialize] mesh: {mesh} needs REFINE_LEVELS >= 1 "
                            f"(got {refine_levels}); set it in axes_override")
-    if mesh in ("hex", "perturbed", "poly") and refine_levels != 0:
+    # A DYNAMIC mesh (DYNAMIC_MESH other than staticMesh, 2026-12-01) starts from the
+    # uniform base mesh N_CELLS/2^REFINE_LEVELS and refines REFINE_LEVELS times at run
+    # time (the mesh dictionary reads the token as maxRefinement): N_CELLS is the FINE
+    # count there as on a statically refined mesh, so the levels are allowed.
+    dynamic_mesh = str(tokens.get("DYNAMIC_MESH", "staticMesh")) != "staticMesh"
+    if mesh in ("hex", "perturbed", "poly") and refine_levels != 0 and not dynamic_mesh:
         raise RuntimeError(f"[materialize] mesh: {mesh} is uniform but REFINE_LEVELS="
-                           f"{refine_levels}; use mesh: hexRefined | polyRefined")
+                           f"{refine_levels}; use mesh: hexRefined | polyRefined, or a "
+                           "dynamic mesh (DYNAMIC_MESH)")
         try:
             current = int(tokens["N_NON_ORTHOGONAL_CORRECTORS"])
         except (TypeError, ValueError) as exc:
