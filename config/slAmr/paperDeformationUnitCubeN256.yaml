@@ -38,9 +38,10 @@
 #   gradient metrics differ by at most 1.6e-11 relative, and the volume error differs in
 #   the rows where it is at the size of round-off (5e-14, by 7e-18 absolute). Not
 #   decided: whether the difference comes from the binaries (92d8b077 against 5c3ca7b8) or
-#   from the parallel run. By the rule written above, the ladder N = 32, 64, 128 is run
-#   again on the present binaries (queued after the wall studies); the values of the
-#   table do not depend on it in the digits that the pre-print prints.
+#   from the parallel run. By the rule written above, the ladder N = 32, 64, 128 is to be
+#   run again on the present binaries. NOT DONE on 2026-12-01: its cores went to
+#   amrGradedDeformationB64. The values of the table do not depend on it in the digits
+#   that the pre-print prints.
 # ============================================================================
 study_name: paperDeformationUnitCubeN256
 case: 3Ddeformation

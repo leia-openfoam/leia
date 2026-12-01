@@ -1,0 +1,61 @@
+# ============================================================================
+# THE DEFORMATION FLOW WITH THE FINEST CELL 1/256 ON THE GRADED DYNAMIC MESH (2026-12-01).
+# The config equals amrGradedDeformationB32 (band interfaceGraded, mesh blastAMRgraded,
+# unit-cube fit with ghost cells, transfer quadraticFit, exact reference at T/2 and T); the
+# base mesh is N = 64 (finest cell 1/256), and only the quadratic arm runs.
+# WHY. The error of this flow is the resolution of the sheet at T/2 (STATUS 11.47 A, E1):
+# 1.32 and 3.52e-1 at N = 64 and 128 against the exact field, order 1.91. The remedy is
+# resolution, and the dynamic mesh is the way to get it: this run has the finest cell of
+# the uniform mesh N = 256 (16.8 million cells).
+# CONTROLS: the uniform mesh N = 256 at T, 1.750e-2 (paperDeformationUnitCubeN256; it has no
+# value at T/2); the uniform mesh N = 128 at T/2 | T, 3.524e-1 | 5.813e-2.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL:
+#   X1  the run completes; the step count is within 2 % of the uniform run N = 256 (4069).
+#   X2  at T/2 the shape error is below 0.5 times the value of the uniform mesh N = 128
+#       (below 1.76e-1; the order 1.91 predicts 9.4e-2).
+#   X3  at T the shape error is at most 1.5 times the uniform mesh N = 256 (2.63e-2).
+#   X4  reported: the mean and the largest cell count against 16 777 216.
+#   FALSIFIED if at T/2 the shape error is above the value of the uniform mesh N = 128:
+#   the adapted mesh gains nothing from its finest level on this flow.
+# ============================================================================
+study_name: amrGradedDeformationB64
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceGraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
