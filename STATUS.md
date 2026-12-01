@@ -9867,3 +9867,11 @@ fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the 
    difference. The baseline method is not stable on the 3D translating droplet over one radius
    of travel at R/h = 10 to 17. Diagnostic running: the same ladder with the narrow band
    `pointSignChange` (`amrLadderTranslatingPB0*`, prediction P1 to P3 in the header).
+7. **The local zone on the shear flow** (`wallBandShear3D`, one case: finest 1/128, signed
+   distance): DESTROYED. Shape error 0.53 at T/2 and 1.72 at T (uniform 0.081 and 2.1e-3;
+   the uniform zone 0.081 and 2.7e-3); 6 steps with seed cells below the finest level; up to
+   1 327 wall cells per rebuild at a level edge. The walls of this flow are crossed by the
+   flow, so the result agrees with the outflow wall of the translation. NEGATIVE: the local
+   zone is not usable with the present wall operators on walls that the flow crosses. Route
+   (a) of item 6 (local zone only on walls without flow through them) stays possible; route
+   (b) (a stable treatment of the wall cell at a level edge) is the general one.

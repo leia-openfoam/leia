@@ -33,6 +33,20 @@
 #       uniform zone (1.10, 1.01, 4.47, 1.28). The count of wall cells that the tensor
 #       treatment rejects ("other cell size") is reported: they are the wall cells at a
 #       level edge.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-y, binaries of b2ed04d0, 16 ranks). ONE case ran:
+#   base 32 (finest 1/128), signed distance. The cases base 16 and base 32 quadratic did not run
+#   (their folders were deleted before a restart of the chain, and the workflow did not make
+#   them again); they are not needed for the reading below.
+#   COMPLETED, 1362 steps. Shape | volume error at T/2 (t = 1.512): 5.3178e-1 | 4.7800e-1; at T:
+#   1.7203 | 1.6645 (uniform wall-treated N = 128: 8.105e-2 at T/2, 2.105e-3 at T; the uniform
+#   wall zone amrWallZoneShear3D: 8.0896e-2 | 2.6993e-3). 6 steps with seed cells below the
+#   finest level; up to 1 327 wall cells per rebuild at a level edge (rejected by the tensor
+#   treatment), up to 36 742 wall cells with the base fit; mean cells 607 000 (29 % of 128^3);
+#   wall clock 2 749 s.
+#   B2 FAILS: the local wall zone destroys the shear solution (800 times the uniform error at T).
+#   With the walls that the flow crosses (inflow and outflow), level edges on those walls are
+#   unstable, as on the outflow wall of the translation.
 # ============================================================================
 study_name: wallBandShear3D
 case: 3Dshear
