@@ -1,0 +1,68 @@
+# ============================================================================
+# CANDIDATE, DISCRIMINATOR: THE PERIODIC VELOCITY SPIKES OF THE TRANSLATING DROPLET AND
+# THE CELLS THAT THE INTERFACE CUTS AT A CORNER (2026-12-01). Translating droplet 3D,
+# uniform static mesh N = 60, 369 steps (2 cells of travel), 4 ranks: the config of
+# twoPhaseAmrTranslatingUniform3D with ONE change: NARROW_BAND pointSignChange (new
+# class: the cells that share a point with a cell of the other sign).
+# MEASURED on the control (signChange band, same day):
+#   - the largest velocity relative to the stream grows by a factor of 9 to 27 in ONE
+#     step at the steps 2, 47, 83, 118, 140, 232, 267, 302, 325: four events per cell of
+#     travel (185 steps), to at most 1.30e-1 m/s (stream 0.05 m/s);
+#   - at each event the phase volume changes by 2e-14 to 1.5e-13 m^3 in one step (the
+#     median change per step is 4.6e-15) and rhoClipL1 rises from 1e-12 to 1e-4;
+#   - the event of step 2 falls from 1.64e-2 to 3.8e-4 m/s when leiaSetFields writes
+#     the start volume fraction with the sign-change band (twoPhaseTranslatingStartAlpha3D).
+# HYPOTHESIS: the band signChange marks a cell only when psi changes its sign across a
+# face. A cell that the interface cuts at a corner is not in the band; its volume
+# fraction is 0 or 1 until a face neighbour changes its sign, and then it jumps. The
+# jump of the density enters the momentum equation with the stream velocity.
+# PRE-REGISTERED READ-OUT (before the run):
+#   P1  after step 1 no step has a growth of the largest relative velocity above 5 in
+#       one step (control: 9 steps).
+#   P2  the largest change of the phase volume in one step is below 5 times the median
+#       change (control: about 30 times), and rhoClipL1 stays below 1e-6.
+#   P3  the largest relative velocity of the run is below 1e-2 m/s (control 1.30e-1).
+#   FALSIFIED if the growth events stay at the same steps: then the cells cut at a
+#   corner are not the cause.
+#   REPORTED at the last step against the control: the largest relative velocity, the
+#   volume error, the centroid error, the Laplace pressure, the curvature error.
+# NOT A PROMOTION: one case, one resolution, a short horizon. A change of the default
+# band needs the 2D method gate and the decision of the supervisor.
+# ============================================================================
+study_name: twoPhaseTranslatingPointBand3D
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60']
+  NARROW_BAND: [pointSignChange]
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['4e-3']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
