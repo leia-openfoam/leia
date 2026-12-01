@@ -9775,3 +9775,23 @@ local branch `fix/update-once-per-time-index` of tmaric/blastAMR, applied on the
    with the dynamic arm without refinement (equal to 3e-5) stands, because both had it.
    The kinematic solver also advances the time index in its initial adaptation; it has no
    time scheme for psi, so its results are not affected.
+
+**R. The wall zone with the wall treatment on the shear flow (interface near the walls);
+the return of the lent cores; F2** (2026-12-01, 16:10Z).
+
+1. `amrWallZoneShear3D` (band `interfaceStencilAndWalls`, guard 3, `cubicLatticeWallTensor`,
+   exact inflow data, quadratic and distance level set, finest 1/64 and 1/128): every wall
+   cell uses the tensor interpolant, no seed cell below the finest level. Ratio to the
+   uniform wall-treated run at T/2 | T: 1/64 quadratic 1.01 | 1.10, distance 0.99 | 1.01;
+   1/128 quadratic 1.00 | 4.47, distance 1.00 | 1.28 (the graded wall band:
+   4.14, 1.09, 10.8, 2.76 at T). Prediction Z3 holds at every rung. Cost: 44 % of the
+   uniform cells at 1/128 (the graded wall band 19 %), because the wall zone takes the
+   finest level along all six walls when the band reaches one of them. OPEN: a zone
+   local to the part of the wall that the band reaches.
+2. Gate F2 of the time-index fix: the dynamic arms are within 4.5e-5 of the static arm at
+   every step (3e-9 at step 70; before the fix 6e-3), and the static arms differ from each
+   other by the same 4.5e-5: the decomposition floor at N = 60 over all steps. The
+   registered 1e-5 fails; the floor I assumed (2e-7) was wrong.
+3. The lent cores 96-143 were returned at 15:51Z; the oscillating uniform rungs N = 60 and
+   80 ran on my cores (`amrLadderOscillatingUniformLow3D`). The adapted ladder arms run on
+   the fixed binaries (`leia-amr-x`, chains M1 to M3).

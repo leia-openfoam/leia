@@ -21,6 +21,32 @@
 #       interfaceGradedAndWalls at both rungs and both level sets (below 4.14, 1.09, 10.8,
 #       2.76). FALSIFIED if a ratio at T is above the graded-and-walls ratio.
 #   Z4  reported: mean cells and wall clock against amrWallGradedShear3D.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-w at f5478693, 16 ranks, all four COMPLETED).
+#   Shape error at T/2 | T and the ratio to the uniform wall-treated run exactShearWall3D
+#   (quadratic N = 64: 1.576e-1 | 5.474e-3, N = 128: 3.801e-2 | 7.876e-4; distance N = 64:
+#   2.353e-1 | 1.781e-2, N = 128: 8.105e-2 | 2.105e-3):
+#     finest 1/64,  quadratic  1.5913e-1 | 6.0353e-3   1.01 | 1.10   (graded walls 1.35 | 4.14)
+#     finest 1/64,  distance   2.3339e-1 | 1.7950e-2   0.99 | 1.01   (graded walls 0.98 | 1.09)
+#     finest 1/128, quadratic  3.7943e-2 | 3.5201e-3   1.00 | 4.47   (graded walls 0.93 | 10.8)
+#     finest 1/128, distance   8.0896e-2 | 2.6993e-3   1.00 | 1.28   (graded walls 1.02 | 2.76)
+#   The "T/2" rows of these runs are at t = 1.516 (1/64) and 1.512 (1/128), against 1.496 of
+#   the uniform runs: near the extremum of the deformation, but not the same instant.
+#   Z1 PASS: every wall cell uses the tensor interpolant (0 with the base fit in every
+#     rebuild); no seed cell below the finest level; complete finest layers 7 to 8.
+#   Z2 PASS (within 10 % at T/2, all four).
+#   Z3 PASS: at T every ratio is below that of interfaceGradedAndWalls (1.10 < 4.14,
+#     1.01 < 1.09, 4.47 < 10.8, 1.28 < 2.76). The quadratic level set at 1/128 still has
+#     4.47 times the uniform error at T.
+#   Z4: mean cells 201 500 (1/64; 77 % of the uniform 262 144) and 918 000 (1/128; 44 % of
+#     2 097 152), against 96 700 and 397 000 for interfaceGradedAndWalls. The wall zone is at
+#     the finest level (the band reaches the walls): 151 552 and 692 224 zone cells. Wall
+#     clock at 1/128: 3 912 s and 3 757 s.
+#   READING: the wall zone gives the wall treatment its 27 points at one level and keeps
+#   the interface errors at the uniform values at T/2; at T it halves the deficit of the
+#   graded wall band, at a cost of 2.3 times its cells. A zone that is local to the part of
+#   the wall that the band reaches would remove most of that cost; it needs the transition
+#   inside the zone to stay out of the wall stencils (OPEN).
 # ============================================================================
 study_name: amrWallZoneShear3D
 case: 3Dshear
