@@ -30,6 +30,20 @@
 #   F3  a dynamic run with refinement still adapts in its first step (the refinement of
 #       blastAMR is forced at timeIndex <= 1).
 #   FALSIFIED if F1 or F2 fails: then another difference of the dynamic start remains.
+#
+# RESULT OF THE FIX (2026-12-01, tree leia-amr-x at 25ce7d80, blastAMR 89675c7 on the host =
+#   e0c8e00 of the laptop branch).
+#   F1 PASS: every field at step 1 equal between the static and the dynamic run (serial);
+#     at step 2 U differs by 7e-12 relative (before the fix: 32 %).
+#   F2 (twoPhaseAmrCorrectPhi3D on the fixed binaries, 4 ranks, 70 steps): the dynamic arms
+#     are within 4.5e-5 of the static default arm at every step, and at step 70 within
+#     3e-9 (6.71144135e-4 against 6.71144137e-4; before the fix +6.0e-3). As registered
+#     (1e-5) F2 FAILS. The in-matrix controls show why: the static arms differ from each
+#     other by up to 4.5e-5 as well (static off 4.49e-5, static on 1.15e-5), because the
+#     scotch decomposition changes from run to run. My assumed floor (2e-7) was the value
+#     at the last step of N = 20; the floor over all steps at N = 60 is about 4.5e-5. The
+#     dynamic arms are at that floor.
+#   F3: read from the adapted ladder arms (amrLadder*Amr3D on leia-amr-x).
 # ============================================================================
 study_name: twoPhaseAmrNullFields3D
 case: stationaryDroplet3D
