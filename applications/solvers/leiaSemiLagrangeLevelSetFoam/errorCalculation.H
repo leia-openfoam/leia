@@ -126,7 +126,9 @@ volScalarField alpha0
 {
     const scalar refDiff = gSumMag(psi0.primitiveField() - psi.primitiveField());
     Info<< "Error reference: "
-        << (refDiff > 0
+        << (characteristicReference
+            ? "characteristic (the exact field at the report time)"
+            : refDiff > 0
             ? "psiEnd/alphaEnd (the exact end state of the case)"
             : "the initial fields (valid only for a flow that returns to its start)")
         << nl << endl;

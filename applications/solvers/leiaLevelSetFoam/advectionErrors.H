@@ -120,5 +120,8 @@ void reportErrors
             << runTime.elapsedClockTime() << "," 
             << maxCoNum << ","
             << maxSumVolFlux << "\n";
+        // Each row reaches the file at once (since 2026-12-01): with reports at
+        // write times only, the rows of a long run stayed in the buffer to its end.
+        os.flush();
     }
 }
