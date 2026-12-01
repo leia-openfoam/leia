@@ -20,6 +20,18 @@
 # NOTE. The patch value traces its characteristics again when the faces of a patch change
 # (characteristicProfileFvPatchScalarField.C, since this commit); with the wall layers at
 # the finest level this happens in the initial adaptation and after a redistribution.
+#
+# RESULT, BASE 16 (MEASURED 2026-12-01, FE host, clone leia-amr-i, binaries of 39eb8353,
+# np 16; base 32 is added when it lands). Finest cell 1/64, shape error at T/2 | T (ratio
+# to the control exactShearWall3D, N = 64), mean cell count (uniform 262 144):
+#   quadratic 2.1273e-1 | 2.2655e-2 (1.35, 4.14)   96 700 cells; band gradient at most 12.9
+#   distance  2.3121e-1 | 1.9334e-2 (0.98, 1.09)   95 700 cells; band gradient at most 6.9
+#   Q1 PASS at this rung (703 steps; 0 wall cells with the fit of the base class).
+#   Q2 PASS for the distance, FAILS for the quadratic arm, and the falsifier (3 times) is
+#   met for it. Q3 PASS for the distance, FAILS for the quadratic arm (1.35).
+#   Against the graded band with the unit-cube fit (amrGradedShear3D, 4.23e-2 and 2.64e-2 at
+#   T): the wall treatment with exact data and the wall layers lower the error at T by
+#   1.9 times (quadratic) and 1.4 times (distance), at 1.8 times the cells.
 # ============================================================================
 study_name: amrWallGradedShear3D
 case: 3Dshear

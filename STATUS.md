@@ -9136,3 +9136,55 @@ header).
    its characteristics again when the faces of a patch change; the mesh dictionary
    `blastAMRgraded` is a template with the token `AMR_ADAPT_INTERVAL` (default 1).
 
+**H. The graded band with walls, the adaptation interval, the complete configuration, the
+pre-print** (2026-12-01, 03:15Z to 03:45Z).
+
+1. **The dynamic mesh at base 32, quadratic** (MEASURED). Deformation, finest 1/128, shape
+   error at T/2 | T (ratio to uniform 3.52e-1 | 5.81e-2), mean cells: band `interface`
+   6 layers 4.58e-1 | 1.49e-1 (1.30, 2.57), 297 000; 12 layers 3.87e-1 | 8.87e-2 (1.10,
+   1.53), 505 000; band `interfaceGraded` 4.44e-1 | 1.12e-1 (1.26, 1.92), 250 000 (12 %).
+   N3 PASS (12 layers: 0.595 of the 6-layer error at T). H2 FAILS for the graded band on
+   both profiles at this rung; the graded band has 0.75 of the error of the band
+   `interface` at T with 0.84 of its cells. The gap to the uniform mesh at T grows with
+   the resolution (1.34 to 1.92, quadratic).
+2. **Shear flow, graded band, finest 1/128, quadratic** (MEASURED, `amrGradedShear3D`):
+   5.20e-2 | 1.06e-2 at T/2 | T against uniform 5.26e-2 | 7.80e-4: 0.99 and 13.6 times. The
+   uniform error at T of this flow is 67 times below its error at T/2; the adapted mesh
+   adds about 1e-2 at T and nothing visible at T/2.
+3. **The graded band with the wall layers** (MEASURED, `wallGradedRotationAmr3D`): the
+   adapted rotation along the walls has 4.0346e-5 (uniform 4.0307e-5) with 349 000 cells
+   in the mean; the first band with walls had 690 000 to 1 034 000. B3, B4 PASS. The hook
+   of the graded band is inert (`gradedHookIdentityB16`: field and cell counts equal).
+4. **Adaptation in every third step** (MEASURED, `amrGradedIntervalB32`): quadratic
+   4.44e-1 | 1.10e-1 in 672 s against 4.44e-1 | 1.12e-1 in 1573 s; distance
+   3.41e-1 | 5.64e-2 in 610 s against 3.41e-1 | 5.74e-2 in 1363 s. The same errors, 2.2 to
+   2.3 times faster. Y1 to Y3 PASS. The value floor(1/CFL) follows from the travel layer.
+5. **The complete configuration on the shear flow, base 16** (MEASURED,
+   `amrWallGradedShear3D`: wall treatment, exact inflow data, graded band with wall
+   layers): quadratic 2.13e-1 | 2.27e-2 (1.35 and 4.1 times the uniform wall-treated run),
+   distance 2.31e-1 | 1.93e-2 (0.98 and 1.09 times), 96 000 cells (37 %). Against the
+   graded band with the unit-cube fit the error at T falls by 1.9 and 1.4 times. The base
+   32 rung is running.
+6. **The kept-inflow rule at N = 256** (MEASURED, the run continues): at t = 0.63 the
+   largest band gradient over the run is 3.5 and the largest error of psi 0.88; the
+   destroyed run had 2.9e4 and 2.6e2 at these times. The instability of the boundary that
+   the flow enters is removed. The run with exact data is at t = 0.41 with 2.4.
+7. **The deformation flow at N = 256, gradient error against the exact gradient at T**
+   (MEASURED, `gradError.csv`): quadratic 1.10e-1 (order 0.96 from N = 128), distance
+   5.87e-2 (0.98).
+8. **A level indicator from face neighbours is NEGATIVE** (prototype): 1.32 times the
+   uniform error at 0.36 of the cells, worse than the graded band. The indicator must be
+   the residual of the fit. The class `interfaceResidual` computes that residual from
+   the 26-neighbour stencil of the reconstruction (91bfe961, a candidate with one
+   tolerance); its studies `amrResidualDeformationB16/B32` are running.
+9. **The pre-print draft is updated as a proposal** (f9ff8e81, 908e0653): the shear flow
+   with the wall treatment and exact inflow data, a new table of the shape error against
+   the exact solution at T/2 and T, the deformation ladder to N = 256, the statement that
+   the fit with zero-gradient data is unstable where the flow enters. `make
+   article-sl-amr` builds (19 pages, no undefined reference). To return to the text of
+   2026-11-30, revert f9ff8e81.
+10. **Cost note** (MEASURED): the wall-treated run takes 5 times the wall clock of the
+    unit-cube fit at N = 64 (145 s against 28 s) and about 2 times at N = 256 (6 s
+    against 3.2 s per step). A performance item of `cubicLatticeWallTensor` (the boundary
+    state is collected for every cell in every step).
+

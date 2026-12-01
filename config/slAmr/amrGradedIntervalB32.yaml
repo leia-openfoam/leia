@@ -22,6 +22,17 @@
 #   Y3  the wall clock is at most 0.5 times that of the control.
 #   FALSIFIED if a shape error differs by more than 10 % from the control: the travel layer
 #   does not cover three steps, and the interval stays 1.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-j, binaries of 92be983f, np 16).
+# Shape error at T/2 | T, wall clock, changes of the mesh; control = interval 1:
+#   quadratic  4.4424e-1 | 1.1003e-1, 672 s, 766 changes in 2050 steps
+#              control 4.4390e-1 | 1.1159e-1, 1573 s   (+0.1 %, -1.4 %; 0.43 times the time)
+#   distance   3.4129e-1 | 5.6446e-2, 610 s, 760 changes in 2050 steps
+#              control 3.4114e-1 | 5.7369e-2, 1363 s   (+0.0 %, -1.6 %; 0.45 times the time)
+#   Y1 PASS. Y2 PASS. Y3 PASS. The falsifier is not met.
+#   VERDICT: at CFL 0.3 the mesh can adapt in every third step. The errors are the same
+#   and the run is 2.2 to 2.3 times faster. The value follows from the travel layer of
+#   the band: floor(1/CFL).
 # ============================================================================
 study_name: amrGradedIntervalB32
 case: 3Ddeformation

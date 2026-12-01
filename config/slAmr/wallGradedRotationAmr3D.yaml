@@ -18,6 +18,16 @@
 #   FALSIFIED if the run diverges, the volume error is above 1e-2, or the shape error is
 #   above 3 times the control: the graded band with wall layers does not carry the wall
 #   treatment.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-i, binaries of 39eb8353, np 16).
+#   B3 PASS: 1600 steps complete; the log line of the wall class has 0 cells with the fit of
+#   the base class in every step.
+#   B4 PASS: shape error 4.0346e-5 and volume error 4.4e-8 at T (uniform mesh N = 128:
+#   4.0307e-5 and 1.0e-7; band interfaceAndWalls: 4.0299e-5 and 1.1e-7).
+#   B5: 349 000 cells in the mean, 353 368 at most (band interfaceAndWalls with the mesh
+#   dictionary blastAMR: 690 000 to 1 034 000; uniform 2 097 152). Wall clock 1716 s.
+#   VERDICT: the graded band with the wall layers carries the wall treatment on the
+#   dynamic mesh with half the cells of the first band.
 # ============================================================================
 study_name: wallGradedRotationAmr3D
 case: 3DsphereRotation

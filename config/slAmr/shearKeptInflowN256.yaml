@@ -27,6 +27,18 @@
 # CHANGED during the run (2026-12-01, 02:42Z): I stopped the distance arm at N = 256 at
 # t = 0.10 (170 steps, largest band gradient 1.3) to free 16 cores for exactShearWallN256.
 # The quadratic arm continues; K4 and K5 are read from it.
+#
+# STATE at 03:43Z (MEASURED, the run continues; binaries of f98035d7, clone leia-amr-f):
+# quadratic, N = 256, 842 steps, t = 0.63: the largest |grad psi| in the narrow band over
+# the run so far is 3.5 (the destroyed run paperShearUnitCubeN256 had 217 at t = 0.42 and
+# 2.9e4 at t = 0.59); the largest error of psi is 0.88 at t = 0.49 (destroyed run: 7.6 at
+# t = 0.42). The growth at the inflow boundary does not appear.
+# K6 FAILS at tolerance 0, at round-off: the N = 64 arms equal shearKeptInflow3D bit for bit
+# in the row at T (shape error 5.48073176158e-3 and 1.77386239498e-2, volume error, largest
+# error of psi), but earlier rows differ in the volume error and the shape error at the
+# size of round-off, as in paperDeformationUnitCubeN256 (D2). Two parallel runs of this
+# solver on two builds are equal in the printed results and not bit for bit in every row;
+# the cause (binaries or the parallel run) is not decided.
 # ============================================================================
 study_name: shearKeptInflowN256
 case: 3Dshear
