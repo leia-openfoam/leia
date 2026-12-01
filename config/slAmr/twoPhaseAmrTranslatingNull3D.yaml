@@ -1,0 +1,70 @@
+# ============================================================================
+# DISCRIMINATOR FOR THE START KICK OF THE TRANSLATING DROPLET ON THE ADAPTED MESH
+# (2026-12-01). Two study files share this header: twoPhaseAmrTranslatingNull3D (mesh
+# dictionary blastAMRgraded with REFINE_LEVELS 0: a dynamic mesh that never refines,
+# uniform N = 60) and twoPhaseAmrTranslatingStatic3D (mesh: hexRefined, two levels, band
+# of 6 fine layers, built before the run; NO dynamic mesh). Translating droplet 3D as
+# in twoPhaseAmrTranslating3D, END_TIME 4.4e-4 s (40 steps), 4 ranks.
+# KNOWN before the run (MEASURED, same day, largest velocity relative to the stream):
+#   uniform N = 60, static:                  2.35e-4 at step 1, 1.64e-2 at step 2
+#   adapted, dynamic (twoPhaseAmrTranslating3D, 1 guard layer): 8.2e-5 at step 1,
+#     13.0 m/s at step 2, then a slow decay; the first mesh change of the time loop is
+#     at step 15. So the kick is not from a mesh change in the time loop.
+#   The stationary droplet on the same adapted mesh has no kick (1.9 % below the uniform
+#   mesh): the effect scales with the stream velocity.
+# QUESTION: which part makes the kick.
+#   X1 (null): if the kick at step 2 is above 10 times the uniform value, the dynamic
+#      mesh root itself (correctPhi, the face velocity Uf in the pressure equation) is
+#      the cause.
+#   X2 (static band): if the kick at step 2 is above 10 times the uniform value, the
+#      cause is the solver on a mesh with refinement transitions and a flow through
+#      them, and the dynamic mesh is not needed for it. The settled equivalence of the
+#      static band (concepts/static-local-refinement) was measured on the droplet at
+#      rest only.
+#   If neither arm has the kick, the cause is in the initial adaptation of the port
+#   (the start state on the adapted mesh).
+# No pass criterion: a discriminator. HYPOTHESIS written before the run: X2 has the
+# kick (a face quantity at the transition faces inside the droplet, where the density
+# is 1000 times the outer one, is not consistent with the flux).
+# THIS FILE: X1, the dynamic mesh that never refines.
+# ============================================================================
+study_name: twoPhaseAmrTranslatingNull3D
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['0']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['4.4e-4']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
