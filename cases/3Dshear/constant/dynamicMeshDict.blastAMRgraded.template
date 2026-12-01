@@ -27,13 +27,15 @@ nBufferLayers       0;
 nRefinementBufferLayers   0;
 nUnrefinementBufferLayers 0;
 
-// The mesh adapts in every step.
-refineInterval      1;
-unrefineInterval    1;
+// The count of time steps between two adaptations (token AMR_ADAPT_INTERVAL, default 1).
+// One layer of the band is the travel of the interface between two adaptations, so the
+// largest safe count is floor(1/CFL): 3 at CFL 0.3.
+refineInterval      @!AMR_ADAPT_INTERVAL!@;
+unrefineInterval    @!AMR_ADAPT_INTERVAL!@;
 
 // Load balancing (acts on more than one rank only); 0.2 is the default of blastAMR.
 balance             yes;
-balanceInterval     1;
+balanceInterval     @!AMR_ADAPT_INTERVAL!@;
 allowableImbalance  0.2;
 loadPolicy          cellCount;
 

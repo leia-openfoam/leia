@@ -1,0 +1,64 @@
+# ============================================================================
+# THE COST OF THE DYNAMIC MESH: ADAPTATION IN EVERY THIRD STEP (2026-12-01). The config equals
+# amrGradedDeformationB32 (base 32, finest cell 1/128, band interfaceGraded, both profiles);
+# one token changes: AMR_ADAPT_INTERVAL 3 (refinement, unrefinement and balancing in every
+# third time step).
+# WHY. MEASURED: the adapted run with the finest cell 1/128 has 226 000 cells in the mean
+# (11 % of the uniform mesh) and takes 1363 s on 16 cores; the uniform mesh N = 128 takes
+# about 460 s for the 1362 steps of the shear flow. One cell and step of the adapted run
+# costs about 18 times that of the static mesh, because every step changes the mesh and
+# every object of the transport is built again. DERIVED: one layer of the band is the
+# travel of the interface between two adaptations at CFL <= 1; at CFL 0.3 the interface
+# travels 0.9 cells in three steps, so the band also covers an adaptation in every third
+# step: floor(1/CFL) = 3. A step without a change of the mesh builds nothing again.
+# CONTROL: amrGradedDeformationB32 (interval 1, same binaries): distance, shape error at
+# T/2 | T 3.4114e-1 | 5.7369e-2, 1363 s; quadratic: its RESULT block.
+# PRE-REGISTERED READ-OUT (before the run):
+#   Y1  both arms complete, and the mesh changes in about one third of the steps.
+#   Y2  the shape error at T/2 and at T is within 3 % of the control, in both arms.
+#   Y3  the wall clock is at most 0.5 times that of the control.
+#   FALSIFIED if a shape error differs by more than 10 % from the control: the travel layer
+#   does not cover three steps, and the interval stays 1.
+# ============================================================================
+study_name: amrGradedIntervalB32
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceGraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

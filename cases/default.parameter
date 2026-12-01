@@ -363,6 +363,12 @@ DYNAMIC_MESH staticMesh; // constant/dynamicMeshDict of 3Dtranslation, 3Dshear, 
                         // | blastAMRgraded (the same, with the levels set by the band
                         // interfaceGraded alone; no buffer layers of the mesh).
                         // Measured: open, STATUS 11.44.
+AMR_ADAPT_INTERVAL 1;   // constant/dynamicMeshDict.blastAMRgraded: time steps between two
+                        // adaptations of the mesh (refinement, unrefinement, balancing).
+                        // 1 = every step (default, as every run before 2026-12-01). The
+                        // band holds one layer for the travel of the interface between
+                        // two adaptations, so the largest safe value is floor(1/CFL).
+                        // Measured: config/slAmr/amrGradedIntervalB32.yaml.
 SL_REFINEMENT_BAND interface; // levelSet.semiLagrangian.refinementBand, read on a dynamic
                         // mesh only: interface (default, the band of 6 finest layers around
                         // the interface, as before 2026-12-01) | interfaceAndWalls (in
