@@ -8,11 +8,34 @@
 // starts with the exact initial field on the adapted mesh. No function object runs
 // here, and nothing is written.
 {
+    // The mesh refines only at a time index that is a multiple of refineInterval of
+    // constant/dynamicMeshDict (default 1). So each pass advances the index to the next
+    // multiple; with the interval 1 this is the next index, as before 2026-12-01.
+    const label adaptInterval = max
+    (
+        label(1),
+        IOdictionary
+        (
+            IOobject
+            (
+                "dynamicMeshDict",
+                runTime.constant(),
+                mesh,
+                IOobject::MUST_READ,
+                IOobject::NO_WRITE,
+                false
+            )
+        ).getOrDefault<label>("refineInterval", 1)
+    );
     const label maxPasses = 8;
     label pass = 0;
     for (; pass < maxPasses; ++pass)
     {
-        runTime.setTime(runTime.value(), runTime.timeIndex() + 1);
+        runTime.setTime
+        (
+            runTime.value(),
+            (runTime.timeIndex()/adaptInterval + 1)*adaptInterval
+        );
         refinementBand->calc(psi);
         meshTransfer->store(psi);
         mesh.update();
