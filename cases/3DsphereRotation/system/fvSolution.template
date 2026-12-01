@@ -182,6 +182,7 @@ levelSet
         // slMeshTransfer): none | quadraticFit. Read on a dynamic mesh only.
         meshTransfer        @!SL_MESH_TRANSFER!@;
         refinementBand      @!SL_REFINEMENT_BAND!@;
+        refinementBandLayers @!SL_REFINEMENT_BAND_LAYERS!@;
 
         // ---- correction strategy (RTS slCorrector) ----
         //   direct             : one reconstruction pass. Use with the stable value-fitting

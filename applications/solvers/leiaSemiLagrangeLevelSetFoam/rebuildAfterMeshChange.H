@@ -26,6 +26,16 @@
     {
         phi0Ptr.reset(new surfaceScalarField("phi0", phi));
     }
+    // The flux and the velocity at the present time t^{n+1}, as on a static mesh
+    // at this point of the step. Until 2026-12-01 they kept the base amplitude
+    // here, and the time step of a reversed flow on a dynamic mesh came from the
+    // base flux: it stayed at its first value instead of following
+    // Co = maxCo (MEASURED: 1520 steps against 1046 of the uniform mesh,
+    // deformation flow, finest cell 1/64; deltaT constant in the log).
+    if (velocityModel->isOscillating())
+    {
+        velocityModel->oscillateVelocity(U, U0, phi, phi0Ptr(), runTime);
+    }
     if (traceFluxExtension)
     {
         velExtPtr.clear();

@@ -10,6 +10,12 @@
 #       finest cell size (finest 1/64 and 1/128; no uniform control at 1/256 at T/2).
 #   R3  the error at T/2 falls from the finest size 1/128 to 1/256 by at least 2 times.
 #   FALSIFIED if an arm diverges or R2 fails by more than 3 times.
+#
+# NOT COMPLETED (2026-12-01). The first arm that ran was base 64 with the quadratic profile
+# (845 000 cells, 937 of about 6000 steps in 43 minutes on 16 cores); I stopped it at
+# t = 0.43 to free its cores. The base 16 and 32 arms did not start. The question of this
+# study is taken by the amrBand* studies, which add the layer count as an axis and run on
+# the binaries with the corrected time-step law of the dynamic mesh.
 # ============================================================================
 study_name: exactAmrDeformation3D
 case: 3Ddeformation

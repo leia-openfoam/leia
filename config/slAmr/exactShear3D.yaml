@@ -18,6 +18,11 @@
 #       the ratio at N = 128 is the result that decides whether the corrected step is a
 #       remedy for a marginally resolved sheet (ratio below 0.7) or not.
 #   FALSIFIED: E1 if the plain arm at T differs by more than 5 %: the reference is wrong.
+#
+# CHANGED before the run (2026-12-01): the arm pointValueBackAndForth is removed. Its
+# question is answered by exactDeformation3D (the corrected step does not change the error
+# at T/2), and the cores serve the wall and AMR studies. The plain arms are the control of
+# exactShearWall3D (V4).
 # ============================================================================
 study_name: exactShear3D
 case: 3Dshear
@@ -35,7 +40,7 @@ axes_override:
   PROFILE: [quadraticSphere, signedDistance]
   ADVECTION: [semiLagrangian]
   PHASE_INDICATOR: [detrixheAslam]
-  SL_SCHEME: [pointValue, pointValueBackAndForth]
+  SL_SCHEME: [pointValue]
   END_REFERENCE: [characteristic]
   SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
   SL_FOOT_INTEGRATOR: [taylorCellGradient]

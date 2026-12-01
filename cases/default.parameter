@@ -367,6 +367,12 @@ SL_REFINEMENT_BAND interface; // levelSet.semiLagrangian.refinementBand, read on
                         // addition 2 finest layers at the domain boundary, so that no 2:1
                         // transition touches a wall; needed by cubicLatticeWallTensor on a
                         // dynamic mesh). Measured: STATUS 11.47.
+SL_REFINEMENT_BAND_LAYERS 6; // levelSet.semiLagrangian.refinementBandLayers: the finest cell
+                        // layers on each side of the interface (6 = the default of the
+                        // class, derived from the stencils). A token since 2026-12-01 for
+                        // ONE measurement, the band-width discriminator of the AMR deficit
+                        // on the deformation flow (config/slAmr/amrBand*.yaml); it is not
+                        // a setting to tune per case.
 SL_MESH_TRANSFER none;  // levelSet.semiLagrangian.meshTransfer: none | quadraticFit (psi on
                         // new child cells and merged cells from the quadratic fit, exact
                         // for a quadratic field). Read on a dynamic mesh only.

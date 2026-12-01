@@ -1,0 +1,78 @@
+# ============================================================================
+# THE BAND-WIDTH DISCRIMINATOR OF THE AMR DEFICIT, DEFORMATION FLOW (2026-12-01). Four study
+# files share this header: amrBandDeformationB16 (base N = 16, both profiles, 6, 12 and 24
+# layers), amrBandNullB16 (base N = 16, 64 layers: every cell at the finest level),
+# amrBandDeformationB32 (base N = 32, quadratic, 6 and 12 layers), amrBandDeformationB32L24.
+# The config equals exactAmrDeformation3D (blastAMR, two levels, transfer quadraticFit,
+# unit-cube fit with ghost cells, exact reference at T/2 and T); only the count of finest
+# layers on each side of the interface changes (SL_REFINEMENT_BAND_LAYERS, default 6).
+# The layer count is an INSTRUMENT here, not a setting to tune.
+# MEASURED before (amrDeformation3D, 6 layers, shape error at T): base 16 (finest 1/64)
+# quadratic 1.968e-1, distance 9.31e-2; base 32 (finest 1/128) quadratic 1.464e-1,
+# distance 7.74e-2. Uniform: N = 64 1.532e-1, 1.021e-1; N = 128 5.81e-2, 3.68e-2. The
+# adapted run with the finest cell 1/128 has the error of the uniform mesh N = 64.
+# TWO DIFFERENCES to those runs: (1) the time step. Until this commit the flux kept the
+# base amplitude after every change of the mesh, so the time step of an adapted run stayed
+# at its first value (1520 steps against 1046, 3125 against 2053); this commit sets the
+# flux to the present time (rebuildAfterMeshChange.H). (2) the binaries (this commit).
+# HYPOTHESIS (carry-in from the coarse region): the compression of this flow carries level
+# sets from outside the band into the stencils of the interface cells. Those values were
+# transported on cells 2 and 4 times larger, so the error at T follows a coarser level.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL at T/2 and at T:
+#   N1  NULL (amrBandNullB16): the step count is within 2 % of the uniform run N = 64
+#       (1046), and the shape errors at T/2 and T are within 2 % of exactDeformation3D
+#       N = 64 (quadratic 1.3217, 1.532e-1; distance 1.0634, 1.021e-1). If N1 fails, the
+#       adaptation itself (fit, transfer, flux on refined cells) changes the result, and
+#       N3 has no meaning until that is found.
+#   N2  the 6-layer arms take a step count within 5 % of the uniform run with the same
+#       finest cell (1046, 2053): the time-step law is the law of the static mesh.
+#   N3  the shape error at T falls with the layer count in every arm; at base 16 the
+#       24-layer arm is within 1.15 times the null arm; at base 32 the 12-layer arm is
+#       below 0.6 times the 6-layer arm.
+#   FALSIFIED if at base 16 the 24-layer arm is above 0.85 times the 6-layer arm at T: the
+#   deficit does not come from outside the band, and the next discriminator is the
+#   transition (ghost-cell fit and transfer).
+#   REPORTED without threshold: the 6-layer arms against amrDeformation3D (the effect of the
+#   time-step law; the CFL probe predicts a larger error for the larger Courant number),
+#   and the cell counts.
+# ============================================================================
+study_name: amrBandNullB16
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMR]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['64']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
