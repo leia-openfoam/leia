@@ -340,6 +340,36 @@ variant & error ratio at $T$ & cells \\
 \end{tabular}
 \end{table}
 
+\paragraph{Correction after the supervisor's remark (2026-12-01).} The supervisor stated:
+coarsening should have no impact on any error of the volume fraction, because the
+interface is within the uniformly refined region. The paragraph above names the
+compression as the path from the coarse cells to the interface. That path was a
+hypothesis, and it is incomplete. Three results (STATUS 11.47 L4):
+\begin{enumerate}
+\item \emph{The premise does not hold in every step} (\Meas{},
+\path{bandMarginDiagnostic3D}). The band class now prints in every step whether an
+interface-layer cell is below the finest level. In the adapted deformation run (finest
+$1/128$) this happens in 56 of 1685 steps, between $t=0.75$ and $2.75$, with up to 117 cells:
+where the sheet is under-resolved, new zero crossings of $\phi$ appear outside the band.
+Before $t=0.5$ it does not happen. This is a defect of the band rule.
+\item \emph{Where the premise holds, the coarse cells still reach the interface, without
+compression} (\Meas{}, prototype, translation of a signed-distance sphere): none at a
+Courant number of $0.3$, and $4.9$ times the uniform error at $0.075$.
+\item \emph{The cause is the centred stencil} (\Der{},
+\path{band_edge_upstream_mode.py}). The step reads the downstream neighbour. A disturbance
+that is held at the downstream edge of the band decays upstream by
+$q=(1-c)/(1+c)$ per cell, with the local Courant number $c$: after 6 layers $0.024$ at
+$c=0.3$, $0.41$ at $c=0.075$, $0.70$ at $c=0.03$. The band shields the interface only where
+the local Courant number is near the largest one.
+\end{enumerate}
+The compression adds a second path (\Der{}, \path{band_material_history.py}: at $T/2$ one
+third of the second neighbours of the interface hold material that started more than 6
+cells away), but a band that also follows the material does not help in the prototype.
+For the coupled solver this matters: near a droplet at rest the local Courant number is
+near zero, so the disturbance at the edge of the band must be small by itself (a quadratic
+level set of a sphere is exact on the coarse cells, and the adapted rotation equals the
+uniform run), or the edge needs a treatment.
+
 \paragraph{The graded band.} The class \texttt{interfaceGraded} keeps the same count of cell
 layers at every level: 6 finest layers, then 6 layers of the middle level, then the base
 level. The count is the stencil count of the existing band, so there is no new setting. The
