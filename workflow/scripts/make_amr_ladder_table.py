@@ -41,9 +41,13 @@ def vectors(dirs, arm, gate):
     out = {}
     for d in dirs:
         for c in sorted(glob.glob(os.path.join(d, "*_0*"))):
-            if not os.path.isdir(c):
+            if not os.path.isdir(c) or "VOID" in os.path.basename(c):
                 continue
             row = G.case_vector(c, arm, gate, {"tokens": {}}, SOLVER)
+            if row.get("state") == "MISSING" and row["N"] in out:
+                continue          # a case that never ran does not hide one that did
+            if row["N"] in out and out[row["N"]].get("state") == "COMPLETED" and row.get("state") != "COMPLETED":
+                continue
             out[row["N"]] = row
     return out
 
