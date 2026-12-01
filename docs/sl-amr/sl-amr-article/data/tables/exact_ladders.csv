@@ -1,0 +1,25 @@
+flow,study,arm,N,h,metric,time,value,order
+shear flow,exactShearWall3D,quadratic,32,0.03125,E_HALF,1.49598590322,0.760345618859,
+shear flow,exactShearWall3D,quadratic,32,0.03125,E_FINAL,3.0,0.0372247205203,
+shear flow,exactShearWall3D,distance,32,0.03125,E_HALF,1.49598590322,0.544595300845,
+shear flow,exactShearWall3D,distance,32,0.03125,E_FINAL,3.0,0.0780420728446,
+shear flow,exactShearWall3D,quadratic,64,0.015625,E_HALF,1.51606938166,0.157551932157,2.270827904680153
+shear flow,exactShearWall3D,quadratic,64,0.015625,E_FINAL,3.0,0.00547415163147,2.7655537148745912
+shear flow,exactShearWall3D,distance,64,0.015625,E_HALF,1.51606938166,0.235262840851,1.210911065181893
+shear flow,exactShearWall3D,distance,64,0.015625,E_FINAL,3.0,0.0178134060083,2.131288704311148
+shear flow,exactShearWall3D,quadratic,128,0.0078125,E_HALF,1.51203144771,0.038014011442,2.0512242678773815
+shear flow,exactShearWall3D,quadratic,128,0.0078125,E_FINAL,3.0,0.000787568259135,2.7971585237433843
+shear flow,exactShearWall3D,distance,128,0.0078125,E_HALF,1.51203144771,0.0810466176832,1.5374495845063876
+shear flow,exactShearWall3D,distance,128,0.0078125,E_FINAL,3.0,0.00210525646789,3.080895490974787
+deformation flow,exactDeformation3D,quadratic,32,0.03125,E_HALF,1.49674085388,3.49837700083,
+deformation flow,exactDeformation3D,quadratic,32,0.03125,E_FINAL,3.0,0.378938339673,
+deformation flow,exactDeformation3D,distance,32,0.03125,E_HALF,1.49674085388,2.36754539114,
+deformation flow,exactDeformation3D,distance,32,0.03125,E_FINAL,3.0,0.262129604033,
+deformation flow,exactDeformation3D,quadratic,64,0.015625,E_HALF,1.49759219944,1.32171540912,1.4042741987888683
+deformation flow,exactDeformation3D,quadratic,64,0.015625,E_FINAL,3.0,0.153176878609,1.3067645690493983
+deformation flow,exactDeformation3D,distance,64,0.015625,E_HALF,1.49759219944,1.06343863448,1.1546553003860884
+deformation flow,exactDeformation3D,distance,64,0.015625,E_FINAL,3.0,0.102118659148,1.3600337960618174
+deformation flow,exactDeformation3D,quadratic,128,0.0078125,E_HALF,1.50154113561,0.352373119384,1.9072357918878888
+deformation flow,exactDeformation3D,quadratic,128,0.0078125,E_FINAL,3.0,0.0581262827864,1.3979359897396169
+deformation flow,exactDeformation3D,distance,128,0.0078125,E_HALF,1.50154113561,0.313744406263,1.761075142612421
+deformation flow,exactDeformation3D,distance,128,0.0078125,E_FINAL,3.0,0.0367581304232,1.4741112040675879

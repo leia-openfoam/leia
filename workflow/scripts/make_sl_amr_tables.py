@@ -986,6 +986,90 @@ def _ladder_table(studies_dir, out, name, getter, keys, head):
     return True
 
 
+# The error against the EXACT field at T/2 and at T (endReference characteristic): the shear
+# flow with the wall treatment and exact inflow data, the deformation flow with the
+# unit-cube fit. Only the plain scheme (pointValue) enters.
+EXACT_REF_STUDIES = (("shear flow", ("exactShearWall3D", "exactShearWallN256")),
+                 ("deformation flow", ("exactDeformation3D",)))
+
+
+def _half_and_final(case):
+    """Shape error at the report time next to T/2 and at T of a run with the exact reference."""
+    rows = case_csv(case, SOLVER_CSV)
+    last = last_row(rows, "E_GEOM_ALPHA_REL") if rows else None
+    if last is None:
+        return None
+    t_end = _f(last.get("TIME"))
+    mid = [r for r in rows if _f(r.get("TIME")) is not None and _f(r.get("E_GEOM_ALPHA_REL")) is not None
+           and abs(_f(r["TIME"]) - 0.5 * t_end) < 0.05 * t_end]
+    if not mid:
+        return None
+    half = min(mid, key=lambda r: abs(_f(r["TIME"]) - 0.5 * t_end))
+    return {"TIME": t_end, "T_HALF": _f(half["TIME"]), "E_HALF": _f(half["E_GEOM_ALPHA_REL"]),
+            "E_FINAL": _f(last["E_GEOM_ALPHA_REL"])}
+
+
+def table_exact_ladders(studies_dir, out):
+    """T12: the shape error against the exact field at T/2 and at T with the observed orders,
+    arms: the quadratic level set and the signed distance."""
+    recs, metas, body = [], [], []
+    for flow, studies in EXACT_REF_STUDIES:
+        arms, study_of = {}, {}
+        for study in studies:
+            for case in study_cases(studies_dir, study):
+                tok, meta = load_params(case)
+                if str(tok.get("SL_SCHEME", "pointValue")) != "pointValue":
+                    continue
+                n, end = n_cells(tok), _f(tok.get("END_TIME"))
+                arm = PROFILE_ARM.get(str(tok.get("PROFILE")))
+                fe = _half_and_final(case)
+                if not n or arm is None or fe is None:
+                    continue
+                if end and abs(fe["TIME"] - end) > 1e-6 * end:
+                    note(f"{_rel(case)}: not at END_TIME, skipped")
+                    continue
+                if n in arms.get(arm, {}):
+                    continue
+                metas.append(meta)
+                arms.setdefault(arm, {})[n] = fe
+                study_of[(arm, n)] = study
+        if not arms:
+            continue
+        ns = sorted({n for a in arms.values() for n in a})
+        body.append(block_header(9, flow))
+        prev = {}
+        for n in ns:
+            row = [f"${n}$"]
+            for arm in ("quadratic", "distance"):
+                for key in ("E_HALF", "E_FINAL"):
+                    e = arms.get(arm, {}).get(n, {}).get(key)
+                    pe, pn = prev.get((arm, key), (None, None))
+                    o = order(pe, e, 1.0 / pn, 1.0 / n) if pe and e and pn else None
+                    row += [tex_num(e), tex_order(o)]
+                    recs.append({"flow": flow, "study": study_of.get((arm, n), ""), "arm": arm,
+                                 "N": n, "h": 1.0 / n, "metric": key,
+                                 "time": arms.get(arm, {}).get(n, {}).get(
+                                     "T_HALF" if key == "E_HALF" else "TIME"),
+                                 "value": e, "order": o})
+                    if e:
+                        prev[(arm, key)] = (e, n)
+            body.append(row)
+    if not recs:
+        note("exact_ladders: no data, table skipped")
+        return False
+    write_csv(os.path.join(out, "exact_ladders.csv"),
+              ["flow", "study", "arm", "N", "h", "metric", "time", "value", "order"], recs)
+    head = [["", r"\multicolumn{4}{c}{quadratic level set}",
+             r"\multicolumn{4}{c}{signed distance}"],
+            ["$N$", r"$\Eg(T/2)$", "order", r"$\Eg(T)$", "order",
+             r"$\Eg(T/2)$", "order", r"$\Eg(T)$", "order"]]
+    write_tex(os.path.join(out, "exact_ladders.tex"), "rrrrrrrrr", head, body,
+              f"studies {', '.join(s for _, ss in EXACT_REF_STUDIES for s in ss)}; "
+              f"commits {git_commits(metas)}",
+              cmidrules=r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}")
+    return True
+
+
 PROBE_STUDIES = ("paperRescaleProbeShear3D", "paperRescaleProbeDeformation3D",
                  "paperRescaleProbeRegion3D")
 
@@ -1062,6 +1146,7 @@ def make_all(studies_dir, out, history_rows=600, radius=None, axes=None, floor=O
     done["volume_fraction"] = table_volume_fraction(studies_dir, out, radius, axes)
     done["advection_ladders"] = table_advection_ladders(studies_dir, out)
     done["gradient_ladders"] = table_gradient_ladders(studies_dir, out)
+    done["exact_ladders"] = table_exact_ladders(studies_dir, out)
     note("tables written: " + (", ".join(k for k, v in done.items() if v) or "none")
          + "; skipped: " + (", ".join(k for k, v in done.items() if not v) or "none"))
     return done
@@ -1227,7 +1312,7 @@ def self_test(out=None, history_rows=600):
         tables = out or os.path.join(tmp, "tables")
         done = make_all(studies, tables, history_rows, research=True)
         # the synthetic tree has no unit-cube ladder and no rescaling probe studies (T9, T10)
-        core = {k: v for k, v in done.items() if k not in ("advection_ladders", "gradient_ladders", "rescaling_probe")}
+        core = {k: v for k, v in done.items() if k not in ("advection_ladders", "gradient_ladders", "exact_ladders", "rescaling_probe")}
         assert all(core.values()), f"a table was skipped on the full tree: {done}"
         names = ["translation_exact", "rotation_dt", "rotation_ladder", "shear", "deformation",
                  "curvature_sphere", "curvature_ellipsoid", "volume_fraction"]
