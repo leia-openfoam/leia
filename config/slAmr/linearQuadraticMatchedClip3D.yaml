@@ -1,0 +1,55 @@
+# ============================================================================
+# THE LINEAR LINE WITH ITS CLIP AGAINST THE QUADRATIC FIT, DEFORMATION FLOW (2026-12-01). The
+# config equals linearQuadraticMatched3D with SL_VALUE_BOUND fromClipSwitch, so that SL_CLIP
+# true acts: the reconstruction quadraticTaylor with the clip to the bounds of the stencil,
+# the configuration of the linear line (linearConv3Ddeformation), on the meshes, the Courant
+# number 0.3, the departure point and the exact reference of exactDeformation3D.
+# CONTROLS: exactDeformation3D, plain arms (unit-cube quadratic least-squares fit, no clip),
+# and linearQuadraticMatched3D (the same reconstruction without the clip).
+# PRE-REGISTERED READ-OUT (before the run; written after the first arm of
+# linearQuadraticMatched3D at T/2 was known: 3.458e-1 at N = 128, quadratic, against
+# 3.524e-1 of the control), shape error E_GEOM_ALPHA_REL at T/2 and T:
+#   C1  every arm completes.
+#   C2  reported: the errors and the orders between the rungs against both controls.
+#   C3  HYPOTHESIS: the clip lowers the error at T of this flow (it removes the
+#       overshoots of an under-resolved sheet) and does not change the error at T/2 by
+#       more than 10 %.
+#   FALSIFIED (C3) if the clip raises the error at T at N = 128 for either function.
+# ============================================================================
+study_name: linearQuadraticMatchedClip3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32', '64', '128']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  END_REFERENCE: [characteristic]
+  SL_RECONSTRUCTION: [quadraticTaylor]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [fromClipSwitch]
+  SL_CLIP: ['true']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

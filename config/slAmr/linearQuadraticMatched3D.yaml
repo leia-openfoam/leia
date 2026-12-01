@@ -22,6 +22,13 @@
 #   FALSIFIED (M2) if the linear line has the smaller shape error at T/2 at N = 128 for
 #   either function: then the quadratic fit is not the more accurate transport on this
 #   flow, and the pre-print must say so.
+#
+# FOUND DURING THE RUN (2026-12-01, 05:16Z, the first arm at T/2): the token SL_VALUE_BOUND
+# none of this config overrides SL_CLIP true (log line "valueBound none overrides
+# clipToStencilBounds true"). So this study runs the reconstruction of the linear line
+# WITHOUT its clip: one variable against the control, the reconstruction alone. The read-out
+# above holds for it as written. The configuration of the linear line with its clip is the
+# study linearQuadraticMatchedClip3D (SL_VALUE_BOUND fromClipSwitch).
 # ============================================================================
 study_name: linearQuadraticMatched3D
 case: 3Ddeformation
