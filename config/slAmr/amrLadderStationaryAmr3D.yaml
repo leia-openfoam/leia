@@ -32,6 +32,37 @@
 # KNOWN (2026-12-01, 4 ranks, N = 60, 70 and 368 steps, short horizon): stationary adapted
 # = dynamic uniform to 3e-5; translating adapted within 0.06 % (velocity), 3.1 % (volume
 # error) of the uniform mesh, with first-order velocity mapping and the old start state.
+#
+# RESULT (2026-12-01, FE host, 16 ranks; Uniform on tree leia-amr-t (binaries of f8d65ce6),
+#   Amr on tree leia-amr-x (25ce7d80, blastAMR 89675c7: the time-index fix); every case of both
+#   arms COMPLETED; curation: workflow/scripts/make_amr_ladder_table.py, the vector of the 3D
+#   method gate; the oscillating uniform rungs N = 60 and 80 are amrLadderOscillatingUniformLow3D).
+#   L1 PASS (every case completes).
+#   STATIONARY: Amr / Uniform at N = 60, 80, 104 within 0.1 % in every metric (shape 1.0000,
+#     gradient band 1.0000, volume 0.9988 to 1.0001, spurious current L2 0.9999 to 1.0000,
+#     pressure jump 1.0000, curvature 1.0000); orders equal to 0.00 (shape 2.14, gradient band
+#     2.01, volume 2.99, pressure jump 2.35, curvature 1.87; spurious current L2 -0.23 in both).
+#     L2 PASS.
+#   OSCILLATING: within 0.4 % in every metric (largest: mean velocity 1.0037 at N = 104); period
+#     against Lamb -1.36e-2, -2.13e-2, -2.55e-2 in both; damping rate equal to 5e-4; orders
+#     equal to 0.00. L2 PASS. This arm tests the quadratic, conservative velocity transfer.
+#   TRANSLATING: L2 NOT EVALUABLE. Both arms agree to better than 1 % in every step up to step
+#     1397 of 1841 (N = 60) and 1762 of 4202 (N = 104); the velocity spikes of the corner-cut
+#     cells (growth above 5 in one step) are at the SAME steps in both arms. After that both
+#     develop a growing disturbance: largest velocity relative to the stream at T 3.05 m/s
+#     (Uniform) and 0.097 m/s (Amr) at N = 60, 0.96 and 0.069 m/s at N = 104, on a stream of
+#     0.05 m/s; the metrics at T then differ by factors of 0.03 to 3 in both directions. The
+#     baseline method is not stable on this case over one radius of travel at R/h = 10 to 17.
+#   L3 PASS: in no step of any Amr case is a seed cell below the finest level; the complete
+#     finest layers around the seed are at least 8 (stationary) and 7 (translating,
+#     oscillating) = 3 + 1 + 3 (guard).
+#   L4: cells after the initial adaptation and mean cells, against the uniform N^3:
+#     N = 60: 70 300 to 71 400 of 216 000 (33 %); N = 80: 122 800 to 127 400 of 512 000 (24 %);
+#     N = 104: 187 900 to 194 400 of 1 124 864 (17 %). Mesh changes in the loop: stationary 0,
+#     translating 158 / 292 / 637, oscillating 77 / 136 / 264. Wall clock Amr | Uniform:
+#     stationary 400 | 690, 1125 | 3047, 2631 | 10902 s; translating 392 | 574, 1077 | 2614,
+#     2585 | 10523 s; oscillating 470 | 780, 1207 | 3326, 2997 | 12942 s (4.1 to 4.3 times
+#     faster at N = 104).
 # ============================================================================
 study_name: amrLadderStationaryAmr3D
 case: stationaryDroplet3D

@@ -1,0 +1,63 @@
+# ============================================================================
+# DIAGNOSTIC (2026-12-01): IS THE LATE GROWTH OF THE TRANSLATING DROPLET THE CORNER-CELL
+# DEFECT? The translating arm of the ladder (amrLadderTranslating*3D, N = 60, 80, 104,
+# END_TIME 0.02 s, 16 ranks) with ONE change: NARROW_BAND pointSignChange (candidate PB0: the
+# cells that the interface cuts at a corner are in the narrow band). Three study files share
+# this header: amrLadderTranslatingPB0Uniform3D (N = 60, 80), amrLadderTranslatingPB0UniformN104
+# (N = 104), amrLadderTranslatingPB0Amr3D (adapted, N = 60, 80, 104). Tree leia-amr-x.
+# KNOWN (MEASURED, same day, the ladder with the band signChange): velocity spikes (growth above
+# 5 in one step) at the same steps in both arms; the arms agree to 1 % up to step 1397 of 1841
+# (N = 60) and 1762 of 4202 (N = 104); then a growing disturbance: largest velocity relative to
+# the stream at T 3.05 (Uniform) and 0.097 m/s (Amr) at N = 60 on a stream of 0.05 m/s. On the
+# 2D method gate PB0 failed (oscillating gradient band error, a band-defined metric; target
+# not reachable in 2D); in a 3D run of 368 steps PB0 removed the spikes (115 times smaller
+# largest velocity, twoPhaseTranslatingPointBand3D).
+# PRE-REGISTERED READ-OUT (before the run):
+#   P1  with PB0 no step after step 1 has a growth of the largest relative velocity above 5.
+#   P2  the largest relative velocity of every run stays below 1e-2 m/s (a fifth of the stream).
+#   P3  Amr against Uniform with PB0: every metric of the 3D gate vector within 5 % at every
+#       rung, orders within 0.2 (read-out L2 of the ladder).
+#   FALSIFIED (P2) if a late growth remains: then the instability is not only the corner cells.
+# NOT A PROMOTION of PB0: the decision on the candidate is the supervisor's.
+# ============================================================================
+study_name: amrLadderTranslatingPB0Amr3D
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60', '80', '104']
+  NARROW_BAND: [pointSignChange]
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

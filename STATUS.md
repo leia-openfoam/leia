@@ -9841,3 +9841,29 @@ the patch, that we use in the bulk")** (commit b2ed04d0; tree `leia-amr-y`).
    and the risk is in the boundary points. My recommendation: (a) now, because it keeps the
    cost of the zone local on the walls the band reaches without flow through them, and (b)
    when a case needs a local zone on an outflow wall.
+
+**T. The resolution ladder of the two-phase solver on the adapted mesh** (MEASURED, 2026-12-01;
+three droplet cases of the 3D method gate, N = 60, 80, 104 at the finest level, R/h = 10 to
+17.3, full horizon, 16 ranks; Uniform on `leia-amr-t`, Amr on `leia-amr-x` with the time-index
+fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the velocity;
+`workflow/scripts/make_amr_ladder_table.py`; result block in
+`config/slAmr/amrLadderStationaryAmr3D.yaml`).
+
+1. **Stationary droplet: the adapted mesh equals the uniform mesh** in every metric at every
+   rung to 0.1 % (shape, gradient band, volume at T and T/2, spurious current L1 and L2,
+   pressure jump, curvature), and every observed order equal to 0.00 (shape 2.14, pressure
+   jump 2.35, curvature 1.87).
+2. **Oscillating droplet: equal to 0.4 %**, with the same period against Lamb (-1.4 %, -2.1 %,
+   -2.5 %), the same damping rate and the same orders. This case tests the quadratic,
+   conservative velocity transfer (77 to 264 mesh changes).
+3. **The supervisor's statement holds where the method is stable**: with the interface inside
+   the uniformly refined region, coarsening has no effect on any error of the volume fraction
+   or of the force. In no step of any adapted case is a seed cell below the finest level.
+   Cost: 33 %, 24 %, 17 % of the uniform cells; 4.1 to 4.3 times faster at N = 104.
+4. **Translating droplet: not evaluable, and a finding.** Both arms agree to 1 % in every step
+   up to 76 % (N = 60) and 42 % (N = 104) of the run, with the corner-cell velocity spikes at
+   the SAME steps in both. Then both develop a growing disturbance (at T, 3.05 m/s uniform and
+   0.097 m/s adapted at N = 60, on a stream of 0.05 m/s), which amplifies their small
+   difference. The baseline method is not stable on the 3D translating droplet over one radius
+   of travel at R/h = 10 to 17. Diagnostic running: the same ladder with the narrow band
+   `pointSignChange` (`amrLadderTranslatingPB0*`, prediction P1 to P3 in the header).

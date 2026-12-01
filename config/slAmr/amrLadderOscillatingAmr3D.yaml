@@ -32,6 +32,8 @@
 # KNOWN (2026-12-01, 4 ranks, N = 60, 70 and 368 steps, short horizon): stationary adapted
 # = dynamic uniform to 3e-5; translating adapted within 0.06 % (velocity), 3.1 % (volume
 # error) of the uniform mesh, with first-order velocity mapping and the old start state.
+#
+# RESULT: in the header of config/slAmr/amrLadderStationaryAmr3D.yaml (2026-12-01).
 # ============================================================================
 study_name: amrLadderOscillatingAmr3D
 case: oscillatingDroplet3D
