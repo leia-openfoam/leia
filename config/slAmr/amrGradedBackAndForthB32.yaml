@@ -1,0 +1,67 @@
+# ============================================================================
+# THE CORRECTED STEP ON THE ADAPTED MESH (2026-12-01, 05:50Z). The config equals
+# amrGradedIntervalB32 (deformation flow, base 32, finest cell 1/128, band interfaceGraded,
+# adaptation in every third step, exact reference); one token changes: SL_SCHEME
+# pointValueBackAndForth (the back-and-forth corrected step: stable, |G_c| = |G|(3 - |G|^2)/2,
+# almost no damping, three steps per time step).
+# WHY. Two results of this day meet here. (1) The adapted mesh has a deficit at T that the
+# reversal does not remove (graded band: 1.92 and 1.56 times the uniform error). (2) The
+# error at T of a reversed flow is the damping of the least-squares fit: a step without
+# damping has almost none of it (linearQuadraticMatched3D; exactDeformation3D, corrected
+# step: 2.8e-4 against 5.8e-2 at N = 128). QUESTION: is the deficit of the adapted mesh at T
+# the damping of the fit on its coarse cells, where a structure has 2 to 4 times fewer
+# cells, or information that the coarsening itself loses (the prototype: a projection)?
+# CONTROLS: amrGradedIntervalB32 (plain step, same mesh rule), shape error at T/2 | T:
+# quadratic 4.4424e-1 | 1.1003e-1, distance 3.4129e-1 | 5.6446e-2; the uniform mesh N = 128
+# with the corrected step (exactDeformation3D): quadratic 3.4746e-1 | 2.8249e-4; with the
+# plain step 3.5237e-1 | 5.8126e-2 and 3.1374e-1 | 3.6758e-2.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL:
+#   P1  both arms complete; the step count is within 2 % of 2053.
+#   P2  HYPOTHESIS (damping on the coarse cells): the error at T is below 0.5 times that of
+#       the plain adapted arm (below 5.5e-2 quadratic, 2.8e-2 distance).
+#   P3  the error at T/2 is within 10 % of the plain adapted arm.
+#   FALSIFIED (P2) if the error at T is above 0.8 times that of the plain adapted arm: the
+#   deficit at T is information that the coarsening loses, and no step repairs it.
+# ============================================================================
+study_name: amrGradedBackAndForthB32
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValueBackAndForth]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceGraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
