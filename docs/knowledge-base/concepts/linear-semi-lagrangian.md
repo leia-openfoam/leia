@@ -72,3 +72,5 @@ The single-cell extrapolation across the foot displacement overshoots where `abs
 
 ### 2026-09-28
 Created from the LSL article and tables, METHOD 2.2, the roadmap and STATUS section 4.
+- 2026-12-01 · matched comparison on the 3D deformation flow (same meshes, Co 0.3, exact reference at T/2 and T): the reconstruction `quadraticTaylor` without its clip has the same shape error as the unit-cube quadratic least-squares fit at T/2 (0.97 to 1.02 times) and a 2.4 to 12 times smaller error at T (orders 2.3 to 2.7 against 1.3 to 1.4). DERIVED: its step has |G|^2 = 1 + theta^4/4, no damping and a weak growth of every mode; the value fit has |G| <= 1 and damps. The higher order of this line at T of a reversed flow is the missing damping of a step that is not stable · `config/slAmr/linearQuadraticMatched3D.yaml`, `docs/analysis-amplification-sl/numpy/taylor_step_symbol.py`, STATUS 11.47 J, [[concepts/sl-marginal-structure-damping]]
+

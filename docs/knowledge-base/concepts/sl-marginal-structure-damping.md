@@ -46,4 +46,5 @@ Two tools follow from this:
 - 2026-12-01 · solver, exact reference: the shape error at T/2 is 1.32 and 3.52e-1 at N = 64 and 128 (quadratic; order 1.91), 6 times the error at T; the corrected step has the ratios 1.01 and 0.99 at T/2 and is not a remedy · `config/slAmr/exactDeformation3D.yaml`, STATUS 11.47 E1
 - 2026-12-01 · N = 256: the order of the shape error at T rises to 1.73 (quadratic) and 1.82 (distance); the volume error stays at first order · `config/slAmr/paperDeformationUnitCubeN256.yaml`
 - 2026-12-01 · the remedy is resolution; the state of the dynamic mesh on this flow is in [[concepts/sl-dynamic-amr]]
+- 2026-12-01 · the reconstruction of the linear line ([[concepts/linear-semi-lagrangian]]) has the same error at T/2 and a 12 times smaller error at T at N = 128, because its step does not damp (|G|^2 = 1 + theta^4/4, linearly unstable). The error at T of a reversed flow ranks schemes by their damping, not by their accuracy at the largest deformation · `config/slAmr/linearQuadraticMatched3D.yaml`, STATUS 11.47 J
 

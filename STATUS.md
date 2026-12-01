@@ -9226,3 +9226,38 @@ pre-print** (2026-12-01, 03:15Z to 03:45Z).
    of `exactAmrDeformation3D` and `exactAmrShear3D`, the 24-layer arm at base 32, the
    tolerance-2 arm of the residual band at base 32, `paperShearUnitCubeN256q`.
 
+**J. The linear line against the quadratic fit, matched; the complete configuration at base
+32** (2026-12-01, 04:55Z to 05:45Z).
+
+1. **The reconstruction of the linear line has the same error at T/2 and a much smaller
+   error at T** (MEASURED, `linearQuadraticMatched3D`: `quadraticTaylor` without its clip,
+   on the meshes, the Courant number 0.3 and the exact reference of
+   `exactDeformation3D`). Shape error at T/2 | T, N = 32, 64, 128: quadratic
+   3.58 | 1.57e-1, 1.32 | 3.11e-2, 3.46e-1 | 4.84e-3 (unit-cube least-squares fit:
+   3.50 | 3.79e-1, 1.32 | 1.53e-1, 3.52e-1 | 5.81e-2); distance 2.43 | 8.94e-2,
+   1.06 | 2.13e-2, 3.03e-1 | 3.35e-3 (fit: 2.37 | 2.62e-1, 1.06 | 1.02e-1, 3.14e-1 | 3.68e-2).
+   Orders at T: 2.33, 2.68 and 2.07, 2.67 (fit: 1.31, 1.40 and 1.36, 1.47). My hypothesis
+   M2 (the linear line has the larger error) is FALSIFIED.
+2. **The cause** (DERIVED, `docs/analysis-amplification-sl/numpy/taylor_step_symbol.py`):
+   the step with the Taylor reconstruction has |G|^2 = 1 + theta^4/4 for every mode,
+   theta = the Courant vector times the symbol of the least-squares gradient. No mode is
+   damped, and every mode grows a little (1.0e-3 per step at Co 0.3 along an axis, 5.3e-3
+   for an oblique Courant vector, 7.8e-3 at Co 0.5): the step is linearly unstable, which
+   is why the linear line needs its clip. The least-squares value fit has |G| <= 1 and
+   damps. The error at T of a reversed flow measures the damping.
+3. **Reading for the supervisor's question of 2026-11-30.** The higher order of the linear
+   method on the deformation flow is real, and it is the missing damping of a step that
+   is not stable. At the largest deformation the two methods have the same accuracy. The
+   quadratic least-squares fit is the stable one, not the more accurate one on this flow.
+   The stable step with little damping on record is `pointValueBackAndForth` (2.8e-4 at
+   T, N = 128). DECISION NEEDED: whether the pre-print states this comparison. Running:
+   `linearQuadraticMatchedClip3D` (the linear line with its clip).
+4. **The complete configuration on the shear flow, base 32, quadratic** (MEASURED,
+   `amrWallGradedShear3D`): 3.54e-2 | 8.54e-3 at T/2 | T, 0.93 and 10.8 times the uniform
+   wall-treated run; 397 000 cells (19 %). At T/2 the adapted wall-treated run equals the
+   uniform run on both profiles; at T it does not (10.8 and 2.76 times).
+5. **The long runs at 05:45Z**: `shearKeptInflowN256` at t = 2.1 of 3 with a largest band
+   gradient of 6.0 over the run (no growth); `exactShearWallN256` at t = 1.1 with 5.2;
+   `amrGradedDeformationB64` at t = 2.3 with 1.08 million cells in the mean (6.4 % of the
+   uniform mesh N = 256).
+
