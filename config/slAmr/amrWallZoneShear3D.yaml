@@ -1,0 +1,66 @@
+# ============================================================================
+# WALL STEP 3, THE INTERFACE NEAR THE WALLS (2026-12-01): the reversed 3D shear flow (T = 3,
+# the interface within 3 base cells of two walls at N = 32) with the complete wall
+# configuration of the pre-print (cubicLatticeWallTensor, taylorCellGradient, exact inflow
+# data characteristicProfile) on the dynamic mesh, base 16 and 32 with two levels (finest
+# 1/64 and 1/128), quadratic and signed-distance level set, 16 ranks. ONE change against
+# config/slAmr/amrWallGradedShear3D.yaml: the band interfaceStencilAndWalls (the rule of the
+# supervisor, 3 + 1 + 3 + 1 finest layers around the seed, and a wall zone of two base sizes
+# with one level) in place of interfaceGradedAndWalls (graded band, finest layers along
+# every wall).
+# KNOWN (MEASURED the same day, amrWallGradedShear3D, ratio to the uniform wall-treated run
+# exactShearWall3D at T/2 | T): finest 1/64: quadratic 1.35 | 4.14, distance 0.98 | 1.09;
+# finest 1/128: quadratic 0.93 | 10.8, distance 1.02 | 2.76, 19 % of the uniform cells.
+# On the deformation flow the band by the rule with 3 guard layers had 1.26 times the
+# uniform error at T against 1.89 for the graded band.
+# PRE-REGISTERED READ-OUT (before the run):
+#   Z1  every case COMPLETES; every wall cell uses the tensor interpolant (0 with the base
+#       fit); no step has a seed cell below the finest level.
+#   Z2  at T/2 within 10 % of the uniform run at both rungs, both level sets.
+#   Z3  PREDICTION: at T the ratio to the uniform run is below that of
+#       interfaceGradedAndWalls at both rungs and both level sets (below 4.14, 1.09, 10.8,
+#       2.76). FALSIFIED if a ratio at T is above the graded-and-walls ratio.
+#   Z4  reported: mean cells and wall clock against amrWallGradedShear3D.
+# ============================================================================
+study_name: amrWallZoneShear3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16', '32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  BC: [characteristicProfile]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  END_REFERENCE: [characteristic]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND: [interfaceStencilAndWalls]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
