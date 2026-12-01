@@ -14,11 +14,11 @@ domain boundary data on both sides of their departure points; with them, the tra
 
 These results hold within the following bounds. The unit-cube operator and the wall
 treatment require cubic cells, and the wall treatment requires prescribed values of the
-level-set function where the flow enters the domain; without them, as in the shear flow, it is not applicable, and both deforming flows are computed with the least-squares fit and the standard boundary data. The quadratic level-set function
+level-set function where the flow enters the domain: in the shear flow we prescribe the exact values, and without the wall treatment the least-squares fit with the standard boundary data is unstable at that boundary on the finest mesh. The quadratic level-set function
 is not uniformly more accurate than the signed distance: it gives the smaller shape error in
 the shear flow and the larger one in the deformation flow, whose thin interfacial sheet the
 tested meshes do not resolve and for which neither function reaches second-order
-convergence. No test in this work shows the order of the transport in the mesh size in the asymptotic range: the shear flow is pre-asymptotic, and the rotation test measures the error of the departure point only. The stability statements are numerical evaluations for sampled Courant numbers and flow directions and not proofs, the wall analysis leaves a growth of up to $2.6\times10^{-4}$ per step at a Courant number of $0.0164$, all runs use Courant numbers of at most one half, and
+convergence. The shear flow shows second-order convergence against the exact solution at the largest deformation for the quadratic function only; the deformation flow is not in the asymptotic range on the tested meshes, and the error at the end of a reversed flow shows only the part of the error that the reversal does not cancel. The stability statements are numerical evaluations for sampled Courant numbers and flow directions and not proofs, the wall analysis leaves a growth of up to $2.6\times10^{-4}$ per step at a Courant number of $0.0164$, all runs use Courant numbers of at most one half, and
 the meshes are static and uniform.
 
 In future work, we couple the transport with the solution of the

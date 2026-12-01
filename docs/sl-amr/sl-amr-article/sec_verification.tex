@@ -2,7 +2,8 @@
 %   python3 workflow/scripts/make_sl_amr_tables.py        (studies/slAmr -> data/tables)
 % and never edited by hand; a table whose file does not exist is skipped.
 % Cases and formulas follow config/slAmr/{paperTranslationExact3D*,wallTensorRotation*,
-%   quadSphereRotationUniformDt3D,paperShearUnitCube3D,paperDeformationUnitCube3D,
+%   quadSphereRotationUniformDt3D,exactShearWall3D,exactDeformation3D,
+%   paperDeformationUnitCube3D,paperDeformationUnitCubeN256,
 %   paperCurvature*}.yaml and src/leiaLevelSet/velocityModel/{velocityModel,
 %   prescribedVelocityModels}.C (velocities, reversal factor).
 % Sources of the numbers in the prose (all other numbers are in the tables):
@@ -11,9 +12,15 @@
 %   32,256 of 33,280 wall cells   run log; header of config/slAmr/quadSphereRotationWallSource3D.yaml
 %   orders 2.0 and 2.1 in h       rotation_ladder.csv (O_ABS_E_L1, O_ABS_E_WALL_L1)
 %   2.8e-2, 2.1e-1                header of config/slAmr/paperShear3D.yaml (events 0, N = 64, 128)
-%   2.7 times; orders 2.1 to 3.1  advection_ladders.csv (shear flow, E_GEOM_ALPHA_REL)
-%   orders 1.3 to 1.5; 1.6 times  advection_ladders.csv (deformation flow, E_GEOM_ALPHA_REL)
-%   gradient error: 2.8 to 3.0, 1.8 to 2.7, 6 times; 0.5 to 0.8
+%   shear: orders 2.3, 2.1 (T/2), 2.8 (T), 1.2, 1.5; 48 times; 2.7 times
+%                                 exact_ladders.csv (exactShearWall3D), advection_ladders.csv
+%   1.5e4; "solution is lost"     RESULT blocks of config/slAmr/exactShear3D.yaml and
+%                                 paperShearUnitCubeN256.yaml (largest band |grad psi|; shape
+%                                 error 2.44 at T, N = 256); "within 5 %": exactShearWall3D.yaml
+%   deformation: orders 1.3 to 1.7, 1.4 to 1.8; 1.7 times; 9.6e-3, order one
+%                                 advection_ladders.csv (deformation flow)
+%   0.35, six times, order 1.9    exact_ladders.csv (exactDeformation3D, N = 128, T/2)
+%   gradient error: 2.6 to 2.9, 1.8 to 2.8, 5 times; 0.5 to 1.0
 %                                 gradient_ladders.csv (E_L1; workflow/scripts/sl_grad_error.py
 %                                 writes gradError.csv per case from the written fields)
 %   "practically the same errors" deformation.csv (paperDeformation3D, no event) against
@@ -42,9 +49,9 @@ use the unit-cube fit (\cref{sec:fit}), the departure point of \cref{eq:departur
 the velocity gradient of \cref{eq:lsgrad} and the volume fractions of
 \cref{sec:volume-fraction}, with no slope limiter, no clipping to the range of the stencil
 values and no reinitialization. The wall treatment of \cref{sec:walls} is used in the
-translation and in the rotation test, where the exact $\ls$ is prescribed at inflow; the
-shear flow and the deformation flow use the least-squares fit with the standard boundary
-data in the wall cells (\cref{sec:shear}). A file \url{config/slAmr/*.yaml} of the
+translation, in the rotation and in the shear test, where the exact $\ls$ is prescribed
+at inflow; the deformation flow, whose velocity vanishes on the boundary, uses the
+least-squares fit with the standard boundary data in the wall cells (\cref{sec:shear}). A file \url{config/slAmr/*.yaml} of the
 repository \citep{leia_repo}, written with the expected outcome before the run, defines
 every test, and the script \url{workflow/scripts/make_sl_amr_tables.py} generates all
 tables. The runs were performed with \OF{} (version v2606) \citep{weller1998} in an
@@ -150,12 +157,11 @@ the wall treatment on three meshes and gives no order in $h$.
 These tests add a velocity that is not linear and a level-set function that does not stay
 quadratic, so that the fit is no longer exact. The sphere with $R = 0.15$ is deformed in
 $\Omega = [0,1]^3$ by a flow that is reversed in time,
-$\v(\x, t) = \v_0(\x)\cos(\pi t/T)$ with $T = 3$, so that the exact $\ls$ at $T$ is the
-initial one, where we measure $\Eg$ and $\Ev$, with $\Co = 0.3$ and
-$N \in (32, 64, 128)$. We compare the quadratic function of \cref{eq:quadratic-sphere}
-with the signed distance and expect a second-order convergent shape error
-(\cref{sec:properties}). The shear flow, with $\x_0 = (0.35, 0.75, 0.25)$, and the
-deformation flow \citep{enright2002}, with $\x_0 = (0.35, 0.35, 0.35)$, are
+$\v(\x, t) = \v_0(\x)\cos(\pi t/T)$ with $T = 3$, with $\Co = 0.3$. We compare the
+quadratic function of \cref{eq:quadratic-sphere} with the signed distance and expect a
+second-order convergent shape error (\cref{sec:properties}). The shear flow, with
+$\x_0 = (0.35, 0.75, 0.25)$, and the deformation flow \citep{enright2002}, with
+$\x_0 = (0.35, 0.35, 0.35)$, are
 \begin{align}
   \v_0 &= \Bigl(\sin(2\pi y)\sin^2(\pi x),\ -\sin(2\pi x)\sin^2(\pi y),\
                \bigl(1 - r/R_0\bigr)^2\Bigr),
@@ -165,35 +171,83 @@ deformation flow \citep{enright2002}, with $\x_0 = (0.35, 0.35, 0.35)$, are
                -\sin(2\pi x)\sin(2\pi y)\sin^2(\pi z)\Bigr),
   \label{eq:deformation}
 \end{align}
-with $r := \sqrt{(x - 0.5)^2 + (y - 0.5)^2}$ and $R_0 = 0.5$. These tests do not use the
-wall treatment, which is a limitation: the shear flow enters and leaves the domain
-through the boundaries $z = 0$ and $z = 1$, the test defines no boundary data of $\ls$
-there (zero gradient), and the wall treatment needs a prescribed value where the flow
-enters. With the zero-gradient value, it degraded this test: the shape error increased from $2.8\times10^{-2}$ at $N = 64$ to $2.1\times10^{-1}$ at $N = 128$ (configuration \url{paperShear3D.yaml}). The velocity of
-the deformation flow vanishes on $\partial\Omega$, and the wall treatment gives
-practically the same errors as the standard boundary data there.
+with $r := \sqrt{(x - 0.5)^2 + (y - 0.5)^2}$ and $R_0 = 0.5$.
 
-In the shear flow, the quadratic function has the smaller shape error on every mesh, by
-$2.7$ times at $N = 128$ (\cref{tab:advection-ladders}). The observed orders of the shape
-error, $2.1$ to $3.1$, exceed the expected second order, which we attribute to the coarse meshes: they under-resolve the thin sheet into which the sphere is stretched. In the deformation flow,
-the observed orders are $1.3$ to $1.5$ for both functions, below second order, which we attribute to the thin sheet of this flow at $T/2$ that these meshes do not resolve; the signed distance is more accurate, by $1.6$ times at $N = 128$. The volume error follows the shape error in the shear flow; in the deformation flow it is $1.9\times10^{-2}$ at $N = 128$ for the quadratic function, with an observed order below one. Hence, the quadratic level-set function is not uniformly better than the
-signed distance in the transport.
+The exact solution of these tests is known at every time, not only at $T$, where it is
+the initial $\ls$. The flow over $[0, t]$ is the flow of the steady field $\v_0$ over the
+time $s(t) := (T/\pi)\sin(\pi t/T)$, and $\ls$ is constant along the characteristics, so
+that
+\begin{equation}
+  \ls^e(\x, t) = \ls_0\bigl(\mathbf{X}(s(t))\bigr), \qquad
+  \frac{\mathrm{d}\mathbf{X}}{\mathrm{d}s} = -\v_0(\mathbf{X}), \quad \mathbf{X}(0) = \x ,
+  \label{eq:exact-characteristics}
+\end{equation}
+which we integrate with the classical fourth-order Runge--Kutta method and a step of at
+most $0.005$ in $s$. We measure $\Eg$ against this solution at $T/2$, where the
+deformation is the largest, and at $T$.
 
-\tableifexists{data/tables/advection_ladders.tex}{Shear flow (\cref{eq:shear}) and
-  deformation flow (\cref{eq:deformation}), reversed with $T = 3$, $\Co = 0.3$: shape
-  error $\Eg$ and volume error $\Ev$ (\cref{eq:Eg}) at $T$ with the observed orders, for
-  the quadratic level-set function and for the signed distance of the sphere. Unit-cube fit; the wall cells use the zero-gradient values of $\ls$ on all boundary faces as data.}{tab:advection-ladders}
+The shear flow enters and leaves the domain through the boundaries $z = 0$ and $z = 1$.
+We compute it with the wall treatment of \cref{sec:walls} and prescribe
+\cref{eq:exact-characteristics} on the boundary faces, so that $\ls$ is exact where the
+flow enters, with $N \in (32, 64, 128)$. The velocity of the deformation flow vanishes on
+$\partial\Omega$, and the wall treatment gives practically the same errors as the standard
+boundary data there; we compute it with the least-squares fit and the standard boundary
+data, with $N \in (32, 64, 128, 256)$ at $T$ and $N \in (32, 64, 128)$ at $T/2$.
+
+In the shear flow, the shape error of the quadratic function converges with second order
+at $T/2$, with observed orders of $2.3$ and $2.1$ (\cref{tab:exact-ladders}). At $T$, the
+observed orders of $2.8$ exceed the second order: the reversal cancels most of the error
+at $T/2$, which is $48$ times the error at $T$ at $N = 128$. The signed distance converges
+with observed orders of $1.2$ and $1.5$ at $T/2$. The quadratic function has the smaller
+shape error at $T$ on every mesh, by $2.7$ times at $N = 128$, and at $T/2$ for
+$N \ge 64$.
+
+The data at inflow are necessary. With the zero-gradient value of $\ls$ in place of
+\cref{eq:exact-characteristics}, the shape error of the wall treatment increased from
+$2.8\times10^{-2}$ at $N = 64$ to $2.1\times10^{-1}$ at $N = 128$ (configuration
+\url{paperShear3D.yaml}). The least-squares fit with the zero-gradient values on the
+boundary faces as data is unstable where the flow enters: its shape errors at $T$ agree
+with those of \cref{tab:advection-ladders} within $5\,\%$ for $N \le 128$, but the
+largest $\|\gradls\|$ in the cells next to the interface grows to $1.5\times10^{4}$ during
+the run at $N = 128$, and at $N = 256$ the solution is lost (configuration
+\url{paperShearUnitCubeN256.yaml}).
+
+In the deformation flow, the observed orders of the shape error at $T$ increase with the
+resolution, from $1.3$ to $1.7$ for the quadratic function and from $1.4$ to $1.8$ for the
+signed distance, which is more accurate, by $1.7$ times at $N = 256$
+(\cref{tab:advection-ladders}). The flow stretches the sphere into a sheet that these
+meshes resolve only partly at $T/2$: there, the shape error of the quadratic function is
+$0.35$ at $N = 128$, six times the error at $T$, with an observed order of $1.9$
+(\cref{tab:exact-ladders}). Hence, the error at $T$ of a reversed flow shows only the part
+of the error that the reversal does not cancel, and we report both. The volume error at
+$T$ follows the shape error in the shear flow; in the deformation flow it is
+$9.6\times10^{-3}$ at $N = 256$ for the quadratic function, with an observed order of one.
+The quadratic level-set function is therefore not uniformly better than the signed
+distance in the transport.
+
+\tableifexists{data/tables/exact_ladders.tex}{Shear flow (\cref{eq:shear}) and deformation
+  flow (\cref{eq:deformation}), reversed with $T = 3$, $\Co = 0.3$: shape error $\Eg$
+  (\cref{eq:Eg}) against the exact solution of \cref{eq:exact-characteristics} at $T/2$ and
+  at $T$ with the observed orders, for the quadratic level-set function and for the signed
+  distance of the sphere. Shear flow: wall treatment with the exact $\ls$ on the boundary
+  faces. Deformation flow: unit-cube fit; the wall cells use the zero-gradient values of
+  $\ls$ on the boundary faces as data.}{tab:exact-ladders}
+
+\tableifexists{data/tables/advection_ladders.tex}{Shear flow and deformation flow as in
+  \cref{tab:exact-ladders}: shape error $\Eg$ and volume error $\Ev$ (\cref{eq:Eg}) at
+  $T$ with the observed orders.}{tab:advection-ladders}
 
 The error of the gradient (\cref{tab:gradient-ladders}) confirms this result. In the
 shear flow, the gradient of the fit converges to the exact gradient with observed orders
-of $2.8$ to $3.0$ for the quadratic function and of $1.8$ to $2.7$ for the signed
-distance, and the quadratic function has the smaller error, by $6$ times at $N = 128$. In
-the deformation flow, the observed orders of $\Egrad^{L_1}$ are $0.5$ to $0.8$, and
-$\Egrad^{L_2}$ does not decrease for the quadratic function: on these meshes, the gradient
-at the interface does not converge in this flow.
+of $2.6$ to $2.9$ for the quadratic function and of $1.8$ to $2.8$ for the signed
+distance, and the quadratic function has the smaller error, by $5$ times at $N = 128$. In
+the deformation flow, the observed orders of $\Egrad^{L_1}$ are $0.5$ to $1.0$, and
+$\Egrad^{L_2}$ of the quadratic function does not decrease for $N \le 128$: on these
+meshes, the gradient at the interface does not converge with the order of the scheme in
+this flow.
 
 \tableifexists{data/tables/gradient_ladders.tex}{Shear flow and deformation flow as in
-  \cref{tab:advection-ladders}: relative error $\Egrad$ (\cref{eq:Egrad}) of the gradient
+  \cref{tab:exact-ladders}: relative error $\Egrad$ (\cref{eq:Egrad}) of the gradient
   of the fit against the exact gradient at $T$, over the interface cells $\mathcal{I}$,
   with the observed orders.}{tab:gradient-ladders}
 

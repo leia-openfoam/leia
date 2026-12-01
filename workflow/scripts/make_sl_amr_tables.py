@@ -880,11 +880,13 @@ def table_volume_fraction(studies_dir, out, radius=None, axes=None):
 # ----------------------------------------------------------------------------- T9, T10
 # Per flow: the studies of the ladder. A later study adds rungs only; a rung that an earlier
 # study has (the N = 64 control of the N = 256 studies) is not replaced.
-# The rung N = 256 of the shear flow (paperShearUnitCubeN256) is NOT in the ladder: both arms
-# are destroyed by growth at the inflow boundary (largest error of psi 2e8, shape error 2.44;
-# RESULT block of that config, STATUS 11.47 E2). A table row would need the statement in the
-# text; the shear ladder with a stable inflow treatment is a decision of the supervisor.
-LADDER_STUDIES = (("shear flow", ("paperShearUnitCube3D",)),
+# The shear ladder is the run with the wall treatment and exact inflow data (exactShearWall3D,
+# exactShearWallN256; since 2026-12-01). The ladder with the unit-cube fit and zero-gradient
+# face data (paperShearUnitCube3D, paperShearUnitCubeN256) is retracted as evidence: that
+# configuration is unstable where the flow enters the domain, and its rung N = 256 is
+# destroyed (shape error 2.44; retraction log 2026-12-01, STATUS 11.47 E2). The deformation
+# flow has no flow through the boundary and keeps the unit-cube fit.
+LADDER_STUDIES = (("shear flow", ("exactShearWall3D", "exactShearWallN256")),
                   ("deformation flow", ("paperDeformationUnitCube3D",
                                         "paperDeformationUnitCubeN256")))
 PROFILE_ARM = {"quadraticSphere": "quadratic", "signedDistance": "distance"}
