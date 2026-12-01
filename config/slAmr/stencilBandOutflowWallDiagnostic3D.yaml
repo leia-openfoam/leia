@@ -8,6 +8,13 @@
 # QUESTION: the box of the first 64 cells (at the outflow wall, or elsewhere), and the
 # range of psi in that step (a slow drift through zero, or a fast growth).
 # No pass criterion. The numbers of this run are not errors of the method.
+# FOUND (2026-12-01, arm END_TIME 1.0): the first 64 cells have their centres in the box
+# (1.92 0.03 0.03) (1.97 0.97 0.97): at the outflow wall, over the whole wall. In that
+# step psi is still between -0.112 and 1.42 (the exact value at the wall is 0.40 or
+# more), one step later between -3.19 and 3.94: a fast growth, not a drift.
+# SECOND ARM, END_TIME 0.955: the same run stopped at the first event, to keep the
+# fields and the cell levels of that step (which cells at the wall change sign, and
+# which refinement levels they and their neighbours have).
 # ============================================================================
 study_name: stencilBandOutflowWallDiagnostic3D
 case: 3Dtranslation
@@ -22,7 +29,7 @@ axes_override:
   BC: [rigidMotionProfile]
   N_CELLS: ['16']
   CFL: ['0.3']
-  END_TIME: ['1.0']
+  END_TIME: ['1.0', '0.955']
   OSCILLATION: ['off']
   END_REFERENCE: [translate]
   ADVECTION: [semiLagrangian]
