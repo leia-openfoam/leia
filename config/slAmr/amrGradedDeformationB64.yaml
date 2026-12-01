@@ -17,6 +17,23 @@
 #   X4  reported: the mean and the largest cell count against 16 777 216.
 #   FALSIFIED if at T/2 the shape error is above the value of the uniform mesh N = 128:
 #   the adapted mesh gains nothing from its finest level on this flow.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-i, binaries of 39eb8353, np 16,
+# adaptation in every step, 11 371 s).
+#   Shape error 1.2465e-1 at T/2 and 5.8883e-2 at T; volume error 2.92e-2 and 4.18e-3.
+#   4042 steps. Cells: 1 035 000 in the mean (6.2 % of the uniform mesh N = 256), 1 621 026
+#   at most (9.7 %). Largest |grad psi| in the narrow band over the run 211.
+#   X1 PASS (4042 steps against 4069).
+#   X2 PASS: at T/2 the error is 0.354 times that of the uniform mesh N = 128 (3.524e-1),
+#   with half the cells of that mesh. The order of the adapted runs at T/2 is 1.64 and
+#   1.83 (1.387, 4.439e-1, 1.247e-1 at the finest size 1/64, 1/128, 1/256).
+#   X3 FAILS: at T the error is 3.37 times that of the uniform mesh N = 256 (1.750e-2); it
+#   equals the uniform mesh N = 128 (5.813e-2). The order of the adapted runs at T is 0.87
+#   and 0.92 (2.046e-1, 1.116e-1, 5.89e-2): first order, where the uniform mesh has 1.40
+#   and 1.73.
+#   READING. The dynamic mesh delivers the resolution that this flow needs at the largest
+#   deformation, at 6 % of the cells. The part of the error that the reversal does not
+#   remove converges with first order only on the adapted mesh.
 # ============================================================================
 study_name: amrGradedDeformationB64
 case: 3Ddeformation
