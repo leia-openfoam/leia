@@ -23,6 +23,18 @@
 # question is answered by exactDeformation3D (the corrected step does not change the error
 # at T/2), and the cores serve the wall and AMR studies. The plain arms are the control of
 # exactShearWall3D (V4).
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-g, binaries of f6829d00, np 16; plain
+# arms only). Shape error at T/2 | at T, N = 32, 64, 128:
+#   quadratic 8.071e-1 | 3.918e-2    1.596e-1 | 5.479e-3    5.256e-2 | 7.799e-4
+#       orders at T/2 2.34, 1.60; at T 2.84, 2.81
+#   distance  5.578e-1 | 7.876e-2    2.360e-1 | 1.782e-2    9.108e-2 | 2.103e-3
+#       orders at T/2 1.24, 1.37; at T 2.14, 3.08
+#   The values at T equal paperShearUnitCube3D in the printed digits (the exact reference
+#   at T is the initial field). The largest |grad psi| in the narrow band over the run is
+#   14.7, 14.9, 1.5e4 (quadratic) and 5.7, 6.9, 3.1e3 (distance): the growth at the boundary
+#   that destroys the rung N = 256 (paperShearUnitCubeN256). At T/2 and N = 128 the order of
+#   the quadratic arm falls to 1.60, where the wall treatment with exact data has 2.05.
 # ============================================================================
 study_name: exactShear3D
 case: 3Dshear

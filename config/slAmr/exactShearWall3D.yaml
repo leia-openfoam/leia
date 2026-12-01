@@ -29,7 +29,8 @@
 #       orders at T/2 1.21, 1.54; at T 2.13, 3.08; ratios to the control at T 0.99, 1.00, 1.00
 #   V1 PASS. V2 PASS. V3 PASS: the largest |grad psi| in the narrow band over the run is
 #   14.7, 9.3, 6.5 (quadratic) and 5.7, 6.9, 7.5 (distance); the control has 9.7e3 at
-#   N = 128 and 2e9 at N = 256. V4: open until exactShear3D lands.
+#   N = 128 and 2e9 at N = 256. V4 PASS: at T/2 the shape error over that of the plain arm
+#   of exactShear3D is 0.94, 0.99, 0.72 (quadratic) and 0.98, 1.00, 0.89 (distance).
 #   VERDICT: with exact data where the flow enters, the wall treatment carries the shear
 #   flow: the errors at T equal the control within 5 %, the transient of the gradient is
 #   gone on every rung, and the quadratic level set converges with second order at T/2

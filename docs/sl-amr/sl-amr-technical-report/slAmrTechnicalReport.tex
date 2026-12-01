@@ -1,0 +1,298 @@
+%% Technical report on the campaign of 2026-12-01: the deformation flow, the walls and the
+%% dynamic mesh of the semi-Lagrangian level set on cubic cells.
+%% Build:  latexmk -pdf slAmrTechnicalReport.tex      (or: make report-sl-amr)
+%% Every number is written first in the RESULT block of a config header under config/slAmr/,
+%% in STATUS.md section 11.47, or in the header of a script; this report quotes it with its
+%% source. Claims carry a mark: MEASURED, DERIVED or HYPOTHESIS.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\-\do\_}\makeatother
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Meas}{\textsc{measured}}
+\newcommand{\Der}{\textsc{derived}}
+\newcommand{\Hyp}{\textsc{hypothesis}}
+\newcommand{\e}[2]{#1\times10^{#2}}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{The deformation flow, the walls and the dynamic mesh\\ in the semi-Lagrangian level
+set on cubic cells:\\ what was found on 2026-12-01, and what to decide\\[4pt]
+\large Technical report}
+\author{Prepared by the development session (Claude Code) for\\
+Tomislav Mari\'{c}, Mathematical Modeling and Analysis, TU Darmstadt}
+\date{Branch \path{feature/slls-amr}; records: \path{STATUS.md} section 11.47,
+\path{config/slAmr/*.yaml}}
+
+\begin{document}
+\maketitle
+
+\noindent The supervisor gave three jobs for one night: find and solve the problem of the 3D
+deformation flow, improve the method for dynamic local AMR with blastAMR on these advection
+cases, and fix the wall influence of the reconstruction. This report is the assessment. The
+summary comes first, the details after. Every claim has a mark: \Meas{} (a number in a
+committed config header or in \path{STATUS.md}), \Der{} (a closed form or a script result) or
+\Hyp{} (an experiment is named that decides it). Every study had its read-out in its config
+header before the run. No maximum norm is used for a verdict.
+
+%% ===========================================================================
+\section{Summary}
+\label{sec:summary}
+
+\paragraph{1. The deformation flow.} The error of this flow is the resolution of the sheet
+that the flow forms at $T/2$, and the interpolation at the departure point damps what the
+mesh does not resolve (\Meas{}, \Der{}). At $T/2$ the part of the exact phase that is at
+least 3 cells thick is $4.5\,\%$ of its volume at $N=64$ and $33\,\%$ at $N=128$. Against
+the exact field the shape error at $T/2$ is $1.32$ and $\e{3.52}{-1}$ at $N=64$ and $128$
+(quadratic level set), with the order $1.91$. This is 6 times the error at $T$: the reversed
+flow reports a part of the error only. Three remedies are excluded by measurement: a more
+accurate departure point, a larger time step, and the back-and-forth corrected step (its
+error at $T/2$ is $0.99$ to $1.01$ times that of the plain step). The remedy is resolution.
+The new rung $N=256$ confirms it: the order of the shape error at $T$ rises from $1.40$ to
+$1.73$ (quadratic) and from $1.47$ to $1.82$ (signed distance).
+
+\paragraph{2. The shear flow and the walls.} The rung $N=256$ of the shear ladder of the
+pre-print draft is destroyed: the largest error of $\phi$ reaches $\e{2}{8}$, the shape error
+at $T$ is $2.44$ (\Meas{}). The cause is the boundary that the flow enters, where the
+unit-cube fit reads a zero-gradient face value as a datum. The ladder $N=32$ to $128$ of the
+draft stands on this treatment, so I retract it as evidence. With the wall treatment of the
+pre-print and exact data where the flow enters (a new patch value), the shear flow equals
+the old numbers at $T$ within $5\,\%$, has no growth of the gradient, and the quadratic
+level set converges with the orders $2.27$ and $2.05$ at $T/2$ against the exact field
+(\Meas{}). The rung $N=256$ of this configuration runs.
+
+\paragraph{3. The dynamic mesh.} Two defects were found. (a) After every change of the mesh
+the time step of a reversed flow came from the flux with its base amplitude: an adapted run
+took 1520 steps against 1046. This is corrected. (b) With the band of 6 finest layers and
+two cells of the middle level, the adapted run loses accuracy in a flow with strong
+compression: with the finest cell $1/64$ the shape error at $T$ is $1.64$ times (quadratic)
+and $1.34$ times (distance) the error of the uniform mesh. The adaptation itself is clean:
+a band that refines every cell equals the uniform run in the printed digits. A numpy
+prototype shows the cause: the information outside the band is lost on the coarse cells,
+and the compression carries those level sets into the stencils of the interface cells. A
+new band, \texttt{interfaceGraded}, keeps the same 6 cell layers at every level. It lowers
+the error and uses $0.8$ times the cells (section~\ref{sec:amr}). At $T/2$, against the
+exact field, both bands are within $1$ to $10\,\%$ of the uniform mesh; the deficit is in
+the part of the error that the way back does not undo.
+
+\paragraph{4. The wall rule on the dynamic mesh.} The adapted rotation of the sphere along
+the walls, which failed on 2026-11-25 with a volume error of $26\,\%$, now equals the
+uniform mesh: shape error $\e{4.0299}{-5}$ against $\e{4.0307}{-5}$ (\Meas{}).
+
+\paragraph{Decisions for the supervisor.} They are listed in section~\ref{sec:decisions}.
+The three most important: (i) the shear ladder of the pre-print must be replaced by the
+ladder with the wall treatment and exact inflow data; (ii) the pre-print should report the
+error at $T/2$ against the exact field next to the error at $T$; (iii) the band
+\texttt{interfaceGraded} as the band of the AMR line.
+
+%% ===========================================================================
+\section{The deformation flow}
+\label{sec:deformation}
+
+\paragraph{The measurement.} The velocity is $\mathbf{v}(\mathbf{x},t)=\mathbf{v}_0(\mathbf{x})
+\cos(\pi t/T)$, so the flow over $[0,t]$ is the flow of the steady field $\mathbf{v}_0$ over
+the pseudo-time $s(t)=(T/\pi)\sin(\pi t/T)$. The exact level-set function is
+$\phi_e(\mathbf{x},t)=\phi_0(\mathbf{X})$, with $\mathbf{X}$ the foot of the characteristic
+through $\mathbf{x}$ (classical RK4 in $s$, steps of at most $0.005$). The solver has this
+reference as \texttt{endReference characteristic}: it gives the shape error and the volume
+error against the exact field at every write time, also on a dynamic mesh.
+
+\begin{table}[h]
+\centering
+\caption{Deformation flow, unit-cube fit, shape error against the exact field at $T/2$ and at
+$T$ (\Meas{}, \path{exactDeformation3D}, \path{paperDeformationUnitCubeN256}; $T=3$, CFL
+$0.3$). ``Corrected'' is the back-and-forth corrected step. The uniform mesh $N=256$ has no
+value at $T/2$.}
+\label{tab:def}
+\begin{tabular}{rlrrrr}
+\toprule
+$N$ & step & quadratic, $T/2$ & quadratic, $T$ & distance, $T/2$ & distance, $T$ \\
+\midrule
+32  & plain     & $3.50$ & $\e{3.79}{-1}$ & $2.37$ & $\e{2.62}{-1}$ \\
+64  & plain     & $1.32$ & $\e{1.53}{-1}$ & $1.06$ & $\e{1.02}{-1}$ \\
+128 & plain     & $\e{3.52}{-1}$ & $\e{5.81}{-2}$ & $\e{3.14}{-1}$ & $\e{3.68}{-2}$ \\
+256 & plain     & --- & $\e{1.75}{-2}$ & --- & $\e{1.04}{-2}$ \\
+\midrule
+64  & corrected & $1.34$ & $\e{1.34}{-3}$ & $1.07$ & $\e{9.66}{-4}$ \\
+128 & corrected & $\e{3.48}{-1}$ & $\e{2.82}{-4}$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What the numbers say.}
+\begin{enumerate}
+\item At $T/2$ the error is large and converges: orders $1.40$ and $1.91$ (quadratic), $1.15$
+and $1.76$ (distance). At $N=128$ it is $35\,\%$ and $31\,\%$ (\Meas{}).
+\item At $T$ the orders are $1.31$, $1.40$, $1.73$ (quadratic) and $1.36$, $1.47$, $1.82$
+(distance). The order rises with the mesh, as the under-resolution predicts (\Meas{},
+pre-registered D3 and D4 pass). The volume error at $T$ stays at first order ($0.98$ and
+$0.85$ on the last rung).
+\item The corrected step removes the damping: its error at $T$ is 113 and 206 times lower.
+At $T/2$ it changes nothing ($1.01$ and $0.99$ times the plain step). So the error at $T$ of
+the plain step is the damping, which the way back does not undo, and the error at $T/2$ is
+the resolution. The corrected step is an instrument that separates the two; it is not a
+remedy (\Meas{}, pre-registered E3 not met).
+\item The departure point is not the cause: three integrators give $\e{1.532}{-1}$,
+$\e{1.530}{-1}$, $\e{1.532}{-1}$ at $N=64$ (\Meas{}). A larger time step raises the error:
+$\e{8.4}{-2}$, $\e{1.53}{-1}$, $\e{2.60}{-1}$, $\e{3.43}{-1}$ at CFL $0.15$, $0.3$, $0.6$,
+$0.9$ (\Meas{}).
+\item The symbol of the step explains the damping (\Der{},
+\path{docs/analysis-amplification-sl/sympy/damping_marginal_waves.py}): a wave of 8 cells
+keeps $0.31$ of its amplitude over 100 cells at a Courant number of $0.3$, a wave of 12
+cells keeps $0.78$.
+\end{enumerate}
+
+\paragraph{Assessment.} The supervisor found it suspicious that the linear method had a
+higher order on this flow than the quadratic method. The number of the linear method
+($2.28$) is from a study of August with another configuration; a matched comparison does not
+exist. With the present data the reading is: on meshes that do not resolve the sheet, the
+order at $T$ measures the damping of marginal structures and not the order of the scheme.
+The matched comparison (linear against quadratic fit, same meshes, error at $T/2$ against
+the exact field) is a cheap study and I recommend it before the statement goes into a
+paper.
+
+%% ===========================================================================
+\section{Walls, and flows through the boundary}
+\label{sec:walls}
+
+\paragraph{The failure.} The shear flow enters the unit cube through $z=0$ in the first half
+of the period and through $z=1$ in the second half. The ladder of the draft used the
+unit-cube fit with the standard boundary data, which reads the zero-gradient face value as a
+datum. At $N=128$ this gave a transient: the largest $|\nabla\phi|$ in the narrow band
+reached $\e{9.7}{3}$, and the reversal carried the disturbance out of the domain. At $N=256$
+the run has twice the steps. The largest error of $\phi$ is $1.5$ to $7.6$ at $t=0.42$ and
+$\e{2}{8}$ at $t=1.4$; the band gradient reaches $\e{2}{9}$; the shape error at $T$ is
+$2.44$ (\Meas{}, \path{paperShearUnitCubeN256}). At $T$ the disturbed cells form a column
+around the axis of the flow, where the velocity normal to the boundary is largest. The
+growth factor per step at the boundary does not depend on $h$, so twice the steps square the
+amplification (\Hyp{}; the two runs below test it).
+
+\paragraph{The remedy.} Two new run-time-selectable parts, both inert by default.
+\begin{enumerate}
+\item The patch value \texttt{characteristicProfile} gives the exact $\phi$ of a prescribed
+flow on a boundary. With it the wall treatment of the pre-print (boundary values as
+advected unknowns, the 27-point tensor interpolant in a wall cell, the datum of the boundary
+condition where the departure point is outside the domain) runs on the shear flow.
+\item The reconstruction \texttt{cubicLatticeWallTensorKeptInflow} is for a boundary without
+data: a boundary point whose departure point is outside the domain keeps its value. Its
+symbol has no growth for a Courant number up to $0.75$ (\Der{}).
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\caption{Shear flow, shape error at $T/2$ and at $T$ against the exact field (\Meas{}). Wall
+treatment with exact inflow data: \path{exactShearWall3D}. Unit-cube fit with the standard
+boundary data: \path{exactShear3D} and \path{paperShearUnitCube3D}. Kept inflow:
+\path{shearKeptInflow3D} (value at $T$ only). The last column is the largest
+$|\nabla\phi|$ in the narrow band over the run, quadratic arm.}
+\label{tab:shear}
+\begin{tabular}{rlrrrrr}
+\toprule
+$N$ & configuration & quad., $T/2$ & quad., $T$ & dist., $T/2$ & dist., $T$ & band gradient \\
+\midrule
+32  & wall treatment, exact data & $\e{7.60}{-1}$ & $\e{3.72}{-2}$ & $\e{5.45}{-1}$ & $\e{7.80}{-2}$ & $14.7$ \\
+64  & wall treatment, exact data & $\e{1.58}{-1}$ & $\e{5.47}{-3}$ & $\e{2.35}{-1}$ & $\e{1.78}{-2}$ & $9.3$ \\
+128 & wall treatment, exact data & $\e{3.80}{-2}$ & $\e{7.88}{-4}$ & $\e{8.10}{-2}$ & $\e{2.11}{-3}$ & $6.5$ \\
+\midrule
+32  & unit-cube fit & $\e{8.07}{-1}$ & $\e{3.92}{-2}$ & $\e{5.58}{-1}$ & $\e{7.88}{-2}$ & $14.7$ \\
+64  & unit-cube fit & $\e{1.60}{-1}$ & $\e{5.48}{-3}$ & $\e{2.36}{-1}$ & $\e{1.78}{-2}$ & $14.9$ \\
+128 & unit-cube fit & $\e{5.26}{-2}$ & $\e{7.80}{-4}$ & $\e{9.11}{-2}$ & $\e{2.10}{-3}$ & $\e{1.5}{4}$ \\
+256 & unit-cube fit & --- & destroyed & --- & $2.44$ & $\e{2}{9}$ \\
+\midrule
+32  & kept inflow & --- & $\e{9.11}{-2}$ & --- & $\e{8.05}{-2}$ & --- \\
+64  & kept inflow & --- & $\e{5.48}{-3}$ & --- & $\e{1.77}{-2}$ & $9.3$ \\
+128 & kept inflow & --- & $\e{7.88}{-4}$ & --- & $\e{2.11}{-3}$ & $6.5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What the numbers say.}
+\begin{enumerate}
+\item With exact inflow data the wall treatment has the orders $2.77$ and $2.80$ at $T$ and
+$2.27$ and $2.05$ at $T/2$ for the quadratic level set. This is second order against the
+exact field at the largest deformation, on a flow that passes through the boundary. For the
+signed distance the orders at $T/2$ are $1.21$ and $1.54$.
+\item The transient is gone: the band gradient stays below $15$ on every rung, against
+$\e{1.5}{4}$ at $N=128$ with the unit-cube fit. At $T/2$ and $N=128$ the wall treatment has
+$0.72$ times the error of the unit-cube fit, which carries its transient there.
+\item The kept-inflow rule equals the control from $N=64$ on and removes the transient. At
+$N=32$ the quadratic arm is $2.3$ times worse: the sphere starts 3 cells from the inflow
+boundary, and a kept value is not the continuation of the field. A boundary that the
+interface approaches needs data.
+\end{enumerate}
+
+\paragraph{Running at the time of writing.} The rung $N=256$ with exact inflow data
+(\path{exactShearWallN256}) and with the kept-inflow rule (\path{shearKeptInflowN256}); the
+decisive read-out is the band gradient over the run.
+
+%% ===========================================================================
+\section{The dynamic mesh}
+\label{sec:amr}
+
+%%AMR-BEGIN
+%%AMR-END
+
+%% ===========================================================================
+\section{Code that changed}
+\label{sec:code}
+
+Every item is a new run-time-selectable class or an opt-in key, and the defaults are
+unchanged, with one exception: item~1 corrects a defect of the solver on dynamic meshes
+(static meshes do not run that code).
+\begin{enumerate}
+\item \path{rebuildAfterMeshChange.H}: the flux and the velocity are set to the present time
+after a change of the mesh.
+\item Refinement bands (family \texttt{slRefinementBand}): \texttt{interfaceAndWalls},
+\texttt{interfaceGraded}, \texttt{interfaceGradedAndWalls}; mesh dictionary
+\texttt{blastAMRgraded}.
+\item Reconstruction \texttt{cubicLatticeWallTensorKeptInflow}; two hooks in the base class;
+the boundary state of the wall treatment lives in the mesh registry and is kept through a
+change of the mesh.
+\item Patch value \texttt{characteristicProfile}: the exact $\phi$ of a prescribed flow.
+\item Solver key \texttt{endReference characteristic}: the exact reference at the report
+time, on static and dynamic meshes.
+\item Scheme \texttt{pointValueBackAndForth}: an instrument (section~\ref{sec:deformation}).
+\item Scripts: \path{workflow/scripts/sl_exact_field.py}, \path{sl_grad_error.py}; the
+prototype \path{docs/analysis-amplification-sl/numpy/sl_proto_amr.py}; the symbol scripts
+\path{damping_marginal_waves.py} and \path{wall_edges_corners.py --inflow kept}.
+\end{enumerate}
+Inertness gates on record: \path{wallHooksIdentity3Dserial}, \path{wallStateIdentity3Dserial}
+(tolerance 0), \path{bfWallExact3Dserial}; the null arms of the band study
+(\path{amrBandNullB16}).
+
+%% ===========================================================================
+\section{Routes}
+\label{sec:routes}
+
+\paragraph{Abandon.}
+\begin{itemize}
+\item A more accurate departure point, a larger time step, or the corrected step as a remedy
+for the deformation flow (negative log, 2026-12-01).
+\item The unit-cube fit with zero-gradient face values as data on a boundary that the flow
+enters (negative log, retraction log).
+\item A wider band of finest cells as the remedy for the deficit of the dynamic mesh.
+\item The error at $T$ of a reversed flow as the only measure of accuracy.
+\end{itemize}
+
+\paragraph{Pursue.}
+\begin{itemize}
+\item The error at $T/2$ against the exact field as a standard column of every reversed-flow
+study.
+\item The wall treatment with data on every boundary that the flow enters.
+\item The graded band on the dynamic mesh; next, a level indicator from the residual of the
+fit (section~\ref{sec:amr}), which needs one tolerance and therefore a decision.
+\end{itemize}
+
+%% ===========================================================================
+\section{Decisions for the supervisor}
+\label{sec:decisions}
+
+%%DEC-BEGIN
+%%DEC-END
+
+\end{document}
