@@ -179,6 +179,7 @@ levelSet
         meshTransfer        @!SL_MESH_TRANSFER!@;
         refinementBand      @!SL_REFINEMENT_BAND!@;
         refinementBandLayers @!SL_REFINEMENT_BAND_LAYERS!@;
+        refinementBandGuardLayers @!SL_REFINEMENT_BAND_GUARD_LAYERS!@;
         refinementBandResidualTolerance @!SL_REFINEMENT_RESIDUAL_TOL!@;
 
         // ---- correction strategy (RTS slCorrector) ----

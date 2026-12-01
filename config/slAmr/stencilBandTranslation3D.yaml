@@ -1,0 +1,74 @@
+# ============================================================================
+# THE BAND BY THE RULE OF THE SUPERVISOR ON A TRANSLATION AT A LOW COURANT NUMBER
+# (2026-12-01). Three study files share this header: stencilBandTranslation3D (the band
+# interfaceStencil with 1, 3 and 5 guard layers), stencilBandTranslationGraded3D (the band
+# interfaceGraded, control) and stencilBandTranslationUniform3D (the uniform mesh N = 64,
+# control). One-way translation of the signed-distance sphere (velocity (1 0 0), T = 1),
+# base N = 16 with two levels (finest cell 1/64), exact inflow data, unit-cube fit, exact
+# end reference. Two Courant numbers: 0.3 and 0.075.
+# WHY. Rule of the supervisor: the interface must stay in the uniformly refined region; the
+# band is the cells with a sign change of psi across a face and the layers of neighbours
+# that the surface-tension force reads (3 for the curvature + 1 for complete stencils +
+# guard + travel). The transition must not be relied on for the force. MEASURED and
+# DERIVED on this day: a disturbance at the edge of the band decays upstream by
+# (1 - c)/(1 + c) per layer (c = the local Courant number); in the prototype a translation
+# of this sphere with the field outside 6 layers on cells 4 times larger has the uniform
+# error at Co 0.3 and 4.9 times that error at Co 0.075. The guard count is the one count
+# that the stencils do not fix; this study measures what it must be.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL and volume error
+# at T, and the log line of the band:
+#   S1  every arm completes; in every step after the initial adaptation no seed cell is
+#       below the finest level, and the complete finest layers of neighbours around the
+#       seed are at least 3 + 1 + guard (the count without the travel layer).
+#   S2  at Co 0.3 every band arm is within 5 % of the uniform control.
+#   S3  at Co 0.075 the arm with 1 guard layer is above 1.5 times the uniform control
+#       (the prototype: 4.9 times with the ratio 4 outside 6 layers; the solver has the
+#       middle level there), and the error falls with the guard layers; the smallest
+#       guard count within 5 % of the uniform control is reported. If no arm reaches
+#       5 %, the edge of the band needs a treatment and the count alone is not the remedy.
+#   FALSIFIED (S3) if the arm with 1 guard layer is within 5 % of the uniform control at
+#   Co 0.075: then the upstream mode of the prototype does not appear in the solver with
+#   this band, and the derived count needs no extra guard.
+# ============================================================================
+study_name: stencilBandTranslation3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [rigidMotionProfile]
+  N_CELLS: ['16']
+  CFL: ['0.3', '0.075']
+  END_TIME: ['1.0']
+  OSCILLATION: ['off']
+  END_REFERENCE: [translate]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['1', '3', '5']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

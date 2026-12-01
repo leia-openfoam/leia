@@ -379,6 +379,11 @@ SL_REFINEMENT_BAND interface; // levelSet.semiLagrangian.refinementBand, read on
                         // finest layers, then 6 layers of the next level, ...; needs
                         // DYNAMIC_MESH blastAMRgraded, whose thresholds read its three
                         // values. Measured: STATUS 11.47 F).
+                        // | interfaceStencil (rule of the supervisor, 2026-12-01: the cells
+                        // with a sign change of psi across a face, then the layers of
+                        // neighbours that the surface-tension force reads, 3 + 1 +
+                        // guard, plus ceil(refineInterval maxCo) layers of travel; whole
+                        // cells; with blastAMRgraded).
                         // | interfaceResidual (the graded band and a target level from
                         // the residual of the quadratic fit; token
                         // SL_REFINEMENT_RESIDUAL_TOL; a candidate).
@@ -391,6 +396,12 @@ SL_REFINEMENT_BAND_LAYERS 6; // levelSet.semiLagrangian.refinementBandLayers: th
                         // ONE measurement, the band-width discriminator of the AMR deficit
                         // on the deformation flow (config/slAmr/amrBand*.yaml); it is not
                         // a setting to tune per case.
+SL_REFINEMENT_BAND_GUARD_LAYERS 1; // levelSet.semiLagrangian.refinementBandGuardLayers, read
+                        // ONLY by the band interfaceStencil: the finest layers between the
+                        // cells whose values the curvature of the force reads and the
+                        // first cell that reads a ghost value. 1 = the derived default.
+                        // An instrument for the gate that measures the curvature and the
+                        // force on the adapted mesh; one value for every case.
 SL_REFINEMENT_RESIDUAL_TOL 1; // levelSet.semiLagrangian.refinementBandResidualTolerance, read
                         // ONLY by the band interfaceResidual (a candidate, not adopted):
                         // the displacement of the level sets that the quadratic fit of a

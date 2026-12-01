@@ -1,0 +1,65 @@
+# ============================================================================
+# THE BAND BY THE RULE OF THE SUPERVISOR ON THE DEFORMATION FLOW (2026-12-01). The config
+# equals bandMarginDiagnostic3D (base 32, finest cell 1/128, quadratic, graded mesh
+# dictionary, exact reference) with the band interfaceStencil: the cells with a sign change
+# of psi across a face and 3 + 1 + 1 + travel layers of neighbours at the finest level,
+# whole cells. Arms: adaptation in every step and in every third step (the travel layer is
+# 1 in both: ceil(0.3) and ceil(0.9)).
+# CONTROLS: bandMarginDiagnostic3D (band interfaceGraded: from t = 0.86 on, 86 of 2050 steps
+# with interface-layer cells below the finest level; before that the nearest cell below
+# the finest level at 4.5 to 5.5, where 6.5 was the design; errors 4.4424e-1 | 1.1003e-1)
+# and the uniform mesh N = 128 (3.5237e-1 | 5.8126e-2).
+# PRE-REGISTERED READ-OUT (before the run), from the log line of the band:
+#   T1  THE REQUIREMENT, while the interface is resolved (t < 0.86): in every step no seed
+#       cell is below the finest level, and at least 5 complete finest layers of neighbours
+#       lie around the seed (3 + 1 + 1; the sixth is the travel layer).
+#   T2  reported for t >= 0.86 (the sheet is under-resolved and breaks): the count of steps
+#       with a seed cell below the finest level. A zero crossing that appears outside the
+#       band cannot be inside it in the same step; with the adaptation in every step it
+#       is inside one or two steps later.
+#   T3  reported: the shape error at T/2 and T and the cell count against the controls.
+#   FALSIFIED (T1) if a step before t = 0.86 has a seed cell below the finest level or fewer
+#   than 5 complete layers: the class does not keep its own rule.
+# ============================================================================
+study_name: stencilBandDeformationB32
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['1', '3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
