@@ -30,6 +30,31 @@
 #   is outside 10 %: then the start on the adapted mesh or the first mesh changes
 #   disturb the balance, and the next step is the comparison with the static band.
 # THIS FILE: the adapted runs, base 15 with two levels, 1 and 3 guard layers.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-r, binaries of 25239e11, 4 ranks, 70 steps;
+#   values at the last step, difference to the uniform control in percent):
+#     arm                     cells     largest velocity      volume error        Laplace pressure
+#     uniform N = 60          216 000   6.7113e-4 m/s         8.6989e-6           145.61962 Pa
+#     null (dynamic, 0 levels) 216 000  6.7516e-4  (+0.60)    8.6482e-6 (-0.58)   145.61967
+#     adapted, 1 guard layer   57 520   6.5829e-4  (-1.91)    8.7830e-6 (+0.97)   145.61931
+#     adapted, 3 guard layers  71 408   6.5828e-4  (-1.92)    8.7823e-6 (+0.96)   145.61931
+#   A0 PASS: every arm completed 70 steps. The solver with the dynamic mesh roots ran at
+#     the first build.
+#   A1 FAILS: the null run differs by 6.0e-3 (largest velocity) and 5.8e-3 (volume
+#     error) where 1e-3 was the limit; the Laplace pressure differs by 4e-7. A dynamic
+#     mesh changes the solution without a change of the mesh. HYPOTHESIS, not tested:
+#     the switch correctPhi (default on for a dynamic mesh: the flux correction at the
+#     start and the kept rAU) and the face velocity Uf in the pressure equation
+#     (ddtCorr with Uf in place of phi). The run-to-run noise of this case on 4 ranks is
+#     2e-7 (twoPhaseStaticIdentity3D), so 6e-3 is a difference of the formulation.
+#   A2 PASS: the initial adaptation needs 3 mesh updates; in the 70 steps of the time
+#     loop no seed cell is below the finest level and the complete finest layers are 6
+#     (1 guard layer) and 8 (3 guard layers) in every step. No mesh change in the time
+#     loop (the droplet is at rest): rebuildAfterMeshChange.H did not run here.
+#   A3 PASS: the adapted arms are within 2 % of the uniform control in the largest
+#     velocity, 1 % in the volume error and 2e-6 in the Laplace pressure, with 27 % and
+#     33 % of the cells. The two guard counts agree to 4 digits.
+#   One short horizon and one resolution: a smoke of the port, no statement on the method.
 # ============================================================================
 study_name: twoPhaseAmrStationary3D
 case: stationaryDroplet3D

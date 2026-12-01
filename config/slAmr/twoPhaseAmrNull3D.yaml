@@ -30,6 +30,8 @@
 #   is outside 10 %: then the start on the adapted mesh or the first mesh changes
 #   disturb the balance, and the next step is the comparison with the static band.
 # THIS FILE: the null run, a dynamic mesh that never refines.
+#
+# RESULT: in the header of config/slAmr/twoPhaseAmrStationary3D.yaml (2026-12-01).
 # ============================================================================
 study_name: twoPhaseAmrNull3D
 case: stationaryDroplet3D

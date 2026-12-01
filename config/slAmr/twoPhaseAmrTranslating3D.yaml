@@ -24,6 +24,15 @@
 #   FALSIFIED (B2) if an adapted arm is outside 10 %, or diverges: the rebuild, the
 #   mapping of the velocity or the flux correction disturbs the solution.
 # THIS FILE: the adapted runs, base 15 with two levels, 1 and 3 guard layers.
+#
+# VOID (2026-12-01, first start, tree leia-amr-r at 3d064144): the mesh template of
+#   translatingDroplet3D rendered N_CELLS, not N_CELLS_BASE, so the base mesh had 60^3
+#   cells and the run refined two levels beyond it (760 000 to 1 070 000 cells, the
+#   finest cell 4 times smaller than the time step assumes). Stopped after 5 steps;
+#   folder renamed _VOID_baseMeshFineCount_2026-12-01. Seen before the stop: 4 mesh
+#   changes in 5 steps, each with the line "the interface objects are built again", and
+#   the run went on. The template now renders N_CELLS_BASE; the uniform control is not
+#   affected (REFINE_LEVELS 0).
 # ============================================================================
 study_name: twoPhaseAmrTranslating3D
 case: translatingDroplet3D
