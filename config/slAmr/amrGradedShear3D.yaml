@@ -1,0 +1,61 @@
+# ============================================================================
+# THE GRADED REFINEMENT BAND ON THE SHEAR FLOW (2026-12-01). The config equals
+# exactAmrShear3D (base N = 16 and 32, two levels, unit-cube fit with ghost cells, transfer
+# quadraticFit, exact reference at T/2 and T); two tokens change: SL_REFINEMENT_BAND
+# interfaceGraded and DYNAMIC_MESH blastAMRgraded (6 cell layers of every level).
+# WHY. The band `interface` has a deficit on the shear flow too (amrShear3D, old time-step
+# law): the quadratic arm at the finest size 1/64 has 14 times the uniform error. On the
+# deformation flow the graded band lowers the error at 0.8 times the cells (STATUS 11.47 F).
+# The flow of this case passes through the boundaries z = 0 and z = 1; the fit is the
+# unit-cube class, which carries this flow up to N = 128 on a uniform mesh.
+# CONTROLS: exactAmrShear3D (band `interface`, same binaries and time-step law) and the
+# uniform runs exactShear3D (shape error at T/2 and T) with the same finest cell size.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL:
+#   J1  every arm completes; the step count is within 2 % of the uniform run (703, 1362).
+#   J2  at T the shape error of the graded band is at most 1.5 times the uniform control,
+#       in every arm.
+#   J3  at T the graded band is below the band `interface` in every arm.
+#   J4  reported: the errors at T/2 and the cell counts of both bands.
+#   FALSIFIED if at base 32 the graded band is above 3 times the uniform control at T: the
+#   remedy of the deformation flow does not carry over to a flow through the domain.
+# ============================================================================
+study_name: amrGradedShear3D
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16', '32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceGraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

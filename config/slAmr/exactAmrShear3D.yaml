@@ -10,6 +10,13 @@
 #       finest cell size (finest 1/64 and 1/128; no uniform control at 1/256 at T/2).
 #   R3  the error at T/2 falls from the finest size 1/128 to 1/256 by at least 2 times.
 #   FALSIFIED if an arm diverges or R2 fails by more than 3 times.
+#
+# CHANGED before the run (2026-12-01, 02:50Z): the base 64 rung is removed (4 hours per
+# arm on 16 cores). The study runs on the binaries of 4ba288cb, with the corrected
+# time-step law of the dynamic mesh, as the control of amrGradedShear3D (the band
+# `interface` against the band `interfaceGraded`). MEASURED before (amrShear3D, old
+# time-step law, shape error at T): finest 1/64 quadratic 7.70e-2 (uniform 5.48e-3),
+# distance 2.26e-2 (1.78e-2); finest 1/128 distance 8.47e-3 (2.10e-3).
 # ============================================================================
 study_name: exactAmrShear3D
 case: 3Dshear
@@ -21,7 +28,7 @@ theme: sl-amr
 solve_runtime: 480
 setfields_args: -alphaName alpha
 axes_override:
-  N_CELLS: ['16', '32', '64']
+  N_CELLS: ['16', '32']
   CFL: ['0.3']
   END_TIME: ['3.0']
   PROFILE: [quadraticSphere, signedDistance]
