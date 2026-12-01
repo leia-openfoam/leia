@@ -1,0 +1,73 @@
+# ============================================================================
+# IS THE INTERFACE INSIDE THE UNIFORMLY REFINED REGION IN EVERY STEP? (2026-12-01)
+# Statement of the supervisor (2026-12-01): coarsening should have no impact on any error of
+# the volume fraction, because the interface is within the uniformly refined region. The
+# adapted runs of this day have an error at T above the uniform mesh. Two explanations:
+#   (a) a DEFECT: the interface, or the cells that its stencils read, reach coarser cells
+#       in some steps;
+#   (b) the HISTORY of the values: the interface and its stencils are in finest cells in
+#       every step, but the compression of the flow carries material from outside the band
+#       next to the interface (DERIVED from the exact characteristics, docs/
+#       analysis-amplification-sl/numpy/band_material_history.py: at T/2 of the deformation
+#       flow 13 to 16 % of the first neighbours and 33 to 37 % of the second neighbours of
+#       the interface hold material that started more than 6 cells away).
+# This study decides (a). The band class interfaceGraded prints, in every step and before
+# the adaptation, the count of start-layer cells below the finest level and the distance d
+# of the nearest cell below the finest level from the start layer (in finest cell sizes;
+# psi after the step, on the mesh that the step used). The config equals
+# amrGradedIntervalB32 (deformation flow, graded band, adaptation in every third step, the
+# case with the smallest margin), quadratic, base 16 and 32.
+# PRE-REGISTERED READ-OUT (before the run):
+#   Z1  after the initial adaptation no start-layer cell is below the finest level, in
+#       any step.
+#   Z2  in every step the nearest cell below the finest level is at d >= 4.5: the
+#       interface cells and two layers of their neighbours are finest cells with their own
+#       26 neighbours at the finest level (6 layers, minus 0.9 cells of travel in three
+#       steps at CFL 0.3, minus half a cell).
+#   Z3  INERTNESS of the log line: the base 32 arm equals amrGradedIntervalB32 (quadratic,
+#       4.4424e-1 | 1.1003e-1) in the shape error and the volume error of every row.
+#   FALSIFIED (explanation b) if Z1 or Z2 fails in a step: then the band has a defect, and
+#   the statement of the supervisor points to it.
+# ============================================================================
+study_name: bandMarginDiagnostic3D
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16', '32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceGraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

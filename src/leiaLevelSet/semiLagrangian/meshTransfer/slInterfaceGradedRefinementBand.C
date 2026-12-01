@@ -132,6 +132,28 @@ void Foam::slInterfaceGradedRefinementBand::calc(const volScalarField& psi)
         if (returnReduce(nChanged, sumOp<label>()) == 0) { break; }
     }
 
+    // -- diagnostic (2026-12-01): is the interface inside the region of finest
+    //    cells? The count of start-layer cells below the finest level, and the
+    //    distance of the nearest cell below the finest level from the start
+    //    layer. psi is the field after the step, on the mesh that the step used.
+    {
+        label nStartCoarse = 0;
+        scalar dCoarse = GREAT;
+        forAll(d, c)
+        {
+            if (level[c] < maxLevel_)
+            {
+                if (d[c] <= SMALL) { ++nStartCoarse; }
+                dCoarse = min(dCoarse, d[c]);
+            }
+        }
+        reduce(nStartCoarse, sumOp<label>());
+        reduce(dCoarse, minOp<scalar>());
+        Info<< "slInterfaceGradedRefinementBand: start-layer cells below the finest"
+            << " level " << nStartCoarse << ", nearest cell below the finest level at d = "
+            << dCoarse << " finest cell sizes" << endl;
+    }
+
     // -- the target level of every cell
     labelList target(nCells, Zero);
     if (maxLevel_ > 0)
