@@ -8951,8 +8951,10 @@ resolve.**
 
 - NEGATIVE: a more accurate departure point as a remedy for the deformation flow (item 3).
 - NEGATIVE: a larger time step as a remedy (item 4).
-- OPEN, running: the corrected step and dynamic AMR at T/2 against the exact field
-  (`exactDeformation3D`, `exactShear3D`, `exactAmrDeformation3D`, `exactAmrShear3D`).
+- NEGATIVE: the corrected step (back-and-forth error compensation) as a remedy at T/2
+  (item E1).
+- The remedy for the deformation flow is resolution. Dynamic AMR is the route; items E3 to
+  E5 are its state.
 
 **C. New code, every item a new run-time-selectable class or an opt-in key; the defaults
 are unchanged.**
@@ -8984,4 +8986,45 @@ are unchanged.**
 chain was stopped after item 3; items 5 to 7 answered their question). `bfDeformation3D`
 and `bfShear3D` are replaced by `exactDeformation3D` and `exactShear3D`, which have both
 schemes and the exact reference.
+
+**E. Results of 2026-12-01, 00:00Z to 02:10Z** (each with its RESULT block in the config
+header).
+
+1. **The deformation flow at T/2 against the exact field** (MEASURED, `exactDeformation3D`,
+   `endReference characteristic`). Shape error at T/2 | at T, N = 32, 64, 128, plain step:
+   quadratic 3.50 | 3.79e-1, 1.32 | 1.53e-1, 3.52e-1 | 5.81e-2; distance 2.37 | 2.62e-1,
+   1.06 | 1.02e-1, 3.14e-1 | 3.68e-2. Orders at T/2: 1.40 and 1.91 (quadratic), 1.15 and
+   1.76 (distance). At N = 128 the error at T/2 is 6 to 8.5 times the error at T. The
+   corrected step `pointValueBackAndForth` gives 1.34 and 3.48e-1 at T/2 (ratios 1.01 and
+   0.99 to the plain step) and 1.34e-3 and 2.8e-4 at T (113 and 206 times lower): it
+   removes the part of the error that the way back does not undo, and nothing at T/2.
+   E3 not met: it is not a remedy.
+2. **The shear flow at N = 256 with the unit-cube fit is destroyed** (MEASURED,
+   `paperShearUnitCubeN256`). Both arms: the largest error of psi is 1.5 to 7.6 at
+   t = 0.42 and 2e8 at t = 1.4; the largest |grad psi| in the band reaches 2e9; shape
+   error of the distance arm at T 2.44 (N = 128: 2.1e-3). I stopped the quadratic arm at
+   t = 0.70. CAUSE (HYPOTHESIS, under test in `shearKeptInflowN256` and
+   `exactShearWall3D`): growth at the inflow boundary z = 0, where the fit reads the
+   zero-gradient face value as a datum; the factor per step does not depend on h, so twice
+   the steps square the amplification (9.7e3 at N = 128 as a transient, about 1e8 at
+   N = 256). The shear ladder of the pre-print (N = 32 to 128, orders 2.8 and 3.1) stands
+   on this boundary treatment. DECISION NEEDED (supervisor): the shear ladder of the
+   pre-print must run with a stable inflow treatment.
+3. **The wall rule carries the dynamic mesh** (MEASURED, `wallBandRotationAmr3D`): the
+   adapted rotation along the walls (base 32, finest 1/128, `cubicLatticeWallTensor`, band
+   `interfaceAndWalls`) has the shape error 4.0299e-5 and the volume error 1.1e-7; the
+   uniform mesh N = 128 has 4.0307e-5 and 1.0e-7. The failure of 2026-11-25 (volume error
+   26 %) is removed. 690 000 to 1 030 000 cells against 2 097 152.
+4. **Dynamic AMR on the deformation flow has a deficit** (MEASURED, `amrDeformation3D`,
+   interface band of 6 layers). Shape error at T: finest 1/64 quadratic 1.97e-1 (uniform
+   1.53e-1), distance 9.3e-2 (1.02e-1); finest 1/128 quadratic 1.46e-1 (5.8e-2), distance
+   7.7e-2 (3.7e-2). The adapted run with the finest cell 1/128 has the error of the uniform
+   mesh N = 64. Shear flow (`amrShear3D`): finest 1/64 quadratic 7.7e-2 (5.5e-3),
+   distance 2.3e-2 (1.8e-2); finest 1/128 distance 8.5e-3 (2.1e-3).
+5. **DEFECT found and corrected: the time step of a reversed flow on a dynamic mesh**
+   (f6829d00). `rebuildAfterMeshChange.H` set the flux to the base amplitude after every
+   change of the mesh, and the time step came from it: it stayed at its first value (1520
+   steps against 1046; 3125 against 2053). The flux and the velocity are now set to the
+   present time there. Static meshes do not run this code. The runs of item 4 have the
+   old law; the `amrBand*` studies repeat them with the new law.
 
