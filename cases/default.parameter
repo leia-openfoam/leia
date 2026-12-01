@@ -730,6 +730,11 @@ OUTER_P_TOL 0;
 // cases/*/system/residualControl.off.
 PIMPLE_RESIDUAL_CONTROL_FILE residualControl.off;
 
+// PIMPLE correctPhi, by include file (3D droplet cases, 2026-12-01):
+// correctPhi.default (empty: OpenFOAM's default correctPhi = mesh.dynamic()) |
+// correctPhi.on | correctPhi.off. A discriminator of the dynamic mesh formulation.
+PIMPLE_CORRECT_PHI_FILE correctPhi.default;
+
 // Semi-Lagrangian foot-point integrator and trace velocity (levelSet.
 // semiLagrangian). Both defaults are the historical behaviour and are verified
 // bit-identical; see the fvSolution.template comments for what each does.

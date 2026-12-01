@@ -183,6 +183,10 @@ PIMPLE
     // SAAMPLE-style residual-driven outer correctors with OUTER_{U,P}_TOL.
     #include "@!PIMPLE_RESIDUAL_CONTROL_FILE!@"
 
+    // Flux correction (OpenFOAM correctPhi), OPT-IN BY FILE: correctPhi.default is
+    // empty (the switch then follows mesh.dynamic()).
+    #include "@!PIMPLE_CORRECT_PHI_FILE!@"
+
     nCorrectors         2;
     nNonOrthogonalCorrectors @!N_NON_ORTHOGONAL_CORRECTORS!@;   // polyhedral meshes: see default.parameter
     pRefCell            0;

@@ -1,0 +1,7 @@
+// The switch correctPhi of PIMPLE NOT SET (the default, 2026-12-01): this include is
+// empty on purpose, so OpenFOAM's own default applies: correctPhi = mesh.dynamic().
+// A static mesh then has no flux correction; a dynamic mesh (DYNAMIC_MESH other than
+// staticMesh) corrects the flux at the start (initCorrectPhi.H) and after every mesh
+// change, and keeps rAU between steps. PIMPLE_CORRECT_PHI_FILE = correctPhi.default |
+// correctPhi.on | correctPhi.off; the two others set the switch explicitly, for the
+// discriminator config/slAmr/twoPhaseAmrCorrectPhi3D.yaml.

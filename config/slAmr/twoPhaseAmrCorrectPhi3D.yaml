@@ -1,0 +1,64 @@
+# ============================================================================
+# DISCRIMINATOR: WHY THE DYNAMIC MESH WITHOUT REFINEMENT DIFFERS FROM THE STATIC MESH
+# (2026-12-01). Stationary droplet 3D, uniform N = 60 (R/h = 10), 70 steps, 4 ranks, the
+# coupling of config/gates/methodGate3D.yaml. Six arms: DYNAMIC_MESH staticMesh |
+# blastAMRgraded with REFINE_LEVELS 0 (the mesh is dynamic and never refines) times
+# PIMPLE_CORRECT_PHI_FILE correctPhi.default | .on | .off.
+# KNOWN (MEASURED, same day, twoPhaseAmrStationary3D): at the last step the dynamic mesh
+# without refinement has the largest velocity 6.7516e-4 against 6.7113e-4 of the static
+# mesh (+0.60 %) and the volume error 8.6482e-6 against 8.6989e-6 (-0.58 %). The run-to-run
+# noise of this case on 4 ranks is 2e-7 (the decomposition varies).
+# WHAT A DYNAMIC MESH SWITCHES ON (from the code): (1) correctPhi defaults to
+# mesh.dynamic(): initCorrectPhi.H corrects the start flux, and rAU is kept between steps;
+# (2) createUfIfPresent.H creates the face velocity Uf, and fvc::ddtCorr(U, phi, Uf) then
+# uses ddtCorr(U, Uf) in place of ddtCorr(U, phi) (fvcDdt.C, the branch mesh.dynamic()).
+# PRE-REGISTERED READ-OUT (before the run), largest velocity at the last step:
+#   C0  the arms (static, default) and (static, off) are equal to 2e-7, and the arms
+#       (dynamic, default) and (dynamic, on) are equal to 2e-7 (the explicit switch equals
+#       the default of OpenFOAM). Else the include file is not what it says.
+#   C1  if (static, on) differs from (static, default) by about +0.6 % and (dynamic, off)
+#       equals (static, default) to 1e-4: correctPhi is the whole cause.
+#   C2  if (dynamic, off) still differs from (static, default) by about +0.6 %: the face
+#       velocity Uf in ddtCorr is the cause.
+#   Mixed results are reported as they are.
+# ============================================================================
+study_name: twoPhaseAmrCorrectPhi3D
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60']
+  DYNAMIC_MESH: [staticMesh, blastAMRgraded]
+  REFINE_LEVELS: ['0']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PIMPLE_CORRECT_PHI_FILE: [correctPhi.default, correctPhi.on, correctPhi.off]
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['7.6e-4']
+  WRITE_INTERVAL: ['0.0025']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
