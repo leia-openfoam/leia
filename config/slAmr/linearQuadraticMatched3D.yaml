@@ -29,6 +29,32 @@
 # WITHOUT its clip: one variable against the control, the reconstruction alone. The read-out
 # above holds for it as written. The configuration of the linear line with its clip is the
 # study linearQuadraticMatchedClip3D (SL_VALUE_BOUND fromClipSwitch).
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-l, binaries of 9e76300b, np 16;
+# quadraticTaylor WITHOUT the clip, see "found during the run"). Shape error at T/2 | T,
+# N = 32, 64, 128; the control (unit-cube quadratic least-squares fit) below each line:
+#   quadratic  Taylor  3.583 | 1.568e-1    1.324 | 3.113e-2    3.458e-1 | 4.845e-3
+#              fit     3.498 | 3.789e-1    1.322 | 1.532e-1    3.524e-1 | 5.813e-2
+#   distance   Taylor  2.427 | 8.936e-2    1.062 | 2.135e-2    3.034e-1 | 3.352e-3
+#              fit     2.368 | 2.621e-1    1.063 | 1.021e-1    3.137e-1 | 3.676e-2
+#   Orders at T: Taylor 2.33, 2.68 (quadratic) and 2.07, 2.67 (distance); fit 1.31, 1.40 and
+#   1.36, 1.47. Orders at T/2: Taylor 1.44, 1.94 and 1.19, 1.81; fit 1.40, 1.91 and 1.15, 1.76.
+#   M1 PASS. M2 is FALSIFIED: at T/2 the two reconstructions have the same error (the
+#   Taylor reconstruction is 0.97 to 1.02 times the fit, and it is the smaller one at
+#   N = 128), and at T the Taylor reconstruction has the SMALLER error, by 2.4, 4.9 and 12
+#   times (quadratic) and 2.9, 4.8 and 11 times (distance).
+#   EXPLANATION (DERIVED, docs/analysis-amplification-sl/numpy/taylor_step_symbol.py): the
+#   step with the Taylor reconstruction has |G|^2 = 1 + theta^4/4 for every mode. It does
+#   not damp, and it amplifies every mode a little (1.0e-3 per step at Co 0.3 along an
+#   axis, 5.3e-3 for an oblique Courant vector): it is linearly unstable. The
+#   least-squares value fit has |G| <= 1 and damps the waves that the mesh resolves with
+#   8 to 12 cells. The error at T of a reversed flow measures that damping.
+#   CONSEQUENCE. The supervisor's observation is right and is a property of the methods:
+#   the higher order of the linear line at T is the missing damping of a step that is not
+#   stable; at the largest deformation the two have the same accuracy. The quadratic
+#   least-squares fit is not the more accurate transport on this flow; it is the stable
+#   one. The stable step with little damping on record is pointValueBackAndForth
+#   (2.8e-4 at T, N = 128, at three times the cost).
 # ============================================================================
 study_name: linearQuadraticMatched3D
 case: 3Ddeformation

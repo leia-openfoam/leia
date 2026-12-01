@@ -55,7 +55,10 @@ flow reports a part of the error only. Three remedies are excluded by measuremen
 accurate departure point, a larger time step, and the back-and-forth corrected step (its
 error at $T/2$ is $0.99$ to $1.01$ times that of the plain step). The remedy is resolution.
 The new rung $N=256$ confirms it: the order of the shape error at $T$ rises from $1.40$ to
-$1.73$ (quadratic) and from $1.47$ to $1.82$ (signed distance).
+$1.73$ (quadratic) and from $1.47$ to $1.82$ (signed distance). A matched comparison answers
+the supervisor's question on the linear method: its reconstruction has the same error at
+$T/2$ and a 12 times smaller error at $T$ at $N=128$, because its step does not damp; that
+step is linearly unstable (\Meas{}, \Der{}).
 
 \paragraph{2. The shear flow and the walls.} The rung $N=256$ of the shear ladder of the
 pre-print draft is destroyed: the largest error of $\phi$ reaches $\e{2}{8}$, the shape error
@@ -80,7 +83,7 @@ new band, \texttt{interfaceGraded}, keeps the same 6 cell layers at every level.
 the error and uses $0.8$ times the cells (section~\ref{sec:amr}), but it does not reach the
 uniform error at $T$: with the finest cell $1/128$ it has $1.92$ times (quadratic) and
 $1.56$ times (distance) that error, with $12\,\%$ of the cells. At $T/2$, against the
-exact field, the adapted runs are within $1$ to $30\,\%$ of the uniform mesh; the deficit
+exact field, the adapted runs are within $1$ to $30\,\%$ of the uniform mesh on the deformation flow; the deficit
 is in the part of the error that the way back does not undo. At an equal cell count the
 adapted mesh is far ahead of the uniform mesh. The mesh can adapt in every third step at a
 Courant number of $0.3$, which makes the run $2.2$ times faster with the same errors.
@@ -152,14 +155,43 @@ keeps $0.31$ of its amplitude over 100 cells at a Courant number of $0.3$, a wav
 cells keeps $0.78$.
 \end{enumerate}
 
-\paragraph{Assessment.} The supervisor found it suspicious that the linear method had a
-higher order on this flow than the quadratic method. The number of the linear method
-($2.28$) is from a study of August with another configuration; a matched comparison does not
-exist. With the present data the reading is: on meshes that do not resolve the sheet, the
-order at $T$ measures the damping of marginal structures and not the order of the scheme.
-The matched comparison (linear against quadratic fit, same meshes, error at $T/2$ against
-the exact field) is a cheap study and I recommend it before the statement goes into a
-paper.
+\paragraph{The linear line against the quadratic fit, matched.} The supervisor found it
+suspicious that the linear method had a higher order on this flow than the quadratic
+method. The number of the linear line ($2.28$) was from a study of August with other
+meshes and another Courant number. I ran the reconstruction of the linear line
+(\texttt{quadraticTaylor}: a Taylor polynomial about the arrival cell with nested
+least-squares gradients, here without its clip) on the meshes, the Courant number and the
+exact reference of Table~\ref{tab:def} (\Meas{}, \path{linearQuadraticMatched3D}). My
+pre-registered hypothesis, that the linear line has the larger error, is falsified:
+\begin{center}
+\begin{tabular}{rlrrrr}
+\toprule
+$N$ & reconstruction & quadratic, $T/2$ & quadratic, $T$ & distance, $T/2$ & distance, $T$ \\
+\midrule
+32  & Taylor & $3.58$ & $\e{1.57}{-1}$ & $2.43$ & $\e{8.94}{-2}$ \\
+64  & Taylor & $1.32$ & $\e{3.11}{-2}$ & $1.06$ & $\e{2.13}{-2}$ \\
+128 & Taylor & $\e{3.46}{-1}$ & $\e{4.84}{-3}$ & $\e{3.03}{-1}$ & $\e{3.35}{-3}$ \\
+128 & least-squares fit & $\e{3.52}{-1}$ & $\e{5.81}{-2}$ & $\e{3.14}{-1}$ & $\e{3.68}{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At $T/2$ the two reconstructions have the same error (within $3\,\%$). At $T$ the Taylor
+reconstruction has an error that is $2.4$, $4.9$ and $12$ times smaller, with the orders
+$2.3$ and $2.7$. The cause is \Der{} (\path{taylor_step_symbol.py}): the step with the
+Taylor reconstruction has the growth factor $|G|^2 = 1+\theta^4/4$ for every mode, with
+$\theta$ the Courant vector times the symbol of the gradient. It damps nothing and
+amplifies every mode a little ($\e{1.0}{-3}$ per step at a Courant number of $0.3$ along an
+axis, $\e{5.3}{-3}$ for an oblique Courant vector): it is linearly unstable, which is why
+the linear line needs its clip. The least-squares value fit has $|G|\le 1$ and damps.
+
+\paragraph{Assessment.} The observation of the supervisor is right, and it is a property
+of the two methods: the error at $T$ of a reversed flow measures the damping, and a step
+without damping has almost none of it, stable or not. At the largest deformation the two
+methods are equally accurate. The quadratic least-squares fit is the stable one, not the
+more accurate one on this flow. The stable step with little damping that is on record is
+the corrected step of Table~\ref{tab:def} ($\e{2.8}{-4}$ at $T$, $N=128$), at three times
+the cost. Whether the pre-print should state this comparison is a decision
+(section~\ref{sec:decisions}).
 
 %% ===========================================================================
 \section{Walls, and flows through the boundary}
@@ -505,9 +537,12 @@ does, is open; it needs the residual from the reconstruction.
 \texttt{cubicLatticeWallTensorKeptInflow} stays as the treatment for such a boundary, with
 its limit stated (the interface must stay several cells away); a boundary that the
 interface approaches needs data.
-\item \textbf{The matched comparison} of the linear and the quadratic fit on the
-deformation flow, with the error at $T/2$ against the exact field (the question of
-2026-11-30).
+\item \textbf{The linear line.} The matched comparison is done
+(section~\ref{sec:deformation}): the same error at $T/2$, a 12 times smaller error at $T$
+for the reconstruction of the linear line, which is linearly unstable. Decide whether the
+pre-print states this, and whether a stable step with little damping (the corrected step,
+three times the cost) should become a part of the method. The same comparison with the
+clip of the linear line (\path{linearQuadraticMatchedClip3D}) runs.
 \item \textbf{The deformation ladder on one binary state.} The control arms of the rung
 $N=256$ equal the ladder in the table values bit for bit, but differ at round-off
 ($\e{1.6}{-11}$ relative) in the gradient metrics. The rule of that study asks for a
