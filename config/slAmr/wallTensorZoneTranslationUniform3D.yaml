@@ -1,0 +1,62 @@
+# ============================================================================
+# WALL STEP 3 (2026-12-01): the wall treatment of the pre-print (cubicLatticeWallTensor:
+# boundary points as advected unknowns, the 27-point tensor interpolant in wall cells) on
+# the DYNAMIC mesh with the band interfaceStencilAndWalls. The class accepts a dynamic mesh
+# if every wall cell has its 27 points at its own level and keeps its level
+# (cubicLatticeWallTensorReconstruction.H); the uniform wall zone of the band gives that.
+# The setup of wallZoneTranslation3D (translation to T = 1, the band reaches the outflow
+# wall x = 2, base 16 with two levels, Co 0.3, 16 ranks) with the reconstruction and the
+# foot integrator of the pre-print (cubicLatticeWallTensor, taylorCellGradient); the patch
+# values stay rigidMotionProfile (the exact field). Two study files share this header:
+# wallTensorZoneTranslation3D (adapted, guard 3) and wallTensorZoneTranslationUniform3D
+# (uniform N = 64, the same reconstruction).
+# PRE-REGISTERED READ-OUT (before the run), at T = 1:
+#   T1  both COMPLETE; the adapted arm has no seed cell below the finest level in any step
+#       and psi between -0.16 and 1.75 at T; the log counts the tensor wall cells.
+#   T2  the adapted shape and volume errors are within 5 % of the uniform arm with the
+#       same reconstruction.
+#   T3  reported: the errors against the unit-cube fit (wallZoneTranslation3D) at T.
+#   FALSIFIED (T1) if the tensor wall cells of the dynamic mesh fall back to the base fit
+#   in the zone, or the run fails: then the class needs the extension to restricted and
+#   ghost data at its own level.
+# ============================================================================
+study_name: wallTensorZoneTranslationUniform3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [rigidMotionProfile]
+  N_CELLS: ['64']
+  CFL: ['0.3']
+  END_TIME: ['1.0']
+  OSCILLATION: ['off']
+  END_REFERENCE: [translate]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [staticMesh]
+  SL_MESH_TRANSFER: [none]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
