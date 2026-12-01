@@ -77,9 +77,13 @@ a band that refines every cell equals the uniform run in the printed digits. A n
 prototype shows the cause: the information outside the band is lost on the coarse cells,
 and the compression carries those level sets into the stencils of the interface cells. A
 new band, \texttt{interfaceGraded}, keeps the same 6 cell layers at every level. It lowers
-the error and uses $0.8$ times the cells (section~\ref{sec:amr}). At $T/2$, against the
-exact field, both bands are within $1$ to $10\,\%$ of the uniform mesh; the deficit is in
-the part of the error that the way back does not undo.
+the error and uses $0.8$ times the cells (section~\ref{sec:amr}), but it does not reach the
+uniform error at $T$: with the finest cell $1/128$ it has $1.92$ times (quadratic) and
+$1.56$ times (distance) that error, with $12\,\%$ of the cells. At $T/2$, against the
+exact field, the adapted runs are within $1$ to $30\,\%$ of the uniform mesh; the deficit
+is in the part of the error that the way back does not undo. At an equal cell count the
+adapted mesh is far ahead of the uniform mesh. The mesh can adapt in every third step at a
+Courant number of $0.3$, which makes the run $2.2$ times faster with the same errors.
 
 \paragraph{4. The wall rule on the dynamic mesh.} The adapted rotation of the sphere along
 the walls, which failed on 2026-11-25 with a volume error of $26\,\%$, now equals the
@@ -327,10 +331,12 @@ deformation, $1/128$ & \texttt{interface} & $0.458\,|\,0.149$ (1.30, 2.57) & ---
 shear, unit-cube fit, $1/64$ & \texttt{interface} & $0.237\,|\,0.0423$ (1.49, 7.72) & $0.233\,|\,0.0268$ (0.99, 1.50) & 23\,\% \\
  & \texttt{interfaceGraded} & $0.222\,|\,0.0423$ (1.39, 7.73) & $0.236\,|\,0.0264$ (1.00, 1.48) & 20\,\% \\
 \addlinespace
-shear, unit-cube fit, $1/128$ & \texttt{interface} & --- & $0.0841\,|\,0.00802$ (0.92, 3.82) & 10\,\% \\
+shear, unit-cube fit, $1/128$ & \texttt{interface} & $0.0633\,|\,0.0357$ (1.20, 45.78) & $0.0841\,|\,0.00802$ (0.92, 3.82) & 10\,\% \\
  & \texttt{interfaceGraded} & $0.052\,|\,0.0106$ (0.99, 13.57) & $0.0852\,|\,0.00635$ (0.93, 3.02) & 9\,\% \\
 \addlinespace
 shear, wall treatment, $1/64$ & \texttt{interfaceGradedAndWalls} & $0.213\,|\,0.0227$ (1.35, 4.14) & $0.231\,|\,0.0193$ (0.98, 1.09) & 37\,\% \\
+\addlinespace
+shear, wall treatment, $1/128$ & \texttt{interfaceGradedAndWalls} & --- & $0.083\,|\,0.00582$ (1.02, 2.76) & 19\,\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -338,9 +344,10 @@ shear, wall treatment, $1/64$ & \texttt{interfaceGradedAndWalls} & $0.213\,|\,0.
 \paragraph{How to read Table~\ref{tab:amr}.}
 \begin{enumerate}
 \item At $T/2$, against the exact field, the adapted runs are within $0$ to $10\,\%$ of the
-uniform mesh (one arm, the quadratic level set on the coarsest shear mesh, has $39\,\%$).
+uniform mesh for the signed distance, and up to $50\,\%$ above it for the quadratic level
+set.
 This is the error that a flow without a reversal has.
-\item At $T$ the adapted runs are $1.2$ to $14$ times the uniform mesh. The adapted mesh
+\item At $T$ the adapted runs are $1.1$ to $46$ times the uniform mesh. The adapted mesh
 adds an error of about the same size at $T/2$ and at $T$ (graded band, deformation,
 distance, finest $1/128$: $0.027$ and $0.021$). At $T/2$ this is a small part of the error.
 At $T$ the reversal has removed most of the other error on the uniform mesh, and what the
@@ -350,8 +357,12 @@ large, so a coarse cell loses more.
 \item At an equal cell count the adapted mesh is far ahead: 226\,000 cells with the finest
 cell $1/128$ give $\e{3.41}{-1}\,|\,\e{5.74}{-2}$ (deformation, distance); the uniform mesh
 $N=64$ with 262\,144 cells gives $1.06\,|\,\e{1.02}{-1}$.
-\item The graded band has a lower error than the band \texttt{interface} with fewer cells
-in every pair that is complete.
+\item The graded band has a lower or an equal error at $T$ than the band
+\texttt{interface} with fewer cells in every pair (equal within $1.3\,\%$ on the shear
+flow at the finest size $1/64$; $3.4$ times lower for the quadratic level set at $1/128$).
+\item The error at $T$ falls slowly with the cell count (deformation, quadratic, finest
+$1/128$: $1.92$ times the uniform error with $12\,\%$ of the cells, $1.45$ to $1.53$ with
+$24$ to $28\,\%$). No band that was built beats this trend.
 \end{enumerate}
 
 %%AMRMORE
@@ -375,7 +386,8 @@ with 349\,000 cells; the first band with wall layers needed 690\,000 to 1\,034\,
 data, graded band with wall layers (\path{amrWallGradedShear3D}, the last rows of Table
 \ref{tab:amr}, ratios to the uniform wall-treated run). At the finest size $1/64$ the distance arm has $1.09$ times the uniform error at $T$ and
 the quadratic arm $4.1$ times; against the graded band with the unit-cube fit the error at
-$T$ falls by $1.4$ and $1.9$ times (\Meas{}).
+$T$ falls by $1.4$ and $1.9$ times. At the finest size $1/128$ the distance arm has $1.02$
+times the uniform error at $T/2$ and $2.76$ times at $T$ (\Meas{}).
 
 \paragraph{The band from the residual of the fit (a candidate).} The class
 \texttt{interfaceResidual} adds, to the graded band, a target level from the residual of
@@ -383,11 +395,13 @@ the quadratic fit of the scheme on the 26 neighbours of a cell: a cell stays coa
 where this residual, as a displacement of the level sets, is below a tolerance in finest
 cell sizes. It needs one tolerance for every case. At the finest size $1/64$ and a tolerance of one cell it lowers the error at $T$ of the
 quadratic level set from $1.34$ to $1.19$ times the uniform error, for $1.6$ times the
-cells of the graded band; for the signed distance it gives nothing ($1.20$ against $1.16$)
-(\Meas{}, \path{amrResidualDeformationB16}). The prototype had $1.02$; it evaluated the
-residual at the coarse spacing from the fine field, and the class predicts it from the
-residual at the own size. As built, the indicator is not a better use of cells than the
-graded band.
+cells of the graded band; for the signed distance it gives nothing ($1.20$ against $1.16$).
+At the finest size $1/128$ it has $1.45$ times the uniform error at $T$ with $28\,\%$ of the
+uniform cells; the band \texttt{interface} with 12 layers has $1.53$ with $24\,\%$
+(\Meas{}, \path{amrResidualDeformationB16}, \path{amrResidualDeformationB32tol1}). The
+prototype had $1.02$; it evaluated the residual at the coarse spacing from the fine field,
+and the class predicts it from the residual at the own size. As built, the indicator does
+not use cells better than a wider band, and I do not propose it.
 An indicator from the 6 face neighbours only is worse than the graded band in the
 prototype ($1.32$ times the uniform error at $0.36$ of the cells) and was not built.
 
@@ -433,7 +447,9 @@ Inertness gates on record: \path{wallHooksIdentity3Dserial}, \path{wallStateIden
 for the deformation flow (negative log, 2026-12-01).
 \item The unit-cube fit with zero-gradient face values as data on a boundary that the flow
 enters (negative log, retraction log).
-\item A wider band of finest cells as the remedy for the deficit of the dynamic mesh.
+\item A wider band of finest cells as the first remedy for the deficit of the dynamic mesh
+(it works, at twice the cells), a level indicator from face neighbours, and the level
+indicator from the residual of the fit as built.
 \item The error at $T$ of a reversed flow as the only measure of accuracy.
 \end{itemize}
 
@@ -442,8 +458,11 @@ enters (negative log, retraction log).
 \item The error at $T/2$ against the exact field as a standard column of every reversed-flow
 study.
 \item The wall treatment with data on every boundary that the flow enters.
-\item The graded band on the dynamic mesh; next, a level indicator from the residual of the
-fit (section~\ref{sec:amr}), which needs one tolerance and therefore a decision.
+\item The graded band on the dynamic mesh, with the adaptation in every
+$\lfloor 1/\mathrm{CFL}\rfloor$-th step and, next, one shared reconstruction object.
+\item For flows with strong compression: more resolution outside the band (one more
+level of the base mesh) before a wider finest band; both are measured in
+section~\ref{sec:amr}.
 \end{itemize}
 
 %% ===========================================================================
@@ -474,11 +493,11 @@ with the mesh.
 \item \textbf{The adaptation interval.} Recommended, if the study
 \path{amrGradedIntervalB32} confirms the errors: $\lfloor 1/\mathrm{CFL}\rfloor$ steps
 between two adaptations, as a derived value.
-\item \textbf{The level indicator from the residual of the fit.} It needs one dimensionless
-tolerance for every case. Decide whether this is acceptable under the rule of no free
-parameters (item 2 of that rule allows one constant with a range gate). The class
-\texttt{interfaceResidual} is built as a candidate; its first runs are in
-section~\ref{sec:amr}.
+\item \textbf{The level indicator from the residual of the fit.} The class
+\texttt{interfaceResidual} is built and measured (section~\ref{sec:amr}). As built it does
+not use cells better than a wider band, and it needs one tolerance. Recommended: do not
+adopt it. A form that evaluates the residual at the coarser spacing, as the prototype
+does, is open; it needs the residual from the reconstruction.
 \item \textbf{One shared reconstruction object} for the advection and the mesh transfer
 (cost of an adapted step). It changes two composition roots and needs a bit-identity gate.
 \item \textbf{A boundary without data.} Recommended: the class

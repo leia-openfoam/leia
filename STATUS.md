@@ -9188,3 +9188,41 @@ pre-print** (2026-12-01, 03:15Z to 03:45Z).
     against 3.2 s per step). A performance item of `cubicLatticeWallTensor` (the boundary
     state is collected for every cell in every step).
 
+**I. The residual band, the complete configuration at base 32, identity gates, the loan**
+(2026-12-01, 03:45Z to 04:55Z).
+
+1. **The band `interfaceResidual` is measured and NOT adopted** (MEASURED,
+   `amrResidualDeformationB16`, `amrResidualDeformationB32tol1`). Finest 1/64, tolerance 1:
+   quadratic 1.19 times the uniform error at T with 42 % of the uniform cells (graded
+   1.34 with 26 %), distance 1.20 with 40 % (graded 1.16 with 22 %). Finest 1/128,
+   quadratic: 1.13 | 1.45 at T/2 | T with 28 % (graded 1.26 | 1.92 with 12 %; band
+   `interface` with 12 layers 1.10 | 1.53 with 24 %). The error at T falls slowly with the
+   cell count, and no band that was built beats that trend. The prototype had 1.02: it
+   evaluated the residual at the coarse spacing from the fine field; the class predicts
+   it from the own size.
+2. **The band `interface` on the shear flow with the corrected time-step law** (MEASURED,
+   `exactAmrShear3D`): finest 1/64 quadratic 2.37e-1 | 4.23e-2, distance 2.33e-1 | 2.68e-2;
+   finest 1/128 quadratic 6.33e-2 | 3.57e-2 (1.20 and 45.8 times uniform), distance
+   8.42e-2 | 8.02e-3 (0.92, 3.82). The graded band is equal at 1/64 and 3.4 (quadratic) and
+   1.26 (distance) times lower at T at 1/128.
+3. **The complete configuration on the shear flow, base 32, distance** (MEASURED,
+   `amrWallGradedShear3D`): 8.30e-2 | 5.82e-3, 1.02 and 2.76 times the uniform wall-treated
+   run, 397 000 cells (19 %). The quadratic arm is running.
+4. **Identity gates** (MEASURED): `initialAdaptIdentityB16` PASS (the initial adaptation
+   and the template of the mesh dictionary are inert at the interval 1);
+   `gradedHookIdentityB16` PASS. In both, the report columns MAX_CFL (1e-12) and
+   MAX_ABS_SUM_VOL_FLUXES (2 to 29 %) differ between two runs of one case on a dynamic
+   mesh while the field errors and the cell counts are equal: OPEN, not followed up.
+5. **Two small solver changes** (9e76300b, compiled, not yet used by a run): each report
+   row is flushed (with reports at write times the rows of a long run stayed in the
+   buffer to its end, so the T/2 values of the two running N = 256-class runs cannot be
+   read before they end); the log names the characteristic reference.
+6. **Cores.** The loan of cores 160 to 191 ended at 04:52Z, before its limit of 05:10Z; I
+   told the lending session. Running at 04:55Z on my own cores: `exactShearWallN256`
+   and `shearKeptInflowN256` (0 to 31), `amrWallGradedShear3D` quadratic base 32 (32 to
+   47), `amrGradedDeformationB64` (80 to 95).
+7. **Not run, stated**: the deformation ladder on one binary state (rule D2),
+   `deformationDtScan3D`, `deformationN128Dt3D`, `amrWallDeformation3D`, the base 64 arms
+   of `exactAmrDeformation3D` and `exactAmrShear3D`, the 24-layer arm at base 32, the
+   tolerance-2 arm of the residual band at base 32, `paperShearUnitCubeN256q`.
+
