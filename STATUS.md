@@ -9324,13 +9324,14 @@ adaptive method with blastAMR and Navier-Stokes results until 2026-12-20.
    results, and a CORRECTION of items F3 and K2 above.
    (a) IS the interface within the uniformly refined region? NOT in every step (MEASURED,
    `bandMarginDiagnostic3D`, base 32, quadratic, graded band, adaptation in every third
-   step; a new log line of the band class). From t = 0.75 to 2.75, in 56 of 1685 steps,
-   interface-layer cells are below the finest level (up to 117 cells), and in about 300
-   steps the nearest cell below the finest level is closer than 4.5 finest sizes. Before
-   t = 0.5 there is no such step. Z1 FAILS: the band has a defect where the sheet is
-   under-resolved: new zero crossings of psi appear in cells outside the band. The same
-   diagnostic with the adaptation in every step is running
-   (`bandMarginDiagnosticInterval1`).
+   step; a new log line of the band class). From t = 0.86 on, in 86 of 2050 steps,
+   interface-layer cells are below the finest level (up to 117 cells), and in 414 steps
+   the nearest cell below the finest level is closer than 4.5 finest sizes (base 16: 9 of
+   1046 steps, up to 27 cells). Before t = 0.86 there is no such step. Z1 FAILS: the band
+   has a defect where the sheet is under-resolved: new zero crossings of psi appear in
+   cells outside the band. With the adaptation in every step the same event starts at
+   the same time (t = 0.862; 19 steps up to t = 1.89, up to 115 cells;
+   `bandMarginDiagnosticInterval1`): the interval of three steps is not the cause.
    (b) Where the premise holds, the VALUES next to the interface still depend on the
    coarse cells, without any compression (MEASURED, prototype, translation of a
    signed-distance sphere, N = 64, the field outside 6 layers replaced by its coarse

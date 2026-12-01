@@ -28,6 +28,22 @@
 #       4.4424e-1 | 1.1003e-1) in the shape error and the volume error of every row.
 #   FALSIFIED (explanation b) if Z1 or Z2 fails in a step: then the band has a defect, and
 #   the statement of the supervisor points to it.
+#
+# RESULT (MEASURED 2026-12-01, FE host, clone leia-amr-m, binaries of 09a0fa1c, np 16).
+# Steps after the initial adaptation with interface-layer cells below the finest level
+# (largest count of such cells), steps with d < 4.5, the time of the first and the last
+# such step:
+#   base 16 (finest 1/64):   9 of 1046 steps (27 cells),   47 steps with d < 4.5,  t = 0.94 to 1.22
+#   base 32 (finest 1/128): 86 of 2050 steps (117 cells), 414 steps with d < 4.5,  t = 0.86 to 2.98
+#   Before t = 0.86 no step has such a cell, and d is 4.5 or 5.5 in every step.
+#   Z1 FAILS. Z2 FAILS. Z3: the base 32 arm prints 4.4424e-1 at T/2, as amrGradedIntervalB32.
+#   VERDICT (as pre-registered): the band has a defect. From the time at which the sheet is
+#   under-resolved, zero crossings of psi appear in cells outside the band, and those cells
+#   are below the finest level until the next adaptations refine them. The statement of the
+#   supervisor (the interface is within the uniformly refined region) does not hold in
+#   these steps. bandMarginDiagnosticInterval1 shows that the interval of three steps is not
+#   the cause. This is a second cause next to the upstream mode of the centred stencil
+#   (docs/analysis-amplification-sl/numpy/band_edge_upstream_mode.py).
 # ============================================================================
 study_name: bandMarginDiagnostic3D
 case: 3Ddeformation

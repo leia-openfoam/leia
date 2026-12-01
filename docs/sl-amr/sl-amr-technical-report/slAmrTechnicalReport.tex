@@ -349,9 +349,10 @@ hypothesis, and it is incomplete. Three results (STATUS 11.47 L4):
 \item \emph{The premise does not hold in every step} (\Meas{},
 \path{bandMarginDiagnostic3D}). The band class now prints in every step whether an
 interface-layer cell is below the finest level. In the adapted deformation run (finest
-$1/128$) this happens in 56 of 1685 steps, between $t=0.75$ and $2.75$, with up to 117 cells:
+$1/128$) this happens in 86 of 2050 steps, from $t=0.86$ on, with up to 117 cells:
 where the sheet is under-resolved, new zero crossings of $\phi$ appear outside the band.
-Before $t=0.5$ it does not happen. This is a defect of the band rule.
+Before $t=0.86$ it does not happen. With the adaptation in every step the event starts at
+the same time (\path{bandMarginDiagnosticInterval1}). This is a defect of the band rule.
 \item \emph{Where the premise holds, the coarse cells still reach the interface, without
 compression} (\Meas{}, prototype, translation of a signed-distance sphere): none at a
 Courant number of $0.3$, and $4.9$ times the uniform error at $0.075$.

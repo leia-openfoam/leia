@@ -13,6 +13,15 @@
 #   FALSIFIED if no step after the initial adaptation has an interface-layer cell below the
 #   finest level: then the interval of three steps is the cause, and the recommendation
 #   "floor(1/CFL) steps between two adaptations" (amrGradedIntervalB32) is withdrawn.
+#
+# RESULT, STATE AT t = 1.89 (MEASURED 2026-12-01 09:02Z, 1124 steps, the run continues; same
+# clone and binaries): 19 steps with interface-layer cells below the finest level (up to 115
+# cells), 77 steps with d < 4.5; the first such step is at t = 0.862, the same time as with
+# the interval 3 (0.862).
+#   Z4 holds (19 steps >= 10): the violations do not come from the interval of three steps.
+#   The falsifier is not met; the recommendation of the interval stands as far as this
+#   defect goes. With the adaptation in every step fewer steps are affected (19 against
+#   about 50 up to this time), because a new crossing is refined sooner.
 # ============================================================================
 study_name: bandMarginDiagnosticInterval1
 case: 3Ddeformation
