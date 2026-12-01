@@ -16,7 +16,7 @@
 #   FALSIFIED (D1) if a false sign change appears: then the wall cell at a level edge needs
 #   its own stable treatment (the 27 points at its level from restricted and ghost data).
 #
-# RESULT (2026-12-01, tree leia-amr-y at c7c1... (configs) and b2ed04d0 (binaries), 16 ranks, both COMPLETED). D1 FALSIFIED.
+# RESULT (2026-12-01, tree leia-amr-y, binaries of b2ed04d0, 16 ranks, both COMPLETED). D1 FALSIFIED.
 #   guard 1: false sign changes in 3 steps from t = 0.781 (up to 940 cells); shape | volume
 #     error at T 1.6000e-1 | 1.1862e-1.
 #   guard 3: 2 steps at t = 0.608 to 0.612 (up to 940 cells), then recovers: 4.6610e-2 |
