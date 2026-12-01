@@ -1,0 +1,60 @@
+# ============================================================================
+# DISCRIMINATOR (2026-12-01): the local wall zone (interfaceStencilAndWallBand) with the wall
+# treatment of the pre-print (cubicLatticeWallTensor, taylorCellGradient) on the outflow-wall
+# translation (T = 1, base 16 with two levels, Co 0.3, 16 ranks), guard 1 and 3.
+# KNOWN (MEASURED, same day): with the unit-cube fit the local zone has false sign changes
+# at the outflow wall (wallBandTranslation3D, from t = 0.608 with guard 3, t = 0.781 with
+# guard 1). The tensor treatment rejects a wall cell whose 27 points are not at its own
+# level ("other cell size") and gives it the base fit; every other wall cell gets the
+# tensor interpolant and the advected boundary points.
+# PRE-REGISTERED READ-OUT (before the run):
+#   D1  no step after the initial adaptation has a seed cell below the finest level, and
+#       psi stays in [-0.16, 1.75] at T: then the tensor treatment of the other wall cells
+#       is enough, and the local zone can be used with it.
+#   D2  reported: the count of rejected wall cells (the cells at a level edge) per rebuild,
+#       and the errors at T against wallTensorZoneTranslation3D (uniform zone).
+#   FALSIFIED (D1) if a false sign change appears: then the wall cell at a level edge needs
+#   its own stable treatment (the 27 points at its level from restricted and ghost data).
+# ============================================================================
+study_name: wallBandTensorTranslation3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [rigidMotionProfile]
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['1.0']
+  OSCILLATION: ['off']
+  END_REFERENCE: [translate]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencilAndWallBand]
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['1', '3']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
