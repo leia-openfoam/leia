@@ -880,8 +880,11 @@ def table_volume_fraction(studies_dir, out, radius=None, axes=None):
 # ----------------------------------------------------------------------------- T9, T10
 # Per flow: the studies of the ladder. A later study adds rungs only; a rung that an earlier
 # study has (the N = 64 control of the N = 256 studies) is not replaced.
-LADDER_STUDIES = (("shear flow", ("paperShearUnitCube3D", "paperShearUnitCubeN256",
-                                  "paperShearUnitCubeN256q")),
+# The rung N = 256 of the shear flow (paperShearUnitCubeN256) is NOT in the ladder: both arms
+# are destroyed by growth at the inflow boundary (largest error of psi 2e8, shape error 2.44;
+# RESULT block of that config, STATUS 11.47 E2). A table row would need the statement in the
+# text; the shear ladder with a stable inflow treatment is a decision of the supervisor.
+LADDER_STUDIES = (("shear flow", ("paperShearUnitCube3D",)),
                   ("deformation flow", ("paperDeformationUnitCube3D",
                                         "paperDeformationUnitCubeN256")))
 PROFILE_ARM = {"quadraticSphere": "quadratic", "signedDistance": "distance"}
