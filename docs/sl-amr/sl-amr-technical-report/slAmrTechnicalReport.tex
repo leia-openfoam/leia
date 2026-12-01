@@ -164,7 +164,9 @@ paper.
 of the period and through $z=1$ in the second half. The ladder of the draft used the
 unit-cube fit with the standard boundary data, which reads the zero-gradient face value as a
 datum. At $N=128$ this gave a transient: the largest $|\nabla\phi|$ in the narrow band
-reached $\e{9.7}{3}$, and the reversal carried the disturbance out of the domain. At $N=256$
+reached $\e{9.7}{3}$ in one run and $\e{1.5}{4}$ in a second run of the same configuration
+(an unstable growth amplifies round-off differently in each run), and the reversal carried
+the disturbance out of the domain. At $N=256$
 the run has twice the steps. The largest error of $\phi$ is $1.5$ to $7.6$ at $t=0.42$ and
 $\e{2}{8}$ at $t=1.4$; the band gradient reaches $\e{2}{9}$; the shape error at $T$ is
 $2.44$ (\Meas{}, \path{paperShearUnitCubeN256}). At $T$ the disturbed cells form a column
@@ -235,6 +237,105 @@ decisive read-out is the band gradient over the run.
 \label{sec:amr}
 
 %%AMR-BEGIN
+\paragraph{Two defects of the line as built.}
+\begin{enumerate}
+\item \emph{The time step.} After every change of the mesh the solver set the flux to its
+base amplitude, and the time step of a reversed flow came from it. It stayed at its first
+value: 1520 steps against 1046 of the uniform mesh (\Meas{}). The flux is now set to the
+present time. All adapted runs of a reversed flow before this correction have a smaller
+Courant number than their uniform control, which hid a part of the deficit.
+\item \emph{The band.} The band \texttt{interface} keeps 6 finest layers around the
+interface; the mesh adds two cells of the middle level and then the base level. Table
+\ref{tab:amr} shows its deficit at $T$.
+\end{enumerate}
+
+\paragraph{The adaptation itself is clean.} A band so wide that every cell is at the finest
+level gives the uniform result in the printed digits: $1.3217\,|\,\e{1.5318}{-1}$ (quadratic)
+and $1.0634\,|\,\e{1.0212}{-1}$ (distance) at $T/2\,|\,T$, with 1046 steps (\Meas{},
+\path{amrBandNullB16}). The fit on refined cells, the transfer and the flux change nothing.
+
+\paragraph{The cause.} A numpy prototype of the step on a uniform mesh ($N=64$, the
+deformation flow, exact velocity) replaces the field outside the band, after every step, by
+its coarse representation: block means and the quadratic of the fit of the block means,
+which is exact for a quadratic field and idempotent. Nothing else changes. Outside 6 layers
+with a ratio of 4, the error at $T$ is $1.68$ times the uniform error; the solver has
+$1.64$ (\Meas{}, \path{sl_proto_amr.py}). So the deficit is the information that the
+coarse cells lose, and not the fit at a transition or the transfer. The compression of the
+flow carries level sets from the coarse region into the stencils of the interface cells: a
+level set that is 3 cells from the interface at $T/2$ was 20 to 30 cells away at the start.
+Table~\ref{tab:proto} gives the variants. A wider finest band is expensive; one more level
+of resolution next to the band is cheap; an indicator that keeps a block coarse only where
+the fit represents the field removes the deficit.
+
+\begin{table}[h]
+\centering
+\caption{Prototype of the adapted step, $N=64$, quadratic level set, deformation flow,
+1046 steps (\Meas{}, laptop). Error at $T$ over the uniform error (sign-mismatch volume),
+and the mean cell count over the uniform count.}
+\label{tab:proto}
+\begin{tabular}{lrr}
+\toprule
+variant & error ratio at $T$ & cells \\
+\midrule
+6 finest layers, ratio 4 outside (the band \texttt{interface}) & $1.68$ & $0.30$ \\
+12 finest layers, ratio 4 outside & $1.28$ & $0.59$ \\
+6 finest layers, ratio 2 outside & $1.15$ & $0.33$ \\
+6 finest layers, 12 cell sizes at ratio 2, then ratio 4 (graded) & $1.18$ & $0.34$ \\
+6 finest layers, levels from the fit residual, tolerance 2 cells & $1.14$ & $0.35$ \\
+6 finest layers, levels from the fit residual, tolerance 1 cell & $1.02$ & $0.42$ \\
+6 finest layers, levels from the fit residual, tolerance 0.5 cells & $1.00$ & $0.51$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The graded band.} The class \texttt{interfaceGraded} keeps the same count of cell
+layers at every level: 6 finest layers, then 6 layers of the middle level, then the base
+level. The count is the stencil count of the existing band, so there is no new setting. The
+class counts the distance from the interface in finest cell sizes and writes, for every
+cell, refine, keep or unrefine from its target level; the mesh dictionary
+\texttt{blastAMRgraded} adds no buffer layers of its own. The class
+\texttt{interfaceGradedAndWalls} adds the two finest layers at the boundary that the wall
+treatment needs.
+
+\begin{table}[h]
+\centering
+\caption{Dynamic mesh, two levels, corrected time-step law (\Meas{}). Shape error against
+the exact field at $T/2\,|\,T$, in brackets the ratio to the uniform mesh with the same
+finest cell, and the mean cell count as a share of that uniform mesh. Deformation:
+\path{amrBandDeformationB16}, \path{amrBandDeformationB32},
+\path{amrGradedDeformationB16}, \path{amrGradedDeformationB32}. Shear (unit-cube fit):
+\path{amrGradedShear3D}, \path{exactAmrShear3D}.}
+\label{tab:amr}
+\small
+\begin{tabular}{llllr}
+\toprule
+flow, finest cell & band & quadratic & distance & cells \\
+\midrule
+%%AMRTABLE
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{How to read Table~\ref{tab:amr}.}
+\begin{enumerate}
+\item At $T/2$, against the exact field, the adapted runs are within $0$ to $10\,\%$ of the
+uniform mesh (one arm, the quadratic level set on the coarsest shear mesh, has $39\,\%$).
+This is the error that a flow without a reversal has.
+\item At $T$ the adapted runs are $1.2$ to $14$ times the uniform mesh. The adapted mesh
+adds an error of about the same size at $T/2$ and at $T$ (graded band, deformation,
+distance, finest $1/128$: $0.027$ and $0.021$). At $T/2$ this is a small part of the error.
+At $T$ the reversal has removed most of the other error on the uniform mesh, and what the
+coarse cells lost does not come back.
+\item The quadratic level set is the weak arm at $T$. Its values far from the interface are
+large, so a coarse cell loses more.
+\item At an equal cell count the adapted mesh is far ahead: 226\,000 cells with the finest
+cell $1/128$ give $\e{3.41}{-1}\,|\,\e{5.74}{-2}$ (deformation, distance); the uniform mesh
+$N=64$ with 262\,144 cells gives $1.06\,|\,\e{1.02}{-1}$.
+\item The graded band has a lower error than the band \texttt{interface} with fewer cells
+in every pair that is complete.
+\end{enumerate}
+
+%%AMRMORE
 %%AMR-END
 
 %% ===========================================================================
@@ -293,6 +394,52 @@ fit (section~\ref{sec:amr}), which needs one tolerance and therefore a decision.
 \label{sec:decisions}
 
 %%DEC-BEGIN
+The developer proposes; the supervisor decides. Each item names what I recommend.
+
+\begin{enumerate}
+\item \textbf{The shear ladder of the pre-print.} The ladder with the unit-cube fit is
+retracted as evidence (retraction log, 2026-12-01). Recommended: the ladder with the wall
+treatment and exact inflow data (\path{exactShearWall3D}, Table~\ref{tab:shear}), with the
+rung $N=256$ when it lands, and one sentence on the failure of the fit with zero-gradient
+data at $N=256$. The table \path{data/tables/exact_ladders.tex} is generated.
+\item \textbf{The error at $T/2$ in the pre-print.} Recommended: report the shape error
+against the exact field at $T/2$ next to the error at $T$ for both flows. The shear flow
+then shows second order for the quadratic level set at the largest deformation, and the
+deformation flow shows the size of the error that the value at $T$ hides.
+\item \textbf{The deformation ladder.} The rung $N=256$ is in the generated table. The text
+of the abstract, of the verification section and of the conclusions still names
+$N\in(32,64,128)$ and the orders $1.3$ to $1.5$. Recommended: orders $1.3$ to $1.8$, rising
+with the mesh.
+\item \textbf{The band of the AMR line.} Recommended: \texttt{interfaceGraded}
+(\texttt{interfaceGradedAndWalls} with the wall treatment) with the mesh dictionary
+\texttt{blastAMRgraded} as the configuration of the next version; the band
+\texttt{interface} stays selectable.
+\item \textbf{The adaptation interval.} Recommended, if the study
+\path{amrGradedIntervalB32} confirms the errors: $\lfloor 1/\mathrm{CFL}\rfloor$ steps
+between two adaptations, as a derived value.
+\item \textbf{The level indicator from the residual of the fit.} It needs one dimensionless
+tolerance for every case. Decide whether this is acceptable under the rule of no free
+parameters (item 2 of that rule allows one constant with a range gate). The class
+\texttt{interfaceResidual} is built as a candidate; its first runs are in
+section~\ref{sec:amr}.
+\item \textbf{One shared reconstruction object} for the advection and the mesh transfer
+(cost of an adapted step). It changes two composition roots and needs a bit-identity gate.
+\item \textbf{A boundary without data.} Recommended: the class
+\texttt{cubicLatticeWallTensorKeptInflow} stays as the treatment for such a boundary, with
+its limit stated (the interface must stay several cells away); a boundary that the
+interface approaches needs data.
+\item \textbf{The matched comparison} of the linear and the quadratic fit on the
+deformation flow, with the error at $T/2$ against the exact field (the question of
+2026-11-30).
+\item \textbf{The deformation ladder on one binary state.} The control arms of the rung
+$N=256$ equal the ladder in the table values bit for bit, but differ at round-off
+($\e{1.6}{-11}$ relative) in the gradient metrics. The rule of that study asks for a
+re-run of $N=32$ to $128$; it is not done.
+\item \textbf{Housekeeping.} The tag \texttt{sl-preprint-v1}; the acknowledgement (the
+runs of this report were made on the FE host, not on Lichtenberg); the e-mail address of
+the second author; three proposed rules for the writing skill; the two uncommitted files
+of a third-order foot integrator.
+\end{enumerate}
 %%DEC-END
 
 \end{document}
