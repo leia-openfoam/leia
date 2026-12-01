@@ -9,6 +9,27 @@
 # start (0/p_rgh and 0/kappa are written before the loop, alpha.water and psi by the
 # pre-processing and the initial adaptation) and at steps 1 and 2: the first field that
 # differs beyond 1e-12 relative names the stage.
+#
+# RESULT (2026-12-01, serial, tree leia-amr-w, binaries of f5478693; then the debug tree
+#   leia-amr-u with printouts). Every field at time 0 is equal in the two runs (psi,
+#   alpha.water, U, p_rgh, kappa). After step 1 U differs by 32 %. The interface step of
+#   step 1 is identical (phi, rhoPhi, face fraction, U, psi, rho equal to every printed
+#   digit before and after it). In the pressure equation of step 1 the sum of rAU is
+#   0.345636 on the static mesh and 0.234888 on the dynamic mesh (ratio 1.471); ddtCorr is
+#   0 in both. CAUSE: OpenFOAM's backward scheme takes its start-up Euler step only while
+#   timeIndex < 2 (backwardDdtScheme.C, deltaT0_(vf)); the initial adaptation of the
+#   two-phase solver advanced the time index, so the first step of every dynamic run was a
+#   BDF2 step with both old levels equal to the start state.
+# PRE-REGISTERED FOR THE FIX (before the run of the fixed binaries: the time index set back
+#   after the initial adaptation, blastAMR updating once per distinct time index):
+#   F1  this study: every field at steps 1 and 2 equal between the static and the dynamic
+#       run to 1e-8 relative (round-off of ddtCorr(U, Uf) against ddtCorr(U, phi)).
+#   F2  twoPhaseAmrCorrectPhi3D (N = 60, 4 ranks, 70 steps): the largest velocity of the
+#       dynamic arms within 1e-5 of the static arms at every step (the decomposition noise
+#       is 2e-7).
+#   F3  a dynamic run with refinement still adapts in its first step (the refinement of
+#       blastAMR is forced at timeIndex <= 1).
+#   FALSIFIED if F1 or F2 fails: then another difference of the dynamic start remains.
 # ============================================================================
 study_name: twoPhaseAmrNullFields3D
 case: stationaryDroplet3D

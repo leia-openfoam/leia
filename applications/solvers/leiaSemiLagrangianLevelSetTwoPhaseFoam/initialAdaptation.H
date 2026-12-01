@@ -18,6 +18,8 @@
 // field that is not uniform is mapped with first order in the refined cells.
 if (mesh.dynamic() && runTime.timeIndex() == 0)
 {
+    const label startTimeIndex = runTime.timeIndex();
+
     IOobjectList startObjects(mesh, runTime.timeName());
     PtrList<volScalarField> startScalarFields;
     ReadFields(mesh, startObjects, startScalarFields);
@@ -143,4 +145,15 @@ if (mesh.dynamic() && runTime.timeIndex() == 0)
         // nothing of this block stays registered.
         runTime.writeNow();
     }
+
+    // The time index back to the start. The passes advanced it (the mesh updates once
+    // per time index), and OpenFOAM's backward scheme takes its start-up Euler step only
+    // while timeIndex < 2: without this the first step of a dynamic run was a BDF2 step
+    // with both old levels equal to the start state. MEASURED 2026-12-01
+    // (config/slAmr/twoPhaseAmrNullFields3D.yaml, debug build): the momentum diagonal of
+    // step 1 differed by the factor 1.47 (sum of rAU 0.3456 static, 0.2349 dynamic), and
+    // the largest velocity of the droplet at rest by -29.5 % at step 1 and +0.6 % at
+    // step 70 (twoPhaseAmrCorrectPhi3D, twoPhaseAmrNullCause3D). Needs blastAMR with an
+    // update test per distinct time index (adaptiveFvMesh::firstUpdate, 2026-12-01).
+    runTime.setTime(runTime.value(), startTimeIndex);
 }
