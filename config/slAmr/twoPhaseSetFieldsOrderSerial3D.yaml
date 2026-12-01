@@ -1,0 +1,49 @@
+# ============================================================================
+# SERIAL TWIN OF THE GATE OF THE ORDER IN leiaSetFields (2026-12-01). Translating droplet
+# 3D, N = 20, 13 steps, serial, leiaSetFields called TWICE. The header of
+# config/slAmr/twoPhaseSetFieldsOrder3D.yaml holds the reason.
+# WHY SERIAL: MEASURED the same day, three 4-rank runs of the N = 60 case got three
+#   different scotch decompositions, so tolerance 0 cannot be tested on 4 ranks.
+# PRE-REGISTERED READ-OUT (before the run):
+#   O3  EXACT: every CSV on the binaries of f8d65ce6 equals the CSVs on the binaries before
+#       the change (tree leia-amr-s) at tolerance 0 (timing columns skipped). With two
+#       calls both binaries write the same start fields; the solver change of f8d65ce6
+#       (Uf) does nothing on a static mesh.
+# ============================================================================
+study_name: twoPhaseSetFieldsOrderSerial3D
+case: translatingDroplet3D
+mesh: hex
+mode: serial
+np: 1
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+setfields_app: "leiaSetFields -alphaName alpha.water; leiaSetFields"
+axes_override:
+  N_CELLS: ['20']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['7.6e-4']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
