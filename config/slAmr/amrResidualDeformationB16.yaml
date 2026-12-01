@@ -1,0 +1,69 @@
+# ============================================================================
+# A LEVEL INDICATOR FROM THE RESIDUAL OF THE FIT (2026-12-01, a candidate). Two study files
+# share this header: amrResidualDeformationB16 (base 16, finest 1/64) and
+# amrResidualDeformationB32 (base 32, finest 1/128, quadratic). The config equals
+# amrGradedDeformationB16 / B32; the band is interfaceResidual: the graded band, and in
+# addition a cell stays coarse only where the quadratic fit of the scheme on its 26
+# neighbours represents psi within the tolerance (SL_REFINEMENT_RESIDUAL_TOL, in finest
+# cell sizes; arms 1 and 2).
+# WHY. MEASURED: the graded band has 1.34 (finest 1/64) and 1.92 (finest 1/128) times the
+# uniform error at T, quadratic. MEASURED (prototype, N = 64): levels from the residual of
+# the fit give 1.02 times at 0.42 of the uniform cells with the tolerance 1 and 1.14 at
+# 0.35 with the tolerance 2; the graded band has 1.18 at 0.34. The solver class decides the
+# level of a cell from the residual at its own size, with the factor 8 per level; the
+# prototype evaluated the residual at the coarse spacing from the fine field.
+# CONTROLS: amrGradedDeformationB16 / B32 (graded band, binaries of 4ba288cb) and the
+# uniform runs exactDeformation3D.
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL at T/2 and T:
+#   R1  every arm completes; the cell count does not grow without bound (largest count
+#       below 0.8 times the uniform mesh at base 16 and below 0.5 times at base 32).
+#   R2  with the tolerance 1 the shape error at T is at most 1.15 times the uniform
+#       control at base 16 (quadratic), and at most 1.3 times at base 32.
+#   R3  the two tolerances give errors at T within 20 % of each other (the result does not
+#       hang on the constant), or the difference is reported with the cell counts.
+#   R4  reported: cells against the graded band, wall clock.
+#   FALSIFIED if with the tolerance 1 the error at T is above 0.9 times that of the graded
+#   band at base 32: the indicator as built gives nothing over the graded band.
+# ============================================================================
+study_name: amrResidualDeformationB16
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceResidual]
+  SL_REFINEMENT_RESIDUAL_TOL: ['1', '2']
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

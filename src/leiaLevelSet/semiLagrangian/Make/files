@@ -40,6 +40,7 @@ meshTransfer/slRefinementBand.C
 meshTransfer/slInterfaceAndWallsRefinementBand.C
 meshTransfer/slInterfaceGradedRefinementBand.C
 meshTransfer/slInterfaceGradedAndWallsRefinementBand.C
+meshTransfer/slInterfaceResidualRefinementBand.C
 source/slSource.C
 source/slGradientControlSource.C
 source/slRescalingSource.C
