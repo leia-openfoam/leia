@@ -22,6 +22,27 @@
 #   FALSIFIED (W1) if the event appears with the wall zone: then the transition at the
 #   wall is not the only cause, and the wall treatment of the reconstruction (step 3) is
 #   needed before any wall-bounded case.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-w at f5478693, 16 ranks, all arms COMPLETED,
+#   254 steps). Shape error | volume error at T, difference to the uniform control (N = 64:
+#   4.6217e-2 | 5.2659e-3), mean cells:
+#     interfaceStencil, guard 1          6.6459e-1 | 6.2322e-1  (the event: 3 steps with up
+#                                        to 688 seed cells below the finest level)  64 336
+#     interfaceStencil, guard 3          4.6612e-2 | 4.9263e-3  (+0.9 % | -6.4 %)  82 499
+#     interfaceStencilAndWalls, guard 1  4.6412e-2 | 5.0536e-3  (+0.4 % | -4.0 %)  80 711
+#     interfaceStencilAndWalls, guard 3  4.6630e-2 | 4.9069e-3  (+0.9 % | -6.8 %)  96 190
+#   W1 PASS: with the wall zone no step has a seed cell below the finest level (both guard
+#     counts); the complete finest layers are 5 to 6 and 7 to 8.
+#   W2: shape within 5 % in both arms; volume within 5 % with guard 1 (-4.0 %), OUTSIDE with
+#     guard 3 (-6.8 %, the adapted error is LOWER; the criterion was two-sided). As
+#     registered, guard 3 fails W2 on the volume error.
+#   W3: the wall zone is at level 1 from the start (the level-1 zone around the sphere
+#     touches the side walls at t = 0): 14 000 to 21 000 cells raised, +25 % cells against
+#     interfaceStencil with guard 1, +17 % with guard 3 (82 499 -> 96 190). Wall clock 57 s
+#     and 65 s against 49 s and 55 s.
+#   With 3 guard layers the event did not occur without the wall zone either (as in the
+#   void study): the guard count moves the band edge, and the wall zone removes the
+#   transition from the wall stencils by construction.
 # ============================================================================
 study_name: wallZoneTranslation3D
 case: 3Dtranslation

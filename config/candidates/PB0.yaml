@@ -23,6 +23,23 @@
 #   falsified if: the translating arm's spurious current (l2MagUPrime) at the finest rung is above
 #     0.5 x the baseline, or any arm regresses beyond the gate tolerance, or an order
 #     drops by more than the gate tolerance.
+# RESULT (2026-12-01, FE host, 2D method gate, tree leia-amr-t, binaries of f8d65ce6,
+#   baseline and PB0 on the same binaries, every case COMPLETED):
+#   VERDICT FAIL (make_gate_summary.py):
+#     FAIL regression: oscillating gradientBandError at N = 200: 6.801 vs baseline 4.27
+#     FAIL order: oscillating gradientBandError order -6.02 vs baseline -5.35
+#     FAIL target: translating l2MagUPrime ratio 1.000 > 0.5
+#   Ratios to the baseline at the finest rung: shear gradient band 0.988, every other shear
+#   metric 1.000; stationary and translating 1.000 in every metric (volume 1.001);
+#   oscillating gradient band 1.593, volume 0.465.
+#   READING: (1) the target failed because the defect that PB0 removes in 3D (the cells cut
+#   at a corner) does not show in the 2D translating arm: the pre-registered target was
+#   the wrong arm; the 3D effect stands (config/slAmr/twoPhaseTranslatingPointBand3D.yaml).
+#   (2) The gradient band error is computed over the cells of the narrow band, so a
+#   candidate that changes the band changes the set the metric is computed on: that
+#   comparison is not like for like. Both are statements about the gate, not a pass. By
+#   the rules the candidate is not promoted and the 3D gate does not run; the decision is
+#   the supervisor's.
 candidate: PB0
 line: semiLagrangian
 description: "narrow band pointSignChange: the cells that the interface cuts at a corner are in the band"

@@ -15,6 +15,23 @@
 # or between the wall layer and the second layer?); Q3 the cells where |psi - exact|
 # first exceeds 0.1, their level, and the levels in their 26-neighbour stencil; Q4 the
 # local inflow or outflow at those wall faces (the flow is (1 0 0): x = 2 is outflow).
+#
+# RESULT (2026-12-01, FE host, serial, tree leia-amr-v at da5fb084).
+#   Q1 YES: the serial run has the event at the same step as the 16-rank run (t = 0.954451,
+#     64 seed cells below the finest level, psi from -0.112 to 1.42; one step later 688
+#     cells, psi from -3.19 to 3.94). The decomposition is not the cause.
+#   Q2: up to t = 0.907576 all 256 wall-layer cells (x > 1.906) are at the base level; from
+#     t = 0.912264 the level-1 zone of the band reaches the wall layer (576, then 768 and
+#     784 level-1 cells): a level transition runs ALONG the outflow wall.
+#   Q3: the largest |psi - exact| in the wall layer: 6.7e-3 (t = 0.908 to 0.926),
+#     1.33e-2 (0.931), 4.76e-2 (0.945), 1.61e-1 (0.950), 4.48 (0.954): growth by about
+#     3.4 times per step at the end, an instability. The first cells above 0.1 (t = 0.950,
+#     24 cells, all with psi 0.3489 against 0.5098) are BASE-level wall cells at x = 1.969,
+#     next to the level-1 zone, near the side walls (y or z = 0.094 or 0.906).
+#   Q4: x = 2 is the outflow wall (velocity (1 0 0)); with SL_STENCIL_BOUNDARY_FACES
+#     inflowOnly its faces are not stencil data.
+#   CONCLUSION: a level transition in the stencil of an outflow wall cell makes the unit-cube
+#   fit unstable there. Remedy tested in config/slAmr/wallZoneTranslation3D.yaml.
 # ============================================================================
 study_name: wallTransitionDiagnostic3D
 case: 3Dtranslation

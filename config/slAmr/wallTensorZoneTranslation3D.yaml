@@ -19,6 +19,20 @@
 #   FALSIFIED (T1) if the tensor wall cells of the dynamic mesh fall back to the base fit
 #   in the zone, or the run fails: then the class needs the extension to restricted and
 #   ghost data at its own level.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-w at 198971b8, 16 ranks, both COMPLETED).
+#   T1 PASS: every wall cell uses the tensor interpolant on the dynamic mesh (9 736 wall
+#     cells at level 1 of the zone in 442 rebuilds, 0 with the fit of the base class, 0
+#     rejected); the boundary state is set from the boundary data once, after the initial
+#     adaptation (the wall cells never change level afterwards); no seed cell below the
+#     finest level; complete finest layers 7 to 8.
+#   T2: shape 4.6631e-2 (+0.9 %), volume 4.9064e-3 (-6.8 %) against the uniform arm with the
+#     same reconstruction (4.6217e-2 | 5.2659e-3; 39 944 tensor wall cells): shape within
+#     5 %, volume OUTSIDE (lower), as with the unit-cube fit.
+#   T3: equal to the unit-cube fit with the wall zone to 4 digits (4.6630e-2 | 4.9069e-3),
+#     and the two uniform runs are equal to 5 digits: in this case the interface stays
+#     far from the walls, and the error metrics sample the interface only. A case with the
+#     interface at a wall is needed to measure the wall treatment itself.
 # ============================================================================
 study_name: wallTensorZoneTranslation3D
 case: 3Dtranslation

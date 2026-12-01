@@ -19,6 +19,8 @@
 #   FALSIFIED (T1) if the tensor wall cells of the dynamic mesh fall back to the base fit
 #   in the zone, or the run fails: then the class needs the extension to restricted and
 #   ghost data at its own level.
+#
+# RESULT: in the header of config/slAmr/wallTensorZoneTranslation3D.yaml (2026-12-01).
 # ============================================================================
 study_name: wallTensorZoneTranslationUniform3D
 case: 3Dtranslation

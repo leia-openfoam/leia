@@ -22,6 +22,8 @@
 #   FALSIFIED (W1) if the event appears with the wall zone: then the transition at the
 #   wall is not the only cause, and the wall treatment of the reconstruction (step 3) is
 #   needed before any wall-bounded case.
+#
+# RESULT: in the header of config/slAmr/wallZoneTranslation3D.yaml (2026-12-01).
 # ============================================================================
 study_name: wallZoneTranslationUniform3D
 case: 3Dtranslation

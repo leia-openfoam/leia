@@ -61,3 +61,4 @@ Retraction of the small-Courant inflow growth of the standard data (see the Evid
 - The pre-print draft uses the wall treatment with exact inflow data for the shear flow since f9ff8e81 (a proposal; the supervisor decides).
 
 - State at 06:47Z: the kept-inflow rule at N = 256 is complete (shape error 1.21e-4 at T, order 2.71 from N = 128, largest band gradient 6.0). `config/slAmr/shearKeptInflowN256.yaml`.
+- 2026-12-01 · the tensor wall treatment runs on a dynamic mesh when the band keeps a wall zone of one level (`interfaceStencilAndWalls`): 9 736 tensor wall cells, none falls back; a transition in a wall stencil without the zone made the unit-cube fit unstable at the outflow wall · STATUS 11.47 P, [[concepts/sl-dynamic-amr]]

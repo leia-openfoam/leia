@@ -9694,3 +9694,51 @@ the quadratics that are reconstructed there. Asked: what the 0.6 % is; what to d
    `leia-amr-t` (stationary 80-95, oscillating 96-111, translating 120-135), adapted arms
    on `leia-amr-v` (112-119 and 136-143). The two binary states differ only by the
    deadlock fix, which is equal at tolerance 0 on a static mesh.
+
+**P. Walls on the adapted mesh (the supervisor: "proceed with your suggestions", 2026-12-01
+13:20Z), and the 2D gate of candidate PB0.**
+
+1. **Step 1, diagnosis** (MEASURED, `wallTransitionDiagnostic3D`, serial, every step
+   written). The outflow-wall event of the translation case is the same in serial as on 16
+   ranks (t = 0.954, 64 cells, the same psi range). Up to t = 0.907 every wall cell at
+   x = 2 is at the base level; from t = 0.912 the level-1 zone of the band reaches the
+   wall, and a level transition runs along the wall. The error of the base-level wall
+   cells next to it grows 6.7e-3, 1.3e-2, 4.8e-2, 0.16 (t = 0.926, 0.931, 0.945, 0.950):
+   about 3.4 times per step at the end, an instability of the unit-cube fit at an outflow
+   wall cell with a transition in its stencil. One step later the band refines the false
+   sign changes.
+2. **Step 2, the band `interfaceStencilAndWalls`** (new RTS class, f5478693): the cells
+   within two base-cell sizes of a domain boundary (derived: the wall cell and the layer
+   its stencil reads) form a wall zone, and the whole zone takes the highest target level
+   of any zone cell (one reduction). No wall cell then has another level in its stencil.
+   MEASURED on the failing setup (`wallZoneTranslation3D`, T = 1, 16 ranks): no false sign
+   change with 1 or 3 guard layers; shape and volume error at T +0.4 % and -4.0 % (guard 1),
+   +0.9 % and -6.8 % (guard 3) against the uniform mesh N = 64; the control
+   (`interfaceStencil`, guard 1) has the event again (volume error 62 %). Cost here: the
+   zone is at level 1 from t = 0 (the level-1 zone around the sphere touches the side
+   walls), +17 % cells against `interfaceStencil` with guard 3. W2 as registered fails for
+   guard 3 on the volume error (6.8 % LOWER than the uniform mesh; the criterion was two-
+   sided).
+3. **Step 3, the wall treatment on the dynamic mesh** (`wallTensorZoneTranslation3D`):
+   `cubicLatticeWallTensor` (boundary points as advected unknowns, the 27-point tensor
+   interpolant) runs on the adapted mesh with the wall zone without a change of code:
+   every one of the 9 736 wall cells uses the tensor interpolant in each of 442 rebuilds,
+   none falls back, the wall cells never change level after the initial adaptation, no
+   false sign change. The errors equal those of the unit-cube fit to 4 digits, because
+   the interface of this case stays far from the walls. OPEN: a case with the interface
+   at a wall (a droplet that reaches a wall, the inflow of the shear case) to measure the
+   wall treatment itself on the adapted mesh; the cost of the zone in a large domain (the
+   zone takes the level of the band on every wall).
+4. **Candidate PB0 (band `pointSignChange`), 2D method gate: VERDICT FAIL** (baseline and PB0
+   on f8d65ce6). Oscillating arm: gradient band error at N = 200 6.80 against 4.27, order
+   -6.02 against -5.35 (both negative), volume error 0.465 times the baseline; shear,
+   stationary and translating unchanged (ratios 0.988 to 1.001); target FAILED (translating
+   spurious current ratio 1.000). Reading: the defect that PB0 removes in 3D does not show
+   in the 2D translating arm, so the target was registered on the wrong arm; and the
+   gradient band error is computed over the band, so a candidate that changes the band
+   changes the set the metric is computed on. By the rules PB0 is not promoted and the 3D
+   gate does not run. Decision of the supervisor: reject, or re-register (a band-free
+   gradient metric, the target on the 3D translating arm) and run the 3D gate.
+5. Running at 13:40Z: the ladder (uniform controls on `leia-amr-t`, adapted arms on
+   `leia-amr-v`), the 2D baseline on the binaries before the `leiaSetFields` change
+   (`leia-amr-s`, 0-31).
