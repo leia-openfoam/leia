@@ -1,0 +1,86 @@
+# THIS FILE (2026-12-01): the rung N = 104 of amrTranslatingUpstreamAmr3D; the header below
+# holds the pre-registered read-out (U1, U2), written before the first run of the study.
+# ============================================================================
+# DISCRIMINATOR (2026-12-01): IS THE LATE GROWTH OF THE 3D TRANSLATING DROPLET AN EFFECT OF THE
+# OUTLET? The translating arm of the ladder (N = 60, 80, 104, END_TIME 0.02 s = one radius of
+# travel at 0.05 m/s, 16 ranks, band signChange, the coupling of the 3D method gate) with ONE
+# change: DROPLET_OFFSET_X -1.5e-3 (the droplet starts 1.5 mm upstream of the box centre; its
+# front ends 2.5 mm from the outlet, not 1 mm). Problem data, not a method setting. Three
+# study files share this header: amrTranslatingUpstreamUniform3D (N = 60, 80),
+# amrTranslatingUpstreamUniformN104 (N = 104), amrTranslatingUpstreamAmr3D (adapted, 60, 80).
+# KNOWN (MEASURED, same day): with the droplet centred, both arms of the ladder develop a growing
+# disturbance after 40 to 76 % of the run; at T the largest disturbance of the uniform run
+# (N = 60, band pointSignChange) is 3.1 m/s in the AIR on the axis at x = 5.15e-3 m: 0.15 mm
+# ahead of the droplet front and 0.85 mm from the outlet (box length 6e-3 m). The band
+# pointSignChange removes the corner-cell spikes but not this growth.
+# The template change (DROPLET_CENTRE_X in place of DOMAIN_HALF_LENGTH for x) renders the
+# same entries with the default offset 0: CHECKED by rendering amrLadderTranslatingUniform3D
+# before this run; the rendered fvSolution differs from the earlier render only in the five
+# new comment lines.
+# PRE-REGISTERED READ-OUT (before the run):
+#   U1  PREDICTION: no late growth: the largest velocity relative to the stream stays below
+#       2e-2 m/s in every run (with the droplet centred: up to 3.05 m/s).
+#   U2  Amr against Uniform at N = 60 and 80: every metric of the gate vector within 5 %.
+#   FALSIFIED (U1) if the growth remains: then the cause is not the outlet distance.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-x, binaries of 25ce7d80, 16 ranks; N = 60 and 80
+#   COMPLETED in both arms; the uniform N = 104 runs).
+#   U1 FAILS AS WRITTEN, and its falsifier is NOT met. The late growth is GONE: largest velocity
+#     relative to the stream at T 7.88e-3 | 7.91e-3 m/s (uniform | adapted, N = 60) and
+#     1.51e-2 | 1.51e-2 (N = 80); with the droplet centred 3.05 m/s (uniform N = 60). The
+#     threshold "below 2e-2 m/s over the whole run" fails because the corner-cell spikes reach
+#     0.13 to 0.14 m/s in single steps all through the run (as in the first 70 % of the centred
+#     runs); I did not exclude them when I wrote U1.
+#   U2 PASS: adapted against uniform within 3.1 % in every metric of the 3D gate vector at
+#     N = 60 and 80 (largest: volume error at T/2, 1.030 and 1.030; shape 0.992 and 0.998,
+#     pressure jump 0.989 and 1.007, curvature 1.003 and 1.002, spurious current L2 1.002 and
+#     1.003), orders over the two rungs equal to 0.06.
+#   ALSO SEEN: over N = 60 -> 80 the shape, pressure-jump and travelled-fraction errors GROW in
+#     both arms (orders -0.97, -1.39, -1.95): the translating 3D droplet with the band signChange
+#     does not converge on these rungs. The corner-cell spikes are the candidate cause (PB0).
+#   CONCLUSION: the late growth of the centred translating runs was the outlet: the droplet
+#     front ended 1 mm from the outlet. Those runs are VOID (renamed
+#     _VOID_outletProximity_2026-12-01): the translating arm of the ladder and the PB0
+#     diagnostic of the translating ladder.
+# ============================================================================
+study_name: amrTranslatingUpstreamAmrN104
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['104']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
