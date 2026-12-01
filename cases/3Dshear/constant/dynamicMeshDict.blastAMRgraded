@@ -1,0 +1,46 @@
+// Included by constant/dynamicMeshDict (DYNAMIC_MESH blastAMRgraded).
+// Adaptive refinement of hexahedra with load balancing (blastAMR), with the levels set
+// by the refinement band `interfaceGraded` alone (SL_REFINEMENT_BAND interfaceGraded):
+// the same count of cell layers at every level. Every number below is derived or is a
+// default of blastAMR; none is tuned to a case (CLAUDE.md "No free parameters").
+dynamicFvMesh       adaptiveFvMesh;
+dynamicFvMeshLibs   (amrDynamicFvMesh amrDynamicMesh amrIndicators amrLoadPolicies);
+
+refiner             hexRefiner;
+
+// The solver writes the registered field amrBand before every mesh update
+// (src/leiaLevelSet/semiLagrangian/meshTransfer/slInterfaceGradedRefinementBand.H):
+// 1 the cell is coarser than its target level, 0.5 it is at its target, 0 it is finer.
+// Refine at 1, keep at 0.5, unrefine at 0: the thresholds lie between these values.
+errorEstimator      fieldValue;
+fieldName           amrBand;
+lowerRefineLevel    0.75;
+upperRefineLevel    1.25;
+unrefineLevel       0.25;
+upperUnrefineLevel  1.75;
+
+// Two refinement levels (supervisor, 2026-11-23). The band class reads this number.
+// No buffer layers of the mesh: the band class sets the width of every level (the
+// travel of the interface at CFL <= 1 between two adaptations is one of its layers).
+maxRefinement       2;
+nBufferLayers       0;
+nRefinementBufferLayers   0;
+nUnrefinementBufferLayers 0;
+
+// The mesh adapts in every step.
+refineInterval      1;
+unrefineInterval    1;
+
+// Load balancing (acts on more than one rank only); 0.2 is the default of blastAMR.
+balance             yes;
+balanceInterval     1;
+allowableImbalance  0.2;
+loadPolicy          cellCount;
+
+// The solver sets the prescribed flux again on the new mesh
+// (rebuildAfterMeshChange.H); the mesh must not replace it.
+correctFluxes
+(
+    (phi none)
+    (phi0 none)
+);

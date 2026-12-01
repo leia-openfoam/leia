@@ -1,0 +1,72 @@
+# ============================================================================
+# THE GRADED REFINEMENT BAND ON THE DEFORMATION FLOW (2026-12-01; supervisor: improve the
+# method for dynamic local AMR). Two study files share this header: amrGradedDeformationB16
+# (base N = 16, finest cell 1/64) and amrGradedDeformationB32 (base N = 32, finest 1/128).
+# The config equals amrBandDeformationB16 with 6 layers; two tokens change:
+# SL_REFINEMENT_BAND interfaceGraded (6 cell layers of EVERY level: 6 finest layers, then 6
+# layers of the middle level, then the base level) and DYNAMIC_MESH blastAMRgraded (the
+# mesh reads the three values of the band and adds no buffer layers of its own).
+# WHY. MEASURED: the band `interface` (6 finest layers, two cells of the middle level) has
+# the shape error 2.51e-1 at T against 1.53e-1 of the uniform mesh at the finest size 1/64
+# (quadratic, corrected time-step law). MEASURED (numpy prototype of the step, N = 64,
+# sign-mismatch volume at T): uniform 0.111; the field outside 6 layers replaced by its
+# representation on cells 4 times larger, 0.188 (1.68 times; the solver has 1.64); with 12
+# layers 0.143; with 6 layers and a ratio of 2 outside, 0.128; with 6 finest layers, then
+# 12 finest cell sizes at the ratio 2, then the ratio 4, 0.131 (1.18 times) at 1.13 times
+# the cells of the first variant. The loss comes from the coarse cells outside the band,
+# and one more level of resolution next to the band removes most of it.
+# No new setting: the layer count of every level is the stencil count 6.
+# CONTROLS: exactDeformation3D (uniform, shape error at T/2 | T: N = 64 quadratic
+# 1.322 | 1.532e-1, distance 1.063 | 1.021e-1; N = 128 quadratic 3.524e-1 | 5.813e-2,
+# distance 3.137e-1 | 3.676e-2) and the 6-layer arms of amrBandDeformationB16 and
+# amrBandDeformationB32 (band `interface`, the same binaries except the new class).
+# PRE-REGISTERED READ-OUT (before the run), shape error E_GEOM_ALPHA_REL:
+#   H1  every arm completes; the step count is within 2 % of the uniform run (1046, 2053).
+#   H2  at T the shape error is at most 1.25 times the uniform control, in every arm.
+#   H3  at T/2 the shape error is at most 1.10 times the uniform control, in every arm.
+#   H4  reported: the largest and the mean cell count against the 6-layer arm of the band
+#       `interface` (prototype: 1.13 times) and against the uniform mesh.
+#   FALSIFIED if at base 32 the shape error at T is above 0.75 times the 6-layer arm of
+#   amrBandDeformationB32: the graded band does not remove the deficit of the dynamic mesh.
+# ============================================================================
+study_name: amrGradedDeformationB32
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere, signedDistance]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceGraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
