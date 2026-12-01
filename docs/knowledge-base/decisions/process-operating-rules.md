@@ -65,3 +65,6 @@ PROPOSED by the development session from three incidents of this day; not yet de
 
 ### 2026-12-01
 PROPOSED (from a measured deadlock, STATUS 11.47 O5): a parallel smoke of code that has a branch on local data (band cells, interface cells, refined cells) must include a rank WITHOUT that data. 4 ranks around a centred droplet give every rank band cells and hide a collective call inside the branch; 16 ranks at N = 104 showed it. OpenFOAM's demand-driven mesh data (`geometricD`, `solutionD`) contain such collectives after a topology change.
+
+### 2026-12-01 (time index)
+PROPOSED: a solver must not change the time index before its first step. OpenFOAM's backward scheme decides its start-up Euler step by `timeIndex < 2`; an initial adaptation that advanced the index made the first step of every dynamic two-phase run a BDF2 step (0.6 % in the largest velocity at step 70, 29.5 % at step 1). Code that needs extra index steps before the loop sets the index back. STATUS 11.47 Q.

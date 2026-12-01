@@ -9742,3 +9742,36 @@ the quadratics that are reconstructed there. Asked: what the 0.6 % is; what to d
 5. Running at 13:40Z: the ladder (uniform controls on `leia-amr-t`, adapted arms on
    `leia-amr-v`), the 2D baseline on the binaries before the `leiaSetFields` change
    (`leia-amr-s`, 0-31).
+
+**Q. The 0.6 % found: the first time step of every dynamic two-phase run was a BDF2 step**
+(2026-12-01, 14:45Z to 15:10Z; commits 3c9ea82e, 25ce7d80; blastAMR e0c8e00 on the
+local branch `fix/update-once-per-time-index` of tmaric/blastAMR, applied on the FE host).
+
+1. **Discriminators** (MEASURED). `twoPhaseAmrNullCause3D` (N = 60, 4 ranks, 8 arms): every
+   dynamic arm, with the transfer object on or off and with or without a mesh update in the
+   loop (interval 1 or 1000), has the same -29.5 % at step 1 and +0.60 % at step 70; the four
+   static arms agree to 7e-7. `twoPhaseAmrNullFields3D` (N = 20, serial): every field at time
+   0 is equal; after step 1 U differs by 32 %. With a debug build: the interface step of step
+   1 is identical in both runs; in the pressure equation of step 1 the sum of rAU is 0.345636
+   (static) against 0.234888 (dynamic), ratio 1.471.
+2. **Cause** (from the code, confirmed by the numbers). OpenFOAM's backward scheme takes its
+   start-up Euler step only while `timeIndex < 2` (`backwardDdtScheme.C`, `deltaT0_(vf)`).
+   The initial adaptation of the two-phase solver advanced the time index (the mesh updates
+   once per time index), so step 1 of every dynamic run had index 2: a BDF2 step with both
+   old levels equal to the start state, which is the Euler step with dt/1.5. The momentum
+   diagonal grows by 1.5 in that step (1/1.471). My two earlier explanations (`correctPhi`,
+   then `Uf` in `ddtCorr`) were wrong (item O4 and the retraction log).
+3. **Fix.** The initial adaptation sets the time index back to its start value. blastAMR
+   then must update once per distinct time index (`adaptiveFvMesh::firstUpdate`: `==` in
+   place of `>=`; equal for an increasing index). GATE F1 PASS (`twoPhaseAmrNullFields3D`,
+   serial): static and dynamic run equal in every field at step 1; at step 2 U differs by
+   7e-12 (round-off of the two `ddtCorr` forms; before the fix 32 %). F2 (4 ranks) runs.
+4. **VOID**, renamed `_VOID_bdf2FirstStep_2026-12-01`: the adapted arms of the ladder
+   (`amrLadder{Stationary,Translating,Oscillating}Amr3D`), because their first step differed
+   from that of their uniform controls (a second variable). They run again on the fixed
+   binaries (tree `leia-amr-x`). The two-phase smoke results of items N4 and N5 (stationary
+   and translating droplet on the adapted mesh, 4 ranks) carry the same defect: their
+   comparison with the static uniform mesh is not valid; the comparison of the adapted arm
+   with the dynamic arm without refinement (equal to 3e-5) stands, because both had it.
+   The kinematic solver also advances the time index in its initial adaptation; it has no
+   time scheme for psi, so its results are not affected.
