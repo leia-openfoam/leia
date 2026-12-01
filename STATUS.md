@@ -9298,3 +9298,64 @@ clip of the linear line; the state at the end of the sitting** (2026-12-01, 05:4
    PASS. The growth that destroyed the unit-cube fit at N = 256 came from the boundary
    that the flow enters, and the kept-inflow rule removes it.
 
+**L. After the supervisor's remarks of 2026-12-01 (07:00Z to 09:00Z): the shear domain, the
+influence of the coarse cells, the last runs.** Goal set by the supervisor: the dynamically
+adaptive method with blastAMR and Navier-Stokes results until 2026-12-20.
+
+1. **The shear domain is long enough for T = 3** (DERIVED, exact characteristics, 20 000
+   points of the sphere and 190 000 points of the phase). The phase stays inside the unit
+   cube: at T/2 its extent is x in [0.092, 0.756], y in [0.160, 0.660], z in
+   [0.188, 0.769]; no point leaves. Smallest distances from the boundary: 0.231 from z = 1
+   (T/2), 0.100 from z = 0 (t = 0), 0.092 from x = 0 (T/2). At N = 32 these are 7.4, 3.2
+   and 2.9 cells: the coarsest rung has the interface within 3 cells of two boundaries.
+   The standard domain of this test is [0,1]^2 x [0,2] with the sphere at (0.5, 0.75, 0.25);
+   our sphere is at (0.35, 0.75, 0.25), where the vertical velocity is at most 0.51.
+2. **`exactShearWallN256` is complete** (MEASURED): 9.53e-3 at T/2 and 1.21e-4 at T
+   (orders 2.00 and 2.70 from N = 128), band gradient at most 6.0. V5 to V7 PASS. The rung
+   is in the tables and the text of the pre-print draft (218fddd2).
+3. **The linear line with its clip, all arms** (MEASURED, `linearQuadraticMatchedClip3D`):
+   signed distance 2.23 | 5.75e-1, 1.03 | 1.34e-1, 3.03e-1 | 5.67e-2 at T/2 | T
+   (least-squares fit: 2.37 | 2.62e-1, 1.06 | 1.02e-1, 3.14e-1 | 3.68e-2): at T the linear
+   line as published has 2.2, 1.3 and 1.5 times the error of the fit, with the orders 2.10
+   and 1.25. The quadratic level set does not return with the clip (0.995, 0.637, 0.250).
+   C3 FALSIFIED in every arm.
+4. **The supervisor's statement: "coarsening should have no impact on any error of the
+   volume fraction, because the interface is within the uniformly refined region."** Four
+   results, and a CORRECTION of items F3 and K2 above.
+   (a) IS the interface within the uniformly refined region? NOT in every step (MEASURED,
+   `bandMarginDiagnostic3D`, base 32, quadratic, graded band, adaptation in every third
+   step; a new log line of the band class). From t = 0.75 to 2.75, in 56 of 1685 steps,
+   interface-layer cells are below the finest level (up to 117 cells), and in about 300
+   steps the nearest cell below the finest level is closer than 4.5 finest sizes. Before
+   t = 0.5 there is no such step. Z1 FAILS: the band has a defect where the sheet is
+   under-resolved: new zero crossings of psi appear in cells outside the band. The same
+   diagnostic with the adaptation in every step is running
+   (`bandMarginDiagnosticInterval1`).
+   (b) Where the premise holds, the VALUES next to the interface still depend on the
+   coarse cells, without any compression (MEASURED, prototype, translation of a
+   signed-distance sphere, N = 64, the field outside 6 layers replaced by its coarse
+   representation): 64 steps (Co 0.3) 0.0121 against 0.0121 of the uniform run; 256 steps
+   (Co 0.075) 0.0640 against 0.0130 (4.9 times).
+   (c) The cause of (b) is DERIVED (`docs/analysis-amplification-sl/numpy/
+   band_edge_upstream_mode.py`): the step with a centred quadratic reads the downstream
+   neighbour, and a disturbance held at the downstream edge of the band decays upstream by
+   q = (1 - c)/(1 + c) per cell, c = the LOCAL Courant number. After 6 layers: 0.024 at
+   c = 0.3, 0.16 at 0.15, 0.41 at 0.075, 0.70 at 0.03. The band shields the interface only
+   where the local Courant number is near the largest one. The translation ladder of
+   2026-11-23 (STATUS 11.44: AMR 1.80e-2 against uniform 2.31e-3) is the same effect.
+   (d) The compression adds a second path (DERIVED, `band_material_history.py`): at T/2
+   of the deformation flow 13 to 16 % of the first neighbours and 33 to 35 % of the second
+   neighbours of the interface hold material that started more than 6 cells away (median
+   compression 2.4). A band that also follows the material (|psi| <= 6 h) does NOT help in
+   the prototype (0.211 against 0.188): NEGATIVE.
+   CORRECTION. Items F3 and K2 name "the compression of the flow carries level sets from
+   the coarse region" and "information that the coarsening loses" as the cause of the
+   deficit. The measured part stands (a projection outside the band reproduces the
+   deficit; the corrected step does not repair it). The named path was a HYPOTHESIS and is
+   incomplete: the influence exists without compression, through the upstream mode of the
+   centred stencil, and in 3 % of the steps the interface is not inside the finest cells.
+   CONSEQUENCE for the Navier-Stokes goal: near a droplet at rest the local Courant
+   number is near zero, so the band gives no shielding by itself; the disturbance at the
+   band edge must be small (a quadratic level set of a sphere is exact on the coarse
+   cells: the adapted rotation equals the uniform run), or the edge needs a treatment.
+
