@@ -1,0 +1,53 @@
+# ============================================================================
+# DIAGNOSTIC (2026-12-01), not a result: WHERE the false sign changes of the void study
+# stencilBandTranslation3D start. One arm of that study (band interfaceStencil, 1 guard
+# layer, Co 0.3, END_TIME 1.0) on the binaries that print the box of the seed cells below
+# the finest level and the range of psi (8772e47a). Every written time is kept.
+# KNOWN before the run: at t = 0.954 the band reports 64 seed cells below the finest
+# level; at t = 1 psi is between -3.1 and 7.2 in the cells with x from 1.91 to 2.0.
+# QUESTION: the box of the first 64 cells (at the outflow wall, or elsewhere), and the
+# range of psi in that step (a slow drift through zero, or a fast growth).
+# No pass criterion. The numbers of this run are not errors of the method.
+# ============================================================================
+study_name: stencilBandOutflowWallDiagnostic3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [rigidMotionProfile]
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['1.0']
+  OSCILLATION: ['off']
+  END_REFERENCE: [translate]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['0']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['1']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
