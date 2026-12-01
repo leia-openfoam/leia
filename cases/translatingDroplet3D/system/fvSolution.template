@@ -393,7 +393,12 @@ levelSet
     implicitSurface
     {
         type    implicitSphere;
-        center  (@!DOMAIN_HALF_LENGTH!@ @!DOMAIN_HALF_LENGTH!@ @!DOMAIN_HALF_LENGTH!@);
+        // x through the DERIVED DROPLET_CENTRE_X = DOMAIN_HALF_LENGTH + DROPLET_OFFSET_X
+        // (same format string: offset 0 renders byte-identically), as in
+        // translatingDroplet2D, so that the droplet can start upstream and keep clear of
+        // the outlet (2026-12-01: with the droplet centred, the front ends 1 mm from the
+        // outlet after one radius of travel, and a growing disturbance sat between them).
+        center  (@!DROPLET_CENTRE_X!@ @!DOMAIN_HALF_LENGTH!@ @!DOMAIN_HALF_LENGTH!@);
         radius  1e-3;
     }
 

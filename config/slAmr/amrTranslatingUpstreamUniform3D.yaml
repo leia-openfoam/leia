@@ -1,0 +1,58 @@
+# ============================================================================
+# DISCRIMINATOR (2026-12-01): IS THE LATE GROWTH OF THE 3D TRANSLATING DROPLET AN EFFECT OF THE
+# OUTLET? The translating arm of the ladder (N = 60, 80, 104, END_TIME 0.02 s = one radius of
+# travel at 0.05 m/s, 16 ranks, band signChange, the coupling of the 3D method gate) with ONE
+# change: DROPLET_OFFSET_X -1.5e-3 (the droplet starts 1.5 mm upstream of the box centre; its
+# front ends 2.5 mm from the outlet, not 1 mm). Problem data, not a method setting. Three
+# study files share this header: amrTranslatingUpstreamUniform3D (N = 60, 80),
+# amrTranslatingUpstreamUniformN104 (N = 104), amrTranslatingUpstreamAmr3D (adapted, 60, 80).
+# KNOWN (MEASURED, same day): with the droplet centred, both arms of the ladder develop a growing
+# disturbance after 40 to 76 % of the run; at T the largest disturbance of the uniform run
+# (N = 60, band pointSignChange) is 3.1 m/s in the AIR on the axis at x = 5.15e-3 m: 0.15 mm
+# ahead of the droplet front and 0.85 mm from the outlet (box length 6e-3 m). The band
+# pointSignChange removes the corner-cell spikes but not this growth.
+# The template change (DROPLET_CENTRE_X in place of DOMAIN_HALF_LENGTH for x) renders
+# byte-identically with the default offset 0 (checked by rendering, before this run).
+# PRE-REGISTERED READ-OUT (before the run):
+#   U1  PREDICTION: no late growth: the largest velocity relative to the stream stays below
+#       2e-2 m/s in every run (with the droplet centred: up to 3.05 m/s).
+#   U2  Amr against Uniform at N = 60 and 80: every metric of the gate vector within 5 %.
+#   FALSIFIED (U1) if the growth remains: then the cause is not the outlet distance.
+# ============================================================================
+study_name: amrTranslatingUpstreamUniform3D
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60', '80']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
