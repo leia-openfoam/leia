@@ -11,8 +11,10 @@
 # (N = 60, band pointSignChange) is 3.1 m/s in the AIR on the axis at x = 5.15e-3 m: 0.15 mm
 # ahead of the droplet front and 0.85 mm from the outlet (box length 6e-3 m). The band
 # pointSignChange removes the corner-cell spikes but not this growth.
-# The template change (DROPLET_CENTRE_X in place of DOMAIN_HALF_LENGTH for x) renders
-# byte-identically with the default offset 0 (checked by rendering, before this run).
+# The template change (DROPLET_CENTRE_X in place of DOMAIN_HALF_LENGTH for x) renders the
+# same entries with the default offset 0: CHECKED by rendering amrLadderTranslatingUniform3D
+# before this run; the rendered fvSolution differs from the earlier render only in the five
+# new comment lines.
 # PRE-REGISTERED READ-OUT (before the run):
 #   U1  PREDICTION: no late growth: the largest velocity relative to the stream stays below
 #       2e-2 m/s in every run (with the droplet centred: up to 3.05 m/s).
