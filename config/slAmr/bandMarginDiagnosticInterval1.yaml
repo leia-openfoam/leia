@@ -1,0 +1,58 @@
+# ============================================================================
+# THE BAND MARGIN WITH THE ADAPTATION IN EVERY STEP (2026-12-01, 08:52Z). The config equals
+# bandMarginDiagnostic3D (base 32, quadratic) with AMR_ADAPT_INTERVAL 1.
+# WHY. MEASURED in bandMarginDiagnostic3D (interval 3, base 32, state at step 1685): Z1
+# FAILS. In 56 steps between t = 0.75 and 2.75 interface-layer cells are below the finest
+# level (up to 117 cells), and in about 300 steps the nearest cell below the finest level is
+# closer than 4.5 finest sizes. QUESTION: is the interval of three steps the cause?
+# PRE-REGISTERED READ-OUT (before the run):
+#   Z4  HYPOTHESIS: the violations do not come from the interval. New zero crossings of psi
+#       appear in cells outside the band where the sheet is under-resolved, so interface-layer
+#       cells below the finest level occur also with the adaptation in every step (in at
+#       least 10 steps).
+#   FALSIFIED if no step after the initial adaptation has an interface-layer cell below the
+#   finest level: then the interval of three steps is the cause, and the recommendation
+#   "floor(1/CFL) steps between two adaptations" (amrGradedIntervalB32) is withdrawn.
+# ============================================================================
+study_name: bandMarginDiagnosticInterval1
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceGraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['1']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
