@@ -51,6 +51,7 @@ Description
     both sides (the half-sum). Then the davof scheme's face-fraction
     corrector runs when it is switched on (faceFractionCorrector mean).
     Nothing of isoAdvection's own flux or bounding changes.
+    faceFractionPredictor interpolate (default planes): after the advection every face takes (alpha_o + alpha_n)/2 of the new alpha (a boundary face the owner's alpha, a coupled face the mean of the two sides); with faceFractionCorrector mean the planes and face fractions carried to the next step are then functions of alpha alone.
 
 SourceFiles
     isoAdvectorScheme.C
@@ -88,6 +89,9 @@ class isoAdvectorScheme
 
         //- The davof reconstruction when selected (nullptr otherwise)
         reconstruction::davof* davofPtr_;
+
+        //- planes | interpolate: how the face fractions are set after the advection (planes: the clip by the translated planes of the step's reconstruction; interpolate: the linear interpolation of the new alpha on every face, to be followed by the face-fraction corrector, so that alpha_f is a function of alpha alone)
+        word predictor_;
 
 
     // Private Member Functions

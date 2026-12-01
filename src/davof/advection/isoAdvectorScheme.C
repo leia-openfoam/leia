@@ -50,8 +50,15 @@ Foam::isoAdvectorScheme::isoAdvectorScheme
 :
     davofAdvectionScheme(typeName, alpha1, phi, U),
     iso_(alpha1, phi, U),
-    davofPtr_(nullptr)
+    davofPtr_(nullptr),
+    predictor_(modelDict().getOrDefault<word>("faceFractionPredictor", "planes"))
 {
+    if (predictor_ != "planes" && predictor_ != "interpolate")
+    {
+        FatalErrorInFunction
+            << "faceFractionPredictor " << predictor_ << ": planes | interpolate"
+            << exit(FatalError);
+    }
     Info<< "isoAdvector: OpenFOAM's isoAdvection (libgeometricVoF) with the"
         << " reconstruction scheme " << iso_.surf().type() << endl;
     if (isA<reconstruction::davof>(iso_.surf()))
@@ -63,6 +70,10 @@ Foam::isoAdvectorScheme::isoAdvectorScheme
             << " step's reconstruction (the upwind cell's plane; the"
             << " face-fraction corrector " << davofPtr_->faceFractionCorrector()
             << ")" << endl;
+        if (predictor_ == "interpolate")
+        {
+            Info<< "isoAdvector: faceFractionPredictor interpolate (alpha_f from the new alpha on every face)" << endl;
+        }
     }
 }
 
@@ -91,6 +102,37 @@ void Foam::isoAdvectorScheme::predictFaceFractions()
     const label nBnd = mesh.nBoundaryFaces();
     const scalar dt = mesh.time().deltaTValue();
     if (ic.size() != mesh.nCells()) return;
+    if (predictor_ == "interpolate")
+    {
+        scalarField& afI = af.primitiveFieldRef();
+        for (label facei = 0; facei < nInt; ++facei)
+        {
+            afI[facei] =
+                min(max(0.5*(aIn[own[facei]] + aIn[nei[facei]]), scalar(0)), scalar(1));
+        }
+        scalarField aOwn(nBnd);
+        for (label bfi = 0; bfi < nBnd; ++bfi)
+        {
+            aOwn[bfi] = aIn[own[nInt + bfi]];
+        }
+        scalarField aOther(aOwn);
+        syncTools::swapBoundaryFaceList(mesh, aOther);
+        const polyBoundaryMesh& pbmI = mesh.boundaryMesh();
+        forAll(pbmI, patchi)
+        {
+            const polyPatch& pp = pbmI[patchi];
+            fvsPatchScalarField& pf = af.boundaryFieldRef()[patchi];
+            if (pf.size() != pp.size()) continue;
+            forAll(pp, i)
+            {
+                const label bfi = pp.start() + i - nInt;
+                const scalar v =
+                    pp.coupled() ? 0.5*(aOwn[bfi] + aOther[bfi]) : aOwn[bfi];
+                pf[i] = min(max(v, scalar(0)), scalar(1));
+            }
+        }
+        return;
+    }
 
     // the clip of a face by a plane translated by u dt (cutFacePLIC,
     // H. Scheufler, J. Roenby, J. Comput. Phys. 383 (2019) 1-23,
