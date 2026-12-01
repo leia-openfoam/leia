@@ -9821,3 +9821,23 @@ the patch, that we use in the bulk")** (commit b2ed04d0; tree `leia-amr-y`).
 4. Gate B0 (the refactoring of the zone distance): equal at tolerance 0 in every column
    except the volume error, 3.7e-12 relative in one row: the 16-rank decomposition changes
    between runs and the volume is a sum over ranks.
+5. **The local zone with the tensor wall treatment** (`wallBandTensorTranslation3D`): D1
+   FALSIFIED. The same false sign changes at the same steps (t = 0.781 with guard 1, 0.608
+   with guard 3, up to 940 cells) as with the unit-cube fit; up to 960 wall cells per rebuild
+   are rejected by the tensor treatment ("other cell size") and take the base fit. The events
+   start at the outflow wall near its edges: the level region grows along the zones of the
+   side walls (touched by the level-1 zone of the band from t = 0) around the corner onto the
+   outflow wall. Level edges on the side walls (no flow through them) had no event in any run.
+6. **Two routes, for the decision of the supervisor.** (a) Per wall patch: a patch with flow
+   out of the domain keeps the uniform zone (one level on the whole patch zone), every other
+   patch takes the local zone. Reason from the stencil: with `inflowOnly` the outflow faces
+   are not data, so a wall cell at an outflow wall has a one-sided stencil, and a level edge
+   there is extrapolated; at an inflow wall the boundary data are in the stencil, and at a
+   wall without flow nothing crosses the edge. Cheap (about one hour, the shear flow and the
+   translation as tests); measured on one case only, so the inflow wall is the open part.
+   (b) A stable treatment of the wall cell at a level edge: its 27 points at its own level from
+   the restricted and ghost data of the bulk fit, and its boundary points from the neighbours
+   of the other size (restricted or interpolated along the wall). General, several hours,
+   and the risk is in the boundary points. My recommendation: (a) now, because it keeps the
+   cost of the zone local on the walls the band reaches without flow through them, and (b)
+   when a case needs a local zone on an outflow wall.

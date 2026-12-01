@@ -15,6 +15,22 @@
 #       and the errors at T against wallTensorZoneTranslation3D (uniform zone).
 #   FALSIFIED (D1) if a false sign change appears: then the wall cell at a level edge needs
 #   its own stable treatment (the 27 points at its level from restricted and ghost data).
+#
+# RESULT (2026-12-01, tree leia-amr-y at c7c1... (configs) and b2ed04d0 (binaries), 16 ranks, both COMPLETED). D1 FALSIFIED.
+#   guard 1: false sign changes in 3 steps from t = 0.781 (up to 940 cells); shape | volume
+#     error at T 1.6000e-1 | 1.1862e-1.
+#   guard 3: 2 steps at t = 0.608 to 0.612 (up to 940 cells), then recovers: 4.6610e-2 |
+#     4.9253e-3 (the uniform zone with the tensor treatment: 4.6631e-2 | 4.9064e-3).
+#   The same steps and the same cell counts as with the unit-cube fit (wallBandTranslation3D).
+#   D2: up to 960 wall cells per rebuild rejected for "other cell size" (60 992 in all rebuilds
+#   with guard 1), up to 12 968 wall cells with the base fit.
+#   WHERE: the first false sign changes are at the outflow wall near its edges, box
+#   (1.92 0.09 0.09) (1.97 0.91 0.91). At t = 0.61 the bulk band does not reach x = 2: the
+#   level region grows along the zones of the side walls (which the level-1 zone of the band
+#   touches from t = 0) around the corner onto the outflow wall. Level edges on the side
+#   walls (no flow through them) had no event in any run of the day.
+#   READING: the tensor treatment of the other wall cells does not stabilise a level edge on
+#   the outflow wall; the cell at the edge needs its own stable treatment.
 # ============================================================================
 study_name: wallBandTensorTranslation3D
 case: 3Dtranslation
