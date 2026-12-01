@@ -9261,3 +9261,34 @@ pre-print** (2026-12-01, 03:15Z to 03:45Z).
    `amrGradedDeformationB64` at t = 2.3 with 1.08 million cells in the mean (6.4 % of the
    uniform mesh N = 256).
 
+**K. The finest cell 1/256 on the dynamic mesh, the corrected step on the adapted mesh, the
+clip of the linear line; the state at the end of the sitting** (2026-12-01, 05:45Z to 06:20Z).
+
+1. **The deformation flow with the finest cell 1/256** (MEASURED, `amrGradedDeformationB64`,
+   graded band, quadratic): shape error 1.25e-1 at T/2 and 5.89e-2 at T, 4042 steps,
+   1.04 million cells in the mean (6.2 % of the uniform mesh N = 256), 11 371 s on 16
+   cores. At T/2 this is 0.35 times the uniform mesh N = 128 with half its cells (X2
+   PASS); the adapted runs have the orders 1.64 and 1.83 at T/2. At T it equals the
+   uniform mesh N = 128 and is 3.4 times the uniform mesh N = 256 (X3 FAILS); the adapted
+   runs have the orders 0.87 and 0.92 at T.
+2. **The corrected step on the adapted mesh does not help** (MEASURED,
+   `amrGradedBackAndForthB32`, distance, finest 1/128): 3.57e-1 | 8.91e-2 at T/2 | T
+   against 3.41e-1 | 5.64e-2 of the plain step on the same mesh rule. P2 FALSIFIED. The
+   deficit of the adapted mesh at T is not the damping of the fit on the coarse cells; it
+   is information that the coarsening loses, as the prototype with a projection alone
+   says. No change of the step repairs it. NEXT CANDIDATE (not built): a merge criterion
+   from the residual at the coarser spacing (prototype: 1.02 times the uniform error at
+   0.42 of the cells, N = 64).
+3. **The linear line with its clip** (MEASURED, `linearQuadraticMatchedClip3D`, one arm,
+   N = 128, quadratic): 3.28e-1 at T/2 and 2.50e-1 at T (volume error 2.45e-1). The clip
+   raises the error at T by 52 times; C3 FALSIFIED. A clip to the bounds of the stencil
+   cannot hold the minimum of the quadratic level set inside the sheet.
+4. **Running when the sitting ended** (06:20Z, my own cores): `exactShearWallN256`
+   (t = 2.2), `shearKeptInflowN256` (t = 2.6, largest band gradient 6.0 over the run),
+   the quadratic arm of `amrGradedBackAndForthB32`, then the remaining arms of
+   `linearQuadraticMatchedClip3D`. Their RESULT blocks are to be written by the next
+   sitting from the CSVs on the FE host (clones `leia-amr-f` and `leia-amr-l`).
+5. **Documents**: technical report `docs/sl-amr/sl-amr-technical-report/` (`make
+   report-sl-amr`, 10 pages); the pre-print draft with the proposal of f9ff8e81 (`make
+   article-sl-amr`, 19 pages).
+

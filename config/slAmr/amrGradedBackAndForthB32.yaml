@@ -22,6 +22,21 @@
 #   P3  the error at T/2 is within 10 % of the plain adapted arm.
 #   FALSIFIED (P2) if the error at T is above 0.8 times that of the plain adapted arm: the
 #   deficit at T is information that the coarsening loses, and no step repairs it.
+#
+# RESULT, DISTANCE ARM (MEASURED 2026-12-01, FE host, clone leia-amr-l, binaries of
+# 9e76300b, np 16; the quadratic arm was running at 06:15Z and is NOT read here).
+#   corrected step, adapted   3.5707e-1 | 8.9088e-2 at T/2 | T, 2050 steps, 1038 s
+#   plain step, adapted       3.4129e-1 | 5.6446e-2 (amrGradedIntervalB32, 610 s)
+#   plain step, uniform       3.1374e-1 | 3.6758e-2 (N = 128)
+#   P1 PASS. P3 PASS (1.05 times the plain adapted arm at T/2).
+#   P2 is FALSIFIED: with the corrected step the error at T is 1.58 times that of the
+#   plain adapted arm, not below 0.5 times.
+#   CONCLUSION (as pre-registered): the deficit of the adapted mesh at T is not the
+#   damping of the fit on the coarse cells. It is information that the coarsening loses
+#   (the prototype reproduces the deficit with a projection alone), and a step without
+#   damping keeps the disturbance that the coarsening makes. No change of the step repairs
+#   it; the remedy is to keep the cells whose content a coarser cell cannot hold (a merge
+#   criterion from the residual at the coarser spacing).
 # ============================================================================
 study_name: amrGradedBackAndForthB32
 case: 3Ddeformation

@@ -68,7 +68,8 @@ draft stands on this treatment, so I retract it as evidence. With the wall treat
 pre-print and exact data where the flow enters (a new patch value), the shear flow equals
 the old numbers at $T$ within $5\,\%$, has no growth of the gradient, and the quadratic
 level set converges with the orders $2.27$ and $2.05$ at $T/2$ against the exact field
-(\Meas{}). The rung $N=256$ of this configuration runs.
+(\Meas{}). At $N=256$ the two wall-treated runs show no growth of the gradient up to
+$t=2.2$ and $t=2.6$; they had not ended when this report was written.
 
 \paragraph{3. The dynamic mesh.} Two defects were found. (a) After every change of the mesh
 the time step of a reversed flow came from the flux with its base amplitude: an adapted run
@@ -182,7 +183,10 @@ Taylor reconstruction has the growth factor $|G|^2 = 1+\theta^4/4$ for every mod
 $\theta$ the Courant vector times the symbol of the gradient. It damps nothing and
 amplifies every mode a little ($\e{1.0}{-3}$ per step at a Courant number of $0.3$ along an
 axis, $\e{5.3}{-3}$ for an oblique Courant vector): it is linearly unstable, which is why
-the linear line needs its clip. The least-squares value fit has $|G|\le 1$ and damps.
+the linear line needs its clip. The least-squares value fit has $|G|\le 1$ and damps. With its clip, the linear line does not return the quadratic level set at all: the
+shape error at $T$ is $\e{2.5}{-1}$ at $N=128$ (one arm, \path{linearQuadraticMatchedClip3D}),
+because a clip to the bounds of the stencil cannot hold the minimum of the level-set
+function inside the sheet.
 
 \paragraph{Assessment.} The observation of the supervisor is right, and it is a property
 of the two methods: the error at $T$ of a reversed flow measures the damping, and a step
@@ -266,9 +270,13 @@ boundary, and a kept value is not the continuation of the field. A boundary that
 interface approaches needs data.
 \end{enumerate}
 
-\paragraph{Running at the time of writing.} The rung $N=256$ with exact inflow data
-(\path{exactShearWallN256}) and with the kept-inflow rule (\path{shearKeptInflowN256}); the
-decisive read-out is the band gradient over the run.
+\paragraph{The rung $N=256$ (state at 06:15Z).} With the kept-inflow rule the run is at
+$t=2.6$ of 3, and the largest $|\nabla\phi|$ in the narrow band over the run is $6.0$
+(the destroyed run: $\e{2}{9}$): the instability of the boundary that the flow enters is
+removed (\Meas{}, \path{shearKeptInflowN256}). The run with exact inflow data
+(\path{exactShearWallN256}) is at $t=2.2$ with the same largest gradient, $6.0$ at $T/2$.
+Both write their errors at $T$ when they end; the RESULT blocks of their configs do not
+hold them yet.
 
 %% ===========================================================================
 \section{The dynamic mesh}
@@ -298,7 +306,11 @@ its coarse representation: block means and the quadratic of the fit of the block
 which is exact for a quadratic field and idempotent. Nothing else changes. Outside 6 layers
 with a ratio of 4, the error at $T$ is $1.68$ times the uniform error; the solver has
 $1.64$ (\Meas{}, \path{sl_proto_amr.py}). So the deficit is the information that the
-coarse cells lose, and not the fit at a transition or the transfer. The compression of the
+coarse cells lose, and not the fit at a transition. A second test agrees: the corrected
+step, which has almost no damping, does not lower the error at $T$ on the adapted mesh; it
+raises it ($\e{8.9}{-2}$ against $\e{5.6}{-2}$, distance, finest $1/128$;
+\path{amrGradedBackAndForthB32}, hypothesis falsified). The deficit is not the damping
+of the fit on the coarse cells, and no change of the step repairs it. The compression of the
 flow carries level sets from the coarse region into the stencils of the interface cells: a
 level set that is 3 cells from the interface at $T/2$ was 20 to 30 cells away at the start.
 Table~\ref{tab:proto} gives the variants. A wider finest band is expensive; one more level
@@ -438,7 +450,15 @@ not use cells better than a wider band, and I do not propose it.
 An indicator from the 6 face neighbours only is worse than the graded band in the
 prototype ($1.32$ times the uniform error at $0.36$ of the cells) and was not built.
 
-%%B64
+\paragraph{The finest cell $1/256$.} The graded band on the base mesh $N=64$ runs the
+deformation flow with $1.04$ million cells in the mean, $6\,\%$ of the uniform mesh
+$N=256$ (\Meas{}, \path{amrGradedDeformationB64}, quadratic). At $T/2$ the shape error is
+$\e{1.25}{-1}$: $0.35$ times that of the uniform mesh $N=128$, with half of its cells. The
+adapted runs converge with the orders $1.64$ and $1.83$ at $T/2$. At $T$ the error is
+$\e{5.9}{-2}$, equal to the uniform mesh $N=128$ and $3.4$ times the uniform mesh $N=256$;
+the adapted runs converge with first order there ($0.87$, $0.92$). The dynamic mesh
+delivers the resolution that this flow needs at the largest deformation; the part of the
+error that the reversal does not remove is first order on it.
 
 %%AMR-END
 
@@ -541,8 +561,9 @@ interface approaches needs data.
 (section~\ref{sec:deformation}): the same error at $T/2$, a 12 times smaller error at $T$
 for the reconstruction of the linear line, which is linearly unstable. Decide whether the
 pre-print states this, and whether a stable step with little damping (the corrected step,
-three times the cost) should become a part of the method. The same comparison with the
-clip of the linear line (\path{linearQuadraticMatchedClip3D}) runs.
+three times the cost) should become a part of the method. With the clip of the linear
+line one arm is measured (it fails for the quadratic level set); the arms with the signed
+distance are queued and not read.
 \item \textbf{The deformation ladder on one binary state.} The control arms of the rung
 $N=256$ equal the ladder in the table values bit for bit, but differ at round-off
 ($\e{1.6}{-11}$ relative) in the gradient metrics. The rule of that study asks for a
