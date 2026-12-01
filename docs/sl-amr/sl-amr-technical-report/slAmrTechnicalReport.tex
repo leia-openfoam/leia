@@ -336,7 +336,7 @@ shear, unit-cube fit, $1/128$ & \texttt{interface} & $0.0633\,|\,0.0357$ (1.20, 
 \addlinespace
 shear, wall treatment, $1/64$ & \texttt{interfaceGradedAndWalls} & $0.213\,|\,0.0227$ (1.35, 4.14) & $0.231\,|\,0.0193$ (0.98, 1.09) & 37\,\% \\
 \addlinespace
-shear, wall treatment, $1/128$ & \texttt{interfaceGradedAndWalls} & --- & $0.083\,|\,0.00582$ (1.02, 2.76) & 19\,\% \\
+shear, wall treatment, $1/128$ & \texttt{interfaceGradedAndWalls} & $0.0354\,|\,0.00854$ (0.93, 10.84) & $0.083\,|\,0.00582$ (1.02, 2.76) & 19\,\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -384,10 +384,11 @@ with 349\,000 cells; the first band with wall layers needed 690\,000 to 1\,034\,
 
 \paragraph{The complete configuration on the shear flow.} Wall treatment, exact inflow
 data, graded band with wall layers (\path{amrWallGradedShear3D}, the last rows of Table
-\ref{tab:amr}, ratios to the uniform wall-treated run). At the finest size $1/64$ the distance arm has $1.09$ times the uniform error at $T$ and
-the quadratic arm $4.1$ times; against the graded band with the unit-cube fit the error at
-$T$ falls by $1.4$ and $1.9$ times. At the finest size $1/128$ the distance arm has $1.02$
-times the uniform error at $T/2$ and $2.76$ times at $T$ (\Meas{}).
+\ref{tab:amr}, ratios to the uniform wall-treated run). At $T/2$ it equals the uniform wall-treated run: $0.93$ (quadratic) and $1.02$ (distance)
+times its error at the finest size $1/128$, without growth of the gradient at the
+boundary. At $T$ it has $10.8$ and $2.76$ times the uniform error. The uniform error at $T$
+of this flow is 48 times below its error at $T/2$; what the coarse cells lose is not
+cancelled by the reversal (\Meas{}).
 
 \paragraph{The band from the residual of the fit (a candidate).} The class
 \texttt{interfaceResidual} adds, to the graded band, a target level from the residual of

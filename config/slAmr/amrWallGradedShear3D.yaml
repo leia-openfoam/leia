@@ -38,6 +38,18 @@
 # the control exactShearWall3D, N = 128), 397 000 cells in the mean (19 %), 1362 steps,
 # band gradient at most 7.4. Q1 PASS. Q2 FAILS (2.76; the falsifier 3 is not met).
 # Q3 PASS (1.02).
+#
+# RESULT, BASE 32, QUADRATIC (MEASURED 2026-12-01, same clone and binaries). Finest cell
+# 1/128: 3.5389e-2 | 8.5383e-3 at T/2 | T (0.93 and 10.8 times the control exactShearWall3D,
+# N = 128), 397 000 cells in the mean (19 %), 1362 steps, band gradient at most 6.7.
+# Q1 PASS. Q3 PASS (0.93). Q2 FAILS, and the falsifier (3 times at T) is met for this arm.
+# VERDICT of the study. The complete configuration runs on the dynamic mesh without growth
+# at the boundary, and at T/2 it equals the uniform wall-treated run (0.93 to 1.02 times at
+# the finest size 1/128). At T it does not: 10.8 times (quadratic) and 2.76 times
+# (distance). The uniform error at T of this flow is 48 times below its error at T/2,
+# because the reversal cancels it; what the coarse cells of the adapted mesh lose is not
+# cancelled. Against the graded band with the unit-cube fit (1.06e-2 and 6.35e-3 at T) the
+# wall treatment lowers the error at T by 1.24 and 1.09 times at this size.
 # ============================================================================
 study_name: amrWallGradedShear3D
 case: 3Dshear
