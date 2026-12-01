@@ -1,0 +1,68 @@
+# ============================================================================
+# FIRST RUNS OF THE TWO-PHASE SOLVER WITH MESH CHANGES IN THE TIME LOOP (2026-12-01). Two
+# study files share this header: twoPhaseAmrTranslatingUniform3D (static uniform mesh
+# N = 60, the control) and twoPhaseAmrTranslating3D (base 15 with two levels, band
+# interfaceStencil with 1 and 3 guard layers, transfer quadraticFit). Translating droplet
+# 3D (R = 1e-3 m, box 6e-3 m, R/h = 10 at the finest level, speed 0.05 m/s), the
+# two-phase coupling of config/gates/methodGate3D.yaml, END_TIME 4e-3 s: the droplet
+# moves 2e-4 m = 2 finest cells in 369 steps, so the band moves and the mesh changes.
+# 4 ranks: the 4-rank smoke of rebuildAfterMeshChange.H, not a result on the method.
+# KNOWN before the run (twoPhaseAmrStationary3D, same day): the stationary droplet on the
+# adapted mesh has the largest velocity 1.9 % below the uniform mesh and no mesh change
+# in the time loop.
+# PRE-REGISTERED READ-OUT (before the run), droplet metrics CSV at the last step, log:
+#   B0  every arm completes its steps (foam_log_state.sh, steps counted).
+#   B1  the adapted arms have at least 2 mesh changes in the time loop; in every step of
+#       the time loop the band reports no seed cell below the finest level and at least
+#       3 + 1 + guard complete finest layers.
+#   B2  the largest velocity relative to the free stream (maxMagUPrime), the volume
+#       error and the centroid error of the adapted arms are within 10 % of the uniform
+#       control (the tolerance of the method gate).
+#   B3  reported: the largest change of maxMagUPrime from one step to the next in the
+#       steps with a mesh change, against the steps without (a kick from the mapping of
+#       the velocity with first order or from correctPhi would show there).
+#   FALSIFIED (B2) if an adapted arm is outside 10 %, or diverges: the rebuild, the
+#   mapping of the velocity or the flux correction disturbs the solution.
+# THIS FILE: the adapted runs, base 15 with two levels, 1 and 3 guard layers.
+# ============================================================================
+study_name: twoPhaseAmrTranslating3D
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['1', '3']
+  SL_MESH_TRANSFER: [quadraticFit]
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['4e-3']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
