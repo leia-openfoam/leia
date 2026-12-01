@@ -9028,3 +9028,49 @@ header).
    present time there. Static meshes do not run this code. The runs of item 4 have the
    old law; the `amrBand*` studies repeat them with the new law.
 
+**F. Dynamic AMR on the deformation flow: the cause of the deficit and the graded band**
+(2026-12-01, 02:10Z to 02:40Z).
+
+1. **The adaptation itself is clean** (MEASURED, `amrBandDeformationB16`). With 24 layers
+   at base 16 every cell is at the finest level at the peak (262 144 cells), and the run
+   equals the uniform mesh N = 64: quadratic 1.3219 | 1.5326e-1 at T/2 | T against
+   1.3217 | 1.5318e-1; distance 1.0633 | 1.0221e-1 against 1.0634 | 1.0212e-1. The fit on
+   refined cells, the transfer and the flux do not change the result. The step count is
+   1046 in every arm (uniform: 1046): the corrected time-step law holds (N2 PASS).
+2. **The deficit with the matched time-step law** (MEASURED, 6 layers, band `interface`,
+   finest 1/64, shape error at T/2 | T): quadratic 1.446 | 2.512e-1 (uniform
+   1.322 | 1.532e-1: ratios 1.09 and 1.64); distance 1.081 | 1.365e-1 (ratios 1.02 and
+   1.34). The old law gave 1.97e-1 and 9.3e-2 at T: its smaller Courant number had hidden
+   a part of the deficit. The deficit is in the part of the error that the way back does
+   not undo.
+3. **The cause is the loss of information outside the band** (MEASURED, numpy prototype of
+   the step, laptop, N = 64, quadratic, 1046 steps, sign-mismatch volume at T;
+   `docs/analysis-amplification-sl/numpy/sl_proto_amr.py`, RESULT block in its header).
+   After every step the field outside the band is replaced by its coarse representation
+   (block means and the quadratic of the fit of the block means; exact for a quadratic,
+   idempotent). Uniform 0.111. Outside 6 layers, ratio 4: 0.188 (1.68 times; the solver
+   has 1.64). Outside 12 layers, ratio 4: 0.143. Outside 6 layers, ratio 2: 0.128.
+   Outside 3 layers, ratio 2: 0.141. 6 finest layers, then 12 finest cell sizes at the
+   ratio 2, then the ratio 4: 0.131 at 1.13 times the cells of the first variant. A band
+   that also holds every cell with |psi|/|grad psi| below 6 cells: 0.142 at 70 % of the
+   uniform cell count (no gain per cell). MECHANISM: the compression of the flow carries
+   level sets from the coarse region into the stencils of the interface cells; a wider
+   finest band is an expensive remedy, one more level of resolution next to the band is
+   a cheap one.
+4. **NEW: the refinement band `interfaceGraded`** (4ba288cb; run-time selectable, the
+   default is unchanged). The same count of cell layers at EVERY level: 6 finest layers,
+   then 6 layers of the middle level, then the base level. The distance from the
+   interface is counted in finest cell sizes through point neighbours; the class writes
+   refine / keep / unrefine from the target level of each cell, and the mesh dictionary
+   `blastAMRgraded` adds no buffer layers of its own. No new setting: the count is the
+   stencil count 6.
+5. **First result of the graded band** (MEASURED, `amrGradedDeformationB16`, finest 1/64,
+   shape error at T/2 | T; mean and largest cell count):
+   quadratic 1.387 | 2.046e-1 (ratios to uniform 1.05 and 1.34), 67 800 and 113 800 cells;
+   the band `interface` has 1.446 | 2.512e-1 with 83 100 and 158 900 cells.
+   distance 1.070 | 1.182e-1 (ratios 1.01 and 1.16), 57 800 and 92 100 cells; the band
+   `interface` has 1.081 | 1.365e-1 with 71 600 and 143 700 cells.
+   The graded band has a lower error with 0.8 times the cells. H2 (at most 1.25 times
+   the uniform error at T) holds for the distance and FAILS for the quadratic arm (1.34)
+   on this mesh, whose base cell is 0.42 of the sphere radius. The base 32 rung decides.
+
