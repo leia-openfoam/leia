@@ -1,0 +1,52 @@
+# ============================================================================
+# DISCRIMINATOR, THIRD (2026-12-01): WHICH FIELD differs first between the static mesh and
+# a dynamic mesh that never refines. Stationary droplet 3D, N = 20, SERIAL (no
+# decomposition noise), 2 steps (dt 5.64e-5 s), every step written (WRITE_INTERVAL 1e-6).
+# KNOWN (twoPhaseAmrNullCause3D, N = 60, 4 ranks): every dynamic arm, with or without the
+# transfer object and with or without a mesh update in the loop, has -29.5 % in the
+# largest velocity at step 1. The cause is in what every dynamic run shares at the start.
+# READ-OUT (no criterion): compare, file by file, the fields at time 0 after the solver
+# start (0/p_rgh and 0/kappa are written before the loop, alpha.water and psi by the
+# pre-processing and the initial adaptation) and at steps 1 and 2: the first field that
+# differs beyond 1e-12 relative names the stage.
+# ============================================================================
+study_name: twoPhaseAmrNullFields3D
+case: stationaryDroplet3D
+mesh: hex
+mode: serial
+np: 1
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['20']
+  DYNAMIC_MESH: [staticMesh, blastAMRgraded]
+  REFINE_LEVELS: ['0']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['1.2e-4']
+  WRITE_INTERVAL: ['1e-6']
+  PURGE_WRITE: ['0']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
