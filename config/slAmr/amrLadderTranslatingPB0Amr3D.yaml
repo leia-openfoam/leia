@@ -19,6 +19,16 @@
 #       rung, orders within 0.2 (read-out L2 of the ladder).
 #   FALSIFIED (P2) if a late growth remains: then the instability is not only the corner cells.
 # NOT A PROMOTION of PB0: the decision on the candidate is the supervisor's.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-x, binaries of 25ce7d80, 16 ranks, all six cases
+#   COMPLETED). P1 PASS: no step after step 1 has a growth of the largest relative velocity above
+#   5 in any case (with signChange: dozens of such steps). P2 FAILS: largest velocity relative to
+#   the stream in the run: Uniform 4.42 (N = 60), 0.787 (80), 0.968 m/s (104); Amr 0.109, 0.052,
+#   0.098 m/s; stream 0.05 m/s. P3 not evaluated (the growth dominates the metrics at T).
+#   WHERE (uniform N = 60, band pointSignChange, at T): the largest |U - U0| = 3.1 m/s is in the
+#   air on the axis at x = 5.15e-3 m, 0.15 mm ahead of the droplet front and 0.85 mm from the
+#   outlet (box 6e-3 m, droplet centred at the start). The late growth is not the corner-cell
+#   defect. Next: config/slAmr/amrTranslatingUpstreamUniform3D.yaml (the droplet upstream).
 # ============================================================================
 study_name: amrLadderTranslatingPB0Amr3D
 case: translatingDroplet3D

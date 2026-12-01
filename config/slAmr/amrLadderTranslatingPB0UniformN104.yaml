@@ -19,6 +19,8 @@
 #       rung, orders within 0.2 (read-out L2 of the ladder).
 #   FALSIFIED (P2) if a late growth remains: then the instability is not only the corner cells.
 # NOT A PROMOTION of PB0: the decision on the candidate is the supervisor's.
+#
+# RESULT: in the header of config/slAmr/amrLadderTranslatingPB0Amr3D.yaml (2026-12-01).
 # ============================================================================
 study_name: amrLadderTranslatingPB0UniformN104
 case: translatingDroplet3D

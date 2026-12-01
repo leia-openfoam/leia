@@ -9875,3 +9875,13 @@ fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the 
    zone is not usable with the present wall operators on walls that the flow crosses. Route
    (a) of item 6 (local zone only on walls without flow through them) stays possible; route
    (b) (a stable treatment of the wall cell at a level edge) is the general one.
+5. **The PB0 diagnostic of the translating ladder** (`amrLadderTranslatingPB0*`): the band
+   `pointSignChange` removes the corner-cell spikes in every case (no step with a growth above
+   5), but NOT the late growth: largest velocity relative to the stream 4.42, 0.79, 0.97 m/s
+   (uniform N = 60, 80, 104) and 0.11, 0.05, 0.10 m/s (adapted). At T the largest disturbance
+   of the uniform N = 60 run sits in the air on the axis 0.15 mm ahead of the droplet front and
+   0.85 mm from the outlet: the 3D translating arm starts the droplet at the box centre, so its
+   front ends 1 mm from the outlet after one radius of travel (the 2D arm starts upstream for
+   this reason since 2026-09-01). The 3D template now takes the droplet x from
+   `DROPLET_CENTRE_X` (same rendered entry with offset 0), and the discriminator with the
+   droplet 1.5 mm upstream runs (`amrTranslatingUpstream*`, prediction U1 in the header).
