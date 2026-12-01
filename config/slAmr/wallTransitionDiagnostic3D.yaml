@@ -1,0 +1,62 @@
+# ============================================================================
+# WALL STEP 1, DIAGNOSIS (2026-12-01, supervisor: "proceed with your suggestions"). The
+# void translation study (band interfaceStencil with 1 guard layer, Co 0.3, base 16 with two
+# levels) had the level set at the outflow wall x = 2 grow without bound from t = 0.954
+# (stencilBandOutflowWallDiagnostic3D: the first 64 false sign changes in the box
+# (1.92 0.03 0.03) (1.97 0.97 0.97), psi from -0.112 to 1.42, one step later from -3.19 to
+# 3.94). The run with END_TIME 0.955 did not keep the mesh. This run writes EVERY step
+# (WRITE_CONTROL timeStep, TRANSLATION_WRITE_INTERVAL 1) and keeps the last 14 steps
+# (t = 0.90 to 0.965), with the mesh and the cell levels. SERIAL: the cores of the
+# parallel chains are taken; a serial event at the same time also shows that the
+# decomposition is not the cause.
+# QUESTIONS (no pass criterion): Q1 does the event appear in serial at t = 0.954 +- 0.01?
+# Q2 at the step before the first false sign change: the refinement levels of the cells
+# at the wall x = 2 and of their neighbours (is there a level transition IN the wall layer,
+# or between the wall layer and the second layer?); Q3 the cells where |psi - exact|
+# first exceeds 0.1, their level, and the levels in their 26-neighbour stencil; Q4 the
+# local inflow or outflow at those wall faces (the flow is (1 0 0): x = 2 is outflow).
+# ============================================================================
+study_name: wallTransitionDiagnostic3D
+case: 3Dtranslation
+mesh: hex
+mode: serial
+np: 1
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [rigidMotionProfile]
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['0.965']
+  OSCILLATION: ['off']
+  END_REFERENCE: [translate]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['14']
+  WRITE_CONTROL: [timeStep]
+  TRANSLATION_WRITE_INTERVAL: ['1']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['1']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

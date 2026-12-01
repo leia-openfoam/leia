@@ -356,6 +356,12 @@ CURVATURE_INVERSE_GAUSSIAN yes;
 // what separates the two.
 PSI_SURFACE signedDistanceEllipse; // implicitSurface.type for the ellipse/ellipsoid gate cases
 WRITE_INTERVAL 0.02;    // controlDict writeInterval [s] (runTime write control)
+WRITE_CONTROL runTime;  // controlDict writeControl of 3Dtranslation (2026-12-01): runTime (the
+                        // text the template had) | timeStep (write every step; a diagnostic
+                        // of the outflow wall, config/slAmr/wallTransitionDiagnostic3D.yaml)
+TRANSLATION_WRITE_INTERVAL 0.1; // controlDict writeInterval of 3Dtranslation (the value the
+                        // template had; WRITE_INTERVAL is not used there, so its global
+                        // default 0.02 does not change this case)
 DYNAMIC_MESH staticMesh; // constant/dynamicMeshDict of 3Dtranslation, 3Dshear, 3Ddeformation:
                         // staticMesh (default: the mesh does not change, as in every run
                         // before 2026-11-23) | blastAMR (adaptive refinement with load

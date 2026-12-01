@@ -31,9 +31,9 @@ deltaT          1e-6;
 
 adjustTimeStep  yes;
 
-writeControl    runTime;
+writeControl    @!WRITE_CONTROL!@;
 
-writeInterval   0.1;
+writeInterval   @!TRANSLATION_WRITE_INTERVAL!@;
 
 purgeWrite      @!PURGE_WRITE!@;
 
