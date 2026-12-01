@@ -33,6 +33,26 @@
 #       uniform zone (1.10, 1.01, 4.47, 1.28). The count of wall cells that the tensor
 #       treatment rejects ("other cell size") is reported: they are the wall cells at a
 #       level edge.
+#
+# RESULT (2026-12-01, FE host, tree leia-amr-y at b2ed04d0, 16 ranks, all four COMPLETED).
+#   Shape error | volume error at T (uniform N = 64: 4.6217e-2 | 5.2659e-3), mean / largest
+#   cells, steps with a seed cell below the finest level:
+#     interfaceStencilAndWallBand, guard 1   1.2320e-1 | 8.1822e-2    80 443 / 129 488   3 (from t = 0.781, up to 940 cells)
+#     interfaceStencilAndWallBand, guard 3   4.6610e-2 | 4.9252e-3   107 934 / 161 436   2 (t = 0.608 to 0.612, up to 940 cells)
+#     interfaceStencilAndWalls,    guard 1   4.6412e-2 | 5.0536e-3    80 711 /  82 336   0
+#     interfaceStencilAndWalls,    guard 3   4.6630e-2 | 4.9069e-3    96 190 /  98 576   0
+#   B0 FAILS at tolerance 0, by 3.7e-12 relative in E_VOL_ALPHA (one row); every other column
+#     is equal. The scotch decomposition of 16 ranks changes from run to run (measured the
+#     same day), and the volume error is a sum over all ranks: summation order, not the
+#     refactoring.
+#   B1 FAILS for both guard counts, as PREDICTED: the false sign changes start at the outflow
+#     wall, in the box (1.92 0.09 0.09) (1.97 0.91 0.91), as in wallTransitionDiagnostic3D, and
+#     EARLIER (t = 0.608 with guard 3, against 0.954 with no wall zone): the local zone puts
+#     level edges on the outflow wall sooner. With guard 3 the run recovers (errors at T
+#     equal to the uniform zone to 3 digits); with guard 1 it does not (volume error 8.2 %).
+#   READING: a level edge on an outflow wall is unstable with the unit-cube fit and dropped
+#   outflow faces, wherever the edge sits. The uniform zone is stable because it has no edge
+#   on the wall. A local zone needs a wall operator that is stable at a level edge.
 # ============================================================================
 study_name: wallBandTranslation3D
 case: 3Dtranslation

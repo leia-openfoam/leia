@@ -9795,3 +9795,29 @@ the return of the lent cores; F2** (2026-12-01, 16:10Z).
 3. The lent cores 96-143 were returned at 15:51Z; the oscillating uniform rungs N = 60 and
    80 ran on my cores (`amrLadderOscillatingUniformLow3D`). The adapted ladder arms run on
    the fixed binaries (`leia-amr-x`, chains M1 to M3).
+
+**S. The local wall zone (the supervisor, 2026-12-01: "use the same narrow band propagation on
+the patch, that we use in the bulk")** (commit b2ed04d0; tree `leia-amr-y`).
+
+1. New band `interfaceStencilAndWallBand`: in the wall zone of two base sizes a level L is
+   taken only where the bulk band brings it, and it grows along the zone by
+   3 + 1 + guard + travel cells of level L, with the front of point neighbours of the bulk
+   band and one parallel point exchange per sweep. The zone stays coarse where no band is
+   near a wall.
+2. MEASURED on the outflow-wall translation (`wallBandTranslation3D`): the local zone is NOT
+   stable there. False sign changes start at the outflow wall in the same box as in the
+   diagnosis, and earlier (t = 0.608 with guard 3, t = 0.781 with guard 1, against 0.954
+   without a wall zone), because the local zone puts level edges on the outflow wall sooner.
+   Guard 3 recovers (errors at T equal to the uniform zone to 3 digits, 12 % more cells);
+   guard 1 does not (volume error 8.2 %). The uniform zone has no event in either arm. My
+   prediction written before the run (the edge on the outflow wall stays unstable) held.
+3. CONSEQUENCE. A refined region on a wall has an edge, and an edge on an outflow wall is
+   unstable with the unit-cube fit when the outflow faces are not data (inflowOnly). The
+   local zone therefore needs a wall operator that is stable at a level edge: the wall cell
+   at the edge must get its 27 points at its own level (restricted values from the finer
+   side, ghost values from the coarser side, as the bulk fit already builds them), so that
+   the tensor wall treatment applies there too. Until then the uniform zone is the stable
+   choice. The shear test of the local zone (`wallBandShear3D`) runs.
+4. Gate B0 (the refactoring of the zone distance): equal at tolerance 0 in every column
+   except the volume error, 3.7e-12 relative in one row: the 16-rank decomposition changes
+   between runs and the volume is a sum over ranks.
