@@ -1,0 +1,69 @@
+# ============================================================================
+# THE GUARD LAYERS OF THE BAND ON THE DEFORMATION FLOW (2026-12-01). The config equals
+# stencilBandDeformationB32 (base 32, finest cell 1/128, quadratic level set, band
+# interfaceStencil, exact reference), adaptation in every third step, with 3 and 5 guard
+# layers (8 and 10 finest layers of neighbours around the seed).
+# KNOWN before the run (MEASURED, same day):
+#   uniform N = 128:              shape error 3.5237e-1 at T/2 | 5.8126e-2 at T
+#   band interfaceGraded:         4.4424e-1 | 1.1003e-1   (1.26 | 1.89 times the uniform)
+#   band interfaceStencil, 1 guard layer, every third step: 4.0109e-1 | 8.5160e-2
+#     (1.14 | 1.47 times), 38 of 2052 steps with a seed cell below the finest level
+#     (false-free: the cells are on the sheet, e.g. near (0.29, 0.555, 0.555) at t = 0.87).
+#   translation (stencilBandTranslationT063D): the difference to the uniform run falls
+#     with the guard layers: shape +1.7 %, +0.2 %, -0.05 % and volume +6.7 %, +1.2 %,
+#     -0.3 % at Co 0.3 for 1, 3, 5 guard layers.
+# PRE-REGISTERED READ-OUT (before the run):
+#   G1  PREDICTION: the excess of the shape error over the uniform run (13.8 % at T/2,
+#       46.5 % at T with 1 guard layer) falls with the guard layers; with 5 guard layers
+#       it is below three quarters of the excess with 1 guard layer at both instants
+#       (below 10.4 % and 34.9 %).
+#   G2  reported: the count of steps with a seed cell below the finest level, the cell
+#       count, the wall clock.
+#   FALSIFIED (G1) if the excess with 5 guard layers is not below three quarters of the
+#   excess with 1 guard layer at T/2 or at T. Then the deficit of the adapted mesh on
+#   this flow does not come from the width of the band; the candidates left are the
+#   steps in which the sheet is below the mesh size and the mesh transfer.
+# ============================================================================
+study_name: stencilBandDeformationGuardB32
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['3', '5']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
