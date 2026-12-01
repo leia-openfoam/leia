@@ -1,0 +1,78 @@
+# ============================================================================
+# THE LOCAL WALL ZONE (2026-12-01, the supervisor: "use the same narrow band propagation on
+# the patch, that we use in the bulk"). Band interfaceStencilAndWallBand: the wall zone of
+# two base-cell sizes takes a level L only where the bulk band brings level L into it, and
+# that region grows along the zone by 3 + 1 + guard + travel cells of level L (the count of
+# the bulk band), by the same front of point neighbours with one parallel exchange per
+# sweep. Two study files share this header:
+#   wallBandTranslation3D: the setup of wallZoneTranslation3D (translation to T = 1, the
+#     band reaches the outflow wall x = 2, base 16 with two levels, Co 0.3, 16 ranks), arms
+#     interfaceStencilAndWallBand with guard 1 and 3, and interfaceStencilAndWalls guard 3
+#     (the uniform zone, again on these binaries: its numbers of wallZoneTranslation3D must
+#     come back at tolerance 0, the gate of the refactoring of its zone distance);
+#   wallBandShear3D: the setup of amrWallZoneShear3D (wall treatment, exact inflow data,
+#     base 16 and 32, quadratic and distance) with interfaceStencilAndWallBand.
+# KNOWN (MEASURED, same day): a level transition along the OUTFLOW wall made the coarse wall
+# cells next to it unstable (wallTransitionDiagnostic3D; the transition was far from the
+# interface). The uniform zone removed it (wallZoneTranslation3D) and on the shear flow kept
+# the errors at the uniform values at T/2 (ratios at T 1.10, 1.01, 4.47, 1.28) at 77 % and
+# 44 % of the uniform cells (amrWallZoneShear3D).
+# THE QUESTION. The local zone still has a level transition along a wall at the edge of each
+# refined region, now n cells of that level away from where the band meets the wall. Is
+# that transition stable?
+# PRE-REGISTERED READ-OUT (before the run):
+#   B0  interfaceStencilAndWalls guard 3 equals wallZoneTranslation3D (same arm) at
+#       tolerance 0 in every CSV column but the timing columns.
+#   B1  translation: with interfaceStencilAndWallBand no step after the initial adaptation
+#       has a seed cell below the finest level, and psi stays in [-0.16, 1.75] at T.
+#       PREDICTION (written before the run): B1 FAILS for at least one guard count, because
+#       the instability of the diagnosis sat at a level edge far from the interface, and the
+#       local zone keeps such edges. If B1 passes, the moved edge is stable in this case.
+#   B2  shear: every case completes; at T/2 within 10 % of the uniform wall-treated run;
+#       mean cells below those of amrWallZoneShear3D; ratios at T reported against the
+#       uniform zone (1.10, 1.01, 4.47, 1.28). The count of wall cells that the tensor
+#       treatment rejects ("other cell size") is reported: they are the wall cells at a
+#       level edge.
+# ============================================================================
+study_name: wallBandTranslation3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [rigidMotionProfile]
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['1.0']
+  OSCILLATION: ['off']
+  END_REFERENCE: [translate]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencilAndWallBand, interfaceStencilAndWalls]
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['1', '3']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

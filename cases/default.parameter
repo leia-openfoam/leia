@@ -387,6 +387,7 @@ SL_REFINEMENT_BAND interface; // levelSet.semiLagrangian.refinementBand, read on
                         // values. Measured: STATUS 11.47 F).
                         // | interfaceStencil (rule of the supervisor, 2026-12-01: the cells
                         // ...; interfaceStencilAndWalls adds a wall zone of two base sizes
+                        // (interfaceStencilAndWallBand: a local wall zone, grown along the wall)
                         // with one level, 2026-12-01)
                         // with a sign change of psi across a face, then the layers of
                         // neighbours that the surface-tension force reads, 3 + 1 +

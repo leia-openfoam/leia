@@ -50,6 +50,16 @@ class slInterfaceStencilAndWallsRefinementBand
 
 protected:
 
+    //- Distance from the domain boundary in finest cell sizes (point-neighbour
+    //  sweeps, the wall cells at 0), exact below width; GREAT beyond.
+    tmp<scalarField> wallDistance(const scalarField& r, const scalar width) const;
+
+    //- Width of the wall zone in finest cell sizes.
+    scalar zoneWidth() const
+    {
+        return scalar(wallZoneBaseCells_*(label(1) << maxLevel_));
+    }
+
     virtual void raiseTargets
     (
         labelList& target,

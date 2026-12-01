@@ -93,6 +93,14 @@ class slInterfaceStencilRefinementBand
     //- The finest layers of neighbours around the seed: the sum of the four.
     label nNeighbourLayers_;
 
+protected:
+
+    //- The finest layers of neighbours around the seed (3 + 1 + guard + travel).
+    label nNeighbourLayers() const
+    {
+        return nNeighbourLayers_;
+    }
+
 public:
 
     TypeName("interfaceStencil");

@@ -38,41 +38,8 @@ void Foam::slInterfaceStencilAndWallsRefinementBand::raiseTargets
     const scalarField& r
 ) const
 {
-    const labelListList& cp = mesh_.cellPoints();
-    const polyBoundaryMesh& pbm = mesh_.boundaryMesh();
-
-    // Distance from the boundary in finest cell sizes, by point-neighbour sweeps:
-    // g_c = min_n (g_n + 2 r_n), the wall cells at 0. The zone is g < width, with
-    // width = wallZoneBaseCells base sizes = wallZoneBaseCells 2^maxLevel finest
-    // sizes; a sweep advances at least one finest size, so width sweeps suffice.
-    const scalar width = scalar(wallZoneBaseCells_*(label(1) << maxLevel_));
-    scalarField g(mesh_.nCells(), GREAT);
-    forAll(pbm, pi)
-    {
-        const polyPatch& pp = pbm[pi];
-        if (pp.coupled() || isA<emptyPolyPatch>(pp)) { continue; }
-        const labelUList& fc = pp.faceCells();
-        forAll(fc, i) { g[fc[i]] = 0; }
-    }
-    scalarField pG(mesh_.nPoints());
-    const label nSweeps = label(width) + 1;
-    for (label sweep = 0; sweep < nSweeps; ++sweep)
-    {
-        pG = GREAT;
-        forAll(cp, c)
-        {
-            if (g[c] >= width) { continue; }
-            const scalar v = g[c] + 2.0*r[c];
-            forAll(cp[c], i) { pG[cp[c][i]] = min(pG[cp[c][i]], v); }
-        }
-        syncTools::syncPointList(mesh_, pG, minEqOp<scalar>(), scalar(GREAT));
-        forAll(cp, c)
-        {
-            scalar v = GREAT;
-            forAll(cp[c], i) { v = min(v, pG[cp[c][i]]); }
-            g[c] = min(g[c], v);
-        }
-    }
+    const scalar width = zoneWidth();
+    const scalarField g(wallDistance(r, width));
 
     // One level in the zone: the highest target (or present level, so that the
     // zone is not coarsened under a part that is still refined) of any zone cell.
@@ -101,5 +68,49 @@ void Foam::slInterfaceStencilAndWallsRefinementBand::raiseTargets
     Info<< "slInterfaceStencilAndWallsRefinementBand: wall zone " << nZone
         << " cells at level " << zoneLevel << " (" << nRaised << " raised)" << endl;
 }
+
+Foam::tmp<Foam::scalarField>
+Foam::slInterfaceStencilAndWallsRefinementBand::wallDistance
+(
+    const scalarField& r,
+    const scalar width
+) const
+{
+    const labelListList& cp = mesh_.cellPoints();
+    const polyBoundaryMesh& pbm = mesh_.boundaryMesh();
+
+    // g_c = min_n (g_n + 2 r_n), the wall cells at 0; a sweep advances at least one
+    // finest size, so width + 1 sweeps make g exact below width.
+    tmp<scalarField> tg(new scalarField(mesh_.nCells(), GREAT));
+    scalarField& g = tg.ref();
+    forAll(pbm, pi)
+    {
+        const polyPatch& pp = pbm[pi];
+        if (pp.coupled() || isA<emptyPolyPatch>(pp)) { continue; }
+        const labelUList& fc = pp.faceCells();
+        forAll(fc, i) { g[fc[i]] = 0; }
+    }
+    scalarField pG(mesh_.nPoints());
+    const label nSweeps = label(width) + 1;
+    for (label sweep = 0; sweep < nSweeps; ++sweep)
+    {
+        pG = GREAT;
+        forAll(cp, c)
+        {
+            if (g[c] >= width) { continue; }
+            const scalar v = g[c] + 2.0*r[c];
+            forAll(cp[c], i) { pG[cp[c][i]] = min(pG[cp[c][i]], v); }
+        }
+        syncTools::syncPointList(mesh_, pG, minEqOp<scalar>(), scalar(GREAT));
+        forAll(cp, c)
+        {
+            scalar v = GREAT;
+            forAll(cp[c], i) { v = min(v, pG[cp[c][i]]); }
+            g[c] = min(g[c], v);
+        }
+    }
+    return tg;
+}
+
 
 // ************************************************************************* //
