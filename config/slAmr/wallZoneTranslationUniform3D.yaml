@@ -1,0 +1,65 @@
+# ============================================================================
+# WALL STEP 2 (2026-12-01, supervisor: "proceed with your suggestions"): the band
+# interfaceStencilAndWalls (a wall zone of two base-cell sizes at every domain boundary, one
+# level in the zone) on the setup that showed the wall instability. One-way translation
+# of the signed-distance sphere, velocity (1 0 0), END_TIME 1.0 (the sphere reaches
+# x = 1.5, the band reaches the outflow wall x = 2), base 16 with two levels, Co 0.3,
+# 16 ranks. Two study files share this header: wallZoneTranslation3D (the adapted arms)
+# and wallZoneTranslationUniform3D (the uniform control N = 64, static mesh).
+# KNOWN (MEASURED, wallTransitionDiagnostic3D and the void study of the same day): with
+# interfaceStencil and 1 guard layer, a transition between the base level and level 1 ran
+# along the outflow wall from t = 0.912; the error of the coarse wall cells next to it grew
+# about 3.4 times per step (to 0.16 at t = 0.950), and the band refined the false sign
+# changes (volume error 62 % at T). With 3 and 5 guard layers no event up to T = 1.
+# ARMS: interfaceStencil guard 1 (the control that has the event), interfaceStencil guard 3
+# (the default), interfaceStencilAndWalls guard 1 and guard 3.
+# PRE-REGISTERED READ-OUT (before the run), at T = 1:
+#   W1  with interfaceStencilAndWalls (both guards) no step after the initial adaptation
+#       has a seed cell below the finest level, and psi stays between -0.16 and 1.75.
+#   W2  with interfaceStencilAndWalls the shape error and the volume error are within 5 %
+#       of the uniform control at T.
+#   W3  reported: mean and largest cell count, wall clock, against interfaceStencil.
+#   FALSIFIED (W1) if the event appears with the wall zone: then the transition at the
+#   wall is not the only cause, and the wall treatment of the reconstruction (step 3) is
+#   needed before any wall-bounded case.
+# ============================================================================
+study_name: wallZoneTranslationUniform3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [rigidMotionProfile]
+  N_CELLS: ['64']
+  CFL: ['0.3']
+  END_TIME: ['1.0']
+  OSCILLATION: ['off']
+  END_REFERENCE: [translate]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [staticMesh]
+  SL_MESH_TRANSFER: [none]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
