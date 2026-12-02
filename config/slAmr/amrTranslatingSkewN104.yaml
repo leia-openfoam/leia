@@ -19,6 +19,8 @@
 #   K2  if both arms leave the ratios above 1.4, the 2:1 faces are not the cause.
 #   Between: reported as it is. Also reported: the step at which each arm separates from the
 #   uniform run by 1 % in the largest velocity (without a change: 1 762), and the wall clock.
+#
+# RESULT: in the header of config/slAmr/amrTranslatingNonOrthN104.yaml (2026-12-02).
 # ============================================================================
 study_name: amrTranslatingSkewN104
 case: translatingDroplet3D

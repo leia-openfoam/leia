@@ -9917,3 +9917,12 @@ fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the 
    of the adapted mesh on the translating droplet at N = 104 (N = 60 and 80: within 3 %).
    OPEN; suspects: the coarsening outside the band, the velocity transfer, the travel of the
    droplet relative to the band.
+9. **The 2:1 faces are not the cause of the N = 104 gap** (MEASURED 2026-12-02, the supervisor's
+   question on the non-orthogonal correction). The cases use `Gauss linear corrected`,
+   `snGrad corrected`, `nNonOrthogonalCorrectors 1`; the adapted mesh has max non-orthogonality
+   25.24 deg (mean 5.26) and max skewness 0.333 on its 2:1 faces, the uniform mesh none. Arm C
+   (3 correctors) and arm S (`skewCorrected linear` for the flow terms) leave the gap at 1.609
+   (shape) and 1.597 (curvature) to 4 digits, and all runs separate from the uniform run at
+   step 1 762. The 3D translating template had `nNonOrthogonalCorrectors 1` hard-coded (the
+   first start of arm C was the baseline; now a token with default 1). Next suspect: the
+   coarsening outside the band (two events just before step 1 762).

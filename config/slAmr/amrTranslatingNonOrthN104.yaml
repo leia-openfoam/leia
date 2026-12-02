@@ -25,6 +25,17 @@
 #   used (the workflow only warns about an unused token); the run was the baseline (12 pressure
 #   solves per step). Stopped after about 2 minutes; the template now renders the token (default
 #   1, the same value), and the arm runs again.
+#
+# RESULT (2026-12-02, FE host, tree leia-amr-x, binaries of 25ce7d80, 16 ranks, both arms
+#   COMPLETED, 4202 steps; wall clock arm C 2 596 s, arm S 3 057 s, no change 2 277 s).
+#   Adapted / uniform at T (no change | arm C | arm S): shape 1.6090 | 1.6090 | 1.6087,
+#   curvature 1.5965 | 1.5965 | 1.5965, volume 0.6952 | 0.6952 | 0.6952, spurious current L2
+#   0.8738 | 0.8738 | 0.8737. All three runs separate from the uniform run (1 % in the largest
+#   velocity) at step 1 762. Three non-orthogonal correctors change the result in the sixth
+#   digit, the skewness correction in the fourth.
+#   K2: the treatment of the 2:1 faces (non-orthogonality 25.2 deg, skewness 0.333) is NOT the
+#   cause of the gap. The remaining suspect named in amrTranslatingUpstreamAmrN104: the
+#   coarsening outside the band (events at steps 1 757 and 1 760, just before the separation).
 # ============================================================================
 study_name: amrTranslatingNonOrthN104
 case: translatingDroplet3D
