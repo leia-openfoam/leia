@@ -42,6 +42,27 @@
 #     front ended 1 mm from the outlet. Those runs are VOID (renamed
 #     _VOID_outletProximity_2026-12-01): the translating arm of the ladder and the PB0
 #     diagnostic of the translating ladder.
+#
+# RESULT (2026-12-02, FE host, tree leia-amr-x, binaries of 25ce7d80, 16 ranks, both N = 104
+#   arms COMPLETED, 4202 steps; wall clock 9 543 s uniform, 2 277 s adapted (4.2 times faster),
+#   adapted mean cells 182 353 of 1 124 864 (16 %)).
+#   Adapted / uniform at T: shape 1.609, gradient band 0.769, volume 0.695, volume at T/2 0.724,
+#   spurious current L1 0.823 and L2 0.874, pressure jump 22.3 (the uniform value 3.4e-5 is near
+#   a zero crossing of the signed error; the Laplace pressure of both arms agrees to 1 % in every
+#   step: 145.475 against 145.371 Pa at T), curvature 1.597, travelled fraction 1.352.
+#   U2 FAILS at N = 104. The arms agree to 1 % in every step up to step 1 762, then the velocity
+#   separates (10 % at step 1 861) and the shape error after it (10 % at step 2 393). After that
+#   both arms fluctuate: the shape error (zeroSetRadialL2) is 4.99e-7 | 5.57e-7 at step 3000,
+#   8.01e-7 | 4.54e-7 at step 4000, 5.19e-7 | 8.34e-7 at T (uniform | adapted): the metrics at T
+#   sample a fluctuating state.
+#   The centred run at N = 104 separated at the same step 1 762, with its mesh events at other
+#   steps; the offset 1.5e-3 m is exactly 26 cells at N = 104, so both runs have the same
+#   position of the droplet relative to the lattice and the same corner-cell spikes (steps 1 718
+#   and 1 730 just before). HYPOTHESIS: a corner-cell spike amplifies the small difference of the
+#   two arms; the coarsening events at steps 1 757 and 1 760 (280 cells each, outside the band)
+#   are the difference. Test: the same pair with the band pointSignChange (no spikes).
+#   Ladder over N = 60, 80, 104 (h = L/N): shape order 1.92 uniform, 1.05 adapted; gradient band
+#   -0.42 and 0.05; volume -0.55 and 0.11 (non-monotone in both arms).
 # ============================================================================
 study_name: amrTranslatingUpstreamAmrN104
 case: translatingDroplet3D

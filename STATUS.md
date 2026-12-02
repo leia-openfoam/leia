@@ -9902,3 +9902,11 @@ fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the 
    (centred droplet, END_TIME 0.02 s): its front ends 1 mm from the outlet. Proposed: the arm
    takes `DROPLET_OFFSET_X -1.5e-3`, as the 2D arm has done since 2026-09-01; every 3D gate
    verdict on the translating arm before this change is then void.
+7. **The translating rung N = 104, droplet upstream** (MEASURED 2026-12-02): adapted against
+   uniform at T: shape 1.61, curvature 1.60, volume 0.70, spurious current L2 0.87 (U2 fails at
+   this rung; it passed at N = 60 and 80). The arms agree to 1 % up to step 1 762 of 4 202, then
+   separate and both fluctuate (the shape error swaps between the arms from step to step). The
+   centred run separated at the same step: the 1.5 mm offset is exactly 26 cells, so the lattice
+   phase and the corner-cell spikes are the same. HYPOTHESIS: a corner-cell spike amplifies a
+   small difference (two coarsening events just before). Next: the same pair with the band
+   `pointSignChange`. The 4.2 times speed-up holds (2 277 s against 9 543 s, 16 % of the cells).
