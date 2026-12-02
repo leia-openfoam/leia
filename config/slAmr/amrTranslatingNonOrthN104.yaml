@@ -19,6 +19,12 @@
 #   K2  if both arms leave the ratios above 1.4, the 2:1 faces are not the cause.
 #   Between: reported as it is. Also reported: the step at which each arm separates from the
 #   uniform run by 1 % in the largest velocity (without a change: 1 762), and the wall clock.
+#
+# FIRST START VOID (2026-12-02): the template of translatingDroplet3D had
+#   nNonOrthogonalCorrectors 1 hard-coded, so the token N_NON_ORTHOGONAL_CORRECTORS 3 was not
+#   used (the workflow only warns about an unused token); the run was the baseline (12 pressure
+#   solves per step). Stopped after about 2 minutes; the template now renders the token (default
+#   1, the same value), and the arm runs again.
 # ============================================================================
 study_name: amrTranslatingNonOrthN104
 case: translatingDroplet3D

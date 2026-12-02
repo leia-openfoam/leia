@@ -188,7 +188,7 @@ PIMPLE
     #include "@!PIMPLE_CORRECT_PHI_FILE!@"
 
     nCorrectors         2;
-    nNonOrthogonalCorrectors 1;
+    nNonOrthogonalCorrectors @!N_NON_ORTHOGONAL_CORRECTORS!@;   // token since 2026-12-02 (default 1, the value before)
 
     pRefCell            0;
     pRefValue           0;
