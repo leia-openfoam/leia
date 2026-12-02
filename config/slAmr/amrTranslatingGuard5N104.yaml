@@ -14,6 +14,24 @@
 #       curvature 1.60), the cell count and the wall clock.
 #   FALSIFIED (G1) if the separation stays at 7.3 +- 0.5 cells: then it is not tied to the edge
 #   of the band ahead of the interface.
+#
+# RESULT (2026-12-03, FE host, tree leia-amr-x, binaries of 25ce7d80, 16 ranks, COMPLETED 4202
+#   steps; wall clock 2 989 s (guard 3: 2 277 s, uniform 9 543 s); mean cells 242 065 = 21.5 % of
+#   1 124 864 (guard 3: 16 %)).
+#   G1 FAILS AS WRITTEN (9.3 +- 0.7 cells): the velocity separates from the uniform run after
+#     10.27 cells of travel (step 2 489; guard 3: 7.27 cells, step 1 762), and the shape error
+#     never separates by 1 % (guard 3: 7.41 cells). The separation moves with the edge of the
+#     band, as the hypothesis requires, by 3.0 cells for 2 added layers.
+#   G2: adapted / uniform at T: shape 1.0043, curvature 1.0015, volume 1.0006, volume at T/2
+#     1.0224, gradient band 1.0002, spurious current L1 1.0024 and L2 1.0033, travelled fraction
+#     1.0020, pressure jump 1.188 (4.0e-5 against 3.4e-5, both near a zero crossing of the signed
+#     error). With guard 3: shape 1.609, curvature 1.597. THE GAP CLOSES with 10 finest layers
+#     ahead of the interface.
+#   READING: with 8 layers, the cells refined during the run (psi and U from the transfer of a
+#   coarse parent) reach the interface after 7.3 cells of travel and change the shape and the
+#   curvature by 60 % at N = 104; with 10 layers they reach it later (velocity only) and the
+#   solution at T equals the uniform one. PROPOSED (decision of the supervisor): guard 5 as the
+#   default (it also gave the best deformation result, 1.035 | 1.111 times the uniform error).
 # ============================================================================
 study_name: amrTranslatingGuard5N104
 case: translatingDroplet3D

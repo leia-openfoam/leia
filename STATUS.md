@@ -9933,3 +9933,14 @@ fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the 
     starts when the interface reaches the first cells refined during the run (psi and U from the
     transfer of a coarse parent). Test running: guard 5 (10 layers ahead), prediction G1:
     separation at 9.3 +- 0.7 cells.
+11. **Guard 5 closes the N = 104 gap** (MEASURED 2026-12-03, `amrTranslatingGuard5N104`): with
+    10 finest layers ahead of the interface the adapted run equals the uniform run at T within
+    0.4 % (shape 1.004, curvature 1.002, volume 1.001, spurious current L2 1.003; volume at T/2
+    1.022). The velocity separates only after 10.27 cells of travel and the shape never by 1 %
+    (guard 3: 7.27 and 7.41 cells, shape 1.61 and curvature 1.60 at T). The separation moves
+    with the edge of the band: the cells refined during the run carry a transfer error into the
+    interface region when the band ahead is too narrow. Cost: 21.5 % of the uniform cells
+    (guard 3: 16 %), 3.2 times faster than the uniform run (guard 3: 4.2). PROPOSED for the
+    supervisor: `SL_REFINEMENT_BAND_GUARD_LAYERS 5` as the default, and the translating and the
+    deformation rungs repeated with it; the stationary and the oscillating rungs agree with
+    guard 3 already (0.1 % and 0.4 %).
