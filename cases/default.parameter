@@ -1287,6 +1287,11 @@ SL_STENCIL_BOUNDARY_FACES include;
 // translating smoke not at all -- the correction converges in the first pass. Token name shared
 // with the IST 2D templates (materialize.py knows it). INERT default: 1.
 N_NON_ORTHOGONAL_CORRECTORS 1;
+SKEW_LINEAR linear;     // the linear interpolation of the flow terms of translatingDroplet3D
+                        // (interpolationSchemes default, Gauss gradients of U and p_rgh, the
+                        // viscous div term): linear (the text before 2026-12-01) |
+                        // skewCorrected linear. A discriminator of the 2:1 faces of an
+                        // adapted mesh (max skewness 0.333, non-orthogonality 25.2 deg).
 
 REFINE_LEVELS     0;          // halvings of the near-interface cell size; >= 1 only with hexRefined | polyRefined
 REFINE_BAND_CELLS 6;          // complete fine layers each side, worst case (hex: face dilations are added until psi proves it)

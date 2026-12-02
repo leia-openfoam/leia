@@ -1,0 +1,64 @@
+# ============================================================================
+# DISCRIMINATOR (2026-12-01/02, the supervisor: "run both arms, correctors and skew
+# correction"): IS THE 1.6x GAP OF THE ADAPTED TRANSLATING DROPLET AT N = 104 THE TREATMENT OF
+# THE 2:1 FACES? The adapted run amrTranslatingUpstreamAmrN104 (droplet 1.5 mm upstream, band
+# signChange, 4202 steps, 16 ranks) in two arms, one change each:
+#   arm C: N_NON_ORTHOGONAL_CORRECTORS 3 (was 1);
+#   arm S: SKEW_LINEAR "skewCorrected linear" (interpolationSchemes default, the Gauss gradients
+#          of U and p_rgh, the viscous div term; was linear).
+# Two study files: amrTranslatingNonOrthN104 (arm C), amrTranslatingSkewN104 (arm S).
+# KNOWN (MEASURED): the adapted mesh has max non-orthogonality 25.24 deg (mean 5.26) and max
+# skewness 0.333 on its 2:1 faces (checkMesh at T); the uniform mesh has neither. At T the
+# adapted run has 1.609 times the uniform shape error and 1.597 times its curvature error
+# (with the band pointSignChange 1.632 and 1.599); the arms separate from step 661 to 1 762.
+# The force faces lie in the uniform band: the 2:1 faces carry only the flow.
+# PRE-REGISTERED READ-OUT (before the run), against the uniform run amrTranslatingUpstreamUniformN104
+# (shape 5.18548e-4, curvature 1.49013e-2 at T):
+#   K1  if an arm brings the shape and the curvature ratio below 1.2 (from 1.61 and 1.60), the
+#       treatment of the 2:1 faces is the cause of the gap, and that arm names the term.
+#   K2  if both arms leave the ratios above 1.4, the 2:1 faces are not the cause.
+#   Between: reported as it is. Also reported: the step at which each arm separates from the
+#   uniform run by 1 % in the largest velocity (without a change: 1 762), and the wall clock.
+# ============================================================================
+study_name: amrTranslatingNonOrthN104
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['104']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  N_NON_ORTHOGONAL_CORRECTORS: ['3']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

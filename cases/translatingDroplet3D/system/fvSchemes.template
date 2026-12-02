@@ -105,9 +105,11 @@ gradSchemes
     // SDPLS source-term gradients: dedicated keywords (see single-phase cases).
     gradPsiSdpls    leastSquares;
     gradUSdpls      Gauss linear;
-    default         Gauss linear;
-    grad(U)         Gauss linear;
-    grad(p_rgh)     Gauss linear;
+    // SKEW_LINEAR (2026-12-01): linear (default, the text before) | skewCorrected linear
+    // (the skewness correction on the 2:1 faces of an adapted mesh; zero on a uniform mesh).
+    default         Gauss @!SKEW_LINEAR!@;
+    grad(U)         Gauss @!SKEW_LINEAR!@;
+    grad(p_rgh)     Gauss @!SKEW_LINEAR!@;
     // grad(u^{n+1}) for the semi-Lagrangian Taylor foot (slAdvection.C).
     gradU           Gauss linear;
 }
@@ -153,7 +155,7 @@ divSchemes
     // It is NOT changed here because it is needed for the correct deviatoric stress;
     // if upwind convection helps, that term becomes the next thing to look at.
     div(rhoPhi,U)                       Gauss @!MOMENTUM_DIV_SCHEME!@;
-    div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;
+    div(((rho*nuEff)*dev2(T(grad(U))))) Gauss @!SKEW_LINEAR!@;
     // FVM curvature kappa = div( grad(psi)/|grad(psi)| ) for the
     // divGradPsiSnGradAlpha surface-tension model and the face-centered
     // curvature rows of leiaTestMeanCurvature.
@@ -179,7 +181,7 @@ laplacianSchemes
 
 interpolationSchemes
 {
-    default         linear;
+    default         @!SKEW_LINEAR!@;
 }
 
 snGradSchemes
