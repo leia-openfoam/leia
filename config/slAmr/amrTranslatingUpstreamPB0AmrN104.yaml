@@ -12,6 +12,19 @@
 #   FALSIFIED if they separate: then the separation is not the spikes (next suspect: the
 #   coarsening events outside the band).
 # NOT A PROMOTION of the band pointSignChange.
+#
+# RESULT (2026-12-02, FE host, tree leia-amr-x, binaries of 25ce7d80, 16 ranks, both COMPLETED,
+#   4202 steps; wall clock 9 212 s uniform, 2 253 s adapted). S1 FALSIFIED.
+#   The arms separate in the largest velocity from step 661 and in the shape error from step
+#   1 793 (with signChange: 1 762 and 1 796); no spike in the uniform run (largest relative
+#   velocity 1.0e-2 m/s). At T, adapted / uniform: shape 1.632, curvature 1.599, travelled
+#   fraction 1.445, volume 0.531, spurious current L2 0.750, gradient band 1.029 (with
+#   signChange: 1.609, 1.597, 1.352, 0.695, 0.874, 0.769).
+#   READING: the shape and the curvature errors of the adapted mesh are 1.6 times those of the
+#   uniform mesh at N = 104 with both bands: a systematic effect of the adapted mesh on the
+#   translating droplet at this rung, not the corner-cell spikes. (N = 60 and 80: within 3 %.)
+#   Suspects, not tested: the coarsening outside the band, the transfer of the velocity, the
+#   travel of the droplet relative to the band at N = 104.
 # ============================================================================
 study_name: amrTranslatingUpstreamPB0AmrN104
 case: translatingDroplet3D

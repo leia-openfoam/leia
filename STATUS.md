@@ -9910,3 +9910,10 @@ fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the 
    phase and the corner-cell spikes are the same. HYPOTHESIS: a corner-cell spike amplifies a
    small difference (two coarsening events just before). Next: the same pair with the band
    `pointSignChange`. The 4.2 times speed-up holds (2 277 s against 9 543 s, 16 % of the cells).
+8. **The N = 104 translating pair with the band `pointSignChange`** (MEASURED 2026-12-02): the
+   hypothesis of item 7 is FALSIFIED. Without spikes the arms separate even earlier (velocity
+   from step 661), and at T the adapted mesh has 1.63 times the shape error and 1.60 times the
+   curvature error of the uniform mesh, as with `signChange` (1.61, 1.60). A systematic effect
+   of the adapted mesh on the translating droplet at N = 104 (N = 60 and 80: within 3 %).
+   OPEN; suspects: the coarsening outside the band, the velocity transfer, the travel of the
+   droplet relative to the band.

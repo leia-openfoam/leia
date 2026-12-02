@@ -12,6 +12,8 @@
 #   FALSIFIED if they separate: then the separation is not the spikes (next suspect: the
 #   coarsening events outside the band).
 # NOT A PROMOTION of the band pointSignChange.
+#
+# RESULT: in the header of config/slAmr/amrTranslatingUpstreamPB0AmrN104.yaml (2026-12-02).
 # ============================================================================
 study_name: amrTranslatingUpstreamPB0UniformN104
 case: translatingDroplet3D
