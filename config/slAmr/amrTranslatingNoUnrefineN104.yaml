@@ -1,0 +1,59 @@
+# ============================================================================
+# DISCRIMINATOR (2026-12-02): IS THE COARSENING OUTSIDE THE BAND THE CAUSE OF THE N = 104 GAP OF
+# THE ADAPTED TRANSLATING DROPLET? The run amrTranslatingUpstreamAmrN104 (droplet 1.5 mm
+# upstream, band signChange, 4202 steps, 16 ranks) with ONE change: AMR_UNREFINE false (blastAMR
+# never coarsens; the cells that the band leaves stay refined). Tree leia-amr-x.
+# KNOWN (MEASURED): the adapted runs separate from the uniform run at step 1 762 (1 % in the
+# largest velocity) with every variant tried (band signChange or pointSignChange from step 661;
+# 1 or 3 non-orthogonal correctors; linear or skewCorrected); coarsening events at steps 1 757
+# and 1 760 (280 cells each); shape 1.61 and curvature 1.60 times the uniform error at T.
+# PRE-REGISTERED READ-OUT (before the run):
+#   R1  if the run without coarsening stays within 1 % of the uniform run in the largest
+#       velocity beyond step 1 900 and has shape and curvature ratios at T below 1.2, the
+#       coarsening (its transfer of U, Uf, phi, or the merged faces) is the cause.
+#   R2  if it separates at step 1 762 again with the ratios above 1.4, the coarsening is not the
+#       cause, and the refinement (the new cells ahead of the droplet) is the next suspect.
+#   Reported: the cell count at T (it grows without coarsening) and the wall clock.
+# ============================================================================
+study_name: amrTranslatingNoUnrefineN104
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['104']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  AMR_UNREFINE: ['false']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

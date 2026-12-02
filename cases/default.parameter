@@ -369,6 +369,8 @@ DYNAMIC_MESH staticMesh; // constant/dynamicMeshDict of 3Dtranslation, 3Dshear, 
                         // | blastAMRgraded (the same, with the levels set by the band
                         // interfaceGraded alone; no buffer layers of the mesh).
                         // Measured: open, STATUS 11.44.
+AMR_UNREFINE true;      // blastAMR unrefine (3D droplet cases): true is blastAMR's default
+                        // (inert); false = no coarsening, a discriminator (2026-12-02).
 AMR_ADAPT_INTERVAL 1;   // constant/dynamicMeshDict.blastAMRgraded: time steps between two
                         // adaptations of the mesh (refinement, unrefinement, balancing).
                         // 1 = every step (default, as every run before 2026-12-01). The
