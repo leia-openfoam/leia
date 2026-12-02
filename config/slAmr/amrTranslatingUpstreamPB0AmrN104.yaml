@@ -1,0 +1,57 @@
+# ============================================================================
+# DISCRIMINATOR (2026-12-02): DOES A CORNER-CELL SPIKE MAKE THE ADAPTED AND THE UNIFORM RUN OF
+# THE TRANSLATING DROPLET SEPARATE? The pair amrTranslatingUpstream{Uniform,Amr}N104 (droplet
+# 1.5 mm upstream, N = 104, 4202 steps, 16 ranks) with ONE change: NARROW_BAND pointSignChange
+# (no corner-cell spikes in any 3D run of 2026-12-01). Two study files share this header:
+# amrTranslatingUpstreamPB0UniformN104 and amrTranslatingUpstreamPB0AmrN104. Tree leia-amr-x.
+# KNOWN (MEASURED 2026-12-02, band signChange): the arms agree to 1 % up to step 1 762, then
+# separate (shape 1.61, curvature 1.60 times at T); spikes at steps 1 718 and 1 730.
+# PRE-REGISTERED READ-OUT (before the run):
+#   S1  PREDICTION: with pointSignChange the arms agree to 1 % in the largest velocity in every
+#       step up to T, and every metric of the gate vector at T is within 5 %.
+#   FALSIFIED if they separate: then the separation is not the spikes (next suspect: the
+#   coarsening events outside the band).
+# NOT A PROMOTION of the band pointSignChange.
+# ============================================================================
+study_name: amrTranslatingUpstreamPB0AmrN104
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['104']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  NARROW_BAND: [pointSignChange]
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
