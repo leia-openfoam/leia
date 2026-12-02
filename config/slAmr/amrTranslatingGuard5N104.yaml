@@ -1,0 +1,59 @@
+# ============================================================================
+# DISCRIMINATOR (2026-12-02): DOES THE SEPARATION OF THE ADAPTED TRANSLATING RUN START WHEN THE
+# INTERFACE REACHES THE CELLS REFINED DURING THE RUN? The run amrTranslatingUpstreamAmrN104
+# (droplet 1.5 mm upstream, N = 104, 4202 steps, 16 ranks) with ONE change:
+# SL_REFINEMENT_BAND_GUARD_LAYERS 5 (the band reaches 3 + 1 + 5 + 1 = 10 finest layers ahead of
+# the interface, against 8).
+# KNOWN (MEASURED): with 8 layers the runs separate from the uniform run after 6.4, 7.8 and
+# 7.3 cells of travel (N = 60, 80, 104); the coarsening, the non-orthogonal correction and the
+# skewness correction are not the cause.
+# PRE-REGISTERED READ-OUT (before the run):
+#   G1  PREDICTION: the separation from the uniform run (1 % in the largest velocity) moves to
+#       9.3 +- 0.7 cells of travel (from 7.27), i.e. later by the two added layers.
+#   G2  reported: the ratios at T against the uniform run (with 8 layers: shape 1.61,
+#       curvature 1.60), the cell count and the wall clock.
+#   FALSIFIED (G1) if the separation stays at 7.3 +- 0.5 cells: then it is not tied to the edge
+#   of the band ahead of the interface.
+# ============================================================================
+study_name: amrTranslatingGuard5N104
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['104']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

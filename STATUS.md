@@ -9926,3 +9926,10 @@ fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the 
    step 1 762. The 3D translating template had `nNonOrthogonalCorrectors 1` hard-coded (the
    first start of arm C was the baseline; now a token with default 1). Next suspect: the
    coarsening outside the band (two events just before step 1 762).
+10. **Coarsening is not the cause either** (`amrTranslatingNoUnrefineN104`, no unrefinement):
+    separation at step 1 820 / 1 792, shape 1.92 and curvature 1.76 times the uniform error at T.
+    FOUND: every adapted run separates after the same travel, 6.4, 7.8 and 7.3 cells (N = 60,
+    80, 104), with a band of 8 finest layers ahead of the interface. HYPOTHESIS: the separation
+    starts when the interface reaches the first cells refined during the run (psi and U from the
+    transfer of a coarse parent). Test running: guard 5 (10 layers ahead), prediction G1:
+    separation at 9.3 +- 0.7 cells.

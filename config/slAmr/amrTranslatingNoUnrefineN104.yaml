@@ -14,6 +14,17 @@
 #   R2  if it separates at step 1 762 again with the ratios above 1.4, the coarsening is not the
 #       cause, and the refinement (the new cells ahead of the droplet) is the next suspect.
 #   Reported: the cell count at T (it grows without coarsening) and the wall clock.
+#
+# RESULT (2026-12-02, FE host, tree leia-amr-x, 16 ranks, COMPLETED 4202 steps, wall clock 2 493 s;
+#   no unrefinement; cells 236 928 at T, mean 212 306). R2: the run separates from the uniform run
+#   at step 1 820 (velocity) and 1 792 (shape); at T shape 1.915, curvature 1.757, volume 0.415
+#   times the uniform values. The coarsening is NOT the cause.
+#   FOUND: every adapted run separates after the same travel of the droplet: 6.36 (N = 60,
+#   velocity), 7.79 (N = 80, velocity) and 7.27 / 7.41 cells (N = 104, velocity / shape), with a
+#   band of 3 + 1 + 3 + 1 = 8 finest layers ahead of the interface. HYPOTHESIS: the separation
+#   starts when the interface reaches the first cells refined during the run, whose psi and U
+#   come from the transfer from a coarse parent (the quadratic fit; not exact for a signed
+#   distance). Test: config/slAmr/amrTranslatingGuard5N104.yaml.
 # ============================================================================
 study_name: amrTranslatingNoUnrefineN104
 case: translatingDroplet3D
