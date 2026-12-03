@@ -1,0 +1,54 @@
+# ============================================================================
+# OSCILLATING DROPLET 3D, ADAPTED, GUARD 5 (THE DEFAULT SINCE 2026-12-03): RUNGS N = 80, 104.
+# The rung N = 60 is the case (AMR_BALANCE yes, AMR_ALLOWABLE_IMBALANCE 0.2) of
+# config/slAmr/amrBalanceOscillating3D.yaml (the same rendered tokens). This study differs from
+# config/slAmr/amrLadderOscillatingAmr3D.yaml (guard 3) in the guard only. Uniform controls: the
+# uniform arms of that ladder (its RESULT block names them). Tree leia-amr-x, binaries of 25ce7d80.
+# KNOWN (MEASURED, guard 3): adapted / uniform within 0.1 % (stationary) and 0.4 % (oscillating)
+#   in every metric at N = 60, 80, 104, orders equal to 0.00.
+# PRE-REGISTERED READ-OUT (before the run, 2026-12-03):
+#   G1  PREDICTION: adapted / uniform within 1 % in every metric of the 3D gate vector at
+#       N = 60, 80, 104 (the guard only widens the band of finest cells), and every order
+#       within 0.05 of the uniform order.
+#   G2  reported: the cell count (part of N^3) and the wall clock against guard 3.
+#   FALSIFIED if a metric differs by more than 1 % or an order by more than 0.05.
+# ============================================================================
+study_name: amrLadderOscillatingGuard5Amr3D
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['80', '104']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
