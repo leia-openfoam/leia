@@ -21,6 +21,27 @@
 #   Table: workflow/scripts/make_amr_ladder_table.py --flow translating
 #     --uniform studies/slAmr/amrTranslatingUpstreamUniform3D studies/slAmr/amrTranslatingUpstreamUniformN104
 #     --amr studies/slAmr/amrTranslatingGuard5Amr3D studies/slAmr/amrTranslatingGuard5N104
+#
+# RESULT (2026-12-03, FE host, tree leia-amr-x, binaries of 25ce7d80, 16 ranks, both cases
+#   COMPLETED, 1841 and 2835 steps; the study ended rc 2 in the rule reconstruct, see below).
+#   Adapted / uniform at T (N = 60 | 80 | 104): shape 0.999 | 1.002 | 1.004, gradient band
+#   1.000 | 1.000 | 1.000, volume 1.034 | 0.993 | 1.001, volume at T/2 1.003 | 1.039 | 1.022,
+#   spurious current L1 1.002 | 1.000 | 1.002 and L2 1.004 | 1.001 | 1.003, curvature
+#   1.002 | 1.002 | 1.002, travelled fraction 0.998 | 1.002 | 1.002; pressure jump (reported)
+#   0.988 | 1.000 | 1.188.
+#   T1 PASS: the largest gated ratio is 1.039 (volume at T/2, N = 80).
+#   T2 PASS: least-squares orders, uniform | adapted: shape 1.92 | 1.91, gradient band
+#     -0.42 | -0.42, volume -0.55 | -0.49, volume at T/2 2.77 | 2.73, spurious current L1
+#     0.55 | 0.55 and L2 0.57 | 0.57, curvature 0.64 | 0.64, travelled fraction 2.07 | 2.07;
+#     largest gated difference 0.06 (volume). Pressure jump (reported) 6.51 | 6.18.
+#   T3: wall clock 484 s | 1 244 s | 2 989 s against 638 s | 2 628 s | 9 543 s uniform (1.3,
+#     2.1, 3.2 times faster); mean cells after a mesh change 85 185 | 144 307 (39 % | 28 % of
+#     N^3; 21.5 % at N = 104); 3 redistributions in the time loop at N = 60 and 80.
+#   NOT A RESULT OF THE METHOD, BOTH ARMS: the volume error at T does not converge (order
+#     -0.55 uniform) and the curvature error converges at order 0.64 only.
+#   WORKFLOW DEFECT FOUND: reconstructPar fails ("cannot find ... processor0/0/polyMesh/
+#     pointProcAddressing") after a blastAMR redistribution: the redistributed mesh has no
+#     addressing files. The CSVs are complete; the fields stay in the processor directories.
 # ============================================================================
 study_name: amrTranslatingGuard5Amr3D
 case: translatingDroplet3D

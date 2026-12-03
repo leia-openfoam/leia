@@ -83,7 +83,10 @@ _RECONSTRUCT = (
     ["echo '[leia] keep_fields processors: not reconstructed'"] if KEEP_FIELDS == "processors" else
     ["if [ -f .leia_solver_failed ]; then "
      "echo '[leia] failed case: not reconstructed, processor directories kept'; "
-     "else reconstructPar -time 0 -withZero && reconstructPar -latestTime -withZero "
+     # reconstruct_time.sh = reconstructPar, with reconstructParMesh first where a
+     # blastAMR redistribution left a processor mesh without addressing (2026-12-03)
+     "else bash " + os.path.join(REPO, "workflow", "scripts", "reconstruct_time.sh") + " 0 "
+     "&& bash " + os.path.join(REPO, "workflow", "scripts", "reconstruct_time.sh") + " latest "
      "&& find . -maxdepth 1 -type d -name 'processor[1-9]*' -exec rm -rf '{{}}' + "
      "&& find processor0 -mindepth 1 -not -path 'processor0/constant' "
      "-not -path 'processor0/constant/polyMesh' "
