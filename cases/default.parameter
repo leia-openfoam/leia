@@ -407,7 +407,7 @@ SL_REFINEMENT_BAND_LAYERS 6; // levelSet.semiLagrangian.refinementBandLayers: th
                         // ONE measurement, the band-width discriminator of the AMR deficit
                         // on the deformation flow (config/slAmr/amrBand*.yaml); it is not
                         // a setting to tune per case.
-SL_REFINEMENT_BAND_GUARD_LAYERS 3; // levelSet.semiLagrangian.refinementBandGuardLayers, read
+SL_REFINEMENT_BAND_GUARD_LAYERS 5; // levelSet.semiLagrangian.refinementBandGuardLayers, read
                         // ONLY by the band interfaceStencil: the finest layers between the
                         // cells whose values the curvature of the force reads and the
                         // first cell that reads a ghost value. One value for every case.
@@ -418,6 +418,10 @@ SL_REFINEMENT_BAND_GUARD_LAYERS 3; // levelSet.semiLagrangian.refinementBandGuar
                         // config/slAmr/stencilBandTranslationT063D.yaml); deformation
                         // (finest 1/128): 1.465, 1.260, 1.111 times the uniform error at T
                         // (config/slAmr/stencilBandDeformationGuardB32.yaml). METHOD.md.
+                        // 5 since 2026-12-03 (supervisor): with 3 the adapted translating
+                        // droplet at N = 104 had 1.61 times the uniform shape error and 1.60
+                        // times its curvature error at T; with 5 (10 finest layers ahead of the
+                        // interface) 1.004 and 1.002 (config/slAmr/amrTranslatingGuard5N104.yaml).
 SL_REFINEMENT_RESIDUAL_TOL 1; // levelSet.semiLagrangian.refinementBandResidualTolerance, read
                         // ONLY by the band interfaceResidual (a candidate, not adopted):
                         // the displacement of the level sets that the quadratic fit of a
