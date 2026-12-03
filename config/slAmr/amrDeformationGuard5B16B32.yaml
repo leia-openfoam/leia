@@ -12,6 +12,7 @@
 #   1.532e-1, 5.813e-2, 1.750e-2 (orders 1.40, 1.73); at T/2, N = 128: 3.52e-1.
 # KNOWN (MEASURED): guard 5 at base 32 (binaries of 8772e47a): 3.6466e-1 | 6.4599e-2 at T/2 | T,
 #   1.035 | 1.111 times the uniform mesh N = 128, 20.9 % of its cells.
+# RESULT of the three rungs: in the header of config/slAmr/amrDeformationGuard5B64.yaml.
 # PRE-REGISTERED READ-OUT (before the run, 2026-12-03):
 #   D1  PREDICTION: on every rung the adapted shape error at T is at most 1.15 times the
 #       uniform error at the same finest size.

@@ -24,6 +24,32 @@
 #       finest level.
 #   FALSIFIED if a rung exceeds 1.15 (D1), the order differs by more than 0.3 (D2), or the
 #   base-32 value moves by more than 1 % (D3: then the binaries changed the kinematic path).
+#
+# RESULT (2026-12-03, FE host, tree leia-amr-x, binaries of 25ce7d80; base 16 and 32 on 16 ranks,
+#   base 64 on 48 ranks (cpu-list binding); every case COMPLETED; workflow/scripts/
+#   make_amr_kinematic_table.py). Shape error at T, adapted | uniform | ratio:
+#     finest 1/64   1.5586e-1 | 1.5318e-1 | 1.018   46 % of the cells   7 steps with a seed below the finest level
+#     finest 1/128  6.4599e-2 | 5.8126e-2 | 1.111   21 %                2 steps
+#     finest 1/256  3.0999e-2 | 1.7503e-2 | 1.771   10 %               25 steps
+#   Volume error at T: 3.75e-2 | 1.75e-2 | 6.79e-3 (1.09 | 0.92 | 0.70 times uniform).
+#   D1 FAILS: 1.771 at finest 1/256. D2 FAILS: least-squares order 1.17 against 1.57 (uniform
+#   N = 64, 128, 256), difference -0.40. D3 PASS: the base-32 rung gives 6.4599e-2 again (2053
+#   steps, as on the binaries of 8772e47a).
+#   Redistributions in the time loop: 42 | 62 | 146. Wall clock 174 s | 1 128 s | 3 523 s
+#   (uniform 38 s | 505 s | 12 864 s, other rank counts: not a speed comparison).
+#   The steps with seed cells below the finest level come in bursts: t = 1.048 to 1.056 (7 to 80
+#   cells), 1.64 (27), 2.22 (6), 2.82 to 2.97 (up to 114 cells, box x 0.22-0.32, y = z
+#   0.46-0.57). In such a step the interface lies in a coarser cell.
+#   READING (MEASURED from the logs, 2026-12-04): in most events the band had 9 complete finest
+#   layers around the seed, no cell was unrefined, and ONE step later seed cells lay in coarser
+#   cells (base 16: 9 layers at t = 2.614217, 7 coarse seeds at t = 2.616277); the interface
+#   moves at most 0.3 finest cells per step, so these are new zero crossings of psi away from
+#   the detected interface. A band after a redistribution led to such an event in 2 of 146
+#   cases, other bands in 23 of 3 917: no clear link to the load balancing.
+#   HYPOTHESIS (not tested): a sheet thinner than a cell loses its sign change between the cell
+#   centres; the band stops following it, the mesh coarsens over the dip of psi, and the sheet
+#   appears again in coarse cells. Next: a field output of base 16 at t = 2.614 and 2.616
+#   against the uniform mesh N = 64 at the same times.
 # ============================================================================
 study_name: amrDeformationGuard5B64
 case: 3Ddeformation
