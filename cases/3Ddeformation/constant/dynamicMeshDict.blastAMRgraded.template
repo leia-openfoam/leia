@@ -34,9 +34,9 @@ refineInterval      @!AMR_ADAPT_INTERVAL!@;
 unrefineInterval    @!AMR_ADAPT_INTERVAL!@;
 
 // Load balancing (acts on more than one rank only); 0.2 is the default of blastAMR.
-balance             yes;
+balance             @!AMR_BALANCE!@;
 balanceInterval     @!AMR_ADAPT_INTERVAL!@;
-allowableImbalance  0.2;
+allowableImbalance  @!AMR_ALLOWABLE_IMBALANCE!@;
 loadPolicy          cellCount;
 
 // The solver sets the prescribed flux again on the new mesh

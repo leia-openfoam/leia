@@ -51,7 +51,7 @@ SEAM_TOL = 1e-10
 # only: an L_inf norm (a single-cell extremum, set by where the interface cuts a cell) does not
 # converge on unstructured meshes and is never reported (memory "never report L_inf"). The
 # spurious current is its L1 (meanMagUPrime) and its L2 norm (l2MagUPrime) at T.
-ERROR_METRICS = ["shapeError", "gradientBandError", "volumeError", "volumeErrorHalf",
+ERROR_METRICS = ["shapeError", "gradientBandError", "gradientDistBandError", "volumeError", "volumeErrorHalf",
                  "boundsError", "meanMagUPrime", "l2MagUPrime",
                  "pressureJumpError", "curvatureError", "travelledFractionError", "qError"]
 # REPORTED in summary.csv, NOT scored and given no order: rhoClipFraction counts every cell
@@ -213,6 +213,9 @@ def case_vector(case_dir, arm, gate, cand, solver):
     R = float(arm["R"])
     row["staticGradientFloor"] = drop[0].get("gradPsiL2ErrorBand") if drop else None
     row["gradientBandError"] = fin.get("gradPsiL2ErrorBand")
+    # The same norm over the cells with |psi|/|grad psi| < 2 cbrt(V): a band that does not
+    # depend on the narrow band (2026-12-03; absent from older CSVs, then not scored).
+    row["gradientDistBandError"] = fin.get("gradPsiL2ErrorDistBand")
     row["volumeError"] = abs(fin["phaseVolumeRelError"]) if fin.get("phaseVolumeRelError") is not None else None
     row["volumeErrorHalf"] = abs(half["phaseVolumeRelError"]) if half.get("phaseVolumeRelError") is not None else None
     row["rhoClipFraction"] = colmax(drop, "rhoClipFraction")
@@ -388,6 +391,12 @@ def verdict(gate, cand, summ, base_summ, orders, base_orders, no_effect, seam):
     tol = float(gate["verdict"]["regressionTolerance"])
     otol = float(gate["verdict"]["orderTolerance"])
     lines, ok, cmp_rows = [], True, []
+    # A candidate that changes the cell set of a band metric lists it under notScored (with
+    # the reason in its header): the metric is reported, not scored (2026-12-03, PB0).
+    skip = set(cand.get("notScored") or [])
+    for m in sorted(skip):
+        lines.append(f"NOT SCORED: {m} (the candidate changes the cell set of this metric)")
+    scored = [m for m in ERROR_METRICS if m not in skip]
     key = lambda r: (r["arm"], int(r["N"]))
     base = {key(r): r for r in base_summ}
     # Criterion 1: every baseline case COMPLETED. A rung where the baseline did not complete
@@ -421,7 +430,7 @@ def verdict(gate, cand, summ, base_summ, orders, base_orders, no_effect, seam):
         b = base.get(key(r))
         if not b:
             continue
-        for m in ERROR_METRICS:
+        for m in scored:
             cv, bv = num(r.get(m)), num(b.get(m))
             if cv is None or bv is None:
                 continue
@@ -432,7 +441,7 @@ def verdict(gate, cand, summ, base_summ, orders, base_orders, no_effect, seam):
     bo = {(o["arm"], o["metric"]): o for o in base_orders}
     for o in orders:
         b = bo.get((o["arm"], o["metric"]))
-        if not b or o.get("lsqOrder") is None or b.get("lsqOrder") is None:
+        if not b or o.get("lsqOrder") is None or b.get("lsqOrder") is None or o["metric"] in skip:
             continue
         if o["lsqOrder"] < b["lsqOrder"] - otol:
             lines.append(f"FAIL order: {o['arm']} {o['metric']} order {o['lsqOrder']:.2f} vs baseline {b['lsqOrder']:.2f}")

@@ -80,3 +80,6 @@ CANDIDATE `pointSignChange` (new class, `src/leiaLevelSet/narrowBand/pointSignCh
 
 ### 2026-12-01 (2D method gate)
 Candidate PB0 (`pointSignChange`) FAILS the 2D method gate: oscillating gradient band error 6.80 against 4.27 at N = 200 (order -6.02 against -5.35), volume error 0.465 times; the other arms unchanged; target (2D translating spurious current) not reached, ratio 1.000. The corner-cell defect is a 3D effect, and the gradient band error is computed over the band that the candidate changes; the decision on a re-registration is the supervisor's · `config/candidates/PB0.yaml`, STATUS 11.47 P4
+
+### 2026-12-03
+Re-registered on the 3D translating arm (supervisor), not rejected. The read-out uses a gradient metric over a band that does not depend on the narrow-band class (config/candidates/PB0.yaml).

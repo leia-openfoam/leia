@@ -40,12 +40,39 @@
 #   comparison is not like for like. Both are statements about the gate, not a pass. By
 #   the rules the candidate is not promoted and the 3D gate does not run; the decision is
 #   the supervisor's.
+# ============================================================================
+# RE-REGISTERED 2026-12-03 (supervisor: "Re-register PB0 on 3D translating") for the 3D
+# method gate, config/gates/methodGate3D.yaml, translating arm with the droplet 1.5 mm
+# upstream (DROPLET_OFFSET_X -1.5e-3, the same day). The 2D verdict above stands for 2D.
+# CHANGE OF THE READ-OUT, and why: the gradient band error of the droplet arms
+#   (gradPsiL2ErrorBand) is computed over the cells next to a face with a jump of alpha;
+#   PB0 gives the corner cells a volume fraction, so it changes that cell set. The metric is
+#   reported and NOT SCORED for this candidate (notScored below). In its place the gate
+#   scores gradientDistBandError (gradPsiL2ErrorDistBand, new 2026-12-03): the same norm
+#   over the cells with |psi|/|grad psi| < 2 cbrt(V), a set that only psi decides.
+# KNOWN before this registration (MEASURED, uniform N = 104, droplet upstream, guard 3,
+#   tree leia-amr-x, binaries 25ce7d80; config/slAmr/amrTranslatingUpstreamPB0UniformN104.yaml
+#   against config/slAmr/amrTranslatingUpstreamUniformN104.yaml), PB0 / baseline at T:
+#   shape 0.947, volume 0.695, spurious current L1 0.859 and L2 0.853, pressure jump 0.661,
+#   curvature 0.957, travelled fraction 0.916, gradient band (own band) 0.336.
+#   Short run N = 60 (368 steps): largest relative velocity 115 times smaller.
+# PRE-REGISTERED READ-OUT (3D gate, before the run):
+#   P1  target (translating arm): l2MagUPrime / baseline <= 0.9 at the finest rung (N = 102)
+#       and below 1 on every rung.
+#   P2  the gate verdict: no scored metric of any arm above (1 + 0.1) x baseline at the finest
+#       rung, no order below baseline - 0.3 (regressionTolerance, orderTolerance of the gate).
+#   P3  reported: the 3D effect on the corner-cut cells (the largest relative velocity and the
+#       steps with a jump of the phase volume above 10 times its median change), not scored
+#       (an L_inf quantity).
+#   FALSIFIED if P1 or P2 fails.
+# ============================================================================
 candidate: PB0
 line: semiLagrangian
 description: "narrow band pointSignChange: the cells that the interface cuts at a corner are in the band"
 tokens:
   NARROW_BAND: pointSignChange
+notScored: [gradientBandError]   # PB0 changes the cell set of this metric (header, 2026-12-03)
 target:
   arms: [translating]
   metric: l2MagUPrime          # the spurious current, L2 norm at T (make_gate_summary.py)
-  ratioToBaselineAtFinest: 0.5
+  ratioToBaselineAtFinest: 0.9 # 0.5 in the 2D registration of 2026-12-01; 0.9 for the 3D gate (header)

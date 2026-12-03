@@ -141,7 +141,11 @@ arms:
     setfields_args: "-alphaName alpha.water"
     # CURVATURE_EXTENSION as in the other droplet arms: no measurement decides it for the
     # translating droplet (see methodGate2D); END_TIME 0.02 s is 1 R of travel.
-    tokens: {<<: *twoPhaseCoupling, CURVATURE_EXTENSION: cellCentreInverse, END_TIME: 0.02, TRANSLATION_SPEED: 0.05, WRITE_INTERVAL: 0.002}
+    # DROPLET_OFFSET_X -1.5e-3 since 2026-12-03 (supervisor): centred, the front ended 1 mm
+    # from the outlet and the late growth there (3.05 m/s, uniform N = 60) was the outlet;
+    # started 1.5 mm upstream the growth is gone (config/slAmr/amrTranslatingUpstreamUniform3D.yaml).
+    # Every earlier verdict of this arm is VOID (retraction log 2026-12-03).
+    tokens: {<<: *twoPhaseCoupling, CURVATURE_EXTENSION: cellCentreInverse, END_TIME: 0.02, TRANSLATION_SPEED: 0.05, WRITE_INTERVAL: 0.002, DROPLET_OFFSET_X: -1.5e-3}
     smoke: {N_CELLS: [20, 26], END_TIME: 7.6e-4, np: 4}
   oscillating:
     case: oscillatingDroplet3D

@@ -371,6 +371,14 @@ DYNAMIC_MESH staticMesh; // constant/dynamicMeshDict of 3Dtranslation, 3Dshear, 
                         // Measured: open, STATUS 11.44.
 AMR_UNREFINE true;      // blastAMR unrefine (3D droplet cases): true is blastAMR's default
                         // (inert); false = no coarsening, a discriminator (2026-12-02).
+AMR_BALANCE yes;        // constant/dynamicMeshDict.blastAMRgraded: blastAMR load balancing
+                        // (redistribution of the cells over the ranks, policy cellCount,
+                        // at the adaptation interval). yes is the value of every run before
+                        // 2026-12-03 (inert); no = a control arm (config/slAmr/amrBalance*).
+AMR_ALLOWABLE_IMBALANCE 0.2; // the same file: blastAMR redistributes when the largest
+                        // deviation of a rank's cell count from the mean exceeds this part
+                        // of the mean. 0.2 = every run before 2026-12-03 (inert); 0.02 forces
+                        // a redistribution in most adaptation steps (a test instrument).
 AMR_ADAPT_INTERVAL 1;   // constant/dynamicMeshDict.blastAMRgraded: time steps between two
                         // adaptations of the mesh (refinement, unrefinement, balancing).
                         // 1 = every step (default, as every run before 2026-12-01). The

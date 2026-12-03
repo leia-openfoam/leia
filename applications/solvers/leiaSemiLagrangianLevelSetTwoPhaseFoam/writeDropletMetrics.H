@@ -366,6 +366,23 @@
     const scalar gMin = (bV > 0) ? gMinBand : 0;
     const scalar gMax = (bV > 0) ? gMaxBand : 0;
     const scalar gradPsiL2Error = (bV > 0) ? Foam::sqrt(gErrS2/bV) : 0;
+    // The same norm over a band that does not depend on the narrow-band class or on
+    // alpha (2026-12-03, for candidates that change the narrow band, e.g. PB0): the
+    // cells whose distance estimate |psi|/|grad psi| to the zero set is below two cell
+    // sizes, h_c = cbrt(V_c). Both arms of a comparison compute psi the same way, so
+    // the cell set changes only where psi changes.
+    scalar gDistV = 0, gDistS2 = 0;
+    forAll(magGradPsi, c)
+    {
+        const scalar gMag = magGradPsi[c];
+        if (mag(psi[c]) < 2*Foam::cbrt(V[c])*gMag)
+        {
+            gDistV += V[c];
+            gDistS2 += V[c]*sqr(gMag - 1);
+        }
+    }
+    reduce(gDistV, sumOp<scalar>()); reduce(gDistS2, sumOp<scalar>());
+    const scalar gradPsiL2ErrorDistBand = (gDistV > 0) ? Foam::sqrt(gDistS2/gDistV) : 0;
     const scalar gradPsiRatio =
         (bV > 0) ? gMax/Foam::max(gMin, VSMALL) : 0;
 
@@ -486,6 +503,7 @@
             << driverSplit.nPlaneNormalFallback << ','
             << divUBandL2 << ',' << divUBandLinf << ','
             << divPhiBandL2 << ',' << divPhiBandLinf << ','
-            << spuriousDispPerStepOverH << nl;
+            << spuriousDispPerStepOverH << ','
+            << gradPsiL2ErrorDistBand << nl;
     }
 }

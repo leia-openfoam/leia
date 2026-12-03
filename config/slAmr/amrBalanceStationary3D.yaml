@@ -1,0 +1,72 @@
+# ============================================================================
+# LOAD BALANCING (blastAMR redistribution) ON THE STATIONARY DROPLET 3D (2026-12-03).
+# Question: does a redistribution of the cells over the ranks change the solution of the
+# semi-Lagrangian level set with dynamic AMR (two-phase solver), and does it pay?
+# Four cases, one per pair (AMR_BALANCE, AMR_ALLOWABLE_IMBALANCE):
+#   (no, 0.2) and (no, 0.02): no redistribution after the initial decomposition; the two
+#      render the same case except the unread imbalance, so they are a determinism control;
+#   (yes, 0.2): the default (every run before 2026-12-03);
+#   (yes, 0.02): a test instrument that redistributes in most adaptation steps.
+# Everything else as amrLadderStationaryAmr3D.yaml at 60, 16 ranks, guard 5 (the default),
+# tree leia-amr-x, binaries of 25ce7d80; the four cases run one after another on one set
+# of 16 cores (one NUMA node, cpu-list binding), the four balance studies at the same time.
+# KNOWN (MEASURED): the kinematic smoke on 4 ranks (config/slAmr/amrBalance3D.yaml) gave the
+#   same gradient CSV and shape error with 15 and with 5 redistributions. The two-phase
+#   translating runs redistribute 5 to 7 times in the time loop and equal the uniform mesh
+#   within 0.4 % at N = 104 (guard 5); no two-phase run has a control without balancing.
+# PRE-REGISTERED READ-OUT (before the run):
+#   B1  the case (yes, 0.02) redistributes in at least 5 steps of the time loop (the count of
+#       "Distributing the mesh" after the first "Time = " line); the other counts reported.
+#   B2  PREDICTION: every metric at T (the metric vector of the 3D gate) of (yes, 0.2) and (yes, 0.02) equals
+#       (no, 0.2) within 1e-3 relative. A metric whose value crosses zero (the pressure-jump
+#       error, the signed volume error) is compared in units of its scale (the Laplace jump,
+#       the droplet volume) and reported.
+#   B3  PREDICTION: (no, 0.2) and (no, 0.02) are identical: workflow/scripts/compare_metrics_csv.py
+#       --tol 0 --skip ELAPSED_CPU_TIME,ELAPSED_CLOCK_TIME.
+#   B4  PREDICTION: the wall clock of (yes, 0.2) is at most 1/1.2 of the wall clock of
+#       (no, 0.2) (the initial imbalance of a band around the droplet is 70 to 110 %).
+#       The largest imbalance per redistribution and the cells per rank reported.
+#   FALSIFIED if B2 or B3 fails: then a redistribution, or the run itself, is not
+#   deterministic, and the fields of the first differing step are examined.
+# ============================================================================
+study_name: amrBalanceStationary3D
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  AMR_BALANCE: ['yes', 'no']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2', '0.02']
+  N_CELLS: ['60']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

@@ -132,5 +132,8 @@ if (Pstream::master())
         // the same for div(phi) as the reference floor, and the implied
         // per-step spurious normal displacement div(U)*h*dt in units of h.
         << "divUBandL2,divUBandLinf,divPhiBandL2,divPhiBandLinf,"
-        << "spuriousDispPerStepOverH" << nl;
+        << "spuriousDispPerStepOverH,"
+        // |grad psi| - 1, volume-weighted L2, over the cells with |psi|/|grad psi|
+        // below 2 cbrt(V_c): a band that does not depend on the narrow band (2026-12-03)
+        << "gradPsiL2ErrorDistBand" << nl;
 }
