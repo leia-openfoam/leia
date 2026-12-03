@@ -1,0 +1,65 @@
+# ============================================================================
+# TRANSLATING DROPLET 3D, ADAPTED, GUARD 5 (THE DEFAULT SINCE 2026-12-03): RUNGS N = 60, 80.
+# The rung N = 104 is config/slAmr/amrTranslatingGuard5N104.yaml (same binaries, same rendered
+# tokens: that study set the guard to 5 explicitly). The uniform controls are
+# config/slAmr/amrTranslatingUpstreamUniform3D.yaml (N = 60, 80) and
+# config/slAmr/amrTranslatingUpstreamUniformN104.yaml (N = 104), tree leia-amr-x, binaries of
+# 25ce7d80. This study differs from config/slAmr/amrTranslatingUpstreamAmr3D.yaml (guard 3) in
+# the guard only.
+# KNOWN (MEASURED): with guard 3 the adapted run equals the uniform run within 3.1 % at N = 60
+# and 80 and is 1.61 (shape) and 1.60 (curvature) times worse at N = 104; with guard 5 at
+# N = 104 it is 1.004 and 1.002.
+# PRE-REGISTERED READ-OUT (before the run, 2026-12-03):
+#   T1  PREDICTION: at N = 60 and 80, adapted / uniform at T is within 1.05 for the shape, the
+#       curvature, the volume (T and T/2), the gradient band error, the spurious current
+#       (L1, L2) and the travelled fraction. The pressure-jump error is reported, not gated:
+#       its signed error crosses zero near T (1.188 at N = 104 for 4.0e-5 against 3.4e-5).
+#   T2  PREDICTION: over N = 60, 80, 104 the least-squares order of every gated error of the
+#       adapted run is within 0.3 of the order of the uniform run.
+#   T3  reported: the cell count (part of N^3) and the wall clock per rung.
+#   FALSIFIED if a gated ratio exceeds 1.05 on a rung or an order differs by more than 0.3.
+#   Table: workflow/scripts/make_amr_ladder_table.py --flow translating
+#     --uniform studies/slAmr/amrTranslatingUpstreamUniform3D studies/slAmr/amrTranslatingUpstreamUniformN104
+#     --amr studies/slAmr/amrTranslatingGuard5Amr3D studies/slAmr/amrTranslatingGuard5N104
+# ============================================================================
+study_name: amrTranslatingGuard5Amr3D
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60', '80']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
