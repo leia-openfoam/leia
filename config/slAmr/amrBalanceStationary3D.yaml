@@ -55,6 +55,11 @@
 #     because the policy cellCount balances cells and not the work of the band cells
 #     (HYPOTHESIS: a load policy that weights the band cells would give more).
 #   Evaluation: workflow/scripts/make_balance_table.py <study> --flow <flow>.
+#   CAUSE OF B3 FOUND (2026-12-04): Scotch 7 with several threads gives a different partition in
+#     every call (three decomposePar runs, three cellDist checksums); SCOTCH_PTHREAD_NUMBER=1 in
+#     etc/leia-env.sh makes it deterministic. The study directory of this result is renamed
+#     studies/slAmr/amrBalanceStationary3D_scotchThreads_2026-12-04 (valid data, threaded Scotch);
+#     the study runs again with one thread (RESULT 2 below).
 # ============================================================================
 study_name: amrBalanceStationary3D
 case: stationaryDroplet3D
