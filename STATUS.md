@@ -10089,6 +10089,16 @@ default, decision log 2026-12-03)
    shape-error ratio stays >= 1.25. Between the two: the band width matters but does not explain
    the excess alone. Reported: mean cells, wall clock, the R1-C ratios. A wider band is not a
    candidate (a tuned width); this run only localises the path.
+   **R1g RESULT** (MEASURED 2026-12-04, guard 9): shape error at T 1.319 times the uniform mesh
+   (guard 5: 1.313), G0 ratio 1.519 (1.553), at 7.91e5 mean cells (6.01e5) and 3 768 s (3 132 s).
+   The band-edge stencil path is FALSIFIED (limit 1.25): a band 4 layers wider changes nothing.
+   **R1h pre-registered** (analysis of the R1 data only, header of `amr_reversibility_r1.py`): the
+   path is ADVECTION of merged fluid. A flag "was in a finest cell, then in a coarser cell" is
+   carried with the exact flow map; such fluid is fine again when the band returns, so R1-B did not
+   see it. PREDICTION: near-interface parcels that had flagged fluid within 3 cells at some write
+   carry >= 80 % of the excess, the others have ratio <= 1.05, and the ratio grows with the number
+   of writes with flagged fluid in the 3^3 stencil block. FALSIFIED if the parcels without
+   exposure are >= 20 % of all and have ratio >= 1.25.
    **R2 code** (87581687): family `slCoarseningRule` (inert default `always`) and the candidate
    `detail`; the group centre is found from `cellLevel` and `pointLevel` (the corner farthest from
    the anchor of all eight children). Composition root in both semi-Lagrangian solvers; tokens

@@ -61,6 +61,20 @@ READ-OUTS (pre-registered in the header of this file and in STATUS 11.47 U8, bef
        |psi_e| > 4 h_f at some written time, adapted against uniform.
 FALSIFIED as a whole if R1-B fails: then the excess does not come from the coarse regions.
 
+R1-H (pre-registered 2026-12-04 after R1-B failed and R1g, guard 9, left the ratio at 1.319):
+  the path is ADVECTION of fluid that was merged. Two flags per finest lattice point, carried
+  with the exact flow map from write to write (nearest lattice point at the earlier write):
+      everFine(x, t_k) = fine now, or everFine at the foot at t_{k-1};
+      merged(x, t_k)   = merged at the foot, or (not fine now and everFine at the foot).
+  merged marks fluid that was in a finest cell at an earlier write and in a coarser cell later.
+  Such fluid is fine again when the band comes back, so the level test of R1-B does not see it.
+  Exposure of a NEAR parcel: E3 = the number of writes at which the 3^3 block of finest cells
+  around X(t_k) (the stencil of the fit) contains merged fluid; E7 the same for the 7^3 block.
+  PREDICTION: the parcels with E7 > 0 carry at least 80 % of the excess at T, the parcels with
+  E7 = 0 have mean |e_a(T)| / mean |e_u(T)| <= 1.05, and the ratio grows with E3 (bins 0,
+  1-10, 11-40, > 40 writes). FALSIFIED if the parcels with E7 = 0 are at least 20 % of the NEAR
+  parcels and have a ratio >= 1.25: then returned merged fluid is not the path either.
+
 Output: <out>/r1_summary.txt, <out>/r1_intervals.csv, <out>/r1_asymmetry.csv.
 """
 import argparse
@@ -149,6 +163,20 @@ def min_filter7(a):
             lo = np.take(out, np.r_[np.zeros(sh, int), np.arange(n - sh)], axis=ax)
             hi = np.take(out, np.r_[np.arange(sh, n), np.full(sh, n - 1)], axis=ax)
             m = np.minimum(m, np.minimum(lo, hi))
+        out = m
+    return out
+
+
+def max_filter(a, r):
+    """Maximum over the (2r+1)^3 block (separable, clamped at the walls)."""
+    out = a
+    for ax in range(3):
+        m = out.copy()
+        n = out.shape[ax]
+        for sh in range(1, r + 1):
+            lo = np.take(out, np.r_[np.zeros(sh, int), np.arange(n - sh)], axis=ax)
+            hi = np.take(out, np.r_[np.arange(sh, n), np.full(sh, n - 1)], axis=ax)
+            m = np.maximum(m, np.maximum(lo, hi))
         out = m
     return out
 
@@ -303,6 +331,42 @@ def main():
             if g.any():
                 lines.append("   |psi_0| in [%d, %d) h_f %s: %6d parcels, ratio %.4f" % (lo, hi, nm, g.sum(), eaT[g].mean()/euT[g].mean()))
     lines.append("   total excess sum(|e_a| - |e_u|) = %.4e" % tot)
+
+    # R1-H history flags (fluid that was fine and then coarse), carried with the exact flow map
+    latT = lat.T.copy()
+    everFine = merged = None
+    E3 = np.zeros(near.shape[1], int); E7 = np.zeros(near.shape[1], int)
+    share = []
+    for k, r in enumerate(A):
+        fineNow = r["lev"] == a.levels
+        if k == 0:
+            everFine = fineNow.copy(); merged = np.zeros_like(fineNow)
+        else:
+            Y = trace_back(latT.copy(), v0_deformation, s_of(r["t"], a.T) - s_of(A[k - 1]["t"], a.T), DS)
+            li = lattice_index(Y, nf)
+            efp, mgp = everFine[li], merged[li]
+            merged = mgp | (~fineNow & efp)
+            everFine = fineNow | efp
+        m = merged.reshape(nf, nf, nf).astype(np.uint8)
+        lp = lattice_index(forward(near, r["t"], a.T), nf)
+        E3 += max_filter(m, 1).reshape(-1)[lp]
+        E7 += max_filter(m, 3).reshape(-1)[lp]
+        share.append((r["t"], merged.mean(), (merged & fineNow).mean()))
+    kh0 = int(np.argmin(np.abs(ta - a.T/2)))
+    lines.append("R1-H volume share of merged fluid: at T/2 %.4f (of it in finest cells again %.4f), at T %.4f (%.4f)" %
+                 (share[kh0][1], share[kh0][2], share[-1][1], share[-1][2]))
+    H1 = E7 > 0
+    for nm, sel in (("E7 = 0", ~H1), ("E7 > 0", H1)):
+        if sel.any():
+            lines.append("   %s: %6d parcels (%.3f), ratio %.4f, excess share %.3f" %
+                         (nm, sel.sum(), sel.mean(), eaT[sel].mean()/euT[sel].mean(), exc[sel].sum()/tot if tot != 0 else np.nan))
+    for lo, hi in ((0, 1), (1, 11), (11, 41), (41, 10**9)):
+        sel = (E3 >= lo) & (E3 < hi)
+        if sel.any():
+            lines.append("   E3 in [%d, %s): %6d parcels, mean|e_a(T)| %.4e, mean|e_u(T)| %.4e, ratio %.4f" %
+                         (lo, "inf" if hi > 10**8 else str(hi), sel.sum(), eaT[sel].mean(), euT[sel].mean(), eaT[sel].mean()/euT[sel].mean()))
+    cc = np.corrcoef(E3, exc)[0, 1] if E3.std() > 0 else np.nan
+    lines.append("   correlation of E3 with the excess |e_a| - |e_u| at T: %.3f" % cc)
 
     # R1-C intervals
     with open(os.path.join(a.out, "r1_intervals.csv"), "w") as f:
