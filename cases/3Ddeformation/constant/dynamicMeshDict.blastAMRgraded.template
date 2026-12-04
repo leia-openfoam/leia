@@ -32,6 +32,7 @@ nUnrefinementBufferLayers 0;
 // largest safe count is floor(1/CFL): 3 at CFL 0.3.
 refineInterval      @!AMR_ADAPT_INTERVAL!@;
 unrefineInterval    @!AMR_ADAPT_INTERVAL!@;
+unrefine            @!AMR_UNREFINE!@;   // blastAMR default true (the value of every run before 2026-12-04)
 
 // Load balancing (acts on more than one rank only); 0.2 is the default of blastAMR.
 balance             @!AMR_BALANCE!@;

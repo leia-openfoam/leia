@@ -369,7 +369,7 @@ DYNAMIC_MESH staticMesh; // constant/dynamicMeshDict of 3Dtranslation, 3Dshear, 
                         // | blastAMRgraded (the same, with the levels set by the band
                         // interfaceGraded alone; no buffer layers of the mesh).
                         // Measured: open, STATUS 11.44.
-AMR_UNREFINE true;      // blastAMR unrefine (3D droplet cases): true is blastAMR's default
+AMR_UNREFINE true;      // blastAMR unrefine (3D droplet cases; the kinematic 3D cases since 2026-12-04): true is blastAMR's default
                         // (inert); false = no coarsening, a discriminator (2026-12-02).
 AMR_MAX_LEVEL 2;        // maxRefinement of constant/dynamicMeshDict.blastAMRgraded of the KINEMATIC
                         // 3D cases (3Dshear, 3Ddeformation, 3Dtranslation, 3DsphereRotation): the

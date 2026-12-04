@@ -1,0 +1,64 @@
+# ============================================================================
+# DISCRIMINATOR (2026-12-04): IS THE DEFORMATION DEFICIT THE TRANSFER IN CYCLES OF REFINEMENT AND
+# COARSENING? config/slAmr/amrDeformationGuard5B16B32.yaml (base 16 and 32, two levels, band
+# interfaceStencil with guard 5, 16 ranks) with AMR_UNREFINE true | false: without coarsening a
+# cell, once refined, keeps its own values; the cells that the band refines later still get
+# values from a coarse parent. Tree leia-amr-x (binaries 25ce7d80, one Scotch thread).
+# KNOWN (MEASURED): unrefine true: 1.018 | 1.111 times the uniform shape error at T (finest
+#   1/64 | 1/128), 7 | 2 steps with seed cells below the finest level. The interfaceStencilResidual
+#   candidate (more refinement AND more cycles) was worse at 1/128 (1.184, 41 steps).
+#   On the translating droplet (two-phase) coarsening was NOT the cause of the N = 104 gap
+#   (config/slAmr/amrTranslatingNoUnrefineN104.yaml).
+# PRE-REGISTERED READ-OUT (before the run):
+#   U1  the unrefine-true cases equal amrDeformationGuard5B16B32 within 1e-9 relative at T
+#       (the new template line is inert; the decomposition differs only by the Scotch thread
+#       count, and the kinematic metrics do not depend on the decomposition beyond 1e-11).
+#   U2  PREDICTION (the transfer hypothesis): without coarsening the shape error at T is at most
+#       1.05 times the uniform error at 1/128, and no step has seed cells below the finest level.
+#   U3  reported: the mean and the largest cell count, the wall clock.
+#   FALSIFIED (U2) if the ratio at 1/128 stays at 1.10 or more: then the coarsening cycles are
+#   not the cause, and the coarse resolution (config/slAmr/amrDeformationOneLevelB128.yaml) is.
+# ============================================================================
+study_name: amrDeformationNoUnrefineB16B32
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  AMR_UNREFINE: ['true', 'false']
+  N_CELLS: ['16', '32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
