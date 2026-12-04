@@ -9971,7 +9971,9 @@ default, decision log 2026-12-03)
    (from 1.018 and 1.111), 58 % and 30 % of the cells, the same wall clock. The deficit on this
    reversed flow is the coarsening: a merged region loses its fine-scale psi and the interface
    comes back into it. The band with fit-residual targets (`interfaceStencilResidual`) made it
-   worse (1.184 at 1/128; negative log). Running: no coarsening at 1/256.
+   worse (1.184 at 1/128; negative log). The translating droplet without coarsening (guard 5,
+   N = 104, `amrTranslatingGuard5NoUnrefineN104`) equals the uniform run within 0.52 % (C1 PASS) at
+   27 % of the cells: no coarsening is safe for the two-phase solver. Running: no coarsening at 1/256.
 3. **Load balancing, two-phase** (MEASURED, `amrBalance{Stationary,Oscillating,Translating}3D`, N = 60,
    16 ranks, four cases each: balance yes/no x imbalance 0.2/0.02): with balancing every metric
    at T equals the run without within 2e-5 relative (B2 PASS); 43 and 59 forced redistributions

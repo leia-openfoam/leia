@@ -13,6 +13,15 @@
 #   C2  reported: the cell count at T and the mean, the wall clock (with coarsening 2 989 s).
 #   FALSIFIED if any of these metrics differs by more than 5 %: then "no coarsening" is not a safe
 #   rule for the two-phase solver, and the coarsening rule must be decided per mechanism.
+#
+# RESULT (2026-12-04, FE host, tree leia-amr-x, binaries 25ce7d80, one Scotch thread, 16 ranks,
+#   COMPLETED 4202 steps). Adapted / uniform at T: shape 1.0052, curvature 1.0016, volume 1.0046,
+#   spurious current L1 1.0013 and L2 1.0026, travelled fraction 1.0042, gradient band 1.0004;
+#   reported: volume at T/2 1.063, pressure jump 1.124.
+#   C1 PASS. C2: 300 348 cells at T (27 % of 104^3; mean with coarsening 242 065), wall clock
+#   3 450 s (with coarsening 2 989 s).
+#   READING: with guard 5 no coarsening is safe for the translating droplet; the guard-3 result
+#   without coarsening (1.915) was the narrow band, not the missing coarsening.
 # ============================================================================
 study_name: amrTranslatingGuard5NoUnrefineN104
 case: translatingDroplet3D
