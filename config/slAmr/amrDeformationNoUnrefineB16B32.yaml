@@ -18,6 +18,25 @@
 #   U3  reported: the mean and the largest cell count, the wall clock.
 #   FALSIFIED (U2) if the ratio at 1/128 stays at 1.10 or more: then the coarsening cycles are
 #   not the cause, and the coarse resolution (config/slAmr/amrDeformationOneLevelB128.yaml) is.
+#
+# RESULT (2026-12-04, FE host, tree leia-amr-x, binaries 25ce7d80, one Scotch thread, 16 ranks,
+#   every case COMPLETED; workflow/scripts/make_amr_kinematic_table.py).
+#   U1 PASS: the unrefine-true cases equal amrDeformationGuard5B16B32 within 1e-9 at every row
+#     (compare_metrics_csv.py --tol 1e-9; the template line is inert).
+#   Shape error at T / uniform, volume error at T / uniform, steps with seed cells below the finest
+#   level, mean cells (part of the uniform count), wall clock:
+#     finest 1/64   unrefine true   1.0175  1.093   7 steps  121 750 (46 %)   172 s
+#                   unrefine false  1.0009  0.997   0 steps  152 380 (58 %)   144 s
+#     finest 1/128  unrefine true   1.1114  0.921   2 steps  444 870 (21 %)  1128 s
+#                   unrefine false  0.9999  1.000   3 steps  624 700 (30 %)  1111 s
+#   U2 PASS on the ratio (1.0009 and 0.9999, limit 1.05); the seed count misses (3 steps at 1/128,
+#     predicted 0), and these steps do not change the result.
+#   READING: on this reversed flow the deficit of the adapted mesh is the COARSENING: a region that
+#   the interface leaves is merged, loses its fine-scale psi (the merged cell keeps one value and the
+#   quadratic transfer at the next refinement cannot restore the 8 children), and the interface comes
+#   back into it at the reversal. Without coarsening the adapted mesh equals the uniform mesh at
+#   30 % of its cells and the same wall clock. On the translating droplet (no return) coarsening was
+#   not the cause (config/slAmr/amrTranslatingNoUnrefineN104.yaml).
 # ============================================================================
 study_name: amrDeformationNoUnrefineB16B32
 case: 3Ddeformation
