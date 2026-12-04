@@ -54,6 +54,15 @@
 #     etc/leia-env.sh makes it deterministic. The study directory of this result is renamed
 #     studies/slAmr/amrBalanceTranslating3D_scotchThreads_2026-12-04 (valid data, threaded Scotch);
 #     the study runs again with one thread (RESULT 2 below).
+#
+# RESULT 2 (2026-12-04, the same study again with SCOTCH_PTHREAD_NUMBER=1, FE host, tree
+#   leia-amr-x, binaries 25ce7d80, 16 ranks, every case COMPLETED).
+#   B1 PASS: (yes, 0.02) 54 redistributions in the time loop, (yes, 0.2) 3.
+#   B2 PASS: against (no, 0.2) at T every metric within 1.6e-6 relative (pressure jump 1.6e-6,
+#     volume 1.1e-6, spurious current L1 8.3e-7, shape 1.7e-7); a redistribution changes the
+#     partition and with it the round-off of the pressure solve, nothing more.
+#   B3 PASS: (no, 0.2) and (no, 0.02) are identical in every column at every step.
+#   B4 PASS: 511 s against 730 s, 1.43 times faster.
 # ============================================================================
 study_name: amrBalanceTranslating3D
 case: translatingDroplet3D
