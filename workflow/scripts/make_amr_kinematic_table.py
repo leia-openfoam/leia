@@ -42,7 +42,10 @@ def case_vector(d):
     st = subprocess.run(["bash", os.path.join(HERE, "foam_log_state.sh"), log],
                         capture_output=True, text=True).stdout.split()
     out["state"] = st[0] if st else "MISSING"
-    m = rows(os.path.join(d, "leiaSemiLagrangeLevelSetFoam.csv"))
+    csvp = os.path.join(d, "leiaSemiLagrangeLevelSetFoam.csv")
+    if not os.path.exists(csvp) or os.path.getsize(csvp) == 0:
+        return out          # a case that has not run (or not written a row) yet
+    m = rows(csvp)
     g = rows(os.path.join(d, "gradPsiError.csv")) if os.path.exists(os.path.join(d, "gradPsiError.csv")) else []
     if not m:
         return out
