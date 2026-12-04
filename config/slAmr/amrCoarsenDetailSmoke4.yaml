@@ -1,0 +1,53 @@
+# ============================================================================
+# 4-RANK SMOKE of the coarsening rule `detail` (2026-12-04, D5 of
+# config/slAmr/amrCoarsenDetailB16B32.yaml; CLAUDE.md "Run it on 4 ranks"): the deformation
+# flow, base 16, two levels, coarsening on, c_D = 0.1, 4 ranks, tree leia-amr-r2 (87581687).
+# PASS: COMPLETED (1046 steps), the log reports tested and blocked groups at every adaptation,
+# and the metrics at T are within 1e-6 relative of the same case on 16 ranks
+# (amrCoarsenDetailB16B32, N = 16, c_D = 0.1): the rule does not depend on the decomposition.
+# ============================================================================
+study_name: amrCoarsenDetailSmoke4
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  AMR_UNREFINE: ['true']
+  SL_COARSENING_RULE: [detail]
+  SL_COARSENING_DETAIL_RATIO: ['0.1']
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

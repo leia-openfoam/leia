@@ -10089,3 +10089,10 @@ default, decision log 2026-12-03)
    shape-error ratio stays >= 1.25. Between the two: the band width matters but does not explain
    the excess alone. Reported: mean cells, wall clock, the R1-C ratios. A wider band is not a
    candidate (a tuned width); this run only localises the path.
+   **R2 code** (87581687): family `slCoarseningRule` (inert default `always`) and the candidate
+   `detail`; the group centre is found from `cellLevel` and `pointLevel` (the corner farthest from
+   the anchor of all eight children). Composition root in both semi-Lagrangian solvers; tokens
+   `SL_COARSENING_RULE always`, `SL_COARSENING_DETAIL_RATIO 0.1`. INERTNESS GATE PASS (MEASURED,
+   trees leia-amr-r2pre 31adfce5 and leia-amr-r2 87581687, 16 ranks): the deformation flow at base
+   16 (1046 steps) and the translating droplet at N = 60 (368 steps) are bit-identical in every
+   CSV (`config/slAmr/amrCoarsenInertGate{Deformation,Translating}.yaml`).

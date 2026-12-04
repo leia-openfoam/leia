@@ -1,0 +1,51 @@
+# ============================================================================
+# INERTNESS GATE of the coarsening-rule composition root, two-phase solver (2026-12-04): the
+# translating droplet 3D, N = 60, guard 5, balancing on (default), 16 ranks, END_TIME 0.004 (one
+# fifth of the horizon). Run in the trees leia-amr-r2pre (31adfce5) and leia-amr-r2 (87581687).
+# PASS: the metric CSV of the solver is bit-identical (compare_metrics_csv.py --tol 0, timing
+# columns skipped).
+# RESULT (2026-12-04, MEASURED, FE host, 16 ranks): PASS. Both trees COMPLETED 368 steps;
+#   leiaSemiLagrangianLevelSetTwoPhaseFoam.csv, leiaLevelSetFoam.csv, capillaryFluxResidual.csv and
+#   leiaSetFields.csv are bit-identical at every step (max rel diff 0).
+# ============================================================================
+study_name: amrCoarsenInertGateTranslating
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['60']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.004']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

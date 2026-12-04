@@ -1,0 +1,54 @@
+# ============================================================================
+# INERTNESS GATE of the coarsening-rule composition root (2026-12-04, CLAUDE.md "Extension
+# without modification", item 5): the 3D deformation flow, base 16, two levels, coarsening on,
+# guard 5, 16 ranks, one Scotch thread. Run in TWO trees on the FE host: leia-amr-r2pre
+# (31adfce5, before the change) and leia-amr-r2 (87581687, the family with the default
+# `always`). PASS: leiaSemiLagrangeLevelSetFoam.csv and gradPsiError.csv are bit-identical
+# (workflow/scripts/compare_metrics_csv.py --tol 0, timing columns skipped).
+# RESULT (2026-12-04, MEASURED, FE host, 16 ranks): PASS. Both trees COMPLETED 1046 steps;
+#   leiaSemiLagrangeLevelSetFoam.csv, gradPsiError.csv and leiaSetFields.csv are bit-identical at
+#   every step (max rel diff 0); the new tree logs "slCoarseningRule: always".
+# ============================================================================
+study_name: amrCoarsenInertGateDeformation
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  AMR_UNREFINE: ['true']
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
