@@ -10080,3 +10080,12 @@ default, decision log 2026-12-03)
    not see (HYPOTHESIS: through the overlapping fit stencils from the band edge inward, the
    mechanism of the H-band failure of 2026-11-25). R2 removes the source (no merge, so no coarse
    transport, where the field is not one quadratic); the path is not localised.
+   **R1g pre-registered** (supervisor 2026-12-04: R2 and the path discriminator in parallel): the
+   R1 adapted case with `refinementBandGuardLayers 9` (from 5; the band is 4 finest layers wider),
+   psi, C and V written at the run times k 0.01875 (= every 20 steps, independent of the time
+   index), the same uniform reference and `amr_reversibility_r1.py`. PREDICTION if the error
+   enters through the fit stencils from the band edge: the shape-error ratio at T falls from 1.313
+   to <= 1.15 and the G0 ratio of R1-B from 1.553 to <= 1.25. FALSIFIED (the band-edge path) if the
+   shape-error ratio stays >= 1.25. Between the two: the band width matters but does not explain
+   the excess alone. Reported: mean cells, wall clock, the R1-C ratios. A wider band is not a
+   candidate (a tuned width); this run only localises the path.
