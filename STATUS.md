@@ -9975,7 +9975,7 @@ default, decision log 2026-12-03)
    N = 104, `amrTranslatingGuard5NoUnrefineN104`) equals the uniform run within 0.52 % (C1 PASS) at
    27 % of the cells: no coarsening is safe for the two-phase solver. No coarsening at finest
    1/256 (`amrDeformationNoUnrefineB64`): 1.0000 times the uniform shape error (from 1.771), order
-   1.566 against 1.566, 16 % of the cells on average, 4 066 s against 12 864 s uniform.
+   1.565 against 1.565, 16 % of the cells on average, 4 066 s against 12 864 s uniform.
    DECISION NEEDED (supervisor): the coarsening rule of the AMR line. The measurements say: no
    coarsening gives the uniform result on all flows tested; the cost is the cells that the
    interface has swept (23 % of the uniform cells at T at 1/256, 30 % at 1/128, 27 % for the
