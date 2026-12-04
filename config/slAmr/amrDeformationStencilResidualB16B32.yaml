@@ -20,6 +20,20 @@
 #       error at T.
 #   FALSIFIED if S2 fails at 1/128 (the ratio stays at 1.11 or more): then the residual does not
 #   remove the deficit, and the cost is not justified.
+#
+# RESULT (2026-12-04, FE host, tree leia-amr-z (a87a4628 + the class, built 01:12Z), 16 ranks, every
+#   case COMPLETED; workflow/scripts/make_amr_kinematic_table.py). Shape error at T / uniform, steps
+#   with seed cells below the finest level, mean cells, wall clock:
+#     finest 1/64   tolerance 1  1.008   2 steps  142 620  216 s   (interfaceStencil: 1.018, 7, 121 750)
+#                   tolerance 2  1.009   3 steps  133 480  192 s
+#     finest 1/128  tolerance 1  1.184  41 steps  600 820 1761 s   (interfaceStencil: 1.111, 2, 444 870)
+#                   tolerance 2  1.187  33 steps  509 620 1442 s
+#   S1 FAILS (more events at 1/128, not fewer). S2 FAILS (1.184 at 1/128, worse than the band alone).
+#   S3 PASS (the tolerances within 0.3 %). FALSIFIED: the candidate is not adopted; the base-64 run
+#   (config/slAmr/amrDeformationStencilResidualB64.yaml) is not started.
+#   READING (HYPOTHESIS): a finer far field does not help when the residual makes cells refine and
+#   coarsen again and again (43 and 59 redistributions, 41 events); each cycle transfers coarse
+#   values into the cells. The mesh transfer at refinement, not only the resolution, is a suspect.
 # ============================================================================
 study_name: amrDeformationStencilResidualB16B32
 case: 3Ddeformation
