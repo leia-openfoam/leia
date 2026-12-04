@@ -28,6 +28,33 @@
 #       The largest imbalance per redistribution and the cells per rank reported.
 #   FALSIFIED if B2 or B3 fails: then a redistribution, or the run itself, is not
 #   deterministic, and the fields of the first differing step are examined.
+#
+# RESULT (2026-12-04, FE host, tree leia-amr-x, binaries 25ce7d80, 16 ranks, N = 60, every case
+#   COMPLETED).
+#   B1 FAILS for this flow: the stationary mesh does not change after the start, the largest
+#     imbalance in the time loop is 1.7 % (below 0.02), and no case redistributes in the time loop
+#     (the redistributions of the initial adaptation only). The test does not exercise a
+#     redistribution in the loop here.
+#   B2 PASS: (yes, 0.2) and (yes, 0.02) against (no, 0.2) at T: shape 2.9e-8 | 4.1e-8, gradient band
+#     1.8e-7 | 2.3e-8, spurious current L1 4.1e-6 | 4.4e-6, L2 3.2e-6 | 1.9e-5, pressure jump
+#     6.8e-7 | 2.7e-6, curvature 9.8e-8 | 9.1e-9; volume error (6.2e-7 of the volume) 9.8e-5 | 1.3e-4
+#     relative, i.e. 6e-11 of the volume.
+#   B4 FAILS narrowly: wall clock 541 s (yes, 0.2) against 632 s (no, 0.2), 1.17 times faster
+#     (predicted at least 1.2); the identical cases (no, 0.2) and (no, 0.02) differ by 5 % (632 s,
+#     667 s), the noise of this measurement.
+#   B3 FALSIFIED (all three flows): the two cases without balancing are NOT identical. They
+#     differ from the first pressure solve before step 1 (stationary: 34 against 36 GAMG
+#     iterations; every log line before it is equal, the cell counts of the initial adaptation
+#     included). The run is not deterministic from run to run at round-off; at T the difference
+#     reaches 3.3e-5 (largest velocity) and 1.6e-5 (spurious current L2) on the stationary droplet.
+#     B2 is therefore read against this floor: the effect of the balancing is below or at the
+#     run-to-run difference. OPEN: the source (start state of the initial adaptation, or the
+#     parallel linear solve); next: two identical short runs, static and dynamic mesh.
+#   READING: the redistribution of blastAMR does not change the two-phase solution beyond the
+#     run-to-run round-off of the solver. The speed-up is smaller than the imbalance suggests,
+#     because the policy cellCount balances cells and not the work of the band cells
+#     (HYPOTHESIS: a load policy that weights the band cells would give more).
+#   Evaluation: workflow/scripts/make_balance_table.py <study> --flow <flow>.
 # ============================================================================
 study_name: amrBalanceStationary3D
 case: stationaryDroplet3D
