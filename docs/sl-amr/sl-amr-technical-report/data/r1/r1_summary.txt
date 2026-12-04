@@ -1,0 +1,19 @@
+R1: adapted diag/r1/amr32 (161 times), uniform diag/r1/uni128 (161 times), finest h = 1/128; NEAR 54596 parcels, FAR 100000
+largest mismatch of the written times adapted - uniform: 0 (interpolated linearly)
+R1-A volume share with level(t) != level(T - t): finer forward mean 0.0018 max 0.0161; finer backward mean 0.0076 max 0.0455 (80 pairs)
+R1-B at t = 3 (uniform 3): NEAR parcels G1 1177, G0 53419
+   all mean|e_a(T)| 2.2686e-03  mean|e_u(T)| 1.4550e-03  ratio 1.5591  excess share 1.000
+   G0  mean|e_a(T)| 2.2321e-03  mean|e_u(T)| 1.4370e-03  ratio 1.5533  excess share 0.956
+   G1  mean|e_a(T)| 3.9254e-03  mean|e_u(T)| 2.2729e-03  ratio 1.7271  excess share 0.044
+   |psi_0| in [0, 1) h_f G0:   9236 parcels, ratio 1.6171
+   |psi_0| in [1, 3) h_f G0:  18446 parcels, ratio 1.6018
+   |psi_0| in [3, 6) h_f G0:  25737 parcels, ratio 1.5024
+   |psi_0| in [3, 6) h_f G1:   1177 parcels, ratio 1.7271
+   total excess sum(|e_a| - |e_u|) = 4.4417e+01
+R1-C near: R_fine 1.149 (n 8731841), R_coarse 4.424 (n 2351), R_merge 5.386 (n 584), R_refine 4.422 (n 584)
+R1-D near adapted: median |e(T)|/|e(T/2)| G0 0.0416 G1 0.0391
+R1-D near uniform: median |e(T)|/|e(T/2)| G0 0.0127 G1 0.0107
+R1-C far: R_fine 1.448 (n 3419553), R_coarse 4.955 (n 12252232), R_merge 11.299 (n 163944), R_refine 11.419 (n 164271)
+R1-D far  adapted: median |e(T)|/|e(T/2)| 0.0492
+R1-D far  uniform: median |e(T)|/|e(T/2)| 0.0064
+R1-E far parcels with a false sign (|psi_e| > 4 h_f) at some time: adapted 478, uniform 460

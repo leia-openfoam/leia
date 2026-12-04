@@ -32,7 +32,11 @@ the CFL law of the study (maxCo 0.3) the two meshes take different time steps, a
 showed that interpolating the uniform parcel errors in time averages the errors of different
 cells and biases the uniform error low (those runs were stopped and marked _VOID_). The script
 still interpolates linearly in time if the written times differ (then it prints the largest
-mismatch); with equal steps the weights are 0 or 1.
+mismatch); with equal steps the weights are 0 or 1. Second amendment (2026-12-04, before a valid
+read-out): the adapted solver advances the time index by 15 in its initial adaptation, so its
+function objects write at the steps 5 + 20 k; the uniform run writes every 5 steps, and only its
+writes at the adapted times are read (mismatch 0). The adapted case gets C and V at T by
+postProcess.
 
 READ-OUTS (pre-registered in the header of this file and in STATUS 11.47 U8, before the runs):
   R1-0 control: the shape error at T of the two runs (solver CSV). With the CFL law the ratio
@@ -240,6 +244,9 @@ def main():
     aprocs = proc_dirs(a.adapted)
     at = times_of(a.adapted, ("psi", "C", "V"))
     ut = times_of(a.uniform, ("psi",))
+    # only the uniform writes at the adapted times (the uniform run may write more often)
+    tas = np.array([x[0] for x in at])
+    ut = [x for x in ut if np.abs(tas - x[0]).min() < 1e-6]
     if a.tmax is not None:
         at = [x for x in at if x[0] <= a.tmax]; ut = [x for x in ut if x[0] <= a.tmax + 0.05]
     cfg = {"nf": nf, "L": a.levels, "T": a.T, "near": near, "far": far, "aprocs": aprocs,

@@ -10049,3 +10049,34 @@ default, decision log 2026-12-03)
    sign margin: max |d_i| <= c_D min |psi_i|, with d_i = psi_i - (psi_P + g_P.d_i + d_i.H_P.d_i/2)
    from the stored fit (zero for a quadratic psi), and no merge across a sign change. One global
    constant c_D, swept 0.03, 0.1, 0.3. Read-outs in the config header.
+   **R1 RESULT** (MEASURED 2026-12-04, FE host, binaries 25ce7d80; files
+   `docs/sl-amr/sl-amr-technical-report/data/r1/`; 161 written times per run, time mismatch 0;
+   two earlier read-outs are VOID: different time steps, then writes 15 steps apart because the
+   initial adaptation advances the time index by 15 and `foamDictionary -set` had expanded the
+   `fobjects` include into `controlDict`):
+   - R1-0: shape error at T 1.313 times the uniform mesh with the fixed step (1.111 with the CFL
+     law); at T/2 the adapted run equals the uniform one (shape 1.0015, volume 0.992, gradient band
+     0.991). R1 is meaningful.
+   - R1-A: the mesh is nearly symmetric in time: level(t) differs from level(T - t) on 0.18 %
+     (finer forward) and 0.76 % (finer backward) of the volume on average, 4.6 % at most.
+   - R1-B FAILED (the prediction is falsified): the near-interface parcels whose 7^3 neighbourhood
+     never had a coarse cell at a written time (G0, 53 419 of 54 596) carry 95.6 % of the excess
+     at T, with 1.553 times the uniform error (prediction <= 1.02); G1: 1.727.
+   - R1-C: error change per interval against the uniform mesh: far parcels fine 1.45, coarse 4.96,
+     merge 11.3, refine 11.4; near parcels fine 1.149. The merge adds 2.3 times the coarse rate per
+     interval (prediction <= 1.5 missed; the falsification "map dominates" at > 3 not reached).
+     In total the coarse transport carries most of the far excess (sum 2.21e4 against 4.45e3
+     uniform; merge and refine intervals 9.6e2 and 9.5e2 against 85 and 83).
+   - R1-D: the cancellation fails in the backward half: |e(T)|/|e(T/2)| (median) near the
+     interface 0.042 adapted against 0.013 uniform; far 0.049 against 0.0064.
+   - R1-E: false signs in the far field (|psi_e| > 4 h_f) at some time: 478 adapted parcels, 460
+     uniform: false crossings are not specific to the adapted mesh at this resolution.
+   READING: the user's asymmetry is confirmed in the result (the forward half is equal, the
+   backward half does not cancel) but it is not in the mesh (R1-A). The coarse regions (coarse
+   transport, merge, refinement) commit 5 to 11 times the uniform error per interval, and that
+   error does not reverse: a merge followed by a prolongation is a projection, and the coarse
+   transport of a field that the coarse level does not resolve is dominated by the dissipative
+   part. The error reaches the interface by a path that the local neighbourhood test of R1-B does
+   not see (HYPOTHESIS: through the overlapping fit stencils from the band edge inward, the
+   mechanism of the H-band failure of 2026-11-25). R2 removes the source (no merge, so no coarse
+   transport, where the field is not one quadratic); the path is not localised.

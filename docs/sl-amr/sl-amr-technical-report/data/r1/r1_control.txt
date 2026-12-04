@@ -1,0 +1,3 @@
+r1/amr32
+   state COMPLETED  steps 3200  h 0.0078125  shapeHalf 1.5715  shapeT 0.032258  volumeHalf 0.096023  volumeT 0.0095197  gradBandHalf 35.109  redistributions 56  seedBelowFinestSteps 0  meanCells 6.0116e+05  wallClock 3132
+   / uniform h = 0.0078125: shapeHalf 1.0015  shapeT 1.313  volumeHalf 0.99205  volumeT 0.95773  gradBandHalf 0.99124  (uniform wall clock 1122)
