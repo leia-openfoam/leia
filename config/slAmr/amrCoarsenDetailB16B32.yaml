@@ -1,0 +1,79 @@
+# ============================================================================
+# R2: A COARSENING RULE THAT KEEPS THE FINE-SCALE INFORMATION (pre-registered 2026-12-04, before
+# the class exists; NOT RUNNABLE until SL_COARSENING_RULE renders). Supervisor 2026-12-04: "We must
+# develop a coarsening rule that keeps the fine-scale information".
+# KNOWN (MEASURED, finest 1/64 and 1/128, shape error at T against the uniform mesh):
+#   coarsening on (rule `always`, today):  1.018, 1.111   (amrDeformationGuard5B16B32)
+#   no coarsening:                         1.0009, 0.9999 at 58 % and 30 % of the uniform cells
+#                                          (amrDeformationNoUnrefineB16B32); 1/256: 1.0000.
+# MECHANISM (HYPOTHESIS, tested by R1, STATUS 11.47 U8): a merge R followed later by a refinement P
+#   is not the identity on a field that is not quadratic at the coarse scale; the forward-backward
+#   cancellation of the reversed flow then fails on the parcels that passed a coarse region.
+# THE RULE (new RTS family `slCoarseningRule` of the refinement band; inert default `always`, which
+#   blocks no merge; the composition root ships in its own commit with a bit-identity gate). For a
+#   group of eight children with values psi_i, centres x_i and the stored fit derivatives g_i, H_i:
+#     x_P = mean x_i, H_P = mean H_i, g_P = mean g_i (exact at x_P for a quadratic),
+#     psi_P = mean psi_i - (h_c^2/8) tr H_P (the merge value of quadraticFit),
+#     d_i = psi_i - (psi_P + g_P.(x_i - x_P) + (x_i - x_P).H_P.(x_i - x_P)/2)  (zero for a quadratic).
+#   The group may merge only if no psi_i changes sign within the group and
+#     max_i |d_i| <= c_D min_i |psi_i|
+#   (the information the merge drops is a small fraction of the sign margin). Otherwise every child
+#   keeps its level. The rule never starts a refinement. c_D is ONE global dimensionless constant.
+#   Log counters: groups tested, groups blocked, groups split across processors (must be 0).
+# PRE-REGISTERED READ-OUT (finest 1/64 and 1/128 here; 1/256 in a second config after a pass):
+#   D1  every case COMPLETE.
+#   D2  PREDICTION: shape error at T <= 1.02 times the uniform mesh at both rungs, for c_D = 0.1.
+#   D3  PREDICTION: c_D = 0.03, 0.1, 0.3 give the same shape error within 2 % at 1/128 (no free
+#       parameter: the rule does not depend on the constant in this range).
+#   D4  reported: mean cell count against no coarsening (it cannot be larger), the share of blocked
+#       groups, the volume error and the gradient band error at T/2 and T, the wall clock.
+#   D5  the 4-rank smoke and the serial-against-4-rank comparison before the ladder.
+#   Next, on a pass: the translating droplet N = 104 (within 1 % of uniform in every gated metric,
+#   fewer cells than without coarsening), the stationary and the oscillating droplet (within 0.5 %).
+#   FALSIFIED if D2 fails at either rung for c_D = 0.1, or if D3 fails.
+# ============================================================================
+study_name: amrCoarsenDetailB16B32
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  AMR_UNREFINE: ['true']
+  SL_COARSENING_RULE: [detail]
+  SL_COARSENING_DETAIL_RATIO: ['0.03', '0.1', '0.3']
+  N_CELLS: ['16', '32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

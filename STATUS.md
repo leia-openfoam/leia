@@ -10023,3 +10023,25 @@ default, decision log 2026-12-03)
    the rule B3 is exact and adds at most +3.1e-3 of growth at outflow, but the model does not
    reproduce the solver event (production +1.22e-3 at outflow in 3D). Next: a static adapted mesh
    with a level edge on the outflow wall, in the solver.
+8. **The coarsening rule: R1 and R2 pre-registered** (supervisor 2026-12-04: "We must develop a
+   coarsening rule that keeps the fine-scale information"; on the uniform mesh the errors of the
+   forward half cancel in the backward half, so the adapted mesh must have an asymmetry in the
+   forward-backward integration). The merge map of `quadraticFit` is already exact for a
+   quadratic psi (mean of the children - (h_c^2/8) tr H). R then P is not the identity on a field
+   that is not quadratic at the coarse scale, so the operator sequence of a parcel is not
+   reversible where it was merged and refined again.
+   **R1** (diagnostic, FE host, tree leia-amr-x, binaries 25ce7d80): the deformation flow at finest
+   1/128 (base 32, two levels, coarsening on) and the uniform N = 128, 16 ranks each, psi written
+   every 20 steps by function objects (the time-step sequence unchanged), analysed by
+   `workflow/scripts/amr_reversibility_r1.py` along parcel trajectories against the exact psi.
+   Read-outs in the script header: R1-0 control (the ratio 1.111 within 2 %); R1-B PREDICTION: at
+   least 80 % of the excess error at T is on parcels whose 7^3 neighbourhood was coarse at some time
+   (G1), and the parcels that never saw a coarse cell (G0) have ratio <= 1.02; R1-C PREDICTION: the
+   error change per interval on coarse cells is >= 3 times the uniform one, and a merge interval
+   adds at most 1.5 times that (FALSIFIED, "the map dominates", if R_merge > 3 R_coarse); R1-A,
+   R1-D, R1-E reported.
+   **R2** (`config/slAmr/amrCoarsenDetailB16B32.yaml`, not runnable before the class exists): a
+   group of eight children merges only if its children are one quadratic within a fraction of its
+   sign margin: max |d_i| <= c_D min |psi_i|, with d_i = psi_i - (psi_P + g_P.d_i + d_i.H_P.d_i/2)
+   from the stored fit (zero for a quadratic psi), and no merge across a sign change. One global
+   constant c_D, swept 0.03, 0.1, 0.3. Read-outs in the config header.
