@@ -5,7 +5,7 @@ kind: session
 status: open
 part: all
 tags: [session]
-date: 2026-12-01
+date: 2026-12-04
 ---
 # Current handover
 
@@ -20,6 +20,12 @@ date: 2026-12-01
 
 ## What is being worked on
 
+000. 2026-12-03/04 (night), branch `feature/slls-amr`, FE host trees `leia-amr-x` (binaries 25ce7d80, runs) and `leia-amr-z` (a87a4628 + the band `interfaceStencilResidual`, the PB0 smoke): load balancing and the guard-5 reruns (STATUS 11.47 U, [[concepts/sl-dynamic-amr]]).
+   - LOAD BALANCING WORKS: the blastAMR redistribution changes no metric of the advection (1e-11 after 444 redistributions, 1.65 times faster) and of the three droplets (at most 5.8e-6, 1.12 to 1.43 times faster). Two identical runs were not identical because Scotch 7 with threads partitions randomly; `SCOTCH_PTHREAD_NUMBER=1` in `etc/leia-env.sh` fixes it ([[decisions/process-operating-rules]], 2026-12-04). Reconstruction of a redistributed case: `workflow/scripts/reconstruct_time.sh`.
+   - Guard 5 (default since 2026-12-03): translating, stationary and oscillating droplet ladders within 3.9 %, 0.1 %, 0.31 % of the uniform mesh with equal orders.
+   - THE DEFORMATION DEFICIT IS THE COARSENING (1.77 at finest 1/256 with coarsening; 1.0009 / 0.9999 at 1/64 / 1/128 without; one level 1.140 at 1/256). DECISION NEEDED (supervisor): the coarsening rule (none, delayed, or a merge that keeps information); the 1/256 run without coarsening and the translating droplet without coarsening (guard 5) end in the morning of 2026-12-04.
+   - PB0 re-registered for the 3D gate (metric `gradPsiL2ErrorDistBand`, `notScored`); smoke passes as a pipeline; the full 3D gate is not started.
+   - Wall route (b): the update-matrix model does not reproduce the solver event; next a static mesh with a level edge on the outflow wall.
 00. 2026-12-01, branch `feature/slls-amr` (worktree `leia-integration` on the laptop; runs on the FE host in an Apptainer image, clones `leia-amr` to `leia-amr-l`): the campaign of one night on three jobs of the supervisor, STATUS 11.47 A to I, technical report `docs/sl-amr/sl-amr-technical-report/slAmrTechnicalReport.tex` (`make report-sl-amr`).
    - The deformation flow: the error is the resolution of the sheet at T/2 and the damping of what the mesh does not resolve; three remedies are excluded; N = 256 has the orders 1.73 and 1.82 ([[concepts/sl-marginal-structure-damping]]). A reversed flow needs the error at T/2 against the exact field (`endReference characteristic`).
    - The shear ladder of the pre-print draft with the unit-cube fit is RETRACTED as evidence ([[retraction-log]], 2026-12-01): the fit with zero-gradient data is unstable where the flow enters, N = 256 is destroyed. The wall treatment with exact inflow data (`characteristicProfile`) replaces it; the pre-print draft is updated as a proposal (commit f9ff8e81; revert it to return to the text of 2026-11-30) ([[concepts/sl-wall-boundary-treatment]]).
