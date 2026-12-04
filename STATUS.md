@@ -9982,8 +9982,11 @@ default, decision log 2026-12-03)
    mesh; three `decomposePar` runs with Scotch 7.0.4 (several threads) gave three different
    `cellDist`; with `SCOTCH_PTHREAD_NUMBER=1` three equal. The variable is now exported by
    `etc/leia-env.sh`; with it, two runs with forced balancing are bit-identical over 150 steps.
-   The balance studies run again with one thread (the first results are kept as
-   `*_scotchThreads_2026-12-04`).
+   The balance studies ran again with one thread (the first results are kept as
+   `*_scotchThreads_2026-12-04`): B3 PASSES for all three droplets (the two runs without
+   balancing are identical in every column at every step); B2: balancing changes no metric beyond
+   5.8e-6 (stationary), 2.0e-8 (oscillating), 1.6e-6 (translating) relative; B4: 1.12, 1.19,
+   1.43 times faster, against a wall-clock noise of 5 to 11 % between identical runs.
 5. **Reconstruction after a redistribution** (MEASURED): `reconstructPar` stopped on every
    redistributed case (no `*ProcAddressing`); `workflow/scripts/reconstruct_time.sh` runs
    `reconstructParMesh` first (86 612 cells = the sum of the processor meshes). OPEN: an

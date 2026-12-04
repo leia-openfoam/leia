@@ -60,6 +60,16 @@
 #     etc/leia-env.sh makes it deterministic. The study directory of this result is renamed
 #     studies/slAmr/amrBalanceStationary3D_scotchThreads_2026-12-04 (valid data, threaded Scotch);
 #     the study runs again with one thread (RESULT 2 below).
+#
+# RESULT 2 (2026-12-04, the same study again with SCOTCH_PTHREAD_NUMBER=1, FE host, tree
+#   leia-amr-x, binaries 25ce7d80, 16 ranks, every case COMPLETED).
+#   B1 FAILS by construction, as in RESULT 1: no redistribution in the time loop (largest
+#     imbalance 1.7 %).
+#   B2 PASS: against (no, 0.2) at T every metric within 5.8e-6 relative; both balanced arms
+#     redistribute only in the initial adaptation, so they differ from (no, 0.2) by the partition.
+#   B3 PASS: (no, 0.2) and (no, 0.02) are identical in every column at every step.
+#   B4 FAILS: 534 s against 599 s, 1.12 times; the identical cases (no, 0.2) and (no, 0.02) took
+#     599 s and 664 s, so the noise of the wall clock (11 %) is as large as the effect.
 # ============================================================================
 study_name: amrBalanceStationary3D
 case: stationaryDroplet3D
