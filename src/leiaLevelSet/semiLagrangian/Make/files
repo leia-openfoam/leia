@@ -37,6 +37,8 @@ slAdvection.C
 meshTransfer/slMeshTransfer.C
 meshTransfer/slQuadraticFitMeshTransfer.C
 meshTransfer/slRefinementBand.C
+meshTransfer/slCoarseningRule.C
+meshTransfer/slDetailCoarseningRule.C
 meshTransfer/slInterfaceAndWallsRefinementBand.C
 meshTransfer/slInterfaceGradedRefinementBand.C
 meshTransfer/slInterfaceGradedAndWallsRefinementBand.C

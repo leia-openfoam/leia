@@ -37,6 +37,7 @@
             (runTime.timeIndex()/adaptInterval + 1)*adaptInterval
         );
         refinementBand->calc(psi);
+        coarseningRule->apply(psi, refinementBand->bandRef());
         meshTransfer->store(psi);
         mesh.update();
         // Fill the direction caches of the mesh on EVERY rank now. OpenFOAM clears them at

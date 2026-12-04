@@ -439,6 +439,14 @@ SL_REFINEMENT_RESIDUAL_TOL 1; // levelSet.semiLagrangian.refinementBandResidualT
                         // the displacement of the level sets that the quadratic fit of a
                         // coarse cell may miss, in finest cell sizes. One value for every
                         // case; the study states it and shows its range.
+SL_COARSENING_RULE always; // levelSet.semiLagrangian.coarseningRule (2026-12-04): which merges of
+                        // the band the mesh may do. always = blastAMR merges every group the band
+                        // marks 0 (inert, the behaviour of every run before); detail = a group
+                        // merges only if its eight children are one quadratic within
+                        // SL_COARSENING_DETAIL_RATIO of their sign margin (R2, STATUS 11.47 U8,
+                        // config/slAmr/amrCoarsenDetailB16B32.yaml; a candidate).
+SL_COARSENING_DETAIL_RATIO 0.1; // levelSet.semiLagrangian.coarseningDetailRatio, read ONLY by the
+                        // rule detail; one global dimensionless constant, swept 0.03 / 0.1 / 0.3.
 SL_MESH_TRANSFER none;  // levelSet.semiLagrangian.meshTransfer: none | quadraticFit (psi on
                         // new child cells and merged cells from the quadratic fit, exact
                         // for a quadratic field). Read on a dynamic mesh only.

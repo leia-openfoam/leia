@@ -12,10 +12,15 @@
 const bool slDynamicMesh = mesh.dynamic();
 autoPtr<slMeshTransfer> meshTransfer;
 autoPtr<slRefinementBand> refinementBand;
+//   coarseningRule  which merges of the band the mesh may do (family slCoarseningRule,
+//                   fvSolution levelSet.semiLagrangian.coarseningRule; default `always`,
+//                   inert; 2026-12-04).
+autoPtr<slCoarseningRule> coarseningRule;
 if (slDynamicMesh)
 {
     meshTransfer = slMeshTransfer::New(mesh);
     refinementBand = slRefinementBand::New(mesh);
+    coarseningRule = slCoarseningRule::New(mesh);
     Info<< "Dynamic mesh: refinementBand " << refinementBand->type()
         << ", meshTransfer " << meshTransfer->type() << nl << endl;
 }

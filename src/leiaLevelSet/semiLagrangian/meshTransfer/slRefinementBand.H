@@ -77,6 +77,11 @@ public:
     label nLayers() const { return nLayers_; }
 
     const volScalarField& band() const { return band_; }
+
+    //- The indicator for a coarsening rule (slCoarseningRule::apply), which may
+    //  only raise 0 (coarsen) to 0.5 (keep). Added 2026-12-04 with the inert rule
+    //  `always`, which does not touch it.
+    volScalarField& bandRef() { return band_; }
 };
 
 } // End namespace Foam

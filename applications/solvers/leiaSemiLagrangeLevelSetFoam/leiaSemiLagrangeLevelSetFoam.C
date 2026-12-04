@@ -50,6 +50,7 @@ Description
 #include "velocityExtension.H"
 #include "slMeshTransfer.H"
 #include "slRefinementBand.H"
+#include "slCoarseningRule.H"
 #include "levelSetImplicitSurfaces.H"
 #include "profile.H"
 
@@ -249,6 +250,7 @@ int main(int argc, char *argv[])
         if (dynamicMesh)
         {
             refinementBand->calc(psi);     // the indicator that the mesh reads
+            coarseningRule->apply(psi, refinementBand->bandRef());   // `always`: inert
             meshTransfer->store(psi);      // what the transfer of psi needs
         }
         mesh.update();

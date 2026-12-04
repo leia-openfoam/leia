@@ -337,6 +337,9 @@ levelSet
         refinementBandLayers @!SL_REFINEMENT_BAND_LAYERS!@;
         refinementBandGuardLayers @!SL_REFINEMENT_BAND_GUARD_LAYERS!@;
         refinementBandResidualTolerance @!SL_REFINEMENT_RESIDUAL_TOL!@;
+        // Which merges of the band the mesh may do (2026-12-04): always (inert) | detail
+        coarseningRule      @!SL_COARSENING_RULE!@;
+        coarseningDetailRatio @!SL_COARSENING_DETAIL_RATIO!@;
 
         // Reconstruction stencil: point = cell-point-cell (default; required on
         // hex), face = cell-face-cell (polyhedra only -- compact, ~3-4x smaller).

@@ -81,6 +81,7 @@ Description
 #include "slMeshTransfer.H"
 #include "syncTools.H"
 #include "slRefinementBand.H"
+#include "slCoarseningRule.H"
 #include "levelSetImplicitSurfaces.H"
 #include "profile.H"
 #include "IOobjectList.H"
@@ -368,6 +369,7 @@ int main(int argc, char *argv[])
                 if (slDynamicMesh)
                 {
                     refinementBand->calc(psi);
+                    coarseningRule->apply(psi, refinementBand->bandRef());
                     meshTransfer->store(psi);
                     meshTransfer->storeAverage(U);
                 }

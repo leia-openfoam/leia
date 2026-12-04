@@ -19,7 +19,11 @@
 #     max_i |d_i| <= c_D min_i |psi_i|
 #   (the information the merge drops is a small fraction of the sign margin). Otherwise every child
 #   keeps its level. The rule never starts a refinement. c_D is ONE global dimensionless constant.
-#   Log counters: groups tested, groups blocked, groups split across processors (must be 0).
+#   Log counters: groups tested, groups blocked. THE GROUP (implementation note before any run):
+#   a point is a group centre if it has eight point cells at one level L >= 1 and it is the
+#   corner farthest from the anchor (the only point with a level below L) of each of them;
+#   from cellLevel and pointLevel only, no refinement history. Points on a boundary or
+#   processor face are skipped, as blastAMR does not merge there either.
 # PRE-REGISTERED READ-OUT (finest 1/64 and 1/128 here; 1/256 in a second config after a pass):
 #   D1  every case COMPLETE.
 #   D2  PREDICTION: shape error at T <= 1.02 times the uniform mesh at both rungs, for c_D = 0.1.

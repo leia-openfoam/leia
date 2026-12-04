@@ -90,6 +90,9 @@ autoPtr<slAdvection> slAdv = slAdvection::New(mesh);
 const bool dynamicMesh = mesh.dynamic();
 autoPtr<slMeshTransfer> meshTransfer = slMeshTransfer::New(mesh);
 autoPtr<slRefinementBand> refinementBand;
+// The coarsening rule (2026-12-04): which merges of the band the mesh may do.
+// Default `always` blocks no merge (inert).
+autoPtr<slCoarseningRule> coarseningRule;
 // The exact reference of the error metrics on the PRESENT mesh: the profile of
 // the implicit surface, evaluated at x for a flow that returns and at x - U T for
 // `endReference translate` (the one-way translation). On a static mesh the
@@ -118,6 +121,7 @@ if (characteristicReference && !dynamicMesh)
 if (dynamicMesh)
 {
     refinementBand = slRefinementBand::New(mesh);   // default `interface` (inert)
+    coarseningRule = slCoarseningRule::New(mesh);   // default `always` (inert)
     const dictionary& lsDict = mesh.solutionDict().subDict("levelSet");
     const dictionary& surfDict = lsDict.subDict("implicitSurface");
     referenceSurface = implicitSurface::New(surfDict.get<word>("type"), surfDict);
