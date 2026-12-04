@@ -9970,6 +9970,9 @@ default, decision log 2026-12-03)
    in the time loop of the oscillating and translating droplet (B1; the stationary mesh does not
    change after the start, so B1 fails there by construction); speed-up of the default 1.17,
    1.15, 1.45 (B4 passes only for the translating droplet).
+   **Advection** (`amrBalanceDeformation3D`, base 32, 16 ranks): 444 forced and 63 default
+   redistributions change no metric (differences at most 1e-11 relative over every step); the
+   default balancing is 1.65 times faster (1 155 s against 1 906 s).
 4. **Two identical runs were not identical (B3), and the cause is Scotch** (MEASURED): the first
    pressure solve before step 1 differed (34 against 36 GAMG iterations). Two runs with the
    `hierarchical` decomposition are bit-identical over 50 steps, on the static and on the adapted

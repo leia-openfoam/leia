@@ -28,6 +28,22 @@
 #       The largest imbalance per redistribution and the cells per rank reported.
 #   FALSIFIED if B2 or B3 fails: then a redistribution, or the run itself, is not
 #   deterministic, and the fields of the first differing step are examined.
+#
+# RESULT (2026-12-04, FE host, tree leia-amr-x, binaries 25ce7d80, 16 ranks, base 32 (finest
+#   1/128), every case COMPLETED, 2053 steps; Scotch with several threads, which does not matter
+#   here: the semi-Lagrangian update is local to the cell; workflow/scripts/make_balance_table.py).
+#   B1 PASS: (yes, 0.02) redistributes 444 times in the time loop (largest imbalance 49.4 %),
+#     (yes, 0.2) 63 times (46.1 %).
+#   B2 PASS: shape and volume error at T/2 and T and the band gradient error at T/2 equal
+#     (no, 0.2) to every printed digit in both balanced arms (6.459892e-2 at T). Over every step
+#     of gradPsiError.csv the largest relative difference is 8.5e-12 (E_NARROW_L1_GRAD_PSI); the
+#     time and the CFL number differ by 1e-11 (the flux sum of a cell in another face order).
+#   B3 PASS in the physical columns (difference 0); MAX_ABS_SUM_VOL_FLUXES (a sum of round-off
+#     fluxes) differs by 0.6 % to 2.6 % and is not a result.
+#   B4 PASS: 1 155 s (yes, 0.2) against 1 906 s (no, 0.2), 1.65 times faster; (yes, 0.02) 1 410 s
+#     (444 redistributions cost 255 s against the default); identical cases 1 906 s and 1 954 s.
+#   READING: the redistribution of blastAMR is exact for the advection with dynamic AMR (no
+#     difference above 1e-11 after 444 redistributions), and it pays: 1.65 times on 16 ranks.
 # ============================================================================
 study_name: amrBalanceDeformation3D
 case: 3Ddeformation
