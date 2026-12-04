@@ -1,0 +1,66 @@
+# ============================================================================
+# CANDIDATE (2026-12-04): THE BAND interfaceStencilResidual ON THE DEFORMATION FLOW.
+# The band of the supervisor (interfaceStencil, guard 5) and, outside it, the targets of the
+# residual of the quadratic fit (interfaceResidual): a cell stays coarse only where its fit
+# represents psi within SL_REFINEMENT_RESIDUAL_TOL finest cell sizes. Class
+# src/leiaLevelSet/semiLagrangian/meshTransfer/slInterfaceStencilResidualRefinementBand.{H,C}.
+# Everything else as config/slAmr/amrDeformationGuard5B16B32.yaml (base 16 and 32, two levels,
+# 16 ranks); tolerance 1 and 2 (CLAUDE.md "No free parameters", item 2). Tree leia-amr-z.
+# KNOWN (MEASURED): band interfaceStencil alone: 1.018 | 1.111 times the uniform shape error at
+#   T (finest 1/64 | 1/128), 7 | 2 steps with seed cells below the finest level, 46 % | 21 % of
+#   the uniform cells. The events are false zero crossings of psi in coarser cells far from the
+#   interface (field output, config/slAmr/amrDeformationGuard5B64.yaml). interfaceResidual on the
+#   older graded band: 1.19 (base 16) and 1.45 (base 32) with tolerance 1.
+# PRE-REGISTERED READ-OUT (before the run):
+#   S1  PREDICTION: no step with seed cells below the finest level at base 16 and 32.
+#   S2  PREDICTION: the shape error at T is at most 1.05 times the uniform error at finest 1/64
+#       and 1/128.
+#   S3  the tolerances 1 and 2 give shape errors at T within 10 % of each other.
+#   S4  reported: the mean cell count (part of the uniform count), the wall clock, the volume
+#       error at T.
+#   FALSIFIED if S2 fails at 1/128 (the ratio stays at 1.11 or more): then the residual does not
+#   remove the deficit, and the cost is not justified.
+# ============================================================================
+study_name: amrDeformationStencilResidualB16B32
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16', '32']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencilResidual]
+  SL_REFINEMENT_RESIDUAL_TOL: ['1', '2']
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
