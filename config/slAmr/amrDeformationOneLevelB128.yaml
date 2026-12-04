@@ -16,6 +16,16 @@
 #   H2  reported: the volume error at T, the mean cell count (part of 256^3), the wall clock.
 #   FALSIFIED if the ratio stays at 1.5 or more: then the coarse resolution is not the main
 #   cause, and the next suspect is the transfer at refinement and unrefinement.
+#
+# RESULT (2026-12-04, FE host, tree leia-amr-x, binaries 25ce7d80, 48 ranks, COMPLETED, 4063 steps).
+#   H1 PASS: shape error at T 1.9951e-2, 1.140 times the uniform error (two levels: 1.771); no step
+#     with seed cells below the finest level (two levels: 25).
+#   H2: volume error at T 9.43e-3 (0.979 times uniform; two levels 0.704); mean cells 3 027 000
+#     (18 % of 256^3; two levels 10 %); wall clock 5 642 s (two levels 3 523 s; uniform 12 864 s,
+#     other rank count).
+#   READING: the coarser far field explains part of the deficit; the other part is the coarsening
+#     itself (config/slAmr/amrDeformationNoUnrefineB16B32.yaml: without coarsening 1.0009 and 0.9999
+#     at 1/64 and 1/128). The rung 1/256 without coarsening: config/slAmr/amrDeformationNoUnrefineB64.yaml.
 # ============================================================================
 study_name: amrDeformationOneLevelB128
 case: 3Ddeformation

@@ -9965,8 +9965,13 @@ default, decision log 2026-12-03)
    exact psi: a coarser cell far from the interface, in a valley of psi with exact value 0.18,
    drifts to zero (the uniform mesh has 0.24 there): a FALSE zero crossing, which the band then
    refines. Mean |psi - exact| adapted 8.3e-3, uniform 3.5e-3. The sheet-thinner-than-a-cell
-   hypothesis is falsified. Discriminator queued: one level at finest 1/256
-   (`amrDeformationOneLevelB128`, H1: ratio <= 1.25).
+   hypothesis is falsified. Discriminators (MEASURED): one level at finest 1/256
+   (`amrDeformationOneLevelB128`): 1.140 (from 1.771), no false crossing, 18 % of the cells;
+   NO COARSENING at finest 1/64 and 1/128 (`amrDeformationNoUnrefineB16B32`): 1.0009 and 0.9999
+   (from 1.018 and 1.111), 58 % and 30 % of the cells, the same wall clock. The deficit on this
+   reversed flow is the coarsening: a merged region loses its fine-scale psi and the interface
+   comes back into it. The band with fit-residual targets (`interfaceStencilResidual`) made it
+   worse (1.184 at 1/128; negative log). Running: no coarsening at 1/256.
 3. **Load balancing, two-phase** (MEASURED, `amrBalance{Stationary,Oscillating,Translating}3D`, N = 60,
    16 ranks, four cases each: balance yes/no x imbalance 0.2/0.02): with balancing every metric
    at T equals the run without within 2e-5 relative (B2 PASS); 43 and 59 forced redistributions
