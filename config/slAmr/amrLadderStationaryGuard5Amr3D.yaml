@@ -12,6 +12,14 @@
 #       within 0.05 of the uniform order.
 #   G2  reported: the cell count (part of N^3) and the wall clock against guard 3.
 #   FALSIFIED if a metric differs by more than 1 % or an order by more than 0.05.
+#
+# RESULT (2026-12-04, FE host, tree leia-amr-x, binaries 25ce7d80, 16 ranks; N = 60 from
+#   studies/slAmr/amrBalanceStationary3D_scotchThreads_2026-12-04 (the four cases differ by at most
+#   2e-5); uniform arms in tree leia-amr-t; workflow/scripts/make_amr_ladder_table.py).
+#   G1 PASS: adapted / uniform within 0.1 % in every metric at N = 60, 80, 104 (largest: spurious
+#     current L1 1.0009 at N = 60); orders equal to 0.00 (shape 2.14, gradient band 2.01, volume
+#     2.99, pressure jump 2.35, curvature 1.87, spurious current L2 -0.23 in both).
+#   G2: wall clock at N = 104 3 678 s against 2 631 s with guard 3 (1.4 times).
 # ============================================================================
 study_name: amrLadderStationaryGuard5Amr3D
 case: stationaryDroplet3D

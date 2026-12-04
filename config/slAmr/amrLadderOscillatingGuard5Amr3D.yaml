@@ -12,6 +12,13 @@
 #       within 0.05 of the uniform order.
 #   G2  reported: the cell count (part of N^3) and the wall clock against guard 3.
 #   FALSIFIED if a metric differs by more than 1 % or an order by more than 0.05.
+#
+# RESULT (2026-12-04, FE host, tree leia-amr-x, binaries 25ce7d80, 16 ranks; N = 60 from
+#   studies/slAmr/amrBalanceOscillating3D_scotchThreads_2026-12-04; uniform arms in tree leia-amr-t).
+#   G1 PASS: adapted / uniform within 0.31 % in every metric at N = 60, 80, 104 (largest: mean
+#     velocity 1.0031, 1.0024, 1.0023; velocity L2 1.0000; damping rate within 1e-4; period against
+#     Lamb within 1e-4); orders equal to 0.00.
+#   G2: wall clock at N = 104 4 080 s against 2 997 s with guard 3 (1.4 times).
 # ============================================================================
 study_name: amrLadderOscillatingGuard5Amr3D
 case: oscillatingDroplet3D

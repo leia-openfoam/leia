@@ -9955,6 +9955,9 @@ default, decision log 2026-12-03)
    gated metric at N = 60, 80, 104; orders within 0.06 (shape 1.91 against 1.92); 1.3, 2.1 and
    3.2 times faster. T1 and T2 PASS. Both arms: the volume error at T does not converge (order
    -0.55) and the curvature converges at order 0.64 only.
+   Stationary and oscillating droplet with guard 5 (`amrLadder{Stationary,Oscillating}Guard5Amr3D`):
+   within 0.1 % and 0.31 % of the uniform mesh in every metric at N = 60, 80, 104, orders equal;
+   1.4 times the wall clock of guard 3 at N = 104.
 2. **Guard 5 on the deformation flow** (MEASURED, `amrDeformationGuard5B16B32`, `amrDeformationGuard5B64`):
    shape error at T 1.018, 1.111 and 1.771 times the uniform mesh at finest 1/64, 1/128, 1/256;
    order 1.17 against 1.57. D1, D2 FAIL; D3 PASS (base 32 gives 6.4599e-2 again). The interface
