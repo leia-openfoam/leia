@@ -5,6 +5,9 @@
 # PASS: COMPLETED (1046 steps), the log reports tested and blocked groups at every adaptation,
 # and the metrics at T are within 1e-6 relative of the same case on 16 ranks
 # (amrCoarsenDetailB16B32, N = 16, c_D = 0.1): the rule does not depend on the decomposition.
+# RESULT (2026-12-04, MEASURED, 4 ranks): PASS. COMPLETED 1046 steps; 118 496 groups tested and
+#   53 762 blocked, the same counts as on 16 ranks; shape error at T 0.15985 and volume error
+#   0.035502 on both (the five digits of the table); the rule does not depend on the decomposition.
 # ============================================================================
 study_name: amrCoarsenDetailSmoke4
 case: 3Ddeformation

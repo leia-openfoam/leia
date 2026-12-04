@@ -75,7 +75,8 @@ R1-H (pre-registered 2026-12-04 after R1-B failed and R1g, guard 9, left the rat
   1-10, 11-40, > 40 writes). FALSIFIED if the parcels with E7 = 0 are at least 20 % of the NEAR
   parcels and have a ratio >= 1.25: then returned merged fluid is not the path either.
 
-Output: <out>/r1_summary.txt, <out>/r1_intervals.csv, <out>/r1_asymmetry.csv.
+Output: <out>/r1_summary.txt, <out>/r1_intervals.csv, <out>/r1_asymmetry.csv, <out>/r1_timeseries.csv
+(R1-T: the mean parcel errors of both meshes at every write).
 """
 import argparse
 import os
@@ -331,6 +332,24 @@ def main():
             if g.any():
                 lines.append("   |psi_0| in [%d, %d) h_f %s: %6d parcels, ratio %.4f" % (lo, hi, nm, g.sum(), eaT[g].mean()/euT[g].mean()))
     lines.append("   total excess sum(|e_a| - |e_u|) = %.4e" % tot)
+
+    # R1-T time history of the parcel errors (when does the excess appear?)
+    with open(os.path.join(a.out, "r1_timeseries.csv"), "w") as f:
+        f.write("t,near_ea,near_eu,near_ratio,near01_ratio,farfine_ea,farfine_eu,farfine_ratio,"
+                "farcoarse_ea,farcoarse_eu,farcoarse_ratio,far_coarse_share\n")
+        n01 = near_d < 1
+        for r, q in zip(A, pu):
+            ea, eu = np.abs(r["near"]["e"]), np.abs(q["near"]["e"])
+            fa, fu = np.abs(r["far"]["e"]), np.abs(q["far"]["e"])
+            fine = r["far"]["lev"] == a.levels
+            row = [r["t"], ea.mean(), eu.mean(), ea.mean()/eu.mean(), ea[n01].mean()/eu[n01].mean(),
+                   fa[fine].mean(), fu[fine].mean(), fa[fine].mean()/fu[fine].mean(),
+                   fa[~fine].mean() if (~fine).any() else np.nan, fu[~fine].mean() if (~fine).any() else np.nan,
+                   fa[~fine].mean()/fu[~fine].mean() if (~fine).any() else np.nan, (~fine).mean()]
+            f.write(",".join("%.6g" % v for v in row) + "\n")
+    lines.append("R1-T near ratio mean|e_a|/mean|e_u| at t = " + ", ".join(
+        "%.2f: %.3f" % (A[k]["t"], np.abs(A[k]["near"]["e"]).mean()/np.abs(pu[k]["near"]["e"]).mean())
+        for k in [int(np.argmin(np.abs(ta - x*a.T))) for x in (0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 1.0)]))
 
     # R1-H history flags (fluid that was fine and then coarse), carried with the exact flow map
     latT = lat.T.copy()

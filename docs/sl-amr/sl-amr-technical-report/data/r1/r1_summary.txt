@@ -10,6 +10,15 @@ R1-B at t = 3 (uniform 3): NEAR parcels G1 1177, G0 53419
    |psi_0| in [3, 6) h_f G0:  25737 parcels, ratio 1.5024
    |psi_0| in [3, 6) h_f G1:   1177 parcels, ratio 1.7271
    total excess sum(|e_a| - |e_u|) = 4.4417e+01
+R1-T near ratio mean|e_a|/mean|e_u| at t = 0.30: 1.002, 0.75: 1.005, 1.20: 1.035, 1.50: 1.047, 1.80: 1.029, 2.25: 1.002, 2.70: 1.071, 3.00: 1.559
+R1-H volume share of merged fluid: at T/2 0.1183 (of it in finest cells again 0.0677), at T 0.3089 (0.0472)
+   E7 = 0:  12171 parcels (0.223), ratio 2.0526, excess share 0.157
+   E7 > 0:  42425 parcels (0.777), ratio 1.5142, excess share 0.843
+   E3 in [0, 1):  29685 parcels, mean|e_a(T)| 1.6338e-03, mean|e_u(T)| 1.1840e-03, ratio 1.3799
+   E3 in [1, 11):   6092 parcels, mean|e_a(T)| 2.7504e-03, mean|e_u(T)| 2.1018e-03, ratio 1.3085
+   E3 in [11, 41):   9568 parcels, mean|e_a(T)| 2.6844e-03, mean|e_u(T)| 1.8246e-03, ratio 1.4712
+   E3 in [41, inf):   9251 parcels, mean|e_a(T)| 3.5583e-03, mean|e_u(T)| 1.5168e-03, ratio 2.3460
+   correlation of E3 with the excess |e_a| - |e_u| at T: 0.307
 R1-C near: R_fine 1.149 (n 8731841), R_coarse 4.424 (n 2351), R_merge 5.386 (n 584), R_refine 4.422 (n 584)
 R1-D near adapted: median |e(T)|/|e(T/2)| G0 0.0416 G1 0.0391
 R1-D near uniform: median |e(T)|/|e(T/2)| G0 0.0127 G1 0.0107

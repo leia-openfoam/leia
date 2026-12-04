@@ -35,6 +35,22 @@
 #   Next, on a pass: the translating droplet N = 104 (within 1 % of uniform in every gated metric,
 #   fewer cells than without coarsening), the stationary and the oscillating droplet (within 0.5 %).
 #   FALSIFIED if D2 fails at either rung for c_D = 0.1, or if D3 fails.
+# RESULT (2026-12-04/05, MEASURED, FE host, tree leia-amr-r2 87581687, 16 ranks; uniform reference
+#   config/slAmr/paperDeformationUnitCube3D.yaml): FALSIFIED.
+#   D1  PASS: all six cases COMPLETED (1046 and 2053 steps).
+#   D2  FAIL. Shape error at T against the uniform mesh:
+#         finest 1/64:   c_D 0.03: 1.013   0.1: 1.044   0.3: 1.042   (rule `always`: 1.018)
+#         finest 1/128:  c_D 0.03: 1.192   0.1: 1.209   0.3: 1.125   (rule `always`: 1.111)
+#       At 1/128 every constant is WORSE than plain coarsening.
+#   D3  FAIL: the three constants differ by 7.5 % at 1/128 (limit 2 %).
+#   D4  groups tested / blocked at 1/128: 2 739 852 / 2 400 330 (0.03), 709 264 / 353 985 (0.1),
+#       414 623 / 55 978 (0.3); mean cells 4.72e5, 4.66e5, 4.54e5 (`always`: 4.45e5; no coarsening:
+#       6.25e5): a blocked group is tested again at the next adaptation and merges soon after, so
+#       the rule delays merges and makes the level field irregular; it does not keep the region fine.
+#   D5  PASS: the 4-rank smoke equals the 16-rank case (amrCoarsenDetailSmoke4.yaml).
+#   READING: the merge of a group that is not one quadratic is not what costs the accuracy. R1
+#   (STATUS 11.47 U8) shows that the excess enters from the level edge late in the run. Negative
+#   log 2026-12-05. The family slCoarseningRule stays (inert default); `detail` is not adopted.
 # ============================================================================
 study_name: amrCoarsenDetailB16B32
 case: 3Ddeformation

@@ -10106,3 +10106,45 @@ default, decision log 2026-12-03)
    trees leia-amr-r2pre 31adfce5 and leia-amr-r2 87581687, 16 ranks): the deformation flow at base
    16 (1046 steps) and the translating droplet at N = 60 (368 steps) are bit-identical in every
    CSV (`config/slAmr/amrCoarsenInertGate{Deformation,Translating}.yaml`).
+   **CORRECTIONS (2026-12-05).** (a) RETRACTED: "at T/2 the adapted run equals the uniform one (shape
+   1.0015)". The R1 cases ran with `endReference none`, so the solver's shape error at T/2 is the
+   difference to the initial sphere and says nothing about the error. The parcel data hold the
+   correct quantity (R1-T below). (b) The R1g verdict was too strong: the fit couples a cell to its
+   neighbours with weights of the order of the Courant number, which spreads a perturbation over
+   about 18 cells in 1 600 steps; a band edge at 14 instead of 10 cells then lowers the excess by
+   about 15 % only. R1g falsifies a stencil path with a SHORT decay length, not every path from
+   the edge. (c) R1-D is not a measure of cancellation: |e| at T/2 is large because |grad psi| is.
+   **R1h RESULT** (MEASURED, `data/r1/`, `data/r1g/`): FALSIFIED as pre-registered. The near-interface
+   parcels that never had merged fluid within 3 cells (22.3 % of all) have 2.05 times the uniform
+   error (limit 1.25); exposure bins 1.38 / 1.31 / 1.47 / 2.35, correlation 0.31. With guard 9
+   the same analysis is monotone (58.5 % without exposure: 1.26; bins 1.25 / 1.94 / 2.06 / 2.91).
+   The flag "was fine, then coarse" does not select the affected parcels.
+   **R1-T, the time history** (MEASURED, `r1_timeseries.csv`): mean |e_a| / mean |e_u| of the
+   near-interface parcels is 1.002 (t = 0.30), 1.005 (0.75), 1.035 (1.20), 1.047 (T/2), 1.002
+   (2.25), 1.071 (2.70), 1.168 (2.85), 1.559 (T); guard 9: 0.999, 1.001, 1.010, 1.017, 1.001,
+   1.061, -, 1.508. The excess appears in the last tenth of the run: the uniform error falls from
+   1.66e-3 (2.70) to 1.46e-3 (T), the adapted error rises from 1.78e-3 to 2.27e-3. In that phase
+   the coarse share of the volume rises from 67 % (T/2) to 89 % (T). The far parcels in coarse
+   cells have 4.4 to 17 times the uniform error at every time.
+   **Where the late excess is** (MEASURED, `workflow/scripts/amr_reversibility_late.py`,
+   `r1_late.txt`): the difference psi_a - psi_u of the near parcels is ordered by the distance to
+   the nearest coarse cell. At t = 2.82: 3.1e-3 at 4 to 7 cells, 9.2e-4 at 7 to 10, 2.8e-4 beyond
+   10 cells. From t = 2.85 a front moves inward: the level beyond 10 cells rises to 1.3e-3 (10 to
+   13 cells, from 2.85), 1.2e-3 (13 to 17, from 2.89), 9.7e-4 (beyond 17, from 2.93), about 0.1
+   cell per step. At T the 10 % largest differences have their centroid at (-0.56, 0.44, 0.44) R
+   from the sphere centre, and the difference is rough at cell scale in y and z (lag-1 correlation
+   0.27; x: 0.63). Guard 9 at T: every near parcel is 13 cells or more from a coarse cell, and the
+   difference is the same (1.2e-3 at 13 to 17 cells, 1.0e-3 beyond), with the same centroid
+   (-0.62, 0.43, 0.43) R and the same roughness (0.22 in y and z, 0.81 in x): streaks along x
+   that vary from cell to cell across x. READING (HYPOTHESIS for the mechanism of the front): the level edge and the
+   coarse region carry an error of 3e-3; where the flow compresses the fluid normal to the
+   interface late in the run, that fluid comes within the fit stencils of the interface cells. The
+   three data-path predictions that failed (R1-B, R1g as stated, R1h) each named a narrower path.
+   **R2 RESULT** (MEASURED, `config/slAmr/amrCoarsenDetailB16B32.yaml`): FALSIFIED. Shape error at T
+   against the uniform mesh at finest 1/128: 1.192, 1.209, 1.125 for c_D = 0.03, 0.1, 0.3 (plain
+   coarsening 1.111); at 1/64: 1.013, 1.044, 1.042 (1.018). The rule delays merges (88 % of the
+   tested groups blocked at c_D 0.03, mean cells +6 %) and does not keep the region fine. The
+   4-rank smoke equals the 16-rank case (D5 PASS). `detail` is not adopted; the family stays.
+   OPEN: what the level edge must satisfy so that its error does not reach the interface (the
+   2:1 transition has a growth factor above 1 for the tensor point set, negative log 2026-11-12),
+   or a band that follows the fluid that the normal compression will bring to the interface.
