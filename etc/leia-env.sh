@@ -127,3 +127,12 @@ if [ -d "$_leia_amr/lib" ]; then
     fi
 fi
 unset _leia_amr
+
+# Scotch 7 partitions with several threads by default, and then two calls on the same graph give
+# different partitions (MEASURED 2026-12-04, FE host image, Scotch 7.0.4: three decomposePar runs
+# of one mesh, three cellDist checksums; with one thread, three equal checksums). Every run then
+# had its own decomposition and its own round-off, so two identical runs were not bit-identical
+# (config/slAmr/amrBalance*3D.yaml, B3), and the redistributions of blastAMR differ from run to
+# run as well. One thread makes decomposePar and every redistribution deterministic. Older Scotch
+# versions ignore the variable.
+export SCOTCH_PTHREAD_NUMBER="${SCOTCH_PTHREAD_NUMBER:-1}"
