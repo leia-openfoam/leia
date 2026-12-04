@@ -10000,6 +10000,13 @@ default, decision log 2026-12-03)
    balancing are identical in every column at every step); B2: balancing changes no metric beyond
    5.8e-6 (stationary), 2.0e-8 (oscillating), 1.6e-6 (translating) relative; B4: 1.12, 1.19,
    1.43 times faster, against a wall-clock noise of 5 to 11 % between identical runs.
+   **48 ranks** (`amrBalanceTranslatingN104np48`, translating droplet N = 104, guard 5, cores
+   0-47 with cpu-list binding): L1-L3 PASS. Both runs complete 4202 steps; balancing changes no
+   metric beyond 1.8e-6 relative (pressure-jump error 3.4e-5); 1 208 s against 3 548 s without
+   balancing (2.94 times faster); 8 redistributions, largest imbalance 24 %. Against 16 balanced
+   ranks (2 989 s): parallel efficiency 0.82. Without balancing, 48 ranks are slower than 16
+   balanced ranks. Most of the 48 ranks hold no interface cell (the condition of the 16-rank
+   deadlock of 2026-12-01): no deadlock.
 5. **Reconstruction after a redistribution** (MEASURED): `reconstructPar` stopped on every
    redistributed case (no `*ProcAddressing`); `workflow/scripts/reconstruct_time.sh` runs
    `reconstructParMesh` first (86 612 cells = the sum of the processor meshes). OPEN: an

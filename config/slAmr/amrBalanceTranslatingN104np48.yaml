@@ -15,6 +15,18 @@
 #   L4  reported: the redistributions in the time loop, the largest imbalance, the wall clock
 #       against 16 ranks (parallel efficiency).
 #   FALSIFIED if L1 or L2 fails.
+# RESULT (2026-12-04, MEASURED, FE host, tree leia-amr-x, binaries 25ce7d80, one Scotch thread):
+#   L1  PASS. Both cases COMPLETED with 4202 steps (foam_log_state.sh); no stall, 48 ranks.
+#   L2  PASS. The largest relative difference at T over the metrics that do not cross zero is
+#       1.8e-6 (travelledFractionError); shape 4.0e-7, volume 2.6e-7, gradient band 1.9e-8,
+#       curvature 1.1e-8, spurious currents 3.2e-7. The pressure-jump error differs by 3.4e-5
+#       relative (inside 1e-4).
+#   L3  PASS. The balanced case takes 1 208 s, the unbalanced case 3 548 s: 2.94 times faster.
+#   L4  8 redistributions in the time loop; the largest imbalance before a redistribution was
+#       24.0 % (limit 20 %). Against 16 ranks with balancing (2 989 s): 2.47 times faster on 3
+#       times the ranks, parallel efficiency 0.82. Without balancing, 48 ranks (3 548 s) are
+#       SLOWER than 16 balanced ranks: at 48 ranks the interface cells sit on a few ranks.
+#   VERDICT: load balancing is correct and necessary at 48 ranks on the coupled solver.
 # ============================================================================
 study_name: amrBalanceTranslatingN104np48
 case: translatingDroplet3D
