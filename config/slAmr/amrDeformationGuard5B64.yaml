@@ -46,10 +46,27 @@
 #   moves at most 0.3 finest cells per step, so these are new zero crossings of psi away from
 #   the detected interface. A band after a redistribution led to such an event in 2 of 146
 #   cases, other bands in 23 of 3 917: no clear link to the load balancing.
-#   HYPOTHESIS (not tested): a sheet thinner than a cell loses its sign change between the cell
-#   centres; the band stops following it, the mesh coarsens over the dip of psi, and the sheet
-#   appears again in coarse cells. Next: a field output of base 16 at t = 2.614 and 2.616
-#   against the uniform mesh N = 64 at the same times.
+#   HYPOTHESIS of 2026-12-04 00:00Z, FALSIFIED the same night: "a sheet thinner than a cell
+#   loses its sign change". The field output says otherwise (MEASURED, FE host, tree leia-amr-x,
+#   base 16 re-run from t = 0 on 4 ranks, writes in every step from t = 2.55 with endTime
+#   unchanged; the events reproduce the original run to the step; uniform N = 64 the same way;
+#   exact psi by characteristics, workflow/scripts/sl_exact_field.py; scripts in diag/defEvent
+#   on the FE host, an7.py):
+#     at the event cell (level 1, centre (0.2031 0.5781 0.5781), t = 2.6163) the exact psi is
+#     0.180; the adapted psi is -1.1e-5 (error -0.180); the uniform psi in the same volume is
+#     0.240 to 0.268 (exact 0.167 to 0.206, error about +0.06). Two steps before, the adapted
+#     value was 0.0013: the value drifts to zero in a VALLEY of psi far from the interface.
+#     Mean |psi - exact| over all cells: adapted 8.3e-3, uniform 3.5e-3 (L2 1.83e-2, 1.13e-2);
+#     in the level-1 cells 7.2e-3 against 2.4e-3 of the uniform mesh in the same volume.
+#     The largest errors (-0.29 near x = 0.76, y = z = 0.5) are the same in both runs: a property
+#     of the method at this resolution, not of the adapted mesh.
+#   READING: a coarser cell (twice the finest size) in a valley of psi with a large second
+#   derivative undershoots with the quadratic fit; the value reaches zero and makes a false zero
+#   crossing; the band then refines it, and the false crossing is part of the interface. The
+#   sign-change band protects the interface; it does not protect the field far from it.
+#   NEXT (discriminator): one level of refinement (coarse cells twice, not four times, the finest
+#   size) at the finest size 1/256: if the coarse resolution is the cause, the ratio to the
+#   uniform mesh falls well below 1.77.
 # ============================================================================
 study_name: amrDeformationGuard5B64
 case: 3Ddeformation

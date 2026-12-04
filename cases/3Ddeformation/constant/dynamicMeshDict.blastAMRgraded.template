@@ -22,7 +22,7 @@ upperUnrefineLevel  1.75;
 // Two refinement levels (supervisor, 2026-11-23). The band class reads this number.
 // No buffer layers of the mesh: the band class sets the width of every level (the
 // travel of the interface at CFL <= 1 between two adaptations is one of its layers).
-maxRefinement       2;
+maxRefinement       @!AMR_MAX_LEVEL!@;
 nBufferLayers       0;
 nRefinementBufferLayers   0;
 nUnrefinementBufferLayers 0;

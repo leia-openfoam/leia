@@ -262,6 +262,10 @@ def render(gate_path, candidates, set_string="", smoke=False, studies_dir=None):
                     "source": cand["source"], "description": cand.get("description", ""),
                     "target": cand.get("target"), "gate": gate_name,
                     "gateFile": os.path.relpath(gate_path, REPO), "smoke": smoke}
+        if cand.get("notScored"):
+            # a band metric whose cell set the candidate changes (make_gate_summary.verdict);
+            # only written when present, so the record of every other candidate is unchanged
+            resolved["notScored"] = list(cand["notScored"])
         write_if_changed(os.path.join(cdir, "candidate.json"),
                          json.dumps(resolved, indent=2, sort_keys=True) + "\n")
         manifest = {"gate": gate_name, "candidate": cname, "line": cand["line"],

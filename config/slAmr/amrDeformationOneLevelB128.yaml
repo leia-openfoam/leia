@@ -1,0 +1,62 @@
+# ============================================================================
+# DISCRIMINATOR (2026-12-04): DOES THE COARSE RESOLUTION OUTSIDE THE BAND CAUSE THE DEFICIT OF
+# THE ADAPTED MESH ON THE DEFORMATION FLOW AT THE FINEST SIZE 1/256?
+# config/slAmr/amrDeformationGuard5B64.yaml (base 64, two levels: cells of 4, 2 and 1 finest
+# sizes) with ONE change of the mesh: base 128 and ONE level (AMR_MAX_LEVEL 1: cells of 2 and 1
+# finest sizes). Same finest size 1/256, same band (guard 5, the default), same interval 3,
+# 48 ranks with cpu-list binding (cores 0-47), tree leia-amr-x, binaries 25ce7d80.
+# KNOWN (MEASURED): two levels: shape error at T 3.0999e-2, 1.771 times the uniform N = 256
+#   (1.7503e-2); 25 steps with seed cells below the finest level. At base 16 the events are
+#   false zero crossings of psi in coarser cells far from the interface (a valley of psi that
+#   the quadratic fit at twice the finest size undershoots; config/slAmr/amrDeformationGuard5B64.yaml,
+#   READING).
+# PRE-REGISTERED READ-OUT (before the run):
+#   H1  PREDICTION: with one level the shape error at T is at most 1.25 times the uniform error
+#       (from 1.771), and the steps with seed cells below the finest level fall to 5 or fewer.
+#   H2  reported: the volume error at T, the mean cell count (part of 256^3), the wall clock.
+#   FALSIFIED if the ratio stays at 1.5 or more: then the coarse resolution is not the main
+#   cause, and the next suspect is the transfer at refinement and unrefinement.
+# ============================================================================
+study_name: amrDeformationOneLevelB128
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 48
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['128']
+  AMR_MAX_LEVEL: ['1']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
