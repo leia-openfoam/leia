@@ -10032,9 +10032,13 @@ default, decision log 2026-12-03)
    reversible where it was merged and refined again.
    **R1** (diagnostic, FE host, tree leia-amr-x, binaries 25ce7d80): the deformation flow at finest
    1/128 (base 32, two levels, coarsening on) and the uniform N = 128, 16 ranks each, psi written
-   every 20 steps by function objects (the time-step sequence unchanged), analysed by
+   every 20 steps by function objects, both with the SAME FIXED time step dt = 3/3200 (amendment
+   before the data: with the CFL law the two meshes take different steps, and a first test showed
+   that interpolating the uniform parcel errors in time biases them low; those two runs were
+   stopped and renamed `_VOID_unmatchedTimes_2026-12-04`), analysed by
    `workflow/scripts/amr_reversibility_r1.py` along parcel trajectories against the exact psi.
-   Read-outs in the script header: R1-0 control (the ratio 1.111 within 2 %); R1-B PREDICTION: at
+   Read-outs in the script header: R1-0 control (the shape-error ratio at T with the fixed step is
+   reported; R1 is meaningful only if it is >= 1.05); R1-B PREDICTION: at
    least 80 % of the excess error at T is on parcels whose 7^3 neighbourhood was coarse at some time
    (G1), and the parcels that never saw a coarse cell (G0) have ratio <= 1.02; R1-C PREDICTION: the
    error change per interval on coarse cells is >= 3 times the uniform one, and a merge interval

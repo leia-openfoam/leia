@@ -26,9 +26,18 @@ At every written time t_k each parcel is at X(t_k). The script reads the psi of 
 contains X(t_k), on the adapted and on the uniform mesh, and its error against the exact psi AT
 THAT CELL CENTRE: e = psi_h(c) - psi_e(c, t_k).
 
+TIME STEP (amendment of 2026-12-04, before the data): both runs use the SAME FIXED time step,
+dt = 3/3200 (Co <= 0.3 at the finest size), so that their writes fall at the same instants. With
+the CFL law of the study (maxCo 0.3) the two meshes take different time steps, and a first test
+showed that interpolating the uniform parcel errors in time averages the errors of different
+cells and biases the uniform error low (those runs were stopped and marked _VOID_). The script
+still interpolates linearly in time if the written times differ (then it prints the largest
+mismatch); with equal steps the weights are 0 or 1.
+
 READ-OUTS (pre-registered in the header of this file and in STATUS 11.47 U8, before the runs):
-  R1-0 control: the shape error at T of the two runs (solver CSV) has the ratio 1.111 of
-       config/slAmr/amrDeformationNoUnrefineB16B32.yaml within 2 %.
+  R1-0 control: the shape error at T of the two runs (solver CSV). With the CFL law the ratio
+       is 1.111 (config/slAmr/amrDeformationNoUnrefineB16B32.yaml); with the fixed step it is
+       reported, and R1 is meaningful only if it is >= 1.05.
   R1-A mesh asymmetry (reported): the volume share where level(x, t) differs from
        level(x, T - t), split into "finer in the forward half" and "finer in the backward half".
   R1-B where the excess is: a NEAR parcel is in group G1 if the 7^3 block of finest cells around
@@ -52,6 +61,7 @@ Output: <out>/r1_summary.txt, <out>/r1_intervals.csv, <out>/r1_asymmetry.csv.
 """
 import argparse
 import os
+import re
 import sys
 from multiprocessing import Pool
 
@@ -64,6 +74,15 @@ from sl_exact_field import v0_deformation, trace_back  # noqa: E402
 C0 = np.array([0.35, 0.35, 0.35])
 R0 = 0.15
 DS = 0.005
+
+
+def read_scalar(path, n):
+    """A scalar internalField; a processor whose cells are all equal has `uniform <v>`."""
+    txt = open(path, errors="replace").read(4096)
+    m = re.search(r"internalField\s+uniform\s+([^;\s]+)\s*;", txt)
+    if m:
+        return np.full(n, float(m.group(1)))
+    return read_list(path)
 
 
 def psi0(X):
@@ -137,7 +156,7 @@ def adapted_time(item):
     for p in G["aprocs"]:
         psi.append(read_list(os.path.join(p, d, "psi")))
         C.append(read_list(os.path.join(p, d, "C"), vector=True))
-        V.append(read_list(os.path.join(p, d, "V")))
+        V.append(read_scalar(os.path.join(p, d, "V"), len(psi[-1])))
     psi = np.concatenate(psi); C = np.concatenate(C); V = np.concatenate(V)
     hf = 1.0/nf
     hc = np.cbrt(V)
@@ -195,6 +214,7 @@ def main():
     ap.add_argument("--T", type=float, default=3.0)
     ap.add_argument("--far", type=int, default=100000)
     ap.add_argument("--jobs", type=int, default=12)
+    ap.add_argument("--tmax", type=float, default=None, help="only times <= tmax (a test on a running case)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     nf = a.base_n*2**a.levels
@@ -220,17 +240,27 @@ def main():
     aprocs = proc_dirs(a.adapted)
     at = times_of(a.adapted, ("psi", "C", "V"))
     ut = times_of(a.uniform, ("psi",))
+    if a.tmax is not None:
+        at = [x for x in at if x[0] <= a.tmax]; ut = [x for x in ut if x[0] <= a.tmax + 0.05]
     cfg = {"nf": nf, "L": a.levels, "T": a.T, "near": near, "far": far, "aprocs": aprocs,
            "uprocs": uprocs, "uaddr": uaddr, "uC": lat}
     with Pool(a.jobs, initializer=init_worker, initargs=(cfg,)) as pool:
         A = pool.map(adapted_time, at)
         U = pool.map(uniform_time, ut)
     ta = np.array([r["t"] for r in A]); tu = np.array([r["t"] for r in U])
-    # pair every adapted time with the nearest uniform time
-    pu = [U[int(np.argmin(np.abs(tu - t)))] for t in ta]
+    # the uniform parcel values at every adapted time, linear in time between the two uniform
+    # writes around it (the two runs take different time steps, so their writes differ)
+    def at_time(t):
+        j = int(np.clip(np.searchsorted(tu, t) - 1, 0, len(tu) - 2))
+        w = float(np.clip((t - tu[j])/(tu[j + 1] - tu[j]), 0.0, 1.0))
+        r = {"t": t}
+        for name in ("near", "far"):
+            r[name] = {k: (1 - w)*U[j][name][k] + w*U[j + 1][name][k] for k in ("e", "psi", "pe")}
+        return r
+    pu = [at_time(t) for t in ta]
     lines = [f"R1: adapted {a.adapted} ({len(A)} times), uniform {a.uniform} ({len(U)} times), "
              f"finest h = 1/{nf}; NEAR {near.shape[1]} parcels, FAR {far.shape[1]}",
-             "largest time mismatch adapted - uniform: %.3g" % max(abs(r["t"] - q["t"]) for r, q in zip(A, pu))]
+             "largest mismatch of the written times adapted - uniform: %.3g (interpolated linearly)" % max(np.abs(tu[np.clip(np.searchsorted(tu, t), 0, len(tu) - 1)] - t) for t in ta)]
 
     # R1-A mesh asymmetry
     rows = []
