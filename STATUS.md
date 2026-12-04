@@ -9973,7 +9973,13 @@ default, decision log 2026-12-03)
    comes back into it. The band with fit-residual targets (`interfaceStencilResidual`) made it
    worse (1.184 at 1/128; negative log). The translating droplet without coarsening (guard 5,
    N = 104, `amrTranslatingGuard5NoUnrefineN104`) equals the uniform run within 0.52 % (C1 PASS) at
-   27 % of the cells: no coarsening is safe for the two-phase solver. Running: no coarsening at 1/256.
+   27 % of the cells: no coarsening is safe for the two-phase solver. No coarsening at finest
+   1/256 (`amrDeformationNoUnrefineB64`): 1.0000 times the uniform shape error (from 1.771), order
+   1.566 against 1.566, 16 % of the cells on average, 4 066 s against 12 864 s uniform.
+   DECISION NEEDED (supervisor): the coarsening rule of the AMR line. The measurements say: no
+   coarsening gives the uniform result on all flows tested; the cost is the cells that the
+   interface has swept (23 % of the uniform cells at T at 1/256, 30 % at 1/128, 27 % for the
+   translating droplet at N = 104).
 3. **Load balancing, two-phase** (MEASURED, `amrBalance{Stationary,Oscillating,Translating}3D`, N = 60,
    16 ranks, four cases each: balance yes/no x imbalance 0.2/0.02): with balancing every metric
    at T equals the run without within 2e-5 relative (B2 PASS); 43 and 59 forced redistributions

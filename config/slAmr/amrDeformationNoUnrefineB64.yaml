@@ -10,6 +10,17 @@
 #       least-squares order over 1/64, 1/128, 1/256 is within 0.1 of the uniform order 1.57.
 #   N2  reported: the mean and the largest cell count (part of 256^3), the wall clock.
 #   FALSIFIED if the ratio is 1.2 or more: then coarsening is not the only cause at this rung.
+#
+# RESULT (2026-12-04, FE host, tree leia-amr-x, binaries 25ce7d80, one Scotch thread, 48 ranks,
+#   COMPLETED 4069 steps).
+#   N1 PASS: shape error at T 1.7504e-2, 1.0000 times the uniform error (1.7503e-2; with coarsening
+#     1.771); least-squares order over finest 1/64, 1/128, 1/256 (no coarsening: 1.5331e-1,
+#     5.8121e-2, 1.7504e-2) 1.566 against 1.566 uniform. Volume error at T 0.999 times uniform.
+#   N2: mean cells 2 757 500 (16 % of 256^3), 3 898 455 at T (23 %); 13 steps with seed cells below
+#     the finest level (they do not change the result); wall clock 4 066 s (with coarsening 3 523 s,
+#     one level 5 642 s, uniform 12 864 s on another rank count).
+#   READING: on the reversed deformation flow, the adapted mesh WITHOUT coarsening equals the
+#   uniform mesh on all three rungs, with its order, at 16 to 58 % of its cells.
 # ============================================================================
 study_name: amrDeformationNoUnrefineB64
 case: 3Ddeformation
