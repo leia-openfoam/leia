@@ -1,0 +1,58 @@
+# ============================================================================
+# THE TRANSLATING DROPLET 3D WITHOUT COARSENING, GUARD 5 (2026-12-04): is "no coarsening" safe for
+# the two-phase solver? config/slAmr/amrTranslatingGuard5N104.yaml (N = 104, droplet 1.5 mm upstream,
+# guard 5, 16 ranks) with AMR_UNREFINE false. Tree leia-amr-x, binaries 25ce7d80, one Scotch thread,
+# cores 80-95.
+# KNOWN (MEASURED): guard 5 with coarsening: adapted / uniform at T shape 1.004, curvature 1.002.
+#   Guard 3 without coarsening: shape 1.915, curvature 1.757 (config/slAmr/amrTranslatingNoUnrefineN104.yaml;
+#   with coarsening 1.609, 1.597). On the reversed deformation flow, no coarsening removes the deficit
+#   (config/slAmr/amrDeformationNoUnrefineB16B32.yaml).
+# PRE-REGISTERED READ-OUT (before the run):
+#   C1  PREDICTION: with guard 5 and no coarsening the adapted run equals the uniform run at T within
+#       5 % in shape, curvature, volume, spurious current (L1, L2) and travelled fraction.
+#   C2  reported: the cell count at T and the mean, the wall clock (with coarsening 2 989 s).
+#   FALSIFIED if any of these metrics differs by more than 5 %: then "no coarsening" is not a safe
+#   rule for the two-phase solver, and the coarsening rule must be decided per mechanism.
+# ============================================================================
+study_name: amrTranslatingGuard5NoUnrefineN104
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['104']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  AMR_UNREFINE: ['false']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
