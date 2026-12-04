@@ -56,6 +56,13 @@
 #     etc/leia-env.sh makes it deterministic. The study directory of this result is renamed
 #     studies/slAmr/amrBalanceOscillating3D_scotchThreads_2026-12-04 (valid data, threaded Scotch);
 #     the study runs again with one thread (RESULT 2 below).
+#
+# RESULT 2 (2026-12-04, the same study again with SCOTCH_PTHREAD_NUMBER=1, FE host, tree
+#   leia-amr-x, binaries 25ce7d80, 16 ranks, every case COMPLETED).
+#   B1 PASS: (yes, 0.02) 40 redistributions in the time loop, (yes, 0.2) 0 (largest imbalance 7.2 %).
+#   B2 PASS: against (no, 0.2) at T every metric within 2.0e-8 relative.
+#   B3 PASS: (no, 0.2) and (no, 0.02) are identical in every column at every step.
+#   B4 FAILS narrowly: 577 s against 684 s, 1.19 times faster (predicted 1.2).
 # ============================================================================
 study_name: amrBalanceOscillating3D
 case: oscillatingDroplet3D
