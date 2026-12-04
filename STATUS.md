@@ -9944,3 +9944,53 @@ fix; band `interfaceStencil` with guard 3, quadratic transfer of psi and of the 
     supervisor: `SL_REFINEMENT_BAND_GUARD_LAYERS 5` as the default, and the translating and the
     deformation rungs repeated with it; the stationary and the oscillating rungs agree with
     guard 3 already (0.1 % and 0.4 %).
+
+**U. Load balancing, the guard-5 reruns, and the deformation deficit** (2026-12-03 22:30Z to
+2026-12-04, FE host; the supervisor: "make sure that the SLLS method in this form with blastAMR
+is working with load balancing on advection and on the Navier-Stokes solution"; guard 5 as the
+default, decision log 2026-12-03)
+
+1. **Guard 5 on the translating droplet** (MEASURED, `amrTranslatingGuard5Amr3D` + `amrTranslatingGuard5N104`,
+   tree leia-amr-x, binaries 25ce7d80, 16 ranks): adapted / uniform at T within 1.039 in every
+   gated metric at N = 60, 80, 104; orders within 0.06 (shape 1.91 against 1.92); 1.3, 2.1 and
+   3.2 times faster. T1 and T2 PASS. Both arms: the volume error at T does not converge (order
+   -0.55) and the curvature converges at order 0.64 only.
+2. **Guard 5 on the deformation flow** (MEASURED, `amrDeformationGuard5B16B32`, `amrDeformationGuard5B64`):
+   shape error at T 1.018, 1.111 and 1.771 times the uniform mesh at finest 1/64, 1/128, 1/256;
+   order 1.17 against 1.57. D1, D2 FAIL; D3 PASS (base 32 gives 6.4599e-2 again). The interface
+   appears in coarser cells in bursts (25 steps at base 64). Field output at base 16 against the
+   exact psi: a coarser cell far from the interface, in a valley of psi with exact value 0.18,
+   drifts to zero (the uniform mesh has 0.24 there): a FALSE zero crossing, which the band then
+   refines. Mean |psi - exact| adapted 8.3e-3, uniform 3.5e-3. The sheet-thinner-than-a-cell
+   hypothesis is falsified. Discriminator queued: one level at finest 1/256
+   (`amrDeformationOneLevelB128`, H1: ratio <= 1.25).
+3. **Load balancing, two-phase** (MEASURED, `amrBalance{Stationary,Oscillating,Translating}3D`, N = 60,
+   16 ranks, four cases each: balance yes/no x imbalance 0.2/0.02): with balancing every metric
+   at T equals the run without within 2e-5 relative (B2 PASS); 43 and 59 forced redistributions
+   in the time loop of the oscillating and translating droplet (B1; the stationary mesh does not
+   change after the start, so B1 fails there by construction); speed-up of the default 1.17,
+   1.15, 1.45 (B4 passes only for the translating droplet).
+4. **Two identical runs were not identical (B3), and the cause is Scotch** (MEASURED): the first
+   pressure solve before step 1 differed (34 against 36 GAMG iterations). Two runs with the
+   `hierarchical` decomposition are bit-identical over 50 steps, on the static and on the adapted
+   mesh; three `decomposePar` runs with Scotch 7.0.4 (several threads) gave three different
+   `cellDist`; with `SCOTCH_PTHREAD_NUMBER=1` three equal. The variable is now exported by
+   `etc/leia-env.sh`; with it, two runs with forced balancing are bit-identical over 150 steps.
+   The balance studies run again with one thread (the first results are kept as
+   `*_scotchThreads_2026-12-04`).
+5. **Reconstruction after a redistribution** (MEASURED): `reconstructPar` stopped on every
+   redistributed case (no `*ProcAddressing`); `workflow/scripts/reconstruct_time.sh` runs
+   `reconstructParMesh` first (86 612 cells = the sum of the processor meshes). OPEN: an
+   intermediate time at which only some processors have a new mesh still fails in
+   `reconstructPar` (seen in the 4-rank deformation diagnostic); the workflow reconstructs only
+   time 0 and the last time.
+6. **PB0 re-registered for the 3D gate** (supervisor 2026-12-03): new metric
+   `gradPsiL2ErrorDistBand` (cells with |psi|/|grad psi| < 2 cbrt(V)), `notScored:
+   [gradientBandError]`, target l2MagUPrime <= 0.9 at N = 102 (translating arm, droplet 1.5 mm
+   upstream, earlier verdicts of the arm VOID). The 4-rank smoke (tree leia-amr-z, a87a4628)
+   completes and reports the metric; the full 3D gate is not started (two candidates, 24 heavy
+   cases).
+7. **Wall route (b)** (laptop, update-matrix model, `docs/analysis-amplification-sl/data/wall_level_edge_summary.md`):
+   the rule B3 is exact and adds at most +3.1e-3 of growth at outflow, but the model does not
+   reproduce the solver event (production +1.22e-3 at outflow in 3D). Next: a static adapted mesh
+   with a level edge on the outflow wall, in the solver.
