@@ -1,0 +1,60 @@
+# ============================================================================
+# LOAD BALANCING AT 48 RANKS (2026-12-04): the translating droplet 3D, N = 104, droplet 1.5 mm
+# upstream, guard 5 (default), with coarsening (default), AMR_BALANCE yes | no (imbalance 0.2).
+# 48 ranks with cpu-list binding on cores 0-47 (two NUMA nodes), tree leia-amr-x, binaries
+# 25ce7d80, one Scotch thread. At 48 ranks most ranks hold no interface cell (the condition of the
+# 16-rank deadlock of 2026-12-01).
+# KNOWN (MEASURED): 16 ranks, N = 60: balancing changes no metric beyond 1.6e-6 relative and is
+#   1.43 times faster (config/slAmr/amrBalanceTranslating3D.yaml, RESULT 2); N = 104 on 16 ranks
+#   with balancing: 2 989 s (config/slAmr/amrTranslatingGuard5N104.yaml).
+# PRE-REGISTERED READ-OUT (before the run):
+#   L1  both cases COMPLETE (4202 steps); no stall.
+#   L2  PREDICTION: every metric at T of the balanced case equals the unbalanced one within 1e-4
+#       relative (metrics that cross zero: reported).
+#   L3  PREDICTION: the balanced case is at least 1.3 times faster than the unbalanced one.
+#   L4  reported: the redistributions in the time loop, the largest imbalance, the wall clock
+#       against 16 ranks (parallel efficiency).
+#   FALSIFIED if L1 or L2 fails.
+# ============================================================================
+study_name: amrBalanceTranslatingN104np48
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 48
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['104']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  AMR_BALANCE: ['yes', 'no']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  DYNAMIC_MESH: [blastAMRgraded]
+  REFINE_LEVELS: ['2']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
