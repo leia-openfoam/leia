@@ -10148,3 +10148,32 @@ default, decision log 2026-12-03)
    OPEN: what the level edge must satisfy so that its error does not reach the interface (the
    2:1 transition has a growth factor above 1 for the tensor point set, negative log 2026-11-12),
    or a band that follows the fluid that the normal compression will bring to the interface.
+9. **The oracle runs, pre-registered** (supervisor 2026-12-05: "Agreed, do this"). A diagnostic of
+   `leiaSemiLagrangeLevelSetFoam` (fvSolution `oracle`, default `none`, inert; never a method,
+   because it needs the exact solution) replaces psi by the exact field of the prescribed flow:
+   `belowFinest` in every cell below the finest level after each transport step and after each
+   mesh change; `newCells` in every newly refined cell after a mesh change (an exact
+   prolongation); `belowFinestAndNewCells` both. Case: the R1 case (deformation, base 32, two
+   levels, guard 5, coarsening on, fixed step 3/3200, 16 ranks), four arms in a new tree, the
+   uniform reference of R1, psi, C and V at the run times k 0.01875, analysed by
+   `amr_reversibility_r1.py`. BASELINE (R1): shape error at T 1.313 times the uniform mesh, near
+   parcels 1.559; excess 0.313.
+   PRE-REGISTERED (before the build):
+   - O0 control: the arm `none` reproduces the R1 adapted run (the solver CSV bit-identical; if
+     the trees differ in round-off, the shape ratio within 0.5 %).
+   - O1 PREDICTION (the coarse-region DATA are the cause): `belowFinest` removes at least 80 % of
+     the excess: shape ratio <= 1.06 and near-parcel ratio <= 1.11. FALSIFIED if it removes less
+     than 20 % (shape ratio >= 1.25).
+   - O2 PREDICTION (the PROLONGATION is the cause): `newCells` gives shape ratio <= 1.06.
+     FALSIFIED at >= 1.25. O1 and O2 are rival hypotheses; both may be partial.
+   - O3: `belowFinestAndNewCells`. If O3 <= 1.06 while O1 and O2 are between 1.06 and 1.25, both
+     parts contribute. If O3 >= 1.25, the cause is inside the band with exact data outside it:
+     the fit at the 2:1 edge (a growth factor above 1 at the transition, negative log 2026-11-12).
+   - EFFECT SIZE: the coarse cells carry 4 to 17 times the uniform error; the oracle sets it to 0,
+     so a cause in these data must lose most of the excess, not a fraction.
+   - HOW IT COULD MISLEAD: an exact coarse value next to a fine value with its own error (about
+     the uniform error at that place) is a jump at the level edge. If an arm is WORSE than 1.313,
+     the consistency of the two fields at the edge matters more than the accuracy of the coarse
+     one; that is reported as its own result, not as a pass or a fail of O1.
+   - Reported: the time history of the near ratio, the difference by distance to the coarse cells,
+     the oracle cell counts, the wall clock.

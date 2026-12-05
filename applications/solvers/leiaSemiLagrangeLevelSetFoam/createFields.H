@@ -145,3 +145,113 @@ if (dynamicMesh)
     Info<< "Dynamic mesh: meshTransfer " << meshTransfer->type()
         << ", reference shift " << referenceShift << nl << endl;
 }
+
+// ---- oracle (DIAGNOSTIC of the AMR line, 2026-12-05, STATUS 11.47 U9) ---------------
+// fvSolution `oracle none | belowFinest | newCells | belowFinestAndNewCells`, default
+// none (nothing below runs). It replaces psi by the EXACT field of the prescribed flow
+// (psi_0 at the foot of the characteristic through the cell centre, as in
+// referenceOnPresentMesh.H) in a set of cells, to locate the source of an error:
+//   belowFinest  every cell below the finest level, after each transport step and
+//                after each mesh change (the coarse region carries no error);
+//   newCells     every newly refined cell, after a mesh change (exact prolongation).
+// Never a method: it needs the exact solution. A dynamic mesh only.
+const word oracle(mesh.solutionDict().getOrDefault<word>("oracle", "none"));
+const bool oracleBelowFinest =
+    (oracle == "belowFinest" || oracle == "belowFinestAndNewCells");
+const bool oracleNewCells =
+    (oracle == "newCells" || oracle == "belowFinestAndNewCells");
+if (oracle != "none" && !oracleBelowFinest && !oracleNewCells)
+{
+    FatalErrorInFunction
+        << "oracle " << oracle
+        << ": none | belowFinest | newCells | belowFinestAndNewCells"
+        << exit(FatalError);
+}
+if (oracle != "none" && !dynamicMesh)
+{
+    FatalErrorInFunction
+        << "oracle " << oracle << " needs a dynamic mesh" << exit(FatalError);
+}
+// The cell level before a mesh update, mapped by the mesh (a child gets the level
+// of its parent): a cell whose mapped level is below its present level is new.
+autoPtr<volScalarField> oracleLevelPtr;
+if (oracleNewCells)
+{
+    oracleLevelPtr.reset
+    (
+        new volScalarField
+        (
+            IOobject
+            (
+                "oracleLevel",
+                runTime.timeName(),
+                mesh,
+                IOobject::NO_READ,
+                IOobject::NO_WRITE,
+                true
+            ),
+            mesh,
+            dimensionedScalar(dimless, Zero),
+            "zeroGradient"
+        )
+    );
+}
+if (oracle != "none")
+{
+    Info<< "ORACLE (diagnostic): psi is replaced by the exact field, mode " << oracle
+        << nl << endl;
+}
+// The exact psi at the point x at the present time.
+auto oracleExactPsi = [&](const vector& x) -> scalar
+{
+    const scalar tauRef = velocityModel->tau();
+    const scalar sRef =
+        velocityModel->isOscillating()
+      ? (tauRef/constant::mathematical::pi)
+       *Foam::sin(constant::mathematical::pi*runTime.value()/tauRef)
+      : runTime.value();
+    const label nRef = max(label(1), label(std::ceil(mag(sRef)/0.005)));
+    const scalar ds = -sRef/nRef;
+    vector X(x);
+    for (label i = 0; i < nRef; ++i)
+    {
+        const vector k1(velocityModel->velocity(X));
+        const vector k2(velocityModel->velocity(X + 0.5*ds*k1));
+        const vector k3(velocityModel->velocity(X + 0.5*ds*k2));
+        const vector k4(velocityModel->velocity(X + ds*k3));
+        X += (ds/6.0)*(k1 + 2.0*k2 + 2.0*k3 + k4);
+    }
+    return referenceProfile->value(X);
+};
+// Apply the oracle. newCells = true: after a mesh change (also the new cells).
+auto applyOracle = [&](const bool afterMeshChange)
+{
+    if (oracle == "none" || (!afterMeshChange && !oracleBelowFinest)) { return; }
+    const labelList& cl = mesh.lookupObject<labelIOList>("cellLevel");
+    const label finest = returnReduce(cl.size() ? max(cl) : label(0), maxOp<label>());
+    const vectorField& Cc = mesh.C();
+    scalarField& p = psi.primitiveFieldRef();
+    label nBelow = 0, nNew = 0;
+    forAll(p, c)
+    {
+        if (oracleBelowFinest && cl[c] < finest)
+        {
+            p[c] = oracleExactPsi(Cc[c]);
+            ++nBelow;
+        }
+        else if
+        (
+            afterMeshChange && oracleNewCells
+         && oracleLevelPtr()[c] < scalar(cl[c]) - 0.5
+        )
+        {
+            p[c] = oracleExactPsi(Cc[c]);
+            ++nNew;
+        }
+    }
+    psi.correctBoundaryConditions();
+    reduce(nBelow, sumOp<label>());
+    reduce(nNew, sumOp<label>());
+    Info<< "oracle: exact psi in " << nBelow << " cells below the finest level and "
+        << nNew << " new cells" << endl;
+};

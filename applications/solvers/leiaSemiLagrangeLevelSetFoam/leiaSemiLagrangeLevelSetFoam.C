@@ -53,6 +53,7 @@ Description
 #include "slCoarseningRule.H"
 #include "levelSetImplicitSurfaces.H"
 #include "profile.H"
+#include "labelIOList.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -249,6 +250,13 @@ int main(int argc, char *argv[])
         // the same. A static mesh returns false, and none of the blocks runs.
         if (dynamicMesh)
         {
+            applyOracle(false);            // diagnostic; `oracle none` does nothing
+            if (oracleNewCells)
+            {
+                const labelList& clNow = mesh.lookupObject<labelIOList>("cellLevel");
+                scalarField& ol = oracleLevelPtr().primitiveFieldRef();
+                forAll(ol, c) { ol[c] = clNow[c]; }
+            }
             refinementBand->calc(psi);     // the indicator that the mesh reads
             coarseningRule->apply(psi, refinementBand->bandRef());   // `always`: inert
             meshTransfer->store(psi);      // what the transfer of psi needs
@@ -257,6 +265,7 @@ int main(int argc, char *argv[])
         if (dynamicMesh && mesh.topoChanging())
         {
             #include "rebuildAfterMeshChange.H"
+            applyOracle(true);             // diagnostic; `oracle none` does nothing
         }
 
         // Narrow band FIRST, in every step, then the phase indicator: the order
