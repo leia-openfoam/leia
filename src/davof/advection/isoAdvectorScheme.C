@@ -164,6 +164,7 @@ void Foam::isoAdvectorScheme::predictFaceFractions()
     const DynamicField<label>& icLabels = dv.interfaceLabels();
     const cellList& cellFaces = mesh.cells();
     bitSet faceDone(mesh.nFaces());
+    profilingTrigger pP1("predictFaceFractions::internal faces");
     for (const label celli : icLabels)
     {
         for (const label facei : cellFaces[celli])
@@ -179,6 +180,7 @@ void Foam::isoAdvectorScheme::predictFaceFractions()
 
     // the boundary faces: the remote cell's plane, velocity, alpha and flag
     // on the coupled patches by a swap of the owner-side values
+    pP1.stop(); profilingTrigger pP2("predictFaceFractions::swaps");
     vectorField nB(nBnd), cB(nBnd), uB(nBnd);
     scalarField aB(nBnd), fB(nBnd);
     for (label bfi = 0; bfi < nBnd; ++bfi)
@@ -194,6 +196,7 @@ void Foam::isoAdvectorScheme::predictFaceFractions()
     syncTools::swapBoundaryFaceList(mesh, fB);
 
     const polyBoundaryMesh& pbm = mesh.boundaryMesh();
+    pP2.stop(); profilingTrigger pP3("predictFaceFractions::boundary faces and sync");
     scalarField both(nBnd, Zero);
     bitSet coupledSet(nBnd);
     forAll(pbm, patchi)

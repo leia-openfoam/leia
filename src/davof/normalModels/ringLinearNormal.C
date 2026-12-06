@@ -61,6 +61,8 @@ Foam::davofNormalModels::ringLinear::ringLinear
     gradAlpha_(dict.getOrDefault<Switch>("ringLinearGradAlpha", Switch(false))),
     explicitCentroids_(dict.getOrDefault<Switch>("ringLinearExplicitCentroids", Switch(false))),
     sameSide_(dict.getOrDefault<Switch>("ringLinearSameSide", Switch(false))),
+    stencilWhenNew_(dict.getOrDefault<Switch>("ringLinearStencilWhenNew", Switch(false))),
+    stencilKnown_(),
     nGradAlpha_(0),
     nSameSide_(0),
     nYZero_(0),
@@ -91,6 +93,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
     {
         Info<< "davof: ringLinear same side on (members with m_j.m_k < 0 skipped)" << endl;
     }
+
+    if (stencilWhenNew_)
+    {
+        Info<< "davof: ringLinear stencil update only when an interface cell is new" << endl;
+    }
 }
 
 
@@ -115,7 +122,43 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     addProfilingInFunction(geometricVoF);
     zoneDistribute& exchange = zoneDistribute::New(mesh_);
     const boolList& zone = scheme_.interfaceCell();
-    exchange.setUpCommforZone(zone, true);
+    // zoneCPCStencil keeps the point-neighbour stencil of every cell it has
+    // computed, but its update costs two parallel point syncs at every call,
+    // also when no cell of the zone is new (zoneCPCStencil::calculateStencil,
+    // OpenFOAM v2606). With ringLinearStencilWhenNew the stencil is updated
+    // only when some rank holds an interface cell that was never in the zone
+    // (one reduction instead); the stencils, and with them every result, are
+    // the same.
+    bool updateStencil = true;
+    if (stencilWhenNew_)
+    {
+        if (stencilKnown_.size() != mesh_.nCells() || mesh_.topoChanging())
+        {
+            stencilKnown_.clear();
+            stencilKnown_.resize(mesh_.nCells());
+        }
+        bool anyNew = false;
+        for (const label celli : scheme_.interfaceLabels())
+        {
+            if (!stencilKnown_.test(celli))
+            {
+                anyNew = true;
+                break;
+            }
+        }
+        updateStencil = returnReduce(anyNew, orOp<bool>());
+        if (updateStencil)
+        {
+            for (const label celli : scheme_.interfaceLabels())
+            {
+                stencilKnown_.set(celli);
+            }
+        }
+    }
+    {
+        profilingTrigger pS("ringLinear::fit::setup");
+        exchange.setUpCommforZone(zone, updateStencil);
+    }
 
     const volVectorField& centre = scheme_.centre();
     const volVectorField& normal = scheme_.normal();
@@ -169,6 +212,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     scalar maxWy = 0;       // max over cells of max_j |W (q_j - qbar).y|
 
     vectorField nNew(labels.size(), Zero);
+    profilingTrigger pL("ringLinear::fit::loop");
 
     forAll(labels, i)
     {
@@ -343,7 +387,9 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
         nNew[i] = (aMag > 0) ? a/aMag : vector(Zero);
     }
 
+    pL.stop();
     n = nNew;
+    profilingTrigger pR("ringLinear::fit::reduce and report");
 
     reduce(nYZero, sumOp<label>());
     reduce(nNegWeight, sumOp<label>());

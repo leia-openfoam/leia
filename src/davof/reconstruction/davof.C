@@ -1046,6 +1046,7 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     maxPlaneVolDefect_ = returnReduce(maxPlaneVolDefect_, maxOp<scalar>());
     maxPlaneAreaDefect_ = returnReduce(maxPlaneAreaDefect_, maxOp<scalar>());
     const label nInterface = returnReduce(interfaceLabels_.size(), sumOp<label>());
+    profilingTrigger pE2("davof::reconstruct::E2 boundary conditions");
 
     normal_.correctBoundaryConditions();
     centre_.correctBoundaryConditions();
@@ -1060,6 +1061,7 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
         planeAreaDefect_.correctBoundaryConditions();
     }
 
+    pE2.stop(); profilingTrigger pE3("davof::reconstruct::E3 report");
     Info<< "davof: " << nInterface << " interface cells (wispTol " << wispTol_
         << "), ";
     normalModel_->report(Info);

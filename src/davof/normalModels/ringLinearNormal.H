@@ -107,6 +107,7 @@ SourceFiles
 #define davofNormalModels_ringLinear_H
 
 #include "ringAreaNormal.H"
+#include "bitSet.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -151,6 +152,12 @@ class ringLinear
         //- A ring member j is skipped in the fit of the cell k when
         //  m_j . m_k < 0
         bool sameSide_;
+
+        //- Update zoneCPCStencil only when an interface cell is new to it
+        bool stencilWhenNew_;
+
+        //- The cells whose stencil has been computed
+        bitSet stencilKnown_;
 
         //- Cells that took the gradient, last pass (reduced)
         label nGradAlpha_;
