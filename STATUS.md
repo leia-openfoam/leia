@@ -10177,3 +10177,34 @@ default, decision log 2026-12-03)
      one; that is reported as its own result, not as a pass or a fail of O1.
    - Reported: the time history of the near ratio, the difference by distance to the coarse cells,
      the oracle cell counts, the wall clock.
+   **ORACLE RESULT** (MEASURED 2026-12-05, FE host, tree leia-amr-o 3b508e4b, 16 ranks per arm;
+   `docs/sl-amr/sl-amr-technical-report/data/oracle/or_post.txt`; the per-arm CSV files are still
+   on the run host):
+
+   | arm | shape error at T / uniform | near parcels at T | near ratio at t = 2.70 | wall clock |
+   |---|---|---|---|---|
+   | `none` (control) | 1.313 | 1.559 | 1.069 | 3 226 s |
+   | `belowFinest` | **1.041** | 1.033 | 1.119 | 7 658 s |
+   | `newCells` | 1.350 | 1.370 | 1.495 | 3 261 s |
+   | `belowFinestAndNewCells` | **1.036** | 1.020 | 1.038 | 7 644 s |
+
+   - O0 PASS: the arm `none` is bit-identical to the R1 adapted run in every column at every step.
+     The switch is inert, and the new tree equals the old one.
+   - O1 PASS: exact psi below the finest level removes 87 % of the excess (1.313 to 1.041; limit
+     1.06) and brings the near parcels to 1.033 (limit 1.11). THE COARSE-REGION DATA ARE THE CAUSE.
+   - O2 FALSIFIED: an exact prolongation alone leaves the shape ratio at 1.350 (limit 1.25). It
+     lowers the near-parcel error (1.559 to 1.370), so the prolongation carries a part of the
+     psi error near the interface, but not the shape excess.
+   - O3: both together 1.036. With exact data outside the band, the band reproduces the uniform
+     mesh within 3.6 %: the fit at the 2:1 edge and the transfer are not the cause.
+   - With the oracle the far parcels have the uniform error rate in fine cells (0.99, 0.93), and
+     the difference psi_a - psi_u at T is 2e-4 to 4e-4 at every distance (control: 1e-3 to 1.7e-3)
+     and smooth along x (lag-1 correlation 0.91 and 0.94).
+   - The remaining 3.6 to 4.1 % are not explained (merge and refinement intervals still show 1.0
+     to 3.2 times the uniform rate near the interface).
+   - The oracle costs 2.4 times the wall clock (137 000 cells per step, each with a Runge-Kutta
+     trace). This is a property of the diagnostic.
+   READING: the adapted mesh loses accuracy at T because psi in the cells below the finest level
+   is wrong by 4 to 17 times the uniform error, not because of the merge map, the prolongation or
+   the edge fit. A fix must make the coarse-region psi accurate where the fine stencils and the
+   returning interface read it, or keep those cells fine. OPEN (supervisor decision): which.

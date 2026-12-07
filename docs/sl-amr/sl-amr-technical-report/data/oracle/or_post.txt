@@ -1,0 +1,92 @@
+Read-out of the four oracle arms (STATUS 11.47 U9), printed by the read-out script on the run
+host on 2026-12-05 (tree leia-amr-o, 3b508e4b, 16 ranks per arm, uniform reference diag/r1/uni128).
+The per-arm files (r1_summary.txt, r1_timeseries.csv, r1_late.txt) are on the run host under
+diag/r1/out_or_<arm>/. NOTE: the "new cells 0" of the oracle-call lines is a defect of the
+counting line of the read-out script (it summed the wrong column); the solver log of the arm
+newCells reports the new cells per call (1312 at step 234).
+
+== or_none: COMPLETED steps=3200 age=4507 nprocs=16 solver rc=0 2026-12-05T13:42:38Z
+ExecutionTime = 3195.59 s  ClockTime = 3226 s
+== or_below: COMPLETED steps=3200 age=54 nprocs=16 solver rc=0 2026-12-05T14:56:51Z
+   oracle calls 4318 cells below 686955125 new cells 0
+ExecutionTime = 7605.37 s  ClockTime = 7658 s
+== or_new: COMPLETED steps=3200 age=4430 nprocs=16 solver rc=0 2026-12-05T13:43:55Z
+   oracle calls 1106 cells below 0 new cells 0
+ExecutionTime = 3235.1 s  ClockTime = 3261 s
+== or_both: COMPLETED steps=3200 age=26 nprocs=16 solver rc=0 2026-12-05T14:57:19Z
+   oracle calls 4314 cells below 684330328 new cells 0
+ExecutionTime = 7599.01 s  ClockTime = 7644 s
+== O0: or_none against the R1 adapted run (tolerance 0)
+  E_GEOM_ALPHA                 max rel diff 0.000e+00
+[compare] PASS: every column within tolerance at every step
+  E_L1_GRAD_PSI                max rel diff 0.000e+00
+[compare] PASS: every column within tolerance at every step
+== table against the uniform run
+r1/or_none
+   state COMPLETED  steps 3200  h 0.0078125  shapeHalf 1.5715  shapeT 0.032258  volumeHalf 0.096023  volumeT 0.0095197  gradBandHalf 35.109  redistributions 56  seedBelowFinestSteps 0  meanCells 6.0116e+05  wallClock 3226
+   / uniform h = 0.0078125: shapeHalf 1.0015  shapeT 1.313  volumeHalf 0.99205  volumeT 0.95773  gradBandHalf 0.99124  (uniform wall clock 1122)
+r1/or_below
+   state COMPLETED  steps 3200  h 0.0078125  shapeHalf 1.5686  shapeT 0.025578  volumeHalf 0.095915  volumeT 0.010383  gradBandHalf 35.606  redistributions 61  seedBelowFinestSteps 3  meanCells 6.1987e+05  wallClock 7658
+   / uniform h = 0.0078125: shapeHalf 0.99963  shapeT 1.0411  volumeHalf 0.99094  volumeT 1.0446  gradBandHalf 1.0053  (uniform wall clock 1122)
+r1/or_new
+   state COMPLETED  steps 3200  h 0.0078125  shapeHalf 1.5652  shapeT 0.033165  volumeHalf 0.0929  volumeT 0.008963  gradBandHalf 35.29  redistributions 65  seedBelowFinestSteps 21  meanCells 6.004e+05  wallClock 3261
+   / uniform h = 0.0078125: shapeHalf 0.99743  shapeT 1.3499  volumeHalf 0.95979  volumeT 0.90172  gradBandHalf 0.99635  (uniform wall clock 1122)
+r1/or_both
+   state COMPLETED  steps 3200  h 0.0078125  shapeHalf 1.5681  shapeT 0.025458  volumeHalf 0.095227  volumeT 0.010346  gradBandHalf 35.313  redistributions 58  seedBelowFinestSteps 0  meanCells 6.0214e+05  wallClock 7644
+   / uniform h = 0.0078125: shapeHalf 0.99928  shapeT 1.0362  volumeHalf 0.98383  volumeT 1.0409  gradBandHalf 0.997  (uniform wall clock 1122)
+== analysis or_none
+R1-B at t = 3 (uniform 3): NEAR parcels G1 1068, G0 53528
+   all mean|e_a(T)| 2.2686e-03  mean|e_u(T)| 1.4550e-03  ratio 1.5591  excess share 1.000
+   G0  mean|e_a(T)| 2.2325e-03  mean|e_u(T)| 1.4360e-03  ratio 1.5546  excess share 0.960
+R1-T near ratio mean|e_a|/mean|e_u| at t = 0.30: 1.001, 0.75: 1.005, 1.20: 1.035, 1.50: 1.047, 1.80: 1.030, 2.25: 1.002, 2.70: 1.069, 3.00: 1.559
+R1-C near: R_fine 1.150 (n 8677208), R_coarse 4.569 (n 2260), R_merge 6.496 (n 648), R_refine 5.195 (n 648)
+R1-C far: R_fine 1.449 (n 3409385), R_coarse 4.948 (n 12159956), R_merge 11.255 (n 165831), R_refine 11.478 (n 164828)
+t = 3.00000: near ratio 1.5591; parcels in a finest cell 1.0000; signed mean e_a 4.783e-04 e_u 4.919e-04; mean (psi_a - psi_u) -1.363e-05
+    distance to a coarse cell [ 7, 10):    243 parcels, ratio 1.6495, mean |psi_a - psi_u| 1.661e-03, mean|e_u| 2.091e-03
+    distance to a coarse cell [10, 13):  22850 parcels, ratio 1.8193, mean |psi_a - psi_u| 1.329e-03, mean|e_u| 1.165e-03
+    distance to a coarse cell [13, 17):  25328 parcels, ratio 1.5147, mean |psi_a - psi_u| 1.171e-03, mean|e_u| 1.524e-03
+    distance to a coarse cell [17, 31):   6175 parcels, ratio 1.1752, mean |psi_a - psi_u| 9.713e-04, mean|e_u| 2.218e-03
+    lag-1 correlation of psi_a - psi_u along x: 0.6339 (52282 pairs)
+    lag-1 correlation of psi_a - psi_u along y: 0.2690 (52282 pairs)
+== analysis or_below
+R1-B at t = 3 (uniform 3): NEAR parcels G1 1062, G0 53534
+   all mean|e_a(T)| 1.5034e-03  mean|e_u(T)| 1.4550e-03  ratio 1.0332  excess share 1.000
+   G0  mean|e_a(T)| 1.5297e-03  mean|e_u(T)| 1.4359e-03  ratio 1.0653  excess share 1.904
+R1-T near ratio mean|e_a|/mean|e_u| at t = 0.30: 0.998, 0.75: 1.000, 1.20: 1.004, 1.50: 1.006, 1.80: 1.003, 2.25: 0.999, 2.70: 1.119, 3.00: 1.033
+R1-C near: R_fine 1.038 (n 8677502), R_coarse 0.000 (n 2200), R_merge 3.164 (n 531), R_refine 1.432 (n 531)
+R1-C far: R_fine 0.989 (n 3510102), R_coarse 0.000 (n 12041767), R_merge 1.603 (n 174750), R_refine 1.304 (n 173381)
+t = 3.00000: near ratio 1.0332; parcels in a finest cell 1.0000; signed mean e_a 4.840e-04 e_u 4.919e-04; mean (psi_a - psi_u) -7.846e-06
+    distance to a coarse cell [ 7, 10):    309 parcels, ratio 1.0479, mean |psi_a - psi_u| 3.137e-04, mean|e_u| 1.575e-03
+    distance to a coarse cell [10, 13):  23432 parcels, ratio 0.9996, mean |psi_a - psi_u| 4.097e-04, mean|e_u| 1.158e-03
+    distance to a coarse cell [13, 17):  24912 parcels, ratio 1.0605, mean |psi_a - psi_u| 2.471e-04, mean|e_u| 1.563e-03
+    distance to a coarse cell [17, 31):   5943 parcels, ratio 1.0209, mean |psi_a - psi_u| 2.073e-04, mean|e_u| 2.166e-03
+    lag-1 correlation of psi_a - psi_u along x: 0.9073 (52282 pairs)
+    lag-1 correlation of psi_a - psi_u along y: -0.0979 (52282 pairs)
+== analysis or_new
+R1-B at t = 3 (uniform 3): NEAR parcels G1 1059, G0 53537
+   all mean|e_a(T)| 1.9941e-03  mean|e_u(T)| 1.4550e-03  ratio 1.3705  excess share 1.000
+   G0  mean|e_a(T)| 2.0148e-03  mean|e_u(T)| 1.4358e-03  ratio 1.4032  excess share 1.053
+R1-T near ratio mean|e_a|/mean|e_u| at t = 0.30: 1.002, 0.75: 1.002, 1.20: 1.007, 1.50: 1.007, 1.80: 1.005, 2.25: 1.009, 2.70: 1.495, 3.00: 1.370
+R1-C near: R_fine 1.131 (n 8677865), R_coarse 6.243 (n 1761), R_merge 9.567 (n 569), R_refine 7.783 (n 569)
+R1-C far: R_fine 1.301 (n 3405291), R_coarse 5.049 (n 12149297), R_merge 11.177 (n 173173), R_refine 13.112 (n 172239)
+t = 3.00000: near ratio 1.3705; parcels in a finest cell 1.0000; signed mean e_a 5.171e-04 e_u 4.919e-04; mean (psi_a - psi_u) 2.522e-05
+    distance to a coarse cell [ 7, 10):    240 parcels, ratio 1.4320, mean |psi_a - psi_u| 1.155e-03, mean|e_u| 2.073e-03
+    distance to a coarse cell [10, 13):  23285 parcels, ratio 1.4743, mean |psi_a - psi_u| 1.027e-03, mean|e_u| 1.162e-03
+    distance to a coarse cell [13, 17):  25104 parcels, ratio 1.3622, mean |psi_a - psi_u| 8.406e-04, mean|e_u| 1.543e-03
+    distance to a coarse cell [17, 31):   5967 parcels, ratio 1.1790, mean |psi_a - psi_u| 7.741e-04, mean|e_u| 2.204e-03
+    lag-1 correlation of psi_a - psi_u along x: 0.6989 (52282 pairs)
+    lag-1 correlation of psi_a - psi_u along y: 0.4020 (52282 pairs)
+== analysis or_both
+R1-B at t = 3 (uniform 3): NEAR parcels G1 1077, G0 53519
+   all mean|e_a(T)| 1.4843e-03  mean|e_u(T)| 1.4550e-03  ratio 1.0201  excess share 1.000
+   G0  mean|e_a(T)| 1.5110e-03  mean|e_u(T)| 1.4363e-03  ratio 1.0520  excess share 2.501
+R1-T near ratio mean|e_a|/mean|e_u| at t = 0.30: 0.998, 0.75: 1.000, 1.20: 1.000, 1.50: 0.998, 1.80: 1.000, 2.25: 0.999, 2.70: 1.038, 3.00: 1.020
+R1-C near: R_fine 1.011 (n 8677202), R_coarse 0.000 (n 2272), R_merge 1.575 (n 645), R_refine 0.977 (n 645)
+R1-C far: R_fine 0.931 (n 3398425), R_coarse 0.000 (n 12175147), R_merge 0.992 (n 163895), R_refine 0.535 (n 162533)
+t = 3.00000: near ratio 1.0201; parcels in a finest cell 1.0000; signed mean e_a 4.852e-04 e_u 4.919e-04; mean (psi_a - psi_u) -6.702e-06
+    distance to a coarse cell [ 7, 10):    310 parcels, ratio 1.0006, mean |psi_a - psi_u| 2.928e-04, mean|e_u| 1.598e-03
+    distance to a coarse cell [10, 13):  23455 parcels, ratio 0.9858, mean |psi_a - psi_u| 3.754e-04, mean|e_u| 1.153e-03
+    distance to a coarse cell [13, 17):  24944 parcels, ratio 1.0479, mean |psi_a - psi_u| 1.915e-04, mean|e_u| 1.562e-03
+    distance to a coarse cell [17, 31):   5887 parcels, ratio 1.0089, mean |psi_a - psi_u| 1.353e-04, mean|e_u| 2.201e-03
+    lag-1 correlation of psi_a - psi_u along x: 0.9361 (52282 pairs)
+    lag-1 correlation of psi_a - psi_u along y: -0.1237 (52282 pairs)
