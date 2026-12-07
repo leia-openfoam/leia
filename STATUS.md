@@ -10287,3 +10287,21 @@ default, decision log 2026-12-03)
    REMAINING ROUTES: (1) keep the cells fine (`AMR_UNREFINE false` equals the uniform mesh; a
    cheaper rule needs to know which fluid returns); (3) a more accurate transport on the coarse
    cells (one level instead of two: 1.140 instead of 1.771 at finest 1/256).
+11. **Route 3, first test, pre-registered** (supervisor 2026-12-07: "Continue with route 3, one
+   refinement level first"): base 64 with ONE level against base 32 with two levels, the same
+   finest size 1/128. (a) The study `config/slAmr/amrDeformationOneLevelB64.yaml` with the CFL law
+   (read-out K1 in its header: shape ratio <= 1.05, falsified at >= 1.09). (b) The parcel
+   diagnostic of the same mesh with the fixed step 3/3200 against the uniform reference of R1
+   (`amr_reversibility_r1.py --base-n 64 --levels 1`), tree leia-amr-ff, 16 ranks.
+   BASELINE of (b), two levels: shape ratio 1.313, near parcels 1.559; error change per interval
+   of the far parcels against uniform: coarse 4.96, merge 11.3, refine 11.4; oracle 1.041.
+   PRE-REGISTERED for (b), before the run:
+   - K2 PREDICTION: shape ratio at T <= 1.15 and near-parcel ratio <= 1.28 (at least half of each
+     excess removed). FALSIFIED at a shape ratio >= 1.25 (less than 20 % removed).
+   - K3 PREDICTION: the coarse rate of the far parcels falls to <= 2.5 (from 4.96). EFFECT SIZE:
+     the fit error per step is of the order h_c^3; most coarse volume of the two-level mesh is at
+     4 finest sizes, all of the one-level mesh at 2: a factor of up to 8. If the coarse rate stays
+     >= 4, the coarse error is not an interpolation error of the cell size, and route 3 has no
+     basis.
+   - Reported: the time history of the near ratio, the merge and refinement rates, the mean
+     cells, the wall clock.

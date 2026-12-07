@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Where is the late excess of the adapted R1 run (STATUS 11.47 U8)? Reads the cases of amr_reversibility_r1.py.
-amr_reversibility_late.py <adapted> <uniform> [tmin]
+amr_reversibility_late.py <adapted> <uniform> [tmin [levels]]
 For the writes with t >= tmin: the NEAR parcels by their Chebyshev distance (finest cells) to the
 nearest cell below the finest level; the excess psi_a - psi_u (the same lattice cell on both
 meshes when the adapted cell is finest); its lag-1 correlation along x; its signed mean."""
@@ -12,7 +12,8 @@ from deformation_event_fields import read_list
 
 ad, un = sys.argv[1], sys.argv[2]
 tmin = float(sys.argv[3]) if len(sys.argv) > 3 else 2.3
-nf, L, T = 128, 2, 3.0
+L = int(sys.argv[4]) if len(sys.argv) > 4 else 2      # refinement levels of the adapted case
+nf, T = 128, 3.0
 hf = 1.0/nf
 x = (np.arange(nf) + 0.5)*hf
 Z, Y, X = np.meshgrid(x, x, x, indexing="ij")

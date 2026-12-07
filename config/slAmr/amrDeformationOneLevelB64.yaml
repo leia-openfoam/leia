@@ -1,0 +1,65 @@
+# ============================================================================
+# ROUTE 3, FIRST TEST (2026-12-07; supervisor: "Continue with route 3, one refinement level first"):
+# DOES A SMALLER COARSE CELL REMOVE THE COARSENING DEFICIT OF THE DEFORMATION FLOW AT 1/128?
+# Base 64 and ONE level (cells of 2 and 1 finest sizes) against base 32 and two levels (cells of
+# 4, 2 and 1). The same finest size 1/128, band (guard 5), interval 3, coarsening on, CFL 0.3,
+# 16 ranks, tree leia-amr-ff (109ec5d6; every candidate token at its inert default).
+# KNOWN (MEASURED): two levels, CFL law: shape error at T 1.111 times the uniform N = 128
+#   (config/slAmr/amrDeformationGuard5B16B32.yaml); no coarsening 0.9999. At finest 1/256 one
+#   level removed 82 % of the excess (1.771 to 1.140, amrDeformationOneLevelB128.yaml). The oracle
+#   (STATUS 11.47 U9): the psi data of the cells below the finest level cause 87 % of the excess.
+# DERIVED: the quadratic fit has an interpolation error of the order h_c^3 per step, so a cell
+#   of 4 finest sizes makes 8 times the error of a cell of 2 finest sizes. With one level the
+#   whole coarse region has the smaller error.
+# PRE-REGISTERED READ-OUT (before the run; the fixed-step parcel diagnostic of the same mesh is
+# pre-registered in STATUS 11.47 U11):
+#   K1  PREDICTION: shape error at T <= 1.05 times the uniform error (at least half of the excess
+#       0.111 removed; the 1/256 rung suggests 1.02). FALSIFIED at >= 1.09 (less than 20 %).
+#   K4  reported: the volume error, the steps with seed cells below the finest level, the mean
+#       cell count against two levels (4.45e5) and no coarsening (6.25e5), the wall clock.
+#   HOW IT COULD PASS FOR THE WRONG REASON: one level also has fewer and smaller merge and
+#   refinement events; the parcel diagnostic separates the rates (coarse, merge, refine).
+# ============================================================================
+study_name: amrDeformationOneLevelB64
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['64']
+  AMR_MAX_LEVEL: ['1']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
