@@ -159,6 +159,23 @@ class ringLinear
         //- The cells whose stencil has been computed
         bitSet stencilKnown_;
 
+        //- davofFewSyncs: the reductions of the fit's counters wait for the
+        //  end of the reconstruction (no synchronisation of the ranks
+        //  between the fit and the positioning)
+        bool fewSyncs_;
+
+        //- ringLinearCommPatternReuse: the exchange pattern is set up for the
+        //  interface cells and their point neighbours and kept while every
+        //  interface cell lies in that set
+        bool commReuse_;
+
+        //- The cells the kept exchange pattern was set up for
+        boolList zonePlus_;
+
+        //- The pass of the last fit and whether its counters are still local
+        label lastPass_;
+        bool countersLocal_;
+
         //- Cells that took the gradient, last pass (reduced)
         label nGradAlpha_;
 
@@ -179,6 +196,9 @@ class ringLinear
 
         //- Stage 2 for every interface cell: the normals a/|a| into n
         void fit(vectorField& n, const label pass);
+
+        //- Reduce the counters of the last fit and print its lines
+        void reduceAndReport();
 
 
 public:
@@ -202,6 +222,9 @@ public:
     // Member Functions
 
         virtual void modelNormals(const scalar tState, vectorField& n);
+
+        //- The deferred reductions and lines of the fit
+        virtual void endOfReconstruct();
 
         //- Interface cells with y = 0 by solvability (last pass)
         label nYZero() const noexcept

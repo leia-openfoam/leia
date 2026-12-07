@@ -273,6 +273,11 @@ class davof
         //  with wet faces"), how many got a plane, the cells and faces reset,
         //  the largest |dalphaf|.
         word interfaceCellRule_;
+
+        //- davofFewSyncs: the reductions of the report wait for the end of
+        //  the reconstruction and the coupled patches of the planes' fields
+        //  are evaluated at the write times only
+        bool fewSyncs_;
         label nRuleOutside_;
         label nRuleOutsidePlane_;
         label nRuleResetCells_;

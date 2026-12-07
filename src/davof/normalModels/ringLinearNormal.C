@@ -63,6 +63,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
     sameSide_(dict.getOrDefault<Switch>("ringLinearSameSide", Switch(false))),
     stencilWhenNew_(dict.getOrDefault<Switch>("ringLinearStencilWhenNew", Switch(false))),
     stencilKnown_(),
+    fewSyncs_(dict.getOrDefault<Switch>("davofFewSyncs", Switch(false))),
+    commReuse_(dict.getOrDefault<Switch>("ringLinearCommPatternReuse", Switch(false))),
+    zonePlus_(),
+    lastPass_(0),
+    countersLocal_(false),
     nGradAlpha_(0),
     nSameSide_(0),
     nYZero_(0),
@@ -98,6 +103,16 @@ Foam::davofNormalModels::ringLinear::ringLinear
     {
         Info<< "davof: ringLinear stencil update only when an interface cell is new" << endl;
     }
+
+    if (commReuse_)
+    {
+        Info<< "davof: ringLinear exchange pattern of the interface cells and their point neighbours, kept while it holds" << endl;
+    }
+
+    if (fewSyncs_)
+    {
+        Info<< "davof: ringLinear reductions of the fit deferred to the end of the reconstruction" << endl;
+    }
 }
 
 
@@ -130,34 +145,85 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     // (one reduction instead); the stencils, and with them every result, are
     // the same.
     bool updateStencil = true;
-    if (stencilWhenNew_)
+    bool setUp = true;
+    const boolList* zoneComm = &zone;
+    if (commReuse_)
     {
-        if (stencilKnown_.size() != mesh_.nCells() || mesh_.topoChanging())
+        // The pattern of setUpCommforZone costs a collective exchange at
+        // every call. It is set up for the interface cells and their point
+        // neighbours and kept until an interface cell of some rank lies
+        // outside that set (one reduction per call). The stencils and the
+        // values fetched for the interface cells are the same.
+        const DynamicField<label>& ilabels = scheme_.interfaceLabels();
+        bool outside = (zonePlus_.size() != mesh_.nCells() || mesh_.topoChanging());
+        if (!outside)
         {
-            stencilKnown_.clear();
-            stencilKnown_.resize(mesh_.nCells());
-        }
-        bool anyNew = false;
-        for (const label celli : scheme_.interfaceLabels())
-        {
-            if (!stencilKnown_.test(celli))
+            for (const label celli : ilabels)
             {
-                anyNew = true;
-                break;
+                if (!zonePlus_[celli])
+                {
+                    outside = true;
+                    break;
+                }
             }
         }
-        updateStencil = returnReduce(anyNew, orOp<bool>());
-        if (updateStencil)
+        if (returnReduce(outside, orOp<bool>()))
         {
+            zonePlus_.resize(mesh_.nCells());
+            zonePlus_ = false;
+            const labelListList& cPoints = mesh_.cellPoints();
+            const labelListList& pCells = mesh_.pointCells();
+            for (const label celli : ilabels)
+            {
+                zonePlus_[celli] = true;
+                for (const label pointi : cPoints[celli])
+                {
+                    for (const label cellj : pCells[pointi])
+                    {
+                        zonePlus_[cellj] = true;
+                    }
+                }
+            }
+            zoneComm = &zonePlus_;
+            Info<< "davof: ringLinear exchange pattern set up" << endl;
+        }
+        else
+        {
+            setUp = false;
+        }
+    }
+    else
+    {
+        if (stencilWhenNew_)
+        {
+            if (stencilKnown_.size() != mesh_.nCells() || mesh_.topoChanging())
+            {
+                stencilKnown_.clear();
+                stencilKnown_.resize(mesh_.nCells());
+            }
+            bool anyNew = false;
             for (const label celli : scheme_.interfaceLabels())
             {
-                stencilKnown_.set(celli);
+                if (!stencilKnown_.test(celli))
+                {
+                    anyNew = true;
+                    break;
+                }
+            }
+            updateStencil = returnReduce(anyNew, orOp<bool>());
+            if (updateStencil)
+            {
+                for (const label celli : scheme_.interfaceLabels())
+                {
+                    stencilKnown_.set(celli);
+                }
             }
         }
     }
+    if (setUp)
     {
         profilingTrigger pS("ringLinear::fit::setup");
-        exchange.setUpCommforZone(zone, updateStencil);
+        exchange.setUpCommforZone(*zoneComm, updateStencil);
     }
 
     const volVectorField& centre = scheme_.centre();
@@ -389,38 +455,56 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
 
     pL.stop();
     n = nNew;
-    profilingTrigger pR("ringLinear::fit::reduce and report");
-
-    reduce(nYZero, sumOp<label>());
-    reduce(nNegWeight, sumOp<label>());
-    reduce(maxWy, maxOp<scalar>());
     nYZero_ = nYZero;
     nNegWeight_ = nNegWeight;
     maxWy_ = maxWy;
-    reduce(nGrad, sumOp<label>());
     nGradAlpha_ = nGrad;
-    reduce(nSame, sumOp<label>());
     nSameSide_ = nSame;
+    lastPass_ = pass;
+    countersLocal_ = true;
+    if (!(fewSyncs_ && passes_ == 1))
+    {
+        reduceAndReport();
+    }
+}
 
+
+void Foam::davofNormalModels::ringLinear::reduceAndReport()
+{
+    if (!countersLocal_)
+    {
+        return;
+    }
+    countersLocal_ = false;
+    profilingTrigger pR("ringLinear::fit::reduce and report");
+    reduce(nYZero_, sumOp<label>());
+    reduce(nNegWeight_, sumOp<label>());
+    reduce(maxWy_, maxOp<scalar>());
+    reduce(nGradAlpha_, sumOp<label>());
+    reduce(nSameSide_, sumOp<label>());
     if (gradAlpha_)
     {
-        Info<< "davof: ringLinear gradAlpha in " << nGrad << " of "
-            << returnReduce(labels.size(), sumOp<label>())
+        Info<< "davof: ringLinear gradAlpha in " << nGradAlpha_ << " of "
+            << returnReduce(scheme_.interfaceLabels().size(), sumOp<label>())
             << " interface cells" << endl;
     }
-
     if (sameSide_)
     {
-        Info<< "davof: ringLinear same side skipped members in " << nSame
+        Info<< "davof: ringLinear same side skipped members in " << nSameSide_
             << " interface cells" << endl;
     }
-
     if (diag_)
     {
-        Info<< "davof: ringLinear pass " << pass << ": y = 0 by solvability in "
-            << nYZero << " interface cells, negative weight in " << nNegWeight
-            << ", max |W (q - qbar).y| " << maxWy << endl;
+        Info<< "davof: ringLinear pass " << lastPass_ << ": y = 0 by solvability in "
+            << nYZero_ << " interface cells, negative weight in " << nNegWeight_
+            << ", max |W (q - qbar).y| " << maxWy_ << endl;
     }
+}
+
+
+void Foam::davofNormalModels::ringLinear::endOfReconstruct()
+{
+    reduceAndReport();
 }
 
 

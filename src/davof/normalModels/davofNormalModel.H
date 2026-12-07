@@ -339,6 +339,11 @@ public:
         );
 
         //- One line of counts of the last select()
+        //- Called by davof::reconstruct before its report line (the deferred
+        //  reductions of a model's counters)
+        virtual void endOfReconstruct()
+        {}
+
         void report(Ostream& os) const;
 
 

@@ -413,6 +413,7 @@ Foam::reconstruction::davof::davof
     surfCellTol_(modelDict().getOrDefault<scalar>("surfCellTol", 1e-8)),
     isoFaceTol_(modelDict().getOrDefault<scalar>("isoFaceTol", 1e-8)),
     interfaceCellRule_(modelDict().getOrDefault<word>("interfaceCellRule", "normalOnly")),
+    fewSyncs_(modelDict().getOrDefault<bool>("davofFewSyncs", false)),
     nRuleOutside_(0),
     nRuleOutsidePlane_(0),
     nRuleResetCells_(0),
@@ -1043,13 +1044,37 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     }
 
     pD.stop(); profilingTrigger pE("davof::reconstruct::E boundaries and report");
-    maxPlaneVolDefect_ = returnReduce(maxPlaneVolDefect_, maxOp<scalar>());
-    maxPlaneAreaDefect_ = returnReduce(maxPlaneAreaDefect_, maxOp<scalar>());
-    const label nInterface = returnReduce(interfaceLabels_.size(), sumOp<label>());
+    label nInterface = 0;
+    if (!fewSyncs_)
+    {
+        maxPlaneVolDefect_ = returnReduce(maxPlaneVolDefect_, maxOp<scalar>());
+        maxPlaneAreaDefect_ = returnReduce(maxPlaneAreaDefect_, maxOp<scalar>());
+        nInterface = returnReduce(interfaceLabels_.size(), sumOp<label>());
+    }
     profilingTrigger pE2("davof::reconstruct::E2 boundary conditions");
 
-    normal_.correctBoundaryConditions();
-    centre_.correctBoundaryConditions();
+    // davofFewSyncs: between the write times only the patches that are not
+    // coupled are evaluated (the ring exchange reads their values); the
+    // coupled values of the planes' fields are read by the face-fraction
+    // corrector alone, so with a corrector every patch is evaluated
+    if (fewSyncs_ && faceFractionCorrector_ == "none" && !mesh_.time().writeTime())
+    {
+        volVectorField::Boundary& nb = normal_.boundaryFieldRef();
+        forAll(nb, patchi)
+        {
+            if (!nb[patchi].coupled()) nb[patchi].evaluate();
+        }
+        volVectorField::Boundary& cb = centre_.boundaryFieldRef();
+        forAll(cb, patchi)
+        {
+            if (!cb[patchi].coupled()) cb[patchi].evaluate();
+        }
+    }
+    else
+    {
+        normal_.correctBoundaryConditions();
+        centre_.correctBoundaryConditions();
+    }
 
     // the boundary values of the diagnostic fields are needed for output only
     if (mesh_.time().writeTime())
@@ -1062,6 +1087,13 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     }
 
     pE2.stop(); profilingTrigger pE3("davof::reconstruct::E3 report");
+    if (fewSyncs_)
+    {
+        maxPlaneVolDefect_ = returnReduce(maxPlaneVolDefect_, maxOp<scalar>());
+        maxPlaneAreaDefect_ = returnReduce(maxPlaneAreaDefect_, maxOp<scalar>());
+        nInterface = returnReduce(interfaceLabels_.size(), sumOp<label>());
+    }
+    normalModel_->endOfReconstruct();
     Info<< "davof: " << nInterface << " interface cells (wispTol " << wispTol_
         << "), ";
     normalModel_->report(Info);
