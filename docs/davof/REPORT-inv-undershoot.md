@@ -87,3 +87,23 @@ A mechanism is named only if one row removes the event while E_shape stays withi
 (my band), and the event's cell and its pass-by-pass trace agree with it. A fix is proposed only
 behind a new key, default off, after the mechanism is named; a fix that adds a bounding pass or a
 second positioning is charged against cost.
+
+## Addendum 1 (2026-12-07, about 14:10, before job iu_j5): the number of bounding passes
+
+Reading of jobs 58219780 to 58219782, 58221147 (judged in the tables file): the event is a cascade
+of the bounding correction along a sheet of trailing cells that all empty in step 59; the summed
+deficit decays by a gain of 0.25 to 0.41 per pass in the DAVOF row (0.11 to 0.27 in plicRDF's).
+Derived: with that gain, twelve passes leave 2.45e-5 x 0.41^6 = 1.2e-7 at most.
+
+| Row | Difference | Ranks | Steps |
+|---|---|---|---|
+| G6xn6 | none (control of this job) | 64 | 1920 |
+| G6xn12 | `nAlphaBounds 12` | 64 | 1920 |
+| PLIC6 | plicRDF, 6 passes (control) | 64 | 1920 |
+| PLIC12 | plicRDF, `nAlphaBounds 12` | 64 | 1920 |
+
+- PU7: G6xn12's run minimum is above -1e-6, PLIC12's above -1e-6. Falsifier: either below -1e-6.
+- PU8: E_shape of G6xn12 within 0.1 % of G6xn6's, of PLIC12 within 1.5 % of PLIC6's (the fork:
+  plicRDF +1.35 % from 3 to 6 passes). Falsifier: outside.
+- PU9: ExecutionTime G6xn12 / G6xn6 and PLIC12 / PLIC6 at most 1.02 (one job, exclusive node,
+  single runs; a pass only runs while a bound is violated). Falsifier: above 1.02.
