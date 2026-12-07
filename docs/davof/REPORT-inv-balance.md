@@ -127,3 +127,24 @@ the processor faces), judged against the same P8 band but not used for the rule.
 S5 jobs: per case one job, 64 ranks, rows PLIC6 and G6xnK, decompositions scotch (control),
 the rule's candidate, simpleX, in this order, profiling on as in all runs of this round.
 P8 applies to S3 simpleZ; for D hier1641 the same band is my prediction (P8D).
+
+## Amendment 2 (2026-12-07, about 13:45, after S3a, before the remaining submissions)
+
+S3a (job 58220272) measured on shear 3D: 16 ranks cost 0.396 (plicRDF) and 0.432 (DAVOF) of the
+CPU hours of 64 ranks. The per-rank profiles show that part of it is not the interface: the
+flux section of the ranks without interface work (minimum over ranks) takes 5.1 s for 65 536
+cells at 64 ranks and 9.4 s for 262 144 cells at 16 ranks, the limiter 3.8 s and 7.8 s: per cell
+the mesh-wide work is about twice as fast at 16 ranks. OpenMPI binds each rank to a NUMA domain
+of 13 cores (8 domains per node, `--report-bindings`): 64 ranks put 8 ranks on each domain, 16
+ranks only 2. On a node that is shared with other jobs (the normal case) the 16-rank run would
+not get that memory bandwidth.
+
+Control added (job rbK, `rb2.sbatch`): both rows at 16 ranks, scotch, with
+`--map-by ppr:8:numa --bind-to core` (8 ranks per NUMA domain, the density of the 64-rank run),
+shear 3D and deformation 3D. P9 (mine): with the packed placement 16 ranks still cost at most
+0.75 of the 64-rank CPU hours for both rows on shear 3D (the interface-balance part of the
+saving); falsifier above 0.9.
+
+To stay within six exclusive jobs, the S5 solver job of the deformation case (amendment 1) is
+dropped; S5 runs on shear 3D only (job rbXS3). The static S2 numbers of the deformation case
+stand as measured.
