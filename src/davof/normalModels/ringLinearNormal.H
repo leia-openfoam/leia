@@ -153,6 +153,10 @@ class ringLinear
         //  m_j . m_k < 0
         bool sameSide_;
 
+        //- ringLinearExcludeSelf (inv-debris, 2026-12-07, default false):
+        //  the cell k is not a member of its own fit (j != k)
+        bool excludeSelf_;
+
         //- Update zoneCPCStencil only when an interface cell is new to it
         bool stencilWhenNew_;
 

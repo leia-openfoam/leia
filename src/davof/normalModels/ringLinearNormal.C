@@ -61,6 +61,7 @@ Foam::davofNormalModels::ringLinear::ringLinear
     gradAlpha_(dict.getOrDefault<Switch>("ringLinearGradAlpha", Switch(false))),
     explicitCentroids_(dict.getOrDefault<Switch>("ringLinearExplicitCentroids", Switch(false))),
     sameSide_(dict.getOrDefault<Switch>("ringLinearSameSide", Switch(false))),
+    excludeSelf_(dict.getOrDefault<Switch>("ringLinearExcludeSelf", Switch(false))),
     stencilWhenNew_(dict.getOrDefault<Switch>("ringLinearStencilWhenNew", Switch(false))),
     stencilKnown_(),
     fewSyncs_(dict.getOrDefault<Switch>("davofFewSyncs", Switch(false))),
@@ -97,6 +98,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
     if (sameSide_)
     {
         Info<< "davof: ringLinear same side on (members with m_j.m_k < 0 skipped)" << endl;
+    }
+
+    if (excludeSelf_)
+    {
+        Info<< "davof: ringLinear exclude self on (the cell is not a member of its own fit)" << endl;
     }
 
     if (stencilWhenNew_)
@@ -321,8 +327,11 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
         ms.clear(); xs.clear(); ws.clear();
         scalar W = 0;
         vector msum(Zero);
+        const label selfIdx =
+            excludeSelf_ ? exchange.globalNumbering().toGlobal(celli) : label(-1);
         for (const label gblIdx : stencil[celli])
         {
+            if (gblIdx == selfIdx) continue;    // ringLinearExcludeSelf
             const vector nk = exchange.getValue(normal, mapN, gblIdx);
             if (!(mag(nk) > 0)) continue;       // holds no plane
             const vector mj = exchange.getValue(mInterface_, mapM, gblIdx);

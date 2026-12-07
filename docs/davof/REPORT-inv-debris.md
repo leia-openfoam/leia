@@ -178,3 +178,38 @@ Two-phase Gw10 (G3xn with `ringLinearKernelWidth 1.0`, i.e. the row G3x of befor
 to 9e-4 against the stored JSu / JGu. Predictions: low cells at 9e-4 at most 1.3 times JSu's (at most 110),
 far cells at most 25, p_rgh iterations over 900 steps within 0.99 to 1.015 of JSu's (JGu 1.037), liquid
 volume at 9e-4 within 0.1 % of JSu's (JGu -0.19 %).
+
+## Round 2 and 4 two-phase outcome (jobs 58221473, 58221828), to 9e-4 against the stored JSu / JGu
+
+| row | low at 9e-4 | far | p_rgh iterations, 900 steps (/ JSu) | Phase-1 volume fraction at 9e-4 |
+|---|---|---|---|---|
+| JSu (round JU) | 85 | 10 | 1 215 172 (1) | 0.00103789 |
+| JGu (round JU) | 165 | 63 | 1 260 697 (1.037) | 0.00103595 |
+| GxN | 217 | 103 | 1 247 281 (1.026) | see tables |
+| Gw10 | 176 | 78 | 1 262 687 (1.039) | 0.0010379 |
+
+- N2 falsified for GxN (217 low cells, 103 far). GxN is rejected.
+- Round 4 falsified for Gw10 (176 low cells, 78 far, 1.039 of the pressure iterations); its liquid volume
+  at 9e-4 equals JSu's to the printed digits (JGu -0.19 %). The frozen testbed (Gw10 1.33 of P there)
+  does not predict the two-phase count: the two-phase coupling changes the velocity the liquid sees.
+- Only the plicRDF normal (GnP) has matched plicRDF in two-phase so far (to 3e-4).
+
+## Round 5 (pre-registered before its build and run)
+
+Candidate `ringLinearExcludeSelf true` (key read by ringLinear, default false, bit-identical when off): the
+cell k is not a member of its own fit (j != k). Mechanism (hypothesis): with kernel width 0.75 the
+cell's own member carries weight g = 1 against exp(-(1/0.75)^2) = 0.17 for a face neighbour one cell
+away (0.37 at width 1.0); in a low-alpha cell beside under-resolved liquid its own m_k (from face
+fractions that one plane cannot reproduce) then sets the normal, the sensitivity of the rejected own
+normal (`cellLocal`) re-enters through the weight, and the plane hands thin liquid to the cross flow.
+Excluding the own member removes that weight without widening the kernel for the other members.
+
+Tests: (a) frozen U, phi of JSu at 9e-4, t = 0 to 9e-4, rows G (inertness of the new binary: must repeat
+214 / 109) and GxS; (b) two-phase GxS from t = 0 to 9e-4; (c) two-phase GnoX from t = 0 to 9e-4 (does
+the near-plicRDF count of GnoX to 3e-4 persist?).
+Predictions: GxS frozen at most 1.3 times P's low cells at 9e-4 (at most 103), at most 20 far.
+GxS two-phase at most 1.3 times JSu's low cells at 9e-4 (at most 110), at most 25 far, p_rgh within 1.015
+of JSu's. Falsifier: GxS two-phase at least 0.8 times JGu (at least 132 low cells). GnoX two-phase
+(information): I expect it to rise towards JGu after 3e-4 as on the frozen testbed (at least 130).
+If GxS holds, it is a candidate only: the advection gates (E_shape, planes, cost) are not run in this
+investigation's budget.
