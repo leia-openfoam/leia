@@ -293,3 +293,36 @@ davof-inv-wisps, `ringLinearNormal.[HC]`.
   row's.
 - **X3** (cost, expected no change from W4 and W6): steps and p_rgh iterations of KX within 3 % of
   K's over 0.12 to 0.26.
+
+## Addendum 4 (2026-12-07, about 20:05, before the last job): verdicts of W7 and W8, round X4
+
+Jobs 58236470 (build, failed: the git-ignored stamp file `leiaStamp_leiaDavof.C` is written by
+`etc/leia-stamp.sh`, which my build script did not call), 58236554 (build, libleiaDavof.so
+26b16db5; the applications are the main clone's, copied, linking the clone's library),
+58236471 (W7 Kr), 58236472 (W7 Pr), 58236579 (W8), 58236690 (gates).
+
+- **V1 held (systematic):** in 0.5 to 0.6 the perturbed realizations give Kr 310 steps / 15 244
+  p_rgh iterations, Pr 283 / 11 887 (Pr within 1.1 % of 280): Kr / Pr 1.095 steps, 1.28 p_rgh
+  (continuous DB2 restarts: 1.15, 1.37). In 0.26 to 0.36: 1.07 / 1.07; 0.36 to 0.5: 1.03 / 1.06.
+  The extra steps and iterations of the DAVOF row after the impact are reproducible over two
+  realizations, while (T2, T3) they sit in the flow state, not in the wisps or in the
+  reconstruction of the window.
+- **X0 held:** key off, the clone's binary reproduces W3's K in every printed number (318 steps,
+  4925 p_rgh iterations, every WISP line), and D_N32 serial E_shape 6.50226869488197690e-03.
+- **X1 neither held nor falsified:** KX's mean seed liquid 1.57e-9 m^3 = 0.54 of K's (band at most
+  0.3; falsifier at least 0.7). Low count at 0.26: 0.64 of K's. The negative weights carry about
+  half of the seeding.
+- **X2 held:** E_shape KX / K: S3_N32 (1 rank) 1.0006, D_N64 (8 ranks) 1.016, M1_2D_N128 (T = 8)
+  band 1.0411e-5 to 1.0496e-5 over 1, 2, 4, 8 ranks against K's 1.2190e-5 to 1.2202e-5 (0.85 to
+  0.86).
+- **X3 held:** KX 322 steps / 5002 p_rgh iterations against K's 318 / 4925 (+1.3 %, +1.6 %).
+
+### Round X4 (last job): the key on the coarse jet
+
+Row JX = round P5's JK (jetU/JGu with the two cost keys) + `ringLinearConvex true`, t = 0 to
+6e-4, 8 ranks, the D0 read-out at 3e-4 and 6e-4; references JK 143 low / 67 far, JSu (plicRDF)
+50 / 0 at 6e-4 (jetC, round P5).
+
+- **X4:** JX's low count at 6e-4 at most 0.75 of JK's (107). Falsifier: at least 0.9 of JK's (129).
+  p_rgh iterations to 6e-4 reported against JK's and JSu's (no prediction; one shared node, counts
+  only).
