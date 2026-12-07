@@ -10178,8 +10178,8 @@ default, decision log 2026-12-03)
    - Reported: the time history of the near ratio, the difference by distance to the coarse cells,
      the oracle cell counts, the wall clock.
    **ORACLE RESULT** (MEASURED 2026-12-05, FE host, tree leia-amr-o 3b508e4b, 16 ranks per arm;
-   `docs/sl-amr/sl-amr-technical-report/data/oracle/or_post.txt`; the per-arm CSV files are still
-   on the run host):
+   `docs/sl-amr/sl-amr-technical-report/data/oracle/`, read-out `or_post.txt` and the per-arm
+   files):
 
    | arm | shape error at T / uniform | near parcels at T | near ratio at t = 2.70 | wall clock |
    |---|---|---|---|---|
@@ -10193,8 +10193,11 @@ default, decision log 2026-12-03)
    - O1 PASS: exact psi below the finest level removes 87 % of the excess (1.313 to 1.041; limit
      1.06) and brings the near parcels to 1.033 (limit 1.11). THE COARSE-REGION DATA ARE THE CAUSE.
    - O2 FALSIFIED: an exact prolongation alone leaves the shape ratio at 1.350 (limit 1.25). It
-     lowers the near-parcel error (1.559 to 1.370), so the prolongation carries a part of the
-     psi error near the interface, but not the shape excess.
+     lowers the near-parcel error at T (1.559 to 1.370), but it RAISES it before (near ratio at
+     t = 2.40 / 2.55 / 2.70 / 2.85: 1.144 / 1.342 / 1.495 / 1.407 against 1.006 / 1.016 / 1.069 /
+     1.161 of the control): exact new cells next to coarse cells with their error are a jump at
+     the level edge (the case "how it could mislead" of the pre-registration). 1 605 928 new
+     cells got the exact value in 1 106 mesh changes.
    - O3: both together 1.036. With exact data outside the band, the band reproduces the uniform
      mesh within 3.6 %: the fit at the 2:1 edge and the transfer are not the cause.
    - With the oracle the far parcels have the uniform error rate in fine cells (0.99, 0.93), and

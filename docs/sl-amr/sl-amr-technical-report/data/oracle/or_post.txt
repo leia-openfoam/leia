@@ -1,9 +1,11 @@
 Read-out of the four oracle arms (STATUS 11.47 U9), printed by the read-out script on the run
 host on 2026-12-05 (tree leia-amr-o, 3b508e4b, 16 ranks per arm, uniform reference diag/r1/uni128).
-The per-arm files (r1_summary.txt, r1_timeseries.csv, r1_late.txt) are on the run host under
-diag/r1/out_or_<arm>/. NOTE: the "new cells 0" of the oracle-call lines is a defect of the
-counting line of the read-out script (it summed the wrong column); the solver log of the arm
-newCells reports the new cells per call (1312 at step 234).
+The per-arm files are in the folders none/, below/, new/, both/ next to this file (copied
+2026-12-07). NOTE: the "new cells 0" of the oracle-call lines below is a defect of the counting
+line of the read-out script (it summed the wrong column). Counted again from the solver logs:
+below: 4318 calls, 686 955 125 cell values below the finest level, 0 new cells;
+new:   1106 calls, 0 below, 1 605 928 new cells;
+both:  4314 calls, 684 330 328 below, 1 121 880 new cells.
 
 == or_none: COMPLETED steps=3200 age=4507 nprocs=16 solver rc=0 2026-12-05T13:42:38Z
 ExecutionTime = 3195.59 s  ClockTime = 3226 s

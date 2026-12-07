@@ -1,0 +1,117 @@
+t = 2.40000: near ratio 1.1436; parcels in a finest cell 1.0000; signed mean e_a -1.998e-03 e_u -2.004e-03; mean (psi_a - psi_u) 5.897e-06, rms 2.308e-03
+    distance to a coarse cell [ 4,  7):    220 parcels, ratio 2.3315, mean |psi_a - psi_u| 3.395e-03, mean|e_u| 1.950e-03
+    distance to a coarse cell [ 7, 10):   2238 parcels, ratio 1.9866, mean |psi_a - psi_u| 2.850e-03, mean|e_u| 1.660e-03
+    distance to a coarse cell [10, 13):  14409 parcels, ratio 1.5472, mean |psi_a - psi_u| 1.769e-03, mean|e_u| 1.821e-03
+    distance to a coarse cell [13, 17):  36835 parcels, ratio 1.0582, mean |psi_a - psi_u| 7.408e-04, mean|e_u| 4.457e-03
+    distance to a coarse cell [17, 31):    894 parcels, ratio 1.0242, mean |psi_a - psi_u| 6.688e-04, mean|e_u| 1.946e-03
+t = 2.43750: near ratio 1.1915; parcels in a finest cell 1.0000; signed mean e_a -1.646e-03 e_u -1.636e-03; mean (psi_a - psi_u) -1.061e-05, rms 2.491e-03
+    distance to a coarse cell [ 4,  7):    402 parcels, ratio 1.4388, mean |psi_a - psi_u| 2.148e-03, mean|e_u| 1.702e-03
+    distance to a coarse cell [ 7, 10):   2456 parcels, ratio 2.2633, mean |psi_a - psi_u| 2.861e-03, mean|e_u| 1.451e-03
+    distance to a coarse cell [10, 13):  14514 parcels, ratio 1.6087, mean |psi_a - psi_u| 1.820e-03, mean|e_u| 1.743e-03
+    distance to a coarse cell [13, 17):  35749 parcels, ratio 1.0923, mean |psi_a - psi_u| 9.588e-04, mean|e_u| 4.014e-03
+    distance to a coarse cell [17, 31):   1465 parcels, ratio 1.0664, mean |psi_a - psi_u| 6.886e-04, mean|e_u| 1.870e-03
+t = 2.47500: near ratio 1.2381; parcels in a finest cell 1.0000; signed mean e_a -1.278e-03 e_u -1.292e-03; mean (psi_a - psi_u) 1.434e-05, rms 2.549e-03
+    distance to a coarse cell [ 1,  4):     53 parcels, ratio 2.1984, mean |psi_a - psi_u| 4.479e-03, mean|e_u| 2.276e-03
+    distance to a coarse cell [ 4,  7):    619 parcels, ratio 2.7133, mean |psi_a - psi_u| 1.651e-03, mean|e_u| 7.320e-04
+    distance to a coarse cell [ 7, 10):   2746 parcels, ratio 2.4276, mean |psi_a - psi_u| 2.211e-03, mean|e_u| 1.042e-03
+    distance to a coarse cell [10, 13):  14559 parcels, ratio 1.5982, mean |psi_a - psi_u| 1.756e-03, mean|e_u| 1.649e-03
+    distance to a coarse cell [13, 17):  34018 parcels, ratio 1.1250, mean |psi_a - psi_u| 1.161e-03, mean|e_u| 3.688e-03
+    distance to a coarse cell [17, 31):   2599 parcels, ratio 1.4794, mean |psi_a - psi_u| 1.875e-03, mean|e_u| 2.171e-03
+t = 2.51250: near ratio 1.2899; parcels in a finest cell 0.9997; signed mean e_a -9.546e-04 e_u -9.670e-04; mean (psi_a - psi_u) 1.571e-05, rms 2.530e-03
+    distance to a coarse cell [ 1,  4):     98 parcels, ratio 2.9940, mean |psi_a - psi_u| 2.535e-03, mean|e_u| 9.460e-04
+    distance to a coarse cell [ 4,  7):    815 parcels, ratio 2.9497, mean |psi_a - psi_u| 1.898e-03, mean|e_u| 7.070e-04
+    distance to a coarse cell [ 7, 10):   2946 parcels, ratio 2.0729, mean |psi_a - psi_u| 1.789e-03, mean|e_u| 9.787e-04
+    distance to a coarse cell [10, 13):  15550 parcels, ratio 1.6184, mean |psi_a - psi_u| 1.755e-03, mean|e_u| 1.711e-03
+    distance to a coarse cell [13, 17):  32731 parcels, ratio 1.1754, mean |psi_a - psi_u| 1.327e-03, mean|e_u| 3.234e-03
+    distance to a coarse cell [17, 31):   2440 parcels, ratio 1.2815, mean |psi_a - psi_u| 1.897e-03, mean|e_u| 2.775e-03
+t = 2.55000: near ratio 1.3421; parcels in a finest cell 0.9997; signed mean e_a -6.844e-04 e_u -6.729e-04; mean (psi_a - psi_u) -7.008e-06, rms 2.457e-03
+    distance to a coarse cell [ 1,  4):    123 parcels, ratio 3.5884, mean |psi_a - psi_u| 3.803e-03, mean|e_u| 1.418e-03
+    distance to a coarse cell [ 4,  7):    953 parcels, ratio 2.2205, mean |psi_a - psi_u| 1.694e-03, mean|e_u| 7.538e-04
+    distance to a coarse cell [ 7, 10):   3618 parcels, ratio 2.2360, mean |psi_a - psi_u| 1.663e-03, mean|e_u| 8.121e-04
+    distance to a coarse cell [10, 13):  15615 parcels, ratio 1.6931, mean |psi_a - psi_u| 1.770e-03, mean|e_u| 1.579e-03
+    distance to a coarse cell [13, 17):  31332 parcels, ratio 1.2171, mean |psi_a - psi_u| 1.429e-03, mean|e_u| 2.947e-03
+    distance to a coarse cell [17, 31):   2939 parcels, ratio 1.2282, mean |psi_a - psi_u| 1.778e-03, mean|e_u| 2.841e-03
+t = 2.58750: near ratio 1.4011; parcels in a finest cell 0.9997; signed mean e_a -4.225e-04 e_u -4.281e-04; mean (psi_a - psi_u) 6.259e-06, rms 2.380e-03
+    distance to a coarse cell [ 1,  4):    150 parcels, ratio 1.4729, mean |psi_a - psi_u| 9.933e-04, mean|e_u| 9.112e-04
+    distance to a coarse cell [ 4,  7):   1067 parcels, ratio 2.7265, mean |psi_a - psi_u| 1.666e-03, mean|e_u| 6.639e-04
+    distance to a coarse cell [ 7, 10):   3969 parcels, ratio 2.6467, mean |psi_a - psi_u| 1.467e-03, mean|e_u| 5.922e-04
+    distance to a coarse cell [10, 13):  15876 parcels, ratio 1.6309, mean |psi_a - psi_u| 1.659e-03, mean|e_u| 1.671e-03
+    distance to a coarse cell [13, 17):  29496 parcels, ratio 1.2836, mean |psi_a - psi_u| 1.574e-03, mean|e_u| 2.603e-03
+    distance to a coarse cell [17, 31):   4021 parcels, ratio 1.3088, mean |psi_a - psi_u| 1.798e-03, mean|e_u| 2.535e-03
+t = 2.62500: near ratio 1.4442; parcels in a finest cell 0.9989; signed mean e_a -1.963e-04 e_u -2.259e-04; mean (psi_a - psi_u) 3.373e-05, rms 2.264e-03
+    distance to a coarse cell [ 1,  4):    223 parcels, ratio 3.6475, mean |psi_a - psi_u| 1.740e-03, mean|e_u| 5.851e-04
+    distance to a coarse cell [ 4,  7):   1187 parcels, ratio 3.9670, mean |psi_a - psi_u| 1.741e-03, mean|e_u| 4.483e-04
+    distance to a coarse cell [ 7, 10):   4384 parcels, ratio 3.0994, mean |psi_a - psi_u| 1.364e-03, mean|e_u| 4.620e-04
+    distance to a coarse cell [10, 13):  15609 parcels, ratio 1.6027, mean |psi_a - psi_u| 1.521e-03, mean|e_u| 1.574e-03
+    distance to a coarse cell [13, 17):  28021 parcels, ratio 1.3283, mean |psi_a - psi_u| 1.642e-03, mean|e_u| 2.416e-03
+    distance to a coarse cell [17, 31):   5110 parcels, ratio 1.3458, mean |psi_a - psi_u| 1.690e-03, mean|e_u| 2.219e-03
+t = 2.66250: near ratio 1.4775; parcels in a finest cell 0.9979; signed mean e_a -5.610e-05 e_u -5.764e-05; mean (psi_a - psi_u) 1.014e-05, rms 2.094e-03
+    distance to a coarse cell [ 1,  4):    328 parcels, ratio 5.3051, mean |psi_a - psi_u| 1.567e-03, mean|e_u| 3.235e-04
+    distance to a coarse cell [ 4,  7):   1206 parcels, ratio 6.1259, mean |psi_a - psi_u| 1.450e-03, mean|e_u| 2.441e-04
+    distance to a coarse cell [ 7, 10):   4223 parcels, ratio 3.5137, mean |psi_a - psi_u| 1.213e-03, mean|e_u| 3.599e-04
+    distance to a coarse cell [10, 13):  15508 parcels, ratio 1.5507, mean |psi_a - psi_u| 1.455e-03, mean|e_u| 1.675e-03
+    distance to a coarse cell [13, 17):  26626 parcels, ratio 1.3768, mean |psi_a - psi_u| 1.585e-03, mean|e_u| 2.154e-03
+    distance to a coarse cell [17, 31):   6591 parcels, ratio 1.3712, mean |psi_a - psi_u| 1.510e-03, mean|e_u| 1.883e-03
+t = 2.70000: near ratio 1.4952; parcels in a finest cell 0.9984; signed mean e_a 7.682e-05 e_u 7.181e-05; mean (psi_a - psi_u) 1.340e-05, rms 1.937e-03
+    distance to a coarse cell [ 1,  4):    303 parcels, ratio 10.1592, mean |psi_a - psi_u| 1.561e-03, mean|e_u| 1.676e-04
+    distance to a coarse cell [ 4,  7):   1081 parcels, ratio 12.7927, mean |psi_a - psi_u| 1.362e-03, mean|e_u| 1.100e-04
+    distance to a coarse cell [ 7, 10):   3880 parcels, ratio 3.8833, mean |psi_a - psi_u| 1.088e-03, mean|e_u| 2.871e-04
+    distance to a coarse cell [10, 13):  16339 parcels, ratio 1.6269, mean |psi_a - psi_u| 1.367e-03, mean|e_u| 1.498e-03
+    distance to a coarse cell [13, 17):  26123 parcels, ratio 1.3751, mean |psi_a - psi_u| 1.487e-03, mean|e_u| 2.067e-03
+    distance to a coarse cell [17, 31):   6782 parcels, ratio 1.3570, mean |psi_a - psi_u| 1.322e-03, mean|e_u| 1.671e-03
+t = 2.73750: near ratio 1.4995; parcels in a finest cell 0.9989; signed mean e_a 1.883e-04 e_u 1.811e-04; mean (psi_a - psi_u) 9.598e-06, rms 1.798e-03
+    distance to a coarse cell [ 1,  4):    351 parcels, ratio 11.1030, mean |psi_a - psi_u| 1.313e-03, mean|e_u| 1.152e-04
+    distance to a coarse cell [ 4,  7):   1040 parcels, ratio 7.6213, mean |psi_a - psi_u| 1.235e-03, mean|e_u| 1.666e-04
+    distance to a coarse cell [ 7, 10):   3379 parcels, ratio 4.2409, mean |psi_a - psi_u| 1.069e-03, mean|e_u| 2.605e-04
+    distance to a coarse cell [10, 13):  17703 parcels, ratio 1.6984, mean |psi_a - psi_u| 1.233e-03, mean|e_u| 1.257e-03
+    distance to a coarse cell [13, 17):  26567 parcels, ratio 1.3799, mean |psi_a - psi_u| 1.388e-03, mean|e_u| 2.038e-03
+    distance to a coarse cell [17, 31):   5498 parcels, ratio 1.2960, mean |psi_a - psi_u| 1.219e-03, mean|e_u| 1.717e-03
+t = 2.77500: near ratio 1.4908; parcels in a finest cell 1.0000; signed mean e_a 2.837e-04 e_u 2.645e-04; mean (psi_a - psi_u) 1.915e-05, rms 1.649e-03
+    distance to a coarse cell [ 1,  4):    185 parcels, ratio 9.9101, mean |psi_a - psi_u| 1.568e-03, mean|e_u| 1.503e-04
+    distance to a coarse cell [ 4,  7):   1026 parcels, ratio 6.6760, mean |psi_a - psi_u| 1.253e-03, mean|e_u| 1.879e-04
+    distance to a coarse cell [ 7, 10):   3187 parcels, ratio 3.8759, mean |psi_a - psi_u| 9.425e-04, mean|e_u| 2.516e-04
+    distance to a coarse cell [10, 13):  18614 parcels, ratio 1.7003, mean |psi_a - psi_u| 1.149e-03, mean|e_u| 1.202e-03
+    distance to a coarse cell [13, 17):  26658 parcels, ratio 1.3793, mean |psi_a - psi_u| 1.228e-03, mean|e_u| 1.934e-03
+    distance to a coarse cell [17, 31):   4926 parcels, ratio 1.2608, mean |psi_a - psi_u| 1.101e-03, mean|e_u| 1.841e-03
+t = 2.81250: near ratio 1.4552; parcels in a finest cell 1.0000; signed mean e_a 3.427e-04 e_u 3.354e-04; mean (psi_a - psi_u) 7.385e-06, rms 1.506e-03
+    distance to a coarse cell [ 1,  4):     21 parcels, ratio 38.4025, mean |psi_a - psi_u| 4.285e-03, mean|e_u| 1.088e-04
+    distance to a coarse cell [ 4,  7):    722 parcels, ratio 7.8302, mean |psi_a - psi_u| 1.438e-03, mean|e_u| 1.739e-04
+    distance to a coarse cell [ 7, 10):   2592 parcels, ratio 4.1259, mean |psi_a - psi_u| 8.841e-04, mean|e_u| 2.239e-04
+    distance to a coarse cell [10, 13):  19635 parcels, ratio 1.6971, mean |psi_a - psi_u| 1.084e-03, mean|e_u| 1.176e-03
+    distance to a coarse cell [13, 17):  26798 parcels, ratio 1.3393, mean |psi_a - psi_u| 1.054e-03, mean|e_u| 1.901e-03
+    distance to a coarse cell [17, 31):   4828 parcels, ratio 1.2164, mean |psi_a - psi_u| 9.404e-04, mean|e_u| 1.842e-03
+t = 2.85000: near ratio 1.4072; parcels in a finest cell 1.0000; signed mean e_a 3.939e-04 e_u 3.816e-04; mean (psi_a - psi_u) 1.231e-05, rms 1.379e-03
+    distance to a coarse cell [ 4,  7):    286 parcels, ratio 10.6639, mean |psi_a - psi_u| 1.446e-03, mean|e_u| 1.300e-04
+    distance to a coarse cell [ 7, 10):   2519 parcels, ratio 4.6578, mean |psi_a - psi_u| 9.534e-04, mean|e_u| 2.089e-04
+    distance to a coarse cell [10, 13):  19924 parcels, ratio 1.7646, mean |psi_a - psi_u| 1.002e-03, mean|e_u| 1.014e-03
+    distance to a coarse cell [13, 17):  26779 parcels, ratio 1.2845, mean |psi_a - psi_u| 9.309e-04, mean|e_u| 2.021e-03
+    distance to a coarse cell [17, 31):   5088 parcels, ratio 1.1608, mean |psi_a - psi_u| 8.262e-04, mean|e_u| 2.097e-03
+t = 2.88750: near ratio 1.3783; parcels in a finest cell 1.0000; signed mean e_a 4.290e-04 e_u 4.147e-04; mean (psi_a - psi_u) 1.435e-05, rms 1.264e-03
+    distance to a coarse cell [ 4,  7):     87 parcels, ratio 36.4684, mean |psi_a - psi_u| 2.308e-03, mean|e_u| 6.160e-05
+    distance to a coarse cell [ 7, 10):   2170 parcels, ratio 5.1981, mean |psi_a - psi_u| 9.031e-04, mean|e_u| 1.684e-04
+    distance to a coarse cell [10, 13):  20648 parcels, ratio 1.7918, mean |psi_a - psi_u| 9.077e-04, mean|e_u| 8.870e-04
+    distance to a coarse cell [13, 17):  26372 parcels, ratio 1.2631, mean |psi_a - psi_u| 8.742e-04, mean|e_u| 2.042e-03
+    distance to a coarse cell [17, 31):   5319 parcels, ratio 1.1499, mean |psi_a - psi_u| 7.935e-04, mean|e_u| 2.430e-03
+t = 2.92500: near ratio 1.3782; parcels in a finest cell 1.0000; signed mean e_a 4.820e-04 e_u 4.702e-04; mean (psi_a - psi_u) 1.187e-05, rms 1.217e-03
+    distance to a coarse cell [ 7, 10):   1449 parcels, ratio 4.0263, mean |psi_a - psi_u| 1.282e-03, mean|e_u| 3.145e-04
+    distance to a coarse cell [10, 13):  21833 parcels, ratio 1.6155, mean |psi_a - psi_u| 8.645e-04, mean|e_u| 1.076e-03
+    distance to a coarse cell [13, 17):  25771 parcels, ratio 1.2876, mean |psi_a - psi_u| 8.327e-04, mean|e_u| 1.868e-03
+    distance to a coarse cell [17, 31):   5543 parcels, ratio 1.1798, mean |psi_a - psi_u| 8.198e-04, mean|e_u| 2.199e-03
+t = 2.96250: near ratio 1.3846; parcels in a finest cell 1.0000; signed mean e_a 5.078e-04 e_u 4.908e-04; mean (psi_a - psi_u) 1.703e-05, rms 1.215e-03
+    distance to a coarse cell [ 7, 10):   1276 parcels, ratio 2.3727, mean |psi_a - psi_u| 1.060e-03, mean|e_u| 5.143e-04
+    distance to a coarse cell [10, 13):  22413 parcels, ratio 1.5723, mean |psi_a - psi_u| 9.103e-04, mean|e_u| 1.100e-03
+    distance to a coarse cell [13, 17):  24957 parcels, ratio 1.3389, mean |psi_a - psi_u| 8.303e-04, mean|e_u| 1.629e-03
+    distance to a coarse cell [17, 31):   5950 parcels, ratio 1.1560, mean |psi_a - psi_u| 7.870e-04, mean|e_u| 2.512e-03
+t = 3.00000: near ratio 1.3705; parcels in a finest cell 1.0000; signed mean e_a 5.171e-04 e_u 4.919e-04; mean (psi_a - psi_u) 2.522e-05, rms 1.347e-03
+    distance to a coarse cell [ 7, 10):    240 parcels, ratio 1.4320, mean |psi_a - psi_u| 1.155e-03, mean|e_u| 2.073e-03
+    distance to a coarse cell [10, 13):  23285 parcels, ratio 1.4743, mean |psi_a - psi_u| 1.027e-03, mean|e_u| 1.162e-03
+    distance to a coarse cell [13, 17):  25104 parcels, ratio 1.3622, mean |psi_a - psi_u| 8.406e-04, mean|e_u| 1.543e-03
+    distance to a coarse cell [17, 31):   5967 parcels, ratio 1.1790, mean |psi_a - psi_u| 7.741e-04, mean|e_u| 2.204e-03
+    lag-1 correlation of psi_a - psi_u along x: 0.6989 (52282 pairs)
+    lag-1 correlation of psi_a - psi_u along y: 0.4020 (52282 pairs)
+    lag-1 correlation of psi_a - psi_u along z: 0.4020 (52282 pairs)
+    correlation of psi_a - psi_u with n_x: -0.024; of |psi_a - psi_u| with |n_x|: -0.000
+    correlation of psi_a - psi_u with n_y: 0.005; of |psi_a - psi_u| with |n_y|: -0.000
+    correlation of psi_a - psi_u with n_z: 0.005; of |psi_a - psi_u| with |n_z|: -0.000
+    centroid of the 10 % largest |psi_a - psi_u| relative to the sphere centre (in R): [0.094 0.334 0.334]
+    10 % largest: mean |n_x| 0.501 |n_y| 0.498 |n_z| 0.498 (isotropic: 0.5)
