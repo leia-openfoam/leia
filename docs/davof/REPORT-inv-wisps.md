@@ -164,3 +164,74 @@ unchanged.
 - **R1** (seeds carry it): KPc / P of the low count at most 1.5 at 0.30 and at 0.36. Falsifier: KPc /
   KP at least 0.8 at 0.36 (the velocity field or the attached wisps carry it).
 - **R2**: Kc / KPc between 1.0 and 1.7 (the loop's own share, as K / KP).
+
+## Addendum 2 (2026-12-07, about 20:00, before rounds W5 and W6): corrections, verdicts of W3 and W4
+
+Jobs 58235022 (W3), 58235023 (W4, failed in the cleaning step: the inletOutlet patch needs phi;
+no run), 58235067 (W4 resubmitted with phi loaded). Binary as before.
+
+**Corrections of addendum 1 (my error):** the table of addendum 1 was generated while row P was
+still running; for P at 0.34 and 0.36 it repeated an earlier line. Complete: P's low count 3829 at
+0.34 and 6132 at 0.36 (DB2's values exactly). Hence KP / P is 4.03 at 0.30, 2.74 at 0.34, **2.34**
+at 0.36 (not 6.72); K / P 5.13, 4.67, **3.68**; W2 stays falsified (above 1.5 at 0.36). P's mean
+wisp lifetime over the whole window is 26 steps (5 ms), not 9; far / low at 0.36 is 0.68, not 0.60;
+the median |U| of P's Courant cell is 22.6 m/s, not 3 to 4: P has the same fast air at the right
+wall after 0.33 s. The statement "K's Courant cell is faster than P's" is withdrawn.
+
+Verdicts:
+
+- **S0 FALSIFIED (restart perturbation):** K restarted at 0.12 gives 3081 low cells at 0.26
+  against DB2's continuous 2939 (+4.8 %); P restarted at 0.12 gives 1682 against 1594 (+5.5 %). A
+  restart at 0.12 is not bit-identical to the continuous run (state not in the written fields);
+  the restart at 0.26 was (W0) because DB2's window 2 itself restarted there. Rows are compared
+  only within one restart.
+- **S1 (normal seeds before the impact): held for the liquid in detached cells, not for the count.**
+  At 0.26 K / KP of the low count 1.73 (held, at least 1.5); KnP / KP 1.45 (outside 0.8 to 1.25,
+  falsifier above 1.5 not fired). Liquid in far cells at 0.26: K 4.3e-9 m^3, KP 6.9e-12, KnP
+  1.3e-11 (K 620 times KP; KnP 1.9 times KP: held). Far cells with alpha above 1e-6 at 0.26: K 23,
+  KP 0, KnP 0, P 0. 88 to 93 % of all low cells before the impact are in (1e-8, 1e-6]: not
+  interface cells at surfCellTol 1e-6, fluxed upwind.
+- **R1 mostly held:** KPc / P 1.63 at 0.30 (above 1.5), 1.35 at 0.36 (held); KPc / KP 0.35 to
+  0.58 (falsifier at least 0.8 not fired). Removing the detached cells of the state at 0.26
+  (22 296 cells, 8.7e-7 of the liquid) removes most of plicRDF's inherited excess.
+- **R2 FALSIFIED:** Kc / KPc 1.18 at 0.27 rising to 2.75 at 0.32, 2.32 at 0.36 (band 1.0 to 1.7):
+  the DAVOF loop re-seeds within 0.04 s after the cleaning (Kc / K 0.62 at 0.30, 0.85 at 0.36).
+- Information: cleaning changes neither steps nor pressure iterations in 0.26 to 0.36 (Kc 515
+  steps, 22 663 iterations against K's 508, 22 559; KPc 541, 23 786 against KP's 542, 23 865).
+  In this window the wisps do not set the time step. In DB2's logs maxAlphaCo is reached in 0 to
+  5 steps of windows 3 and 4 in either row: after the impact the step is set by maxCo (air or
+  liquid velocity), never by the interface Courant number.
+
+Reading (DERIVED from W1 to W4, HYPOTHESIS on the geometry): the ringLinear normal puts liquid
+into detached cells (alpha 1e-6 to 1e-2) before and after the impact, plicRDF's normal in the same
+loop does not; each detached cell then sheds a cloud of cells below surfCellTol (1e-6) that
+isoAdvection fluxes upwind; that cloud is most of the count. plicRDF multiplies seeds it is given
+(KP), but makes few of its own.
+
+### Round W5 (restart at 0.12 from DK, end 0.26): which part of the ring fit seeds
+
+One variable per row against K and KP of W3 (same restart, same binary):
+Kc0 (`ringLinearCorrection false`: the kernel-weighted ring mean of m_j, no linear correction),
+KxF (`ringLinearExplicitCentroids false`), KxC (`ringLinearExplicitCCS true`), Kw10
+(`ringLinearKernelWidth 1.0`), KrA (`normalModel ringArea`), KnPv (`normalModel plicRDF` and
+`positioning vofCutCell`: plicRDF's normal and positioning inside the DAVOF loop).
+Metric: the mean over the window of the far cells with alpha in (1e-6, 1e-2] and of their liquid
+(new table section), and the low count at 0.26.
+
+- **F1**: a row whose change removes the seeding has its mean far-seed liquid within 3 times KP's;
+  a row that does not, within a factor 2 of K's. My expectation (not a prediction with a
+  falsifier): KxF and KxC between the two (they halved the jet's wisps), Kc0 unknown, Kw10 and KrA
+  at K or above, KnPv at KnP.
+- **F2**: KnPv / KnP of the low count at 0.26 within 0.8 to 1.25 (CCS against vofCutCell does not
+  matter for the count).
+
+### Round W6 (restart at 0.5 s, end 0.6 s, two jobs): do the wisps cost steps where DB2 lost them
+
+DB2's window 3 (0.5 to 0.76): DK 1408 steps, DP 1223 (1.15), set by maxCo. Rows K and Kc (cleaned
+as in W4) from DK at 0.5 (job W6a), KP from DK and P from DP at 0.5 (job W6b).
+
+- **T1**: K / P of the steps in 0.5 to 0.6 at least 1.08.
+- **T2** (the wisps drive the step): Kc / K of the steps at most 0.95. Falsifier: at least 0.99 (the
+  wisps do not set the time step; the extra steps come from the velocity field of the state).
+- **T3**: KP / P of the steps: at least 1.08 means the state at 0.5 (velocity) carries the extra
+  steps; within 1.03 means the DAVOF loop makes them.
