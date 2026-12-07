@@ -235,3 +235,61 @@ as in W4) from DK at 0.5 (job W6a), KP from DK and P from DP at 0.5 (job W6b).
   wisps do not set the time step; the extra steps come from the velocity field of the state).
 - **T3**: KP / P of the steps: at least 1.08 means the state at 0.5 (velocity) carries the extra
   steps; within 1.03 means the DAVOF loop makes them.
+
+## Addendum 3 (2026-12-07, about 20:15, before rounds W7 and W8): verdicts of W5 and W6
+
+Jobs 58236017 (W5), 58236018 (W6a), 58236019 (W6b); binary as before.
+
+Mean over 0.12 to 0.26 of the liquid in detached cells with alpha in (1e-6, 1e-2] (the seeds),
+restart at 0.12 from DK (W3 and W5): K 2.89e-9 m^3, KP 5.1e-11, KnP 2.0e-10, P (from DP) 8.9e-11;
+Kc0 (no linear correction) 8.0e-10, Kw10 (width 1.0) 1.35e-9, KxF (positioned centroids)
+2.68e-9, KxC (explicit planes by CCS) 3.86e-9, KrA (ring sum) 4.5e-11, KnPv (plicRDF's normal and
+positioning) 5.1e-11.
+
+- **F1:** no single key brings the seeds to KP's level except replacing the fit: KrA (the ring
+  sum of the m_j, no fit, no kernel, no gradient rule) 4.5e-11, at KP. The linear correction is the
+  largest single part (Kc0: 3.6 times fewer seeds than K, still 16 times KP); the kernel width
+  next (Kw10: 2.1 times fewer); the centroids not at all (KxF, KxC at K). KrA has the most low
+  cells of all rows at 0.26 (3580): cells below 1e-6, not seeds.
+- **F2 FALSIFIED:** KnPv / KnP of the low count at 0.26 = 0.74: with plicRDF's normal, CCS
+  positioning gives 1.34 times the low cells of vofCutCell positioning (KnPv is within 1.08 of
+  KP). The count excess of KnP over KP is the positioning's, the seeds' excess (2.0e-10 against
+  5.1e-11) as well.
+- **T1 held:** K / P of the steps in 0.5 to 0.6 = 322 / 280 = 1.15.
+- **T2 FALSIFIED:** Kc / K = 325 / 322 = 1.01: the wisps do not set the time step (Kc has 0.28 of
+  K's mean low count over the window, the same steps and p_rgh iterations 15 975 against 16 004).
+- **T3:** KP / P = 322 / 280 = 1.15, p_rgh 15 358 / 11 664 = 1.32: plicRDF run from the DAVOF
+  state at 0.5 takes as many steps as DAVOF. The extra steps and pressure iterations after the
+  impact are carried by the flow state, not by the reconstruction inside the window and not by
+  the wisps.
+
+### Round W7 (two jobs): is the extra cost after the impact systematic or one realization
+
+The restart at 0.12 perturbs the run (S0: +5 % low cells at 0.26). Rows Kr (K from DK at 0.12)
+and Pr (P from DP at 0.12), each run to 0.6 s; steps and p_rgh iterations counted in 0.26 to 0.36,
+0.36 to 0.5 and 0.5 to 0.6 and compared with the continuous DB2 rows (0.5 to 0.6: K 322, P 280
+from the restarts W6).
+
+- **V1** (systematic): Kr / Pr of the steps in 0.5 to 0.6 at least 1.08 and Pr within 5 % of 280.
+  Falsifier (one realization): Pr differs from 280 by more than 10 %, or Kr / Pr below 1.03.
+
+### Round W8 (after a build of the clone): key `ringLinearConvex` (default false)
+
+Mechanism to test (DERIVED from F1: the linear correction is the largest part): the fit's weights
+1/W - (q_j - qbar).y become negative where x_k lies off the cloud of the ring's centroids (a
+low-alpha cell beside a curved or thin interface); the fit then extrapolates the normal field
+beyond the ring and turns the plane of the cell towards the air, so that its liquid is fluxed
+away from the interface. The key clips the weights at zero: the normal is a non-negative
+combination of the ring's area vectors g_j m_j (one rule, no parameter). Code: branch
+davof-inv-wisps, `ringLinearNormal.[HC]`.
+
+- **X0** (inertness): with the key off the clone's binary reproduces W3's K (every WISP line equal)
+  and D_N32 serial E_shape 6.50226869488197690e-03.
+- **X1**: KX (K + `ringLinearConvex true`, restart at 0.12 from DK, end 0.26) has mean seed liquid
+  at most 0.3 of K's (2.89e-9). Falsifier: at least 0.7 of K's (the negative weights are not the
+  mechanism).
+- **X2** (only if X1 holds): E_shape of the current row with the key on, S3_N32, D_N64 and
+  M1_2D_N128 (T = 8, band over the rank counts as rounds Q and P5), at most 1.05 of the current
+  row's.
+- **X3** (cost, expected no change from W4 and W6): steps and p_rgh iterations of KX within 3 % of
+  K's over 0.12 to 0.26.
