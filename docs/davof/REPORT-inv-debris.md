@@ -213,3 +213,28 @@ of JSu's. Falsifier: GxS two-phase at least 0.8 times JGu (at least 132 low cell
 (information): I expect it to rise towards JGu after 3e-4 as on the frozen testbed (at least 130).
 If GxS holds, it is a candidate only: the advection gates (E_shape, planes, cost) are not run in this
 investigation's budget.
+
+## Round 5 outcome and the verdicts (jobs 58222401, 58222410, 58222419; lib 687ac9f3)
+
+- Inertness of lib 687ac9f3: frozen G repeats 214 / 109 at 9e-4: held.
+- GxS frozen 143 / 49 (prediction at most 103 / 20): falsified. GxS two-phase 151 low / 61 far at 9e-4,
+  p_rgh 1.0325 of JSu: the falsifier (at least 132) fired. GxS is rejected.
+- GnoX two-phase to 9e-4 (information): 111 low / 26 far (JSu 85 / 10, JGu 165 / 63), p_rgh iterations
+  1 223 528 = 1.007 of JSu (JGu 1.037), Phase-1 volume fraction 0.00103789 = JSu's (JGu 0.00103595).
+  My expectation (at least 130) is falsified in the favourable direction. On the frozen testbed GnoX did not
+  help (195 against G's 214): the frozen testbed does not rank two-phase rows.
+
+Answer (measured on this case, 100 x 50 x 50, 8 ranks, to 9e-4):
+1. The excess comes from the ringLinear normal. With DAVOF's selection, CCS positioning, face-fraction
+   predictor and davofInterIsoFoam's coupling unchanged and the plicRDF normal (GnP), every count equals
+   plicRDF's. Within the ring fit, the explicit centroids (`ringLinearExplicitCentroids true`) carry most
+   of the two-phase excess and of the additional pressure iterations: with positioned centroids the low
+   cells are 1.31 of plicRDF's instead of 1.94, the p_rgh iterations 1.007 instead of 1.037, the liquid
+   volume equal to plicRDF's at 9e-4. The gradient rule is indispensable (without it 16 845 low cells at
+   3e-4). Narrower kernel, own member, Newton-moved centroids: tested, no two-phase gain.
+2. Not specific to the coupling: alpha and alpha_f stay paired over the outer correctors (printed digits,
+   2700 steps), GnP in the same solver equals plicRDF, and frozen-velocity advection shows the excess.
+3. No new key removes the excess. The existing key (positioned centroids) reduces it to 1.3 of plicRDF on
+   the jet; it reverses the decision of 2026-12-05 ("keep explicit centroids") and costs one CCS positioning
+   per interface cell; its effect on E_shape and cost in the advection matrix (G3xn-type width 0.75 with
+   positioned centroids) and on the dam break is not measured here. Tomislav's decision.
