@@ -10211,3 +10211,43 @@ default, decision log 2026-12-03)
    is wrong by 4 to 17 times the uniform error, not because of the merge map, the prolongation or
    the edge fit. A fix must make the coarse-region psi accurate where the fine stencils and the
    returning interface read it, or keep those cells fine. OPEN (supervisor decision): which.
+10. **Route 2, pre-registered** (supervisor 2026-12-07: "Route 2, pre-register it and run"): psi
+   in the cells below the finest level is not transported; it is the extension of the psi of the
+   finest cells. New family `slFarField` (inert default `transported`; composition root in both
+   semi-Lagrangian solvers, before the band) and the candidate `bandExtension`: layer by layer
+   outward from the finest cells (cell-point-cell layers, point sums synchronised over the
+   processors), each cell takes the mean of the Taylor values of the cells of the layer before;
+   `farFieldOrder 1` linear (gradient carried), `2` quadratic in the first layer and linear
+   beyond; `farFieldInterval` 1 (every step) or 3 (the adaptation steps); a sign guard with a
+   counter. The finest cells are not changed. The oracle arm `belowFinest` is the ideal of this
+   candidate: the same cell set with the exact psi (1.041).
+   DERIVED before the run (1D, three-point quadratic interpolation at the upwind foot, Courant
+   number 0.3): where the flow ENTERS the band, a coarse value that is an extrapolation of the
+   fine cells makes the edge cell an extrapolating update. Its gain of the cell-to-cell mode is
+   2.38 (quadratic extrapolation), 1.60 (linear), 1.21 (constant); the interior gain is 0.82.
+   This is the inflow boundary without data of the negative log (2026-11-30, 2026-12-01). In the
+   candidate the extension uses the derivatives of the weighted least-squares fit, and the fit
+   gradient of the cell-to-cell mode is zero by symmetry, so order 1 feeds that mode back with
+   about zero amplitude, while order 2 feeds its fitted curvature back.
+   Case: the R1 / oracle case (deformation, finest 1/128, guard 5, coarsening on, fixed step
+   3/3200, 16 ranks), four arms: order 1 or 2, interval 1 or 3; control and oracle from U9.
+   BASELINE: shape error at T 1.313 times the uniform mesh (near parcels 1.559); oracle 1.041.
+   PRE-REGISTERED (before the build):
+   - E0 inertness: the default `transported` is bit-identical to the tree before the change, on
+     the kinematic and the two-phase gate case.
+   - E1 PREDICTION (stability): the arms of order 1 complete with a near-parcel ratio <= 1.10 at
+     every written time up to t = 2.25 (control: at most 1.047); the arm (order 2, interval 1)
+     does not (noise from the inflow part of the level edge).
+   - E2 PREDICTION (accuracy): the best arm has a shape ratio at T <= 1.10 (two thirds of the
+     excess removed; the oracle bound is 1.04). EFFECT SIZE: the extension makes one extrapolation
+     error over at most two fine cells per layer and event, O(h^3) for order 2 and O(h^2) for
+     order 1, instead of a transport error that accumulates at 5 times the uniform rate.
+   - FALSIFIED (route 2 in this form): every arm has a shape ratio >= 1.25, or no arm is stable.
+     If order 1 is stable but >= 1.25 and order 2 is accurate until it becomes noisy, the result
+     is "the extension needs a stable second-order inflow closure" (the wall treatment is the
+     pattern), not "route 2 fails".
+   - HOW IT COULD PASS FOR THE WRONG REASON: one case, one fixed step. A pass is repeated with the
+     CFL law on the ladder 1/64, 1/128, 1/256 against the uniform mesh, and on the three droplets
+     (their psi stays close to a distance; the extension must not change them beyond 1 %).
+   - Reported: the time history of the near ratio, the difference by distance to the coarse
+     cells, the counters (cells, layers, sign guards), the wall clock.

@@ -447,6 +447,13 @@ SL_COARSENING_RULE always; // levelSet.semiLagrangian.coarseningRule (2026-12-04
                         // config/slAmr/amrCoarsenDetailB16B32.yaml; a candidate).
 SL_COARSENING_DETAIL_RATIO 0.1; // levelSet.semiLagrangian.coarseningDetailRatio, read ONLY by the
                         // rule detail; one global dimensionless constant, swept 0.03 / 0.1 / 0.3.
+SL_FAR_FIELD transported; // levelSet.semiLagrangian.farField (2026-12-07): psi in the cells below
+                        // the finest level. transported = the transported psi (inert, every run
+                        // before); bandExtension = the extension of the psi of the finest cells,
+                        // layer by layer (route 2, STATUS 11.47 U10; a candidate).
+SL_FAR_FIELD_ORDER 1;   // levelSet.semiLagrangian.farFieldOrder, read ONLY by bandExtension: 1 | 2.
+SL_FAR_FIELD_INTERVAL 1; // levelSet.semiLagrangian.farFieldInterval, read ONLY by bandExtension:
+                        // applied at the time indices that are multiples of it.
 SL_MESH_TRANSFER none;  // levelSet.semiLagrangian.meshTransfer: none | quadraticFit (psi on
                         // new child cells and merged cells from the quadratic fit, exact
                         // for a quadratic field). Read on a dynamic mesh only.

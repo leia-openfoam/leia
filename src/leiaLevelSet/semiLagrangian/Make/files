@@ -39,6 +39,8 @@ meshTransfer/slQuadraticFitMeshTransfer.C
 meshTransfer/slRefinementBand.C
 meshTransfer/slCoarseningRule.C
 meshTransfer/slDetailCoarseningRule.C
+meshTransfer/slFarField.C
+meshTransfer/slBandExtensionFarField.C
 meshTransfer/slInterfaceAndWallsRefinementBand.C
 meshTransfer/slInterfaceGradedRefinementBand.C
 meshTransfer/slInterfaceGradedAndWallsRefinementBand.C

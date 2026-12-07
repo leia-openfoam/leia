@@ -51,6 +51,7 @@ Description
 #include "slMeshTransfer.H"
 #include "slRefinementBand.H"
 #include "slCoarseningRule.H"
+#include "slFarField.H"
 #include "levelSetImplicitSurfaces.H"
 #include "profile.H"
 #include "labelIOList.H"
@@ -250,6 +251,7 @@ int main(int argc, char *argv[])
         // the same. A static mesh returns false, and none of the blocks runs.
         if (dynamicMesh)
         {
+            farField->apply(psi);          // `transported`: inert
             applyOracle(false);            // diagnostic; `oracle none` does nothing
             if (oracleNewCells)
             {

@@ -340,6 +340,10 @@ levelSet
         // Which merges of the band the mesh may do (2026-12-04): always (inert) | detail
         coarseningRule      @!SL_COARSENING_RULE!@;
         coarseningDetailRatio @!SL_COARSENING_DETAIL_RATIO!@;
+        // psi in the cells below the finest level (2026-12-07): transported (inert) | bandExtension
+        farField            @!SL_FAR_FIELD!@;
+        farFieldOrder       @!SL_FAR_FIELD_ORDER!@;
+        farFieldInterval    @!SL_FAR_FIELD_INTERVAL!@;
 
         // Reconstruction stencil: point = cell-point-cell (default; required on
         // hex), face = cell-face-cell (polyhedra only -- compact, ~3-4x smaller).

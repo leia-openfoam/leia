@@ -16,11 +16,15 @@ autoPtr<slRefinementBand> refinementBand;
 //                   fvSolution levelSet.semiLagrangian.coarseningRule; default `always`,
 //                   inert; 2026-12-04).
 autoPtr<slCoarseningRule> coarseningRule;
+//   farField        psi in the cells below the finest level (family slFarField, fvSolution
+//                   levelSet.semiLagrangian.farField; default `transported`, inert; 2026-12-07).
+autoPtr<slFarField> farField;
 if (slDynamicMesh)
 {
     meshTransfer = slMeshTransfer::New(mesh);
     refinementBand = slRefinementBand::New(mesh);
     coarseningRule = slCoarseningRule::New(mesh);
+    farField = slFarField::New(mesh);
     Info<< "Dynamic mesh: refinementBand " << refinementBand->type()
         << ", meshTransfer " << meshTransfer->type() << nl << endl;
 }

@@ -82,6 +82,7 @@ Description
 #include "syncTools.H"
 #include "slRefinementBand.H"
 #include "slCoarseningRule.H"
+#include "slFarField.H"
 #include "levelSetImplicitSurfaces.H"
 #include "profile.H"
 #include "IOobjectList.H"
@@ -368,6 +369,7 @@ int main(int argc, char *argv[])
                 // transfer of psi needs, before the mesh changes.
                 if (slDynamicMesh)
                 {
+                    farField->apply(psi);
                     refinementBand->calc(psi);
                     coarseningRule->apply(psi, refinementBand->bandRef());
                     meshTransfer->store(psi);
