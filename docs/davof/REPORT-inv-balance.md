@@ -111,3 +111,19 @@ The recommended option is the one with the largest measured CPU-hour reduction f
 keeps E_shape within P0's band and needs no rule in the method. A rank count or a decomposition is
 a run setting, not a method change: it changes both rows; how it is reported (equal ranks, or each
 row at its cheapest rank count) is Tomislav's decision. Thresholds and bands in this file are mine.
+
+## Amendment 1 (2026-12-07, about 13:40, before S5 is submitted)
+
+S1/S2 are read (jobs 58220270, 58220271). Processor faces in total (scotch = 1): S3 simpleX and
+simpleY 6.77, simpleZ 3.39, hier1641 1.93, hier881 1.50; D simpleX/Y/Z 5.43, hier1641 1.55.
+Time-mean lambda relative to scotch: S3 simpleX 0.22, simpleY 0.23, simpleZ 0.30, hier1641 0.44;
+D simpleX 0.18, simpleY/Z 0.19, hier1641 0.49.
+
+By the rule of S5 (lowest time-mean lambda with at most five times the processor faces):
+S3 -> simpleZ (64 slabs normal to z), D -> hier1641 (16 4 1). The five-fold limit was my guess,
+not a measurement; I add simple (64 1 1) as an information row in both cases (6.8 and 5.4 times
+the processor faces), judged against the same P8 band but not used for the rule.
+
+S5 jobs: per case one job, 64 ranks, rows PLIC6 and G6xnK, decompositions scotch (control),
+the rule's candidate, simpleX, in this order, profiling on as in all runs of this round.
+P8 applies to S3 simpleZ; for D hier1641 the same band is my prediction (P8D).
