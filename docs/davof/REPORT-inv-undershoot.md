@@ -107,3 +107,49 @@ Derived: with that gain, twelve passes leave 2.45e-5 x 0.41^6 = 1.2e-7 at most.
   plicRDF +1.35 % from 3 to 6 passes). Falsifier: outside.
 - PU9: ExecutionTime G6xn12 / G6xn6 and PLIC12 / PLIC6 at most 1.02 (one job, exclusive node,
   single runs; a pass only runs while a bound is violated). Falsifier: above 1.02.
+
+Correction: the addendum's heading says "about 14:10"; it was committed at 13:44 cluster time
+(1d5d2448), before job 58221434 was submitted.
+
+## Verdicts (2026-12-07, tables `REPORT-inv-undershoot-tables.md`; jobs 58219780 to 58219782, 58221147, 58221434)
+
+- PU0 held: U64s equals round N's G6xn_r1 in all 64 steps; G6xn6 and PLIC6 (new library 278ffa40)
+  equal round N (ad41430e) in all 1920 steps.
+- PU1 held: 1, 8 and 64 ranks give -2.453587e-05 at step 59 (7 digits) although the series differ
+  at round-off from step 1 or 2. Processor-boundary face fractions are not the mechanism.
+- PU2 held (0 of 64 steps differ).
+- PU3 held in two clauses (alpha_58 = 5.2e-3; a surface cell), the processor clause was not
+  evaluated (my locator script needed numpy, which the cluster's python lacks; made moot by PU1).
+  Detail: the cell of the minimum is not negative before the bounding; it goes negative through
+  the corrections of its upwind neighbours.
+- PU4 falsified: before the bounding DAVOF's step-59 minimum is -9.6e-4, plicRDF's -3.8e-3; the
+  pass-1 deficit summed over 64 steps is 0.83 cell volumes for DAVOF and 1.03 for plicRDF. The
+  violation is not larger in DAVOF. The difference is in the redistribution: the summed deficit
+  entering passes 3 to 6 decays by 0.25 to 0.41 per pass in DAVOF and 0.11 to 0.27 in plicRDF; 9
+  of 64 DAVOF steps still carry more than 1e-6 into pass 6, one plicRDF step.
+- PU5 held: G6xnP (plicRDF's normal in the DAVOF loop) has no early event and a run minimum of
+  -9.0e-7; G6n -2.47e-5 and G6xng -2.45e-5 at step 59. G6xng's run minimum is the known late debris
+  of the rule switched off (-1.06e-3). G6xnP's E_shape is 1.45 times G6xn's: the control removes
+  the event together with DAVOF's accuracy, it is not a fix.
+- PU6 held: 8 ranks over the whole run, -2.4536e-5 at step 59; E_shape 4.7214e-4 against
+  4.7193e-4 at 64 ranks.
+- PU7 held: run minimum G6xn12 -3.3e-14, PLIC12 -1.0e-13 (all 1920 steps).
+- PU8 falsified for DAVOF (E_shape +0.59 %, predicted within 0.1 %), held for plicRDF (-0.001 %).
+  E_shape G6xn12 / PLIC12 = 0.687 (6 passes: 0.683).
+- PU9 held: ExecutionTime 176.8 / 174.8 s (1.012) and 328.2 / 325.8 s (1.007), single runs in one
+  job on one exclusive node.
+
+Mechanism (derived from isoAdvectionTemplates.C and measured in the pass-by-pass trace of step 59):
+the trailing face of the body, normal about (0.99, 0.09, 0.09), nearly parallel to the mesh plane
+x = 33/128, leaves the cell layer i = 32 along a diagonal line of cells. In the DAVOF row these
+cells hold 3e-4 to 2.8e-2 at step 58 and all are empty at the end of step 59; each overfluxes by up
+to 0.3 % of its content (-7.5e-5, -9.4e-5). boundFlux reduces a cell's outflow on its downwind faces
+that carry liquid in proportion to |phi|: about 58 % through +x into the full layer, about 42 %
+through the lateral face into the next cell of the same line, which is empty too and goes
+negative. The deficit runs along the line and loses a factor 1.3 to 2 per pass; six passes leave
+-2.45e-5. In plicRDF's run the same cells keep 2.4e-4 to 5.9e-4 after step 59 and absorb the
+corrections; they empty one step later from a content ten times smaller.
+
+Hypothesis, not tested: that DAVOF empties the trailing layer in one step more often than plicRDF
+because it leaves smaller residuals behind a receding face (alpha_58 5.2e-3 against 1.2e-2 in the
+same cell). The sample is two events (steps 46 and 59).
