@@ -93,6 +93,17 @@ class isoAdvectorScheme
         //- planes | interpolate: how the face fractions are set after the advection (planes: the clip by the translated planes of the step's reconstruction; interpolate: the linear interpolation of the new alpha on every face, to be followed by the face-fraction corrector, so that alpha_f is a function of alpha alone)
         word predictor_;
 
+        //- davofCoupledFaceRule halfSum | owner: the value of a processor
+        //  face of the planes predictor. halfSum (default): the half-sum of
+        //  the two sides' values. owner: the value of the side whose cell has
+        //  the smaller undecomposed index (the owner of the face in the
+        //  undecomposed mesh, whose upwind decision and clip a serial run
+        //  takes)
+        word coupledRule_;
+
+        //- The undecomposed cell index (coupledRule_ owner), set on first use
+        labelList origIndex_;
+
 
     // Private Member Functions
 

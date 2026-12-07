@@ -172,6 +172,17 @@ class ringLinear
         //- The cells the kept exchange pattern was set up for
         boolList zonePlus_;
 
+        //- ringLinearStencilOrder none | ascending | descending: the ring
+        //  members of every cell are summed in the order of their cell
+        //  index in the undecomposed mesh (cellProcAddressing), so that the
+        //  fit's sums do not depend on the decomposition or on the zone the
+        //  stencil was built for (none: zoneCPCStencil's order, the default)
+        word stencilOrder_;
+
+        //- The undecomposed cell index of every cell (as a scalar field for
+        //  zoneDistribute), set on first use
+        autoPtr<volScalarField> origIndexPtr_;
+
         //- The pass of the last fit and whether its counters are still local
         label lastPass_;
         bool countersLocal_;

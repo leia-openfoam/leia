@@ -24,6 +24,8 @@ License
 #include "syncTools.H"
 #include "profiling.H"
 #include "bitSet.H"
+#include "processorPolyPatch.H"
+#include "davofOriginalCellIndex.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -51,13 +53,27 @@ Foam::isoAdvectorScheme::isoAdvectorScheme
     davofAdvectionScheme(typeName, alpha1, phi, U),
     iso_(alpha1, phi, U),
     davofPtr_(nullptr),
-    predictor_(modelDict().getOrDefault<word>("faceFractionPredictor", "planes"))
+    predictor_(modelDict().getOrDefault<word>("faceFractionPredictor", "planes")),
+    coupledRule_(modelDict().getOrDefault<word>("davofCoupledFaceRule", "halfSum")),
+    origIndex_()
 {
     if (predictor_ != "planes" && predictor_ != "interpolate")
     {
         FatalErrorInFunction
             << "faceFractionPredictor " << predictor_ << ": planes | interpolate"
             << exit(FatalError);
+    }
+    if (coupledRule_ != "halfSum" && coupledRule_ != "owner")
+    {
+        FatalErrorInFunction
+            << "davofCoupledFaceRule " << coupledRule_ << ": halfSum | owner"
+            << exit(FatalError);
+    }
+    if (coupledRule_ == "owner")
+    {
+        Info<< "isoAdvector: davofCoupledFaceRule owner (a processor face"
+            << " takes the value of the side with the smaller undecomposed"
+            << " cell index)" << endl;
     }
     Info<< "isoAdvector: OpenFOAM's isoAdvection (libgeometricVoF) with the"
         << " reconstruction scheme " << iso_.surf().type() << endl;
@@ -194,6 +210,23 @@ void Foam::isoAdvectorScheme::predictFaceFractions()
     syncTools::swapBoundaryFaceList(mesh, uB);
     syncTools::swapBoundaryFaceList(mesh, aB);
     syncTools::swapBoundaryFaceList(mesh, fB);
+    // davofCoupledFaceRule owner: the undecomposed index of the remote cell
+    const bool ownerRule = (coupledRule_ == "owner");
+    labelList oB;
+    label nZeroPhi = 0;
+    if (ownerRule)
+    {
+        if (origIndex_.size() != mesh.nCells())
+        {
+            origIndex_ = davofOriginalCellIndex(mesh);
+        }
+        oB.setSize(nBnd);
+        for (label bfi = 0; bfi < nBnd; ++bfi)
+        {
+            oB[bfi] = origIndex_[own[nInt + bfi]];
+        }
+        syncTools::swapBoundaryFaceList(mesh, oB);
+    }
 
     const polyBoundaryMesh& pbm = mesh.boundaryMesh();
     pP2.stop(); profilingTrigger pP3("predictFaceFractions::boundary faces and sync");
@@ -219,6 +252,12 @@ void Foam::isoAdvectorScheme::predictFaceFractions()
                   ? value(facei, ic[o], nrm[o], ctr[o], Uc[o], aIn[o], icR, nB[bfi], cB[bfi], uB[bfi])
                   : value(facei, icR, nB[bfi], cB[bfi], uB[bfi], aB[bfi], ic[o], nrm[o], ctr[o], Uc[o]);
                 both[bfi] = v;
+                if (ownerRule && isA<processorPolyPatch>(pp))
+                {
+                    if (pphi[i] == 0) ++nZeroPhi;
+                    // only the undecomposed owner's side contributes
+                    if (!(origIndex_[o] < oB[bfi])) both[bfi] = 0;
+                }
                 coupledSet.set(bfi);
             }
             else
@@ -241,12 +280,22 @@ void Foam::isoAdvectorScheme::predictFaceFractions()
             if (!pp.coupled()) continue;
             fvsPatchScalarField& pf = af.boundaryFieldRef()[patchi];
             if (pf.size() != pp.size()) continue;
+            const bool takeOne = ownerRule && isA<processorPolyPatch>(pp);
             forAll(pp, i)
             {
                 const label bfi = pp.start() + i - nInt;
-                if (coupledSet.test(bfi)) pf[i] = 0.5*both[bfi];
+                if (coupledSet.test(bfi))
+                {
+                    pf[i] = takeOne ? both[bfi] : 0.5*both[bfi];
+                }
             }
         }
+    }
+    if (ownerRule)
+    {
+        Info<< "isoAdvector: davofCoupledFaceRule owner: processor faces of"
+            << " interface cells with zero flux (counted on each side) "
+            << returnReduce(nZeroPhi, sumOp<label>()) << endl;
     }
     Info<< "isoAdvector: face fractions from the translated planes on "
         << returnReduce(nPlane, sumOp<label>()) << " faces, from alpha on "

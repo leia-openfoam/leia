@@ -32,6 +32,9 @@ License
 #include "profiling.H"
 #include "profilingTrigger.H"
 #include "leastSquareGrad.H"
+#include "davofOriginalCellIndex.H"
+#include "calculatedFvPatchFields.H"
+#include <algorithm>
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -66,6 +69,8 @@ Foam::davofNormalModels::ringLinear::ringLinear
     fewSyncs_(dict.getOrDefault<Switch>("davofFewSyncs", Switch(false))),
     commReuse_(dict.getOrDefault<Switch>("ringLinearCommPatternReuse", Switch(false))),
     zonePlus_(),
+    stencilOrder_(dict.getOrDefault<word>("ringLinearStencilOrder", "none")),
+    origIndexPtr_(nullptr),
     lastPass_(0),
     countersLocal_(false),
     nGradAlpha_(0),
@@ -112,6 +117,23 @@ Foam::davofNormalModels::ringLinear::ringLinear
     if (fewSyncs_)
     {
         Info<< "davof: ringLinear reductions of the fit deferred to the end of the reconstruction" << endl;
+    }
+
+    if
+    (
+        stencilOrder_ != "none"
+     && stencilOrder_ != "ascending"
+     && stencilOrder_ != "descending"
+    )
+    {
+        FatalIOErrorInFunction(dict)
+            << "ringLinearStencilOrder " << stencilOrder_
+            << ": none | ascending | descending" << exit(FatalIOError);
+    }
+    if (stencilOrder_ != "none")
+    {
+        Info<< "davof: ringLinear ring members summed in " << stencilOrder_
+            << " order of the undecomposed cell index" << endl;
     }
 }
 
@@ -254,6 +276,81 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     const DynamicField<label>& labels = scheme_.interfaceLabels();
     const vectorField& C = mesh_.cellCentres();
 
+    // ringLinearStencilOrder: the ring of a cell in the order of the
+    // undecomposed cell index of its members (independent of the
+    // decomposition and of the zone zoneCPCStencil built the stencil for)
+    const bool ordered = (stencilOrder_ != "none");
+    const bool descending = (stencilOrder_ == "descending");
+    Map<scalar> mapO;
+    if (ordered)
+    {
+        if (!origIndexPtr_)
+        {
+            origIndexPtr_.reset
+            (
+                new volScalarField
+                (
+                    IOobject
+                    (
+                        "davofOrigCellIndex",
+                        mesh_.time().timeName(),
+                        mesh_,
+                        IOobject::NO_READ,
+                        IOobject::NO_WRITE,
+                        IOobject::NO_REGISTER
+                    ),
+                    mesh_,
+                    dimensionedScalar(dimless, Zero),
+                    calculatedFvPatchScalarField::typeName
+                )
+            );
+            const labelList id(davofOriginalCellIndex(mesh_));
+            scalarField& f = origIndexPtr_->primitiveFieldRef();
+            forAll(id, celli)
+            {
+                f[celli] = scalar(id[celli]);
+            }
+            origIndexPtr_->correctBoundaryConditions();
+        }
+        mapO = exchange.getDatafromOtherProc(zone, *origIndexPtr_);
+    }
+    labelList ordRing;
+    DynamicList<std::pair<scalar, label>> keyed(32);
+    auto ringOf = [&](const label celli) -> const labelList&
+    {
+        if (!ordered) return stencil[celli];
+        // the cell itself stays first (zoneCPCStencil puts it first)
+        const label own = exchange.globalNumbering().toGlobal(celli);
+        keyed.clear();
+        for (const label gblIdx : stencil[celli])
+        {
+            const scalar key =
+                (gblIdx == own)
+              ? (descending ? GREAT : -GREAT)
+              : exchange.getValue(*origIndexPtr_, mapO, gblIdx);
+            keyed.append(std::pair<scalar, label>(key, gblIdx));
+        }
+        std::sort
+        (
+            keyed.begin(),
+            keyed.end(),
+            [descending]
+            (
+                const std::pair<scalar, label>& a,
+                const std::pair<scalar, label>& b
+            )
+            {
+                return descending ? (a.first > b.first) : (a.first < b.first);
+            }
+        );
+        ordRing.resize(keyed.size());
+        forAll(keyed, j)
+        {
+            ordRing[j] = keyed[j].second;
+        }
+        return ordRing;
+    };
+
     const bool is2D = (mesh_.nGeometricD() == 2);
     vector e(Zero);
     if (is2D)
@@ -284,12 +381,13 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     {
         const label celli = labels[i];
         const point xk = (mag(normal[celli]) > 0) ? centre[celli] : C[celli];
+        const labelList& ring = ringOf(celli);
 
         if (gradAlpha_)
         {
             scalar aMin = GREAT;
             scalar aMax = -GREAT;
-            for (const label gblIdx : stencil[celli])
+            for (const label gblIdx : ring)
             {
                 const scalar aj = exchange.getValue(alpha1, mapA, gblIdx);
                 aMin = min(aMin, aj);
@@ -299,7 +397,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
             {
                 gcs.clear();
                 gas.clear();
-                for (const label gblIdx : stencil[celli])
+                for (const label gblIdx : ring)
                 {
                     gcs.append(exchange.getValue(mesh_.C(), mapCC, gblIdx));
                     gas.append(exchange.getValue(alpha1, mapA, gblIdx));
@@ -321,7 +419,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
         ms.clear(); xs.clear(); ws.clear();
         scalar W = 0;
         vector msum(Zero);
-        for (const label gblIdx : stencil[celli])
+        for (const label gblIdx : ring)
         {
             const vector nk = exchange.getValue(normal, mapN, gblIdx);
             if (!(mag(nk) > 0)) continue;       // holds no plane
