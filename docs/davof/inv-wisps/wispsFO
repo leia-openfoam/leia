@@ -1,0 +1,182 @@
+// inv-wisps: per-step read-out of the low-alpha cells (wisps) and of the
+// cell that sets the Courant number. Appended to system/controlDict of the
+// restart rows. Parallel: the two face rings are formed with the neighbour
+// values across processor faces. Read-only on the fields.
+functions
+{
+    wisps
+    {
+        type            coded;
+        libs            (utilityFunctionObjects);
+        name            wispsW1;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;
+        codeInclude
+        #{
+            #include "syncTools.H"
+            #include "wallPolyPatch.H"
+        #};
+        codeData
+        #{
+            labelList prev_;
+        #};
+        codeExecute
+        #{
+            const fvMesh& m = mesh();
+            const volScalarField& a = m.lookupObject<volScalarField>("alpha.water");
+            const volVectorField& U = m.lookupObject<volVectorField>("U");
+            const surfaceScalarField& phi = m.lookupObject<surfaceScalarField>("phi");
+            const scalarField& ai = a.primitiveField();
+            const labelUList& own = m.owner();
+            const labelUList& nei = m.neighbour();
+            const labelUList& fOwn = m.faceOwner();
+            const label nInt = m.nInternalFaces();
+            const label nC = m.nCells();
+            const scalarField& V = m.V();
+            const vectorField& C = m.C();
+            const scalar dt = m.time().deltaTValue();
+            const scalar t = m.time().value();
+
+            // the largest alpha within one and two face rings
+            auto ring = [&](const scalarField& in) -> scalarField
+            {
+                scalarField out(in);
+                for (label f = 0; f < nInt; ++f)
+                {
+                    out[own[f]] = max(out[own[f]], in[nei[f]]);
+                    out[nei[f]] = max(out[nei[f]], in[own[f]]);
+                }
+                List<scalar> nb;
+                syncTools::swapBoundaryCellList(m, in, nb);
+                forAll(nb, bf)
+                {
+                    const label o = fOwn[nInt + bf];
+                    out[o] = max(out[o], nb[bf]);
+                }
+                return out;
+            };
+            const scalarField a1(ring(ai));
+            const scalarField a2(ring(a1));
+
+            // the wall patch a cell touches (-1: none)
+            const polyBoundaryMesh& pbm = m.boundaryMesh();
+            labelList wallId(nC, -1);
+            forAll(pbm, pi)
+            {
+                if (!isA<wallPolyPatch>(pbm[pi])) continue;
+                for (const label c : pbm[pi].faceCells()) wallId[c] = pi;
+            }
+
+            // the Courant number of every cell (as CourantNo.H) and the
+            // interface Courant number (alphaCourantNo.H: 0.01 <= alpha <= 0.99)
+            scalarField sumPhi(nC, Zero);
+            const scalarField& ph = phi.primitiveField();
+            for (label f = 0; f < nInt; ++f)
+            {
+                sumPhi[own[f]] += mag(ph[f]);
+                sumPhi[nei[f]] += mag(ph[f]);
+            }
+            forAll(phi.boundaryField(), pi)
+            {
+                const fvsPatchScalarField& pp = phi.boundaryField()[pi];
+                const labelUList& fc = m.boundary()[pi].faceCells();
+                forAll(pp, k) sumPhi[fc[k]] += mag(pp[k]);
+            }
+            label iMax = -1; scalar coMax = -1, aCoMax = 0, coLowMax = 0;
+            forAll(sumPhi, i)
+            {
+                const scalar co = 0.5*sumPhi[i]/V[i]*dt;
+                if (co > coMax) { coMax = co; iMax = i; }
+                if (ai[i] >= 0.01 && ai[i] <= 0.99) aCoMax = max(aCoMax, co);
+                if (ai[i] > 1e-8 && ai[i] <= 1e-2) coLowMax = max(coLowMax, co);
+            }
+
+            // classes: 0 alpha <= 1e-8, 1 low (1e-8, 1e-2], 2 (1e-2, 1 - 1e-8), 3 full
+            const label NS = 28;
+            scalarField S(NS, Zero);
+            // 0 part 1 low 2 near 3 far 4 midFar 5 vLow 6 vFar 7 wallLow
+            // 8 bornEmpty 9 bornThin 10 diedEmpty 11 diedFill 12..21 low by y
+            // 22 farWall 23 lowWithAboveHalfIn1Ring 24 vPart 25 lowYbelow2cells
+            // 26 vAll 27 nCellsSampled
+            const bool first = (prev_.size() != nC);
+            labelList st(nC, 0);
+            forAll(ai, i)
+            {
+                const scalar x = ai[i];
+                const label s = (x <= 1e-8) ? 0 : ((x <= 1e-2) ? 1 : ((x < 1 - 1e-8) ? 2 : 3));
+                st[i] = s;
+                S[26] += x*V[i];
+                if (s == 1 || s == 2) { S[0] += 1; S[24] += x*V[i]; }
+                if (s == 1)
+                {
+                    S[1] += 1; S[5] += x*V[i];
+                    if (a2[i] > 0.5) { S[2] += 1; }
+                    else { S[3] += 1; S[6] += x*V[i]; if (wallId[i] >= 0) S[22] += 1; }
+                    if (a1[i] > 0.5) S[23] += 1;
+                    if (wallId[i] >= 0) S[7] += 1;
+                    const label iy = min(max(label(C[i].y()/0.0584), label(0)), label(9));
+                    S[12 + iy] += 1;
+                    if (C[i].y() < 0.0064) S[25] += 1;
+                    if (!first)
+                    {
+                        if (prev_[i] == 0) S[8] += 1;
+                        else if (prev_[i] >= 2) S[9] += 1;
+                    }
+                }
+                else if (!first && prev_[i] == 1)
+                {
+                    if (s == 0) S[10] += 1; else S[11] += 1;
+                }
+                if (s == 2 && a2[i] <= 0.5) S[4] += 1;
+            }
+            S[27] = nC;
+            prev_.transfer(st);
+            forAll(S, k) reduce(S[k], sumOp<scalar>());
+            // decades of the low cells (all / far) and their liquid; the
+            // largest |U| in cells with alpha <= 1e-2
+            scalarField D(13, Zero);
+            scalar uAir = 0;
+            forAll(ai, i)
+            {
+                const scalar x = ai[i];
+                if (x <= 1e-2) uAir = max(uAir, mag(U[i]));
+                if (!(x > 1e-8 && x <= 1e-2)) continue;
+                const label k = (x <= 1e-6) ? 0 : ((x <= 1e-4) ? 1 : 2);
+                D[k] += 1; D[6 + k] += x*V[i];
+                if (a2[i] <= 0.5) { D[3 + k] += 1; D[9 + k] += x*V[i]; }
+            }
+            forAll(D, k) reduce(D[k], sumOp<scalar>());
+            reduce(uAir, maxOp<scalar>());
+            const scalar gCo = returnReduce(coMax, maxOp<scalar>());
+            reduce(aCoMax, maxOp<scalar>());
+            reduce(coLowMax, maxOp<scalar>());
+            Info<< "WISP t " << t << " dt " << dt << " first " << label(first)
+                << " part " << label(S[0]) << " low " << label(S[1])
+                << " near " << label(S[2]) << " far " << label(S[3])
+                << " midFar " << label(S[4]) << " vLow " << S[5] << " vFar " << S[6]
+                << " vPart " << S[24] << " vAll " << S[26]
+                << " wallLow " << label(S[7]) << " farWall " << label(S[22])
+                << " low1ring " << label(S[23]) << " lowBed " << label(S[25])
+                << " bornEmpty " << label(S[8]) << " bornThin " << label(S[9])
+                << " diedEmpty " << label(S[10]) << " diedFill " << label(S[11])
+                << " Co " << gCo << " alphaCo " << aCoMax << " CoLow " << coLowMax
+                << " lowByY";
+            for (label k = 0; k < 10; ++k) Info<< ' ' << label(S[12 + k]);
+            Info<< " dec6_4_2 " << label(D[0]) << ' ' << label(D[1]) << ' ' << label(D[2])
+                << " farDec " << label(D[3]) << ' ' << label(D[4]) << ' ' << label(D[5])
+                << " vDec " << D[6] << ' ' << D[7] << ' ' << D[8]
+                << " vFarDec " << D[9] << ' ' << D[10] << ' ' << D[11]
+                << " uAirMax " << uAir;
+            Info<< endl;
+            if (iMax >= 0 && coMax == gCo)
+            {
+                Pout<< "WISPCO t " << t << " Co " << coMax << " alpha " << ai[iMax]
+                    << " a1 " << a1[iMax] << " a2 " << a2[iMax]
+                    << " magU " << mag(U[iMax]) << " C " << C[iMax]
+                    << " wall " << wallId[iMax] << endl;
+            }
+        #};
+    }
+}

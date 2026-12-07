@@ -1,0 +1,97 @@
+FoamFile { version 2.0; format ascii; class dictionary; object cleanDict; }
+// inv-wisps diagnostic (not a method): remove the detached low cells of the
+// restart state (0 < alpha <= 1e-2 and no alpha > 0.5 within two face rings),
+// set alpha_f to zero on faces whose two cells then hold alpha <= 1e-2 and
+// one of which was cleaned. Writes alpha.water (and alphaf.water if present)
+// into the time directory it runs on.
+functions
+{
+    clean
+    {
+        type            coded;
+        libs            (utilityFunctionObjects);
+        name            wispsClean;
+        codeInclude
+        #{
+            #include "syncTools.H"
+        #};
+        codeExecute
+        #{
+            const fvMesh& m = mesh();
+            volScalarField& a = const_cast<volScalarField&>(m.lookupObject<volScalarField>("alpha.water"));
+            scalarField& ai = a.primitiveFieldRef();
+            const labelUList& own = m.owner();
+            const labelUList& nei = m.neighbour();
+            const labelUList& fOwn = m.faceOwner();
+            const label nInt = m.nInternalFaces();
+            const label nC = m.nCells();
+            const scalarField& V = m.V();
+            auto ring = [&](const scalarField& in) -> scalarField
+            {
+                scalarField out(in);
+                for (label f = 0; f < nInt; ++f)
+                {
+                    out[own[f]] = max(out[own[f]], in[nei[f]]);
+                    out[nei[f]] = max(out[nei[f]], in[own[f]]);
+                }
+                List<scalar> nb;
+                syncTools::swapBoundaryCellList(m, in, nb);
+                forAll(nb, bf)
+                {
+                    const label o = fOwn[nInt + bf];
+                    out[o] = max(out[o], nb[bf]);
+                }
+                return out;
+            };
+            const scalarField a2(ring(ring(scalarField(ai))));
+            scalarField cl(nC, Zero);
+            scalar nCl = 0, vCl = 0, vAll = 0;
+            forAll(ai, i)
+            {
+                vAll += ai[i]*V[i];
+                if (ai[i] > 0 && ai[i] <= 1e-2 && a2[i] <= 0.5)
+                {
+                    nCl += 1; vCl += ai[i]*V[i];
+                    ai[i] = 0; cl[i] = 1;
+                }
+            }
+            a.correctBoundaryConditions();
+            scalar nF = 0;
+            if (m.foundObject<surfaceScalarField>("alphaf.water"))
+            {
+                surfaceScalarField& af = const_cast<surfaceScalarField&>(m.lookupObject<surfaceScalarField>("alphaf.water"));
+                scalarField& afi = af.primitiveFieldRef();
+                for (label f = 0; f < nInt; ++f)
+                {
+                    const label o = own[f], n = nei[f];
+                    if ((cl[o] > 0 || cl[n] > 0) && ai[o] <= 1e-2 && ai[n] <= 1e-2 && afi[f] != 0) { afi[f] = 0; nF += 1; }
+                }
+                List<scalar> nbA, nbC;
+                syncTools::swapBoundaryCellList(m, ai, nbA);
+                syncTools::swapBoundaryCellList(m, cl, nbC);
+                const polyBoundaryMesh& pbm = m.boundaryMesh();
+                forAll(pbm, pi)
+                {
+                    fvsPatchScalarField& pf = af.boundaryFieldRef()[pi];
+                    if (pf.size() != pbm[pi].size()) continue;
+                    forAll(pf, k)
+                    {
+                        const label bf = pbm[pi].start() + k - nInt;
+                        const label o = fOwn[nInt + bf];
+                        const bool coupled = pbm[pi].coupled();
+                        const bool any = (cl[o] > 0) || (coupled && nbC[bf] > 0);
+                        const bool lowBoth = (ai[o] <= 1e-2) && (!coupled || nbA[bf] <= 1e-2);
+                        if (any && lowBoth && pf[k] != 0) { pf[k] = 0; nF += 1; }
+                    }
+                }
+                af.write();
+            }
+            a.write();
+            reduce(nCl, sumOp<scalar>()); reduce(vCl, sumOp<scalar>());
+            reduce(vAll, sumOp<scalar>()); reduce(nF, sumOp<scalar>());
+            Info<< "WISPCLEAN t " << m.time().value() << " cells " << label(nCl)
+                << " liquid removed " << vCl << " of " << vAll << " (" << vCl/vAll
+                << ") alphaf faces zeroed " << label(nF) << endl;
+        #};
+    }
+}

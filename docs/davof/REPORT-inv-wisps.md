@@ -326,3 +326,61 @@ Row JX = round P5's JK (jetU/JGu with the two cost keys) + `ringLinearConvex tru
 - **X4:** JX's low count at 6e-4 at most 0.75 of JK's (107). Falsifier: at least 0.9 of JK's (129).
   p_rgh iterations to 6e-4 reported against JK's and JSu's (no prediction; one shared node, counts
   only).
+
+## Addendum 5 (2026-12-07, about 20:15): verdict of X4, judgement, open points
+
+Job 58237193 (JX, node mpsd0001, libleiaDavof.so 26b16db5).
+
+- **X4 held:** JX 85 low cells / 35 far at 6e-4 against JK's 143 / 67 (0.59; band at most 0.75) and
+  JSu's 50 / 0. p_rgh iterations to 6e-4 (600 steps each): JX 821 011, JK 846 671, JSu 810 293:
+  JX / JSu 1.013 against JK / JSu 1.045.
+
+### Judgement
+
+1. Source of the dam break's excess (MEASURED): most of the excess after the impact is carried by
+   the state, not produced inside the window: plicRDF run from the DAVOF state has 2.3 to 4.0
+   times plicRDF's own low count (KP / P), the DAVOF loop adds 1.27 to 1.71 times in the window,
+   plicRDF's normal in the DAVOF loop only 1.06 to 1.12. The state carries detached liquid
+   (seeds: cells with alpha in (1e-6, 1e-2] and no alpha > 0.5 within two face rings), which the
+   ringLinear fit makes before and after the impact (mean seed liquid over 0.12 to 0.26 s: current
+   row 2.9e-9 m^3; with plicRDF's normal 2.0e-10; with plicRDF's normal and positioning 5.1e-11;
+   with the plain ring sum 4.5e-11; plicRDF 5.1e-11 to 8.9e-11). Removing the detached cells at
+   0.26 s brings plicRDF's continuation to 1.35 to 1.63 times P.
+2. What the wisps are (MEASURED): 88 to 97 % of the counted low cells hold alpha in (1e-8, 1e-6]:
+   below surfCellTol 1e-6, not interface cells, fluxed upwind by isoAdvection. They are a mist
+   shed by the seeds; all low cells together hold 4e-5 to 2e-4 of the liquid, the far ones 1e-6 to
+   5e-5. They sit high in the splash (y 0.23 to 0.47 m at 0.36 s), 73 to 89 % detached, 11 to 15 %
+   touching a wall; mean lifetime 14 to 18 ms in the DAVOF state against 5 ms in plicRDF's
+   (0.26 to 0.36 s), 35 to 52 ms after 0.5 s.
+3. Mechanism (DERIVED and partly MEASURED): births per unit time do not depend on the Courant
+   number (0.89 and 1.09 for Co 0.25 against 0.5): a kinematic process that follows the flow.
+   Seeds come from planes whose fitted normal turns liquid away from the interface; the linear
+   correction of the fit carries 46 % (convex weights) to 72 % (no correction) of the seed liquid,
+   the kernel width 0.75 against 1.0 about half; the explicit centroids nothing on the dam break.
+   Each detached seed sheds cells below 1e-6 whose upwind flux spreads them through the fast air.
+4. Cost (MEASURED): the wisps do not set the time step and do not cost pressure iterations on the
+   dam break: removing them at 0.26 or 0.5 s changes neither (Kc / K 1.01 steps, 1.00 p_rgh);
+   maxAlphaCo is never the active limit after the impact (maxCo is). The 10 to 15 % more steps and
+   28 to 37 % more p_rgh iterations of the DAVOF row in 0.5 to 0.6 s are reproducible over two
+   realizations and carried by the flow state at 0.5 s (plicRDF from that state takes as many).
+   **My statement of 2026-12-07 (DB2) "removing the debris would remove the extra steps" is
+   wrong**, and so is "the time step is limited by maxAlphaCo over the interface cells".
+5. The key `ringLinearConvex` (fit weights clipped at zero; default off, inert when off): halves
+   the seed liquid on the dam break (0.54), no change of steps or iterations there (+1.3 %,
+   +1.6 %); on the coarse jet 0.59 of the low cells and p_rgh 1.013 instead of 1.045 of plicRDF's
+   to 6e-4; advection E_shape 1.0006 (S3_N32), 1.016 (D_N64), 0.85 to 0.86 (M1_2D_N128 band)
+   of the current row's. Candidate behind its key; whether it enters the current row is
+   Tomislav's decision. Not measured: the 28-case matrix, N 128, cost of the advection rows (the
+   clipping adds one comparison per member), the jet beyond 6e-4, the dam break beyond 0.26 s.
+
+### Open points (added to method-state 8b by the main session)
+
+- What in the DAVOF state at 0.5 s makes 10 to 15 % more steps: the Courant cell is a fast air or
+  low-alpha cell in both rows; which flow feature differs is not identified.
+- The other half of the seeding with convex weights (kernel width 0.75; the cell's own member).
+- With plicRDF's normal, CCS positioning gives 1.34 times the low cells of vofCutCell (F2): not
+  examined.
+- A restart at 0.12 s is not bit-identical to the continuous run (+5 % low cells at 0.26 s in both
+  rows); the field that is not written was not identified.
+- The low-cell metric with the bound 1e-8 counts the upwind mist below surfCellTol; a seed count
+  (alpha > surfCellTol, detached) describes the reconstruction better (my reading).
