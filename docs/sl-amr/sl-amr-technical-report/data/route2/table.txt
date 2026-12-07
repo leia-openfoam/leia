@@ -1,0 +1,9 @@
+r1/ff_o1i1
+   state COMPLETED  steps 3200  h 0.0078125  shapeHalf 4.8891  shapeT 2.2481  volumeHalf 3.3795  volumeT 2.0809  gradBandHalf 103.41  redistributions 23  seedBelowFinestSteps 321  meanCells 1.8432e+06  wallClock 8051
+   / uniform h = 0.0078125: shapeHalf 3.1157  shapeT 91.506  volumeHalf 34.915  volumeT 209.35  gradBandHalf 2.9195  (uniform wall clock 1122)
+r1/ff_o1i3
+   state COMPLETED  steps 3200  h 0.0078125  shapeHalf 6.4691  shapeT 3.3101  volumeHalf 5.0564  volumeT 3.1356  gradBandHalf 128.66  redistributions 26  seedBelowFinestSteps 189  meanCells 1.8199e+06  wallClock 6789
+   / uniform h = 0.0078125: shapeHalf 4.1226  shapeT 134.73  volumeHalf 52.239  volumeT 315.46  gradBandHalf 3.6324  (uniform wall clock 1122)
+r1/ff_o2i3
+   state COMPLETED  steps 3200  h 0.0078125  shapeHalf 12.264  shapeT 6.3515  volumeHalf 10.914  volumeT 6.134  gradBandHalf 37295  redistributions 9  seedBelowFinestSteps 185  meanCells 2.0067e+06  wallClock 5528
+   / uniform h = 0.0078125: shapeHalf 7.8153  shapeT 258.53  volumeHalf 112.76  volumeT 617.1  gradBandHalf 1053  (uniform wall clock 1122)

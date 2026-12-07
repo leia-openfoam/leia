@@ -1,0 +1,54 @@
+t = 0.05625: 353032 cells (levels [ 15019 113989 224024]); wrong sign 4, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 6.334e-01, mean |psi_e| 1.533e+00, mean e -6.334e-01, psi_h range 0.434 to 1.85, psi_e range 0.623 to 3.95
+    level 1: mean |e| 1.442e-01, mean |psi_e| 6.188e-01, mean e -1.442e-01, psi_h range 0.119 to 1.07, psi_e range 0.12 to 1.71
+    level 2: mean |e| 5.937e-04, mean |psi_e| 1.123e-01, mean e -5.407e-04, psi_h range -0.075 to 0.347, psi_e range -0.0749 to 0.371
+t = 0.07500: 355923 cells (levels [ 14580 117527 223816]); wrong sign 12, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 6.542e-01, mean |psi_e| 1.540e+00, mean e -6.542e-01, psi_h range 0.4 to 1.91, psi_e range 0.628 to 3.95
+    level 1: mean |e| 1.633e-01, mean |psi_e| 6.389e-01, mean e -1.633e-01, psi_h range 0.104 to 1.14, psi_e range 0.106 to 1.83
+    level 2: mean |e| 1.141e-03, mean |psi_e| 1.152e-01, mean e -1.067e-03, psi_h range -0.075 to 0.367, psi_e range -0.0749 to 0.403
+t = 0.09375: 356721 cells (levels [ 14588 117341 224792]); wrong sign 19, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 6.484e-01, mean |psi_e| 1.536e+00, mean e -6.484e-01, psi_h range 0.405 to 1.94, psi_e range 0.629 to 3.95
+    level 1: mean |e| 1.711e-01, mean |psi_e| 6.412e-01, mean e -1.711e-01, psi_h range 0.0923 to 1.2, psi_e range 0.0938 to 1.87
+    level 2: mean |e| 1.928e-03, mean |psi_e| 1.186e-01, mean e -1.830e-03, psi_h range -0.075 to 0.392, psi_e range -0.075 to 0.441
+t = 0.11250: 350820 cells (levels [ 15107 113513 222200]); wrong sign 34, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 6.046e-01, mean |psi_e| 1.492e+00, mean e -6.046e-01, psi_h range 0.346 to 1.97, psi_e range 0.536 to 3.95
+    level 1: mean |e| 1.892e-01, mean |psi_e| 6.536e-01, mean e -1.889e-01, psi_h range 0.0831 to 1.32, psi_e range 0.0848 to 1.96
+    level 2: mean |e| 3.345e-03, mean |psi_e| 1.225e-01, mean e -3.221e-03, psi_h range -0.075 to 0.409, psi_e range -0.075 to 0.485
+t = 0.13125: 356238 cells (levels [ 14539 117851 223848]); wrong sign 62, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 6.346e-01, mean |psi_e| 1.490e+00, mean e -6.346e-01, psi_h range 0.323 to 2.21, psi_e range 0.527 to 3.95
+    level 1: mean |e| 2.219e-01, mean |psi_e| 6.876e-01, mean e -2.213e-01, psi_h range 0.0763 to 1.52, psi_e range 0.0784 to 2.08
+    level 2: mean |e| 4.743e-03, mean |psi_e| 1.272e-01, mean e -4.591e-03, psi_h range -0.075 to 0.442, psi_e range -0.0749 to 0.54
+t = 0.15000: 369468 cells (levels [ 13578 124610 231280]); wrong sign 59, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 5.944e-01, mean |psi_e| 1.521e+00, mean e -5.939e-01, psi_h range 0.302 to 2.59, psi_e range 0.594 to 3.95
+    level 1: mean |e| 2.281e-01, mean |psi_e| 7.121e-01, mean e -2.240e-01, psi_h range 0.0709 to 1.56, psi_e range 0.0737 to 2.13
+    level 2: mean |e| 7.518e-03, mean |psi_e| 1.375e-01, mean e -7.340e-03, psi_h range -0.0751 to 0.468, psi_e range -0.075 to 0.601
+t = 0.16875: 364722 cells (levels [ 14014 121364 229344]); wrong sign 95, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 5.800e-01, mean |psi_e| 1.480e+00, mean e -5.638e-01, psi_h range 0.154 to 2.9, psi_e range 0.3 to 3.95
+    level 1: mean |e| 2.455e-01, mean |psi_e| 7.236e-01, mean e -2.327e-01, psi_h range 0.0588 to 1.74, psi_e range 0.061 to 2.21
+    level 2: mean |e| 1.054e-02, mean |psi_e| 1.447e-01, mean e -1.032e-02, psi_h range -0.0751 to 0.52, psi_e range -0.075 to 0.676
+t = 0.18750: 368586 cells (levels [ 14056 120434 234096]); wrong sign 84, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 5.452e-01, mean |psi_e| 1.473e+00, mean e -5.062e-01, psi_h range 0.134 to 3.69, psi_e range 0.3 to 3.95
+    level 1: mean |e| 2.554e-01, mean |psi_e| 7.282e-01, mean e -2.334e-01, psi_h range 0.0567 to 2.2, psi_e range 0.0607 to 2.29
+    level 2: mean |e| 1.373e-02, mean |psi_e| 1.539e-01, mean e -1.348e-02, psi_h range -0.0751 to 0.58, psi_e range -0.075 to 0.759
+t = 0.20625: 372947 cells (levels [ 13574 124149 235224]); wrong sign 111, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 5.791e-01, mean |psi_e| 1.460e+00, mean e -5.526e-01, psi_h range 0.119 to 2.55, psi_e range 0.243 to 3.95
+    level 1: mean |e| 2.761e-01, mean |psi_e| 7.611e-01, mean e -2.453e-01, psi_h range 0.0505 to 1.94, psi_e range 0.0534 to 2.31
+    level 2: mean |e| 1.841e-02, mean |psi_e| 1.654e-01, mean e -1.812e-02, psi_h range -0.0753 to 0.615, psi_e range -0.075 to 0.856
+t = 0.22500: 369587 cells (levels [ 14056 120291 235240]); wrong sign 140, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 5.935e-01, mean |psi_e| 1.420e+00, mean e -5.412e-01, psi_h range 0.0877 to 3.58, psi_e range 0.202 to 3.95
+    level 1: mean |e| 2.946e-01, mean |psi_e| 7.723e-01, mean e -2.522e-01, psi_h range 0.0476 to 2.23, psi_e range 0.054 to 2.38
+    level 2: mean |e| 2.461e-02, mean |psi_e| 1.789e-01, mean e -2.427e-02, psi_h range -0.0752 to 0.71, psi_e range -0.075 to 0.93
+t = 0.24375: 364771 cells (levels [ 14501 116974 233296]); wrong sign 228, of them |psi_e| > 4 h_f: 0 (levels [0 0 0])
+    level 0: mean |e| 5.864e-01, mean |psi_e| 1.390e+00, mean e -5.178e-01, psi_h range 0.081 to 2.72, psi_e range 0.173 to 3.95
+    level 1: mean |e| 3.057e-01, mean |psi_e| 7.801e-01, mean e -2.535e-01, psi_h range 0.0401 to 2.41, psi_e range 0.0445 to 2.38
+    level 2: mean |e| 2.822e-02, mean |psi_e| 1.862e-01, mean e -2.780e-02, psi_h range -0.0751 to 0.753, psi_e range -0.0749 to 0.999
+t = 0.26250: 1461426 cells (levels [      0   90818 1370608]); wrong sign 55236, of them |psi_e| > 4 h_f: 54995 (levels [    0   284 54711])
+    level 1: mean |e| 4.822e-01, mean |psi_e| 9.392e-01, mean e -2.870e-01, psi_h range -2.61 to 15.8, psi_e range 0.043 to 3.41
+    level 2: mean |e| 6.284e-01, mean |psi_e| 1.008e+00, mean e -3.226e-01, psi_h range -6.58 to 14.1, psi_e range -0.075 to 4.1
+    wrong: x = (0.996 0.996 0.996) level 2 psi_h -1.194 psi_e 4.099
+    wrong: x = (0.996 0.988 0.996) level 2 psi_h -1.153 psi_e 4.066
+    wrong: x = (0.996 0.996 0.988) level 2 psi_h -1.153 psi_e 4.066
+    wrong: x = (0.988 0.996 0.996) level 2 psi_h -1.204 psi_e 4.066
+    wrong: x = (0.996 0.996 0.980) level 2 psi_h -1.068 psi_e 4.033
+    wrong: x = (0.996 0.980 0.996) level 2 psi_h -1.068 psi_e 4.033
+    centroid of the wrong-sign far cells: [0.505 0.629 0.629]; psi_e there: positive 54995, negative 0

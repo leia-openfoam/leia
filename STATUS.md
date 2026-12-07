@@ -10251,3 +10251,39 @@ default, decision log 2026-12-03)
      (their psi stays close to a distance; the extension must not change them beyond 1 %).
    - Reported: the time history of the near ratio, the difference by distance to the coarse
      cells, the counters (cells, layers, sign guards), the wall clock.
+   **ROUTE 2 RESULT** (MEASURED 2026-12-07, FE host, tree leia-amr-ff 109ec5d6, 16 ranks per arm;
+   `docs/sl-amr/sl-amr-technical-report/data/route2/`): FALSIFIED in this form; all four arms are
+   destroyed.
+
+   | arm | first step with a refined far field | cells at the end | shape error at T / uniform |
+   |---|---|---|---|
+   | order 2, every step | 15 | stopped after the blow-up | - |
+   | order 2, adaptation steps | 39 to 42 | 2.10e6 (full mesh 2 097 152) | 259 |
+   | order 1, every step | between 201 and 300 | 2.05e6 | 92 |
+   | order 1, adaptation steps | between 201 and 300 | 2.02e6 | 135 |
+
+   - E0 PASS: the default `transported` is bit-identical to the tree before the change (the
+     deformation gate, 1046 steps, and the translating droplet gate, 368 steps, every CSV).
+   - E1 for order 2 as predicted: the far field is refined after 14 to 15 APPLICATIONS in both
+     arms (step 15 with every step, step 39 to 42 with every third step). The gain is per
+     application of the extension, as the 1D derivation says (2.38 per application is a factor of 4e5 in 15
+     applications; the sign guards rise from 0 to 253 within three applications).
+   - E1 for order 1 FAILED (my prediction "stable" was wrong): no fast noise, but a DRIFT. The
+     mean error of the finest cells is negative and grows from 5.5e-4 (t = 0.056) to 2.7e-2
+     (t = 0.244), about 50 times the control, in both arms at the same times. The exact psi grows
+     quadratically away from the interface; the linear extension gives coarse values that are too
+     low (level 0: mean error -0.62 at a mean exact value of 1.53); the fine cells at the band
+     edge read them and sink, and the next extension starts from the lower values. At t = 0.2625
+     23 632 cells have the wrong sign where the exact psi is up to 2.8 (centroid (0.23, 0.86,
+     0.86), the corner opposite the sphere), and the band refines them.
+   - E2 not reached by any arm.
+   READING (DERIVED and MEASURED): an extension from the band has no information where the flow
+   ENTERS the band. A second-order extension is then an extrapolating inflow closure and unstable
+   (gain above 1 per application); a first-order one is stable against noise but inconsistent at
+   second order, and its error is fed back every step. This is the inflow boundary without data of
+   the negative log, now at the level edge. The transported far field is the correct source of
+   inflow data; its defect is its accuracy on coarse cells, not its principle. Route 2 is closed.
+   The family `slFarField` stays with the inert default; `bandExtension` is not adopted.
+   REMAINING ROUTES: (1) keep the cells fine (`AMR_UNREFINE false` equals the uniform mesh; a
+   cheaper rule needs to know which fluid returns); (3) a more accurate transport on the coarse
+   cells (one level instead of two: 1.140 instead of 1.771 at finest 1/256).
