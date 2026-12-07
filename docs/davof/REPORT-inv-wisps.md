@@ -103,3 +103,64 @@ at 6e-4 or 9e-4), and the advection gates (E_shape of the current row at S3_N32,
 not above 1.05 of its value). Addenda are appended to this file before their jobs.
 
 Budget: at most 15 jobs, 8 ranks, 30 minutes, at most 3 in the queue.
+
+## Addendum 1 (2026-12-07, about 19:40, before rounds W3 and W4): verdicts of W1 and W2, next rounds
+
+Jobs 58234607 (W1) and 58234608 (W2), node mpsd0002, libleiaDavof.so b6576693, davofInterIsoFoam
+58b14668. Numbers from `ww_tab.py` (tables file follows at the end of the investigation).
+
+Verdicts:
+
+- W0 held exactly: K's low counts 5095, 8119, 12067, 17878, 22539 at 0.28 to 0.36 are DB2's DK in
+  every digit; P reproduces DB2's DP (1679, 1584, 1920 at 0.28 to 0.32).
+- W1 held (KnP / KP 1.06 at 0.30, 1.12 at 0.36), but it does not answer the question as posed: W3
+  and W2 fired.
+- W3 FALSIFIED: K / KP 1.27 at 0.30 (falsifier: below 2), 1.52 to 1.71 at 0.32 to 0.36.
+- W2 FALSIFIED: KP / P 4.03 at 0.30, 6.72 at 0.36. plicRDF started from the current row's state at
+  0.26 produces almost as many wisps as the current row. The excess over P after the impact is
+  carried mostly by the STATE at 0.26, not by the reconstruction inside the window. Inside the
+  window the DAVOF loop adds 1.27 to 1.71 times, and with plicRDF's normal only 1.06 to 1.12 times:
+  the in-window part is the normal's, as on the jet.
+- W4 FALSIFIED as written: the Courant number is at 0.5 within 1 % in 70 % of K's steps (the rest
+  are recovery steps after drops of dt), but the interface Courant number never reaches 0.5 (max
+  0.33 in K, 0.45 in KP): maxAlphaCo never sets the time step in this window. K takes FEWER steps
+  than KP (508 against 542) and 1.03 times P's (494). The cell that sets the Courant number is an
+  air cell (alpha <= 1e-8) in 91 % of K's steps; at 0.33 to 0.34 s it sits at the right wall with
+  |U| up to 105 m/s (K), median over the window 19 m/s (K), 23 (KP), 3 to 4 m/s (P).
+- C1: excess births of K over KP per unit time at Co 0.25 / at Co 0.5 = 0.89; C2: K25 / K of the
+  low count at 0.30 = 1.09: per unit time (both in the band 0.8 to 1.25). The births follow the
+  flow, not the number of steps.
+- Measured: the wisps are detached (far / low 0.86 to 0.89 at 0.36 in K, KP, KnP; 0.60 in P), high
+  in the splash (y 0.23 to 0.47 m), hold 8e-5 of the liquid; their mean lifetime is 74 to 91 steps
+  (14 to 18 ms) in K, KP, KnP against 9 steps (4 ms) in P. The far cells at 0.26 hold 4.5e-9 m^3 in
+  DK against 6.5e-12 in DP: DK's detached cells carry 700 times the liquid of DP's.
+
+Reading (HYPOTHESIS): detached liquid seeds in the air above the splash, present at 0.26 in the
+DAVOF state, are multiplied after the impact by any isoAdvector reconstruction; P lacks the seeds.
+Two questions follow: (a) are the seeds (alpha) the carrier, or the velocity field of the state;
+(b) where do the seeds come from before 0.26.
+
+### Round W3 (restart at 0.12 s from DK and DP, end 0.26 s): who seeds
+
+Rows K, KnP, KP from DK at 0.12 (DK / DP low counts at 0.12: 124 / 108), P from DP at 0.12; the
+read-out extended by decades of the low cells ((1e-8, 1e-6] are not interface cells at surfCellTol
+1e-6 and are fluxed upwind; (1e-6, 1e-4]; (1e-4, 1e-2]), the same for the far cells and their liquid,
+and the largest |U| in cells with alpha <= 1e-2.
+
+- **S0**: K at 0.26 reproduces DB2's DK (low 2939) exactly.
+- **S1** (the normal seeds before the impact): KnP / KP of the low count within 0.8 to 1.25 at 0.20
+  and 0.26, K / KP at least 1.5 at 0.26, and the liquid in the far cells at 0.26 of K at least 30
+  times KP's while KnP's is within 3 times KP's. Falsifiers: KnP / KP above 1.5 at 0.26 (another part
+  of the loop seeds); K / KP below 1.3 at 0.26 (the seeds come from before 0.12).
+
+### Round W4 (restart at 0.26 s from DK, end 0.36 s): are the seeds the carrier
+
+Rows Kc and KPc: K and KP with the detached low cells removed at 0.26 by `cleanDict` (diagnostic
+only: alpha set to 0 where 0 < alpha <= 1e-2 and no alpha > 0.5 within two face rings, alpha_f
+zeroed on faces whose two cells then hold alpha <= 1e-2 and one of which was cleaned; liquid
+removed printed, expected below 1e-5 of the liquid). Velocity, pressure and the rest of alpha
+unchanged.
+
+- **R1** (seeds carry it): KPc / P of the low count at most 1.5 at 0.30 and at 0.36. Falsifier: KPc /
+  KP at least 0.8 at 0.36 (the velocity field or the attached wisps carry it).
+- **R2**: Kc / KPc between 1.0 and 1.7 (the loop's own share, as K / KP).
