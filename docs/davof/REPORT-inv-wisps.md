@@ -384,3 +384,9 @@ Job 58237193 (JX, node mpsd0001, libleiaDavof.so 26b16db5).
   rows); the field that is not written was not identified.
 - The low-cell metric with the bound 1e-8 counts the upwind mist below surfCellTol; a seed count
   (alpha > surfCellTol, detached) describes the reconstruction better (my reading).
+
+Correction to judgement 2 (same evening, my error in summarising the tables): the share of the low
+cells in (1e-8, 1e-6] is 88 to 96 % in the rows that were not cleaned, from 0.26 s on; it is lower
+before the impact (51 % in P at 0.13 s, 84 to 88 % at 0.26 s) and right after a cleaning (76 % in
+Kc at 0.52 s). The liquid in all low cells at the end of a window is 3e-5 to 2e-4 of the liquid; in
+the far cells 2e-9 (plicRDF before the impact) to 5e-5.
