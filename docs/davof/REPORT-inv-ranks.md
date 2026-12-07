@@ -138,3 +138,20 @@ method), cost of the sort at most 2 % of the run. Not run if P2 and P3 hold.
 On an under-resolved case the spread is amplified round-off: a deterministic order makes runs
 comparable across rank counts only if every seed is removed, and it does not make a run more
 accurate. Both statements are part of the answer, whatever the outcome.
+
+## Addendum before the second scored job (2026-12-07, after jobs 58220566, 58220567)
+
+The first jobs gave: P0 held; P5 falsified (C and V of the 8-rank meshes are bitwise equal to the
+serial ones: seed (c) is absent on these blockMesh meshes); P7 held (no zero-flux processor face);
+the ordered rows still differ from serial at step 1 to 8 (onset table). Question 3 therefore asks
+which field differs first. Step localisation (job script `irs.sbatch`, comparison `fieldcmp.py`):
+rows O0, SA on 1, 4, 8 ranks and SAO on 4, 8 ranks, three steps with a write after every step;
+alpha.water, areaNormalDavof.water (m_k), pPlane.water and alphaf.water (internal and processor
+faces) of every parallel run compared bitwise with the serial run of the same keys through
+cellProcAddressing / faceProcAddressing.
+
+- **P8.** In SAO on 4 and 8 ranks, at the first step at which any field differs, m_k
+  (areaNormalDavof) differs in at least one cell (seed (d), the face order of the sum
+  - sum_f alpha_f S_f in cells next to a processor boundary), and alpha_f differs on at least one
+  face. Falsifier: m_k bitwise equal at that step while alpha differs (then isoAdvection's own
+  processor-face handling, seed (e), is the first seed).
