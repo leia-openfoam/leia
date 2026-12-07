@@ -1,0 +1,105 @@
+# inv-wisps: the source of the DAVOF row's extra wisps on the 3D dam break (pre-registration)
+
+Branch `davof-inv-wisps` (from `davof-iso-locate` cf350fcc). Agent investigation of 2026-12-07, open
+point 8b of method-state. Folder `$W/inv-wisps/` (W = /work/scratch/tm83tomy/davof/agents/iterlin).
+Written and pushed before the first scored job.
+
+## Known (round DB2, centroids 2, inv-debris)
+
+- A wisp: a cell with alpha in (1e-8, 1e-2] ("low"); detached ("far"): no cell with alpha > 0.5
+  within two face rings.
+- DB2 (`REPORT-dambreak2-tables.md`, 8 ranks, tutorial settings: Euler, `Gauss limitedLinearV 1`,
+  `clip true`, `snapTol 1e-12`, isoFaceTol and surfCellTol 1e-6, nAlphaBounds 3, maxCo and
+  maxAlphaCo 0.5, `nOuterCorrectors 1`): low cells DK (current row) / DP (plicRDF):
+  0.26 s 2939 / 1594, 0.28 s 5095 / 1679, 0.30 s 8119 / 1584, 0.36 s 22539 / 6132.
+- Jet: with plicRDF's normal inside the DAVOF loop (GnP) the counts equal plicRDF's.
+
+## Derivation before the runs (from the code, leia cf350fcc)
+
+1. `nOuterCorrectors 1` on the dam break: the store and reset of alpha_f in `alphaEqnSubCycle.H`
+   is not executed. It cannot be the source here. (DERIVED)
+2. With `normalModel plicRDF` (`davofNormalModels::plicRDF`) alpha_f no longer enters any plane:
+   the normal is plicRDF's, the position is CCS from alpha_k, the interface cells are selected
+   from alpha alone (`interfaceCellRule alphaOnly`, surfCellTol 1e-6, the same set as plicRDF's
+   surface cells). The predictor still runs but its alpha_f is read by nothing that fluxes.
+   The DAVOF loop with plicRDF's normal therefore differs from plicRDF only in the positioning
+   (CCS to 1e-14 against vofCutCell to isoFaceTol 1e-6). If this row matches plicRDF, the
+   predictor, its fallback, the selection and clip/snap are cleared as sources, and the normal
+   (with alpha_f as its input) is the source. (DERIVED)
+3. In the DB2 logs at t = 0.30 the time step is set by maxCo (Courant max 0.500, interface
+   Courant max 0.25 in both rows), not by maxAlphaCo; DK's deltaT is 4.44e-4 against DP's
+   5.13e-4. The statement in FINDINGS 2026-12-07 ("the time step is limited by maxAlphaCo over the
+   interface cells") is then wrong at least in this window; the read-out below records which
+   limit is active at every step. (MEASURED from the logs, to be confirmed)
+
+## Read-out (both rounds)
+
+A coded function object (`$W/inv-wisps/wispsFO`, appended to the restart rows' controlDict,
+read-only, parallel two-ring maximum) prints at every step: partial, low, near / far, mid-far,
+liquid in low and far cells, low cells touching a wall, low cells by height (10 bins of 0.0584 m),
+low cells in the first cell layer, births of low cells (from empty, from fuller) and deaths (to
+empty, to fuller), the Courant number, the interface Courant number (0.01 <= alpha <= 0.99, as
+alphaCourantNo.H), the largest Courant number among low cells; and the cell with the largest
+Courant number (alpha, two-ring maximum, |U|, position). Mean lifetime of a wisp: population over
+the death rate (Little's law).
+
+## Round W1 (one job, 8 ranks, shared node, no timing claim): the discriminator, Q1 and Q2
+
+Restart at 0.26 s, end 0.36 s, the binary of the main clone (libleiaDavof.so b6576693).
+Job script `$W/inv-wisps/ww.sbatch`.
+
+| Row | Fields at 0.26 from | fvSolution |
+|---|---|---|
+| K | DK | DK (current row) |
+| KnP | DK | DK + `normalModel plicRDF` |
+| KP | DK | DP's (plicRDF, everything else as DP) |
+| P | DP | DP's |
+
+Predictions:
+
+- **W0** (reproduction): K's low counts at 0.28 and 0.30 equal DB2's DK (5095, 8119) to within
+  1 % (the binary changed from 278ffa40 to b6576693; PC0 of centroids 2 says bit-identical).
+  Falsifier: more than 1 % off: the restart or the binary changes the run; then all rows are
+  compared only among themselves.
+- **W1** (the discriminator): KnP / KP of the low count within 0.8 to 1.25 at 0.30 and 0.36 s
+  (same initial state): the normal is the source. Falsifier: KnP / KP above 1.5 at 0.30 or 0.36:
+  a part of the loop other than the normal produces the excess; then the next round turns those
+  parts off one at a time (predictor fallback, selection tolerance, clip / snapTol).
+  Could pass for the wrong reason: if the excess needed the K state built up since t = 0, K itself
+  would fall to KP's level too; W3 guards this.
+- **W2** (lifetime of the inherited excess): KP / P of the low count below 1.5 at 0.30 and below 1.3
+  at 0.36 (the 1.84 times excess at 0.26 decays under plicRDF within 0.1 s). Falsifier: above 1.5 at
+  0.36: the wisps live long, the state difference persists.
+- **W3** (the loop produces the excess, not the state): K / KP of the low count at least 3 at 0.30 s.
+  Falsifier: below 2.
+- **W4** (time step): in every row the Courant number of the step is 0.5 within 1 % at more than
+  90 % of the steps between 0.27 and 0.36 s, the interface Courant number below 0.5; K's number of
+  steps at least 8 % above KP's. Falsifier: the interface Courant number reaches 0.5 in more than
+  10 % of K's steps. Hypothesis to be read (no prediction on its direction): the cell that sets the
+  Courant number in K is an air or wisp cell (alpha <= 1e-2) near low cells.
+
+## Round W2 (second job, parallel to W1): Q3, per step or per unit time
+
+Rows K25 and KP25: K and KP with `maxCo 0.25; maxAlphaCo 0.25`, same restart and window.
+
+Derivation: a wisp is born when a plane's flux wets a dry cell. If the births are a per-step event
+(each step's planes leak a fixed set of corners into dry cells, independent of dt), births per unit
+time double when dt halves. If they follow the flow (liquid that physically breaks up, or a leak
+whose volume per step scales with dt and wets the same cells), births per unit time do not depend
+on dt.
+
+- **C1**: the excess births of K over KP per unit time between 0.26 and 0.36 s, at Co 0.25 divided
+  by that at Co 0.5: about 2 (1.6 to 2.4) means per step; 0.8 to 1.25 means per unit time; in
+  between: mixed. Both readings stated before the run, no favoured outcome.
+- **C2**: low count of K25 / K at 0.30 s, same bands.
+
+## Later rounds (designed after the verdicts of W1 and W2)
+
+If W1 holds, the normal is the source: decompose the ring-fit normal on the dam break (gradient
+rule cells against fit cells, the selection of fit members; the explicit centroids were measured
+in centroids 2) with one variable per row, derive the mechanism, and only then a fix behind a key
+(default off), judged on: the dam break (low cells, steps, p_rgh iterations), the jet (low cells
+at 6e-4 or 9e-4), and the advection gates (E_shape of the current row at S3_N32, D_N64, M1_2D_N128
+not above 1.05 of its value). Addenda are appended to this file before their jobs.
+
+Budget: at most 15 jobs, 8 ranks, 30 minutes, at most 3 in the queue.
