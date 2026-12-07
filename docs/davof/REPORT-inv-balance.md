@@ -148,3 +148,48 @@ saving); falsifier above 0.9.
 To stay within six exclusive jobs, the S5 solver job of the deformation case (amendment 1) is
 dropped; S5 runs on shear 3D only (job rbXS3). The static S2 numbers of the deformation case
 stand as measured.
+
+## Judgement (2026-12-07, about 14:45; tables in REPORT-inv-balance-tables.md)
+
+Jobs 58220270, 58220271 (static), 58220272 (S3a), 58221132 (S3b), 58221133 (Da), 58221209
+(S3x), 58221504 (K, packed), 58221900 (Db). All solver runs on exclusive mpsd nodes, profiling on
+in every run, libleiaDavof.so 278ffa40, davofAdvectorFoam ff0180aa (main clone, unchanged during
+the round).
+
+- P0 held. The 64-rank scotch runs reproduce round N's E_shape, E_mass, E_bound in every digit in
+  all five jobs (both rows). Other rank counts and decompositions: S3 at most 5.3e-4 relative
+  (plicRDF, simpleZ), D at most 8.1e-3 (DAVOF, 16 ranks; rank dependence where the deformed
+  sheet is thin).
+- P1 partly falsified. Ranks without interface cells: S3 50 to 59, D 35 to 55 (held). Time-mean
+  lambda 19.9 (S3) and 15.8 (D): far above my 4 to 12 and 2.5 to 8. The busiest rank holds 3000
+  to 3700 interface cells, the mean is 108 to 432.
+- P2 held: simple (64 1 1) 0.22, (1 64 1) 0.23 of scotch's lambda on S3.
+- P3 falsified: on D the slabs give 0.18 to 0.19 of scotch's lambda (the sphere is small against
+  a scotch domain at 64 ranks; slabs spread it at every time).
+- P4 partly falsified: weights 100 give 1.42 (S3) and 1.05 (D) at t = 1.5 (held), weights 10 give
+  0.76 on S3 (falsified) and 1.00 on D.
+- P5 falsified in the size, held in the ratio. Upper bound of perfect balance at 64 ranks: DAVOF
+  0.46 (S3) and 0.54 (D) of its loop time, plicRDF 0.36 and 0.39 (my bands 0.55 to 0.80 and
+  0.40 to 0.75). DAVOF / plicRDF under perfect balance 0.69 (S3) and 0.74 (D) against 0.53
+  measured (band 0.55 to 0.85 held). Waiting share of DAVOF's step 0.44 (S3) and 0.41 (D).
+- P6 falsified in the favourable direction (the falsifier did not fire): CPU hours relative to
+  64 ranks, default placement: 16 ranks S3 0.396 (plicRDF) and 0.432 (DAVOF), D 0.385 and 0.481;
+  32 ranks S3 0.607 and 0.633, D 0.585 and 0.648. All below my bands.
+- P7 held: DAVOF / plicRDF at 16 ranks 0.585 (S3) and 0.667 (D).
+- P8 held for simpleZ on S3: DAVOF 0.874, plicRDF 0.708 of scotch's time. Information row
+  simpleX: DAVOF 1.297 (slower: flux 20.4 s and predictor 8.8 s against 10.3 and 3.5, the six-
+  to sevenfold processor faces), plicRDF 0.998.
+- P9 held: with the packed placement (8 ranks per NUMA domain, the density of 64 ranks) 16 ranks
+  cost 0.544 (plicRDF) and 0.695 (DAVOF) of the 64-rank CPU hours on S3, 0.491 and 0.677 on D.
+  About half of the default-placement saving is memory bandwidth of the emptier node, the rest
+  is the interface balance. DAVOF / plicRDF packed: 0.672 (S3), 0.738 (D).
+
+Verdict: fewer ranks is the option. It changes no method, needs no rule, keeps the errors within
+the rank spread, and lowers the CPU hours of both rows at every measured step from 64 to 32 to
+16 ranks. It lowers plicRDF's more than DAVOF's: plicRDF's reconstruction is the more
+interface-bound section, so it suffers more from the imbalance at 64 ranks. The DAVOF saving at
+equal ranks is 0.53 at 64 ranks and 0.58 to 0.74 at 16 ranks. A static decomposition is a
+per-case choice (slabs normal to z help the shear case because w = 0) and costs DAVOF more in
+processor-face work than plicRDF; not recommended. Redistribution inside the step (sketch in the
+final report) could at most bring DAVOF to the balanced bound and would not touch plicRDF's
+OpenFOAM code: it would make the comparison asymmetric.

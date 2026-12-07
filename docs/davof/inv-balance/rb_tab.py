@@ -216,5 +216,65 @@ for r in runs:
                  '; '.join('%s: %d, %.2f' % (k, c, v) for k, (c, v) in dump))
         L.append('')
 p()
+
+# ---------------------------------------------------------------- bound of perfect balance
+p('## P5: bound of perfect balance of the interface work (derived from the per-rank profiles)')
+p()
+p('DAVOF: gain = (recon - mean_r compute_r) + (predict - mean_r predict::internal_r) + (flux_max - flux_min); compute = A + B + fit::loop + D. '
+  'This assumes that all time of the reconstruction outside its compute sections is waiting (pure communication taken as zero): an upper bound of the gain. '
+  'plicRDF has no compute/communication split in its sections; its reconstruction is scaled by the measured DAVOF ratio mean/max of the compute in the same job, case and rank count '
+  '(assumption: plicRDF\'s work per rank is proportional to the interface cells as DAVOF\'s), plus the same flux term. '
+  'lambda_c = max_r compute_r / mean_r compute_r. Waiting share = (recon - mean compute + predict - mean predict::internal) / loop.')
+p()
+p('| job | case | ranks | decomposition | map | lambda_c | DAVOF loop (s) | DAVOF balanced (s) | ratio | waiting share DAVOF | plicRDF loop (s) | plicRDF balanced (s) | ratio | DAVOF / plicRDF measured | balanced |')
+p('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+for r in runs:
+    if r['row'] != 'G6xnK': continue
+    rp = None
+    for q in runs:
+        if q['job'] == r['job'] and q['row'] == 'PLIC6' and q['np'] == r['np'] and q['decomp'] == r['decomp'] and q.get('map', '') == r.get('map', '') and case_of(q) == case_of(r):
+            rp = q
+    pg = last_prof(r['dir'])
+    if not pg: continue
+    ks = list(pg)
+    loopG = st.median([sec(pg[k], SECS[0][1]) for k in ks])
+    recG = st.median([sec(pg[k], SECS[2][1]) for k in ks])
+    comp = [sum(sec(pg[k], pt) for pt in DCOMP) for k in ks]
+    cbar, cmax = st.mean(comp), max(comp)
+    pre = st.median([sec(pg[k], SECS[5][1]) for k in ks])
+    pint = st.mean([sec(pg[k], r'predictFaceFractions::int') for k in ks])
+    fl_ = [sec(pg[k], SECS[3][1]) for k in ks]
+    gainG = (recG - cbar) + (pre - pint) + (max(fl_) - min(fl_))
+    wait = ((recG - cbar) + (pre - pint)) / loopG
+    balG = loopG - gainG
+    sP = '| - | - | - | - | - |'
+    if rp:
+        pp = last_prof(rp['dir'])
+        if pp:
+            kp = list(pp)
+            loopP = st.median([sec(pp[k], SECS[0][1]) for k in kp])
+            recP = st.median([sec(pp[k], SECS[2][1]) for k in kp])
+            flp = [sec(pp[k], SECS[3][1]) for k in kp]
+            balP = loopP - recP * (1 - cbar / cmax) - (max(flp) - min(flp))
+            sP = '| %.1f | %.1f | %.2f | %.3f | %.3f |' % (loopP, balP, balP / loopP, loopG / loopP, balG / balP)
+    p('| %s | %s | %s | %s | %s | %.1f | %.1f | %.1f | %.2f | %.2f %s' % (r['job'], case_of(r), r['np'], r['decomp'], r.get('map', '') or 'default', cmax / cbar, loopG, balG, balG / loopG, wait, sP))
+p()
+
+# ---------------------------------------------------------------- packed placement
+p('## Placement control: 16 ranks packed 8 per NUMA domain (job rbK) against the 64-rank runs (scotch) of the other jobs on the same node type')
+p()
+p('| case | row | 16 packed time (s) | 16 default time (s, job) | 64 time (s, median over jobs) | CPU-h 16 packed / 64 | CPU-h 16 default / 64 |')
+p('|---|---|---|---|---|---|---|')
+for cs in ('S3', 'D'):
+    for row in ('PLIC6', 'G6xnK'):
+        pk = [float(r['exec']) for r in runs if case_of(r) == cs and r['row'] == row and r.get('map') == 'pack']
+        df = [(float(r['exec']), r['job']) for r in runs if case_of(r) == cs and r['row'] == row and r['np'] == '16' and r.get('map', 'default') in ('', 'default') and r['decomp'] == 'scotch']
+        s64 = [float(r['exec']) for r in runs if case_of(r) == cs and r['row'] == row and r['np'] == '64' and r['decomp'] == 'scotch' and r.get('map', 'default') in ('', 'default')]
+        if not s64: continue
+        m64 = st.median(s64)
+        p('| %s | %s | %s | %s | %.1f (%d runs, %.1f to %.1f) | %s | %s |' % (cs, row, ', '.join('%.1f' % x for x in pk) or '-',
+          ', '.join('%.1f (%s)' % x for x in df) or '-', m64, len(s64), min(s64), max(s64),
+          ', '.join('%.3f' % (16 * x / (64 * m64)) for x in pk) or '-', ', '.join('%.3f' % (16 * x[0] / (64 * m64)) for x in df) or '-'))
+p()
 open(OUT, 'w').write('\n'.join(L) + '\n')
 print('\n'.join(L))
