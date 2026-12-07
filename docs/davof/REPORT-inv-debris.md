@@ -141,3 +141,20 @@ Predictions:
 - If N2 holds for GxN: advection gates shear 3D N 32, deformation 3D N 32, shear 2D N 128, OF Co 0.5,
   rows PLIC, G3xn, G3xn + key: E_shape of the key row within 0.95 to 1.05 of G3xn's, planes within 1.05,
   mass error and bounds at G3xn's level.
+
+## Round 2, first read (frozen rows; written before the two-phase rows finish)
+
+- N0 held: G with the new binary (lib 2449701e) repeats 8/8/58 low cells on the frozen 2e-4 testbed.
+- N1 falsified: GxN 25/21/54 low cells (G 8/8/58), far 5/7/23 (G 0/0/15). The Newton step does not
+  remove the mechanism.
+- Frozen U, phi of JSu at 9e-4, t = 0 to 9e-4 (developed jet; not pre-registered as a judged test, an
+  observation): P 79 low / 4 far at 9e-4, G 214 / 109, GnoX 195 / 108. On this testbed the positioned
+  centroids do NOT remove the excess. My reading of round 1 ("the explicit centroids produce most of the
+  excess") holds only for the first 300 two-phase steps; it is not the mechanism.
+
+## Round 3 (diagnostic, information; pre-registered before its run, job 58221642)
+
+Frozen 9e-4 testbed to 9e-4, rows GnP (plicRDF normal in DAVOF), Gyo (`normalModel youngs`, the Gauss
+gradient of alpha), Gw10 (kernel width 1.0). Expectations: GnP within 1.1 of P (79); Gyo within 1.3 of P
+(a gradient normal does not shed); Gw10 between G and P. If Gyo sheds like G, the excess is not specific
+to the ring fit but to DAVOF's positioning or selection with any non-plicRDF normal.
