@@ -278,6 +278,12 @@ class davof
         //  the reconstruction and the coupled patches of the planes' fields
         //  are evaluated at the write times only
         bool fewSyncs_;
+        //- ringLinearExplicitNewton (inv-debris, 2026-12-07, default false):
+        //  the ring's explicit centroids are those of the explicit plane
+        //  moved by one Newton step on the cut volume,
+        //  p_1 = p_0 + (alpha_k - alpha_plane(p_0)) V_k/|A(p_0)|
+        bool explicitNewton_;
+        label nExplicitNewton_;
         label nRuleOutside_;
         label nRuleOutsidePlane_;
         label nRuleResetCells_;

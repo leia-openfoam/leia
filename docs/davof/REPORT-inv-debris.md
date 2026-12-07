@@ -96,3 +96,48 @@ A candidate behind a new key, default off, bit-identical when off, one sentence 
 judged on: the jet's low cells, far cells, liquid volume and p_rgh iterations (to 3e-4 and, if it holds, to
 9e-4), and E_shape, planes and cost on the advection gates (shear 3D N 32, deformation 3D N 32, shear 2D
 N 128, Co 0.5, against PLIC and G3xn). Its pre-registration is appended here before its runs.
+
+## Round 1 outcome (jobs 58220694, 58220700, 58220708; lib 50494a3b, davofInterIsoFoam 58b14668; tables in REPORT-inv-debris-tables.md)
+
+- Q0 held: P and G reproduce JSu and JGu in every printed count (10/12/18 and 37/70/61 low cells).
+- Q1 held: GnP (davofInterIsoFoam, DAVOF machinery, plicRDF normal) gives 10/12 low cells and 407 394
+  p_rgh iterations against P's 10/12 and 407 399: the excess is the normal model, not the coupling,
+  the positioning or the face-fraction predictor.
+- Q2 held at 3e-4 (frozen U, phi of JSu at 2e-4: FG 58 against FP 21, 15 far against 0), not at 2e-4
+  (8 against 10). FGnP equals FP in every printed count. The mechanism exists in pure advection.
+- Q3: GnoGrad sheds catastrophically (16 845 low cells at 3e-4, almost all detached): the gradient rule is
+  what keeps the current row near plicRDF. GnoX (positioned centroids) gives 14/15/27 low cells
+  (P 10/12/18), 0/0/5 far, and 408 407 p_rgh iterations (1.002 of P; G 1.040). My expectation "GnoX
+  within 0.7 to 1.3 of G" is falsified: the explicit centroids produce most of the excess.
+
+## Round 2 (pre-registered before its runs)
+
+Candidate `ringLinearExplicitNewton true` (key read by davof, default false, bit-identical when off): the
+ring's explicit centroids are the centroids of the explicit plane moved by one Newton step on the cut
+volume, p_1 = p_0 + (alpha_k - alpha_plane(p_0)) V_k / |A(p_0)|; member iff the moved plane cuts the cell.
+One cut more per interface cell; the fluxed plane is still the CCS plane. Mechanism (hypothesis): where
+(alpha_k, alpha_f) are not consistent with one plane (the under-resolved root, new interface cells with
+stale face fractions) the explicit plane lies far from the volume (defects up to 0.99 in the jet log), and
+its centroid shifts the fit's weights; the Newton step moves it towards the alpha_k-positioned plane at
+the cost of one cut instead of a CCS positioning.
+
+Rows: GxN (G + the key), GnoX (G with positioned centroids, the existing key), controls P and G.
+Tests: (a) frozen U, phi of JSu at 2e-4 to 3e-4 (G must repeat round 1, inertness of the new binary);
+(b) frozen U, phi of JSu at 9e-4 to 9e-4 (developed jet; P, G, GnoX, GxN); (c) two-phase GxN and GnoX
+from t = 0 to 9e-4, compared with the stored JSu and JGu (round JU, same case, same rank count; G
+reproduces JGu exactly, Q0).
+
+Predictions:
+
+- N0 (inertness): with the new binary, G (key off) repeats round 1's frozen counts 8/8/58 exactly.
+- N1 (frozen 2e-4): GxN has at most 1.3 times FP's low cells at 3e-4 (at most 27) and at most 3 far
+  cells. Falsifier: GxN at least 0.8 times G (at least 46): the Newton step does not remove the mechanism
+  (then membership or the orientation of the explicit plane is the cause, not the centroid's offset).
+- N2 (two-phase to 9e-4): GxN and GnoX each have at most 1.3 times JSu's low cells at 9e-4 (at most 110;
+  JGu 165), at most 20 far cells (JSu 10, JGu 63), liquid volume at 9e-4 within 0.1 % of JSu's, p_rgh
+  iterations over the 900 steps within 0.99 to 1.01 of JSu's.
+- N3 (cost, single runs on a shared node, information only): reconstruction time of GxN within 1.10 of
+  G's, GnoX 1.2 to 1.4 of G's (one CCS positioning more per interface cell).
+- If N2 holds for GxN: advection gates shear 3D N 32, deformation 3D N 32, shear 2D N 128, OF Co 0.5,
+  rows PLIC, G3xn, G3xn + key: E_shape of the key row within 0.95 to 1.05 of G3xn's, planes within 1.05,
+  mass error and bounds at G3xn's level.

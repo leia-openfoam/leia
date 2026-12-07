@@ -414,6 +414,8 @@ Foam::reconstruction::davof::davof
     isoFaceTol_(modelDict().getOrDefault<scalar>("isoFaceTol", 1e-8)),
     interfaceCellRule_(modelDict().getOrDefault<word>("interfaceCellRule", "normalOnly")),
     fewSyncs_(modelDict().getOrDefault<bool>("davofFewSyncs", false)),
+    explicitNewton_(modelDict().getOrDefault<bool>("ringLinearExplicitNewton", false)),
+    nExplicitNewton_(0),
     nRuleOutside_(0),
     nRuleOutsidePlane_(0),
     nRuleResetCells_(0),
@@ -750,7 +752,8 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     }
     maxPlaneVolDefect_ = 0;
     maxPlaneAreaDefect_ = 0;
-    nPosCells_ = nPosEvals_ = maxPosEvals_ = nPosFloor_ = nPosMaxIter_ = 0;
+    nExplicitNewton_ = 0;
+    nPosCells_ =nPosEvals_ = maxPosEvals_ = nPosFloor_ = nPosMaxIter_ = 0;
     nPosEnd_ = nPosEndNoPlane_ = 0;
     maxPosRes_ = sumPosRes_ = 0;
     posEvalHist_ = Zero;
@@ -1001,6 +1004,26 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
                 mag(areaPlane - m[celli])/Foam::pow(V[celli], 2.0/3.0);
             maxPlaneVolDefect_ = max(maxPlaneVolDefect_, planeVolDefect_[celli]);
             maxPlaneAreaDefect_ = max(maxPlaneAreaDefect_, planeAreaDefect_[celli]);
+
+            // ringLinearExplicitNewton (inv-debris, 2026-12-07): the ring's
+            // centroid from the explicit plane moved by one Newton step on
+            // the cut volume (cutCellPLIC: base x_c + p n, the liquid below,
+            // d(alpha_plane V)/dp = |A|); the fluxed plane is still the CCS
+            // plane positioned below
+            if (explicitNewton_ && status == 0)
+            {
+                const scalar aMag = mag(areaPlane);
+                if (aMag > 0)
+                {
+                    const scalar p1 =
+                        p + (alpha1_[celli] - alphaPlane)*V[celli]/aMag;
+                    const label s1 = cutCell_.calcSubCell(celli, p1, n);
+                    explicitCut_[i] = (s1 == 0);
+                    explicitCentre_[i] =
+                        (s1 == 0) ? cutCell_.faceCentre() : mesh_.cellCentres()[celli];
+                    ++nExplicitNewton_;
+                }
+            }
         }
         else
         {
@@ -1094,6 +1117,11 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
         nInterface = returnReduce(interfaceLabels_.size(), sumOp<label>());
     }
     normalModel_->endOfReconstruct();
+    if (explicitNewton_)
+    {
+        Info<< "davof: ringLinearExplicitNewton: explicit centroids moved by one Newton step in "
+            << returnReduce(nExplicitNewton_, sumOp<label>()) << " cells" << endl;
+    }
     Info<< "davof: " << nInterface << " interface cells (wispTol " << wispTol_
         << "), ";
     normalModel_->report(Info);
