@@ -64,6 +64,7 @@ Foam::davofNormalModels::ringLinear::ringLinear
     stencilWhenNew_(dict.getOrDefault<Switch>("ringLinearStencilWhenNew", Switch(false))),
     stencilKnown_(),
     fewSyncs_(dict.getOrDefault<Switch>("davofFewSyncs", Switch(false))),
+    explicitCCS_(dict.getOrDefault<Switch>("ringLinearExplicitCCS", Switch(false))),
     commReuse_(dict.getOrDefault<Switch>("ringLinearCommPatternReuse", Switch(false))),
     zonePlus_(),
     lastPass_(0),
@@ -107,6 +108,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
     if (commReuse_)
     {
         Info<< "davof: ringLinear exchange pattern of the interface cells and their point neighbours, kept while it holds" << endl;
+    }
+
+    if (explicitCCS_)
+    {
+        Info<< "davof: ringLinear explicit planes positioned by CCS from alpha along m_k (start: the explicit position)" << endl;
     }
 
     if (fewSyncs_)
@@ -545,6 +551,19 @@ void Foam::davofNormalModels::ringLinear::modelNormals
         }
         // no boundary correction here: the fit reads the ring through zoneDistribute and reconstruct() corrects both fields at its end
         n.resize(labels.size());
+        if (explicitCCS_)
+        {
+            // the explicit plane of every member made volume consistent:
+            // CCS from alpha_k along m_k; davof::positionPlane starts at
+            // pPlane_, the explicit position along m_k (a cell whose
+            // explicit plane did not cut stays out of the ring)
+            vectorField nE(labels.size(), Zero);
+            forAll(labels, i)
+            {
+                if (scheme.explicitCut_[i]) nE[i] = mA[labels[i]];
+            }
+            positionPlanes(nE);
+        }
     }
     else
     {

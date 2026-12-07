@@ -164,6 +164,12 @@ class ringLinear
         //  between the fit and the positioning)
         bool fewSyncs_;
 
+        //- ringLinearExplicitCCS: with explicit centroids, the explicit
+        //  plane of every ring member is positioned by CCS from alpha_k
+        //  along m_k (start: the explicit position), so that the
+        //  centroids belong to planes that carry the cells' volumes
+        bool explicitCCS_;
+
         //- ringLinearCommPatternReuse: the exchange pattern is set up for the
         //  interface cells and their point neighbours and kept while every
         //  interface cell lies in that set
