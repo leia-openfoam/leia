@@ -158,3 +158,23 @@ Frozen 9e-4 testbed to 9e-4, rows GnP (plicRDF normal in DAVOF), Gyo (`normalMod
 gradient of alpha), Gw10 (kernel width 1.0). Expectations: GnP within 1.1 of P (79); Gyo within 1.3 of P
 (a gradient normal does not shed); Gw10 between G and P. If Gyo sheds like G, the excess is not specific
 to the ring fit but to DAVOF's positioning or selection with any non-plicRDF normal.
+
+## Round 3 outcome (job 58221642) and the frozen GxN row (job 58221459)
+
+Frozen U, phi of JSu at 9e-4, t = 0 to 9e-4, low cells / far cells at 9e-4:
+P 79 / 4, GnP 79 / 4 (equal to P), G 214 / 109, GnoX 195 / 108, GxN 156 / 64, Gw10 105 / 36,
+Gyo 3972 / 3841.
+
+- GnP within 1.1 of P: held (equal in every printed count).
+- Gyo within 1.3 of P: falsified, catastrophically (50 times P): a plain Gauss gradient of alpha in DAVOF's
+  selection and positioning sheds like the ring fit without the gradient rule (GnoGrad). plicRDF's normal
+  is what keeps the low-alpha cells attached, not "any gradient".
+- Gw10 between G and P: held, 105 (1.33 of P). The kernel width is the strongest single factor seen: width
+  0.75 (the current row) sheds about three times the excess of width 1.0 on this testbed.
+
+## Round 4 (pre-registered before its run, job 58221828)
+
+Two-phase Gw10 (G3xn with `ringLinearKernelWidth 1.0`, i.e. the row G3x of before 2026-12-05) from t = 0
+to 9e-4 against the stored JSu / JGu. Predictions: low cells at 9e-4 at most 1.3 times JSu's (at most 110),
+far cells at most 25, p_rgh iterations over 900 steps within 0.99 to 1.015 of JSu's (JGu 1.037), liquid
+volume at 9e-4 within 0.1 % of JSu's (JGu -0.19 %).
