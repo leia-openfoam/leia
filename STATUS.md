@@ -10443,3 +10443,27 @@ default, decision log 2026-12-03)
    deformation flow has no outflow wall; its excess is the coarse data under strain (oracle).
    NEXT (pre-registered, `config/slAmr/amrDiagOscTranslationWalls3D.yaml`, W1 to W3): the same
    cases with `interfaceStencilAndWalls`.
+   **WALL-ZONE RESULT** (MEASURED, `amrDiagOscTranslationWalls3D.yaml`): W1 FAIL as written. Base 16:
+   band error of psi 2.0e-5 (2.2 times no coarsening; before 3.2e-4), shape at T 1.28 times. Base
+   32: the zone was never triggered (cells and metrics identical to `interfaceStencil`), and the
+   excess stays (4.0e-5 against 2.3e-6).
+   **Base-32 localization** (`diag/loc/loc32_{on,off}`, psi every 2 steps): no wall blow-up; the
+   near-interface error is equal until t = 1.63 and 30 times the run without coarsening at T
+   (1.4e-4 against 4.5e-6). The first cell layer at the walls carries 3.7e-3 in BOTH runs (the unit-
+   cube fit at a wall; 1024 cells at the box edges fall back to a linear fit in both). With
+   coarsening the region at x = 0 is coarse while the sphere is away, the wall error reaches
+   farther into it (interior coarse cells at x = 0.2: 1.3e-3 to 2.0e-3), and the band reads it
+   when it returns. CORRECTION of my first reading: the fit at a level edge is exact for a
+   quadratic (the row of a child mean carries the second moment of the children, since
+   2026-11-23); the fallback counters are equal in both runs.
+   **WALL-TENSOR RESULT** (MEASURED, `amrDiagOscTranslationWallTensor3D.yaml`, V1 and V3 PASS): with
+   `SL_RECONSTRUCTION cubicLatticeWallTensor` and `SL_REFINEMENT_BAND interfaceStencilAndWalls`
+   the quadratic sphere has the SAME band error with and without coarsening (8.544e-6 and 2.289e-6
+   at base 16 and 32, equal to four digits) and the same shape error at T; the distance sphere is
+   0.99 and 0.94 times the run without coarsening, at 0.79 and 0.66 of its cells.
+   READING (MEASURED): on the oscillating translation, refinement and coarsening are exact once the
+   walls are treated exactly. The damage of coarsening in this flow came from the walls: the
+   unit-cube fit at a wall makes an error of its own, and a coarse region next to a wall carries it
+   farther; a level transition at an outflow wall grows. The deformation flow has no flow through
+   its walls; its excess is the coarse data under strain (oracle), with the false zeros as 29 % of
+   it at 1/256.
