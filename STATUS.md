@@ -10305,3 +10305,33 @@ default, decision log 2026-12-03)
      basis.
    - Reported: the time history of the near ratio, the merge and refinement rates, the mean
      cells, the wall clock.
+   **ONE-LEVEL RESULT** (MEASURED 2026-12-07, tree leia-amr-ff 109ec5d6, 16 ranks;
+   `docs/sl-amr/sl-amr-technical-report/data/oneLevel/`): K1 and K2 FALSIFIED.
+
+   | quantity | two levels (base 32) | one level (base 64) |
+   |---|---|---|
+   | shape error at T / uniform, CFL law | 1.111 | 1.149 |
+   | shape error at T / uniform, fixed step | 1.313 | 1.355 |
+   | near parcels at T, fixed step | 1.559 | 1.582 |
+   | far parcels, error change per interval / uniform: coarse, merge, refine | 4.96, 11.3, 11.4 | 3.85, 4.92, 4.79 |
+   | mean cells, CFL law / fixed step | 4.45e5 / 6.01e5 | 5.28e5 / 6.49e5 |
+
+   - K1 FALSIFIED (limit 1.09): 1.149. K2 FALSIFIED (limit 1.25): 1.355.
+   - K3: the coarse rate falls to 3.85 (prediction <= 2.5; "no basis" at >= 4), and the merge and
+     refinement rates fall by more than half. The excess at T does not follow these rates.
+   - The time history is the same as with two levels: near ratio 1.00 to 1.04 until t = 2.25,
+     1.069 at 2.70, 1.582 at T; the same inward front from the level edge after t = 2.85.
+   READING (MEASURED across the rungs, CFL law): the excess of the shape error has TWO parts.
+   (A) About 0.11 to 0.15 with any coarsening: one level 0.149 (1/128) and 0.140 (1/256), two
+   levels 0.111 (1/128). It does not depend on the size of the cells beyond the first coarse
+   level (this test), on the band width (guard 9) or on the merge rule. In a 2:1 hierarchy the
+   cells next to the band always have twice the finest size, in both meshes. (B) A part that
+   grows about 7 times per rung with two levels (0.018, 0.111, 0.771 at 1/64, 1/128, 1/256),
+   together with the steps that find seed cells below the finest level (0, 2, 25): false zeros in
+   the cells of four finest sizes. One level removes (B) (1.771 to 1.140 at 1/256); that was the
+   gain measured on 2026-12-04, wrongly read as "smaller coarse cells are more accurate".
+   CONSEQUENCE: route 3 in the form "smaller coarse cells" has no lever on (A): a 2:1 mesh cannot
+   have a coarse cell below twice the finest size. A higher-order fit on the first coarse level
+   would need two neighbour layers for a cubic (x^3 equals x on the nodes -1, 0, 1), which is not
+   a compact stencil. No coarsening is cheaper than one level at 1/256 (16 % against 18 % of the
+   uniform cells) and has no excess.
