@@ -268,8 +268,12 @@ if INIT_END:
     # the support case has no mesh in a workflow case, so its script fails there (MEASURED
     # 2026-11-12, ghostCellSmoke3D: both arms stopped before the solver). Run it only when
     # the end reference is missing.
+    # With END_REFERENCE characteristic the solver computes the exact reference itself and
+    # no psiEnd exists; the support case must not run then either (MEASURED 2026-12-08,
+    # amrDiagOscTranslation*: every case stopped in the support script, "Cannot find file
+    # points").
     _end = "processor0/0/psiEnd" if PARALLEL else "0/psiEnd"
-    _solve.append(f"[ -f {_end} ] || {INIT_END}")
+    _solve.append(f"[ -f {_end} ] || grep -q '^endReference characteristic' system/fvSolution || {INIT_END}")
 # The curvature test app reads the SAME -alphaName flag as leiaSetFields (its
 # default alpha.water fits the droplet cases; the 3D cases name the field
 # "alpha") -- forward the study's setfields_args to it.

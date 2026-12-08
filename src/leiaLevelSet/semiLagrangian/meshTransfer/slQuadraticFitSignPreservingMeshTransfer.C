@@ -103,7 +103,10 @@ Foam::label Foam::slQuadraticFitSignPreservingMeshTransfer::apply
             ++nGuard;
         }
     }
-    if (returnReduce(nGuard, sumOp<label>()) > 0)
+    // The sum over the ranks (until 2026-12-08 the line below printed the count of
+    // the master rank only: 0 in runs whose results differed from the control).
+    reduce(nGuard, sumOp<label>());
+    if (nGuard > 0)
     {
         psi.correctBoundaryConditions();
     }
