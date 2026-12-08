@@ -10321,15 +10321,17 @@ default, decision log 2026-12-03)
      refinement rates fall by more than half. The excess at T does not follow these rates.
    - The time history is the same as with two levels: near ratio 1.00 to 1.04 until t = 2.25,
      1.069 at 2.70, 1.582 at T; the same inward front from the level edge after t = 2.85.
-   READING (MEASURED across the rungs, CFL law): the excess of the shape error has TWO parts.
-   (A) About 0.11 to 0.15 with any coarsening: one level 0.149 (1/128) and 0.140 (1/256), two
-   levels 0.111 (1/128). It does not depend on the size of the cells beyond the first coarse
-   level (this test), on the band width (guard 9) or on the merge rule. In a 2:1 hierarchy the
-   cells next to the band always have twice the finest size, in both meshes. (B) A part that
-   grows about 7 times per rung with two levels (0.018, 0.111, 0.771 at 1/64, 1/128, 1/256),
-   together with the steps that find seed cells below the finest level (0, 2, 25): false zeros in
-   the cells of four finest sizes. One level removes (B) (1.771 to 1.140 at 1/256); that was the
-   gain measured on 2026-12-04, wrongly read as "smaller coarse cells are more accurate".
+   MEASURED across the rungs (CFL law), excess of the shape error over the uniform mesh: one
+   level 0.149 (1/128) and 0.140 (1/256); two levels 0.018, 0.111, 0.771 (1/64, 1/128, 1/256),
+   with 7, 2 and 25 steps that find seed cells below the finest level (one level: 0 and 0).
+   READING (HYPOTHESIS): the excess has two parts. (A) About 0.11 to 0.15 with any coarsening at
+   1/128 and finer. It does not depend on the size of the cells beyond the first coarse level
+   (this test), on the band width (guard 9) or on the merge rule; in a 2:1 hierarchy the cells
+   next to the band have twice the finest size in both meshes. (B) A part of the two-level mesh
+   at 1/256 (0.771 against 0.140), which one level removes together with the 25 steps with seed
+   cells below the finest level. The gain of 2026-12-04 was the removal of (B); it was wrongly
+   read as "smaller coarse cells are more accurate". The seed-step count alone does not order
+   the rungs (7, 2, 25), so (B) is not explained by it.
    CONSEQUENCE: route 3 in the form "smaller coarse cells" has no lever on (A): a 2:1 mesh cannot
    have a coarse cell below twice the finest size. A higher-order fit on the first coarse level
    would need two neighbour layers for a cubic (x^3 equals x on the nodes -1, 0, 1), which is not

@@ -25,12 +25,12 @@
 #   K4  volume error at T 0.822 times uniform; no step with seed cells below the finest level
 #       (two levels: 2); mean cells 5.28e5 (two levels 4.45e5, no coarsening 6.25e5); 1 169 s
 #       (two levels 1 128 s, uniform 505 s).
-#   READING with the 1/256 rung (STATUS 11.47 U11): with ONE level the excess is 0.149 (1/128) and
-#   0.140 (1/256), about the same; with TWO levels it is 0.018, 0.111, 0.771 (1/64, 1/128, 1/256),
-#   about 7 times per rung, together with the steps that find seed cells below the finest level
-#   (0, 2, 25). The gain of one level at 1/256 was the removal of that second part, not a smaller
-#   interpolation error. The first part does not depend on the size of the cells beyond the first
-#   coarse level.
+#   MEASURED with the other rungs (STATUS 11.47 U11): with ONE level the excess is 0.149 (1/128)
+#   and 0.140 (1/256); with TWO levels 0.018, 0.111, 0.771 (1/64, 1/128, 1/256), with 7, 2 and 25
+#   steps that find seed cells below the finest level. READING (HYPOTHESIS): the gain of one level
+#   at 1/256 was the removal of a second part of the excess of the two-level mesh, not a smaller
+#   interpolation error; the first part does not depend on the cell size beyond the first coarse
+#   level.
 # ============================================================================
 study_name: amrDeformationOneLevelB64
 case: 3Ddeformation
