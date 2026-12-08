@@ -10337,3 +10337,33 @@ default, decision log 2026-12-03)
    would need two neighbour layers for a cubic (x^3 equals x on the nodes -1, 0, 1), which is not
    a compact stencil. No coarsening is cheaper than one level at 1/256 (16 % against 18 % of the
    uniform cells) and has no excess.
+12. **Why the excess shows at T, and the decision on coarsening** (supervisor 2026-12-08:
+   "derefinement should only be turned off for reversed flows and turned on for any other flow").
+   The step of the method is the evaluation of an interpolant at the departure point. Per mode
+   its factor has a phase part, which is odd in the displacement, and an amplitude part, which
+   is even. When the flow reverses, the phase errors of the way out are undone on the way back;
+   the amplitude factors multiply. The error at T of a reversed flow is therefore the DAMPING of
+   the scheme, not its accuracy (`concepts/sl-marginal-structure-damping`, 2026-12-01: the linear
+   reconstruction has the same error at T/2 and a 12 times smaller error at T at N = 128 because
+   its step does not damp, |G|^2 = 1 + theta^4/4; it is linearly unstable, not more accurate).
+   On the uniform mesh at N = 128 the shape error against the exact field is 3.524e-1 at T/2
+   and 5.813e-2 at T (`config/slAmr/exactDeformation3D.yaml`): five sixths cancel. A merge is a
+   projection, and the transport on cells of twice the finest size damps much more; both are
+   amplitude errors and do not cancel. They are small against the error at T/2 and visible
+   against the error at T.
+   MEASURED at finest 1/128, CFL law, shape error against the exact field over the uniform mesh:
+
+   | mesh | at T/2 | at T |
+   |---|---|---|
+   | two levels, coarsening | 1.035 (3.6466e-1) | 1.111 |
+   | one level, coarsening | 1.023 (3.6036e-1) | 1.149 |
+   | two levels, no coarsening | 1.009 (3.5556e-1) | 0.9999 |
+
+   The parcel errors of R1 (fixed step) say the same: near ratio 1.047 at T/2, 1.002 at
+   t = 2.25, 1.559 at T. The translating droplet (one way) is within 3.9 % with coarsening.
+   So on a one-way read-out the coarsening costs 2 to 4 %; the 11 to 77 % at T are the same
+   error measured against a reference that has cancelled by a factor of 6.
+   DECISION (supervisor): coarsening stays ON by default (`AMR_UNREFINE true`). It is turned off
+   only for a reversed flow that is scored at T. An AMR result of a reversed flow is also read at
+   T/2 against the exact field (`END_REFERENCE characteristic`). The coarsening line is closed:
+   routes 1 to 3 and the rules on the merge decision are in the negative log.
