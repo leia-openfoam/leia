@@ -10400,3 +10400,12 @@ default, decision log 2026-12-03)
    >= 1.6) and `amrDeformationSignGuardB16B32.yaml` (G0 to G3: no harm within 2 % at 1/64 and
    1/128, the counters). After a pass: the three droplets with the guards (the counters must be
    0 and the results unchanged), then the decision on the defaults.
+14. **A diagnostic of refinement and coarsening without strain, pre-registered** (supervisor
+   2026-12-08: an oscillating translating sphere in its own study). Case `3Dtranslation` with
+   `OSCILLATION on`, T = 1.9 (travel 0.605 and back), the exact psi at every write
+   (`END_REFERENCE characteristic`, patch value `characteristicProfile`), two profiles. Configs
+   `config/slAmr/amrDiagOscTranslation{Uniform,TwoLevel,OneLevel}3D.yaml`, read-outs X0 to X3 in
+   their header: X0 the quadratic sphere is exact on every mesh (a defect of the transfer or of
+   the edge fit shows as a non-zero error); X2 the distance sphere on the adapted mesh is within
+   5 % of the uniform mesh at T/2 and T (a rigid translation has no strain, so the refine and
+   coarsen cycle is tested alone). Queued behind the cheap rungs of the sign guards.

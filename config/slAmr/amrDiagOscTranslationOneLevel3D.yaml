@@ -1,0 +1,68 @@
+# ============================================================================
+# DIAGNOSTIC OF REFINEMENT AND COARSENING WITHOUT STRAIN (2026-12-08; supervisor: "take a
+# translating sphere and make that oscillate, in a separate snakemake study just for refinement /
+# derefinement diagnostics"). Case 3Dtranslation (box 2 x 1 x 1, sphere of radius 0.15 at
+# (0.5 0.5 0.5), velocity (1 0 0) cos(pi t/T)), T = 1.9: the sphere travels 0.605 and returns.
+# The band leaves cells, the mesh merges them, and the band comes back over the same cells. The
+# exact psi is known at every time (END_REFERENCE characteristic, patch value
+# characteristicProfile). A rigid translation has no strain: psi keeps its shape, and no fluid
+# from the far field comes closer to the interface. So this study tests the refine and coarsen
+# cycle and the level edge ALONE; the deformation flow adds the strain.
+# Three configs: amrDiagOscTranslationUniform3D (N = 64, 128), ...TwoLevel3D (base 16, 32;
+# coarsening on / off), ...OneLevel3D (base 32, 64). Finest sizes 1/64 and 1/128, CFL 0.3,
+# guard 5 (default), 16 ranks, two profiles.
+# PRE-REGISTERED READ-OUT (before any run):
+#   X0  EXACTNESS: with the quadratic sphere every mesh has the exact psi at every write: the
+#       largest error of psi is below 1e-9 and the shape error is 0, with and without coarsening.
+#       The fit, the merge and the prolongation are exact for a quadratic, so a larger error is a
+#       defect of the transfer or of the fit at the level edge.
+#   X1  distance sphere, uniform mesh: the shape and volume errors at T/2 and T (the reference,
+#       and how much of the error at T/2 cancels at T).
+#   X2  PREDICTION: distance sphere, adapted over uniform at the same finest size: shape error
+#       <= 1.05 at T/2 and at T with coarsening (one and two levels), <= 1.01 without coarsening.
+#       If the ratio at T exceeds 1.10 with coarsening, the refine and coarsen cycle damages the
+#       result WITHOUT strain, and the transfer cycle is the suspect.
+#   X3  no step of the time loop finds seed cells below the finest level, in any arm.
+# ============================================================================
+study_name: amrDiagOscTranslationOneLevel3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [characteristicProfile]
+  N_CELLS: ['32', '64']
+  AMR_MAX_LEVEL: ['1']
+  CFL: ['0.3']
+  END_TIME: ['1.9']
+  OSCILLATION: ['on']
+  END_REFERENCE: [characteristic]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance, quadraticSphere]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencil]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
