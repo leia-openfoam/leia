@@ -1,0 +1,73 @@
+# ============================================================================
+# SIGN GUARDS at the rung with the defect (2026-12-08): deformation flow, finest 1/256, two
+# levels, coarsening on, guard 5, CFL 0.3, 48 ranks (cpu-list binding).
+# KNOWN (MEASURED, shape error against the exact field; STATUS 11.47 U13):
+#   finest 1/256, two levels, coarsening: 9.986e-2 at T/2 (1.057 times the mesh without
+#   coarsening, 9.446e-2) and 3.100e-2 at T (1.771 times uniform); 25 steps of the time loop find
+#   seed cells below the finest level. One level: 1.002 and 1.140, no such step. At the late events
+#   (t = 2.82 to 2.97, up to 114 cells in one step) the band reports 8 to 9 complete finest layers
+#   around the true interface: the sign changes are FALSE ZEROS in coarse cells.
+# CANDIDATES (two classes in existing families, no setting, counters in the log):
+#   SL_VALUE_BOUND signPreserving: a one-signed stencil keeps its sign (bound toward zero at the
+#     stencil value nearest to zero); never on a stencil with both signs, never away from zero.
+#   SL_MESH_TRANSFER quadraticFitSignPreserving: a new or merged cell whose neighbourhood had one
+#     sign before the mesh change keeps the sign of its mapped value.
+# Arms: the two axes, four cases per size; (none, quadraticFit) is the control.
+# PRE-REGISTERED READ-OUT (before the build):
+#   S0  the control arm reproduces the known run within 5 % at T (it ran before the
+#       decomposition was deterministic): about 3.10e-2.
+#   S1  PREDICTION: with both guards no step of the time loop finds seed cells below the finest
+#       level (at most 2), the shape error at T is <= 1.25 times uniform (1.7503e-2; one level
+#       has 1.140), and at T/2 <= 1.02 times the mesh without coarsening (9.446e-2).
+#   S2  the single-guard arms and the counters say where the false zeros are born (transfer or
+#       transport).
+#   S3  the bounded cell-steps are at most 1e-4 of all cell-steps.
+#   FALSIFIED if the false zeros are gone and the shape error at T stays >= 1.6 times uniform
+#   (then they are not the cause of the 77 %), or if seed steps remain with both guards (then a
+#   false zero has a third birthplace).
+#   HOW IT COULD PASS FOR THE WRONG REASON: a guard that binds often changes the far field as a
+#   clip does; S3 and the comparison with one level (1.140) check it.
+# ============================================================================
+study_name: amrDeformationSignGuardB64
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 48
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  AMR_UNREFINE: ['true']
+  N_CELLS: ['64']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none, signPreserving]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  END_REFERENCE: [characteristic]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_REFINEMENT_BAND: [interfaceStencil]
+  SL_MESH_TRANSFER: [quadraticFit, quadraticFitSignPreserving]
+  SL_REFINEMENT_BAND_LAYERS: ['6']
+  AMR_ADAPT_INTERVAL: ['3']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

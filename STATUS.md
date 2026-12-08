@@ -10367,3 +10367,36 @@ default, decision log 2026-12-03)
    only for a reversed flow that is scored at T. An AMR result of a reversed flow is also read at
    T/2 against the exact field (`END_REFERENCE characteristic`). The coarsening line is closed:
    routes 1 to 3 and the rules on the merge decision are in the negative log.
+13. **The open point at 1/256, and the sign guards** (supervisor 2026-12-08: "Look at this point,
+   and let us spend 1-2 days max more to fix the refinement/derefinement").
+   CORRECTION: the read-outs at T/2 against the exact field exist for the 1/256 runs. The table
+   script took "the first row with TIME >= T/2"; the T/2 write of these runs is at 1.4986, so it
+   reported the row at T as the value at T/2. Fixed (the row nearest to T/2).
+   MEASURED (finest 1/256, shape error against the exact field, CSVs of the studies of 2026-12-04):
+
+   | mesh | at T/2 | at T | steps of the time loop with seed cells below the finest level |
+   |---|---|---|---|
+   | two levels, no coarsening | 9.446e-2 | 1.750e-2 (= uniform) | 13 |
+   | one level, coarsening | 9.467e-2 (1.002) | 1.995e-2 (1.140) | 0 |
+   | two levels, coarsening | 9.986e-2 (1.057) | 3.100e-2 (1.771) | 25 |
+
+   The two-level mesh is 5.7 % worse at T/2 already, and its excess grows on the way back
+   (5.4e-3 at T/2, 1.35e-2 at T). Its seed events cluster at t = 2.82 to 2.97 (7, 1, 1, 7, 7, 7,
+   7, 14, 114, 114, 114, 4 cells), in the box (0.22 to 0.32, 0.46 to 0.57, 0.46 to 0.57), the
+   side of the returning sphere where R1 found the largest excess at 1/128. One step before
+   such an event the band reports 0 seed cells below the finest level and 8 to 9 complete finest
+   layers around the interface. So the sign changes are FALSE ZEROS in coarse cells, 8 or more
+   finest cells from the interface; the band then refines them as if they were interface.
+   CANDIDATES (2026-12-08, two classes in existing families, selected by existing tokens, no
+   setting): `SL_VALUE_BOUND signPreserving` (a one-signed stencil keeps its sign: a bound toward
+   zero at the stencil value nearest to zero; never on a stencil with both signs, never away from
+   zero, so it cannot flatten the minimum inside the sheet, which the two-sided clip did) and
+   `SL_MESH_TRANSFER quadraticFitSignPreserving` (a new or merged cell whose neighbourhood had one
+   sign before the mesh change keeps the sign of its mapped value). The exact psi is constant on
+   trajectories and the departure point lies inside the stencil, so a new value of the other sign
+   than every stencil value is not a solution of the transport.
+   PRE-REGISTERED in `config/slAmr/amrDeformationSignGuardB64.yaml` (S0 to S3: no seed step, shape
+   ratio at T <= 1.25, at T/2 <= 1.02; falsified if the false zeros are gone and the ratio stays
+   >= 1.6) and `amrDeformationSignGuardB16B32.yaml` (G0 to G3: no harm within 2 % at 1/64 and
+   1/128, the counters). After a pass: the three droplets with the guards (the counters must be
+   0 and the results unchanged), then the decision on the defaults.

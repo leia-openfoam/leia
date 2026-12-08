@@ -22,6 +22,7 @@ slValueBound.C
 noValueBound.C
 stencilBoundsValueBound.C
 lipschitzConeValueBound.C
+signPreservingValueBound.C
 slCorrector.C
 directCorrector.C
 deferredCorrector.C
@@ -36,6 +37,7 @@ normalProjectedScheme.C
 slAdvection.C
 meshTransfer/slMeshTransfer.C
 meshTransfer/slQuadraticFitMeshTransfer.C
+meshTransfer/slQuadraticFitSignPreservingMeshTransfer.C
 meshTransfer/slRefinementBand.C
 meshTransfer/slCoarseningRule.C
 meshTransfer/slDetailCoarseningRule.C

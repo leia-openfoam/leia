@@ -6,7 +6,7 @@ Usage:
 
 Per case (leiaSemiLagrangeLevelSetFoam.csv, gradPsiError.csv, log.leiaSemiLagrangeLevelSetFoam):
 the state (workflow/scripts/foam_log_state.sh), the steps, the shape error E_GEOM_ALPHA_REL and
-the volume error |E_VOL_ALPHA_REL| at T/2 and T (the first row with TIME >= T/2, and the last
+the volume error |E_VOL_ALPHA_REL| at T/2 and T (the row nearest to T/2, and the last
 row), the band gradient error E_NARROW_L2_GRAD_PSI at T/2 (a reversed flow: the gradient is read
 at T/2), the redistributions in the time loop ("Distributing the mesh" after the first
 "Time = " line), the steps with a seed cell below the finest level, the mean cell count after a
@@ -30,10 +30,10 @@ def rows(path):
 
 
 def at(rs, t):
-    for r in rs:
-        if r["TIME"] >= t - 1e-9:
-            return r
-    return rs[-1] if rs else {}
+    """The row whose TIME is nearest to t. Until 2026-12-08 this was the first row with
+    TIME >= t; a T/2 write at 1.4986 (the 1/256 runs) was then skipped and the row at T was
+    reported as the value at T/2."""
+    return min(rs, key=lambda r: abs(r["TIME"] - t)) if rs else {}
 
 
 def case_vector(d):
