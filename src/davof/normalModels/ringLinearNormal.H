@@ -76,6 +76,7 @@ Description
         ringLinearPasses       1;      // 1 | 2
         ringLinearCorrection   true;   // false: y = 0 everywhere
         ringLinearDiag         false;  // print only, per pass
+        ringLinearConvex       false;  // weights clipped at zero
         ringLinearGradAlpha   false;  // gradient of alpha where the ring holds no resolved interface
         ringLinearExplicitCentroids false;
         ringLinearSameSide    false;
@@ -174,6 +175,13 @@ class ringLinear
         //  interface cells and their point neighbours and kept while every
         //  interface cell lies in that set
         bool commReuse_;
+
+        //- ringLinearConvex (default false): the weights 1/W - (q_j - qbar).y
+        //  of the fit are clipped at zero, so that the normal is a
+        //  non-negative combination of the ring's area vectors g_j m_j and
+        //  stays in their cone (no extrapolation beyond the ring; inv-wisps
+        //  2026-12-07)
+        bool convex_;
 
         //- The cells the kept exchange pattern was set up for
         boolList zonePlus_;

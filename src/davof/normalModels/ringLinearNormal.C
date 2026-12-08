@@ -66,6 +66,7 @@ Foam::davofNormalModels::ringLinear::ringLinear
     fewSyncs_(dict.getOrDefault<Switch>("davofFewSyncs", Switch(false))),
     explicitCCS_(dict.getOrDefault<Switch>("ringLinearExplicitCCS", Switch(false))),
     commReuse_(dict.getOrDefault<Switch>("ringLinearCommPatternReuse", Switch(false))),
+    convex_(dict.getOrDefault<Switch>("ringLinearConvex", Switch(false))),
     zonePlus_(),
     lastPass_(0),
     countersLocal_(false),
@@ -118,6 +119,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
     if (fewSyncs_)
     {
         Info<< "davof: ringLinear reductions of the fit deferred to the end of the reconstruction" << endl;
+    }
+
+    if (convex_)
+    {
+        Info<< "davof: ringLinear convex on (negative weights of the fit clipped at zero)" << endl;
     }
 }
 
@@ -448,9 +454,10 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
         {
             const scalar wy =
                 (y1*(q1s[j] - q1bar) + y2*(q2s[j] - q2bar));
-            const scalar wgt = 1.0/W - wy;
-            a += ms[j]*wgt;
+            scalar wgt = 1.0/W - wy;
             if (wgt < 0) neg = true;
+            if (convex_ && wgt < 0) wgt = 0;
+            a += ms[j]*wgt;
             maxWy = max(maxWy, mag(W*wy));
         }
         if (neg) ++nNegWeight;
