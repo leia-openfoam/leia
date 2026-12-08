@@ -1,0 +1,62 @@
+# ============================================================================
+# THE COMPLETE WALL CONFIGURATION ON THE OSCILLATING TRANSLATION (2026-12-08, STATUS 11.47 U15).
+# MEASURED before: with the unit-cube fit the walls carry an error of their own (3.7e-3 in the
+# first cell layer at base 32, with and without coarsening; 1024 cells at the box edges fall back
+# to a linear fit). With coarsening the region at the x = 0 wall is coarse while the sphere is
+# away; the wall error reaches farther into it, and the returning band reads it: the band error
+# of psi of the quadratic sphere is 17 (base 32) to 35 (base 16) times the run without coarsening.
+# The wall zone alone helps only where the band reaches the wall (base 16: 3.2e-4 to 2.0e-5).
+# The AMR line decided the tensor wall treatment for cubic cells (2026-11-26): boundary-face, edge
+# and corner values as advected unknowns, the 27-point tensor interpolant in a wall cell, exact for
+# a quadratic; it runs on a dynamic mesh with the wall zone of interfaceStencilAndWalls.
+# Arms: coarsening on / off x base 16 / 32 x quadratic / distance sphere.
+# PRE-REGISTERED READ-OUT (before the run):
+#   V1  PREDICTION: quadratic sphere, the band error of psi with coarsening is at most 2 times
+#       the run without coarsening at both bases, and the shape error at T at most 1.2 times.
+#   V2  quadratic sphere, every cell: the largest error of psi stays at the level of the time
+#       error of the foot (a few 1e-6 at base 32), also in the wall cells.
+#   V3  distance sphere: shape error at T within 5 % between coarsening on and off.
+#   FALSIFIED if V1 fails: then the cycle has a defect that the walls do not explain.
+# ============================================================================
+study_name: amrDiagOscTranslationWallTensor3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [characteristicProfile]
+  N_CELLS: ['16', '32']
+  AMR_UNREFINE: ['true', 'false']
+  CFL: ['0.3']
+  END_TIME: ['1.9']
+  OSCILLATION: ['on']
+  END_REFERENCE: [characteristic]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [quadraticSphere, signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencilAndWalls]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
