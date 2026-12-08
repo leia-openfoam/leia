@@ -23,6 +23,12 @@
 #       cell-steps bounded in total).
 #   G3  the bounded cell-steps are at most 1e-4 of all cell-steps (the guard is rare).
 #   FALSIFIED (as a safe candidate) if G1 fails.
+# RESULT (2026-12-08, MEASURED, tree leia-amr-sg c76eb5dc, 16 ranks, all COMPLETED):
+#   G0 PASS: controls 1.018 and 1.111 at T. G2: the value bound removes every seed step (7 and 2
+#   in the controls); the transfer guard alone removes 5 of 7 at 1/64 and none at 1/128.
+#   G1 FAIL at T: the value bound gives 1.060 (1/64) and 1.161 (1/128) at T, 4.1 and 4.5 % worse
+#   than the controls; at T/2 it is 1.8 and 1.2 % better. The transfer guard alone: 1.040 and
+#   1.111. The bound is a trade, not a safe default.
 # ============================================================================
 study_name: amrDeformationSignGuardB16B32
 case: 3Ddeformation

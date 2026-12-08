@@ -1,0 +1,64 @@
+# ============================================================================
+# THE WALL ZONE ON THE OSCILLATING TRANSLATION (2026-12-08, STATUS 11.47 U15). The localization of
+# amrDiagOscTranslationTwoLevel3D (two levels, coarsening on, quadratic sphere, base 16, psi written
+# every step; workflow/scripts/amr_translation_exactness.py) found: the error near the interface is
+# the same with and without coarsening until t = 1.67 (2.9e-6 against 2.6e-6); then coarse cells at
+# the x = 0 wall, which is the OUTFLOW wall after the reversal, near the y and z walls, reach an
+# error of 0.68 (t = 1.68), and the error near the interface rises to 5.5e-4 at T (70 times the run
+# without coarsening, 7.9e-6). This is the instability of a level transition in the stencil of a
+# wall cell at an outflow wall (config/slAmr/wallTransitionDiagnostic3D.yaml, 2026-12-01). The band
+# interfaceStencilAndWalls keeps a wall zone of one level; it was built for this defect.
+# Same cases with SL_REFINEMENT_BAND interfaceStencilAndWalls, coarsening on.
+# PRE-REGISTERED READ-OUT (before the run):
+#   W1  PREDICTION: quadratic sphere, the solver's band error of psi (L_INF_E_PSI, largest over the
+#       writes) is at most 2 times the run without coarsening (9.0e-6 at base 16, 2.3e-6 at base 32;
+#       with coarsening and interfaceStencil: 3.2e-4 and 4.0e-5), and the shape error at T at most
+#       1.2 times (3.27e-5, 1.12e-5).
+#   W2  distance sphere: shape error at T within 5 % of the run without coarsening (1.385e-3,
+#       1.797e-4).
+#   W3  reported: the mean cells against coarsening with interfaceStencil and without coarsening.
+#   FALSIFIED if W1 fails: then the wall zone does not remove the defect, and the cycle has a
+#   second defect.
+# ============================================================================
+study_name: amrDiagOscTranslationWalls3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [characteristicProfile]
+  N_CELLS: ['16', '32']
+  AMR_UNREFINE: ['true']
+  CFL: ['0.3']
+  END_TIME: ['1.9']
+  OSCILLATION: ['on']
+  END_REFERENCE: [characteristic]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance, quadraticSphere]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencilAndWalls]
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

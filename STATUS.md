@@ -10409,3 +10409,37 @@ default, decision log 2026-12-03)
    the edge fit shows as a non-zero error); X2 the distance sphere on the adapted mesh is within
    5 % of the uniform mesh at T/2 and T (a rigid translation has no strain, so the refine and
    coarsen cycle is tested alone). Queued behind the cheap rungs of the sign guards.
+   **SIGN-GUARD RESULT** (MEASURED 2026-12-08, RESULT blocks in the two configs): the value bound
+   `signPreserving` removes every false zero (no seed step at 1/64, 1/128, 1/256). At 1/256 it
+   lowers the shape error at T from 1.771 to 1.548 times uniform (prediction <= 1.25: FAIL); at
+   1/64 and 1/128 it makes T 4 to 4.5 % worse and T/2 1 to 2 % better (G1 FAIL). The false zeros
+   carry 29 % of the excess at 1/256. Not adopted.
+15. **The translation diagnostic and its localization** (MEASURED 2026-12-08, tree leia-amr-sg).
+   (a) The uniform reference runs (static mesh) blew up after the reversal (largest psi error
+   4e9 to 5e24). Cause read from the code: with `stencilBoundaryFaces inflowOnly` the
+   reconstruction decides once, at its first call, which boundary faces are outflow and drops
+   them; on a static mesh it is never built again, so after the flow reverses the new outflow
+   wall keeps its datum and the new inflow wall has none. A dynamic mesh builds it again after
+   every mesh change. PRE-EXISTING DEFECT for every reversed flow through a boundary on a static
+   mesh; the uniform arms of `amrDiagOscTranslationUniform3D` are VOID.
+   (b) Two levels, base 16 and 32, quadratic and distance sphere. The solver's band error of psi
+   (largest over the writes), quadratic: coarsening 3.2e-4 / 4.0e-5, no coarsening 9.0e-6 /
+   2.3e-6, one level 2.1e-5 / 2.3e-6. Distance sphere, shape error at T: coarsening 1.371e-3 /
+   1.694e-4, no coarsening 1.385e-3 / 1.797e-4, one level 1.368e-3 / 1.664e-4 (no seed step in
+   any arm).
+   (c) Localization (`workflow/scripts/amr_translation_exactness.py`, base 16, quadratic, psi
+   every step, `diag/loc/loc_{on,off}`): the error near the interface (|r - R| < 0.05) is the SAME
+   with and without coarsening until t = 1.67 (2.9e-6 against 2.6e-6; 1.7e-6 both at t = 1.53).
+   From t = 1.18 coarse cells at the x = 0 wall (the outflow wall after the reversal), next to the
+   y and z walls, grow: 1.3e-2, 5.4e-2 (t = 1.64), 0.18 (1.66), 0.68 (1.68, level 1 after the
+   band refined them). Then the error near the interface rises to 6.7e-5 (1.79) and 5.5e-4 (T),
+   70 times the run without coarsening (7.9e-6). The run without coarsening keeps level 1 at that
+   wall and shows no growth there.
+   READING: in the interior the refine and coarsen cycle is exact for a quadratic field (MEASURED
+   to t = 1.67). The damage of coarsening in this flow enters from an outflow wall where the
+   coarsened mesh puts a level transition into the stencils of the wall cells: the defect of
+   `config/slAmr/wallTransitionDiagnostic3D.yaml` (2026-12-01, growth 3.4 per step), for which the
+   band `interfaceStencilAndWalls` was built and which route (b) of 2026-12-03 targets. The
+   deformation flow has no outflow wall; its excess is the coarse data under strain (oracle).
+   NEXT (pre-registered, `config/slAmr/amrDiagOscTranslationWalls3D.yaml`, W1 to W3): the same
+   cases with `interfaceStencilAndWalls`.

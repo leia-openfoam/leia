@@ -27,6 +27,18 @@
 #   false zero has a third birthplace).
 #   HOW IT COULD PASS FOR THE WRONG REASON: a guard that binds often changes the far field as a
 #   clip does; S3 and the comparison with one level (1.140) check it.
+# RESULT (2026-12-08, MEASURED, tree leia-amr-sg c76eb5dc, 48 ranks, all COMPLETED 4063 steps):
+#   S0 PASS: control 3.0999e-2 at T (1.771 times uniform), as before; 25 seed steps.
+#   S1 FAIL: both guards 2.7092e-2 at T, 1.548 times uniform (limit 1.25); no seed step (PASS for
+#      that part); at T/2 9.967e-2, 1.055 times the mesh without coarsening (limit 1.02).
+#   S2: the value bound alone equals both guards (2.7092e-2, bit-identical metrics); the transfer
+#      guard alone 2.7388e-2 (1.565) with 31 seed steps (other events than the control). The false
+#      zeros are removed by the transport bound.
+#   S3 not measurable: the counter of the bound restarts with every mesh change (the corrector is
+#      built again), and the counter of the transfer guard printed the count of one rank (fixed in
+#      217a4caa, not in this build).
+#   READING: the false zeros carry 29 % of the excess at T (1.771 to 1.548). Not falsified by the
+#   pre-registered condition (ratio below 1.6), but the prediction failed.
 # ============================================================================
 study_name: amrDeformationSignGuardB64
 case: 3Ddeformation
