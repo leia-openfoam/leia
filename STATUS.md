@@ -10467,3 +10467,15 @@ default, decision log 2026-12-03)
    farther; a level transition at an outflow wall grows. The deformation flow has no flow through
    its walls; its excess is the coarse data under strain (oracle), with the false zeros as 29 % of
    it at 1/256.
+16. **The curvature of the translating droplet** (supervisor 2026-12-11: "run the curvature accuracy
+   study, try to figure out what is wrong with curvature"). MEASURED from existing runs (FE host,
+   uniform, 6 mm box): the band curvature error is second order at t = 0 (order 1.98 over N = 60,
+   80, 104) and grows 10 to 30 times during the run as noise (the band standard deviation), from
+   t = 0.010 to 0.0125 s on every rung at the same rate per unit time; at T its order is 0.64. At T
+   (N = 80) the error on the upstream cap is 18 times the downstream cap, and psi near the inflow
+   patch is wrong by up to 9.8e-4 m (13 cells). psi has zeroGradient on the inflow, and the droplet
+   surface starts 0.5 mm from it (the 1.5 mm offset of 2026-12-03 moved it there); a particle
+   from the inflow reaches it at t = 0.010 s. HYPOTHESIS: the inflow makes the far-field error and
+   the stream carries it to the upstream cap. Pre-registered on Lichtenberg:
+   `config/slAmr/curvTranslatingLongInlet3D.yaml` (8 mm box, surface 1.5 mm from the inflow, four
+   rungs at the cell sizes of the 6 mm ladder; K1 to K4) and `curvTranslatingControlN136.yaml`.

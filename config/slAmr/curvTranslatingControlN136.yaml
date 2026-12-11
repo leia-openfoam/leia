@@ -1,0 +1,58 @@
+# ============================================================================
+# CURVATURE OF THE TRANSLATING DROPLET (2026-12-11; supervisor: "run the curvature accuracy study,
+# try to figure out what is wrong with curvature"). STATUS 11.47 U16.
+# MEASURED before (FE host, uniform mesh, 6 mm box, droplet centre 1.5 mm from the inflow patch
+# `left`, so its surface is 0.5 mm from it; amrTranslatingUpstreamUniform3D, ...N104):
+#   - the curvature error (kErrL2Band) is second order at t = 0 (3.15, 1.79, 1.06 at N = 60, 80,
+#     104; order 1.98) and grows 10 to 30 times during the run, as the band standard deviation of
+#     the curvature (noise, not a bias); the fast growth starts at t = 0.010 to 0.0125 s on every
+#     rung, at the same rate per unit time; at T the order is 0.64;
+#   - at T (N = 80) the curvature error on the UPSTREAM cap is 18 times the error on the downstream
+#     cap (relative L2 4.1e-2 against 2.3e-3), and psi far from the droplet near the inflow is
+#     wrong by up to 9.8e-4 m (13 cells; psi is a signed distance);
+#   - psi has zeroGradient on the inflow patch, and a fluid particle that crosses the inflow at
+#     t = 0 reaches the upstream surface (0.5 mm at 0.05 m/s) at t = 0.010 s.
+# HYPOTHESIS: the zero-gradient psi at the inflow makes a far-field psi error (the negative log of
+# 2026-12-01: zero-gradient data at an inflow are unstable), the stream carries it to the droplet,
+# and the curvature reads it on the upstream cap.
+# THIS STUDY: the fourth rung of the 6 mm ladder (N = 136; 60, 80, 104 exist on the FE host,
+# amrTranslatingUpstreamUniform3D and ...N104), to compare four rungs with the long-inlet ladder.
+# Reported: the time history and the curvature error at T; no prediction.
+# ============================================================================
+study_name: curvTranslatingControlN136
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 96
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['136']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
