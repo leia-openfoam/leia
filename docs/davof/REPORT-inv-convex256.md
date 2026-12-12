@@ -132,3 +132,39 @@ S1b as group s1b.
 Stage 1b (library 1642df50 of this branch, 6784406d) adds, as information only (no verdict, first
 look before stage 2): KCL (KC + `ringLinearLimit true`), KCXO (KCX + `ringLinearConvexOpposed
 true`) and KXd (KX + diag cells) at N 256 Co 0.5, 4 ranks.
+
+## Addendum 2 (2026-12-12, after stage 1 and 1b, before the stage 2 jobs)
+
+Stage 1 and 1b in short (tables follow in REPORT-inv-convex256-tables.md): P0a and P0b held to
+every digit. KX at N 256 Co 0.5 is 1.015 (4 ranks) / 1.061 (1 rank) of K: the convex weights
+alone do not fail (P2 falsified). KCX/K at Co 0.2 is 0.94 (P4 falsified): no failure at Co 0.2.
+KCX departs from KC between t = 4.75 (0.22 cell volumes) and t = 5.25 (24 cell volumes): the
+thin end of the tail (two cells thick) pinches near x = 0.57, z = 0.11 at t of about 4.92 in KCX
+and rolls into a blob; in KC it stays a filament. Clipping only before t = 4 gives KC's result
+(0.95 of KC), clipping only from t = 4 on gives 0.72 of KCX's E_shape (P5 falsified in its first
+clause: the outcome depends on the state at t = 4 to 0.03 cell volumes). 1 and 4 ranks differ by
+0.8 % (KCX) and 4.5 % (KX) at N 256 (P3 falsified for the convex rows). Reading (mine): a
+threshold event (pinch-off of an under-resolved neck) that the clipping tips over, not a bias of
+the resolved interface. First looks at N 256 Co 0.5, 4 ranks: KCX + ringLinearConvexOpposed 0.609
+of plicRDF, KC + ringLinearLimit 0.614. The diag column "angle linear-limited" is meaningless when
+ringLinearLimit is off (theta is computed only with the key); noted, not used.
+
+Stage 2 rows (library 1642df50): KCXO = KCX + `ringLinearConvexOpposed true` (V2), KCXL = KCX +
+`ringLinearLimit true` (V1; the limit replaces the clipping, ringLinearConvex is then inert).
+Cases: shear 2D T = 8 at N 64 and N 128, Co 0.5 and 0.2, on 1, 2, 4, 8 ranks (sources: the
+stored KCX run directories of round KCX); N 256 Co 0.5 on 1 and 4 ranks, N 256 Co 0.2 on 4 ranks;
+gates S3_N32 (1 rank), D_N64 (8), D_N32 (1, 2, 4, 8). References: stored K, KCX, PLIC6 of the
+same case and rank count; N 256 Co 0.2 from this round's S1b.
+
+Predictions:
+- P7. KCXO: below plicRDF in every case (band maximum); N 64 Co 0.5 band maximum at most 0.70;
+  N 256 Co 0.5 at most 0.70 on 1 and 4 ranks; gates within 1.05 of KCX. Reason: 62 % of the
+  negative-weight cells at N 64 have an opposed member (75 of the 101 whose clipped normal turns
+  by more than 10 degrees), while the cells that the clipping turned in the N 256 neck before the
+  pinch had none in most lines.
+- P8. KCXL: below plicRDF in every case; N 64 Co 0.5 band maximum at most 0.70 (less sure: the
+  limiter turns the normal toward the ring mean in every negative-weight cell, also at N 64).
+- P9. Both: rank independence of the thin 2D cases at N 64 and N 128 as KCX's (spread below
+  1e-6 relative); falsifier: a spread above 1 %.
+Decision rule as pre-registered in stage 2 above; the dam break window is run only for a row that
+passes it.
