@@ -1,5 +1,7 @@
-% A semi-Lagrangian level-set method with a quadratic least-squares fit on cubic meshes.
-% Build: make article-sl-amr   (latexmk -pdf ms.tex)
+% A semi-Lagrangian level-set method with a quadratic least-squares fit on cubic meshes (pre-print).
+% ONE file: the sections, the TikZ sketches, the macros and the tables are in it; the figures are
+% files in this folder. Build: latexmk -pdf ms.tex. Tables: python3 sync_tables.py (they are
+% generated into data/tables/ by workflow/scripts/make_sl_amr_tables.py). arXiv: make_arxiv_package.sh.
 \documentclass[preprint,3p,11pt]{elsarticle}
 
 \usepackage[T1]{fontenc}
@@ -29,20 +31,105 @@
  \let\@evenfoot\@oddfoot}
 \makeatother
 
-\graphicspath{{data/figures/}}
-\input{macros}
-% A section or a table that has not landed yet is skipped, not replaced by a placeholder.
-\newcommand{\inputifexists}[1]{\IfFileExists{#1}{\input{#1}}{}}
+% Shared notation of the pre-print. Every section file uses these macros and adds none of
+% its own for a quantity that is defined here. Convention: references/notation.md of the
+% writing skill (velocity v, phase indicator chi = 1 in Omega^-, volume fraction alpha_c).
+% --- two-phase model
+\newcommand{\Interface}{\Sigma}
+\newcommand{\nSigma}{\mathbf{n}_\Sigma}
+\let\textv\v
+\renewcommand{\v}{\TextOrMath{\textv}{\mathbf{v}}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\g}{\mathbf{g}}
+\newcommand{\fSigma}{\mathbf{f}_\Sigma}
+\newcommand{\rhoratio}{\rho^- / \rho^+}
+% --- level set (phi is a level-set function with phi < 0 in Omega^-; it is NOT required
+%     (the code and the configuration files name this field psi)
+%     to be a signed distance)
+\newcommand{\ls}{\phi}
+\newcommand{\gradls}{\nabla\ls}
+% --- mesh
+\newcommand{\Cell}[1]{\Omega_{#1}}
+\newcommand{\Sf}{\mathbf{S}_f}
+\newcommand{\Sfhat}{\hat{\mathbf{S}}_f}
+\newcommand{\xc}{\x_c}                 % centre of cell c
+\newcommand{\xd}{\x_d}                 % departure point (foot) of the characteristic
+\newcommand{\dvec}{\mathbf{d}}         % displacement from a cell centre
+\newcommand{\Volflux}{\ensuremath{F_f}}
+\newcommand{\tn}{t^n}
+\newcommand{\tnn}{t^{n+1}}
+\newcommand{\dt}{\Delta t}
+\newcommand{\Co}{\mathrm{Co}}          % Courant number |v| dt / h
+% --- quadratic fit of cell c: psi_c + gfit . d + 1/2 d . Hfit . d
+\newcommand{\gfit}{\mathbf{g}_c}
+\newcommand{\Hfit}{\mathbf{H}_c}
+\newcommand{\Pc}{P_c}
+% --- errors (defined as numbered equations in the verification section)
+\newcommand{\Eg}{E_g}                  % shape (L1) error of the volume fractions
+\newcommand{\Ev}{E_v}                  % relative volume error
+\newcommand{\Epsi}{E_{\ls}}            % error of psi in the interface cells, in units of h
+\newcommand{\Ekappa}{E_{\kappa}}       % curvature error
+\newcommand{\Egrad}{E_{\nabla\ls}}      % relative error of the fit gradient against the exact gradient
+\newcommand{\Such}{\ensuremath{\, : \,}}
+\newcommand{\OF}{OpenFOAM}
 
 \begin{document}
 \begin{frontmatter}
 
 \title{A semi-Lagrangian level-set method with a quadratic least-squares fit on cubic meshes}
 
-\inputifexists{authors.tex}
+% Authors and affiliations (elsarticle), \input inside the frontmatter of ms.tex.
+% Affiliation of K. Soga and his e-mail address: as printed in arXiv:2603.27491v4 (14 Nov 2026)
+% and in arXiv:2412.13567; position confirmed on https://k-ris.keio.ac.jp/html/100011544_en.html
+% Focused Energy GmbH, Im Tiefen See 45, 64293 Darmstadt, Germany: the imprint
+% https://www.focused-energy.co/imprint (read 2026-12-01). No public e-mail address of
+% M. Fricke at this affiliation was found; the author adds it.
+\author[tuda,fe]{Tomislav Mari\'c\corref{cor}}
+\ead{maric@mma.tu-darmstadt.de}
+\cortext[cor]{Corresponding author}
+
+\author[fe]{Mathis Fricke}
+
+\author[keio]{Kohei Soga}
+\ead{soga@math.keio.ac.jp}
+
+\author[tuda]{Dieter Bothe}
+\ead{bothe@mma.tu-darmstadt.de}
+
+\affiliation[tuda]{organization={Mathematical Modeling and Analysis, Technische Universit\"at Darmstadt},
+                   country={Germany}}
+
+\affiliation[fe]{organization={Focused Energy GmbH},
+                 city={Darmstadt},
+                 country={Germany}}
+
+\affiliation[keio]{organization={Department of Mathematics, Faculty of Science and Technology, Keio University},
+                   city={Yokohama},
+                   country={Japan}}
 
 \begin{abstract}
-\inputifexists{abstract.tex}
+The level-set method describes the interface of a two-phase flow as the zero level set of a
+function $\ls$. The transport distorts the gradient of $\ls$, and a reinitialization that
+restores a signed distance adds a differential equation with its own parameters. We propose
+a semi-Lagrangian transport that evaluates, at the departure point of each cell center, a
+quadratic polynomial fitted by weighted least squares to the $26$ point neighbors of the
+cell; on cubic cells, the fit is one fixed matrix. The same polynomial provides the
+curvature, so that a quadratic level-set function can replace the signed distance. The
+volume fraction, which we use as the phase indicator, is computed from a linear
+approximation of $\ls$ in each interface cell. At the
+domain boundary, we transport the values of $\ls$ on the boundary faces, edges and corners
+as additional unknowns, which requires a prescribed $\ls$ at inflow. On uniform cubic
+meshes, the translation of a quadratic level-set function through an outflow boundary is
+exact to the precision of the written fields, and the error of a rigid rotation along the
+walls is of second order in the time step. In a shear flow that crosses the
+domain boundary, computed with this wall treatment, the shape error of a quadratic
+level-set function converges with second order against the exact solution at the largest
+deformation. In a deformation flow, whose thin interfacial sheet meshes with up to $256$
+cells per unit length resolve only partly, the observed orders are $1.3$ to $1.8$. For a sphere and an ellipsoid, the volume
+error converges with second order, and the curvature of the quadratic level-set function
+has a relative error below $10^{-7}$. The two-phase Navier--Stokes equations are stated as
+the model; their coupled verification is future work. The implementation is
+available as an OpenFOAM module at \url{https://github.com/leia-openfoam/leia}.
 \end{abstract}
 
 \begin{keyword}
@@ -52,14 +139,1623 @@ curvature \sep unstructured finite volume method
 
 \end{frontmatter}
 
-\inputifexists{sec_introduction.tex}
-\inputifexists{sec_model.tex}
-\inputifexists{sec_overview.tex}
-\inputifexists{sec_transport.tex}
-\inputifexists{sec_walls.tex}
-\inputifexists{sec_geometry.tex}
-\inputifexists{sec_verification.tex}
-\inputifexists{sec_conclusions.tex}
+% Section 1: context -> literature (one or two sentences per family) -> gap -> main idea (the
+% one emphasized statement of the paper) -> contributions (i)-(iv) -> scope -> roadmap. No
+% result numbers here: they are in the tables of the verification section. Every statement
+% on a cited work was checked against its abstract (see the header of refs.bib); a statement
+% without a source is labeled as our assessment.
+\section{Introduction}\label{sec:introduction}
+
+The level-set method represents the interface $\Interface(t)$ between two immiscible fluids
+as the zero level set of a function $\ls(\x,t)$ \citep{osher1988,sussman1994}. A two-phase
+flow solver computes the curvature of the interface from the second derivatives of $\ls$,
+and the curvature enters the surface tension force. An error of the curvature is therefore
+an error of a force, and it drives the so-called \emph{spurious currents}
+\citep{francois2006,popinet2018}. In our assessment, three difficulties arise on an
+unstructured finite volume mesh: the transport does not keep $\ls$ a signed distance; a
+\emph{reinitialization} that restores it adds a differential equation with its own
+parameters and can displace the zero level set; and an Eulerian transport scheme of order
+higher than two needs cells beyond the face neighbors, also at domain and process
+boundaries.
+
+\citet{osher1988} introduce the level-set method, and \citet{sussman1994} apply it to
+incompressible two-phase flows, with an iteration that maintains $\ls$ as the signed
+distance to the interface, to which \citet{sussman1999} add a constraint;
+\citet{gibou2018} review the later developments. Alternatively, the transport equation
+itself is modified. \citet{fricke2022} add a source term that preserves $\|\gradls\|$ on
+the interface. For the continuous equations, \citet{BotheFrickeSoga2024} prove that a class
+of such modifications does not change the zero level set, and \citet{BotheSoga2026} prove
+that the velocity extension method provides the local signed distance.
+
+Semi-Lagrangian schemes follow the characteristics of the transport equation backward in
+time and interpolate the transported function at the departure point
+\citep{staniforth1991}. \citet{strain1999} combines them with the level-set method, and
+\citet{strain1999tree} extends this combination to quadtree meshes with frequent
+redistancing. \citet{min2007} propose a second-order accurate semi-Lagrangian level-set
+transport on non-graded quadtree and octree grids, together with a reinitialization scheme.
+\citet{nave2010} transport the gradient of $\ls$ together with $\ls$ on a regular grid,
+which confines the stencil to a single grid cell, and \citet{bockmann2014} formulate this
+gradient-augmented method for unstructured grids. For the flow solver,
+\citet{detrixhe2016} compute volume fractions from a level-set function at second-order
+accuracy, and \citet{francois2006} discretize the surface tension force
+\citep{brackbill1992} and the pressure gradient so that they balance exactly, which leaves
+the error of the curvature as the source of the spurious velocities of a static drop.
+
+However, the semi-Lagrangian level-set methods above use the index structure of a regular
+or a tree-based grid, or they store the gradient as an additional unknown, and
+\citet{strain1999tree} and \citet{min2007} keep the reinitialization. The unstructured
+finite volume method stores one value of $\ls$ per cell, and a cell at the domain boundary
+has neighbors on one side only, although these cells transport an interface that touches a
+wall, as at a contact line. Can such cell-centered values be transported on a compact
+stencil without amplification, up to the domain boundary? Does the curvature of the
+transported zero level set then need a signed distance at all?
+
+Our answer to both questions is one statement: \emph{the compact quadratic polynomial that
+transports $\ls$ also differentiates it, so that a quadratic level-set function can replace
+the signed distance, which requires that every cell, the cells at the domain boundary included, has data on both sides of its departure point.} Our contributions follow from this
+statement:
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \item[(i)] On a mesh of cubes, the least-squares fit of the polynomial is one fixed
+    $9\times 26$ matrix for all interior cells, the \emph{unit-cube operator}, and the
+    transport solves no reinitialization equation.
+  \item[(ii)] A numerical evaluation of the Fourier symbol of the update finds no amplified
+    mode in the interior of a lattice of cubes for Courant numbers below one, and it
+    locates the growth in the cells at the domain boundary whose departure point lies
+    outside of their data.
+  \item[(iii)] A wall treatment gives these cells the missing data: the values of $\ls$ on
+    the boundary faces, edges and corners are transported as unknowns, and a wall cell
+    interpolates between them and the cell values with a tensor-product quadratic
+    polynomial, which reproduces a quadratic $\ls$.
+  \item[(iv)] Because the fit reproduces a quadratic polynomial, the translation of a
+    quadratic level-set function, e.g., of a sphere, is exact up to the precision of the output, and the gradient and the Hessian of the fit provide the curvature.
+\end{enumerate}
+
+For the sake of conciseness, this work covers the transport of
+$\ls$, the volume fractions and the curvature on static meshes of cubes, for Courant numbers below one in the analysis and of at most one half in all runs. The unit-cube operator and the wall treatment require cubic cells, and their
+formulation for general unstructured meshes is future work. The wall treatment also
+requires a prescribed value of $\ls$ on a boundary through which the flow enters; the tests
+without such a value use the standard boundary data. We state the two-phase
+Navier--Stokes equations as the model, but the verification of the coupled solution and
+dynamic adaptive mesh refinement are future work. The method is implemented in the
+module \texttt{leia} \citep{leia_repo} for \OF{} v2606 \citep{weller1998,openfoam_v2606}.
+
+In \cref{sec:model} we state the mathematical model, and in \cref{sec:overview} we give an
+overview of the method. \Cref{sec:transport,sec:walls} detail the transport in the interior
+of the mesh and at the walls, and \cref{sec:geometry} the volume fractions and the
+curvature. \Cref{sec:verification} verifies the method, and \cref{sec:conclusions}
+gives the conclusions and the outlook.
+% Section 2: the mathematical model that the solver solves. Every statement on the solver was
+% checked against applications/solvers/leiaLevelSetTwoPhaseFoam/{UEqn,pEqn}.H (shared by
+% leiaSemiLagrangianLevelSetTwoPhaseFoam), src/leiaLevelSet/surfaceTensionForce and
+% src/leiaLevelSet/phaseIndicator. Sign convention: psi < 0 in Omega^-, n_Sigma out of Omega^-,
+% kappa = div(grad psi/|grad psi|) (+2/R for a spherical droplet),
+% f_Sigma = -sigma kappa n_Sigma delta_Sigma = sigma kappa grad chi.
+\section{Mathematical model}
+\label{sec:model}
+
+% Two-phase domain and the level-set function (\cref{sec:model}). TikZ only, no external data.
+% The interface is the curve r = rS(theta) in polar coordinates (theta in degrees); the dashed
+% level sets are scaled copies of it, i.e. level sets of the function |x|/rS(theta) - 1, which
+% is negative inside, positive outside, and not a signed distance.
+\begin{figure}[!ht]
+  \centering
+  \begin{tikzpicture}[scale=0.72,
+      >={Stealth[length=1.9mm,width=1.4mm]},
+      line cap=round, line join=round,
+      lab/.style={inner sep=1.5pt, fill=white, fill opacity=0.9, text opacity=1},
+      declare function={
+        rS(\t)  = 1.45*(1 + 0.20*cos(2*\t - 50) + 0.07*cos(3*\t + 30));
+        drS(\t) = 1.45*(-0.40*sin(2*\t - 50) - 0.21*sin(3*\t + 30));
+      }]
+    \small
+    % the domain Omega with its boundary
+    \draw[thin] (-4.4,-2.3) rectangle (4.4,2.3);
+    \node[anchor=north east] at (4.4,2.3) {$\Omega$};
+    \node[anchor=south east, inner sep=2pt] at (4.4,2.3) {$\partial\Omega$};
+    % Omega^-: light gray
+    \fill[black!9] plot[domain=0:350, samples=36, smooth cycle]
+      ({rS(\x)*cos(\x)}, {rS(\x)*sin(\x)});
+    % level sets psi = const on both sides of the interface (dashed)
+    \foreach \s in {0.64, 0.82, 1.20, 1.42}
+      \draw[very thin, densely dashed, black!65]
+        plot[domain=0:350, samples=36, smooth cycle]
+        ({\s*rS(\x)*cos(\x)}, {\s*rS(\x)*sin(\x)});
+    % the interface Sigma(t): psi = 0
+    \draw[semithick] plot[domain=0:350, samples=36, smooth cycle]
+      ({rS(\x)*cos(\x)}, {rS(\x)*sin(\x)});
+    % the normal n_Sigma, pointing out of Omega^-, at the polar angle \thN:
+    % tangent (\tx,\ty) = d/dtheta (r cos, r sin), outward normal = (\ty,-\tx)
+    \pgfmathsetmacro{\thN}{22}
+    \pgfmathsetmacro{\px}{rS(\thN)*cos(\thN)}
+    \pgfmathsetmacro{\py}{rS(\thN)*sin(\thN)}
+    \pgfmathsetmacro{\tx}{drS(\thN)*cos(\thN) - rS(\thN)*sin(\thN)}
+    \pgfmathsetmacro{\ty}{drS(\thN)*sin(\thN) + rS(\thN)*cos(\thN)}
+    \pgfmathsetmacro{\tl}{sqrt(\tx*\tx + \ty*\ty)}
+    \coordinate (P) at (\px,\py);
+    \coordinate (Q) at ($(P) + ({1.05*\ty/\tl}, {-1.05*\tx/\tl})$);
+    \draw[->, semithick] (P) -- (Q);
+    \fill (P) circle (1pt);
+    \node[anchor=south west, inner sep=1pt] at (Q) {$\nSigma$};
+    % labels of the two phases
+    \node[align=center] at (0,0) {$\Omega^-(t)$\\[-1pt]$\chi=1$,\ $\ls<0$};
+    \node[align=left, anchor=west] at (-4.3,1.55) {$\Omega^+(t)$\\[-1pt]$\chi=0$,\ $\ls>0$};
+    % label of the interface
+    \coordinate (S) at ({rS(222)*cos(222)}, {rS(222)*sin(222)});
+    \node[lab, anchor=west] (Slab) at (-4.25,-1.85) {$\Interface(t):\ \ls=0$};
+    \draw[very thin] (Slab.east) -- (S);
+    \fill (S) circle (0.8pt);
+    % label of the level sets, one leader to each side of the interface
+    \coordinate (Lin)  at ({0.82*rS(312)*cos(312)}, {0.82*rS(312)*sin(312)});
+    \coordinate (Lout) at ({1.20*rS(332)*cos(332)}, {1.20*rS(332)*sin(332)});
+    \node[lab, anchor=west] (Llab) at (2.45,-1.85) {$\ls=\text{const.}$};
+    \draw[very thin] (Llab.north west) -- (Lin);
+    \draw[very thin] (Llab.north west) -- (Lout);
+    \fill (Lin) circle (0.8pt);
+    \fill (Lout) circle (0.8pt);
+  \end{tikzpicture}
+  \caption{Two-phase flow domain $\Omega$ with the boundary $\partial\Omega$: the phase
+    $\Omega^-(t)$ (gray), where the phase indicator is $\chi=1$ and the level-set function
+    $\ls$ is negative, the phase $\Omega^+(t)$, where $\chi=0$ and $\ls$ is positive, and the interface $\Interface(t)$ (solid line)
+    with the normal $\nSigma$, which points out of $\Omega^-(t)$. The level sets
+    $\ls=\text{const.}\neq 0$ (dashed lines) are not equidistant: $\ls$ is not required to
+    be a signed distance.}
+  \label{fig:domain}
+\end{figure}
+
+The model determines what the level-set method must deliver to the flow solver. We consider
+an incompressible two-phase flow without phase change (\cref{fig:domain}). The flow domain
+$\Omega\subset\mathbb{R}^3$ with the boundary $\partial\Omega$ is partitioned into the
+subdomains $\Omega^-(t)$ and $\Omega^+(t)$, separated by the fluid interface
+$\Interface(t)$ with the normal $\nSigma$ pointing out of $\Omega^-(t)$. The phase indicator
+defines the single-field density and dynamic viscosity,
+\begin{equation}
+  \chi(\x,t) :=
+  \begin{cases}
+    1, & \x\in\Omega^-(t), \\
+    0, & \x\in\Omega^+(t),
+  \end{cases}
+  \qquad
+  \rho = (\rho^- - \rho^+)\,\chi + \rho^+, \qquad
+  \mu  = (\mu^- - \mu^+)\,\chi + \mu^+,
+  \label{eq:indicator}
+\end{equation}
+where $\rho^\pm$ and $\mu^\pm$ are the constant densities and dynamic viscosities of the two
+phases. The single-field Navier--Stokes equations for the two-phase system are
+\begin{align}
+  \nabla\cdot\v &= 0, \label{eq:continuity} \\
+  \partial_t(\rho\v) + \nabla\cdot(\rho\,\v\otimes\v) &=
+    -\nabla p - (\g\cdot\x)\,\nabla\rho
+    + \nabla\cdot\bigl(\mu\,(\nabla\v + (\nabla\v)^{\sf T})\bigr) + \fSigma,
+    \label{eq:momentum}
+\end{align}
+where $\v$ is the velocity, $\x$ is the position, $\g$ is the gravitational acceleration, and
+$p$ is the modified pressure, which gives the total pressure as $P = p + \rho\,\g\cdot\x$. We
+model the surface tension as a continuum surface force \citep{brackbill1992},
+\begin{equation}
+  \fSigma = -\sigma\kappa\,\nSigma\,\delta_\Interface = \sigma\kappa\,\nabla\chi,
+  \label{eq:csf}
+\end{equation}
+where $\sigma$ is the constant surface tension coefficient, $\delta_\Interface$ is the Dirac
+distribution of the interface, and $\kappa$ is twice the local mean curvature of
+$\Interface(t)$, positive for a droplet: $\kappa = 2/R$ for a sphere $\Omega^-$ of radius $R$,
+so that $\fSigma$ points into the droplet. The second equality holds because
+$\nabla\chi = -\nSigma\,\delta_\Interface$.
+
+We describe the interface as the zero level set of a level-set function $\ls(\x,t)$
+\citep{osher1988,sussman1994},
+\begin{equation}
+  \Interface(t) = \{\x\in\Omega \Such \ls(\x,t) = 0\}, \qquad
+  \ls < 0 \ \text{in}\ \Omega^-(t), \qquad \ls > 0 \ \text{in}\ \Omega^+(t),
+  \label{eq:levelset}
+\end{equation}
+so that $\chi = H(-\ls)$ with the Heaviside function $H$. The normal and the curvature of
+the interface follow from $\ls$, and without phase change, the interface moves with the
+velocity $\v$, so that $\ls$ satisfies a transport equation,
+\begin{gather}
+  \nSigma = \frac{\gradls}{\|\gradls\|}, \qquad
+  \kappa = \nabla\cdot\left(\frac{\gradls}{\|\gradls\|}\right)
+  \qquad \text{on}\ \Interface(t),
+  \label{eq:normalcurvature} \\
+  \partial_t\ls + \v\cdot\gradls = 0.
+  \label{eq:transport}
+\end{gather}
+In other words, $\ls$ is constant along the characteristics, the solutions of
+$\dot{\x}(t) = \v(\x(t),t)$. We do not discretize the divergence in
+\cref{eq:normalcurvature}: \cref{sec:curvature} evaluates it in closed form for the
+quadratic polynomial of each cell.
+
+The level-set function $\ls$ is any sufficiently smooth function with the signs of
+\cref{eq:levelset} and a non-vanishing gradient on $\Interface(t)$. It is not required to
+be a signed distance, and we solve no reinitialization equation. Only the zero level set
+of $\ls$ enters the model: $\chi$, $\nSigma$ and $\kappa$ do not change if $\ls$ is
+multiplied by a smooth positive function. The numerical method, however, evaluates $\ls$
+and its first and second derivatives in a band of a few cells around $\Interface(t)$, and
+it needs $\|\gradls\|$ bounded from above and away from zero there, which the quadratic level-set functions of \cref{sec:verification} satisfy near $\Interface(t)$.
+
+The discretization must therefore deliver three quantities in every time step: the
+level-set function $\ls^{n+1}$ at the new time $\tnn$ from \cref{eq:transport}
+(\cref{sec:transport,sec:walls}), the volume fraction
+$\alpha_c := \frac{1}{|\Cell{c}|}\int_{\Cell{c}}\chi\,dV$ of every cell $\Cell{c}$, which
+replaces $\chi$ in \cref{eq:indicator} and in the surface tension force,
+$\fSigma\approx\sigma\kappa\,\nabla\alpha$, and the curvature $\kappa$ (\cref{sec:geometry}).
+We verify these three quantities in this work. We solve
+\cref{eq:continuity,eq:momentum} with the unstructured finite volume method in \OF{}, with
+the surface tension force and the pressure gradient discretized at the cell faces by the same
+face-normal gradient, i.e., in a balanced-force way \citep{francois2006,popinet2009}; the
+verification of this coupled solution is future work.
+% Section 3: the method at the level of a blackboard lecture, in the four steps of the
+% story: what we have -> what does not work -> how we solve it -> what else is needed.
+% The update (eq:update) and the polynomial (eq:poly) are defined here; the detail sections
+% refer to them. The emphasized main idea is in the introduction, not here.
+\section{Method overview}\label{sec:overview}
+
+This section gives the complete method in four steps, which the following sections detail.
+
+\paragraph{What we have}
+By \cref{eq:transport}, $\ls(\xc,\tnn) = \ls(\xd,\tn)$ holds exactly for the characteristic
+that arrives at the center $\xc$ of the cell $\Cell{c}$ at $\tnn$ from its \emph{departure
+point} $\xd$ at $\tn$. The semi-Lagrangian update \citep{staniforth1991,strain1999}
+approximates $\xd$, and the value of $\ls^n$ at $\xd$ by a quadratic polynomial $\Pc^n$,
+\begin{align}
+  \ls_c^{n+1} &= \Pc^n(\xd - \xc), \label{eq:update} \\
+  \Pc(\dvec) &:= \ls_c + \gfit\cdot\dvec + \frac{1}{2}\,\dvec\cdot\Hfit\,\dvec,
+  \qquad \dvec := \x - \xc, \label{eq:poly}
+\end{align}
+where $\ls_c^n$ is the value of $\ls$ at $\xc$ and $\tn$, and $\gfit$ and the symmetric
+tensor $\Hfit$ approximate the gradient and the Hessian of $\ls$ at $\xc$. On a mesh of
+cubes with the edge length $h$, we fit $\gfit$ and $\Hfit$ by weighted least squares to the
+values of $\ls^n$ in the $26$ cells that share a point with $\Cell{c}$. In the interior of
+the mesh, the polynomial reproduces a quadratic $\ls$, so that the update is exact up to the error of $\xd$, and a numerical evaluation of its
+symbol finds no amplified Fourier mode for Courant numbers $\Co := \|\v\|\dt/h$ below one,
+with $\dt := \tnn - \tn$ (\cref{sec:transport}).
+
+\paragraph{What does not work}
+A cell at the domain boundary has neighbors on one side only. Its data occupy two positions
+in the wall-normal direction and do not determine the second derivative of $\ls$ normal to
+the wall, and the extrapolation to a departure point outside of these data amplifies.
+
+\paragraph{How we solve it}
+The values of $\ls$ at the centers of the boundary faces, on the boundary edges and at the
+corners of the domain become additional unknowns, advected along their own
+characteristics. A wall cell is evaluated with a tensor-product quadratic interpolant
+through these values and the cell values, so that it has data at three positions in every
+direction, the wall included (\cref{sec:walls}).
+
+\paragraph{What else is needed}
+The flow solver needs the volume fractions and the curvature of the interface. We compute
+the volume fractions from a plane that is fitted to $\ls$ in every cell at the interface
+\citep{detrixhe2016}, and the curvature from $\gfit$ and $\Hfit$ of the polynomial that
+transports $\ls$ (\cref{sec:geometry}).
+% Section 4: the update of a cell with a complete stencil. The update (eq:update) and the
+% polynomial (eq:poly) are stated in sec_overview.tex; this section details the departure
+% point (before the first subsection), the fit with the unit-cube operator (sec:fit), and
+% the two properties, exactness and stability (sec:properties).
+\section{Semi-Lagrangian transport with a quadratic least-squares fit}\label{sec:transport}
+
+This section details the update \labelcref{eq:update} of a cell with a complete stencil
+(\cref{fig:sl-step}). The update evaluates the polynomial of the \emph{arrival} cell
+$\Cell{c}$ and needs no search for the cell that contains $\xd$. In return, $\xd$ must
+stay inside the cube with the edge length $2h$ that the centers of the stencil cells span
+about $\xc$, which holds to leading order in $\dt$ for Courant numbers below one.
+
+% Schematic of one semi-Lagrangian step on a 2D slice of the 3D stencil.
+% Input from sec_transport.tex. Uses only TikZ libraries loaded in ms.tex.
+\begin{figure}[tb]
+  \centering
+  \colorlet{slaccent}{blue!65!black}
+  \begin{tikzpicture}[
+      x=1.32cm, y=1.32cm, >={Stealth[length=1.6mm,width=1.2mm]},
+      cellline/.style={gray!60, line width=0.3pt},
+      ctr/.style={circle, fill=black, inner sep=0pt, minimum size=3.2pt},
+      nbr/.style={circle, fill=gray!65, inner sep=0pt, minimum size=3.2pt},
+      dep/.style={circle, draw=slaccent, fill=white, line width=0.6pt,
+                  inner sep=0pt, minimum size=3.6pt},
+      lab/.style={font=\footnotesize, inner sep=1.5pt},
+      eqn/.style={font=\footnotesize, anchor=north, align=center, inner sep=1pt},
+      ttl/.style={font=\small, anchor=south},
+      % the 3 x 3 patch of cells
+      slpatch/.pic={
+        \foreach \i in {0,1,2,3} {
+          \draw[cellline] (\i,0) -- (\i,3);
+          \draw[cellline] (0,\i) -- (3,\i);
+        }},
+      % the eight neighbor centers of the slice
+      slneighbors/.pic={
+        \foreach \i/\j in {0/0,1/0,2/0,0/1,2/1,0/2,1/2,2/2} {
+          \node[nbr] at (\i+0.5,\j+0.5) {};
+        }},
+    ]
+
+    % ================= (a) departure point =================
+    % x_c = (1.5,1.5), v dt = (0.56,0.70), a dt^2/2 = (-0.36,-0.04):
+    % first-order point (0.94,0.80), x_d = (0.58,0.76); the curve is the parabola
+    % x_c - v tau + a tau^2/2 as a Bezier curve.
+    \begin{scope}
+      \pic {slpatch};
+      % velocities of the four face neighbors (data of the velocity gradient)
+      \foreach \px/\py/\vx/\vy in {0.5/1.5/0.33/0.27, 2.5/1.5/0.21/0.37,
+                                   1.5/0.5/0.40/0.14, 1.5/2.5/0.17/0.39} {
+        \node[nbr] at (\px,\py) {};
+        \draw[->, gray!65, line width=0.5pt] (\px,\py) -- ++(\vx,\vy);
+      }
+      \node[lab, gray!40!black, anchor=north] at (2.55,1.44) {$\v_k^{n+1}$};
+      % first-order displacement and the second-order correction
+      \draw[gray!40!black, densely dashed, line width=0.4pt] (1.5,1.5) -- (0.94,0.80);
+      \draw[->, gray!40!black, line width=0.4pt] (0.94,0.80) -- (0.625,0.765);
+      \node[lab, anchor=north west] at (1.24,1.10) {$-\v_c^{n+1}\dt$};
+      \node[lab, anchor=north] at (0.80,0.73) {$\tfrac{\dt^2}{2}\mathbf{a}_c$};
+      % the characteristic
+      \draw[->, slaccent, line width=0.8pt]
+        (0.58,0.76) .. controls (1.007,1.02) and (1.313,1.267) .. (1.483,1.479);
+      % velocity at the arrival point
+      \draw[->, line width=0.6pt] (1.5,1.5) -- ++(0.27,0.34);
+      \node[lab, anchor=south west] at (1.72,1.80) {$\v_c^{n+1}$};
+      \node[ctr] at (1.5,1.5) {};
+      \node[lab, anchor=west] at (1.56,1.41) {$\xc$};
+      \node[dep] at (0.58,0.76) {};
+      \node[lab, slaccent, anchor=south east] at (0.56,0.78) {$\xd$};
+      \node[ttl] at (1.5,3.02) {(a) departure point};
+      \node[eqn] at (1.5,-0.12)
+        {$\xd = \xc - \v_c^{n+1}\dt + \tfrac{\dt^2}{2}\,\mathbf{a}_c$
+         \quad\labelcref{eq:departure}};
+    \end{scope}
+
+    % ================= (b) quadratic fit =================
+    \begin{scope}[xshift=5.1cm]
+      \fill[gray!14] (0,0) rectangle (3,3);
+      \fill[white] (1,1) rectangle (2,2);
+      \pic {slpatch};
+      \pic {slneighbors};
+      \draw[->, slaccent, line width=0.8pt] (1.5,1.5) -- (2.46,2.46);
+      \node[lab, slaccent, anchor=south east] at (2.06,2.02) {$\dvec_k$};
+      \node[ctr] at (1.5,1.5) {};
+      \node[lab, anchor=north] at (1.5,1.45) {$\xc,\ \ls_c^n$};
+      \node[lab, anchor=west] at (2.55,2.42) {$\ls_k^n$};
+      \node[lab, anchor=south] at (2.5,2.55) {$\x_k$};
+      \node[lab, anchor=south west] at (0.03,0.02) {$\mathcal{S}_c$};
+      \node[lab, anchor=north west] at (1.02,1.99) {$\Cell{c}$};
+      \node[ttl] at (1.5,3.02) {(b) quadratic fit};
+      \node[eqn] at (1.5,-0.12)
+        {$\displaystyle \min_{\gfit,\Hfit} \sum_{k\in\mathcal{S}_c}
+            \frac{\bigl[\ls_k^n - \Pc^n(\dvec_k)\bigr]^2}{\|\dvec_k\|^{2}}$
+         \quad\labelcref{eq:lsq}};
+    \end{scope}
+
+    % ================= (c) evaluation =================
+    \begin{scope}[xshift=10.2cm]
+      % the cube spanned by the stencil centers: the data of the arrival cell
+      \fill[slaccent!8] (0.5,0.5) rectangle (2.5,2.5);
+      \pic {slpatch};
+      \draw[slaccent!70, densely dashed, line width=0.4pt] (0.5,0.5) rectangle (2.5,2.5);
+      % level curves of the fitted polynomial
+      \begin{scope}
+        \clip (0.5,0.5) rectangle (2.5,2.5);
+        \foreach \r in {3.35,4.15,4.95} {
+          \draw[gray!50, line width=0.3pt] (-1.6,-1.9) circle [radius=\r];
+        }
+      \end{scope}
+      \pic {slneighbors};
+      \draw[->, slaccent, line width=0.8pt] (1.5,1.5) -- (0.612,0.786);
+      \node[ctr] at (1.5,1.5) {};
+      \node[lab, anchor=south west] at (1.5,1.52) {$\xc$};
+      \node[dep] at (0.58,0.76) {};
+      \node[lab, slaccent, anchor=north west] at (0.62,0.74) {$\xd$};
+      \node[lab, slaccent, anchor=north west] at (1.10,1.14) {$\xd - \xc$};
+      \node[lab, gray!40!black, anchor=north east] at (2.47,2.47) {$\Pc^n$};
+      \draw[|<->|, gray!40!black, line width=0.3pt] (1.5,0.26) -- (2.5,0.26)
+        node[pos=0.28, lab, anchor=north] {$h$};
+      \node[ttl] at (1.5,3.02) {(c) evaluation};
+      \node[eqn] at (1.5,-0.12)
+        {$\ls_c^{n+1} = \Pc^n(\xd - \xc)$ \quad\labelcref{eq:update}};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{One semi-Lagrangian step for the cell $\Cell{c}$, on a slice of the
+    three-dimensional stencil. (a) The characteristic (blue curve) from the
+    departure point $\xd$ (open circle) to the cell center $\xc$: first-order displacement
+    (dashed line) and correction with the acceleration $\mathbf{a}_c$ (short arrow), which
+    uses the velocities $\v_k^{n+1}$ of the face neighbors (gray arrows). (b) The fit of
+    $\Pc^n$ to the values $\ls_k^n$ at the centers $\x_k$ (gray dots) of the stencil
+    $\mathcal{S}_c$ (shaded). (c) The value of $\Pc^n$ (gray level curves) at $\xd$, which
+    lies in the cube spanned by the stencil centers (shaded, half edge length $h$) for
+    $\Co < 1$.}
+  \label{fig:sl-step}
+\end{figure}
+
+For the departure point, we expand the characteristic about the arrival time $\tnn$ to the
+second order, with a backward difference for the time derivative of the velocity,
+\begin{equation}
+  \xd = \xc - \v_c^{n+1}\dt + \frac{\dt^2}{2}\,\mathbf{a}_c,
+  \qquad
+  \mathbf{a}_c := \frac{\v_c^{n+1} - \v_c^{n}}{\dt}
+    + \v_c^{n+1}\cdot(\nabla\v)_c^{n+1},
+  \label{eq:departure}
+\end{equation}
+where $\mathbf{a}_c$ approximates the material acceleration
+$\partial_t\v + (\v\cdot\nabla)\v$ at $(\xc,\tnn)$; the error of $\xd$ is
+$\mathcal{O}(\dt^3)$ per step. The cell velocity
+$\v_c = (\sum_{f\in F_c} \Sfhat\otimes\Sf)^{-1} \sum_{f\in F_c} \Sfhat\,\Volflux$ is
+reconstructed at both time levels from the volumetric fluxes $\Volflux$ through the faces
+$f \in F_c$ of the cell, where $\Sf = |S_f|\,\Sfhat$ is the area-normal vector of a face,
+and its gradient is a weighted least-squares fit,
+\begin{equation}
+  (\nabla\v)_c = \Bigl(\sum_{k\in\mathcal{S}^{\mathrm{f}}_c} w_k\,\dvec_k\otimes\dvec_k\Bigr)^{-1}
+     \sum_{k\in\mathcal{S}^{\mathrm{f}}_c} w_k\,\dvec_k\otimes(\v_k - \v_c),
+  \qquad w_k := \frac{1}{\|\dvec_k\|^2},
+  \label{eq:lsgrad}
+\end{equation}
+where $\mathcal{S}^{\mathrm{f}}_c$ is the set of the cells that share a face with
+$\Cell{c}$, and $\dvec_k := \x_k - \xc$ is the displacement to the center of the cell $k$.
+\Cref{eq:lsgrad} uses no boundary-face values and is exact for a linear velocity in every
+cell, also at a wall, which the Gauss gradient of the reconstructed velocity is not.
+
+\subsection{The quadratic fit and the unit-cube operator}\label{sec:fit}
+
+The polynomial $\Pc$ of \cref{eq:poly} is anchored at the cell value,
+$\Pc(\mathbf{0}) = \ls_c$, so that its unknowns are the three components of $\gfit$ and the
+six components of the symmetric $\Hfit$: nine in three dimensions. The data are the values
+$\ls_k$ in the stencil $\mathcal{S}_c$ of the cells that share at least a point with
+$\Cell{c}$: $26$ cells in the interior of a mesh of cubes. The $6$ face neighbors alone
+are fewer than the unknowns and do not determine the mixed derivatives. We solve the $26$
+equations $\Pc(\dvec_k) = \ls_k$ for the $9$ unknowns in the weighted least-squares sense,
+\begin{equation}
+  (\gfit,\Hfit) = \operatorname*{arg\,min}
+   \sum_{k\in\mathcal{S}_c} w_k\,\bigl[\ls_k - \Pc(\dvec_k)\bigr]^2,
+  \label{eq:lsq}
+\end{equation}
+with the weights $w_k$ of \cref{eq:lsgrad}. On a mesh of cubes, \cref{eq:lsq} need not be
+solved cell by cell. In the lattice coordinates $\boldsymbol{\xi} := \dvec/h$, the
+neighbors of every interior cell sit at the same $26$ positions
+$\boldsymbol{\xi}_k \in \{-1,0,1\}^3 \setminus \{\mathbf{0}\}$, and $h$ enters the weights
+only as a common factor, which does not change the minimizer. With the monomials
+$\mathbf{b}(\boldsymbol{\xi}) := (\xi_1, \xi_2, \xi_3, \tfrac12 \xi_1^2, \tfrac12 \xi_2^2,
+\tfrac12 \xi_3^2, \xi_1 \xi_2, \xi_1 \xi_3, \xi_2 \xi_3)^{\sf T}$ and the components of
+$h\,\gfit$ and $h^2\,\Hfit$ in the same order in $\mathbf{q}_c \in \mathbb{R}^9$, so that
+$\Pc(\dvec) = \ls_c + \mathbf{b}(\boldsymbol{\xi})\cdot\mathbf{q}_c$, the minimizer is one
+linear map for all these cells,
+\begin{equation}
+  \mathbf{q}_c = \mathbf{A}\,\mathbf{r}_c,
+  \qquad
+  \mathbf{A} := (\mathbf{B}^{\sf T}\mathbf{W}\mathbf{B})^{-1}\mathbf{B}^{\sf T}\mathbf{W}
+   \in \mathbb{R}^{9\times 26},
+  \label{eq:unit}
+\end{equation}
+where $\mathbf{r}_c \in \mathbb{R}^{26}$ holds the differences $\ls_k - \ls_c$, the rows
+of $\mathbf{B} \in \mathbb{R}^{26\times 9}$ are $\mathbf{b}(\boldsymbol{\xi}_k)^{\sf T}$,
+and $\mathbf{W} := \operatorname{diag}(\|\boldsymbol{\xi}_k\|^{-2})$. We compute the
+unit-cube operator $\mathbf{A}$ once: the fit of a cell is one product of a fixed
+matrix with $26$ differences, and no matrix is assembled, stored or solved per cell.
+
+\subsection{Properties}\label{sec:properties}
+
+\paragraph{Exactness} A quadratic polynomial $\ls^n$ makes every term of \cref{eq:lsq}
+zero, and the minimizer is unique: $\Pc^n = \ls^n$ in every cell with a complete stencil,
+and the update is exact up to the error of $\xd$. For a uniform translation, $\xd$ is exact
+as well, and a quadratic level-set function is transported exactly, up to round-off. For a
+smooth $\ls$, the error of $\Pc^n$ at $\xd$ is of third order in $h$ per step, and we
+expect second-order convergence at a fixed Courant number.
+
+\paragraph{Stability} The update is linear in the data, $\ls_c^{n+1} = \ls_c^n +
+\sum_{k\in\mathcal{S}_c} \gamma_k\,(\ls_k^n - \ls_c^n)$, with coefficients
+$\boldsymbol{\gamma} := \mathbf{A}^{\sf T}\mathbf{b}(\boldsymbol{\xi}_d)$ that depend only
+on the displacement in cell widths, $\boldsymbol{\xi}_d := (\xd - \xc)/h$. For a uniform
+velocity on a periodic lattice of cubes, it multiplies the Fourier mode
+$\exp(\mathrm{i}\,\boldsymbol{\theta}\cdot\boldsymbol{\xi})$ by
+\begin{equation}
+  G(\boldsymbol{\theta}) = 1 + \sum_{k\in\mathcal{S}_c} \gamma_k
+     \bigl(\mathrm{e}^{\mathrm{i}\,\boldsymbol{\theta}\cdot\boldsymbol{\xi}_k} - 1\bigr),
+  \label{eq:symbol}
+\end{equation}
+the symbol of the update, and the growth factor of a step is
+$\max_{\boldsymbol{\theta}}|G(\boldsymbol{\theta})|$.
+We have not derived a bound for the three-dimensional stencil; we evaluated \cref{eq:symbol} numerically, for velocities along a mesh axis and along the body diagonal and Courant numbers between $0.0164$ and $0.95$, which is not a proof of stability. The evaluation finds a growth factor of one, and a separate search locates the onset of growth at $\Co = 1$ for a velocity along a mesh axis, where $\xd$ reaches the outermost datum of the stencil. All
+runs in this work use $\Co \le 0.5$. Consequently, we use no slope limiter, no clipping to
+the range of the stencil values and no reinitialization. The implementation keeps a wide
+safety cap, the mid-range of the stencil values plus or minus ten times their range, which
+is not expected to act for smooth fields and whose activity is not counted in this work.
+
+For the one-sided stencil of a boundary cell, the same evaluation gives a growth factor
+above one if $\xd$ lies outside the data of the cell, i.e., if the polynomial is
+extrapolated. The interior result therefore holds for the complete method only if every
+boundary cell has data on both sides of its departure point (\cref{sec:walls}).
+\Cref{alg:transport} summarizes one transport step.
+
+\begin{algorithm}[htb]
+  \caption{One transport step. A wall cell uses the interpolant of \cref{sec:walls} in
+    line 3.}
+  \label{alg:transport}
+  {\small
+  \begin{algorithmic}[1]
+    \Require $\ls_c^n$, the face fluxes $\Volflux^{n}$ and $\Volflux^{n+1}$, and $\dt$
+      with $\Co < 1$
+    \State Reconstruct $\v_c^{n}$ and $\v_c^{n+1}$ from the face fluxes and compute
+      $(\nabla\v)_c^{n+1}$. \Comment \cref{eq:lsgrad}
+    \State Compute the departure point $\xd$ of every cell center $\xc$.
+      \Comment \cref{eq:departure}
+    \State Compute $\gfit$ and $\Hfit$ with the unit-cube operator and evaluate
+      $\ls_c^{n+1} = \Pc^n(\xd - \xc)$. \Comment \cref{eq:unit}
+    \State Advance the boundary values from their own departure points.
+      \Comment \cref{eq:wall-update}
+  \end{algorithmic}
+  }
+\end{algorithm}
+% Section 5: the fit of a wall cell, boundary values as advected unknowns, the tensor-product
+% interpolant of a wall cell, and the matrix-symbol analysis. Statements on the implementation
+% were checked against src/leiaLevelSet/semiLagrangian/cubicLatticeWallTensorReconstruction.{H,C}
+% and slReconstruction.C; statements on the analysis against the output of
+% docs/analysis-amplification-sl/sympy/{wall_face_unknowns,wall_edges_corners}.py
+% (data/tables/wall_symbol.csv). Symbols of this section (no new macros): the wall-normal
+% components d_w, g_w, H_ww; a boundary point x_b with the value psi_b and the departure point
+% x_{d,b}; the interpolant I_c with the Lagrange basis ell.
+\section{Walls: boundary values as advected unknowns}
+\label{sec:walls}
+
+\Cref{sec:transport} closed with a condition: every boundary cell needs data on both sides
+of its departure point. The fit of a cell at a wall violates it, and this section replaces
+the fit there.
+
+\paragraph{What does not work}
+A cell at a wall keeps $17$ of its $26$ neighbors, at only two wall-normal positions
+(\cref{fig:wall}a). With $d_w$, $g_w$ and $H_{ww}$ the wall-normal components of
+$\dvec_k$, $\gfit$ and $\Hfit$, every neighbor has $d_w \in \{0, h\}$, hence
+$d_w^2 = h\,d_w$ and
+\begin{equation}
+  g_w d_w + \tfrac{1}{2} H_{ww} d_w^2 = \bigl(g_w + \tfrac{h}{2} H_{ww}\bigr)\, d_w
+  \label{eq:wall-dependence}
+\end{equation}
+in every equation $\Pc(\dvec_k) = \ls_k$. The data determine only the sum
+$g_w + \tfrac{h}{2}H_{ww}$: the problem \labelcref{eq:lsq} is rank-deficient, and the fit
+falls back to a linear one. Only a datum on the wall face, at $d_w = -h/2$, separates $g_w$
+from $H_{ww}$. Without the wall treatment, the fit takes this datum from the boundary condition (the
+\emph{standard boundary data}): a prescribed value on the faces through which the flow
+enters, as in the rotation test of \cref{sec:verification}, or, if the test prescribes none,
+the zero-gradient value on every boundary face, as in the deformation flow.
+A zero-gradient value merely copies the adjacent cell value to the face. The update of the wall cell is then not exact for a
+quadratic $\ls$, a departure point between the cell center and a wall without a datum lies
+outside the data, and a flow tangential to the wall does not carry the resulting error out
+of the domain.
+
+% Schematic of the wall treatment on a 2D slice at a corner of the domain: the fit of a wall
+% cell (a), the boundary unknowns and the nodes of the interpolant (b), the updates (c).
+% Input from sec_walls.tex. Uses only TikZ libraries loaded in ms.tex; style of fig_sl_step.tex.
+\begin{figure}[tb]
+  \centering
+  \colorlet{wallaccent}{blue!65!black}
+  \begin{tikzpicture}[
+      x=1.0cm, y=1.0cm, >={Stealth[length=1.6mm,width=1.2mm]},
+      cellline/.style={gray!60, line width=0.3pt},
+      ctr/.style={circle, fill=black, inner sep=0pt, minimum size=3.2pt},
+      nbr/.style={circle, fill=gray!65, inner sep=0pt, minimum size=3.2pt},
+      % boundary unknowns: face value (open square), edge value (open diamond)
+      bface/.style={rectangle, draw=black, fill=white, line width=0.5pt,
+                    inner sep=0pt, minimum size=4.4pt},
+      bedge/.style={rectangle, rotate=45, draw=black, fill=white, line width=0.5pt,
+                    inner sep=0pt, minimum size=4.8pt},
+      dep/.style={circle, draw=wallaccent, fill=white, line width=0.6pt,
+                  inner sep=0pt, minimum size=3.6pt},
+      lab/.style={font=\footnotesize, inner sep=1.5pt},
+      eqn/.style={font=\footnotesize, anchor=north, align=center, inner sep=1pt},
+      ttl/.style={font=\small, anchor=south},
+      % 3 x 3 cells with a wall on the left and a wall at the bottom
+      wallpatch/.pic={
+        \fill[pattern=north east lines, pattern color=gray!70]
+          (-0.2,-0.2) -- (3,-0.2) -- (3,0) -- (0,0) -- (0,3) -- (-0.2,3) -- cycle;
+        \foreach \i in {1,2,3} {
+          \draw[cellline] (\i,0) -- (\i,3);
+          \draw[cellline] (0,\i) -- (3,\i);
+        }
+        \draw[line width=0.7pt] (0,3) -- (0,0) -- (3,0);},
+      % the wall-normal coordinate of the left wall, above the patch
+      wallaxis/.pic={
+        \draw[->, gray!40!black, line width=0.3pt] (-0.2,3.16) -- (2.25,3.16);
+        \foreach \x in {0,0.5,1.5} {
+          \draw[gray!40!black, line width=0.3pt] (\x,3.11) -- (\x,3.21);
+        }
+        \node[lab, gray!40!black, anchor=south] at (0,3.2) {$-\tfrac{h}{2}$};
+        \node[lab, gray!40!black, anchor=south] at (0.5,3.2) {$0$};
+        \node[lab, gray!40!black, anchor=south] at (1.5,3.2) {$h$};
+        \node[lab, gray!40!black, anchor=west] at (2.27,3.16) {$d_w$};},
+      % the nine cell centers of the slice
+      cellvalues/.pic={
+        \foreach \i in {0.5,1.5,2.5} {
+          \foreach \j in {0.5,1.5,2.5} { \node[ctr] at (\i,\j) {}; }
+        }},
+      % the boundary unknowns of the slice
+      boundaryvalues/.pic={
+        \foreach \i in {0.5,1.5,2.5} {
+          \node[bface] at (0,\i) {};
+          \node[bface] at (\i,0) {};
+        }
+        \node[bedge] at (0,0) {};},
+    ]
+
+    % ================= (a) the fit of a wall cell =================
+    % wall cell c at (0.5,1.5); its data in the slice lie at d_w = 0 and d_w = h
+    \begin{scope}
+      \fill[gray!14] (0.5,0.5) rectangle (1.5,2.5);
+      \pic {wallpatch};
+      \pic {wallaxis};
+      \foreach \j in {0.5,1.5,2.5} {
+        \node[nbr] at (0.5,\j) {};
+        \node[nbr] at (1.5,\j) {};
+      }
+      \node[ctr] at (0.5,1.5) {};
+      \node[lab, anchor=south west] at (0.52,1.52) {$\ls_c$};
+      \draw[->, wallaccent, line width=0.8pt] (0.5,1.5) -- (0.235,1.268);
+      \node[dep] at (0.2,1.24) {};
+      \node[lab, wallaccent, anchor=north] at (0.23,1.19) {$\xd$};
+      \node[lab, gray!40!black, anchor=south west] at (1.53,0.52) {data};
+      \node[ttl] at (1.36,3.66) {(a) fit of a wall cell};
+      \node[eqn] at (1.36,-0.6)
+        {$d_w \in \{0, h\}$ \labelcref{eq:wall-dependence}: the fit falls back\\
+         to linear and extrapolates at $\xd$};
+    \end{scope}
+
+    % ================= (b) unknowns and nodes =================
+    \begin{scope}[xshift=4.9cm]
+      \fill[wallaccent!8] (0,0.5) rectangle (1.5,2.5);
+      \pic {wallpatch};
+      \pic {wallaxis};
+      \draw[wallaccent!70, densely dashed, line width=0.4pt]
+        (-0.11,0.37) rectangle (1.63,2.63);
+      \pic {cellvalues};
+      \pic {boundaryvalues};
+      \node[lab, anchor=south west] at (0.52,1.52) {$\ls_c$};
+      \node[lab, anchor=east] at (-0.25,1.5) {$\ls_b$};
+      \node[ttl] at (1.36,3.66) {(b) unknowns and nodes};
+      \node[eqn] at (1.36,-0.6)
+        {$I_c$ \labelcref{eq:wall-interpolant} on the nodes\\
+         $d_w \in \{-\tfrac{h}{2}, 0, h\}$};
+    \end{scope}
+
+    % ================= (c) the updates =================
+    % v dt = (-0.45, 0.30): out of the left wall, in through the bottom wall
+    \begin{scope}[xshift=9.8cm]
+      \fill[wallaccent!8] (0,0.5) rectangle (1.5,2.5);
+      \pic {wallpatch};
+      \draw[wallaccent!70, densely dashed, line width=0.4pt]
+        (-0.11,0.37) rectangle (1.63,2.63);
+      \pic {cellvalues};
+      \pic {boundaryvalues};
+      % velocity
+      \draw[->, line width=0.6pt] (2.2,3.14) -- ++(-0.54,0.36);
+      \node[lab, anchor=west] at (2.02,3.36) {$\v$};
+      % wall cell: departure point inside the nodes
+      \draw[->, wallaccent, line width=0.8pt] (0.95,1.2) -- (0.535,1.477);
+      \node[dep] at (0.95,1.2) {};
+      \node[lab, wallaccent, anchor=west] at (0.99,1.2) {$\xd$};
+      \node[lab, anchor=south west] at (0.52,1.52) {$\ls_c$};
+      % boundary point of the wall cell: departure point inside the nodes
+      \draw[->, wallaccent, line width=0.8pt] (0.45,2.2) -- (0.04,2.473);
+      \node[dep] at (0.45,2.2) {};
+      \node[lab, wallaccent, anchor=west] at (0.49,2.2) {$\x_{d,b}$};
+      \node[lab, anchor=east] at (-0.25,2.5) {$\ls_b$};
+      % inflow face on the bottom wall: departure point outside the domain
+      \draw[->, wallaccent, densely dashed, line width=0.8pt] (1.95,-0.3) -- (1.545,-0.03);
+      \node[dep] at (1.95,-0.3) {};
+      \node[lab, wallaccent, anchor=west] at (2.03,-0.34) {boundary data};
+      \node[ttl] at (1.36,3.66) {(c) updates};
+      \node[eqn] at (1.36,-0.6)
+        {$\ls_b^{n+1} = I_c^{\,n}(\x_{d,b} - \xc)$ \ \labelcref{eq:wall-update}};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{The wall treatment on a two-dimensional slice at a corner of the domain (walls
+    hatched). (a) The data of the fit of a wall cell with the value $\ls_c$ (gray dots,
+    shaded) lie at two wall-normal positions $d_w$; a departure point $\xd$ (open circle)
+    between the wall and the cell center lies outside of them. (b) Cell values (black
+    dots), boundary values $\ls_b$ at the wall faces (squares) and on the boundary edge
+    (diamond), and the nodes of the interpolant $I_c$ of the wall cell (dashed frame).
+    (c) For a velocity $\v$ out of the left wall and in through the bottom wall, the
+    departure points $\xd$ of $\ls_c$ and $\x_{d,b}$ of $\ls_b$ lie inside the nodes of
+    $I_c$; a face value on the bottom wall, with its departure point outside the domain,
+    takes the boundary data (dashed arrow).}
+  \label{fig:wall}
+\end{figure}
+
+\paragraph{The unknowns and the interpolant}
+We give the wall its own unknowns. A wall cell owns the value $\ls_b$ at the center of
+each of its wall faces, for each pair of its walls the value on the boundary edge between
+them, and on three walls the corner value (\cref{fig:wall}b): one, three or seven
+boundary values for a cell on one, two or three walls, each with its own update equation.
+In the lattice coordinates $\boldsymbol{\xi}$ of \cref{sec:fit}, let every axis on which
+the wall cell touches a wall point into the domain. The nodes along such an axis are the
+wall, the cell center and the center of the inward neighbor, $\xi \in \{-\tfrac12, 0, 1\}$,
+with the Lagrange basis $\ell_{-1/2}(\xi) = \tfrac{4}{3}\,\xi\,(\xi - 1)$,
+$\ell_{0}(\xi) = -(2\xi + 1)(\xi - 1)$ and $\ell_{1}(\xi) = \tfrac{1}{3}\,\xi\,(2\xi + 1)$;
+the nodes along the other axes are $\xi \in \{-1, 0, 1\}$. The interpolant of the wall
+cell is the tensor product on these $27$ points,
+\begin{equation}
+  I_c(\dvec) := \sum_{i_1,i_2,i_3}
+  \ell^{(1)}_{i_1}(\xi_1)\,\ell^{(2)}_{i_2}(\xi_2)\,\ell^{(3)}_{i_3}(\xi_3)\,
+  \ls_{i_1 i_2 i_3},
+  \label{eq:wall-interpolant}
+\end{equation}
+where $\ell^{(a)}_{i}$ is the basis function of the node $i$ on the axis $a$, and
+$\ls_{i_1 i_2 i_3}$ is the value at the point with the nodes $(i_1,i_2,i_3)$: a boundary
+value if a coordinate of the point is a wall node, and a cell value otherwise ($9$ face
+values and $18$ cell values for a cell on one wall). The interpolant reproduces every
+polynomial of degree two or less in each variable, and $I_c(\mathbf{0}) = \ls_c$.
+
+\paragraph{The updates}
+A wall cell is updated by \cref{eq:update} with $I_c^n$ in place of $\Pc^n$, and a
+boundary point $\x_b$ of the wall cell in the same way, from its own departure point,
+\begin{equation}
+  \ls_b^{n+1} = I_c^{\,n}(\x_{d,b} - \xc), \qquad
+  \x_{d,b} = \x_b - \v_b\,\dt + \frac{\dt^2}{2}\,\mathbf{a}_b,
+  \label{eq:wall-update}
+\end{equation}
+which is \cref{eq:departure} with the velocity $\v_b := \v_c^{n+1} + (\x_b - \xc)\cdot
+(\nabla\v)_c^{n+1}$ and the acceleration $\mathbf{a}_b := (\v_c^{n+1} - \v_c^{n})/\dt +
+\v_b\cdot(\nabla\v)_c^{n+1}$ at the boundary point. The velocity gradient is that of
+\cref{eq:lsgrad}, which in a wall cell of a mesh of cubes is a one-sided difference normal
+to the wall and a central difference along it. If $\x_{d,b}$ lies outside the domain, the
+boundary point takes its value at $\tnn$ from the boundary condition (\cref{fig:wall}c):
+the prescribed value for a face point, and for an edge or a corner point the
+least-squares quadratic through its eight neighbors among the nodes of one plane. The same
+data initialize the boundary values. A wall cell, in contrast, is always evaluated with
+its interpolant, and its departure point must not pass the wall node: the implementation
+is limited to a wall-normal Courant number of $\tfrac12$ at an inflow wall. A wall cell
+whose $27$ points do not belong to cubes of the same size keeps the least-squares fit with
+the standard boundary data. A boundary through which the flow enters needs a prescribed
+value of $\ls$; with a zero-gradient condition there, the wall treatment is not applicable (\cref{sec:shear}).
+
+\paragraph{Stability}
+With boundary unknowns, the symbol \labelcref{eq:symbol} becomes a matrix that acts on the
+cell values and the boundary values of a Fourier mode along the walls, and the growth
+factor is the largest modulus of its eigenvalues over all modes (\cref{tab:wall-symbol}).
+As in \cref{sec:properties}, the evaluation is numerical, for finite domains and finitely
+many directions and Courant numbers, and not a proof. For $0.1 \le \Co \le 0.75$, the
+least-squares fit of the wall cell amplifies in this analysis with each kind of wall data,
+also with advected face values, which make the update exact but amplify at the outflow
+wall. With the interpolant \labelcref{eq:wall-interpolant}, we find no growth at walls,
+edges and corners in this range. At the very small Courant number of a time step limited
+by the capillary constraint, a small growth per step remains in a mode that spans all cell
+layers between two walls; it decreases as the number of layers increases.
+
+\begin{table}[tb]
+  \centering
+  \caption{Matrix symbol of one step at a uniform velocity with exact inflow data, on a
+    slab of cell layers between two walls (wall), on layers${}\times{}$layers cells between
+    four walls (edge) and in a closed cube (corner): exactness for a quadratic $\ls$ and
+    the largest growth factor minus one over eight flow directions and $12$ Fourier modes
+    per periodic direction, for $\Co \in \{0.1, 0.25, 0.3, 0.5, 0.75\}$ (edge and corner
+    without $0.3$) and for $\Co = 0.0164$. A negative entry means that every mode decays.
+    In the first row, the wall faces are data at inflow only. In the first three rows,
+    the analysis model lets the cells of the second layer also read the wall-face values,
+    which the implementation does not do. With the tensor interpolant, the analysis gives
+    the boundary datum also to a cell with a departure point outside the domain.}
+  \label{tab:wall-symbol}
+  \footnotesize
+  % BEGIN GENERATED TABLE wall_symbol (data/tables/wall_symbol.tex)
+% Generated by make_wall_symbol_table.py from the output of
+%   docs/analysis-amplification-sl/sympy/wall_face_unknowns.py --layers 6 --waves 12
+%   the same with --layers 12 (and 24) --waves 12 --variants faceUnknownsTensorI2
+%   docs/analysis-amplification-sl/sympy/wall_edges_corners.py --K 6 --waves 12
+% Every number is in wall_symbol.csv. Do not edit by hand.
+\begin{tabular}{@{}lllrcrr@{}}
+\toprule
+ & & & & & \multicolumn{2}{c}{largest growth factor $-\,1$} \\
+\cmidrule(lr){6-7}
+wall cell & values on the wall & region & layers & exact & $0.1 \le \Co \le 0.75$ & $\Co = 0.0164$ \\
+\midrule
+least-squares fit & inflow faces (standard) & wall & 6 & no & $3.7\times10^{-2}$ & $1.2\times10^{-3}$ \\
+least-squares fit & zero-gradient copies & wall & 6 & no & $2.6\times10^{-2}$ & $4.7\times10^{-3}$ \\
+least-squares fit & advected values & wall & 6 & yes & $4.0\times10^{-2}$ & $8.2\times10^{-3}$ \\
+\midrule
+tensor interpolant & advected values & wall & 6 & yes & $< 10^{-14}$ & $2.6\times10^{-4}$ \\
+ &  & wall & 12 & yes & $< 10^{-14}$ & $1.3\times10^{-4}$ \\
+ &  & wall & 24 & yes & $< 10^{-14}$ & $5.1\times10^{-5}$ \\
+ &  & edge & 6 & yes & $< 10^{-14}$ & $1.9\times10^{-4}$ \\
+ &  & corner & 5 & yes & $-4.4\times10^{-3}$ & $-2.5\times10^{-4}$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE wall_symbol
+\end{table}
+% Section 6: the volume fraction and the curvature. Statements on the implementation were
+% checked against
+%   src/leiaLevelSet/phaseIndicator/{detrixheAslamPhaseIndicator,levelSetPlaneReconstruction}.{H,C},
+%   src/leiaLevelSet/narrowBand/signChangeNarrowBand.C,
+%   src/leiaLevelSet/semiLagrangian/cubicLatticeQuadraticWeightedLeastSquaresReconstruction.{H,C},
+%   applications/solvers/leiaSemiLagrangianLevelSetTwoPhaseFoam/{cellCentreInverseCurvature,
+%     stabilizedFootPointFaceCurvature,slAlphaEqn}.H,
+%   src/leiaLevelSet/surfaceTensionForce/reconstructedCurvature.C.
+% Symbols of this section (no new macros): the linear fit psi^l_c = m_c . x + b_c; the fraction
+% lambda_T of a tetrahedron T with the sorted vertex values varphi_1..varphi_4; the unit
+% gradient direction \hat{g}_c of the quadratic fit, h_nn, the signed offset d_c, the foot point
+% x_Sigma = x_c + d_Sigma, the Gaussian curvature K_c, and the interface curvature
+% kappa_{Sigma,c}.
+\section{Volume fraction and curvature}
+\label{sec:geometry}
+
+This section details the last step of \cref{sec:overview}: the volume fraction $\alpha_c$
+and the curvature $\kappa$ of a level-set function that is not a signed distance.
+
+\subsection{Volume fraction}
+\label{sec:volume-fraction}
+
+We compute $\alpha_c$ with the method of \citet{detrixhe2016}, which integrates the
+indicator of a linear function over a tetrahedron in closed form. The so-called
+\emph{narrow band} $\mathcal{N}$ contains every cell $c$ that shares a face with a cell $k$
+with $\ls_c\ls_k \le 0$. A cell outside of $\mathcal{N}$ has $\alpha_c = 1$ if $\ls_c < 0$
+and $\alpha_c = 0$ otherwise. In a cell of $\mathcal{N}$, we fit the linear function
+\begin{equation}
+  \ls^l_c(\x) := \mathbf{m}_c\cdot\x + b_c
+  \label{eq:plane}
+\end{equation}
+to the values of $\ls$ in the cell and in its face neighbors
+$k\in\mathcal{S}^{\mathrm{f}}_c$ by unweighted least squares
+(\cref{fig:volume-fraction}a). Every face of the cell and every edge
+$(\mathbf{p}_0,\mathbf{p}_1)$ of this face give a tetrahedron $T$ with the vertices $\xc$,
+$\x_f$, $\mathbf{p}_0$ and $\mathbf{p}_1$, where $\x_f$ is the face centroid. With the
+values of $\ls^l_c$ at the four vertices sorted as
+$\ell_1\le\ell_2\le\ell_3\le\ell_4$, the fraction of $T$ with $\ls^l_c < 0$ is
+\begin{equation}
+  \lambda_T =
+  \begin{cases}
+    1 - \dfrac{\ell_4^3}
+        {(\ell_4-\ell_1)(\ell_4-\ell_2)(\ell_4-\ell_3)},
+      & \ell_3 \le 0 < \ell_4, \\[0.9ex]
+    \dfrac{\ell_3\ell_4(\ell_1^2+\ell_1\ell_2+\ell_2^2)
+           - \ell_1\ell_2(\ell_1+\ell_2)(\ell_3+\ell_4)
+           + \ell_1^2\ell_2^2}
+          {(\ell_3-\ell_1)(\ell_4-\ell_1)(\ell_3-\ell_2)(\ell_4-\ell_2)},
+      & \ell_2 \le 0 < \ell_3, \\[0.9ex]
+    -\dfrac{\ell_1^3}
+        {(\ell_2-\ell_1)(\ell_3-\ell_1)(\ell_4-\ell_1)},
+      & \ell_1 \le 0 < \ell_2,
+  \end{cases}
+  \label{eq:tet-fraction}
+\end{equation}
+with $\lambda_T = 1$ for $\ell_4\le 0$ and $\lambda_T = 0$ for $\ell_1 > 0$
+(\cref{fig:volume-fraction}b,c), and the volume fraction is the volume-weighted mean
+$\alpha_c = \sum_T \lambda_T\,|T| / \sum_T |T|$ over the tetrahedra of the cell. We checked
+the three cases of \cref{eq:tet-fraction}, as written here, against a direct numerical
+integration over the tetrahedron.
+
+% Volume fraction of a narrow-band cell (\cref{sec:volume-fraction}). TikZ only, no external
+% data. (a) A cube cut by the plane psi^l_c = 0 of the linear fit; (b), (c) one tetrahedron
+% of the decomposition with one and with two negative vertex values. The plane in (a) is
+% z = 0.75 + 0.30 (x - 1) + 0.30 (y - 1) on the cube [0,2]^3; the tetrahedron in (a) has the
+% vertices x_c = (1,1,1), x_f = (1,0,1), p_0 = (2,0,0), p_1 = (2,0,2), of which only p_0 lies
+% on the negative side: it is the case of panel (b).
+\begin{figure}[tb]
+  \centering
+  \colorlet{geomaccent}{blue!65!black}
+  % ---------------------------------------------------------------- (a) the cell
+  \begin{tikzpicture}[
+      x={(0.95cm,0cm)}, y={(0.40cm,0.29cm)}, z={(0cm,0.95cm)},
+      >={Stealth[length=1.6mm,width=1.2mm]},
+      line cap=round, line join=round, baseline=(panel.base),
+      lbl/.style={inner sep=1.5pt, fill=white, fill opacity=0.8, text opacity=1}]
+    \small
+    % cut heights of the plane on the four vertical edges
+    \pgfmathsetmacro{\za}{0.75 - 0.30 - 0.30} % edge (0,0)
+    \pgfmathsetmacro{\zb}{0.75 + 0.30 - 0.30} % edge (2,0)
+    \pgfmathsetmacro{\zc}{0.75 + 0.30 + 0.30} % edge (2,2)
+    \pgfmathsetmacro{\zd}{0.75 - 0.30 + 0.30} % edge (0,2)
+    % hidden edges
+    \draw[very thin, densely dashed, black!50]
+      (0,2,0) -- (0,0,0) (0,2,0) -- (2,2,0) (0,2,0) -- (0,2,2);
+    % the negative side (below the plane): visible faces
+    \fill[black!10] (0,0,0) -- (2,0,0) -- (2,0,\zb) -- (0,0,\za) -- cycle;
+    \fill[black!17] (2,0,0) -- (2,2,0) -- (2,2,\zc) -- (2,0,\zb) -- cycle;
+    % the cut polygon
+    \fill[black!32, fill opacity=0.8]
+      (0,0,\za) -- (2,0,\zb) -- (2,2,\zc) -- (0,2,\zd) -- cycle;
+    \draw[semithick] (0,0,\za) -- (2,0,\zb) -- (2,2,\zc);
+    \draw[semithick, densely dashed] (2,2,\zc) -- (0,2,\zd) -- (0,0,\za);
+    % visible edges of the cube
+    \draw[thin] (0,0,0) -- (2,0,0) -- (2,0,2) -- (0,0,2) -- cycle;
+    \draw[thin] (2,0,0) -- (2,2,0) -- (2,2,2) -- (2,0,2);
+    \draw[thin] (0,0,2) -- (0,2,2) -- (2,2,2);
+    % one tetrahedron of the decomposition: x_c, x_f, p_0, p_1
+    \coordinate (xc) at (1,1,1);
+    \coordinate (xf) at (1,0,1);
+    \coordinate (p0) at (2,0,0);
+    \coordinate (p1) at (2,0,2);
+    \draw[geomaccent, thin] (xf) -- (p0) (xf) -- (p1);
+    \draw[geomaccent, thin, densely dashed] (xc) -- (xf) (xc) -- (p0) (xc) -- (p1);
+    \draw[geomaccent, semithick] (p0) -- (p1);
+    \foreach \p in {xc,xf,p0,p1} \fill[geomaccent] (\p) circle (1.1pt);
+    \node[anchor=west, inner sep=1.5pt] at ($(xc) + (0.11,0,0)$) {$\xc$};
+    \node[anchor=north east, inner sep=1.5pt] at ($(xf) + (0.0,0,-0.02)$) {$\x_f$};
+    \node[anchor=north west, inner sep=1.5pt] at (p0) {$\mathbf{p}_0$};
+    \node[anchor=south west, inner sep=1.5pt] at ($(p1) + (0.03,0,-0.08)$) {$\mathbf{p}_1$};
+    % the gradient m_c of the linear fit (direction of the plane normal)
+    \coordinate (q) at (0.25,0.50,0.375);
+    \draw[->, semithick] (q) -- ($(q) + (-0.249,-0.249,0.829)$);
+    \fill (q) circle (0.8pt);
+    \node[anchor=west, inner sep=2pt] at ($(q) + (-0.235,-0.235,0.80)$) {$\mathbf{m}_c$};
+    % labels
+    \node[anchor=west, inner sep=2pt] (lab) at (2.5,2,1.42) {$\ls^l_c = 0$};
+    \draw[very thin] (lab.west) -- (1.85,2,1.30);
+    \node[anchor=west, inner sep=2pt] (neg) at (2.5,2,0.20) {$\ls^l_c<0$};
+    \draw[very thin] (neg.west) -- (2,1.1,0.45);
+    \node[anchor=north] at (1.0,0,-0.08) {$\Cell{c}$};
+    \node[anchor=base] (panel) at (1.0,0,-1.0) {(a)};
+  \end{tikzpicture}
+  \hspace{3mm}
+  % ---------------------------------------------------------------- (b) one negative value
+  \begin{tikzpicture}[
+      scale=0.68,
+      line cap=round, line join=round, baseline=(panel.base)]
+    \small
+    \coordinate (v1) at (0.00,0.00);   % varphi_1 <= 0
+    \coordinate (v2) at (3.10,0.55);
+    \coordinate (v3) at (1.95,-0.75);
+    \coordinate (v4) at (1.35,2.55);
+    % cut points on the three edges that leave v1
+    \coordinate (c2) at ($(v1)!0.42!(v2)$);
+    \coordinate (c3) at ($(v1)!0.50!(v3)$);
+    \coordinate (c4) at ($(v1)!0.40!(v4)$);
+    % the negative part
+    \fill[black!10] (v1) -- (c3) -- (c4) -- cycle;
+    \fill[black!32, fill opacity=0.8] (c2) -- (c3) -- (c4) -- cycle;
+    \draw[semithick] (c3) -- (c4);
+    \draw[semithick, densely dashed] (c4) -- (c2) -- (c3);
+    % the tetrahedron
+    \draw[very thin, densely dashed, black!50] (v1) -- (v2);
+    \draw[thin] (v1) -- (v3) -- (v2) -- (v4) -- cycle;
+    \draw[thin] (v3) -- (v4);
+    \foreach \p in {v1,v2,v3,v4} \fill (\p) circle (1.1pt);
+    \node[anchor=east, inner sep=2pt] at (v1) {$\ell_1$};
+    \node[anchor=west, inner sep=2pt] at (v2) {$\ell_3$};
+    \node[anchor=north west, inner sep=1.5pt] at (v3) {$\ell_2$};
+    \node[anchor=south, inner sep=2.5pt] at (v4) {$\ell_4$};
+    \node[anchor=base] (panel) at (1.55,-1.80) {(b)\ \ $\ell_1\le 0<\ell_2$};
+  \end{tikzpicture}
+  \hspace{3mm}
+  % ---------------------------------------------------------------- (c) two negative values
+  \begin{tikzpicture}[
+      scale=0.68,
+      line cap=round, line join=round, baseline=(panel.base)]
+    \small
+    \coordinate (v1) at (0.00,0.00);   % varphi_1 <= 0
+    \coordinate (v3) at (3.10,0.55);   % varphi_3 > 0
+    \coordinate (v2) at (1.95,-0.75);  % varphi_2 <= 0
+    \coordinate (v4) at (1.35,2.55);   % varphi_4 > 0
+    % cut points on the four edges between a negative and a positive vertex
+    \coordinate (c13) at ($(v1)!0.50!(v3)$);
+    \coordinate (c14) at ($(v1)!0.42!(v4)$);
+    \coordinate (c23) at ($(v2)!0.48!(v3)$);
+    \coordinate (c24) at ($(v2)!0.40!(v4)$);
+    % the negative part (the wedge with the edge v1-v2)
+    \fill[black!10] (v1) -- (v2) -- (c24) -- (c14) -- cycle;
+    \fill[black!17] (v2) -- (c23) -- (c24) -- cycle;
+    \fill[black!32, fill opacity=0.8] (c13) -- (c23) -- (c24) -- (c14) -- cycle;
+    \draw[semithick] (c23) -- (c24) -- (c14);
+    \draw[semithick, densely dashed] (c14) -- (c13) -- (c23);
+    % the tetrahedron
+    \draw[very thin, densely dashed, black!50] (v1) -- (v3);
+    \draw[thin] (v1) -- (v2) -- (v3) -- (v4) -- cycle;
+    \draw[thin] (v2) -- (v4);
+    \foreach \p in {v1,v2,v3,v4} \fill (\p) circle (1.1pt);
+    \node[anchor=east, inner sep=2pt] at (v1) {$\ell_1$};
+    \node[anchor=north west, inner sep=1.5pt] at (v2) {$\ell_2$};
+    \node[anchor=west, inner sep=2pt] at (v3) {$\ell_3$};
+    \node[anchor=south, inner sep=2.5pt] at (v4) {$\ell_4$};
+    \node[anchor=base] (panel) at (1.55,-1.80) {(c)\ \ $\ell_2\le 0<\ell_3$};
+  \end{tikzpicture}
+  \caption{Volume fraction of a cell of the narrow band. (a)~The plane $\ls^l_c = 0$ of the
+    linear fit, with the gradient $\mathbf{m}_c$, cuts the cell $\Cell{c}$; the side
+    $\ls^l_c<0$ is shaded. The blue lines show one tetrahedron of the decomposition: cell
+    centroid $\xc$, face centroid $\x_f$, and the points $\mathbf{p}_0$, $\mathbf{p}_1$ of a
+    face edge. (b),~(c)~A tetrahedron with the sorted vertex values
+    $\ell_1,\dots,\ell_4$ and the cut $\ls^l_c = 0$ (dark gray); \cref{eq:tet-fraction}
+    gives the volume fraction $\lambda_T$ of the part with $\ls^l_c<0$ (light gray).}
+  \label{fig:volume-fraction}
+\end{figure}
+
+Every expression in \cref{eq:tet-fraction} is homogeneous of degree zero in the vertex
+values. Therefore, only the zero plane of the linear fit enters $\alpha_c$, and no distance
+property of $\ls$ is needed. Compared to \citet{detrixhe2016}, we fit the plane to
+cell-centered values and decompose the cell about its centroid, which is defined for
+polyhedral cells. A cell that the interface cuts near a corner, without a change of sign
+across one of its faces, is not in $\mathcal{N}$ and keeps $\alpha_c\in\{0,1\}$.
+
+\subsection{Curvature}
+\label{sec:curvature}
+
+The fit $\Pc$ of \cref{eq:poly} has the gradient $\nabla\Pc(\dvec) = \gfit + \Hfit\,\dvec$
+and the constant Hessian $\Hfit$, and \cref{eq:normalcurvature} applied to $\Pc$ gives
+\begin{equation}
+  \kappa_c(\dvec) := \nabla\cdot\left(\frac{\nabla\Pc}{\|\nabla\Pc\|}\right)
+  = \frac{\operatorname{tr}(\Hfit)\,\|\nabla\Pc\|^2 - \nabla\Pc\cdot\Hfit\,\nabla\Pc}
+         {\|\nabla\Pc\|^3}.
+  \label{eq:kappa-fit}
+\end{equation}
+The value $\kappa_c := \kappa_c(\mathbf{0})$ is the curvature of the level set of $\Pc$
+through $\xc$, not of the interface (\cref{fig:curvature}). For a sphere of radius $R$
+and a signed distance $\ls$, it is $2/(R+d)$ at the signed distance $d$ of $\xc$ from the
+interface, an error of first order in $h$. Two ways deliver the curvature to the interface.
+
+\emph{(i) Evaluation at the foot point.} We evaluate $\kappa_c(\dvec_\Interface)$ at the
+foot point $\x_\Interface = \xc + \dvec_\Interface$, the point on the zero set of $\Pc$
+that is closest to the point that needs the curvature, a cell center or a face center; a
+Newton iteration finds it. If $\ls$ is quadratic in the stencil, the fit reproduces it, and
+$\kappa_c(\dvec_\Interface)$ is the curvature of the interface at the foot point, up to
+the tolerance of the iteration: a quadratic level-set function, e.g.,
+$\ls = \|\x - \x_0\|^2 - R^2$ for a sphere, can replace the signed distance. For a signed
+distance, however, this evaluation does not help. Its Hessian has no component along the
+normal, so that $\nabla\Pc$ does not change between $\xc$ and the foot point, and
+$\kappa_c(\dvec_\Interface)\approx\kappa_c$.
+
+\emph{(ii) Parallel-surface correction.} The level sets of a signed distance are parallel
+surfaces of the interface, and a principal curvature $k_i$ of the interface becomes
+$k_i/(1 + d\,k_i)$ at the signed distance $d$. Inverted for $\kappa = k_1 + k_2$, this
+relation gives
+\begin{equation}
+  \kappa_{\Interface,c} = \frac{\kappa_c - 2K_c\,d_c}{1 - d_c\,\kappa_c + K_c\,d_c^2},
+  \qquad
+  K_c := \frac{\gfit\cdot\operatorname{cof}(\Hfit)\,\gfit}{\|\gfit\|^4},
+  \qquad
+  d_c := \frac{2\,\ls_c}{\|\gfit\| + \sqrt{\|\gfit\|^2 - 2\,\ls_c\,h_{nn}}},
+  \label{eq:parallel-inverse}
+\end{equation}
+where $K_c$ is the Gaussian curvature of the level set of $\Pc$ through $\xc$,
+$\operatorname{cof}(\Hfit)$ is the cofactor matrix of $\Hfit$, and
+$h_{nn} := \hat{\mathbf{g}}_c\cdot\Hfit\,\hat{\mathbf{g}}_c$ with
+$\hat{\mathbf{g}}_c := \gfit/\|\gfit\|$. The signed offset $d_c$ is the root of
+$\Pc(-d\,\hat{\mathbf{g}}_c) = 0$ that tends to $\ls_c/\|\gfit\|$ for $h_{nn}\to 0$, with
+the foot point $\x_\Interface = \xc - d_c\,\hat{\mathbf{g}}_c$. For this sphere and exact
+derivatives, \cref{eq:parallel-inverse} returns $2/R$. The correction is not exact for a
+general $\ls$, whose level sets are not parallel surfaces, and a cell keeps $\kappa_c$ if
+the magnitude of the denominator of $\kappa_{\Interface,c}$ is not above one half.
+
+% Curvature at the cell center and at the interface (\cref{sec:curvature}). TikZ only, no
+% external data. Two parallel circular arcs about the center (0,-\RS): the interface
+% (radius \RS) and the level set through x_c (radius \RS + \dc); x_c and the foot point at
+% the angle \tc.
+\begin{figure}[tb]
+  \centering
+  \colorlet{geomaccent}{blue!65!black}
+  \begin{tikzpicture}[
+      scale=0.85,
+      >={Stealth[length=1.6mm,width=1.2mm]},
+      line cap=round, line join=round]
+    \small
+    \pgfmathsetmacro{\RS}{4.4}   % radius of the interface
+    \pgfmathsetmacro{\dc}{0.95}  % signed offset of x_c
+    \pgfmathsetmacro{\tc}{79}    % polar angle of x_c
+    \coordinate (O) at (0,-\RS);
+    % Omega^-: below the interface
+    \fill[black!9] ($(O) + (62:\RS)$) arc[start angle=62, end angle=118, radius=\RS]
+      -- ($(O) + (118:\RS-0.85)$) arc[start angle=118, end angle=62, radius=\RS-0.85]
+      -- cycle;
+    % the interface Sigma: psi = 0
+    \draw[semithick] ($(O) + (62:\RS)$) arc[start angle=62, end angle=118, radius=\RS];
+    % the level set of P_c through x_c
+    \draw[thin, densely dashed] ($(O) + (62:\RS+\dc)$)
+      arc[start angle=62, end angle=118, radius=\RS+\dc];
+    % x_c and the foot point
+    \coordinate (xc) at ($(O) + (\tc:\RS+\dc)$);
+    \coordinate (xs) at ($(O) + (\tc:\RS)$);
+    % the offset d_c between the foot point and x_c
+    \draw[geomaccent, semithick] (xs) -- (xc);
+    \node[geomaccent, anchor=west, inner sep=2.5pt] at ($(xs)!0.5!(xc)$) {$d_c$};
+    % the gradient g_c at x_c
+    \draw[->, semithick] (xc) -- ($(O) + (\tc:\RS+\dc+0.95)$);
+    \node[anchor=west, inner sep=2.5pt] at ($(O) + (\tc:\RS+\dc+0.75)$) {$\gfit$};
+    \fill (xc) circle (1.2pt);
+    \fill[geomaccent] (xs) circle (1.2pt);
+    \node[anchor=south east, inner sep=1.5pt] at ($(xc) + (-0.06,0.10)$)
+      {$\xc\colon\ \kappa_c$};
+    \node[geomaccent, anchor=north east, inner sep=1.5pt] at ($(xs) + (0.02,-0.17)$)
+      {$\x_\Interface\colon\ \kappa_{\Interface,c}$};
+    % labels of the two curves and of the phases
+    \node[anchor=west, inner sep=2pt] at ($(O) + (62:\RS)$) {$\Interface\colon\ \ls = 0$};
+    \node[anchor=west, inner sep=2pt] at ($(O) + (62:\RS+\dc)$) {$\Pc = \ls_c$};
+    \node at ($(O) + (113:\RS-0.42)$) {$\Omega^-$};
+    \node at ($(O) + (113:\RS+0.45)$) {$\Omega^+$};
+  \end{tikzpicture}
+  \caption{Curvature at the cell center and at the interface. The cell center $\xc$ lies
+    on the level set $\Pc = \ls_c$ of the quadratic fit (dashed), which is parallel to the
+    interface $\Interface$ (solid) if $\ls$ is a signed distance. The foot point
+    $\x_\Interface$ of $\xc$ (blue) lies at the signed offset $d_c$ from $\xc$, against the
+    gradient $\gfit$. The curvature $\kappa_c$ belongs to the dashed level set,
+    $\kappa_{\Interface,c}$ to the interface.}
+  \label{fig:curvature}
+\end{figure}
+
+The surface tension force needs the curvature at the faces: in (i), a face interpolates
+linearly between the values that its two cells give for the foot point of the face
+center, and in (ii) between the two cell values $\kappa_{\Interface,c}$. The relations
+above are classical differential geometry; this work evaluates them with $\gfit$ and
+$\Hfit$ of the fit that transports $\ls$, and no finite-volume operator differentiates it.
+% Section "Verification". Every table body is data/tables/<name>.tex, generated by
+%   python3 workflow/scripts/make_sl_amr_tables.py        (studies/slAmr -> data/tables)
+% and never edited by hand; a table whose file does not exist is skipped.
+% Cases and formulas follow config/slAmr/{paperTranslationExact3D*,wallTensorRotation*,
+%   quadSphereRotationUniformDt3D,exactShearWall3D,exactDeformation3D,
+%   paperDeformationUnitCube3D,paperDeformationUnitCubeN256,
+%   paperCurvature*}.yaml and src/leiaLevelSet/velocityModel/{velocityModel,
+%   prescribedVelocityModels}.C (velocities, reversal factor).
+% Sources of the numbers in the prose (all other numbers are in the tables):
+%   2.4e-9 h                      translation_exact.csv (E_ALL_MAX, N = 64)
+%   order 2.00 in dt              rotation_dt.csv (O_E_L1, O_E_WALL_L1, first block)
+%   32,256 of 33,280 wall cells   run log; header of config/slAmr/quadSphereRotationWallSource3D.yaml
+%   orders 2.0 and 2.1 in h       rotation_ladder.csv (O_ABS_E_L1, O_ABS_E_WALL_L1)
+%   2.8e-2, 2.1e-1                header of config/slAmr/paperShear3D.yaml (events 0, N = 64, 128)
+%   shear: orders 2.3, 2.1, 2.0 (T/2), 2.7 to 2.8 (T), 1.2, 1.5; 48 times; 2.7 times
+%                                 exact_ladders.csv (exactShearWall3D, exactShearWallN256),
+%                                 advection_ladders.csv
+%   1e4 (two runs: 9.7e3, 1.5e4); "solution is lost"
+%                                 RESULT blocks of config/slAmr/shearKeptInflow3D.yaml, exactShear3D.yaml and
+%                                 paperShearUnitCubeN256.yaml (largest band |grad psi|; shape
+%                                 error 2.44 at T, N = 256); "within 5 %": exactShearWall3D.yaml
+%   deformation: orders 1.3 to 1.7, 1.4 to 1.8; 1.7 times; 9.6e-3, order one
+%                                 advection_ladders.csv (deformation flow)
+%   0.35, six times, order 1.9    exact_ladders.csv (exactDeformation3D, N = 128, T/2)
+%   gradient error: 2.6 to 2.9, 1.8 to 2.8, 5 times; 0.5 to 1.0
+%                                 gradient_ladders.csv (E_L1; workflow/scripts/sl_grad_error.py
+%                                 writes gradError.csv per case from the written fields)
+%   "practically the same errors" deformation.csv (paperDeformation3D, no event) against
+%                                 advection_ladders.csv: equal within 0.3 percent
+%   12 significant digits         writePrecision of cases/3Dtranslation/system/controlDict
+%   2.5e-3, 1.6e-3                volume_fraction.csv (sphere, N = 128)
+%   1e-11                         curvature_sphere.csv (E_L2_REL, quadratic, largest value)
+%   2e-8, 1e-9; order 1.9         curvature_ellipsoid.csv (E_L2, E_L2_REL, N = 128; O_E_L*)
+% Uses the macros of macros.tex; the commands defined here are \tableifexists and
+% \twotablesifexists.
+%
+% \tableifexists{file}{caption}{label}: the table float, only if the table body exists.
+% \twotablesifexists{file 1}{file 2}{caption}{label 1}{label 2}: two table bodies, one above
+% the other, in one float with one caption, only if both bodies exist.
+
+\section{Verification}\label{sec:verification}
+
+Each part of the method is verified against an exact solution, from the simplest test to
+the most complex, on meshes of cubes with the edge length $h = 1/N$. The transport tests
+use the unit-cube fit (\cref{sec:fit}), the departure point of \cref{eq:departure} with
+the velocity gradient of \cref{eq:lsgrad} and the volume fractions of
+\cref{sec:volume-fraction}, with no slope limiter, no clipping to the range of the stencil
+values and no reinitialization. The wall treatment of \cref{sec:walls} is used in the
+translation, in the rotation and in the shear test, where the exact $\ls$ is prescribed
+at inflow; the deformation flow, whose velocity vanishes on the boundary, uses the
+least-squares fit with the standard boundary data in the wall cells (\cref{sec:shear}). A file \url{config/slAmr/*.yaml} of the
+repository \citep{leia_repo}, written with the expected outcome before the run, defines
+every test, and the script \url{workflow/scripts/make_sl_amr_tables.py} generates all
+tables. The runs were performed with \OF{} (version v2606) \citep{weller1998} in an
+Apptainer container on a node with two AMD EPYC 9655 processors.
+
+\paragraph{Error measures}
+For a set $S$ of cells and $p \in \{1, 2\}$, the errors of the volume fractions, of $\ls$,
+of its gradient and of the curvature are
+\begin{align}
+  \Eg &:= \frac{\sum_{c\in C}|\Cell{c}|\,|\alpha_c - \alpha_c^e|}
+              {\sum_{c\in C}|\Cell{c}|\,\alpha_c^e},
+  &
+  \Ev &:= \frac{\bigl|\sum_{c\in C}|\Cell{c}|\,\alpha_c - V^e\bigr|}{V^e},
+  \label{eq:Eg} \\
+  \Epsi^{L_p}(S) &:= \frac{1}{h}\Bigl(\frac{1}{|S|}\sum_{c\in S}
+      \bigl|\ls_c - \ls^e(\xc)\bigr|^p\Bigr)^{1/p},
+  &
+  \Ekappa^{L_p} &:= \Bigl(\frac{\sum_{f\in F_\Interface}|S_f|\,|\kappa_f - \kappa^e(\x_f)|^p}
+                        {\sum_{f\in F_\Interface}|S_f|}\Bigr)^{1/p},
+  \label{eq:Epsi} \\
+  \Egrad^{L_p}(S) &:= \Bigl(\frac{1}{|S|}\sum_{c\in S}
+      \Bigl(\frac{\|\gfit - \nabla\ls^e(\xc)\|}{\|\nabla\ls^e(\xc)\|}\Bigr)^p\Bigr)^{1/p},
+  \label{eq:Egrad}
+\end{align}
+where $C$ is the set of all cells, the superscript $e$ marks a reference value,
+$F_\Interface$ is the set of the internal faces across which $\alpha$ changes, and $\kappa^e(\x_f)$ is
+the exact curvature at the point of the interface closest to the center $\x_f$ of the
+face $f$, which has the area $|S_f|$ and the curvature $\kappa_f$ of
+\cref{sec:curvature}. In the transport tests, $\alpha_c^e$ and the volume $V^e$ of
+$\Omega^-$ follow from the exact $\ls^e$ on the same mesh (\cref{sec:volume-fraction}),
+so that $\Eg$ and $\Ev$ contain the error of the transport only; in the static test,
+$V^e$ is the exact volume. $\Epsi$ is in units of $h$, over the interface cells
+$\mathcal{I} := \{c\in C \Such |d(\xc)| < h\}$ with the signed distance $d$ to the exact
+interface, over the wall cells $\mathcal{W}$, which have a face on $\partial\Omega$, or
+over $C$; its maximum $\Epsi^{\max}$ is given in the exactness test only. $\Egrad$
+compares the gradient $\gfit$ of the fit (\cref{eq:poly}) with the exact gradient,
+relative to its norm: $\ls$ is not a signed distance, so that the deviation of
+$\|\gradls\|$ from one is not an error. We evaluate $\Egrad$ over $\mathcal{I}$ at the end
+of the reversed flows, where $\ls^e$ is the initial function. The observed order
+between two consecutive cell sizes $h_1 > h_2$, or time steps, is
+$\mathcal{O} := \ln(E_1/E_2)/\ln(h_1/h_2)$, for the $L_1$ and the $L_2$ norm only.
+
+\subsection{Translation through the outflow boundary}\label{sec:translation}
+
+This test isolates the exactness of the transport step with the wall treatment: for a
+constant velocity the departure point is exact, and the fit and the wall interpolant
+reproduce a quadratic $\ls$ (\cref{sec:properties,sec:walls}). The level-set function
+\begin{equation}
+  \ls(\x, 0) = \frac{\|\x - \x_0\|^2 - R^2}{2R}
+  \label{eq:quadratic-sphere}
+\end{equation}
+of the sphere with $R = 0.15$ about $\x_0 = (0.5, 0.5, 0.5)$, which is not a signed
+distance, is translated with $\v = (1, 0, 0)$ in $\Omega = [0,2]\times[0,1]^2$ until
+$T = 1.6$, with $\Co = 0.5$ and $N \in (32, 64)$, on one process and on four processes.
+The exact $\ls$ is prescribed on the inflow boundary $x = 0$, and the sphere crosses the
+outflow boundary $x = 2$. The error $\Epsi$ over all cells is at the precision of the
+$12$ significant digits of the written fields, with the largest value
+$2.4\times10^{-9}\,h$, and it is equal for both numbers of processes in every printed
+digit (\cref{tab:translation-exact}). Hence, the interior fit, the wall interpolant and
+the update of the boundary unknowns are exact for a quadratic $\ls$, also at inflow, at
+outflow and across process boundaries.
+
+\begin{table}[htb]\centering\caption{Translation of the quadratic sphere
+  (\cref{eq:quadratic-sphere}) through the outflow boundary: errors of $\ls$
+  (\cref{eq:Epsi}) over all cells $C$ at $T = 1.6$, in units of
+  $h$.}\label{tab:translation-exact}\footnotesize
+% BEGIN GENERATED TABLE translation_exact (data/tables/translation_exact.tex)
+% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Studies: paperTranslationExact3Dserial, paperTranslationExact3Dnp4; file psiError.csv; commits 57e2fdc3, fe9f40dd.
+\begin{tabular}{rrccc}
+\toprule
+$N$ & processes & $E_{\phi}^{L_1}(C)$ & $E_{\phi}^{L_2}(C)$ & $E_{\phi}^{\max}(C)$ \\
+\midrule
+$32$ & $1$ & $2.35\times10^{-10}$ & $4.76\times10^{-10}$ & $1.60\times10^{-9}$ \\
+$32$ & $4$ & $2.35\times10^{-10}$ & $4.76\times10^{-10}$ & $1.60\times10^{-9}$ \\
+$64$ & $1$ & $4.46\times10^{-10}$ & $8.52\times10^{-10}$ & $2.40\times10^{-9}$ \\
+$64$ & $4$ & $4.46\times10^{-10}$ & $8.52\times10^{-10}$ & $2.40\times10^{-9}$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE translation_exact
+\end{table}
+
+\subsection{Rigid rotation along the walls}\label{sec:rotation}
+
+This test isolates the wall treatment in a flow that is tangential to the walls and
+crosses them. The quadratic sphere of \cref{eq:quadratic-sphere} with
+$\x_0 = (0.5, 0.5, 0.75)$ rotates in $\Omega = [0,1]^3$ with
+$\v = \boldsymbol{\omega}\times(\x - \x_r)$, $\boldsymbol{\omega} = (1,0,0)$ and
+$\x_r = (0.5, 0.5, 0.5)$, for one revolution, $T = 2\pi$, with the exact $\ls$ prescribed
+where the flow enters. The rotation keeps $\ls$ quadratic and the velocity is linear, so
+that only the truncation error of the departure point remains, $\mathcal{O}(\dt^3)$ per
+step: we expect an error $\Epsi$ of second order in $\dt$, in the interface cells and in
+the wall cells.
+
+In the time-step refinement at $N = 128$ (\cref{tab:rotation-dt}, top), the error with
+the wall treatment has the observed order $2.00$ in both sets of cells. With the Gauss
+gradient of the velocity in the departure point, the error in the wall cells is only of
+first order in $\dt$, which isolates the role of the velocity gradient of
+\cref{eq:lsgrad} there. With the standard boundary data and the Gauss gradient, the
+error does not decrease with the time step, it increases at the smallest one, and the
+wall cells carry the largest error: by the log of the run (configuration \url{quadSphereRotationWallSource3D.yaml}), $32{,}256$ of the $33{,}280$ wall cells whose outflow faces are dropped fall back to a linear fit (\cref{sec:walls}). In the joint
+refinement at a fixed Courant number, $\dt = 2\pi/(12.5\,N)$ (\cref{tab:rotation-ladder},
+bottom), the absolute error $h\,\Epsi$ falls with the observed order $2.0$ in the interface
+cells and about $2.1$ in the wall cells. Because the fit is exact for this $\ls$, this is
+the departure-point error of the top table, which depends on $\dt$ only: the test confirms
+the wall treatment on three meshes and gives no order in $h$.
+
+\begin{table}[htb]\centering\caption{Rigid
+  rotation of the quadratic sphere, one revolution: errors of $\ls$ (\cref{eq:Epsi}) in
+  the interface cells $\mathcal{I}$ and in the wall cells $\mathcal{W}$ with the observed
+  orders. Top: time-step refinement at $N = 128$, in units of $h$; the tensor interpolant
+  at the walls is the wall treatment of \cref{sec:walls}, with the velocity gradient of
+  \cref{eq:lsgrad} in the first block. Bottom: mesh refinement with the wall treatment,
+  absolute errors $h\,\Epsi$.}\label{tab:rotation-dt}\label{tab:rotation-ladder}\footnotesize
+% BEGIN GENERATED TABLE rotation_dt (data/tables/rotation_dt.tex)
+% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Studies: wallTensorRotationCellGradDt3D, wallTensorRotationDt3D, quadSphereRotationUniformDt3D; file psiError.csv; orders in the time step; commits 4435f37c, 4a946d2e, ad336930.
+\begin{tabular}{lrccccc}
+\toprule
+$\Delta t$ & steps & $E_{\phi}^{L_1}(\mathcal{I})$ & $\mathcal{O}$ & $E_{\phi}^{L_2}(\mathcal{I})$ & $E_{\phi}^{L_1}(\mathcal{W})$ & $\mathcal{O}$ \\
+\midrule
+\multicolumn{7}{l}{\emph{tensor interpolant at the walls}} \\
+$2\pi/1600$ & $1600$ & $2.59\times10^{-4}$ & --- & $2.99\times10^{-4}$ & $2.81\times10^{-4}$ & --- \\
+$2\pi/3200$ & $3200$ & $6.48\times10^{-5}$ & $2.00$ & $7.48\times10^{-5}$ & $7.05\times10^{-5}$ & $2.00$ \\
+$2\pi/6400$ & $6400$ & $1.62\times10^{-5}$ & $2.00$ & $1.87\times10^{-5}$ & $1.77\times10^{-5}$ & $2.00$ \\
+\midrule
+\multicolumn{7}{l}{\emph{tensor interpolant at the walls, Gauss gradient in the departure point}} \\
+$2\pi/1600$ & $1600$ & $2.63\times10^{-4}$ & --- & $3.05\times10^{-4}$ & $1.74\times10^{-3}$ & --- \\
+$2\pi/3200$ & $3200$ & $7.66\times10^{-5}$ & $1.78$ & $9.57\times10^{-5}$ & $8.45\times10^{-4}$ & $1.04$ \\
+$2\pi/6400$ & $6400$ & $4.65\times10^{-5}$ & $0.72$ & $5.95\times10^{-5}$ & $4.32\times10^{-4}$ & $0.97$ \\
+\midrule
+\multicolumn{7}{l}{\emph{standard boundary data, Gauss gradient in the departure point}} \\
+$2\pi/1600$ & $1600$ & $7.27\times10^{-4}$ & --- & $1.14\times10^{-3}$ & $9.29\times10^{-3}$ & --- \\
+$2\pi/3200$ & $3200$ & $7.90\times10^{-4}$ & $-0.12$ & $1.34\times10^{-3}$ & $8.72\times10^{-3}$ & $0.09$ \\
+$2\pi/6400$ & $6400$ & $2.70\times10^{-3}$ & $-1.77$ & $3.92\times10^{-3}$ & $1.06\times10^{-2}$ & $-0.28$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE rotation_dt
+\par\smallskip
+% BEGIN GENERATED TABLE rotation_ladder (data/tables/rotation_ladder.tex)
+% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Studies: wallTensorRotationLadderN72, wallTensorRotationLadderN102, wallTensorRotationLadderN144; file psiError.csv; orders in h; commits 3cc24a2a.
+\begin{tabular}{rllcccccc}
+\toprule
+$N$ & $h$ & $\Delta t$ & $h\,E_{\phi}^{L_1}(\mathcal{I})$ & $\mathcal{O}$ & $h\,E_{\phi}^{L_2}(\mathcal{I})$ & $\mathcal{O}$ & $h\,E_{\phi}^{L_1}(\mathcal{W})$ & $\mathcal{O}$ \\
+\midrule
+$72$ & $1.39\times10^{-2}$ & $2\pi/900$ & $6.40\times10^{-6}$ & --- & $7.41\times10^{-6}$ & --- & $7.27\times10^{-6}$ & --- \\
+$102$ & $9.80\times10^{-3}$ & $2\pi/1275$ & $3.19\times10^{-6}$ & $2.00$ & $3.68\times10^{-6}$ & $2.01$ & $3.52\times10^{-6}$ & $2.08$ \\
+$144$ & $6.94\times10^{-3}$ & $2\pi/1800$ & $1.60\times10^{-6}$ & $2.00$ & $1.85\times10^{-6}$ & $2.00$ & $1.72\times10^{-6}$ & $2.08$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE rotation_ladder
+\end{table}
+
+\subsection{Shear flow and deformation flow}\label{sec:shear}
+
+These tests add a velocity that is not linear and a level-set function that does not stay
+quadratic, so that the fit is no longer exact. The sphere with $R = 0.15$ is deformed in
+$\Omega = [0,1]^3$ by a flow that is reversed in time,
+$\v(\x, t) = \v_0(\x)\cos(\pi t/T)$ with $T = 3$ and $\Co = 0.3$. We compare the
+quadratic function of \cref{eq:quadratic-sphere} with the signed distance and expect a
+second-order convergent shape error (\cref{sec:properties}). The shear flow, with
+$\x_0 = (0.35, 0.75, 0.25)$, and the deformation flow \citep{enright2002}, with
+$\x_0 = (0.35, 0.35, 0.35)$, are
+\begin{align}
+  \v_0 &= \Bigl(\sin(2\pi y)\sin^2(\pi x),\ -\sin(2\pi x)\sin^2(\pi y),\
+               \bigl(1 - r/R_0\bigr)^2\Bigr),
+  \label{eq:shear} \\
+  \v_0 &= \Bigl(2\sin^2(\pi x)\sin(2\pi y)\sin(2\pi z),\
+               -\sin(2\pi x)\sin^2(\pi y)\sin(2\pi z),\
+               -\sin(2\pi x)\sin(2\pi y)\sin^2(\pi z)\Bigr),
+  \label{eq:deformation}
+\end{align}
+with $r := \sqrt{(x - 0.5)^2 + (y - 0.5)^2}$ and $R_0 = 0.5$.
+
+The exact solution of these tests is known at every time, not only at $T$, where it is
+the initial $\ls$. The flow over $[0, t]$ is the flow of the steady field $\v_0$ over the
+time $s(t) := (T/\pi)\sin(\pi t/T)$, and $\ls$ is constant along the characteristics, so
+that
+\begin{equation}
+  \ls^e(\x, t) = \ls_0\bigl(\mathbf{X}(s(t))\bigr), \qquad
+  \frac{\mathrm{d}\mathbf{X}}{\mathrm{d}s} = -\v_0(\mathbf{X}), \quad \mathbf{X}(0) = \x ,
+  \label{eq:exact-characteristics}
+\end{equation}
+which we integrate with the classical fourth-order Runge--Kutta method and a step of at
+most $0.005$ in $s$. We measure $\Eg$ against this solution at $T/2$, where the
+deformation is the largest, and at $T$.
+
+The shear flow enters and leaves the domain through the boundaries $z = 0$ and $z = 1$.
+We compute it with the wall treatment of \cref{sec:walls} and prescribe
+\cref{eq:exact-characteristics} on the boundary faces, so that $\ls$ is exact where the
+flow enters, with $N \in (32, 64, 128)$ and, for the quadratic function, $N = 256$. The velocity of the deformation flow vanishes on
+$\partial\Omega$, and the wall treatment gives practically the same errors as the standard
+boundary data there; we compute it with the least-squares fit and the standard boundary
+data, with $N \in (32, 64, 128, 256)$ at $T$ and $N \in (32, 64, 128)$ at $T/2$.
+
+In the shear flow, the shape error of the quadratic function converges with second order
+at $T/2$, with observed orders of $2.3$, $2.1$ and $2.0$ (\cref{tab:exact-ladders}). At $T$, the
+observed orders of $2.7$ to $2.8$ exceed the second order: the reversal cancels most of the error
+at $T/2$, which is $48$ times the error at $T$ at $N = 128$. The signed distance converges
+with observed orders of $1.2$ and $1.5$ at $T/2$. The quadratic function has the smaller
+shape error at $T$ on every mesh, by $2.7$ times at $N = 128$, and at $T/2$ for
+$N \ge 64$.
+
+The values of $\ls$ where the flow enters are decisive. With the zero-gradient value of $\ls$ in place of
+\cref{eq:exact-characteristics}, the shape error of the wall treatment increased from
+$2.8\times10^{-2}$ at $N = 64$ to $2.1\times10^{-1}$ at $N = 128$ (configuration
+\url{paperShear3D.yaml}). The least-squares fit with the zero-gradient values on the
+boundary faces as data is unstable where the flow enters: its shape errors at $T$ agree
+with those of \cref{tab:advection-ladders} within $5\,\%$ for $N \le 128$, but the
+largest $\|\gradls\|$ in the cells next to the interface grows to the order of $10^{4}$ during
+the run at $N = 128$, and at $N = 256$ the solution is lost (configuration
+\url{paperShearUnitCubeN256.yaml}).
+
+In the deformation flow, the observed orders of the shape error at $T$ increase with the
+resolution, from $1.3$ to $1.7$ for the quadratic function and from $1.4$ to $1.8$ for the
+signed distance, which is more accurate, by $1.7$ times at $N = 256$
+(\cref{tab:advection-ladders}). The flow stretches the sphere into a sheet that these
+meshes resolve only partly at $T/2$: there, the shape error of the quadratic function is
+$0.35$ at $N = 128$, six times the error at $T$, with an observed order of $1.9$
+(\cref{tab:exact-ladders}). Hence, the error at $T$ of a reversed flow shows only the part
+of the error that the reversal does not cancel, and we report both. The volume error at
+$T$ follows the shape error in the shear flow; in the deformation flow it is
+$9.6\times10^{-3}$ at $N = 256$ for the quadratic function, with an observed order of one.
+The quadratic level-set function is therefore not uniformly better than the signed
+distance in the transport.
+
+\begin{table}[htb]\centering\caption{Shear flow (\cref{eq:shear}) and deformation
+  flow (\cref{eq:deformation}), reversed with $T = 3$, $\Co = 0.3$: shape error $\Eg$
+  (\cref{eq:Eg}) against the exact solution of \cref{eq:exact-characteristics} at $T/2$ and
+  at $T$ with the observed orders, for the quadratic level-set function and for the signed
+  distance of the sphere. Shear flow: wall treatment with the exact $\ls$ on the boundary
+  faces. Deformation flow: unit-cube fit; the wall cells use the zero-gradient values of
+  $\ls$ on the boundary faces as data.}\label{tab:exact-ladders}\footnotesize
+% BEGIN GENERATED TABLE exact_ladders (data/tables/exact_ladders.tex)
+% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. studies exactShearWall3D, exactShearWallN256, exactDeformation3D; commits 6bc78cb5, 6ceb05a5, f0632131
+\begin{tabular}{rrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{quadratic level set} & \multicolumn{4}{c}{signed distance} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$N$ & $\Eg(T/2)$ & order & $\Eg(T)$ & order & $\Eg(T/2)$ & order & $\Eg(T)$ & order \\
+\midrule
+\multicolumn{9}{l}{\emph{shear flow}} \\
+$32$ & $7.60\times10^{-1}$ & --- & $3.72\times10^{-2}$ & --- & $5.45\times10^{-1}$ & --- & $7.80\times10^{-2}$ & --- \\
+$64$ & $1.58\times10^{-1}$ & $2.27$ & $5.47\times10^{-3}$ & $2.77$ & $2.35\times10^{-1}$ & $1.21$ & $1.78\times10^{-2}$ & $2.13$ \\
+$128$ & $3.80\times10^{-2}$ & $2.05$ & $7.88\times10^{-4}$ & $2.80$ & $8.10\times10^{-2}$ & $1.54$ & $2.11\times10^{-3}$ & $3.08$ \\
+$256$ & $9.53\times10^{-3}$ & $2.00$ & $1.21\times10^{-4}$ & $2.70$ & --- & --- & --- & --- \\
+\multicolumn{9}{l}{\emph{deformation flow}} \\
+$32$ & $3.50\times10^{0}$ & --- & $3.79\times10^{-1}$ & --- & $2.37\times10^{0}$ & --- & $2.62\times10^{-1}$ & --- \\
+$64$ & $1.32\times10^{0}$ & $1.40$ & $1.53\times10^{-1}$ & $1.31$ & $1.06\times10^{0}$ & $1.15$ & $1.02\times10^{-1}$ & $1.36$ \\
+$128$ & $3.52\times10^{-1}$ & $1.91$ & $5.81\times10^{-2}$ & $1.40$ & $3.14\times10^{-1}$ & $1.76$ & $3.68\times10^{-2}$ & $1.47$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE exact_ladders
+\end{table}
+
+\begin{table}[htb]\centering\caption{Shear flow and deformation flow as in
+  \cref{tab:exact-ladders}: shape error $\Eg$ and volume error $\Ev$ (\cref{eq:Eg}) at
+  $T$ with the observed orders.}\label{tab:advection-ladders}\footnotesize
+% BEGIN GENERATED TABLE advection_ladders (data/tables/advection_ladders.tex)
+% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. studies exactShearWall3D, exactShearWallN256, paperDeformationUnitCube3D, paperDeformationUnitCubeN256; commits 6bc78cb5, 926525b4, f0632131, fe9f40dd
+\begin{tabular}{rrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{shape error $\Eg$} & \multicolumn{4}{c}{volume error $\Ev$} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$N$ & quadratic & order & distance & order & quadratic & order & distance & order \\
+\midrule
+\multicolumn{9}{l}{\emph{shear flow}} \\
+$32$ & $3.72\times10^{-2}$ & --- & $7.80\times10^{-2}$ & --- & $1.10\times10^{-2}$ & --- & $1.86\times10^{-2}$ & --- \\
+$64$ & $5.47\times10^{-3}$ & $2.77$ & $1.78\times10^{-2}$ & $2.13$ & $1.17\times10^{-3}$ & $3.24$ & $3.30\times10^{-3}$ & $2.49$ \\
+$128$ & $7.88\times10^{-4}$ & $2.80$ & $2.11\times10^{-3}$ & $3.08$ & $1.58\times10^{-4}$ & $2.89$ & $2.07\times10^{-4}$ & $3.99$ \\
+$256$ & $1.21\times10^{-4}$ & $2.70$ & --- & --- & $1.91\times10^{-5}$ & $3.05$ & --- & --- \\
+\multicolumn{9}{l}{\emph{deformation flow}} \\
+$32$ & $3.79\times10^{-1}$ & --- & $2.62\times10^{-1}$ & --- & $8.42\times10^{-2}$ & --- & $1.06\times10^{-1}$ & --- \\
+$64$ & $1.53\times10^{-1}$ & $1.31$ & $1.02\times10^{-1}$ & $1.36$ & $3.43\times10^{-2}$ & $1.29$ & $2.34\times10^{-2}$ & $2.18$ \\
+$128$ & $5.81\times10^{-2}$ & $1.40$ & $3.68\times10^{-2}$ & $1.47$ & $1.90\times10^{-2}$ & $0.85$ & $8.47\times10^{-3}$ & $1.47$ \\
+$256$ & $1.75\times10^{-2}$ & $1.73$ & $1.04\times10^{-2}$ & $1.82$ & $9.64\times10^{-3}$ & $0.98$ & $4.69\times10^{-3}$ & $0.85$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE advection_ladders
+\end{table}
+
+The error of the gradient (\cref{tab:gradient-ladders}) confirms this result. In the
+shear flow, the gradient of the fit converges to the exact gradient with observed orders
+of $2.6$ to $2.9$ for the quadratic function and of $1.8$ to $2.8$ for the signed
+distance, and the quadratic function has the smaller error, by $5$ times at $N = 128$. In
+the deformation flow, the observed orders of $\Egrad^{L_1}$ are $0.5$ to $1.0$, and
+$\Egrad^{L_2}$ of the quadratic function does not decrease for $N \le 128$: on these
+meshes, the gradient at the interface does not converge with the order of the scheme in
+this flow.
+
+\begin{table}[htb]\centering\caption{Shear flow and deformation flow as in
+  \cref{tab:exact-ladders}: relative error $\Egrad$ (\cref{eq:Egrad}) of the gradient
+  of the fit against the exact gradient at $T$, over the interface cells $\mathcal{I}$,
+  with the observed orders.}\label{tab:gradient-ladders}\footnotesize
+% BEGIN GENERATED TABLE gradient_ladders (data/tables/gradient_ladders.tex)
+% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. studies exactShearWall3D, exactShearWallN256, paperDeformationUnitCube3D, paperDeformationUnitCubeN256; commits 6bc78cb5, 926525b4, f0632131, fe9f40dd
+\begin{tabular}{rrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{$\Egrad^{L_1}(\mathcal{I})$} & \multicolumn{4}{c}{$\Egrad^{L_2}(\mathcal{I})$} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$N$ & quadratic & order & distance & order & quadratic & order & distance & order \\
+\midrule
+\multicolumn{9}{l}{\emph{shear flow}} \\
+$32$ & $3.58\times10^{-2}$ & --- & $9.63\times10^{-2}$ & --- & $3.96\times10^{-2}$ & --- & $1.02\times10^{-1}$ & --- \\
+$64$ & $5.74\times10^{-3}$ & $2.64$ & $2.74\times10^{-2}$ & $1.82$ & $6.74\times10^{-3}$ & $2.55$ & $2.87\times10^{-2}$ & $1.83$ \\
+$128$ & $7.94\times10^{-4}$ & $2.86$ & $4.07\times10^{-3}$ & $2.75$ & $1.15\times10^{-3}$ & $2.55$ & $4.39\times10^{-3}$ & $2.71$ \\
+$256$ & $1.04\times10^{-4}$ & $2.93$ & --- & --- & $1.50\times10^{-4}$ & $2.94$ & --- & --- \\
+\multicolumn{9}{l}{\emph{deformation flow}} \\
+$32$ & $4.76\times10^{-1}$ & --- & $3.16\times10^{-1}$ & --- & $6.63\times10^{-1}$ & --- & $4.00\times10^{-1}$ & --- \\
+$64$ & $3.36\times10^{-1}$ & $0.50$ & $1.95\times10^{-1}$ & $0.69$ & $7.51\times10^{-1}$ & $-0.18$ & $3.74\times10^{-1}$ & $0.10$ \\
+$128$ & $2.14\times10^{-1}$ & $0.65$ & $1.16\times10^{-1}$ & $0.75$ & $7.57\times10^{-1}$ & $-0.01$ & $3.31\times10^{-1}$ & $0.18$ \\
+$256$ & $1.10\times10^{-1}$ & $0.96$ & $5.87\times10^{-2}$ & $0.98$ & $6.44\times10^{-1}$ & $0.23$ & $2.90\times10^{-1}$ & $0.19$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE gradient_ladders
+\end{table}
+
+\subsection{Static sphere and ellipsoid}\label{sec:static}
+
+This test isolates the evaluation of \cref{sec:geometry}: $\ls$ is exact and is not
+advected. We compare a quadratic level-set function with the signed distance for the
+sphere with $R = 0.15$ (\cref{eq:quadratic-sphere}) and for the ellipsoid with the
+half-axes $(a_1, a_2, a_3) = (0.21, 0.15, 0.107)$ and
+$\ls = \sum_{i=1}^{3}(x_i - x_{0,i})^2/a_i^2 - 1$, both about
+$\x_0 = (0.35, 0.35, 0.35)$ in $\Omega = [0,1]^3$, with $N \in (32, 50, 80, 128)$. As
+expected for a plane in every cell of the narrow band (\cref{eq:plane}), the volume error
+$\Ev$ against the exact volume is second-order convergent for both functions and both
+interfaces (\cref{tab:volume-fraction}); the quadratic function has the larger error
+constant, $2.5\times10^{-3}$ against $1.6\times10^{-3}$ for the sphere at $N = 128$.
+
+For the curvature (\cref{tab:curvature-sphere}), we evaluate the fit of the quadratic
+function at the foot point, and we apply the parallel-surface correction
+(\cref{eq:parallel-inverse}) to the signed distance. The fit reproduces a quadratic
+function, and we give no order for the remaining error: for the sphere it is at most
+about $10^{-11}$ of the exact curvature on every mesh, i.e., round-off, and for the
+ellipsoid at $N = 128$ it is $2\times10^{-8}$, $1.5\times10^{-9}$ of the mean exact curvature. For the signed distance, the observed order of the correction decreases from about $2.1$ to $1.9$ over the four meshes of the sphere; a finer mesh is needed to confirm the second order. Hence, for an interface that is the zero level
+set of a quadratic function, the quadratic function is the better level-set function for
+the curvature. For a general interface, $\ls$ is not quadratic in the stencil, and the
+error of the fit sets the accuracy, which we have not tested here.
+
+\begin{table}[htb]\centering\caption{Static sphere and ellipsoid: volume error
+  $\Ev$ (\cref{eq:Eg}) of the volume fractions (\cref{sec:volume-fraction}) relative to
+  the exact volume, with the observed orders, for the quadratic level-set function and
+  for the signed distance.}\label{tab:volume-fraction}\footnotesize
+% BEGIN GENERATED TABLE volume_fraction (data/tables/volume_fraction.tex)
+% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Studies: paperCurvatureSphere3D, paperCurvatureEllipsoid3D; file leiaSetFields.csv (VOL_ALPHA_0) against the exact volume (ellipsoid: axes = (0.21, 0.15, 0.107) from the case template (default); sphere: R = 0.15 from the case template (default)); commits 57e2fdc3, 92d8b077-d.
+\begin{tabular}{rcccccccc}
+\toprule
+ & \multicolumn{4}{c}{sphere} & \multicolumn{4}{c}{ellipsoid} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+ & \multicolumn{2}{c}{quadratic} & \multicolumn{2}{c}{distance} & \multicolumn{2}{c}{quadratic} & \multicolumn{2}{c}{distance} \\
+$N$ & $E_v$ & $\mathcal{O}$ & $E_v$ & $\mathcal{O}$ & $E_v$ & $\mathcal{O}$ & $E_v$ & $\mathcal{O}$ \\
+\midrule
+$32$ & $3.95\times10^{-2}$ & --- & $2.63\times10^{-2}$ & --- & $4.53\times10^{-2}$ & --- & $2.82\times10^{-2}$ & --- \\
+$50$ & $1.62\times10^{-2}$ & $1.99$ & $1.08\times10^{-2}$ & $1.99$ & $1.89\times10^{-2}$ & $1.96$ & $1.15\times10^{-2}$ & $2.00$ \\
+$80$ & $6.33\times10^{-3}$ & $2.00$ & $4.25\times10^{-3}$ & $1.99$ & $7.33\times10^{-3}$ & $2.01$ & $4.52\times10^{-3}$ & $1.99$ \\
+$128$ & $2.47\times10^{-3}$ & $2.00$ & $1.64\times10^{-3}$ & $2.02$ & $2.86\times10^{-3}$ & $2.00$ & $1.75\times10^{-3}$ & $2.02$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE volume_fraction
+\end{table}
+
+\begin{table}[htb]\centering\caption{Face
+  curvature of the static sphere (top: errors $\Ekappa$ of \cref{eq:Epsi} relative to the
+  exact curvature $\kappa^e = 2/R$) and of the static ellipsoid (bottom: absolute
+  errors), with the observed orders. Quadratic level-set function: the curvature of the
+  fit (\cref{eq:kappa-fit}) at the foot point. Signed distance: the parallel-surface
+  correction (\cref{eq:parallel-inverse}). No order is given for an error below
+  $10^{-6}$ of the mean exact curvature.}\label{tab:curvature-sphere}\label{tab:curvature-ellipsoid}\footnotesize
+% BEGIN GENERATED TABLE curvature_sphere (data/tables/curvature_sphere.tex)
+% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Study: paperCurvatureSphere3D; file leiaTestFaceCurvature.csv, rows solverFootEvalFace/0 (quadratic) and solverCellCentreInverse/1 (distance); relative to KAPPA_EXACT; commits 92d8b077-d.
+\begin{tabular}{rcccccccc}
+\toprule
+ & \multicolumn{4}{c}{quadratic level set} & \multicolumn{4}{c}{signed distance} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$N$ & $E_{\kappa}^{L_1}$ & $\mathcal{O}$ & $E_{\kappa}^{L_2}$ & $\mathcal{O}$ & $E_{\kappa}^{L_1}$ & $\mathcal{O}$ & $E_{\kappa}^{L_2}$ & $\mathcal{O}$ \\
+\midrule
+$32$ & $1.81\times10^{-12}$ & --- & $2.30\times10^{-12}$ & --- & $4.65\times10^{-3}$ & --- & $5.93\times10^{-3}$ & --- \\
+$50$ & $3.46\times10^{-12}$ & --- & $4.71\times10^{-12}$ & --- & $1.78\times10^{-3}$ & $2.15$ & $2.37\times10^{-3}$ & $2.06$ \\
+$80$ & $6.83\times10^{-12}$ & --- & $9.52\times10^{-12}$ & --- & $6.86\times10^{-4}$ & $2.03$ & $9.42\times10^{-4}$ & $1.96$ \\
+$128$ & $8.26\times10^{-12}$ & --- & $1.33\times10^{-11}$ & --- & $2.81\times10^{-4}$ & $1.90$ & $3.88\times10^{-4}$ & $1.88$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE curvature_sphere
+\par\smallskip
+% BEGIN GENERATED TABLE curvature_ellipsoid (data/tables/curvature_ellipsoid.tex)
+% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Study: paperCurvatureEllipsoid3D; file leiaTestFaceCurvature.csv, rows solverFootEvalFace/0 (quadratic) and solverCellCentreInverse/1 (distance); absolute errors; commits 57e2fdc3.
+\begin{tabular}{rcccccccc}
+\toprule
+ & \multicolumn{4}{c}{quadratic level set} & \multicolumn{4}{c}{signed distance} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$N$ & $E_{\kappa}^{L_1}$ & $\mathcal{O}$ & $E_{\kappa}^{L_2}$ & $\mathcal{O}$ & $E_{\kappa}^{L_1}$ & $\mathcal{O}$ & $E_{\kappa}^{L_2}$ & $\mathcal{O}$ \\
+\midrule
+$32$ & $1.49\times10^{-7}$ & --- & $3.92\times10^{-7}$ & --- & $3.61\times10^{-1}$ & --- & $6.98\times10^{-1}$ & --- \\
+$50$ & $4.28\times10^{-8}$ & --- & $1.03\times10^{-7}$ & --- & $1.20\times10^{-1}$ & $2.47$ & $1.66\times10^{-1}$ & $3.22$ \\
+$80$ & $1.85\times10^{-8}$ & --- & $4.38\times10^{-8}$ & --- & $4.59\times10^{-2}$ & $2.04$ & $5.71\times10^{-2}$ & $2.27$ \\
+$128$ & $8.17\times10^{-9}$ & --- & $2.05\times10^{-8}$ & --- & $1.85\times10^{-2}$ & $1.93$ & $2.31\times10^{-2}$ & $1.93$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE curvature_ellipsoid
+\end{table}
+% Conclusions and outlook, acknowledgements, data availability. Written by the main author
+% from the tables of sec_verification.tex; no number here that is not in a table.
+\section{Conclusions and outlook}\label{sec:conclusions}
+
+A single compact quadratic polynomial per cell, fitted by weighted least squares to the
+point neighbors of the cell, transports the level-set function along the characteristics
+and provides its gradient and Hessian. On cubic cells, the fit is one fixed matrix for all
+interior cells, and a numerical evaluation of its symbol finds no amplified mode for Courant
+numbers below one. The fit reproduces a quadratic level-set function, and its uniform translation is exact up to the precision of the written fields, which makes such a function an alternative to the signed distance: for a sphere and an ellipsoid, its
+curvature is recovered with a relative error below $10^{-7}$ on every tested mesh, whereas
+the curvature of the signed distance converges with second order. Values of the level-set function on the
+boundary faces, edges and corners, transported as additional unknowns, give the cells at the
+domain boundary data on both sides of their departure points; with them, the translation through an outflow boundary remains exact for a quadratic function, and the error of a rotation along the walls is of second order in the time step, whereas the fit with the standard boundary data, tested with the Gauss gradient of the velocity, does not converge with the time step.
+
+These results hold within the following bounds. The unit-cube operator and the wall
+treatment require cubic cells, and the wall treatment requires prescribed values of the
+level-set function where the flow enters the domain: in the shear flow we prescribe the exact values, and without the wall treatment the least-squares fit with the standard boundary data is unstable at that boundary on the finest mesh. The quadratic level-set function
+is not uniformly more accurate than the signed distance: it gives the smaller shape error in
+the shear flow and the larger one in the deformation flow, whose thin interfacial sheet the
+tested meshes do not resolve and for which neither function reaches second-order
+convergence. The shear flow shows second-order convergence against the exact solution at the largest deformation for the quadratic function only; the deformation flow is not in the asymptotic range on the tested meshes, and the error at the end of a reversed flow shows only the part of the error that the reversal does not cancel. The stability statements are numerical evaluations for sampled Courant numbers and flow directions and not proofs, the wall analysis leaves a growth of up to $2.6\times10^{-4}$ per step at a Courant number of $0.0164$, all runs use Courant numbers of at most one half, and
+the meshes are static and uniform.
+
+In future work, we couple the transport with the solution of the
+two-phase Navier--Stokes equations of \cref{sec:model}, verify the coupled method with
+stationary and oscillating droplets, and extend it to dynamic adaptive mesh refinement with a
+uniform band of the finest cells around the interface. A formulation of the wall treatment
+for general unstructured cells, and its extension to a prescribed contact angle, are further
+steps toward interfaces that touch the domain boundary.
+
+\section*{Acknowledgements}
+Calculations for this research were conducted on the Lichtenberg high performance computer
+of the TU Darmstadt.
+
+\section*{Data availability}
+The method is developed in a publicly available git repository \citep{leia_repo}. The
+configuration files of all tests, the scripts that generate the tables from the output of the
+runs, and the tables of this manuscript are part of the repository; the header of every configuration file records the commit of the binaries of its run. The code and the configuration files name the level-set function \texttt{psi}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work the authors used Claude (Anthropic) to draft the text
+and the schematic figures, to write parts of the software and the analysis scripts, and to
+run the verification studies. The authors reviewed and edited the content and take full
+responsibility for the content of the publication.
 
 \bibliographystyle{elsarticle-num-names}
 \bibliography{refs}
