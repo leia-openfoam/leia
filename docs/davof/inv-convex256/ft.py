@@ -42,7 +42,7 @@ def field(case, t, name, ncell):
             pd = os.path.join(case, p)
             tm = times_of(pd)
             key = min(tm, key=lambda x: abs(x - t))
-            if abs(key - t) > 1e-3:
+            if abs(key - t) > 4e-3:
                 return None
             addr = [int(x) for x in read_list(os.path.join(pd, 'constant/polyMesh/cellProcAddressing'))]
             v = read_list(os.path.join(pd, tm[key], name))
@@ -53,7 +53,7 @@ def field(case, t, name, ncell):
     else:
         tm = times_of(case)
         key = min(tm, key=lambda x: abs(x - t))
-        if abs(key - t) > 1e-3:
+        if abs(key - t) > 4e-3:
             return None
         v = read_list(os.path.join(case, tm[key], name))
         a = [float(x) for x in v]
@@ -62,9 +62,21 @@ def field(case, t, name, ncell):
 def main():
     args = sys.argv[1:]
     N = int(args[0])
-    it = args.index('--times')
-    cases = args[1:it]
-    times = [float(x) for x in args[it + 1:]]
+    opts = {}
+    cur = None
+    cases = []
+    for a in args[1:]:
+        if a.startswith('--'):
+            cur = a[2:]
+            opts[cur] = []
+        elif cur is None:
+            cases.append(a)
+        else:
+            opts[cur].append(a)
+    times = [float(x) for x in opts['times']]
+    zoom = [float(x) for x in opts.get('zoom', [])]
+    ztimes = [float(x) for x in opts.get('ztimes', [])]
+    nomap = 'nomap' in opts
     nc = N * N
     h = 1.0 / N
     V = h * h * h
@@ -117,6 +129,25 @@ def main():
                 ang = math.atan2(zc[i] - 0.75, xc[i] - 0.5) % (2 * math.pi)
                 sec[int(ang / (math.pi / 4)) % 8] += e * V
         print('%-60s %s total %.4e' % (c, ' '.join('%.3e' % x for x in sec), sum(sec)))
+    # zoomed maps at one cell (alpha decile 0-9, '#' above 0.99, '.' below 1e-3 but above 1e-8, ' ' below 1e-8)
+    if zoom:
+        i0, i1 = int(zoom[0] * N), int(zoom[1] * N)
+        k0, k1 = int(zoom[2] * N), int(zoom[3] * N)
+        for t in ztimes:
+            G = [(c, F.get((c, t)) or field(c, t, 'alpha.water', nc)) for c in cases]
+            G = [(c, A) for c, A in G if A is not None]
+            print('\n## zoom x %.3f-%.3f z %.3f-%.3f at t = %.3f, columns: %s' % (zoom[0], zoom[1], zoom[2], zoom[3], t, ' | '.join(c.split('/')[-1] for c, _ in G)))
+            for kz in range(k1 - 1, k0 - 1, -1):
+                parts = []
+                for c, A in G:
+                    s = []
+                    for ix in range(i0, i1):
+                        v = A[kz * N + ix]
+                        s.append('#' if v > 0.99 else (str(min(9, int(v * 10))) if v >= 1e-3 else ('.' if v > 1e-8 else ' ')))
+                    parts.append(''.join(s))
+                print(' | '.join(parts))
+    if nomap:
+        return
     # ASCII maps
     for t in times:
         A = F[(cases[-1], t)]

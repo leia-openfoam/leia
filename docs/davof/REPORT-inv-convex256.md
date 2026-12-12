@@ -119,3 +119,16 @@ in one window around the impact. Decision rule (mine): a candidate if below plic
 (band maximum), at most 0.70 of plicRDF at N 64 Co 0.5 (KCX 0.556, KC 1.33), within 1.05 of KCX on
 the gates (my parity band), and the dam-break window not dearer than KCX's by more than 3 %.
 Otherwise information. Adoption is Tomislav's.
+
+## Addendum 1 (2026-12-12, before the jobs named here)
+
+The first submission of S1a / S1b (jobs 58536097, 58536098) ran the 1-rank runs of S1a but every
+parallel run stopped at once (rc 127): the cluster's default module path moved to
+spmodules_2026_02, so `module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv` failed and the system
+mpirun was taken. The run script now adds `module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core`
+before the load (the main clone's scripts carry the same defect). The 1-rank runs of S1a are kept
+(group s1a, main binaries 52a859da / ff0180aa); the 4-rank runs of S1a are rerun as group s1a4,
+S1b as group s1b.
+Stage 1b (library 1642df50 of this branch, 6784406d) adds, as information only (no verdict, first
+look before stage 2): KCL (KC + `ringLinearLimit true`), KCXO (KCX + `ringLinearConvexOpposed
+true`) and KXd (KX + diag cells) at N 256 Co 0.5, 4 ranks.

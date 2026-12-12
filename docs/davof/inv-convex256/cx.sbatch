@@ -15,7 +15,8 @@
 # Submit from $W with -n <largest np>.
 W=${SLURM_SUBMIT_DIR:?}
 P=$W/inv-convex256
-module purge; module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv
+module purge; module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core; module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv
+echo "mpirun $(command -v mpirun)"
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_mtl=^ofi,psm2
 source "$HOME/OpenFOAM/OpenFOAM-v2606/etc/bashrc"
 : ${SPECS:?} ${GROUP:?} ${BIN:?} ${AW:?}
