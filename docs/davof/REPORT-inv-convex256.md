@@ -168,3 +168,17 @@ Predictions:
   1e-6 relative); falsifier: a spread above 1 %.
 Decision rule as pre-registered in stage 2 above; the dam break window is run only for a row that
 passes it.
+
+## Addendum 3 (2026-12-12, after stage 2's advection jobs, before the dam-break job)
+
+Stage 2 advection (tables file, jobs 58537026 / 58537027): KCXO and KCXL are below plicRDF in every
+case of the family and the gates, N 64 Co 0.5 at 0.32 to 0.33 (KCXO) and 0.394 (KCXL), gates within
+1.03 of KCX. By the decision rule both go to the dam-break check. The two stage 2 jobs shared node
+mpse0001 with 8 ranks each; their execution times are not comparable (two 8-rank KCXO runs took
+320 to 384 s against 5 to 33 s), so no time is read from them.
+
+Dam-break check: window t = 0.24 to 0.34 (around the impact) restarted from the stored KCX run
+(roundKCX/dam/DKCX at 0.24), davofInterIsoFoam 58b14668 with this branch's library 1642df50, 8 ranks,
+exclusive node, rows DKCX (stored keys), DKCXL (+ ringLinearLimit), DKCXO (+ ringLinearConvexOpposed),
+order DKCX DKCXL DKCXO DKCXO DKCXL DKCX. Prediction P10: steps, p_rgh iterations and execution time
+of DKCXL and DKCXO within 3 % of DKCX (medians of two); falsifier: above 1.03 in steps or time.
