@@ -77,6 +77,10 @@ Description
         ringLinearCorrection   true;   // false: y = 0 everywhere
         ringLinearDiag         false;  // print only, per pass
         ringLinearConvex       false;  // weights clipped at zero
+        ringLinearConvexOpposed false; // clip only where the ring holds a member with g_j m_j . abar < 0
+        ringLinearLimit        false;  // y scaled so that the smallest weight is zero
+        ringLinearDiagCells    false;  // print one NEGW line per cell with a negative weight
+        ringLinearConvexFrom / ringLinearConvexUntil  // diagnostic time window of ringLinearConvex
         ringLinearGradAlpha   false;  // gradient of alpha where the ring holds no resolved interface
         ringLinearExplicitCentroids false;
         ringLinearSameSide    false;
@@ -182,6 +186,29 @@ class ringLinear
         //  stays in their cone (no extrapolation beyond the ring; inv-wisps
         //  2026-12-07)
         bool convex_;
+
+        //- ringLinearConvexFrom / ringLinearConvexUntil (diagnostic of
+        //  inv-convex256, defaults -GREAT / GREAT): ringLinearConvex acts
+        //  only while the time value t satisfies From <= t < Until
+        scalar convexFrom_;
+        scalar convexUntil_;
+
+        //- ringLinearConvexOpposed (default false, inv-convex256): with
+        //  ringLinearConvex the weights are clipped only in a cell whose ring
+        //  holds a member opposed to the ring mean, g_j m_j . abar < 0 (both
+        //  sides of a filament in the ring)
+        bool convexOpposed_;
+
+        //- ringLinearLimit (default false, inv-convex256): instead of
+        //  clipping each negative weight, the linear correction y is scaled
+        //  by theta = min(1, min_j (1/W)/((q_j - qbar).y)) so that the
+        //  smallest weight is zero and the fit stays linear (a slope limiter
+        //  in the sense of Barth and Jespersen); overrides ringLinearConvex
+        bool limit_;
+
+        //- ringLinearDiagCells (default false, inv-convex256, print only):
+        //  one line per interface cell with a negative weight (Pout)
+        bool diagCells_;
 
         //- The cells the kept exchange pattern was set up for
         boolList zonePlus_;
