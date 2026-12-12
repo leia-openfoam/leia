@@ -554,6 +554,7 @@ levelSet
         // consumes no grad(U), the operator that was silently wrong in every
         // processor-adjacent cell for the life of the code.
         footIntegrator      @!SL_FOOT_INTEGRATOR!@;
+        stencilBoundaryFaces @!SL_STENCIL_BOUNDARY_FACES!@;   // include (the code default) | exclude | inflowOnly
 
         // Velocity the trajectory is traced with. cellCentred (default,
         // historical) uses the velocity-extension field. projectedFlux uses

@@ -1,0 +1,61 @@
+# ============================================================================
+# THE AMR CONFIGURATION OF THE PRE-PRINT, version 2 (2026-12-12; supervisor: "The droplet runs with
+# the wall configuration ... Start this"). STATUS 11.47 U17.
+# Every droplet run so far used the older fit (uncachedQuadraticWeightedLeastSquares, foot taylor);
+# the pre-print describes the unit-cube fit (cubicLatticeQuadraticWeightedLeastSquares) with the foot
+# taylorCellGradient. Two configurations, each on the adapted AND on the uniform mesh with the same
+# scheme, N = 80, the three droplets (12 configs dropDec*):
+#   Int   the unit-cube fit, the band interfaceStencil, the boundary-face data of the default;
+#   Wall  the tensor wall treatment (cubicLatticeWallTensor; KeptInflow for the translating droplet,
+#         which has an inflow without data), stencilBoundaryFaces inflowOnly, the band
+#         interfaceStencilAndWalls. On the oscillating translation this made coarsening exact.
+# MEASURED before (older fit): adapted / uniform within 0.1 % (stationary), 0.31 % (oscillating),
+# 3.9 % (translating, 6 mm box, inflow 0.5 mm from the droplet; its curvature error grows from the
+# upstream cap, STATUS 11.47 U16).
+# PRE-REGISTERED READ-OUT (before the run), every gated metric at T:
+#   P1  both configurations complete on all six cases each.
+#   P2  PREDICTION: adapted / uniform within 1 % for the stationary and the oscillating droplet in
+#       both configurations.
+#   P3  translating droplet: reported for both; PREDICTION for Wall: the curvature error at T is at
+#       most 3 times its t = 0 value (Int and the older fit: about 20 times), because the kept inflow
+#       does not create the far-field error. FALSIFIED (P3) above 10 times.
+#   P4  the configuration of the pre-print is the one that passes P2 with the smaller uniform error
+#       of curvature and shape; if both pass, Wall (it is exact at walls on the translation).
+# ============================================================================
+study_name: dropDecOscUniInt
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  SL_RECONSTRUCTION: [cubicLatticeQuadraticWeightedLeastSquares]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  N_CELLS: ['80']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  CURVATURE_EXTENSION: [cellCentreInverse]
+  MASS_FLUX: [rhoLENT]
+  MASS_FLUX_ALPHAF_SOURCE: [donorPlane]
+  MASS_FLUX_ALPHAF_TIME_LEVEL: [new]
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: [backward]
+  RHO_DDT_SCHEME: [backward]
+  MOMENTUM_DIV_SCHEME: [upwind]
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: [endStep]
+  SURFACE_TENSION_FORCE: [reconstructedCurvature]
+  FACE_CURVATURE_SOURCE: [model]
+  CURVATURE_INVERSE_GAUSSIAN: ['yes']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: [none]
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
