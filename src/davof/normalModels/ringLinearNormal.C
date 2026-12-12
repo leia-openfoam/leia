@@ -32,6 +32,7 @@ License
 #include "profiling.H"
 #include "profilingTrigger.H"
 #include "leastSquareGrad.H"
+#include "unitConversion.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -67,6 +68,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
     explicitCCS_(dict.getOrDefault<Switch>("ringLinearExplicitCCS", Switch(false))),
     commReuse_(dict.getOrDefault<Switch>("ringLinearCommPatternReuse", Switch(false))),
     convex_(dict.getOrDefault<Switch>("ringLinearConvex", Switch(false))),
+    convexFrom_(dict.getOrDefault<scalar>("ringLinearConvexFrom", -GREAT)),
+    convexUntil_(dict.getOrDefault<scalar>("ringLinearConvexUntil", GREAT)),
+    convexOpposed_(dict.getOrDefault<Switch>("ringLinearConvexOpposed", Switch(false))),
+    limit_(dict.getOrDefault<Switch>("ringLinearLimit", Switch(false))),
+    diagCells_(dict.getOrDefault<Switch>("ringLinearDiagCells", Switch(false))),
     zonePlus_(),
     lastPass_(0),
     countersLocal_(false),
@@ -124,6 +130,25 @@ Foam::davofNormalModels::ringLinear::ringLinear
     if (convex_)
     {
         Info<< "davof: ringLinear convex on (negative weights of the fit clipped at zero)" << endl;
+        if (convexFrom_ > -GREAT || convexUntil_ < GREAT)
+        {
+            Info<< "davof: ringLinear convex only for " << convexFrom_
+                << " <= t < " << convexUntil_ << " (diagnostic)" << endl;
+        }
+        if (convexOpposed_)
+        {
+            Info<< "davof: ringLinear convex only in cells whose ring holds a member opposed to the ring mean" << endl;
+        }
+    }
+
+    if (limit_)
+    {
+        Info<< "davof: ringLinear limit on (linear correction scaled so that the smallest weight is zero)" << endl;
+    }
+
+    if (diagCells_)
+    {
+        Info<< "davof: ringLinear diag cells on (one NEGW line per cell with a negative weight)" << endl;
     }
 }
 
@@ -290,6 +315,9 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     scalar maxWy = 0;       // max over cells of max_j |W (q_j - qbar).y|
 
     vectorField nNew(labels.size(), Zero);
+    const scalar tNow = mesh_.time().value();
+    const bool convexActive =
+        convex_ && tNow >= convexFrom_ && tNow < convexUntil_;
     profilingTrigger pL("ringLinear::fit::loop");
 
     forAll(labels, i)
@@ -448,7 +476,33 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
             if (!solvable) ++nYZero;
         }
 
+        // ringLinearLimit: theta in (0, 1] so that min_j (1/W - theta wy_j) = 0
+        scalar theta = 1;
+        if (limit_)
+        {
+            forAll(ms, j)
+            {
+                const scalar wy =
+                    (y1*(q1s[j] - q1bar) + y2*(q2s[j] - q2bar));
+                if (wy > 1.0/W) theta = min(theta, (1.0/W)/wy);
+            }
+        }
+        // ringLinearConvexOpposed: clip only where the ring holds a member
+        // opposed to the ring mean
+        bool clipHere = convexActive;
+        label nOpp = 0;
+        if ((clipHere && convexOpposed_) || diagCells_)
+        {
+            forAll(ms, j)
+            {
+                if ((ms[j] & abar) < 0) ++nOpp;
+            }
+            if (convexOpposed_ && nOpp == 0) clipHere = false;
+        }
+
         vector a(Zero);
+        vector aLin(Zero), aClip(Zero), aLim(Zero);
+        scalar wMin = GREAT;
         bool neg = false;
         forAll(ms, j)
         {
@@ -456,11 +510,45 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
                 (y1*(q1s[j] - q1bar) + y2*(q2s[j] - q2bar));
             scalar wgt = 1.0/W - wy;
             if (wgt < 0) neg = true;
-            if (convex_ && wgt < 0) wgt = 0;
+            if (diagCells_)
+            {
+                wMin = min(wMin, wgt);
+                aLin += ms[j]*wgt;
+                aClip += ms[j]*max(wgt, scalar(0));
+                aLim += ms[j]*(1.0/W - theta*wy);
+            }
+            if (limit_)
+            {
+                wgt = 1.0/W - theta*wy;
+            }
+            else if (clipHere && wgt < 0)
+            {
+                wgt = 0;
+            }
             a += ms[j]*wgt;
             maxWy = max(maxWy, mag(W*wy));
         }
         if (neg) ++nNegWeight;
+        if (diagCells_ && neg)
+        {
+            const auto angDeg = [](const vector& u, const vector& v)
+            {
+                const scalar uv = mag(u)*mag(v);
+                if (!(uv > 0)) return scalar(-1);
+                return radToDeg(Foam::acos(max(scalar(-1), min(scalar(1), (u & v)/uv))));
+            };
+            const scalar sig2 = is2D ? c11/W : (c11 + c22)/W;
+            const scalar lop =
+                (sig2 > 0) ? Foam::sqrt(sqr(q1bar) + sqr(q2bar)/*0 in 2D*/)/Foam::sqrt(sig2) : scalar(-1);
+            Pout<< "NEGW " << mesh_.time().timeIndex() << ' ' << tNow << ' '
+                << C[celli].x() << ' ' << C[celli].y() << ' ' << C[celli].z() << ' '
+                << alpha1[celli] << ' ' << ms.size() << ' ' << nOpp << ' '
+                << lop << ' ' << wMin*W << ' '
+                << angDeg(aLin, aClip) << ' ' << angDeg(aLin, abar) << ' '
+                << angDeg(aClip, abar) << ' ' << angDeg(aLin, aLim) << ' '
+                << mag(mk)/Foam::pow(mesh_.V()[celli], 2.0/3.0) << ' '
+                << (clipHere ? 1 : 0) << ' ' << theta << endl;
+        }
 
         const scalar aMag = mag(a);
         nNew[i] = (aMag > 0) ? a/aMag : vector(Zero);
