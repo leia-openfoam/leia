@@ -182,3 +182,45 @@ Dam-break check: window t = 0.24 to 0.34 (around the impact) restarted from the 
 exclusive node, rows DKCX (stored keys), DKCXL (+ ringLinearLimit), DKCXO (+ ringLinearConvexOpposed),
 order DKCX DKCXL DKCXO DKCXO DKCXL DKCX. Prediction P10: steps, p_rgh iterations and execution time
 of DKCXL and DKCXO within 3 % of DKCX (medians of two); falsifier: above 1.03 in steps or time.
+
+## Verdicts (2026-12-12, tables in REPORT-inv-convex256-tables.md)
+
+- P0a held (K4, KC4, KCX4 equal the stored E_shape in every digit). P0b held (library 1642df50 with
+  the new keys off, and with only ringLinearDiagCells on, equal in every digit).
+- P1: timing held (D = 0.02, 0.22, 2.36, 24.3 cell volumes at t = 4.5, 4.75, 5.0, 5.25, 1 rank);
+  location clause falsified as posed: at t = 5.0 100 % of D lies in x 0.5 to 0.625, z 0 to 0.125,
+  the tail at the start of its way back, outside the block I had taken from the t = 6 location.
+- P2 falsified: KX/K = 1.015 (4 ranks), 1.061 (1 rank). The convex weights alone do not fail.
+- P3: K (2e-8) and KC (6e-5) held; falsified for KCX (0.78 %) and KX (4.5 %).
+- P4 falsified: KCX/K = 0.94 at Co 0.2 (KCX 0.453 of plicRDF). No failure at Co 0.2.
+- P5: KCX-U4 within 10 % of KC held (0.947); KCX-F4 at least 0.9 of KCX falsified (0.72).
+- P6 falsified (48.5 % and 62.5 % with an opposed member, below two thirds): V2 not excluded.
+- P7 (KCXO): below plicRDF everywhere held, N 64 Co 0.5 0.32 to 0.33 held, N 256 Co 0.5
+  0.609 / 0.633 held, gates within 1.05 of KCX held (at most 1.009).
+- P8 (KCXL): below plicRDF everywhere held, N 64 Co 0.5 0.394 held, gates within 1.026 of KCX.
+- P9 falsified for both: KCXL spreads 6.6 % on N 128 Co 0.5 (rank independent to 1e-10 or
+  better on the other thin cases, N 256 included); KCXO spreads 2 % (N 64), 10 % (N 128 Co 0.5),
+  4 % (N 256).
+- P10 held for both: dam-break window 0.24 to 0.34, medians of two, against DKCX: KCXL steps
+  1.005, time 1.013, p_rgh iterations 1.016; KCXO 0.997, 0.996, 0.992.
+
+Mechanism (derived from the code and the NEGW lines; the hypothesis of the brief is falsified):
+the fit's weight of member j, 1/W - (q_j - qbar).y with C y = qbar, is negative iff
+qbar.(q_j - qbar) > sigma^2 (2D), i.e. when the cell's own centroid lies at an end of its ring's
+member set (median |qbar|/sigma 0.54 to 0.60 at every N). That happens at the ends of member chains:
+near-empty cells next to the interface (alpha < 0.03, three members), filament ends and rings that
+hold both sides of a filament. Its frequency per interface cell and step falls as about N^-2
+(7.6e-3, 1.5e-3, 3.6e-4) and is about constant per unit length and time: it is a property of the
+under-resolved structures, not of the resolved interface. The clipping turns the normal by a median
+0.2 to 0.3 degrees (p90 3 to 4) at every N. At N 256 Co 0.5 these small turns, in the near-empty
+end cells of the two-cell neck of the tail between t = 4.7 and 4.92, tip the neck over a pinch-off
+(KCX: the end of the tail rolls into a blob at x = 0.57, t = 4.92; KC: it stays a filament); about
+24 N 256 cell volumes of liquid then return to the wrong place on the top of the circle, which
+doubles an E_shape of only about 27 cell volumes. It is a threshold event of one trajectory: KX,
+Co 0.2, clipping only from t = 4 on and 1 against 4 ranks all change its outcome.
+
+Judgement by the decision rule: KCXO and KCXL are both candidates (awaiting Tomislav). My
+recommendation: KCXL (`ringLinearLimit true`): one mechanism without a rule or a number (the
+linear correction scaled so that the smallest weight is zero), better rank independence than KCXO,
+at the dam-break window within 1.3 % of KCX's time. Its catch: shear 2D T = 8 N 128 Co 0.2 is
+0.453 of plicRDF against KCX's 0.360 and K's 0.40 to 0.43.

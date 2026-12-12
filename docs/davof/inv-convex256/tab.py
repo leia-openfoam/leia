@@ -139,3 +139,52 @@ for name, *_ in cases:
         v = band.get((name, r))
         return ('%.4f to %.4f (%d)' % (min(v), max(v), len(v))) if v else '-'
     print('| %s | %s | %s | %s | %s |' % (name, b('K'), b('KCX'), b('O'), b('L')))
+
+print('\n## Negative-weight cells (lines NEGW of ringLinearDiagCells, stage 1b, 4 ranks)\n')
+print('| run | box (x, z, t) | lines | with an opposed member | median and p90 of the turn of the clipped normal (deg) | median members | median abs(qbar)/sigma |')
+print('|---|---|---|---|---|---|---|')
+for run, box in [('KCXd64', None), ('KCXd128', None), ('KCd4', None), ('KCXd4', None), ('KXd4', None),
+                 ('KCd4', (0.5, 0.75, 0, 0.25, 4.5, 5.5)), ('KCXd4', (0.5, 0.75, 0, 0.25, 4.5, 5.5)), ('KCXd4', (0.54, 0.68, 0.06, 0.14, 4.7, 5.3))]:
+    rows = []
+    lg = os.path.join(W, I, 's1c', run, 'log.davofAdvectorFoam')
+    if not os.path.exists(lg):
+        continue
+    for line in open(lg, errors='replace'):
+        i = line.find('NEGW ')
+        if i < 0:
+            continue
+        f = line[i + 5:].split()
+        try:
+            t, x, z = float(f[1]), float(f[2]), float(f[4])
+            r = (int(f[6]), int(f[7]), float(f[8]), float(f[10]))
+        except (IndexError, ValueError):
+            continue
+        if box and not (box[0] <= x < box[1] and box[2] <= z < box[3] and box[4] <= t < box[5]):
+            continue
+        rows.append(r)
+    if not rows:
+        continue
+    med = lambda v: sorted(v)[len(v) // 2]
+    p90 = lambda v: sorted(v)[int(0.9 * (len(v) - 1))]
+    turn = [r[3] for r in rows]
+    print('| %s | %s | %d | %.1f %% | %.2f, %.2f | %d | %.2f |' % (run, box if box else 'all', len(rows), 100.0 * sum(1 for r in rows if r[1] > 0) / len(rows),
+          med(turn), p90(turn), med([r[0] for r in rows]), med([r[2] for r in rows])))
+
+print('\n## Dam break, window t = 0.24 to 0.34, restarted from the stored KCX run (8 ranks, exclusive, rows interleaved)\n')
+print('| row | repeat | rc | steps | last time | ExecutionTime s | p_rgh solves | p_rgh iterations | key lines (opposed / limit / convex) |')
+print('|---|---|---|---|---|---|---|---|---|')
+dam = {}
+for f in sorted(glob.glob(os.path.join(W, I, 'logs/cx_dam.*.out'))):
+    for line in open(f, errors='replace'):
+        m = re.match(r'RESULT (\S+) rep (\d+) rc=(\d+) steps (\d+) last \[(.*?)\] ExecutionTime (\S+) p_rgh_solves (\d+) p_rgh_iterations (\d+) opposed_lines (\d+) limit_lines (\d+) convex_lines (\d+)', line)
+        if m:
+            print('| %s | %s | %s | %s | %s | %s | %s | %s | %s / %s / %s |' % m.groups())
+            dam.setdefault(m.group(1), []).append((int(m.group(4)), float(m.group(6)), int(m.group(8))))
+if 'DKCX' in dam:
+    import statistics
+    b = dam['DKCX']
+    for r, v in dam.items():
+        print('\n%s / DKCX (medians): steps %.4f, ExecutionTime %.4f, p_rgh iterations %.4f' % (
+            r, statistics.median([x[0] for x in v]) / statistics.median([x[0] for x in b]),
+            statistics.median([x[1] for x in v]) / statistics.median([x[1] for x in b]),
+            statistics.median([x[2] for x in v]) / statistics.median([x[2] for x in b])))
