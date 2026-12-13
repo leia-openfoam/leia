@@ -151,3 +151,47 @@ numbers and |U| are printed for that.
   advection gates of the brief.
 
 Budget: at most 15 jobs, 8 ranks, 30 minutes, at most 3 in the queue.
+
+## Addendum 1 (2026-12-13, about 11:55, before the resubmitted ensemble members): my perturbation was ineffective
+
+Jobs so far: 58569798 (P_e0), 58569831 (X_e0), 58569832 (K_e0), all on mpse0001, library dbf0bdea,
+solver 58b14668. 58570308 (P_e1), 58570309 (P_e2), 58570412 (X_e1): cancelled by me, see below.
+
+- **R0 held** for P and K: P_e0 398 / 794 / 1223 / 623 steps and 139 774 p_rgh iterations, K_e0
+  398 / 832 / 1408 / 743 and 159 761, the stored DP and DK in every count. The read-out does not
+  change the run, and library dbf0bdea reproduces 278ffa40 on the dam break with the new keys off.
+  X_e0: 392 / 839 / 1349 / 667 = 3247 steps (1.069 of P_e0), 156 138 p_rgh iterations (1.117).
+  Round KCXL's DKCXL has window 1 so far (392 steps, equal).
+- **My error:** the perturbed first deltaT (0.0010001, 0.0009999) does not perturb the run.
+  MEASURED: P_e1 (1304 steps until cancelled), P_e2 (1280) and X_e1 (981) equal their e0 row in
+  every `Time =` line and every p_rgh residual line. DERIVED from `Time::adjustDeltaT` and
+  `setDeltaT.H`: with zero initial velocity the first step is 1.2 times deltaT and is then
+  snapped to (time to the next write) / round(n), which is 0.02 / 17 = 0.00117647 for all three
+  values. I did not derive what the solver does with the first deltaT before I used it. Three
+  jobs are lost to this. Side result (MEASURED): the dam-break rows are bit-reproducible between
+  jobs on the same node.
+
+New perturbation (members m1, m2): alpha = 1 - delta in the top cell layer of the water column
+(368 cells with centre y = 0.2873 m, set by a second `boxToCell` region of `setFieldsDict`),
+delta = 1e-4 (m1) and 2e-4 (m2). The liquid volume changes by 2.2e-6 and 4.4e-6 of the column.
+The z-symmetry of the set-up is kept. Everything else as the e0 row. The ensembles of E1 to E3
+are P_e0, P_m1, P_m2 and X_e0, X_m1, X_m2. The predictions and falsifiers E1, E2, E3 stand as
+written. Guard as before: a member that does not differ from its e0 row in the steps per 0.02 s
+before 0.4 s is not counted as a member.
+
+Read-out extended for the new runs (function object name twophaseTP2): `asymZ`, the odd moment
+of alpha about the mid plane in z over (liquid volume times the width), which is zero for a
+z-symmetric state, and `KEw`, the kinetic energy of the z-velocity. No prediction. Reading to be
+made (HYPOTHESIS H-C, added now): if the DAVOF row loses the z-symmetry earlier than plicRDF
+(amplified round-off in thin liquid, method-state open point 1), its splash becomes
+three-dimensional earlier. This is read from the time at which |asymZ| first exceeds 1e-6 in
+X_m1, X_m2 against P_m1, P_m2.
+
+First verdicts of the e0 rows (tables follow in the tables file, numbers from `tp_tab.py`):
+Q1a held (gas cell in 95.2 %, 96.4 %, 97.8 % of the steps after 0.32 s for P_e0, X_e0, K_e0).
+Q1b falsified for KCXL (GFRAG share 0.119 against 0.113) and undecided for K (0.194, difference
+0.08). Q1c falsified (ENTR share in the bursts 0.000, 0.000, 0.063). In the bursts the Courant
+cell is open gas (classes GFAR and GRES 0.77 to 0.92) with a median speed of 16 to 17 m/s and a
+90th percentile of 39 to 43 m/s in all three rows. Q2a falsified: faces with a density ratio
+above 10 are 1.02 (X) and 1.04 (K) of P_e0's over 0.5 to 1 s, the cells in (1e-6, 1 - 1e-6) 1.12
+and 1.17. Q2b: Spearman 0.36 (P_e0), 0.47 (X_e0), 0.63 (K_e0): held for K only.

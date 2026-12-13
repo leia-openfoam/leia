@@ -27,7 +27,7 @@ echo "job $SLURM_JOB_ID ROW $ROW TAG $TAG DT0 $DT0 WINS [$WINS] node $(hostname)
 L5=$(md5sum $FOAM_USER_LIBBIN/libleiaDavof.so | cut -c1-8); S5=$(md5sum $(command -v davofInterIsoFoam) | cut -c1-8)
 echo "md5 lib $L5 solver $S5 ($FOAM_USER_LIBBIN)"; ldd $(command -v davofInterIsoFoam) | grep leiaDavof
 if [ "$L5" != "$LMD5" ] || [ "$S5" != 58b14668 ]; then echo "MD5 DIFFERENT, STOP"; exit 3; fi
-echo "EDIT [$EDIT] XKEYS [$XKEYS]"
+echo "EDIT [$EDIT] XKEYS [$XKEYS] PERT [$PERT]"
 
 case $ROW in P) old=DP;; *) old=DG;; esac
 C=$I/runs/$TAG
@@ -53,9 +53,21 @@ sed -i 's/^startFrom .*/startFrom       latestTime;/; s/^writeInterval .*/writeI
 sed -i 's/^writeFormat .*/writeFormat     ascii;/' system/controlDict
 foamDictionary -entry deltaT -set $DT0 system/controlDict > /dev/null
 [ -n "$EDIT" ] && eval "$EDIT"
+if [ -n "$PERT" ]; then
+  # ensemble member: alpha = PERT in the top cell layer of the water column (addendum 1)
+  python3 - "$PERT" <<'PY'
+import sys
+t = open('system/setFieldsDict').read()
+i = t.rindex(');')
+new = ("    boxToCell\n    {\n        box (0 0.2842 -1) (0.1461 0.292 1);\n        fieldValues\n        (\n"
+       "            volScalarFieldValue alpha.water %s\n        );\n    }\n" % sys.argv[1])
+open('system/setFieldsDict', 'w').write(t[:i] + new + t[i:])
+PY
+fi
 cp -r 0.orig 0
 blockMesh > log.blockMesh 2>&1; echo "blockMesh rc $?"; grep -a 'nCells' log.blockMesh | head -1
 setFields > log.setFields 2>&1; echo "setFields rc $?"
+[ -n "$PERT" ] && echo "PERT $PERT: cells with this alpha $(grep -c "^$PERT\$" 0/alpha.water), cells with alpha 1 $(grep -c '^1$' 0/alpha.water)"
 if [ $ROW != P ]; then python3 $W/dambreak/mkalphaf.py; fi
 sed -i 's/^writeFormat .*/writeFormat     binary;/' system/controlDict
 sed -i "s/^numberOfSubdomains .*/numberOfSubdomains 8;/" system/decomposeParDict

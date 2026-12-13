@@ -18,7 +18,7 @@ functions
     {
         type            coded;
         libs            (utilityFunctionObjects);
-        name            twophaseTP1;
+        name            twophaseTP2;
         executeControl  timeStep;
         executeInterval 1;
         writeControl    timeStep;
@@ -163,7 +163,9 @@ functions
             // 0 nLow (0, 1e-6]  1 nMid (1e-6, 1 - 1e-6)  2 nUp [1 - 1e-6, 1)
             // 3 nBand  4 nFrag  5 vFrag  6 nEntr  7 vEntr  8 nRho10  9 vAll
             // 10 KEgas  11 KEliq  12 nGasEntr (alpha < 0.01, enclosed)
-            scalarField S(13, Zero);
+            // 13 mZ = sum alpha (z - Lz/2) V (odd moment in z, zero for a state that
+            // is symmetric about the mid plane)  14 KEw = sum rho w^2 V / 2
+            scalarField S(15, Zero);
             label iMax = -1; scalar coMax = -1; label clsMax = -1;
             forAll(ai, i)
             {
@@ -194,6 +196,8 @@ functions
                 const scalar xc = min(max(x, scalar(0)), scalar(1));
                 const scalar ke = 0.5*(1 + 999*xc)*u*u*V[i];
                 if (x < 0.01) S[10] += ke; else if (x > 0.99) S[11] += ke;
+                S[13] += x*(C[i].z() - 0.0511)*V[i];
+                S[14] += 0.5*(1 + 999*xc)*sqr(Ui[i].z())*V[i];
             }
             // faces with a density ratio above 10 between owner and neighbour
             auto rr = [](const scalar x, const scalar y) -> bool
@@ -234,7 +238,9 @@ functions
                 << " nGasEntr " << label(S[12])
                 << " nRho10 " << label(S[8]) << " vAll " << S[9]
                 << " KEgas " << S[10] << " KEliq " << S[11]
-                << " sweeps " << sweeps << " coCls";
+                << " sweeps " << sweeps
+                << " asymZ " << S[13]/(S[9]*0.1022) << " KEw " << S[14]
+                << " coCls";
             forAll(coCls, k) Info<< ' ' << coCls[k];
             Info<< " n25";
             forAll(n25, k) Info<< ' ' << label(n25[k]);
