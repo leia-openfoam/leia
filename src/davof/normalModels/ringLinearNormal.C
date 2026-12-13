@@ -73,6 +73,14 @@ Foam::davofNormalModels::ringLinear::ringLinear
     convexOpposed_(dict.getOrDefault<Switch>("ringLinearConvexOpposed", Switch(false))),
     limit_(dict.getOrDefault<Switch>("ringLinearLimit", Switch(false))),
     diagCells_(dict.getOrDefault<Switch>("ringLinearDiagCells", Switch(false))),
+    reuseCut_(dict.getOrDefault<Switch>("ringLinearExplicitCCSReuseCut", Switch(false))),
+    noSync_(dict.getOrDefault<Switch>("ringLinearExplicitCCSNoSync", Switch(false))),
+    posDiag_(dict.getOrDefault<Switch>("ringLinearPosDiag", Switch(false))),
+    nPos1_(0),
+    nEvals1_(0),
+    nHermite1_(0),
+    nNewton1_(0),
+    nBisect1_(0),
     zonePlus_(),
     lastPass_(0),
     countersLocal_(false),
@@ -150,22 +158,68 @@ Foam::davofNormalModels::ringLinear::ringLinear
     {
         Info<< "davof: ringLinear diag cells on (one NEGW line per cell with a negative weight)" << endl;
     }
+
+    if (reuseCut_)
+    {
+        Info<< "davof: ringLinear explicit CCS reuse cut on (the explicit cut is the first point of the CCS positioning along m_k)" << endl;
+    }
+
+    if (noSync_)
+    {
+        Info<< "davof: ringLinear explicit CCS no sync on (after the positioning along m_k only the patches that are not coupled are evaluated)" << endl;
+    }
+
+    if (posDiag_)
+    {
+        Info<< "davof: ringLinear pos diag on (one POSDIAG line per rank and reconstruction)" << endl;
+    }
 }
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-void Foam::davofNormalModels::ringLinear::positionPlanes(const vectorField& n)
+void Foam::davofNormalModels::ringLinear::positionPlanes
+(
+    const vectorField& n,
+    const bool alongM
+)
 {
     // davof grants this class access to its private positionPlane (friend)
     reconstruction::davof& scheme = const_cast<reconstruction::davof&>(scheme_);
     const DynamicField<label>& labels = scheme_.interfaceLabels();
+    profilingTrigger pP("ringLinear::positionPlanes::loop");
+    // ringLinearExplicitCCSReuseCut: along m_k the first point of the CCS
+    // iteration is the explicit cut (same cell, position and unit normal)
+    const bool reuse = (alongM && reuseCut_);
     forAll(labels, i)
     {
-        scheme.positionPlane(labels[i], n[i]);
+        scheme.positionPlane(labels[i], n[i], reuse ? i : -1);
     }
-    const_cast<volVectorField&>(scheme_.normal()).correctBoundaryConditions();
-    const_cast<volVectorField&>(scheme_.centre()).correctBoundaryConditions();
+    pP.stop(); profilingTrigger pB("ringLinear::positionPlanes::boundary conditions");
+    volVectorField& normal = const_cast<volVectorField&>(scheme_.normal());
+    volVectorField& centre = const_cast<volVectorField&>(scheme_.centre());
+    if (alongM && noSync_)
+    {
+        // The fit reads the ring through zoneDistribute: cell values, and
+        // the values of the boundary faces that are not coupled (the
+        // stencil's valid boundary faces). It never reads a coupled patch
+        // value, and reconstruct() evaluates the patches at its end.
+        volVectorField::Boundary& nb = normal.boundaryFieldRef();
+        forAll(nb, patchi)
+        {
+            if (!nb[patchi].coupled()) nb[patchi].evaluate();
+        }
+        volVectorField::Boundary& cb = centre.boundaryFieldRef();
+        forAll(cb, patchi)
+        {
+            if (!cb[patchi].coupled()) cb[patchi].evaluate();
+        }
+    }
+    else
+    {
+        normal.correctBoundaryConditions();
+        centre.correctBoundaryConditions();
+    }
 }
 
 
@@ -606,6 +660,20 @@ void Foam::davofNormalModels::ringLinear::reduceAndReport()
 void Foam::davofNormalModels::ringLinear::endOfReconstruct()
 {
     reduceAndReport();
+    if (posDiag_)
+    {
+        // per rank, no reduction: the interface cells, the positioning along
+        // m_k (cells, cuts, CCS steps by kind) and all positionings of this
+        // reconstruction (the scheme's counters at its end)
+        const reconstruction::davof& s = scheme_;
+        Pout<< "POSDIAG " << mesh_.time().timeIndex() << ' '
+            << s.interfaceLabels().size() << ' '
+            << nPos1_ << ' ' << nEvals1_ << ' ' << nHermite1_ << ' '
+            << nNewton1_ << ' ' << nBisect1_ << ' '
+            << s.nPosCells_ << ' ' << s.nPosEvals_ << ' ' << s.nPosHermite_ << ' '
+            << s.nPosNewton_ << ' ' << s.nPosBisect_ << ' ' << s.nPosReused_
+            << endl;
+    }
 }
 
 
@@ -646,8 +714,10 @@ void Foam::davofNormalModels::ringLinear::modelNormals
         }
         // no boundary correction here: the fit reads the ring through zoneDistribute and reconstruct() corrects both fields at its end
         n.resize(labels.size());
+        nPos1_ = nEvals1_ = nHermite1_ = nNewton1_ = nBisect1_ = 0;
         if (explicitCCS_)
         {
+            profilingTrigger pF("ringLinear::explicit CCS");
             // the explicit plane of every member made volume consistent:
             // CCS from alpha_k along m_k; davof::positionPlane starts at
             // pPlane_, the explicit position along m_k (a cell whose
@@ -657,7 +727,14 @@ void Foam::davofNormalModels::ringLinear::modelNormals
             {
                 if (scheme.explicitCut_[i]) nE[i] = mA[labels[i]];
             }
-            positionPlanes(nE);
+            positionPlanes(nE, true);
+            // the counters of the positioning along m_k (the scheme's
+            // counters were zeroed at the start of this reconstruction)
+            nPos1_ = scheme.nPosCells_;
+            nEvals1_ = scheme.nPosEvals_;
+            nHermite1_ = scheme.nPosHermite_;
+            nNewton1_ = scheme.nPosNewton_;
+            nBisect1_ = scheme.nPosBisect_;
         }
     }
     else

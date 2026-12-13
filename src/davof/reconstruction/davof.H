@@ -484,6 +484,29 @@ class davof
             label nTensorFallback_;
 
 
+        // inv-kcxlcost 2026-12-13 (the last data members: the layout of the
+        // members above is the one the applications were compiled against)
+
+            //- ccs: the steps by kind and the positionings whose first
+            //  point was the explicit cut (counters of the last
+            //  reconstruction, local to the rank; printed by
+            //  ringLinearPosDiag)
+            label nPosHermite_ = 0;
+            label nPosNewton_ = 0;
+            label nPosBisect_ = 0;
+            label nPosReused_ = 0;
+
+            //- ringLinearExplicitCCSReuseCut (default false): the status,
+            //  the volume and the area vector of the explicit cut are kept
+            //  (indexed as interfaceLabels_), and the CCS positioning of the
+            //  explicit plane along m_k (ringLinearExplicitCCS) takes them as
+            //  its first point instead of repeating that cut
+            bool reuseExplicitCut_ = false;
+            labelList explicitStatus_;
+            scalarField explicitVolume_;
+            vectorField explicitArea_;
+
+
     // Private Member Functions
 
         //- The second moments about the centroid of the cut polygon of
@@ -514,7 +537,15 @@ class davof
         //- Position the plane of celli by alpha along n; sets normal_ and
         //  centre_ (zero when the cut fails). Returns the success. With
         //  positioning ccs the start is pPlane_[celli] (set before the call).
-        bool positionPlane(const label celli, const vector& n);
+        //  reuseI >= 0 (ringLinearExplicitCCSReuseCut): n is m_k and reuseI
+        //  the cell's index in interfaceLabels_; the explicit cut kept under
+        //  that index is the first point of the CCS iteration.
+        bool positionPlane
+        (
+            const label celli,
+            const vector& n,
+            const label reuseI = -1
+        );
 
         //- Build hasValue_ when the mesh (its face count) changed
         void updateHasValue();

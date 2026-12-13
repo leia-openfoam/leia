@@ -169,6 +169,21 @@ struct ccsRecord
     label nHermite = 0;      // CCS steps taken
     label nNewton = 0;       // Newton steps taken
     label nBisect = 0;       // bisection steps taken
+    bool startReused = false; // the start point was given, not cut (ccsStart)
+};
+
+
+//- A start point the caller has already cut: the cut of the cell at p0 along
+//  n by the same cut class (inv-kcxlcost 2026-12-13). Given to
+//  ccsPositionPlane it replaces the first cut where the start is p0 itself
+//  (not clamped into the vertex range, the target not at an end of [0, V_c]).
+//  With no later cut (nEvals 0) the cut object does NOT hold the returned
+//  plane: the caller takes it from the cut it made.
+struct ccsStart
+{
+    label status = 0;        // the status of that cut
+    scalar V = 0;            // its subCellVolume (status 0)
+    scalar A = 0;            // |faceArea| of it (status 0)
 };
 
 
@@ -187,7 +202,8 @@ inline label ccsPositionPlane
     const scalar p0,
     const scalar tolRel,
     const label maxIter,
-    ccsRecord& rec
+    ccsRecord& rec,
+    const ccsStart* start = nullptr
 )
 {
     const scalar Vc = mesh.V()[celli];
@@ -228,7 +244,19 @@ inline label ccsPositionPlane
     // a target at an end of [0, V_c]: the plane at the vertex extreme, exact
     // (the cell is then full or empty: no plane, as vofCutCell returns)
     scalar p = (target <= 0) ? pMax : ((target >= Vc) ? pMin : min(max(p0, pMin), pMax));
-    evaluate(p);
+    if (start && p == p0)
+    {
+        // the caller's cut at p0 along n: the values evaluate(p0) returns
+        status = start->status;
+        const scalar V = (status == 0) ? start->V : ((status < 0) ? Vc : 0);
+        A = (status == 0) ? start->A : 0;
+        r = V - target;
+        rec.startReused = true;
+    }
+    else
+    {
+        evaluate(p);
+    }
     rec.pStart = p;
     rec.rStart = r/Vc;
     scalar pBest = p, rBest = r;

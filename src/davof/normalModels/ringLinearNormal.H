@@ -210,6 +210,32 @@ class ringLinear
         //  one line per interface cell with a negative weight (Pout)
         bool diagCells_;
 
+        //- ringLinearExplicitCCSReuseCut (default false, inv-kcxlcost
+        //  2026-12-13, cost only): the CCS positioning of the explicit plane
+        //  along m_k (ringLinearExplicitCCS) starts at the explicit position
+        //  along m_k/|m_k|, which is the cut the reconstruction has made for
+        //  the explicit centroid; the values of that cut are the first point
+        //  of the iteration instead of a second, equal cut
+        bool reuseCut_;
+
+        //- ringLinearExplicitCCSNoSync (default false, inv-kcxlcost
+        //  2026-12-13, cost only): after the positioning along m_k
+        //  (ringLinearExplicitCCS) only the patches that are not coupled are
+        //  evaluated; the fit reads no coupled patch value
+        bool noSync_;
+
+        //- ringLinearPosDiag (default false, print only): one POSDIAG line
+        //  per rank and reconstruction with the interface cells and the
+        //  counters of the two positionings
+        bool posDiag_;
+
+        //- The counters of the positioning along m_k (local to the rank)
+        label nPos1_;
+        label nEvals1_;
+        label nHermite1_;
+        label nNewton1_;
+        label nBisect1_;
+
         //- The cells the kept exchange pattern was set up for
         boolList zonePlus_;
 
@@ -233,7 +259,8 @@ class ringLinear
     // Private Member Functions
 
         //- Position the plane of every interface cell by alpha_k along n
-        void positionPlanes(const vectorField& n);
+        //  (alongM: n is m_k, the positioning of ringLinearExplicitCCS)
+        void positionPlanes(const vectorField& n, const bool alongM = false);
 
         //- Stage 2 for every interface cell: the normals a/|a| into n
         void fit(vectorField& n, const label pass);

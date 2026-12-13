@@ -137,7 +137,8 @@ Foam::reconstruction::davof::readWetVecIfAbsent
 bool Foam::reconstruction::davof::positionPlane
 (
     const label celli,
-    const vector& n
+    const vector& n,
+    const label reuseI
 )
 {
     // The RETURNED status: vofCutCell returns -1 (alpha below the
@@ -161,13 +162,30 @@ bool Foam::reconstruction::davof::positionPlane
         }
         const scalar ac = alpha1_[celli];
         Foam::davof::ccsRecord rec;
+        // ringLinearExplicitCCSReuseCut: the explicit cut of this cell
+        // (cutCell_ at pPlane_ along m_k/|m_k|, section B of reconstruct)
+        // is the cut the iteration starts with; its values are given
+        // instead of cutting again
+        Foam::davof::ccsStart start;
+        const bool reuse = (reuseI >= 0 && explicitStatus_[reuseI] == 0);
+        if (reuse)
+        {
+            start.status = 0;
+            start.V = explicitVolume_[reuseI];
+            start.A = mag(explicitArea_[reuseI]);
+        }
         const label status = Foam::davof::ccsPositionPlane
         (
             mesh_, cutCellPos_, celli, ac, n/nMag, pPlane_[celli],
-            positioningTol_, positioningMaxIter_, rec
+            positioningTol_, positioningMaxIter_, rec,
+            reuse ? &start : nullptr
         );
         const bool atEnd = (ac < isoFaceTol_) || (1 - ac < isoFaceTol_);
         ++nPosCells_;
+        nPosHermite_ += rec.nHermite;
+        nPosNewton_ += rec.nNewton;
+        nPosBisect_ += rec.nBisect;
+        if (rec.startReused) ++nPosReused_;
         nPosEvals_ += rec.nEvals;
         maxPosEvals_ = max(maxPosEvals_, rec.nEvals);
         ++posEvalHist_[min(rec.nEvals, posEvalHist_.size() - 1)];
@@ -181,8 +199,18 @@ bool Foam::reconstruction::davof::positionPlane
 
         if (status == 0)
         {
-            normal_[celli] = cutCellPos_.faceArea();
-            centre_[celli] = cutCellPos_.faceCentre();
+            if (rec.startReused && rec.nEvals == 0)
+            {
+                // the explicit cut is the returned plane and cutCellPos_
+                // made no cut: its area vector and centroid as kept
+                normal_[celli] = explicitArea_[reuseI];
+                centre_[celli] = explicitCentre_[reuseI];
+            }
+            else
+            {
+                normal_[celli] = cutCellPos_.faceArea();
+                centre_[celli] = cutCellPos_.faceCentre();
+            }
             if (mag(normal_[celli]) != 0)
             {
                 return true;
@@ -658,6 +686,9 @@ Foam::reconstruction::davof::davof
         Info<< endl;
     }
 
+    reuseExplicitCut_ =
+        modelDict().getOrDefault<bool>("ringLinearExplicitCCSReuseCut", false);
+
     normalModel_ = davofNormalModel::New(modelDict(), *this);
 
     Info<< "davof: normalModel " << normalModel_->type() << ", applyTo "
@@ -752,6 +783,7 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     maxPlaneAreaDefect_ = 0;
     nPosCells_ = nPosEvals_ = maxPosEvals_ = nPosFloor_ = nPosMaxIter_ = 0;
     nPosEnd_ = nPosEndNoPlane_ = 0;
+    nPosHermite_ = nPosNewton_ = nPosBisect_ = nPosReused_ = 0;
     maxPosRes_ = sumPosRes_ = 0;
     posEvalHist_ = Zero;
 
@@ -918,6 +950,12 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     usedNormal_.resize(interfaceLabels_.size());
     explicitCentre_.resize(interfaceLabels_.size());
     explicitCut_.resize(interfaceLabels_.size());
+    if (reuseExplicitCut_)
+    {
+        explicitStatus_.resize(interfaceLabels_.size());
+        explicitVolume_.resize(interfaceLabels_.size());
+        explicitArea_.resize(interfaceLabels_.size());
+    }
     if (tensorRequested_)
     {
         polyMoment_.resize(interfaceLabels_.size());
@@ -995,6 +1033,12 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
             const vector areaPlane = (status == 0) ? cutCell_.faceArea() : vector(Zero);
             explicitCut_[i] = (status == 0);
             explicitCentre_[i] = (status == 0) ? cutCell_.faceCentre() : mesh_.cellCentres()[celli];
+            if (reuseExplicitCut_)
+            {
+                explicitStatus_[i] = status;
+                explicitVolume_[i] = (status == 0) ? cutCell_.subCellVolume() : scalar(0);
+                explicitArea_[i] = areaPlane;
+            }
 
             planeVolDefect_[celli] = mag(alphaPlane - alpha1_[celli]);
             planeAreaDefect_[celli] =
@@ -1007,6 +1051,12 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
             // no explicit plane without an area normal (alphaOnly)
             explicitCut_[i] = false;
             explicitCentre_[i] = mesh_.cellCentres()[celli];
+            if (reuseExplicitCut_)
+            {
+                explicitStatus_[i] = 1;     // no cut: never reused
+                explicitVolume_[i] = 0;
+                explicitArea_[i] = Zero;
+            }
             planeVolDefect_[celli] = 0;
             planeAreaDefect_[celli] = 0;
         }
