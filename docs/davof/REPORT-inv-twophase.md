@@ -1,0 +1,153 @@
+# inv-twophase: why the DAVOF rows need more time steps and p_rgh iterations than plicRDF on the 3D dam break (pre-registration)
+
+Date 2026-12-13. Branch `davof-inv-twophase` from `davof-iso-locate` 622bc444. Agent
+investigation of open point 8 / 8b of method-state. Folder `$W/inv-twophase/`
+(W = /work/scratch/tm83tomy/davof/agents/iterlin). Binaries: a copy of the main clone's
+`platforms/` (libleiaDavof.so dbf0bdea, davofInterIsoFoam 58b14668), no code change in round 1.
+Written and pushed before the first scored job. Scripts in `docs/davof/inv-twophase/`.
+
+## Solver-source facts (DERIVED from the code, leia 622bc444 and OpenFOAM v2606)
+
+1. `applications/solvers/davofInterIsoFoam/createFields.H` lines 135 to 143: the only
+   difference to the stock `interIsoFoam` is the advector object
+   (`davofAdvectionScheme::New(alpha1, phi, U)` instead of `isoAdvection advector(alpha1, phi, U)`).
+   `diff` of the two solver directories shows nothing else but the store and reset of alpha_f
+   in `alphaEqnSubCycle.H` lines 14 and 24, which runs only for `nOuterCorrectors > 1`
+   (the dam break has 1).
+2. Mass flux: `alphaEqn.H` line 19, `rhoPhi = advector.getRhoPhi(rho1f, rho2f)`, in both solvers.
+   leia `src/davof/advection/davofAdvectionScheme.H` line 211:
+   `(rho1 - rho2)*alphaPhi_ + rho2*phi_`, with `alphaPhi_ = iso_.alphaPhi()`
+   (`isoAdvectorScheme.H` lines 136 and 152). The DAVOF rows and the plicRDF row build rhoPhi from
+   isoAdvection's alpha flux in the same way.
+3. Density: `alphaEqnSubCycle.H` line 66, `rho == alpha1*rho1 + alpha2*rho2`, both rows.
+4. Surface tension and gravity: `UEqn.H` lines 27 to 29 and interFoam's `pEqn.H` lines 28 to 34 use
+   `mixture.surfaceTensionForce()` of `interfaceProperties` (curvature from the gradient of
+   alpha) and `ghf*fvc::snGrad(rho)`. Neither row takes a normal, a centroid or a face fraction
+   from the reconstruction for the momentum or the pressure equation.
+5. Both rows of every stored dam-break round ran the SAME solver binary `davofInterIsoFoam`
+   (the plicRDF row with `reconstructionScheme plicRDF` inside leia's `isoAdvectorScheme`).
+
+Consequence (DERIVED): the flow solver sees the reconstruction only through alpha_k and
+alphaPhi. The candidates of the brief "normal or centroid for the surface tension force or
+rho_f" and "rhoPhi built differently" are closed by the source. What remains is the alpha field
+itself (its fragments, its band, its bounds before `clip true`).
+
+## Part 0: the stored logs (MEASURED, no job, `hist.py` on the logs of rounds DB2 and KCX)
+
+Case: 145 152 cells (h = 6.35 mm, 3 mm in y below the obstacle height), 8 ranks, scotch,
+Euler, `div(rhoPhi,U) Gauss limitedLinearV 1`, `momentumPredictor no`, `nCorrectors 3`,
+p_rgh GAMG with `relTol 0.05` in correctors 1 and 2 and `tolerance 1e-9, relTol 0` in the final
+one, `maxCo 0.5`, `maxAlphaCo 0.5`, `nAlphaBounds 3`, `clip true`, `snapTol 1e-12`,
+isoFaceTol and surfCellTol 1e-6, sigma 0.07.
+
+- Whole run: DP 3038 steps, 139 774 p_rgh iterations (46.0 per step). DK 3381 (1.113),
+  159 761 (1.143), 47.3 per step (1.027). DKCX 3191 (1.050), 151 276 (1.082), 47.4 (1.030).
+- 94 % of all p_rgh iterations are spent in the final corrector (8 to 116 iterations per
+  step against 1 and 2 to 5 in the first two).
+- The step count per 0.02 s is set by bursts: 7 to 60 steps per bin before the impact, 171 to
+  192 in 0.32 to 0.36 s (all rows, the impact at the right wall), 100 to 240 per bin in
+  0.60 to 0.76 s. Outside the bursts 30 to 80.
+- Per bin the ratio to DP scatters between 0.71 and 2.08 (DKCX) and 0.72 and 1.76 (DK) after
+  0.32 s, in both directions, and DKCX and DK disagree with each other in sign in many bins
+  (0.56 to 0.62 s: DKCX 0.78 to 0.81, DK 1.04 to 1.41). In 0.5 to 0.6 s, the window the wisps
+  investigation called systematic (K 322 steps against P 280), DKCX takes 272 steps (0.97).
+- `maxAlphaCo` equals `maxCo`, and the interface Courant number is a maximum over a subset of
+  the cells, so it can never be the smaller limit. The question "maxCo or maxAlphaCo" is the
+  question whether the cell with the largest Courant number has 0.01 <= alpha <= 0.99. After
+  0.10 s it has not, in every row, except in 0.42 to 0.50 s (DP 56 to 85 % of the steps,
+  DKCX 30 to 74 %, DK 5 to 84 %).
+- The runs differ from the eighth step on (bin 0.02 to 0.04 s: DK 8 steps, DP 7).
+
+Reading (HYPOTHESIS, the object of round 1): the flow after the impact is chaotic at this
+resolution, and the whole-run ratios 1.05 and 1.11 are a small difference of sums of bursts whose
+timing differs between any two realizations. Four DAVOF variants measured so far (K 1.113,
+KC 1.084, KP 1.081, KCX 1.050) are all above one plicRDF realization. Whether that is a shift
+of the mean or the position of that one plicRDF realization in its own distribution has not been
+measured: no row was ever run twice from t = 0 with a perturbation.
+
+## Read-out (round 1)
+
+`tpFO` (coded function object, appended to controlDict, read-only, every step). Line `TPH`:
+the counts of cells with alpha in (0, 1e-6], (1e-6, 1 - 1e-6), [1 - 1e-6, 1) and in
+[0.01, 0.99], under-resolved liquid (alpha >= 0.01 and no alpha > 0.5 within two face rings:
+count and volume), enclosed gas (alpha < 0.5 and not connected to the patch atmosphere through
+cells with alpha < 0.5: count and volume), the number of faces with a density ratio above 10
+between owner and neighbour, kinetic energy in gas (alpha < 0.01) and liquid (alpha > 0.99), and
+per class of cells the largest Courant number, the number of cells with a Courant number above
+0.25 and the largest |U|. Line `TPC`: the cell with the largest Courant number: its class,
+alpha, the largest and smallest alpha within one, two and three face rings, U, position, wall
+patch. Classes: ATM (touches the open top), LIQ (alpha > 0.99), BAND (0.01 to 0.99), and for gas
+cells ENTR (enclosed), GRES (a cell with alpha > 0.5 within two rings), GFRAG (largest alpha
+within two rings in (1e-6, 0.5]), GFAR (at most 1e-6). From the solver log: steps, p_rgh
+iterations per corrector, the initial residual of the first p_rgh solve.
+
+## Round 1: histories and realization spread (7 jobs, 8 ranks, shared nodes, no timing claim)
+
+Job script `tp.sbatch`: set-up as `roundKCXL/winxl.sbatch`, t = 0 to 1 in the stored windows
+(restarts at 0.26, 0.5, 0.76), one row per job.
+
+| Row | Reconstruction | first deltaT |
+|---|---|---|
+| P_e0 | plicRDF (DP) | 0.001 (stored set-up) |
+| P_e1, P_e2 | plicRDF | 0.0010001, 0.0009999 |
+| X_e0 | KCXL (K + `ringLinearExplicitCCS`, `ringLinearConvex`, `ringLinearLimit`) | 0.001 |
+| X_e1, X_e2 | KCXL | 0.0010001, 0.0009999 |
+| K_e0 | K (current row until 2026-12-13) | 0.001 |
+
+One variable per row: the reconstruction between P and X and K, the first time step between
+the members of a row. The perturbation changes only the first step by 1e-4 of its length, the
+time-step law (`maxCo 0.5`) is the same. Same mesh, decomposition, binaries, initial alpha.
+
+Predictions:
+
+- **R0** (reproduction): P_e0 has 398 / 794 / 1223 / 623 steps in the four windows and 139 774
+  p_rgh iterations (DP of rounds DB2 and KCX). K_e0 has 398 / 832 / 1408 / 743 and 159 761 (DK of
+  DB2, library 278ffa40 then, dbf0bdea now). X_e0 equals round KCXL's DKCXL in the windows that
+  round has finished (window 1: 392 steps). Falsifier: any count differs. Then the set-up or
+  the binary differs and nothing else is read before the cause is found.
+- **E1** (realization spread of plicRDF): the whole-run step count of P_e0, P_e1, P_e2 spreads by
+  (max - min) / mean between 2 % and 8 %, and the members' step counts per 0.02 s first differ
+  before 0.40 s. Falsifiers: below 1 % (single runs can be compared directly) or above 8 %
+  (a single-run ratio of 1.05 to 1.11 carries no information on the row).
+- **E2** (the shift is systematic): mean steps of X_e0, X_e1, X_e2 over mean steps of the P
+  members between 1.03 and 1.10, and every X member above every P member. Falsifier: the two
+  ranges overlap, or the ratio of the means is below 1.02. Then "KCXL needs more time steps" is
+  not established on this case, and the budget goes into more members instead of variants.
+- **E3** (p_rgh iterations per step): ratio of the means X / P between 1.01 and 1.06 and no
+  overlap of the ranges. Falsifier: overlap.
+- **Q1a**: in every row the cell with the largest Courant number is a gas cell (alpha < 0.01)
+  in more than 80 % of the steps after 0.32 s.
+- **Q1b** (my first hypothesis H-A, fast gas next to under-resolved liquid, weight 0.45): the
+  share of steps after 0.32 s whose Courant cell is of class GFRAG is at least 0.15 higher in
+  X_e0 and in K_e0 than in P_e0. Falsifier: difference below 0.05.
+- **Q1c** (second hypothesis H-B, enclosed gas squeezed through closing gaps, weight 0.25):
+  in the bins with more than 100 steps the class ENTR sets the Courant number in at least 30 %
+  of the steps in every row. Falsifier: below 10 %. The remaining weight: inflow or outflow at
+  the open top (ATM, 0.15), other (0.15).
+- **Q2a**: the number of faces with a density ratio above 10 and the count of cells in
+  (1e-6, 1 - 1e-6) are 1.3 to 2.6 times P_e0's in X_e0 and K_e0, mean over 0.5 to 1 s.
+- **Q2b**: within each row the final corrector's iterations per step (means per 0.02 s after
+  0.3 s) correlate with the number of enclosed gas cells: Spearman rank correlation at least
+  0.5. Falsifier: below 0.3. Computed alongside without a prediction: the correlation with the
+  faces above ratio 10, with the partially filled cells, with the under-resolved liquid and with
+  the initial residual.
+
+How a prediction could hold for the wrong reason: E2 holds trivially if the perturbed members
+stay correlated with their e0 (perturbation too small to decorrelate before the end). Guard:
+the bin of first difference (E1) and the scatter of the per-bin ratios between members of one
+row, which must be as wide as between rows after 0.4 s. Q1b could hold only because a DAVOF row
+has more cells of class GFRAG, without these cells being faster: the class-wise largest Courant
+numbers and |U| are printed for that.
+
+## Decision rule (mine)
+
+- E2 falsified: the answer to Q1 is the realization spread. Report the mean shift with its
+  range, enlarge the ensemble if the budget allows, no variant.
+- E2 held: round 2 tests the mechanism of the leading class with one-variable rows on P and X
+  from case files first (surface tension off if GFRAG leads, the momentum convection scheme and
+  `clip` if the momentum balance is suspected), pre-registered in an addendum before their jobs.
+  A key in leia only if the mechanism lies in the DAVOF reconstruction, default off, gated
+  bit-identical when off, judged on the ensemble mean of steps and p_rgh iterations and on the
+  advection gates of the brief.
+
+Budget: at most 15 jobs, 8 ranks, 30 minutes, at most 3 in the queue.

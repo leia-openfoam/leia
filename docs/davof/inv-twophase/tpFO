@@ -1,0 +1,259 @@
+// inv-twophase: per-step read-out of the cell that sets the Courant number and of
+// what the pressure equation sees. Appended to system/controlDict. Read-only on
+// the fields. Parallel: rings and the flood fill use the neighbour values across
+// processor faces.
+//
+// Classes of a cell (cls):
+//   0 ATM    touches the patch atmosphere (any alpha)
+//   1 LIQ    alpha > 0.99
+//   2 BAND   0.01 <= alpha <= 0.99 (the cells of alphaCourantNo.H)
+//   gas cells (alpha < 0.01):
+//   3 ENTR   not connected to the atmosphere through cells with alpha < 0.5
+//   4 GRES   connected, a cell with alpha > 0.5 within two face rings
+//   5 GFRAG  connected, largest alpha within two face rings in (1e-6, 0.5]
+//   6 GFAR   connected, largest alpha within two face rings <= 1e-6
+functions
+{
+    twophase
+    {
+        type            coded;
+        libs            (utilityFunctionObjects);
+        name            twophaseTP1;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;
+        codeInclude
+        #{
+            #include "syncTools.H"
+            #include "wallPolyPatch.H"
+        #};
+        codeExecute
+        #{
+            const fvMesh& m = mesh();
+            const volScalarField& a = m.lookupObject<volScalarField>("alpha.water");
+            const volVectorField& U = m.lookupObject<volVectorField>("U");
+            const surfaceScalarField& phi = m.lookupObject<surfaceScalarField>("phi");
+            const scalarField& ai = a.primitiveField();
+            const vectorField& Ui = U.primitiveField();
+            const labelUList& own = m.owner();
+            const labelUList& nei = m.neighbour();
+            const labelUList& fOwn = m.faceOwner();
+            const label nInt = m.nInternalFaces();
+            const label nC = m.nCells();
+            const scalarField& V = m.V();
+            const vectorField& C = m.C();
+            const scalar dt = m.time().deltaTValue();
+            const scalar t = m.time().value();
+            const polyBoundaryMesh& pbm = m.boundaryMesh();
+
+            // largest (mx) or smallest alpha over one more face ring
+            auto ring = [&](const scalarField& in, const bool mx) -> scalarField
+            {
+                scalarField out(in);
+                for (label f = 0; f < nInt; ++f)
+                {
+                    const label o = own[f], n = nei[f];
+                    if (mx)
+                    {
+                        out[o] = max(out[o], in[n]);
+                        out[n] = max(out[n], in[o]);
+                    }
+                    else
+                    {
+                        out[o] = min(out[o], in[n]);
+                        out[n] = min(out[n], in[o]);
+                    }
+                }
+                List<scalar> nb;
+                syncTools::swapBoundaryCellList(m, in, nb);
+                forAll(nb, bf)
+                {
+                    const label o = fOwn[nInt + bf];
+                    out[o] = mx ? max(out[o], nb[bf]) : min(out[o], nb[bf]);
+                }
+                return out;
+            };
+            const scalarField M1(ring(ai, true));
+            const scalarField M2(ring(M1, true));
+            const scalarField M3(ring(M2, true));
+            const scalarField m1(ring(ai, false));
+            const scalarField m2(ring(m1, false));
+            const scalarField m3(ring(m2, false));
+
+            // wall patch of a cell (-1: none) and the cells at the atmosphere
+            labelList wallId(nC, -1);
+            boolList atm(nC, false);
+            const label atmId = pbm.findPatchID("atmosphere");
+            forAll(pbm, pi)
+            {
+                if (isA<wallPolyPatch>(pbm[pi]))
+                {
+                    for (const label c : pbm[pi].faceCells()) wallId[c] = pi;
+                }
+            }
+            if (atmId >= 0)
+            {
+                for (const label c : pbm[atmId].faceCells()) atm[c] = true;
+            }
+
+            // flood fill from the atmosphere through cells with alpha < 0.5
+            scalarField reach(nC, Zero);
+            forAll(ai, i) { if (atm[i] && ai[i] < 0.5) reach[i] = 1; }
+            label sweeps = 0;
+            {
+                bool changed = true;
+                while (changed && sweeps < 500)
+                {
+                    ++sweeps;
+                    bool loc = true;
+                    while (loc)
+                    {
+                        loc = false;
+                        for (label f = 0; f < nInt; ++f)
+                        {
+                            const label o = own[f], n = nei[f];
+                            if (ai[o] < 0.5 && ai[n] < 0.5 && reach[o] != reach[n])
+                            {
+                                reach[o] = 1; reach[n] = 1; loc = true;
+                            }
+                        }
+                        for (label f = nInt - 1; f >= 0; --f)
+                        {
+                            const label o = own[f], n = nei[f];
+                            if (ai[o] < 0.5 && ai[n] < 0.5 && reach[o] != reach[n])
+                            {
+                                reach[o] = 1; reach[n] = 1; loc = true;
+                            }
+                        }
+                    }
+                    List<scalar> nb;
+                    syncTools::swapBoundaryCellList(m, reach, nb);
+                    changed = false;
+                    forAll(nb, bf)
+                    {
+                        const label o = fOwn[nInt + bf];
+                        if (ai[o] < 0.5 && reach[o] < 0.5 && nb[bf] > 0.5)
+                        {
+                            reach[o] = 1; changed = true;
+                        }
+                    }
+                    reduce(changed, orOp<bool>());
+                }
+            }
+
+            // Courant number of every cell, as CourantNo.H
+            scalarField sumPhi(nC, Zero);
+            const scalarField& ph = phi.primitiveField();
+            for (label f = 0; f < nInt; ++f)
+            {
+                sumPhi[own[f]] += mag(ph[f]);
+                sumPhi[nei[f]] += mag(ph[f]);
+            }
+            forAll(phi.boundaryField(), pi)
+            {
+                const fvsPatchScalarField& pp = phi.boundaryField()[pi];
+                const labelUList& fc = m.boundary()[pi].faceCells();
+                forAll(pp, k) sumPhi[fc[k]] += mag(pp[k]);
+            }
+
+            const label NCL = 7;
+            scalarField coCls(NCL, Zero), uCls(NCL, Zero);
+            scalarField n25(NCL, Zero), nCls(NCL, Zero);
+            // 0 nLow (0, 1e-6]  1 nMid (1e-6, 1 - 1e-6)  2 nUp [1 - 1e-6, 1)
+            // 3 nBand  4 nFrag  5 vFrag  6 nEntr  7 vEntr  8 nRho10  9 vAll
+            // 10 KEgas  11 KEliq  12 nGasEntr (alpha < 0.01, enclosed)
+            scalarField S(13, Zero);
+            label iMax = -1; scalar coMax = -1; label clsMax = -1;
+            forAll(ai, i)
+            {
+                const scalar x = ai[i];
+                const scalar co = 0.5*sumPhi[i]/V[i]*dt;
+                const scalar u = mag(Ui[i]);
+                label c;
+                if (atm[i]) c = 0;
+                else if (x > 0.99) c = 1;
+                else if (x >= 0.01) c = 2;
+                else if (reach[i] < 0.5) c = 3;
+                else if (M2[i] > 0.5) c = 4;
+                else if (M2[i] > 1e-6) c = 5;
+                else c = 6;
+                nCls[c] += 1;
+                coCls[c] = max(coCls[c], co);
+                uCls[c] = max(uCls[c], u);
+                if (co > 0.25) n25[c] += 1;
+                if (co > coMax) { coMax = co; iMax = i; clsMax = c; }
+                if (x > 0 && x <= 1e-6) S[0] += 1;
+                else if (x > 1e-6 && x < 1 - 1e-6) S[1] += 1;
+                else if (x >= 1 - 1e-6 && x < 1) S[2] += 1;
+                if (x >= 0.01 && x <= 0.99) S[3] += 1;
+                if (x >= 0.01 && M2[i] <= 0.5) { S[4] += 1; S[5] += x*V[i]; }
+                if (x < 0.5 && reach[i] < 0.5) { S[6] += 1; S[7] += (1 - x)*V[i]; }
+                if (x < 0.01 && reach[i] < 0.5) S[12] += 1;
+                S[9] += x*V[i];
+                const scalar xc = min(max(x, scalar(0)), scalar(1));
+                const scalar ke = 0.5*(1 + 999*xc)*u*u*V[i];
+                if (x < 0.01) S[10] += ke; else if (x > 0.99) S[11] += ke;
+            }
+            // faces with a density ratio above 10 between owner and neighbour
+            auto rr = [](const scalar x, const scalar y) -> bool
+            {
+                const scalar r1 = 1 + 999*min(max(x, scalar(0)), scalar(1));
+                const scalar r2 = 1 + 999*min(max(y, scalar(0)), scalar(1));
+                return max(r1, r2) > 10*min(r1, r2);
+            };
+            for (label f = 0; f < nInt; ++f)
+            {
+                if (rr(ai[own[f]], ai[nei[f]])) S[8] += 1;
+            }
+            {
+                List<scalar> nb;
+                syncTools::swapBoundaryCellList(m, ai, nb);
+                forAll(pbm, pi)
+                {
+                    if (!pbm[pi].coupled()) continue;
+                    const label st = pbm[pi].start() - nInt;
+                    const labelUList& fc = pbm[pi].faceCells();
+                    forAll(fc, k) { if (rr(ai[fc[k]], nb[st + k])) S[8] += 0.5; }
+                }
+            }
+            forAll(S, k) reduce(S[k], sumOp<scalar>());
+            forAll(coCls, k)
+            {
+                reduce(coCls[k], maxOp<scalar>());
+                reduce(uCls[k], maxOp<scalar>());
+                reduce(n25[k], sumOp<scalar>());
+                reduce(nCls[k], sumOp<scalar>());
+            }
+            const scalar gCo = returnReduce(coMax, maxOp<scalar>());
+            Info<< "TPH t " << t << " dt " << dt << " Co " << gCo
+                << " nLow " << label(S[0]) << " nMid " << label(S[1])
+                << " nUp " << label(S[2]) << " nBand " << label(S[3])
+                << " nFrag " << label(S[4]) << " vFrag " << S[5]
+                << " nEntr " << label(S[6]) << " vEntr " << S[7]
+                << " nGasEntr " << label(S[12])
+                << " nRho10 " << label(S[8]) << " vAll " << S[9]
+                << " KEgas " << S[10] << " KEliq " << S[11]
+                << " sweeps " << sweeps << " coCls";
+            forAll(coCls, k) Info<< ' ' << coCls[k];
+            Info<< " n25";
+            forAll(n25, k) Info<< ' ' << label(n25[k]);
+            Info<< " uCls";
+            forAll(uCls, k) Info<< ' ' << uCls[k];
+            Info<< " nCls";
+            forAll(nCls, k) Info<< ' ' << label(nCls[k]);
+            Info<< endl;
+            if (iMax >= 0 && coMax == gCo)
+            {
+                Pout<< "TPC t " << t << " Co " << coMax << " cls " << clsMax
+                    << " alpha " << ai[iMax]
+                    << " M " << M1[iMax] << ' ' << M2[iMax] << ' ' << M3[iMax]
+                    << " m " << m1[iMax] << ' ' << m2[iMax] << ' ' << m3[iMax]
+                    << " magU " << mag(Ui[iMax]) << " U " << Ui[iMax]
+                    << " C " << C[iMax] << " wall " << wallId[iMax]
+                    << " atm " << label(atm[iMax]) << " reach " << label(reach[iMax] > 0.5)
+                    << endl;
+            }
+        #};
+    }
+}
