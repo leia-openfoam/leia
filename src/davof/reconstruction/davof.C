@@ -178,10 +178,13 @@ bool Foam::reconstruction::davof::positionPlane
         (
             mesh_, cutCellPos_, celli, ac, n/nMag, pPlane_[celli],
             positioningTol_, positioningMaxIter_, rec,
-            reuse ? &start : nullptr
+            reuse ? &start : nullptr,
+            (slopeFreeMode_ == 2)
+         || (slopeFreeMode_ == 1 && warpedCell_.test(celli))
         );
         const bool atEnd = (ac < isoFaceTol_) || (1 - ac < isoFaceTol_);
         ++nPosCells_;
+        nPosSlopeFree_ += rec.nSlopeFree;
         nPosHermite_ += rec.nHermite;
         nPosNewton_ += rec.nNewton;
         nPosBisect_ += rec.nBisect;
@@ -689,6 +692,63 @@ Foam::reconstruction::davof::davof
     reuseExplicitCut_ =
         modelDict().getOrDefault<bool>("ringLinearExplicitCCSReuseCut", false);
 
+    {
+        const word sf
+        (
+            modelDict().getOrDefault<word>("positioningSlopeFree", "none")
+        );
+        if (sf != "none" && sf != "warped" && sf != "all")
+        {
+            FatalIOErrorInFunction(modelDict())
+                << "positioningSlopeFree '" << sf
+                << "' unknown. Valid: none, warped, all." << exit(FatalIOError);
+        }
+        slopeFreeMode_ = (sf == "warped") ? 1 : ((sf == "all") ? 2 : 0);
+        if (slopeFreeMode_ == 1)
+        {
+            // the cells with a non-planar face (static mesh)
+            const faceList& fs = mesh_.faces();
+            const pointField& pts = mesh_.points();
+            const vectorField& Sfs = mesh_.faceAreas();
+            const vectorField& Cfs = mesh_.faceCentres();
+            const labelUList& fOwn = mesh_.faceOwner();
+            const labelUList& fNei = mesh_.faceNeighbour();
+            warpedCell_.resize(mesh_.nCells());
+            warpedCell_.reset();
+            scalar devMax = 0;
+            forAll(fs, facei)
+            {
+                const scalar a = mag(Sfs[facei]);
+                if (!(a > 0)) continue;
+                const vector nf = Sfs[facei]/a;
+                scalar dev = 0;
+                for (const label pi : fs[facei])
+                {
+                    dev = max(dev, mag((pts[pi] - Cfs[facei]) & nf));
+                }
+                dev /= Foam::sqrt(a);
+                devMax = max(devMax, dev);
+                if (dev > 1e-10)
+                {
+                    warpedCell_.set(fOwn[facei]);
+                    if (facei < mesh_.nInternalFaces())
+                    {
+                        warpedCell_.set(fNei[facei]);
+                    }
+                }
+            }
+            Info<< "davof: positioningSlopeFree warped: "
+                << returnReduce(label(warpedCell_.count()), sumOp<label>())
+                << " of " << returnReduce(mesh_.nCells(), sumOp<label>())
+                << " cells have a non-planar face (max deviation over sqrt(|S_f|) "
+                << returnReduce(devMax, maxOp<scalar>()) << ")" << endl;
+        }
+        else if (slopeFreeMode_ == 2)
+        {
+            Info<< "davof: positioningSlopeFree all" << endl;
+        }
+    }
+
     normalModel_ = davofNormalModel::New(modelDict(), *this);
 
     Info<< "davof: normalModel " << normalModel_->type() << ", applyTo "
@@ -784,6 +844,7 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     nPosCells_ = nPosEvals_ = maxPosEvals_ = nPosFloor_ = nPosMaxIter_ = 0;
     nPosEnd_ = nPosEndNoPlane_ = 0;
     nPosHermite_ = nPosNewton_ = nPosBisect_ = nPosReused_ = 0;
+    nPosSlopeFree_ = 0;
     maxPosRes_ = sumPosRes_ = 0;
     posEvalHist_ = Zero;
 

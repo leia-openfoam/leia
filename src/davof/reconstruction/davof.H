@@ -506,6 +506,20 @@ class davof
             scalarField explicitVolume_;
             vectorField explicitArea_;
 
+            //- positioningSlopeFree none | warped | all (default none;
+            //  changes the planes at round-off where it acts): the CCS
+            //  positioning continues, after one cubic step that did not end
+            //  it, with inverse quadratic interpolation through the last
+            //  three points (davofCcsPositioning.H). warped: in the cells
+            //  with a non-planar face only (a face point farther than
+            //  1e-10 sqrt(|S_f|) from the plane through the face centre
+            //  along S_f), where the cut's dV/dp is not the area of the cut
+            //  polygon. Mode 0 | 1 | 2, the cells of mode 1 (static mesh)
+            //  and the steps taken (counter of the last reconstruction).
+            label slopeFreeMode_ = 0;
+            bitSet warpedCell_;
+            label nPosSlopeFree_ = 0;
+
 
     // Private Member Functions
 

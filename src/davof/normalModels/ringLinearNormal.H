@@ -235,6 +235,7 @@ class ringLinear
         label nHermite1_;
         label nNewton1_;
         label nBisect1_;
+        label nSlopeFree1_;
 
         //- The cells the kept exchange pattern was set up for
         boolList zonePlus_;

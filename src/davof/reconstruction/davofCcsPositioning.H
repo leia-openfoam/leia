@@ -170,6 +170,7 @@ struct ccsRecord
     label nNewton = 0;       // Newton steps taken
     label nBisect = 0;       // bisection steps taken
     bool startReused = false; // the start point was given, not cut (ccsStart)
+    label nSlopeFree = 0;    // inverse quadratic steps taken (slopeFree)
 };
 
 
@@ -203,7 +204,8 @@ inline label ccsPositionPlane
     const scalar tolRel,
     const label maxIter,
     ccsRecord& rec,
-    const ccsStart* start = nullptr
+    const ccsStart* start = nullptr,
+    const bool slopeFree = false
 )
 {
     const scalar Vc = mesh.V()[celli];
@@ -265,6 +267,9 @@ inline label ccsPositionPlane
     // the previous evaluated point (the consecutive cubic)
     scalar pPrev = 0, rPrev = 0, APrev = 0;
     bool havePrev = false;
+    // the point before the previous one (slopeFree: three points)
+    scalar pPrev2 = 0, rPrev2 = 0;
+    bool havePrev2 = false;
 
     for (label it = 0; it < maxIter; ++it)
     {
@@ -284,7 +289,42 @@ inline label ccsPositionPlane
 
         scalar pNew;
         bool bisect = false, cubic = false;
-        if (loEval && hiEval)
+        // slopeFree (positioningSlopeFree, inv-kcxlcost 2026-12-13): after
+        // one cubic step that did not end the iteration the iterate is
+        // the root of the inverse quadratic interpolant p(r) through the
+        // last three points, taken where it lies inside the bracket and
+        // the last step reduced |r|. No slope enters: on a cell with
+        // non-planar faces the cut's dV/dp is not the area of the cut
+        // polygon (the sub-faces of a warped face are fans about their own
+        // vertex average), and the cubic with these slopes converges
+        // linearly. Inverse quadratic interpolation: R. P. Brent, An
+        // algorithm with guaranteed convergence for finding a zero of a
+        // function, The Computer Journal 14 (1971) 422-425,
+        // doi:10.1093/comjnl/14.4.422.
+        bool stepped = false;
+        if
+        (
+            slopeFree && rec.nHermite >= 1 && havePrev && havePrev2
+         && mag(r) < mag(rPrev)
+         && r != rPrev && r != rPrev2 && rPrev != rPrev2
+        )
+        {
+            pNew =
+                pPrev2*rPrev*r/((rPrev2 - rPrev)*(rPrev2 - r))
+              + pPrev*rPrev2*r/((rPrev - rPrev2)*(rPrev - r))
+              + p*rPrev2*rPrev/((r - rPrev2)*(r - rPrev));
+            if (pNew > lo && pNew < hi)
+            {
+                ++rec.nSlopeFree;
+                cubic = true;   // a superlinear step for the floor exit
+                stepped = true;
+            }
+        }
+        if (stepped)
+        {
+            // the iterate is set
+        }
+        else if (loEval && hiEval)
         {
             // the CCS step on the bracket: the Hermite cubic of -r
             // (increasing in p) through the bracket ends, in s = (p - lo)/w
@@ -351,6 +391,7 @@ inline label ccsPositionPlane
         if (bisect) ++rec.nBisect;
         wPrev2 = wPrev; wPrev = w;
 
+        pPrev2 = pPrev; rPrev2 = rPrev; havePrev2 = havePrev;
         pPrev = p; rPrev = r; APrev = A; havePrev = true;
         p = pNew;
         evaluate(p);

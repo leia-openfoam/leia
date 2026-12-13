@@ -81,6 +81,7 @@ Foam::davofNormalModels::ringLinear::ringLinear
     nHermite1_(0),
     nNewton1_(0),
     nBisect1_(0),
+    nSlopeFree1_(0),
     zonePlus_(),
     lastPass_(0),
     countersLocal_(false),
@@ -672,6 +673,7 @@ void Foam::davofNormalModels::ringLinear::endOfReconstruct()
             << nNewton1_ << ' ' << nBisect1_ << ' '
             << s.nPosCells_ << ' ' << s.nPosEvals_ << ' ' << s.nPosHermite_ << ' '
             << s.nPosNewton_ << ' ' << s.nPosBisect_ << ' ' << s.nPosReused_
+            << ' ' << nSlopeFree1_ << ' ' << s.nPosSlopeFree_
             << endl;
     }
 }
@@ -715,6 +717,7 @@ void Foam::davofNormalModels::ringLinear::modelNormals
         // no boundary correction here: the fit reads the ring through zoneDistribute and reconstruct() corrects both fields at its end
         n.resize(labels.size());
         nPos1_ = nEvals1_ = nHermite1_ = nNewton1_ = nBisect1_ = 0;
+        nSlopeFree1_ = 0;
         if (explicitCCS_)
         {
             profilingTrigger pF("ringLinear::explicit CCS");
@@ -735,6 +738,7 @@ void Foam::davofNormalModels::ringLinear::modelNormals
             nHermite1_ = scheme.nPosHermite_;
             nNewton1_ = scheme.nPosNewton_;
             nBisect1_ = scheme.nPosBisect_;
+            nSlopeFree1_ = scheme.nPosSlopeFree_;
         }
     }
     else
