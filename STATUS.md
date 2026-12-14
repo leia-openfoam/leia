@@ -10561,10 +10561,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    qvRotationN72/N102/N144, qvRotationDtIdentity (drivers 58639067-72, staggered by one minute,
    the concurrent-start race), and the uniform droplets qvDrop{Stat,Osc,Trans}UniN{80,60}
    (58639538-43). The static-mesh kinematic runs run at the expected speed.
-7. **Likely cause of the slow coupled AMR runs on Lichtenberg (HYPOTHESIS)**: the blastAMR build
-   there (`$HOME/OpenFOAM/blastAMR-v2606`) is at 9c4f667 and lacks the fix e0c8e00 (FE: 89675c7,
-   "update once per distinct time index"), which every FE run has. Without it the mesh may
-   update in every outer corrector. Those runs are therefore also a different method. A separate
+7. **The blastAMR build on Lichtenberg** (`$HOME/OpenFOAM/blastAMR-v2606`) is at 9c4f667 and lacks
+   the fix e0c8e00 (FE: 89675c7), which every FE run has. RETRACTED the same hour as a cause of
+   the slow coupled runs there: the fix changes `firstUpdate` from `>=` to `==` of the time index,
+   so without it the mesh does not update in the first steps after the initial adaptation (the
+   solver sets the index back); it does not update the mesh more often. The slowness (130-180 s
+   per step) stays unexplained. The Lichtenberg AMR runs of 2026-12-13 are still a different
+   method in their first steps. The change is now in the leia repository as
+   `etc/blastAMR/0001-adaptiveFvMesh-update-once-per-time-index.patch`. A separate
    fixed build (`blastAMR-v2606-fix`, job 58639101) FAILED (mpi.h not found, mpicc PMIx symbol
    error in the build job's module environment); the three adapted-deformation drivers that
    depended on it (58639114-16) launched against no library, failed at the solver launch, were

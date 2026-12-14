@@ -2042,50 +2042,52 @@ evaluated per cell and once per face. \TBD{decision result}
 % from the tables of sec_verification.tex; no number here that is not in a table.
 \section{Conclusions and outlook}\label{sec:conclusions}
 
-A single compact quadratic polynomial per cell, fitted by weighted least squares to the
-point neighbors of the cell, transports the level-set function along the characteristics
-and provides its gradient and Hessian. On cubic cells, the fit is one fixed matrix for all
-interior cells, and a numerical evaluation of its symbol finds no amplified mode for Courant
-numbers below one. The fit reproduces a quadratic level-set function, and its uniform translation is exact up to the precision of the written fields, which makes such a function an alternative to the signed distance: for a sphere and an ellipsoid, its
-curvature is recovered with a relative error below $10^{-7}$ on every tested mesh, whereas
-the curvature of the signed distance converges with second order. Values of the level-set function on the
-boundary faces, edges and corners, transported as additional unknowns, give the cells at the
-domain boundary data on both sides of their departure points. With them, the translation through an outflow boundary remains exact for a quadratic function, and the error of a rotation along the walls is of second order in the time step, whereas the fit with the standard boundary data, tested with the Gauss gradient of the velocity, does not converge with the time step.
+A single compact quadratic polynomial per cell, fitted by weighted least squares to the point
+neighbors of the cell, transports the level-set function along the characteristics and provides
+its gradient and Hessian. On cubic cells, the fit is one fixed matrix, and a numerical evaluation
+of its symbol finds no amplified mode in the interior for the sampled velocities and Courant
+numbers below one. Because the fit reproduces a quadratic level-set function, such a function
+replaces the signed distance. Its translation is exact up to the precision of the written fields,
+and the curvature of the fit at the foot point on the interface recovers the curvature of a
+sphere and of an ellipsoid \TBD{static}. Boundary values on the faces, edges and corners of the
+domain, transported as additional unknowns, give the cells at the domain boundary data on both
+sides of their departure points, so that the translation through an outflow boundary stays exact
+and the error of a rotation along the walls is of second order in the time step.
 
-On adapted meshes, the same polynomial is computed as on the uniform mesh wherever it enters the
-curvature, because the band of the finest cells holds every cell that the surface-tension force
-reads and the cells that their fits read. The fit at a change of the cell size and the transfer
-to new cells reproduce a quadratic level-set function, and with the wall treatment, refinement
-and coarsening leave the error of an oscillating translation unchanged. Coupled with the
-two-phase Navier--Stokes equations, the stationary and the oscillating droplet on adapted meshes
-reproduce every error of the uniform mesh of the finest cells within $0.1\,\%$, with $23$ to
-$41\,\%$ of its cells, and load balancing changes the errors by at most $6\times10^{-6}$
-relative.
+On adapted meshes, the band of the finest cells holds every cell that the surface-tension force
+reads and the cells that their fits read, and away from the walls the fit at a change of the cell
+size and the transfer to new cells reproduce a quadratic level-set function. \TBD{conclusion AMR
+and droplets}
 
-These results hold within the following bounds. The unit-cube operator and the wall
-treatment require cubic cells, and the wall treatment requires prescribed values of the
-level-set function where the flow enters the domain: in the shear flow we prescribe the exact values, and without the wall treatment the least-squares fit with the standard boundary data is unstable at that boundary on the finest mesh. The quadratic level-set function
-is not uniformly more accurate than the signed distance: it gives the smaller shape error in
-the shear flow and the larger one in the deformation flow, whose thin interfacial sheet the
-tested meshes do not resolve and for which neither function reaches second-order
-convergence. The deformation flow is not in the asymptotic range on the tested meshes, and the error at the end of a reversed flow shows only the part of the error that the reversal does not cancel. On adapted meshes, coarsening increases this part in the deformation flow, by up to a factor of $1.77$ at the finest tested resolution, because the coarse cells outside the band carry a coarser approximation of the level-set function that the strain brings to the interface. Without coarsening, the adapted mesh equals the uniform mesh there. The guard of the band is a measured value without a derivation, the droplet runs use the per-cell fit without the data of the level edge, and a droplet translating through an inflow boundary is not covered. The stability statements are numerical evaluations for sampled Courant numbers and flow directions and not proofs, the wall analysis leaves a growth of up to $2.6\times10^{-4}$ per step at a Courant number of $0.0164$, and all runs use Courant numbers of at most one half.
+These results hold within the following bounds. Every case uses one configuration of the method,
+and the guard of the band is a measured value without a derivation. The unit-cube operator and the
+wall treatment require cubic cells, and where the flow enters without a prescribed value of the
+level-set function, the interface must start several cells away from that boundary. In a wall
+cell, the transfer at a mesh change and the curvature use the least-squares fit, which is not
+exact for a quadratic function. The stability statements are numerical evaluations for sampled
+Courant numbers and flow directions, and the droplets run at Courant numbers below the evaluated
+range. The deformation flow is not in the asymptotic range on the tested meshes, and the error at
+the end of a reversed flow shows only the part of the error that the reversal does not cancel.
 
 In future work, we develop a coarsening that keeps the fine-scale information of the level-set
-function under strain, verify the translating droplet with an inflow boundary that does not
-contaminate the far field, and formulate the wall treatment for general unstructured cells and
-for a prescribed contact angle.
+function under strain, evaluate the curvature and the transfer of the wall cells with the tensor
+interpolant, and formulate the wall treatment for general unstructured cells and for a prescribed
+contact angle.
 
 \section*{Acknowledgements}
 Calculations for this research were conducted on the Lichtenberg high performance computer
 of the TU Darmstadt.
 
 \section*{Data availability}
-The method is developed in a publicly available git repository \citep{leia_repo}, and the
-adaptive mesh refinement uses a fork of blastAMR \citep{blastamr} at
-\url{https://github.com/tmaric/blastAMR} (branch \path{fix/update-once-per-time-index}, which
-updates the mesh once per time index). The
-configuration files of all tests, the scripts that generate the tables from the output of the
-runs, and the tables of this manuscript are part of the repository. The header of every configuration file records the commit of the binaries of its run. The code and the configuration files name the level-set function \texttt{psi}.
+The method is developed in a publicly available git repository \citep{leia_repo} (branch
+\path{feature/slls-amr}). The adaptive mesh refinement uses blastAMR \citep{blastamr} with a
+change of six lines that updates the mesh once per time index, which the repository holds as the
+patch \path{etc/blastAMR/0001-adaptiveFvMesh-update-once-per-time-index.patch}. The script
+\path{workflow/scripts/make_sl_amr_v3_configs.py} writes the configuration files of all tests
+from one definition of the method, each with the expected outcome before the run, and
+\path{workflow/scripts/make_sl_amr_v3_tables.py} generates every table from the output of the
+runs. Every case records the commit of its binaries. The code and the configuration files name
+the level-set function \texttt{psi}.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the writing process}
 During the preparation of this work the authors used Claude (Anthropic) to draft the text

@@ -1,0 +1,31 @@
+From 89675c736371eef21b91136a0185505c48f5e0d7 Mon Sep 17 00:00:00 2001
+From: leia <leia@localhost>
+Date: Tue, 1 Dec 2026 10:08:37 -0500
+Subject: [PATCH] adaptiveFvMesh: update once per distinct time index (laptop
+ e0c8e00)
+
+---
+ src/dynamicFvMesh/adaptiveFvMesh/adaptiveFvMesh.C | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/dynamicFvMesh/adaptiveFvMesh/adaptiveFvMesh.C b/src/dynamicFvMesh/adaptiveFvMesh/adaptiveFvMesh.C
+index d908701..4e92a5d 100644
+--- a/src/dynamicFvMesh/adaptiveFvMesh/adaptiveFvMesh.C
++++ b/src/dynamicFvMesh/adaptiveFvMesh/adaptiveFvMesh.C
+@@ -179,7 +179,12 @@ void Foam::adaptiveFvMesh::mapFields(const mapPolyMesh& mpm)
+ 
+ bool Foam::adaptiveFvMesh::firstUpdate()
+ {
+-    if (currentTimeIndex_ >= time().timeIndex())
++    // Update once per distinct time index. A solver may set the time index back
++    // after an initial adaptation before its first step (so that the time
++    // schemes see their first step); with ">=" the mesh would then not update
++    // again until the index passed the last index of the initial adaptation.
++    // For an increasing time index "==" and ">=" are the same.
++    if (currentTimeIndex_ == time().timeIndex())
+     {
+         return false;
+     }
+-- 
+2.52.0
+
