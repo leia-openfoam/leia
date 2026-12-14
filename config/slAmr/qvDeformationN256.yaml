@@ -11,7 +11,7 @@ study_name: qvDeformationN256
 case: 3Ddeformation
 mesh: hex
 mode: parallel
-np: 32
+np: 96
 solver: leiaSemiLagrangeLevelSetFoam
 theme: sl-amr
 solve_runtime: 900

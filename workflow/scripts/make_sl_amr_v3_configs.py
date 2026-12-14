@@ -276,7 +276,7 @@ column; then the pre-print takes the three steps of wallTensorRotationCellGradDt
                                     REPORT_WRITE_ONLY="true")),
             f"""The {flow.lower()} flow, reversed at T/2, uniform mesh. PREDICTION: {'bit-identical to exactShearWall3D (quadraticSphere arm): the shear case fixes psi on every inflow face, so the kept-inflow rule never acts' if flow == 'Shear' else 'shape and volume error at T within 10 % of paperDeformationUnitCube3D (the velocity vanishes on the walls, so the wall treatment changes the far field only)'}."""))
     written.append(write(
-        "qvDeformationN256", "3Ddeformation", "leiaSemiLagrangeLevelSetFoam", 32, "parallel",
+        "qvDeformationN256", "3Ddeformation", "leiaSemiLagrangeLevelSetFoam", 96, "parallel",
         kin(METHOD_STATIC, dict(N_CELLS="256", END_TIME="3.0", PROFILE="quadraticSphere",
                                 END_REFERENCE="characteristic", SL_RESCALE_EVENTS="0",
                                 PURGE_WRITE="2", REPORT_WRITE_ONLY="true")),
