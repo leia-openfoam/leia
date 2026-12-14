@@ -195,9 +195,10 @@ def main(check=False):
             for n, adapted in (("60", True), ("104", True), ("60", False), ("80", False)):
                 mesh = "Amr" if adapted else "Uni"
                 p = dict(prob, N_CELLS=n)
+                np_ = 32 if (tag == "Trans" and n == "104" and adapted) else 16
                 written.append(write(
                     f"qvDrop{tag}{mesh}N{n}", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
-                    16, "parallel", ns(CURVATURE, p, adapted=adapted),
+                    np_, "parallel", ns(CURVATURE, p, adapted=adapted),
                     f"""The droplet ladder of the method (curvature {CURVATURE}, adopted by the decision runs
 qvDrop*N80*). Rungs N = 60, 80, 104 on the adapted mesh (N = 80: qvDrop{tag}N80<arm>), the
 uniform mesh at N = 60 and 80 (DYNAMIC_MESH staticMesh is the arm token).
