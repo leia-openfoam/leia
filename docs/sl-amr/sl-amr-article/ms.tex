@@ -1,8 +1,8 @@
 % A semi-Lagrangian unstructured finite-volume level-set method with a quadratic least-squares fit and
-% dynamic adaptive mesh refinement on cubic meshes (pre-print, version 2; version 1: tag sl-amr-preprint-v1).
+% dynamic adaptive mesh refinement on cubic meshes (pre-print, version 3; version 1: tag sl-amr-preprint-v1).
 % ONE file: the sections, the TikZ sketches, the macros and the tables are in it; the figures are
 % files in this folder. Build: latexmk -pdf ms.tex. Tables: python3 sync_tables.py (they are
-% generated into data/tables/ by workflow/scripts/make_sl_amr_tables.py). arXiv: make_arxiv_package.sh.
+% generated into data/tables/ by workflow/scripts/make_sl_amr_v3_tables.py). arXiv: make_arxiv_package.sh.
 \documentclass[preprint,3p,11pt]{elsarticle}
 
 \usepackage[T1]{fontenc}
@@ -73,6 +73,7 @@
 \newcommand{\Egrad}{E_{\nabla\ls}}      % relative error of the fit gradient against the exact gradient
 \newcommand{\Such}{\ensuremath{\, : \,}}
 \newcommand{\OF}{OpenFOAM}
+\newcommand{\TBD}[1]{\textbf{[TBD #1]}} % placeholder, removed before release
 
 \begin{document}
 \begin{frontmatter}
@@ -116,10 +117,10 @@ a semi-Lagrangian transport for the unstructured finite volume method that evalu
 departure point of each cell center, a quadratic polynomial fitted by weighted least squares to
 the $26$ point neighbors of the cell. On cubic cells, the fit is one fixed matrix. The same
 polynomial provides the curvature, so that a quadratic level-set function can replace the
-signed distance, and no reinitialization is solved. At the domain boundary, we transport the
+signed distance, and we solve no reinitialization equation. At the domain boundary, we transport the
 values of $\ls$ on the boundary faces, edges and corners as additional unknowns. For dynamic
 adaptive mesh refinement, the interface stays in a band of the finest cells whose width follows
-from the stencils of the surface tension force, and the fit at a change of the cell size and
+from the stencils of the surface-tension force, and the fit at a change of the cell size and
 the transfer of $\ls$ to new cells are exact for a quadratic $\ls$. On uniform cubic meshes, the
 translation of a quadratic level-set function through an outflow boundary is exact to the
 precision of the written fields, and the shape error in a shear flow that crosses the boundary
@@ -147,14 +148,14 @@ curvature \sep adaptive mesh refinement \sep unstructured finite volume method
 % without a source is labeled as our assessment.
 \section{Introduction}\label{sec:introduction}
 
-The level-set method represents the interface $\Interface(t)$ between two immiscible fluids
+The level-set method describes the interface $\Interface(t)$ between two immiscible fluids
 as the zero level set of a function $\ls(\x,t)$ \citep{osher1988,sussman1994}. A two-phase
 flow solver computes the curvature of the interface from the second derivatives of $\ls$,
-and the curvature enters the surface tension force. An error of the curvature is therefore
+and the curvature enters the surface-tension force. An error of the curvature is therefore
 an error of a force, and it drives the so-called \emph{spurious currents}
 \citep{francois2006,popinet2018}. In our assessment, four difficulties arise on an
 unstructured finite volume mesh. The transport does not keep $\ls$ a signed distance. A
-\emph{reinitialization} that restores it adds a differential equation with its own
+\emph{reinitialization} that restores the signed distance adds a differential equation with its own
 parameters and can displace the zero level set. An Eulerian transport scheme of order
 higher than two needs cells beyond the face neighbors, also at domain and process
 boundaries. Finally, the interface is a surface, so that a uniform mesh spends most of its
@@ -180,9 +181,9 @@ transport on non-graded quadtree and octree grids, together with a reinitializat
 which confines the stencil to a single grid cell, and \citet{bockmann2014} formulate this
 gradient-augmented method for unstructured grids. For the flow solver,
 \citet{detrixhe2016} compute volume fractions from a level-set function at second-order
-accuracy, and \citet{francois2006} discretize the surface tension force
+accuracy, and \citet{francois2006} discretize the surface-tension force
 \citep{brackbill1992} and the pressure gradient so that they balance exactly, which leaves
-the error of the curvature as the source of the spurious velocities of a static drop.
+the error of the curvature as the source of the spurious currents of a static droplet.
 
 Adaptive meshes concentrate the cells at the interface. \citet{strain1999tree} and
 \citet{min2007} transport the level-set function on quadtree and octree grids, and
@@ -196,8 +197,8 @@ However, the semi-Lagrangian level-set methods above use the index structure of 
 or a tree-based grid, or they store the gradient as an additional unknown, and
 \citet{strain1999tree} and \citet{min2007} keep the reinitialization. The unstructured
 finite volume method stores one value of $\ls$ per cell, and a cell at the domain boundary
-has neighbors on one side only, although these cells transport an interface that touches a
-wall, as at a contact line. On an adapted mesh, the stencil of a cell at a change of the cell
+has neighbors on one side only. These boundary cells must also transport an interface that
+touches a wall, as at a contact line. On an adapted mesh, the stencil of a cell at a change of the cell
 size holds cells of two sizes, and every mesh change creates cells without a value. Can such
 cell-centered values be transported on a compact stencil without amplification, up to the
 domain boundary and across a change of the cell size? Does the curvature of the transported
@@ -213,7 +214,8 @@ statement:
     $9\times 26$ matrix for all interior cells, the \emph{unit-cube operator}, and the
     transport solves no reinitialization equation.
   \item[(ii)] A numerical evaluation of the Fourier symbol of the update finds no amplified
-    mode in the interior of a lattice of cubes for Courant numbers below one, and it
+    mode in the interior of a lattice of cubes for velocities along a mesh axis and along the
+    body diagonal and Courant numbers from $0.0164$ to $0.95$, and it
     locates the growth in the cells at the domain boundary whose departure point lies
     outside of their data.
   \item[(iii)] A wall treatment gives these cells the missing data: the values of $\ls$ on
@@ -221,26 +223,25 @@ statement:
     interpolates between them and the cell values with a tensor-product quadratic
     polynomial, which reproduces a quadratic $\ls$.
   \item[(iv)] Because the fit reproduces a quadratic polynomial, the translation of a
-    quadratic level-set function, e.g., of a sphere, is exact up to the precision of the output, and the gradient and the Hessian of the fit provide the curvature.
+    quadratic level-set function, e.g., of a sphere, is exact up to the precision of the written fields, and the gradient and the Hessian of the fit provide the curvature.
   \item[(v)] For dynamic adaptive mesh refinement, the width of the band of the finest cells
-    follows from the stencils of the surface tension force, and the fit at a change of the cell
-    size and the transfer of $\ls$ and of the velocity to new cells are exact for quadratic
-    fields.
+    follows from the stencils of the surface-tension force and a measured guard, and away from
+    the walls the fit at a change of the cell size and the transfer of $\ls$ and of the
+    velocity to new cells are exact for quadratic fields.
   \item[(vi)] Coupled with the two-phase Navier--Stokes equations in \OF{}, the adapted mesh
     reproduces the errors of the uniform mesh of its finest cells for a stationary and an
     oscillating droplet, also with dynamic load balancing.
 \end{enumerate}
 
 For the sake of conciseness, this work covers meshes of cubes, static and adapted, for
-Courant numbers below one in the analysis and of at most one half in all runs. The unit-cube
+Courant numbers below one in the analysis and $\Co \le 0.3$ in all runs, except the time-step
+study of the rotation, whose largest Courant number is $0.36$. The unit-cube
 operator and the wall treatment require cubic cells, and their formulation for general
-unstructured meshes is future work. The wall treatment also requires a prescribed value of
-$\ls$ on a boundary through which the flow enters. The tests without such a value use the
-standard boundary data. The coupled verification covers droplets that do not move through the
-domain. A droplet that is carried by a stream through an inflow boundary is future work,
-because the curvature error of such a droplet grows from the upstream side in our present
-setup, and we have not yet separated the boundary conditions from the method as the cause. The method is implemented in the
-module \texttt{leia} \citep{leia_repo} for \OF{} v2606 \citep{weller1998,openfoam_v2606}.
+unstructured meshes is future work. Every verification case uses one configuration of the
+method, with a quadratic level-set function, and only the problem data change between the
+cases. The coupled verification covers a stationary, an oscillating and a translating
+droplet. The method is implemented in the module \texttt{leia} \citep{leia_repo} for \OF{}
+v2606 \citep{weller1998,openfoam_v2606}.
 
 In \cref{sec:model} we state the mathematical model, and in \cref{sec:overview} we give an
 overview of the method. \Cref{sec:transport,sec:walls} detail the transport in the interior
@@ -321,8 +322,8 @@ couples it with the Navier--Stokes equations. \Cref{sec:verification} verifies t
     $\Omega^-(t)$ (gray), where the phase indicator is $\chi=1$ and the level-set function
     $\ls$ is negative, the phase $\Omega^+(t)$, where $\chi=0$ and $\ls$ is positive, and the interface $\Interface(t)$ (solid line)
     with the normal $\nSigma$, which points out of $\Omega^-(t)$. The level sets
-    $\ls=\text{const.}\neq 0$ (dashed lines) are not equidistant: $\ls$ is not required to
-    be a signed distance.}
+    $\ls=\text{const.}\neq 0$ (dashed lines) are not equidistant, because $\ls$ is not required
+    to be a signed distance.}
   \label{fig:domain}
 \end{figure}
 
@@ -400,11 +401,11 @@ The discretization must therefore deliver three quantities in every time step: t
 level-set function $\ls^{n+1}$ at the new time $\tnn$ from \cref{eq:transport}
 (\cref{sec:transport,sec:walls}), the volume fraction
 $\alpha_c := \frac{1}{|\Cell{c}|}\int_{\Cell{c}}\chi\,dV$ of every cell $\Cell{c}$, which
-replaces $\chi$ in \cref{eq:indicator} and in the surface tension force,
+replaces $\chi$ in \cref{eq:indicator} and in the surface-tension force,
 $\fSigma\approx\sigma\kappa\,\nabla\alpha$, and the curvature $\kappa$ (\cref{sec:geometry}).
 We verify these three quantities in this work. We solve
 \cref{eq:continuity,eq:momentum} with the unstructured finite volume method in \OF{}, with
-the surface tension force and the pressure gradient discretized at the cell faces by the same
+the surface-tension force and the pressure gradient discretized at the cell faces by the same
 face-normal gradient, i.e., in a balanced-force way \citep{francois2006,popinet2009}
 (\cref{sec:coupling}).
 % Section 3: the method at the level of a blackboard lecture, in the four steps of the
@@ -430,8 +431,10 @@ tensor $\Hfit$ approximate the gradient and the Hessian of $\ls$ at $\xc$. On a 
 cubes with the edge length $h$, we fit $\gfit$ and $\Hfit$ by weighted least squares to the
 values of $\ls^n$ in the $26$ cells that share a point with $\Cell{c}$. In the interior of
 the mesh, the polynomial reproduces a quadratic $\ls$, so that the update is exact up to the error of $\xd$, and a numerical evaluation of its
-symbol finds no amplified Fourier mode for Courant numbers $\Co := \|\v\|\dt/h$ below one,
-with $\dt := \tnn - \tn$ (\cref{sec:transport}).
+symbol finds no amplified Fourier mode for the sampled velocities and Courant numbers
+$\Co := \|\v\|\dt/h$ below one, with $\dt := \tnn - \tn$ (\cref{sec:transport}). The runs
+set $\dt$ from the Courant number of \OF{}, $(|v_1| + |v_2| + |v_3|)\dt/h$ on a cube, which
+bounds $\Co$ from above.
 
 \paragraph{What does not work}
 A cell at the domain boundary has neighbors on one side only. Its data occupy two positions
@@ -677,8 +680,8 @@ $\exp(\mathrm{i}\,\boldsymbol{\theta}\cdot\boldsymbol{\xi})$ by
 \end{equation}
 the symbol of the update, and the growth factor of a step is
 $\max_{\boldsymbol{\theta}}|G(\boldsymbol{\theta})|$.
-We have not derived a bound for the three-dimensional stencil. We evaluated \cref{eq:symbol} numerically, for velocities along a mesh axis and along the body diagonal and Courant numbers between $0.0164$ and $0.95$, which is not a proof of stability. The evaluation finds a growth factor of one, and a separate search locates the onset of growth at $\Co = 1$ for a velocity along a mesh axis, where $\xd$ reaches the outermost datum of the stencil. All
-runs in this work use $\Co \le 0.5$. Consequently, we use no slope limiter, no clipping to
+We have not derived a bound for the three-dimensional stencil. We evaluated \cref{eq:symbol} numerically, for velocities along a mesh axis and along the body diagonal and Courant numbers between $0.0164$ and $0.95$. This numerical evaluation does not prove stability. The evaluation finds a growth factor of one, and a separate search locates the onset of growth at $\Co = 1$ for a velocity along a mesh axis, where $\xd$ reaches the outermost datum of the stencil. All
+runs in this work use $\Co \le 0.36$. Consequently, we use no slope limiter, no clipping to
 the range of the stencil values and no reinitialization. The implementation keeps a wide
 safety cap, the mid-range of the stencil values plus or minus ten times their range, which
 is not expected to act for smooth fields and whose activity is not counted in this work.
@@ -922,11 +925,21 @@ boundary point takes its value at $\tnn$ from the boundary condition (\cref{fig:
 the prescribed value for a face point, and for an edge or a corner point the
 least-squares quadratic through its eight neighbors among the nodes of one plane. The same
 data initialize the boundary values. A wall cell, in contrast, is always evaluated with
-its interpolant, and its departure point must not pass the wall node: the implementation
-is limited to a wall-normal Courant number of $\tfrac12$ at an inflow wall. A wall cell
+its interpolant, and its departure point must not pass the wall node, so that the wall
+treatment is valid only for a wall-normal Courant number of at most $\tfrac12$ at an inflow
+wall. The implementation does not check this bound, and every run of this work satisfies it. A wall cell
 whose $27$ points do not belong to cubes of the same size keeps the least-squares fit with
-the standard boundary data. A boundary through which the flow enters needs a prescribed
-value of $\ls$. With a zero-gradient condition there, the wall treatment is not applicable (\cref{sec:shear}).
+the standard boundary data. A transport equation needs a value of $\ls$ where the flow
+enters. If the boundary condition prescribes none, e.g., a zero-gradient condition, a
+boundary point whose departure point lies outside the domain keeps its value, which then
+acts as a prescribed value that is constant in time, and its first value is the linear
+extrapolation of the two cell values along the wall normal. An edge or a corner point has a
+prescribed value only if every wall face of the cell that meets it has one. In the shear
+flow of \cref{sec:shear} with a zero-gradient condition where the flow enters, the kept
+values give the shape error of the exact inflow values within $1\,\%$ for $N \ge 64$, and
+$2.4$ times that error at $N = 32$, where the sphere starts $3.2$ cells from the inflow
+boundary (configuration \url{shearKeptInflow3D.yaml}). Kept values therefore need an interface
+that starts several cells away from an inflow boundary without data.
 
 \paragraph{Stability}
 With boundary unknowns, the symbol \labelcref{eq:symbol} becomes a matrix that acts on the
@@ -937,7 +950,8 @@ many directions and Courant numbers, and not a proof. For $0.1 \le \Co \le 0.75$
 least-squares fit of the wall cell amplifies in this analysis with each kind of wall data,
 also with advected face values, which make the update exact but amplify at the outflow
 wall. With the interpolant \labelcref{eq:wall-interpolant}, we find no growth at walls,
-edges and corners in this range. At the very small Courant number of a time step limited
+edges and corners in this range, also with the kept values of a boundary without data, which
+grow by a factor of $1.15$ to $1.29$ per step only at $\Co = 1$ in a wall-normal direction. At the very small Courant number of a time step limited
 by the capillary constraint, a small growth per step remains in a mode that spans all cell
 layers between two walls, and it decreases as the number of layers increases.
 
@@ -1194,43 +1208,45 @@ and the constant Hessian $\Hfit$, and \cref{eq:normalcurvature} applied to $\Pc$
   \label{eq:kappa-fit}
 \end{equation}
 The value $\kappa_c := \kappa_c(\mathbf{0})$ is the curvature of the level set of $\Pc$
-through $\xc$, not of the interface (\cref{fig:curvature}). For a sphere of radius $R$
-and a signed distance $\ls$, it is $2/(R+d)$ at the signed distance $d$ of $\xc$ from the
-interface, an error of first order in $h$. Two ways deliver the curvature to the interface.
+through $\xc$, which differs from the curvature of the interface unless $\ls_c = 0$
+(\cref{fig:curvature}). For the quadratic sphere of
+\cref{eq:quadratic-sphere}, the level sets are concentric spheres, and $\kappa_c = 2/r_c$ at the
+distance $r_c$ of $\xc$ from the center, an error of first order in $h$. We therefore evaluate
+\cref{eq:kappa-fit} at the \emph{foot point} $\x_\Interface = \xc + \dvec_\Interface$, the
+point on the zero set of $\Pc$ that is closest to $\xc$. A Newton projection onto the zero
+set, followed by alternating projections onto the tangent plane and the zero set, finds it to
+a tolerance of $10^{-6}$ of the stencil radius, the largest distance of a stencil point from
+$\xc$ ($\sqrt{3}\,h$ for $26$ neighbors), and a foot point farther than this radius from $\xc$
+is rejected. If $\ls$ is quadratic in the stencil, the fit reproduces
+it, and $\kappa_c(\dvec_\Interface)$ is the curvature of the interface at the foot point, up to
+the tolerance of the iteration. In a wall cell, the curvature uses the least-squares fit of
+\cref{eq:lsq} and not the interpolant of \cref{sec:walls}, and it is not exact there. The
+evaluation uses only the zero set of $\Pc$, so that a quadratic level-set function can replace
+the signed distance.
 
-\emph{(i) Evaluation at the foot point.} We evaluate $\kappa_c(\dvec_\Interface)$ at the
-foot point $\x_\Interface = \xc + \dvec_\Interface$, the point on the zero set of $\Pc$
-that is closest to the point that needs the curvature, a cell center or a face center. A
-Newton iteration finds it. If $\ls$ is quadratic in the stencil, the fit reproduces it, and
-$\kappa_c(\dvec_\Interface)$ is the curvature of the interface at the foot point, up to
-the tolerance of the iteration: a quadratic level-set function, e.g.,
-$\ls = \|\x - \x_0\|^2 - R^2$ for a sphere, can replace the signed distance. For a signed
-distance, however, this evaluation does not help. Its Hessian has no component along the
-normal, so that $\nabla\Pc$ does not change between $\xc$ and the foot point, and
-$\kappa_c(\dvec_\Interface)\approx\kappa_c$.
+The surface-tension force needs the curvature at the faces. Every cell with a face across which
+the volume fraction changes evaluates $\kappa_c(\dvec_\Interface)$ at the foot point of its own
+center, and a face interpolates linearly between the values of its two cells. A cell in which
+the Newton iteration does not converge keeps $\kappa_c$. The face curvature is therefore the linear
+interpolation of a cell field. The alternative evaluates, for every face, the fit of each of its two cells at the
+foot point of the face center. A cell then evaluates its quadratic at a different point of its
+zero set for each of its faces, and the curvature of a quadric varies along it, so that the
+face values of one cell differ by the variation of the curvature of its fit.
 
-\emph{(ii) Parallel-surface correction.} The level sets of a signed distance are parallel
-surfaces of the interface, and a principal curvature $k_i$ of the interface becomes
-$k_i/(1 + d\,k_i)$ at the signed distance $d$. Inverted for $\kappa = k_1 + k_2$, this
-relation gives
+For a signed distance, the level sets are parallel surfaces of the interface, and a principal
+curvature $k_i$ of the interface becomes $k_i/(1 + d\,k_i)$ at the signed distance $d$.
+Inverted for $\kappa = k_1 + k_2$, this relation gives the \emph{parallel-surface correction}
 \begin{equation}
   \kappa_{\Interface,c} = \frac{\kappa_c - 2K_c\,d_c}{1 - d_c\,\kappa_c + K_c\,d_c^2},
   \qquad
   K_c := \frac{\gfit\cdot\operatorname{cof}(\Hfit)\,\gfit}{\|\gfit\|^4},
-  \qquad
-  d_c := \frac{2\,\ls_c}{\|\gfit\| + \sqrt{\|\gfit\|^2 - 2\,\ls_c\,h_{nn}}},
   \label{eq:parallel-inverse}
 \end{equation}
 where $K_c$ is the Gaussian curvature of the level set of $\Pc$ through $\xc$,
-$\operatorname{cof}(\Hfit)$ is the cofactor matrix of $\Hfit$, and
-$h_{nn} := \hat{\mathbf{g}}_c\cdot\Hfit\,\hat{\mathbf{g}}_c$ with
-$\hat{\mathbf{g}}_c := \gfit/\|\gfit\|$. The signed offset $d_c$ is the root of
-$\Pc(-d\,\hat{\mathbf{g}}_c) = 0$ that tends to $\ls_c/\|\gfit\|$ for $h_{nn}\to 0$, with
-the foot point $\x_\Interface = \xc - d_c\,\hat{\mathbf{g}}_c$. For this sphere and exact
-derivatives, \cref{eq:parallel-inverse} returns $2/R$. The correction is not exact for a
-general $\ls$, whose level sets are not parallel surfaces, and a cell keeps $\kappa_c$ if
-the magnitude of the denominator of $\kappa_{\Interface,c}$ is not above one half.
-
+$\operatorname{cof}(\Hfit)$ is the cofactor matrix of $\Hfit$, and $d_c$ is the signed offset of
+$\xc$ from its foot point along $\gfit$. The correction holds only if the level sets of $\ls$
+are parallel surfaces of the interface, as for a signed distance, and
+\cref{tab:droplet-decision} compares it with the foot point.
 % Curvature at the cell center and at the interface (\cref{sec:curvature}). TikZ only, no
 % external data. Two parallel circular arcs about the center (0,-\RS): the interface
 % (radius \RS) and the level set through x_c (radius \RS + \dc); x_c and the foot point at
@@ -1278,19 +1294,16 @@ the magnitude of the denominator of $\kappa_{\Interface,c}$ is not above one hal
     \node at ($(O) + (113:\RS+0.45)$) {$\Omega^+$};
   \end{tikzpicture}
   \caption{Curvature at the cell center and at the interface. The cell center $\xc$ lies
-    on the level set $\Pc = \ls_c$ of the quadratic fit (dashed), which is parallel to the
-    interface $\Interface$ (solid) if $\ls$ is a signed distance. The foot point
-    $\x_\Interface$ of $\xc$ (blue) lies at the signed offset $d_c$ from $\xc$, against the
-    gradient $\gfit$. The curvature $\kappa_c$ belongs to the dashed level set,
-    $\kappa_{\Interface,c}$ to the interface.}
+    on the level set $\Pc = \ls_c$ of the quadratic fit (dashed), whose curvature $\kappa_c$
+    differs from the curvature of the interface $\Interface$ (solid). The foot point
+    $\x_\Interface$ of $\xc$ (blue) is the closest point of the zero set of $\Pc$, at the
+    signed offset $d_c$ from $\xc$ against the gradient $\gfit$, and the fit evaluated there
+    gives the curvature $\kappa_{\Interface,c}$ of the interface.}
   \label{fig:curvature}
 \end{figure}
 
-The surface tension force needs the curvature at the faces: in (i), a face interpolates
-linearly between the values that its two cells give for the foot point of the face
-center, and in (ii) between the two cell values $\kappa_{\Interface,c}$. The relations
-above are classical differential geometry. This work evaluates them with $\gfit$ and
-$\Hfit$ of the fit that transports $\ls$, and no finite-volume operator differentiates it.
+The relations above are classical differential geometry. This work evaluates them with $\gfit$
+and $\Hfit$ of the fit that transports $\ls$, and no finite-volume operator differentiates it.
 % Section "Dynamic adaptive mesh refinement". Statements on the implementation were checked
 % against src/leiaLevelSet/semiLagrangian/meshTransfer/{slInterfaceStencilRefinementBand,
 % slInterfaceStencilAndWallsRefinementBand,slQuadraticFitMeshTransfer,slCoarseningRule}.{H,C},
@@ -1309,8 +1322,9 @@ that the adapted mesh raises for the method of \cref{sec:transport,sec:walls,sec
 which cells must be at the finest level, and what happens to the fit and to $\ls$ where the
 cell size changes. Our answer is that the interface and every cell whose value of $\ls$
 enters the curvature stay inside a uniform region of the finest cells, and that every
-operation across a change of the cell size is exact for a quadratic $\ls$. With these two
-properties, a cell that the surface tension force reads computes the same polynomial as on
+operation across a change of the cell size is exact for a quadratic $\ls$ in a cell without a
+boundary face in its stencil. With these two
+properties, a cell that the surface-tension force reads computes the same polynomial as on
 the uniform mesh of the finest cells, and the coarser cells only have to carry $\ls$ until
 the interface reaches them.
 
@@ -1324,11 +1338,11 @@ a face differ by at most one level, so that a face of a coarse cell is shared by
 cells of the next level. The mesh reads one indicator value per cell: a cell with the value
 $1$ is refined, a cell with the value $0.5$ keeps its level, and a group of eight children is
 merged only if all of them have the value $0$. A cell changes by at most one level per mesh
-update, and the mesh is updated every $k$ time steps. After a mesh update, the cells are
+update, and the mesh is updated every $n_k$ time steps. After a mesh update, the cells are
 redistributed among the processes if the number of cells of a process deviates from the mean
 by more than $20\,\%$, with the graph partitioner Scotch \citep{pellegrini1996}. We run Scotch
 with one thread, because with several threads it returns a different partition in every
-call, and a partition that depends on the run makes two runs differ.
+call, and two runs with the same input then give different results.
 
 \subsection{The band of the finest cells}\label{sec:band}
 
@@ -1336,57 +1350,60 @@ The band starts from the \emph{seed}, the cells that have a face across which $\
 its sign. The seed depends only on the signs of $\ls$, so that every level-set function with
 the same zero level set gives the same seed. The layer $l$ holds the cells that share a point
 with a cell of the layer $l-1$, because the stencil of the fit consists of the point
-neighbors (\cref{sec:fit}). We count the layers that the surface tension force reads, from
+neighbors (\cref{sec:fit}). We count the layers that the surface-tension force reads, from
 the interface outward. The face force $\sigma\kappa_f\,(\nabla\alpha)_f\cdot\Sf$ of
 \cref{sec:coupling} is not zero on a face whose two cells have different volume fractions.
 \begin{enumerate}
   \setlength{\itemsep}{0pt}
-  \item[(a)] A cell with $0 < \alpha_c < 1$ lies in the layers $l \le 1$. A cell that the
-    interface cuts at a corner has no face with a sign change, but a point neighbor that has
-    one.
+  \item[(a)] A cell with $0 < \alpha_c < 1$ lies in the seed, $l = 0$, because only the cells
+    of the narrow band receive a fractional volume fraction (\cref{sec:volume-fraction}).
   \item[(b)] The force is not zero on the faces of these cells, whose other cells lie in
-    $l \le 2$.
+    $l \le 1$.
   \item[(c)] The face curvature $\kappa_f$ interpolates the curvatures of the two cells of
     the face (\cref{sec:curvature}), and the curvature of a cell comes from its own fit, which
-    reads $\ls$ in $l \le 3$.
-  \item[(d)] A cell of the layers $l \le 3$ is transported with a complete stencil of its own
-    level only if the layer $l = 4$ is at the finest level.
+    reads $\ls$ in $l \le 2$.
+  \item[(d)] A cell of the layers $l \le 2$ is transported with a complete stencil of its own
+    level only if the layer $l = 3$ is at the finest level.
 \end{enumerate}
-The finest band therefore holds the layers $l \le 4$ at least. Two further counts add to it.
-The \emph{guard} $g$ keeps the cells that the cells of the layer $l = 4$ read at the finest
+The finest band therefore holds the layers $l \le 3$ at least. We keep one further layer, so
+that a volume fraction that also cuts the corner cells, whose point neighbor is in the seed,
+is covered. Two further counts add to it.
+The \emph{guard} $n_g$ keeps the cells that the cells of the outermost layer read at the finest
 level, so that no value of $\ls$ that enters the curvature was computed from data of a
-coarser level in the last step. The stencils fix $g = 1$. The \emph{travel}
-$t := \lceil k\,\Co_{\max}\rceil$ adds the cells that the interface crosses between two mesh
-updates, where $k$ is the number of time steps between two updates and $\Co_{\max} \le 1$ is
+coarser level in the last step. The stencils require $n_g \ge 1$. The \emph{travel}
+$n_t := \lceil n_k\,\Co_{\max}\rceil$ adds the cells that the interface crosses between two mesh
+updates, where $n_k$ is the number of time steps between two updates and $\Co_{\max} \le 1$ is
 the largest Courant number. The band holds
 \begin{equation}
-  n_b = 3 + 1 + g + t
+  n_b = 3 + 1 + n_g + n_t
   \label{eq:band}
 \end{equation}
-layers of the finest cells about the seed, and the same count of layers of every coarser
-level surrounds the region of the next finer level. A cell below the finest level is refined
+layers of the finest cells about the seed, and $n_b + 1$ layers of every coarser level
+surround the region of the next finer level. A cell below the finest level is refined
 if any part of it lies in the band, i.e., the test uses the distance of the near side of the
 cell. The band sets the target level $\ell_c^*$ of every cell, and the indicator of
 the mesh is $1$ if $\ell_c < \ell_c^*$, $0.5$ if $\ell_c = \ell_c^*$, and $0$ otherwise.
 
-The deformation flow of \cref{sec:amr-deformation} updates the mesh every $k = 3$ steps at
-$\Co_{\max} = 0.3$, and all other runs every step, so that $t = 1$ in every run. All runs use
-the guard $g = 5$, one value for every case. The guard is the one count that the stencils do not fix: the transport carries a
-disturbance from the edge of the band inward, and a cell that is refined during the run
-receives the value that the transfer below gives it. With $g = 3$, the shape error of a
-droplet that translates on an adapted mesh with $104$ finest cells along the edge of the
-domain was $1.61$ times the error of the uniform mesh at the end of the run, and with $g = 5$ it was
-$1.004$ times. We have no derivation of this count, and \cref{eq:band} with $g = 5$ gives
-$n_b = 10$ layers.
+Every run updates the mesh in every step, $n_k = 1$, at $\Co_{\max} \le 0.3$, so that $n_t = 1$.
+All runs use the guard $n_g = 5$, one value for every case. The stencils do not fix this value,
+because the transport carries a disturbance from the edge of the band inward, and
+a cell that is refined during the run receives the value that the transfer below gives it.
+With $n_g = 3$, the shape error of a droplet that translates on an adapted mesh with $104$ finest
+cells along the edge of the domain was $1.61$ times the error of the uniform mesh at the end of
+the run, and with $n_g = 5$ it was $1.004$ times. That measurement used an earlier
+configuration, a signed distance with the parallel-surface correction of the curvature and the
+band without the wall zone, and we have not repeated it with the configuration of
+\cref{tab:method}. We have no derivation of this count,
+and \cref{eq:band} with $n_g = 5$ gives $n_b = 10$ layers.
 
 At a wall, a level edge in the stencil of a wall cell would combine the two difficulties of
-\cref{sec:walls} and of this section. When the wall treatment of \cref{sec:walls} is used, the
-cells within two base-cell sizes $2h_0$ of the domain boundary form a \emph{wall zone}: every
-cell of the zone takes the highest target level of any cell of the zone. The zone has one
-level, and no wall cell has a cell of another level in its stencil. The two base-cell sizes
-are the wall cell and the layer of cells that its stencil reads, measured with the base size,
-so that the zone is the same region at every level. The zone costs nothing while the band is
-away from all walls.
+\cref{sec:walls} and of this section. The cells within two base-cell sizes $2h_0$ of the
+domain boundary therefore form a \emph{wall zone}: every cell of the zone takes the highest
+target level of any cell of the zone. The zone has one target level, and no wall cell has a cell of
+another level in its stencil. The two base-cell sizes are the wall cell and the layer of cells
+that its stencil reads, measured with the base size, so that the zone is the same region at
+every level. The zone adds no cells while the band is away from all walls. When the band reaches one wall,
+the whole zone is refined.
 
 \subsection{The fit at a level edge}\label{sec:edge-fit}
 
@@ -1406,7 +1423,7 @@ $\x_p$, and the equation of this datum in \cref{eq:lsq} reads
 where $\dvec_p := \x_p - \xc$, $\boldsymbol{\delta}_j$ is the position of the child $j$
 relative to $\x_p$, and $\mathbf{M}_p$ is the second moment of the children, which is
 $(h_\ell/4)^2\,\mathbf{I}$ for the children of a cube of the size $h_\ell$ aligned with the
-coordinate axes. A stencil position of the own lattice of $\Cell{c}$ that lies in a cell
+coordinate axes. A position of the lattice of $\Cell{c}$ that lies in a cell
 $\Cell{q}$ of the next coarser level receives a \emph{ghost value}, the polynomial $P_q$ of
 the coarse cell evaluated at that position. The levels are fitted one after the other, from
 the coarsest to the finest, so that the polynomial of a coarse cell exists when a finer cell
@@ -1415,15 +1432,15 @@ level or a ghost value, is fitted with the unit-cube operator of \cref{eq:unit}.
 datum of \cref{eq:restricted-row}, or with a lattice position that neither its level nor a
 coarser cell covers, solves \cref{eq:lsq} with its own matrix.
 
-If $\ls$ is a quadratic polynomial, every datum of the fit is exact: the mean of a quadratic
-over the children is given by \cref{eq:restricted-row}, and the polynomial of the coarse cell
-is the quadratic itself. The fit then reproduces $\ls$ in every cell, and a quadratic
+If $\ls$ is a quadratic polynomial, every datum of the fit is exact, because
+\cref{eq:restricted-row} gives the mean of a quadratic over the children and the polynomial of
+the coarse cell is the quadratic itself. The fit then reproduces $\ls$ in every cell, and a quadratic
 level-set function is transported exactly on the adapted mesh, up to the error of the
 departure point. For a smooth $\ls$, the error of a ghost value is of third order in $h$, as
 the error of the fit, and the curvature divides it by $h^2$, so that a curvature computed
-from ghost values would be of first order. This is why the band of \cref{sec:band} keeps the
-level edges outside of the cells whose fit enters the curvature, and the accuracy of the fit
-at the edge is not relied on for the force.
+from ghost values would be of first order. For this reason, the band of \cref{sec:band} keeps the
+level edges outside of the cells whose fit enters the curvature, and the force does not depend
+on the accuracy of the fit at the edge.
 
 \subsection{The transfer at a mesh change}\label{sec:transfer}
 
@@ -1451,11 +1468,14 @@ mean of the eight children equals the parent value, so that the momentum of a re
 conserved, and the relation is exact for the cell averages of a quadratic velocity, whose
 average over a cube of the size $h_\ell$ is its center value plus
 $(h_\ell^2/24)\operatorname{tr}(\nabla\nabla\v)$. A merged cell keeps the volume-weighted
-mean of its children. The pressure is mapped by the mesh with first order, and the volumetric
+mean of its children. blastAMR maps the pressure with first order, and the volumetric
 fluxes on the new faces are made divergence-free by a pressure correction before the time step
 continues (\cref{sec:coupling}). The band keeps every cell that changes its level outside of the
-layers that the interface reads, so that the volume fraction and the density are $0$ or $1$ and
-a phase value in those cells, and their mapping is exact.
+layers that the interface reads. In those cells, the volume fraction is $0$ or $1$, so that its
+mapping is exact. In a wall cell, the transfer uses the least-squares fit of \cref{eq:lsq} with
+the data of the boundary faces, which is not exact for a quadratic $\ls$, and the boundary
+values of a refined or merged wall cell are set again from the boundary condition. The wall
+zone of \cref{sec:band} keeps both effects away from the band while it is away from the walls.
 
 \paragraph{Initial adaptation}
 A run starts on the base mesh with $\ls$ set from the exact initial function. Before the first
@@ -1469,7 +1489,7 @@ start-up step only while the time index is below two.
 \Cref{alg:amr} summarizes one time step on an adapted mesh.
 
 \begin{algorithm}[htb]
-  \caption{One time step of the transport on an adapted mesh. Lines 1 to 5 run every $k$
+  \caption{One time step of the transport on an adapted mesh. Lines 1 to 5 run every $n_k$
     steps.}
   \label{alg:amr}
   {\small
@@ -1501,12 +1521,13 @@ The level-set method delivers $\ls$, the volume fractions and the curvature, and
 solver delivers the velocity that transports $\ls$. This section states which parts of the
 coupled solution are those of the standard two-phase solvers of \OF{} and which parts this work
 adds. We solve \cref{eq:continuity,eq:momentum} with the pressure-velocity coupling of the
-PIMPLE algorithm of \OF{}, which combines outer iterations over the momentum equation with
+PIMPLE algorithm of \OF{}, a merger of the pressure-implicit with splitting of operators
+(PISO) and the semi-implicit method for pressure-linked equations (SIMPLE), which combines outer iterations over the momentum equation with
 pressure corrections, as the solver \texttt{interFoam} does. The momentum equation is
 discretized with the second-order backward differentiation formula (BDF2) in time, the
 convective flux of momentum with the upwind scheme, and the viscous term with the face
 viscosity $\mu_f$ and the face-normal gradient of the velocity, plus its explicit transposed
-part. The surface tension force enters the pressure equation as a face flux,
+part. The surface-tension force enters the pressure equation as a face flux,
 \begin{equation}
   F_{\Sigma,f} = \sigma\,\kappa_f\,(\nabla\alpha)_f\cdot\Sf,
   \label{eq:face-force}
@@ -1521,17 +1542,19 @@ Five parts differ from \texttt{interFoam}. First, $\ls$ replaces the volume frac
 transported unknown: the semi-Lagrangian step of \cref{alg:transport} advances $\ls$, and the
 volume fractions of \cref{sec:volume-fraction} follow from it, which gives the density and the
 viscosity of \cref{eq:indicator}. Second, the face curvature $\kappa_f$ in \cref{eq:face-force}
-interpolates linearly the two cell curvatures $\kappa_{\Interface,c}$ of the parallel-surface
-correction (\cref{eq:parallel-inverse}). Third, the velocity of the departure point: in the
-first outer iteration, the transport uses the cell velocity $\v_c$ reconstructed from the face
-fluxes (\cref{sec:transport}), extrapolated to $\tnn$ from the two previous time levels,
+interpolates linearly the two cell curvatures at the foot points of the cell centers
+(\cref{sec:curvature}). Third, in the first outer iteration, the departure point uses the cell velocity $\v_c$ reconstructed from the face fluxes and
+its gradient of \cref{eq:lsgrad} (\cref{sec:transport}), extrapolated to $\tnn$ from the two
+previous time levels,
 $\v^{n+1,*} = \v^n + (\dt^n/\dt^{n-1})(\v^n - \v^{n-1})$, and in every further outer iteration
 it starts again from $\ls^n$ with the velocity reconstructed from the current fluxes. Fourth,
 the mass flux in the convective term of the momentum equation follows the method of
 \citet{liu2023}: the face density is computed from the new interface, and an auxiliary
 equation for the density, $\partial_t\rho + \nabla\cdot(\rho_f\,\v_f) = 0$, is solved with the
 same mass flux, so that the density in the time derivative and the mass flux in the convective
-term are consistent. Fifth, on an adapted mesh, the first outer iteration of a time step
+term are consistent. The face density takes the plane of the upwind cell, the density equation
+uses BDF2, and the density is clipped to $[\rho^+, \rho^-]$ after the solve, so that the
+consistency holds up to the clipped amount. Fifth, on an adapted mesh, the first outer iteration of a time step
 adapts the mesh before the level-set step (\cref{alg:amr}), transfers the velocity with
 \cref{eq:transfer}, sets the face velocities of the changed cells from the new cell values, and
 makes the fluxes divergence-free with a pressure correction on the new mesh.
@@ -1539,10 +1562,10 @@ makes the fluxes divergence-free with a pressure correction on the new mesh.
 The droplets of \cref{sec:droplets} use three outer iterations per time step, a fixed time step
 $\dt = c\,(h/\ell)^{3/2}$ with $c = \SI{0.010861}{s}$ and $\ell = \SI{0.01}{m}$, which is about
 one third of the capillary time-step limit of \citet{brackbill1992} on every mesh, and the
-pressure is solved to an absolute tolerance of $10^{-9}$ in the final corrector.
+pressure is solved to the normalized residual of $10^{-9}$ of \OF{} in the final corrector.
 
 % Section "Verification". Every table body is data/tables/<name>.tex, generated by
-%   python3 workflow/scripts/make_sl_amr_tables.py        (studies/slAmr -> data/tables)
+%   python3 workflow/scripts/make_sl_amr_v3_tables.py <studies> data/tables
 % and never edited by hand; a table whose file does not exist is skipped.
 % Cases and formulas follow config/slAmr/{paperTranslationExact3D*,wallTensorRotation*,
 %   quadSphereRotationUniformDt3D,exactShearWall3D,exactDeformation3D,
@@ -1584,25 +1607,49 @@ pressure is solved to an absolute tolerance of $10^{-9}$ in the final corrector.
 \section{Verification}\label{sec:verification}
 
 Each part of the method is verified against an exact solution, from the simplest test to
-the most complex, on meshes of cubes with the edge length $h = 1/N$. The transport tests
-use the unit-cube fit (\cref{sec:fit}), the departure point of \cref{eq:departure} with
-the velocity gradient of \cref{eq:lsgrad} and the volume fractions of
-\cref{sec:volume-fraction}, with no slope limiter, no clipping to the range of the stencil
-values and no reinitialization. The wall treatment of \cref{sec:walls} is used in the
-translation, in the rotation and in the shear test, where the exact $\ls$ is prescribed
-at inflow. The deformation flow, whose velocity vanishes on the boundary, uses the
-least-squares fit with the standard boundary data in the wall cells (\cref{sec:shear}).
-\Cref{sec:amr-translation,sec:amr-deformation,sec:droplets,sec:balance} repeat tests on adapted
-meshes, with the finest cell size $h = 1/N_f$, and compare them with the exact solution and with
-the uniform mesh of the finest cells. A file \url{config/slAmr/*.yaml} of the
-repository \citep{leia_repo}, written with the expected outcome before the run, defines
-every test, and the scripts \url{workflow/scripts/make_sl_amr_tables.py} and
-\url{workflow/scripts/make_sl_amr_v2_tables.py} generate all tables. The runs were performed with \OF{} (version v2606) \citep{weller1998} in an
-Apptainer container on a node with two AMD EPYC 9655 processors.
+the most complex, on meshes of cubes with the edge length $h = L/N$ in a domain with the edge
+length $L$. Every test uses the
+same configuration of the method (\cref{tab:method}), and only the problem data change
+between the tests: the domain, the velocity or the fluid properties, the boundary values of
+$\ls$, the resolution and the end time. The level-set function is quadratic in every test,
+and no test solves a reinitialization equation, limits the slope of the fit or clips $\ls$
+to the range of the stencil values. A comparison arm changes one named setting of
+\cref{tab:method} and is marked as such.
+\Cref{sec:amr-translation,sec:amr-deformation,sec:droplets} repeat tests on adapted meshes,
+with the finest cell size $h = 1/N_f$, and compare them with the exact solution and with the
+uniform mesh of the finest cells. The script \url{workflow/scripts/make_sl_amr_v3_configs.py}
+of the repository \citep{leia_repo} writes the configuration files of all tests from one
+definition of the method, each with the expected outcome before the run, and the script
+\url{workflow/scripts/make_sl_amr_v3_tables.py} generates all tables. The runs were performed
+with \OF{} (version v2606) \citep{weller1998} in an Apptainer container on a node with two
+AMD EPYC 9655 processors.
+
+\begin{table}[tb]
+  \centering
+  \caption{The configuration of the method in every test of this section.}
+  \label{tab:method}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    part & setting \\
+    \midrule
+    level-set function & quadratic, \cref{eq:quadratic-sphere,eq:quadratic-ellipsoid} \\
+    fit & unit-cube operator, \cref{eq:unit}, own matrix at a level edge, \cref{eq:restricted-row} \\
+    walls & tensor interpolant and boundary unknowns, kept values without data (\cref{sec:walls}) \\
+    departure point & \cref{eq:departure}, velocity gradient of \cref{eq:lsgrad} \\
+    volume fraction & \cref{sec:volume-fraction} \\
+    curvature & foot point of the cell center, linear to the faces (\cref{sec:curvature}) \\
+    time step & $\Co \le 0.3$ (the time-step study varies it), droplets: \cref{sec:coupling} \\
+    adapted mesh & two levels, $n_k = 1$, $n_g = 5$, wall zone, transfer \cref{eq:transfer}, \\
+     & coarsening, load balancing with $20\,\%$ imbalance \\
+    coupled solver & three outer iterations, BDF2, consistent mass flux (\cref{sec:coupling}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \paragraph{Error measures}
-For a set $S$ of cells and $p \in \{1, 2\}$, the errors of the volume fractions, of $\ls$,
-of its gradient and of the curvature are
+For a set $S$ of cells and $p \in \{1, 2\}$, the errors of the volume fractions, of $\ls$
+and of the curvature are
 \begin{align}
   \Eg &:= \frac{\sum_{c\in C}|\Cell{c}|\,|\alpha_c - \alpha_c^e|}
               {\sum_{c\in C}|\Cell{c}|\,\alpha_c^e},
@@ -1614,10 +1661,7 @@ of its gradient and of the curvature are
   &
   \Ekappa^{L_p} &:= \Bigl(\frac{\sum_{f\in F_\Interface}|S_f|\,|\kappa_f - \kappa^e(\x_f)|^p}
                         {\sum_{f\in F_\Interface}|S_f|}\Bigr)^{1/p},
-  \label{eq:Epsi} \\
-  \Egrad^{L_p}(S) &:= \Bigl(\frac{1}{|S|}\sum_{c\in S}
-      \Bigl(\frac{\|\gfit - \nabla\ls^e(\xc)\|}{\|\nabla\ls^e(\xc)\|}\Bigr)^p\Bigr)^{1/p},
-  \label{eq:Egrad}
+  \label{eq:Epsi}
 \end{align}
 where $C$ is the set of all cells, the superscript $e$ marks a reference value,
 $F_\Interface$ is the set of the internal faces across which $\alpha$ changes, and $\kappa^e(\x_f)$ is
@@ -1627,20 +1671,18 @@ face $f$, which has the area $|S_f|$ and the curvature $\kappa_f$ of
 $\Omega^-$ follow from the exact $\ls^e$ on the same mesh (\cref{sec:volume-fraction}),
 so that $\Eg$ and $\Ev$ contain the error of the transport only. In the static test,
 $V^e$ is the exact volume. $\Epsi$ is in units of $h$, over the interface cells
-$\mathcal{I} := \{c\in C \Such |d(\xc)| < h\}$ with the signed distance $d$ to the exact
+$\mathcal{I} := \{c\in C \Such |d(\xc)| < h\}$ with the distance $d$ to the exact
 interface, over the wall cells $\mathcal{W}$, which have a face on $\partial\Omega$, or
-over $C$, and its maximum $\Epsi^{\max}$ is given in the exactness test only. $\Egrad$
-compares the gradient $\gfit$ of the fit (\cref{eq:poly}) with the exact gradient,
-relative to its norm: $\ls$ is not a signed distance, so that the deviation of
-$\|\gradls\|$ from one is not an error. We evaluate $\Egrad$ over $\mathcal{I}$ at the end
-of the reversed flows, where $\ls^e$ is the initial function. The observed order
+over $C$. The level-set function is not a signed distance, so that the deviation of
+$\|\gradls\|$ from one is not an error. We report no maximum norm, because on unstructured
+meshes it does not converge in general, and its value depends on single cells. The observed order
 between two consecutive cell sizes $h_1 > h_2$, or time steps, is
 $\mathcal{O} := \ln(E_1/E_2)/\ln(h_1/h_2)$, for the $L_1$ and the $L_2$ norm only.
 
 \subsection{Translation through the outflow boundary}\label{sec:translation}
 
-This test isolates the exactness of the transport step with the wall treatment: for a
-constant velocity the departure point is exact, and the fit and the wall interpolant
+This test isolates the exactness of the transport step with the wall treatment, because for
+a constant velocity the departure point is exact, and the fit and the wall interpolant
 reproduce a quadratic $\ls$ (\cref{sec:properties,sec:walls}). The level-set function
 \begin{equation}
   \ls(\x, 0) = \frac{\|\x - \x_0\|^2 - R^2}{2R}
@@ -1648,19 +1690,18 @@ reproduce a quadratic $\ls$ (\cref{sec:properties,sec:walls}). The level-set fun
 \end{equation}
 of the sphere with $R = 0.15$ about $\x_0 = (0.5, 0.5, 0.5)$, which is not a signed
 distance, is translated with $\v = (1, 0, 0)$ in $\Omega = [0,2]\times[0,1]^2$ until
-$T = 1.6$, with $\Co = 0.5$ and $N \in (32, 64)$, on one process and on four processes.
+$T = 1.6$, with $\Co = 0.3$ and $N \in (32, 64)$, on one process and on four processes.
 The exact $\ls$ is prescribed on the inflow boundary $x = 0$, and the sphere crosses the
-outflow boundary $x = 2$. The error $\Epsi$ over all cells is at the precision of the
-$12$ significant digits of the written fields, with the largest value
-$2.4\times10^{-9}\,h$, and it is equal for both numbers of processes in every printed
-digit (\cref{tab:translation-exact}). Hence, the interior fit, the wall interpolant and
-the update of the boundary unknowns are exact for a quadratic $\ls$, also at inflow, at
-outflow and across process boundaries.
+outflow boundary $x = 2$. The error $\Epsi$ over all cells and over the wall cells is at the
+precision of the $12$ significant digits of the written fields, \TBD{translation}, and it is
+equal for both numbers of processes in every printed digit (\cref{tab:translation-exact}).
+Hence, the interior fit, the wall interpolant and the update of the boundary unknowns are
+exact for a quadratic $\ls$, also at inflow, at outflow and across process boundaries.
 
 \begin{table}[htb]\centering\caption{Translation of the quadratic sphere
   (\cref{eq:quadratic-sphere}) through the outflow boundary: errors of $\ls$
-  (\cref{eq:Epsi}) over all cells $C$ at $T = 1.6$, in units of
-  $h$.}\label{tab:translation-exact}\footnotesize
+  (\cref{eq:Epsi}) over all cells $C$ and over the wall cells $\mathcal{W}$ at $T = 1.6$, in
+  units of $h$, $\Co = 0.3$.}\label{tab:translation-exact}\footnotesize
 % BEGIN GENERATED TABLE translation_exact (data/tables/translation_exact.tex)
 % Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Studies: paperTranslationExact3Dserial, paperTranslationExact3Dnp4; file psiError.csv; commits 57e2fdc3, fe9f40dd.
 \begin{tabular}{rrccc}
@@ -1685,7 +1726,7 @@ $\v = \boldsymbol{\omega}\times(\x - \x_r)$, $\boldsymbol{\omega} = (1,0,0)$ and
 $\x_r = (0.5, 0.5, 0.5)$, for one revolution, $T = 2\pi$, with the exact $\ls$ prescribed
 where the flow enters. The rotation keeps $\ls$ quadratic and the velocity is linear, so
 that only the truncation error of the departure point remains, $\mathcal{O}(\dt^3)$ per
-step: we expect an error $\Epsi$ of second order in $\dt$, in the interface cells and in
+step. We therefore expect an error $\Epsi$ of second order in $\dt$, in the interface cells and in
 the wall cells.
 
 In the time-step refinement at $N = 128$ (\cref{tab:rotation-dt}, top), the error with
@@ -1695,9 +1736,9 @@ first order in $\dt$, which isolates the role of the velocity gradient of
 \cref{eq:lsgrad} there. With the standard boundary data and the Gauss gradient, the
 error does not decrease with the time step, it increases at the smallest one, and the
 wall cells carry the largest error: by the log of the run (configuration \url{quadSphereRotationWallSource3D.yaml}), $32{,}256$ of the $33{,}280$ wall cells whose outflow faces are dropped fall back to a linear fit (\cref{sec:walls}). In the joint
-refinement at a fixed Courant number, $\dt = 2\pi/(12.5\,N)$ (\cref{tab:rotation-ladder},
-bottom), the absolute error $h\,\Epsi$ falls with the observed order $2.0$ in the interface
-cells and about $2.1$ in the wall cells. Because the fit is exact for this $\ls$, this is
+refinement at the Courant number of the method, $\dt = 2\pi/(20.8\,N)$
+(\cref{tab:rotation-ladder}, bottom), the absolute error $h\,\Epsi$ falls with the observed
+order \TBD{rotation ladder}. Because the fit is exact for this $\ls$, this is
 the departure-point error of the top table, which depends on $\dt$ only: the test confirms
 the wall treatment on three meshes and gives no order in $h$.
 
@@ -1751,9 +1792,9 @@ $144$ & $6.94\times10^{-3}$ & $2\pi/1800$ & $1.60\times10^{-6}$ & $2.00$ & $1.85
 These tests add a velocity that is not linear and a level-set function that does not stay
 quadratic, so that the fit is no longer exact. The sphere with $R = 0.15$ is deformed in
 $\Omega = [0,1]^3$ by a flow that is reversed in time,
-$\v(\x, t) = \v_0(\x)\cos(\pi t/T)$ with $T = 3$ and $\Co = 0.3$. We compare the
-quadratic function of \cref{eq:quadratic-sphere} with the signed distance and expect a
-second-order convergent shape error (\cref{sec:properties}). The shear flow, with
+$\v(\x, t) = \v_0(\x)\cos(\pi t/T)$ with $T = 3$ and $\Co = 0.3$. We transport the
+quadratic function of \cref{eq:quadratic-sphere} and expect a second-order convergent shape
+error (\cref{sec:properties}). The shear flow, with
 $\x_0 = (0.35, 0.75, 0.25)$, and the deformation flow \citep{enright2002}, with
 $\x_0 = (0.35, 0.35, 0.35)$, are
 \begin{align}
@@ -1767,8 +1808,8 @@ $\x_0 = (0.35, 0.35, 0.35)$, are
 \end{align}
 with $r := \sqrt{(x - 0.5)^2 + (y - 0.5)^2}$ and $R_0 = 0.5$.
 
-The exact solution of these tests is known at every time, not only at $T$, where it is
-the initial $\ls$. The flow over $[0, t]$ is the flow of the steady field $\v_0$ over the
+The exact solution of these tests is known at every time $t \in [0, T]$, and at $T$ it
+equals the initial $\ls$. The flow over $[0, t]$ is the flow of the steady field $\v_0$ over the
 time $s(t) := (T/\pi)\sin(\pi t/T)$, and $\ls$ is constant along the characteristics, so
 that
 \begin{equation}
@@ -1780,260 +1821,99 @@ which we integrate with the classical fourth-order Runge--Kutta method and a ste
 most $0.005$ in $s$. We measure $\Eg$ against this solution at $T/2$, where the
 deformation is the largest, and at $T$.
 
-The shear flow enters and leaves the domain through the boundaries $z = 0$ and $z = 1$.
-We compute it with the wall treatment of \cref{sec:walls} and prescribe
-\cref{eq:exact-characteristics} on the boundary faces, so that $\ls$ is exact where the
-flow enters, with $N \in (32, 64, 128)$ and, for the quadratic function, $N = 256$. The velocity of the deformation flow vanishes on
-$\partial\Omega$, and the wall treatment gives practically the same errors as the standard
-boundary data there. We compute it with the least-squares fit and the standard boundary
-data, with $N \in (32, 64, 128, 256)$ at $T$ and $N \in (32, 64, 128)$ at $T/2$.
+The shear flow enters and leaves the domain through the boundaries $z = 0$ and $z = 1$, and
+we prescribe \cref{eq:exact-characteristics} on the boundary faces, so that $\ls$ is exact
+where the flow enters. The velocity of the deformation flow vanishes on $\partial\Omega$.
+Both flows are computed with $N \in (32, 64, 128, 256)$.
 
-In the shear flow, the shape error of the quadratic function converges with second order
-at $T/2$, with observed orders of $2.3$, $2.1$ and $2.0$ (\cref{tab:exact-ladders}). At $T$, the
-observed orders of $2.7$ to $2.8$ exceed the second order: the reversal cancels most of the error
-at $T/2$, which is $48$ times the error at $T$ at $N = 128$. The signed distance converges
-with observed orders of $1.2$ and $1.5$ at $T/2$. The quadratic function has the smaller
-shape error at $T$ on every mesh, by $2.7$ times at $N = 128$, and at $T/2$ for
-$N \ge 64$.
+In the shear flow, the shape error converges with second order at $T/2$, with observed
+orders of $2.3$, $2.1$ and $2.0$ (\cref{tab:kinematic-ladders}). At $T$, the observed orders of
+$2.7$ to $2.8$ exceed the second order: the reversal cancels most of the error at $T/2$,
+which is $48$ times the error at $T$ at $N = 128$. The volume error at $T$ converges with
+orders of $2.9$ to $3.2$. The value of $\ls$ where the flow enters matters. With the
+zero-gradient value of $\ls$ read as a datum in place of \cref{eq:exact-characteristics},
+the shape error increased from $2.8\times10^{-2}$ at $N = 64$ to $2.1\times10^{-1}$ at
+$N = 128$ (configuration \url{paperShear3D.yaml}), and with the kept values of
+\cref{sec:walls}, the shape error equals the error with the exact values for $N \ge 64$.
 
-The values of $\ls$ where the flow enters are decisive. With the zero-gradient value of $\ls$ in place of
-\cref{eq:exact-characteristics}, the shape error of the wall treatment increased from
-$2.8\times10^{-2}$ at $N = 64$ to $2.1\times10^{-1}$ at $N = 128$ (configuration
-\url{paperShear3D.yaml}). The least-squares fit with the zero-gradient values on the
-boundary faces as data is unstable where the flow enters: its shape errors at $T$ agree
-with those of \cref{tab:advection-ladders} within $5\,\%$ for $N \le 128$, but the
-largest $\|\gradls\|$ in the cells next to the interface grows to the order of $10^{4}$ during
-the run at $N = 128$, and at $N = 256$ the solution is lost (configuration
-\url{paperShearUnitCubeN256.yaml}).
-
-In the deformation flow, the observed orders of the shape error at $T$ increase with the
-resolution, from $1.3$ to $1.7$ for the quadratic function and from $1.4$ to $1.8$ for the
-signed distance, which is more accurate, by $1.7$ times at $N = 256$
-(\cref{tab:advection-ladders}). The flow stretches the sphere into a sheet that these
-meshes resolve only partly at $T/2$: there, the shape error of the quadratic function is
-$0.35$ at $N = 128$, six times the error at $T$, with an observed order of $1.9$
-(\cref{tab:exact-ladders}). Hence, the error at $T$ of a reversed flow shows only the part
-of the error that the reversal does not cancel, and we report both. The volume error at
-$T$ follows the shape error in the shear flow. In the deformation flow it is
-$9.6\times10^{-3}$ at $N = 256$ for the quadratic function, with an observed order of one.
-The quadratic level-set function is therefore not uniformly better than the signed
-distance in the transport.
+In the deformation flow, \TBD{deformation result}. The flow stretches the sphere into a sheet
+that these meshes resolve only partly at $T/2$, where the shape error is \TBD{} times the error
+at $T$ at $N = 128$. Hence, the error at $T$ of a reversed flow shows only the part of the
+error that the reversal does not cancel, and we report both.
 
 \begin{table}[htb]\centering\caption{Shear flow (\cref{eq:shear}) and deformation
   flow (\cref{eq:deformation}), reversed with $T = 3$, $\Co = 0.3$: shape error $\Eg$
   (\cref{eq:Eg}) against the exact solution of \cref{eq:exact-characteristics} at $T/2$ and
-  at $T$ with the observed orders, for the quadratic level-set function and for the signed
-  distance of the sphere. Shear flow: wall treatment with the exact $\ls$ on the boundary
-  faces. Deformation flow: unit-cube fit, with the zero-gradient values of
-  $\ls$ on the boundary faces as data of the wall cells.}\label{tab:exact-ladders}\footnotesize
-% BEGIN GENERATED TABLE exact_ladders (data/tables/exact_ladders.tex)
-% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. studies exactShearWall3D, exactShearWallN256, exactDeformation3D; commits 6bc78cb5, 6ceb05a5, f0632131
-\begin{tabular}{rrrrrrrrr}
-\toprule
- & \multicolumn{4}{c}{quadratic level set} & \multicolumn{4}{c}{signed distance} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-$N$ & $\Eg(T/2)$ & order & $\Eg(T)$ & order & $\Eg(T/2)$ & order & $\Eg(T)$ & order \\
-\midrule
-\multicolumn{9}{l}{\emph{shear flow}} \\
-$32$ & $7.60\times10^{-1}$ & --- & $3.72\times10^{-2}$ & --- & $5.45\times10^{-1}$ & --- & $7.80\times10^{-2}$ & --- \\
-$64$ & $1.58\times10^{-1}$ & $2.27$ & $5.47\times10^{-3}$ & $2.77$ & $2.35\times10^{-1}$ & $1.21$ & $1.78\times10^{-2}$ & $2.13$ \\
-$128$ & $3.80\times10^{-2}$ & $2.05$ & $7.88\times10^{-4}$ & $2.80$ & $8.10\times10^{-2}$ & $1.54$ & $2.11\times10^{-3}$ & $3.08$ \\
-$256$ & $9.53\times10^{-3}$ & $2.00$ & $1.21\times10^{-4}$ & $2.70$ & --- & --- & --- & --- \\
-\multicolumn{9}{l}{\emph{deformation flow}} \\
-$32$ & $3.50\times10^{0}$ & --- & $3.79\times10^{-1}$ & --- & $2.37\times10^{0}$ & --- & $2.62\times10^{-1}$ & --- \\
-$64$ & $1.32\times10^{0}$ & $1.40$ & $1.53\times10^{-1}$ & $1.31$ & $1.06\times10^{0}$ & $1.15$ & $1.02\times10^{-1}$ & $1.36$ \\
-$128$ & $3.52\times10^{-1}$ & $1.91$ & $5.81\times10^{-2}$ & $1.40$ & $3.14\times10^{-1}$ & $1.76$ & $3.68\times10^{-2}$ & $1.47$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE exact_ladders
-\end{table}
-
-\begin{table}[htb]\centering\caption{Shear flow and deformation flow as in
-  \cref{tab:exact-ladders}: shape error $\Eg$ and volume error $\Ev$ (\cref{eq:Eg}) at
-  $T$ with the observed orders.}\label{tab:advection-ladders}\footnotesize
-% BEGIN GENERATED TABLE advection_ladders (data/tables/advection_ladders.tex)
-% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. studies exactShearWall3D, exactShearWallN256, paperDeformationUnitCube3D, paperDeformationUnitCubeN256; commits 6bc78cb5, 926525b4, f0632131, fe9f40dd
-\begin{tabular}{rrrrrrrrr}
-\toprule
- & \multicolumn{4}{c}{shape error $\Eg$} & \multicolumn{4}{c}{volume error $\Ev$} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-$N$ & quadratic & order & distance & order & quadratic & order & distance & order \\
-\midrule
-\multicolumn{9}{l}{\emph{shear flow}} \\
-$32$ & $3.72\times10^{-2}$ & --- & $7.80\times10^{-2}$ & --- & $1.10\times10^{-2}$ & --- & $1.86\times10^{-2}$ & --- \\
-$64$ & $5.47\times10^{-3}$ & $2.77$ & $1.78\times10^{-2}$ & $2.13$ & $1.17\times10^{-3}$ & $3.24$ & $3.30\times10^{-3}$ & $2.49$ \\
-$128$ & $7.88\times10^{-4}$ & $2.80$ & $2.11\times10^{-3}$ & $3.08$ & $1.58\times10^{-4}$ & $2.89$ & $2.07\times10^{-4}$ & $3.99$ \\
-$256$ & $1.21\times10^{-4}$ & $2.70$ & --- & --- & $1.91\times10^{-5}$ & $3.05$ & --- & --- \\
-\multicolumn{9}{l}{\emph{deformation flow}} \\
-$32$ & $3.79\times10^{-1}$ & --- & $2.62\times10^{-1}$ & --- & $8.42\times10^{-2}$ & --- & $1.06\times10^{-1}$ & --- \\
-$64$ & $1.53\times10^{-1}$ & $1.31$ & $1.02\times10^{-1}$ & $1.36$ & $3.43\times10^{-2}$ & $1.29$ & $2.34\times10^{-2}$ & $2.18$ \\
-$128$ & $5.81\times10^{-2}$ & $1.40$ & $3.68\times10^{-2}$ & $1.47$ & $1.90\times10^{-2}$ & $0.85$ & $8.47\times10^{-3}$ & $1.47$ \\
-$256$ & $1.75\times10^{-2}$ & $1.73$ & $1.04\times10^{-2}$ & $1.82$ & $9.64\times10^{-3}$ & $0.98$ & $4.69\times10^{-3}$ & $0.85$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE advection_ladders
-\end{table}
-
-The error of the gradient (\cref{tab:gradient-ladders}) confirms this result. In the
-shear flow, the gradient of the fit converges to the exact gradient with observed orders
-of $2.6$ to $2.9$ for the quadratic function and of $1.8$ to $2.8$ for the signed
-distance, and the quadratic function has the smaller error, by $5$ times at $N = 128$. In
-the deformation flow, the observed orders of $\Egrad^{L_1}$ are $0.5$ to $1.0$, and
-$\Egrad^{L_2}$ of the quadratic function does not decrease for $N \le 128$: on these
-meshes, the gradient at the interface does not converge with the order of the scheme in
-this flow.
-
-\begin{table}[htb]\centering\caption{Shear flow and deformation flow as in
-  \cref{tab:exact-ladders}: relative error $\Egrad$ (\cref{eq:Egrad}) of the gradient
-  of the fit against the exact gradient at $T$, over the interface cells $\mathcal{I}$,
-  with the observed orders.}\label{tab:gradient-ladders}\footnotesize
-% BEGIN GENERATED TABLE gradient_ladders (data/tables/gradient_ladders.tex)
-% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. studies exactShearWall3D, exactShearWallN256, paperDeformationUnitCube3D, paperDeformationUnitCubeN256; commits 6bc78cb5, 926525b4, f0632131, fe9f40dd
-\begin{tabular}{rrrrrrrrr}
-\toprule
- & \multicolumn{4}{c}{$\Egrad^{L_1}(\mathcal{I})$} & \multicolumn{4}{c}{$\Egrad^{L_2}(\mathcal{I})$} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-$N$ & quadratic & order & distance & order & quadratic & order & distance & order \\
-\midrule
-\multicolumn{9}{l}{\emph{shear flow}} \\
-$32$ & $3.58\times10^{-2}$ & --- & $9.63\times10^{-2}$ & --- & $3.96\times10^{-2}$ & --- & $1.02\times10^{-1}$ & --- \\
-$64$ & $5.74\times10^{-3}$ & $2.64$ & $2.74\times10^{-2}$ & $1.82$ & $6.74\times10^{-3}$ & $2.55$ & $2.87\times10^{-2}$ & $1.83$ \\
-$128$ & $7.94\times10^{-4}$ & $2.86$ & $4.07\times10^{-3}$ & $2.75$ & $1.15\times10^{-3}$ & $2.55$ & $4.39\times10^{-3}$ & $2.71$ \\
-$256$ & $1.04\times10^{-4}$ & $2.93$ & --- & --- & $1.50\times10^{-4}$ & $2.94$ & --- & --- \\
-\multicolumn{9}{l}{\emph{deformation flow}} \\
-$32$ & $4.76\times10^{-1}$ & --- & $3.16\times10^{-1}$ & --- & $6.63\times10^{-1}$ & --- & $4.00\times10^{-1}$ & --- \\
-$64$ & $3.36\times10^{-1}$ & $0.50$ & $1.95\times10^{-1}$ & $0.69$ & $7.51\times10^{-1}$ & $-0.18$ & $3.74\times10^{-1}$ & $0.10$ \\
-$128$ & $2.14\times10^{-1}$ & $0.65$ & $1.16\times10^{-1}$ & $0.75$ & $7.57\times10^{-1}$ & $-0.01$ & $3.31\times10^{-1}$ & $0.18$ \\
-$256$ & $1.10\times10^{-1}$ & $0.96$ & $5.87\times10^{-2}$ & $0.98$ & $6.44\times10^{-1}$ & $0.23$ & $2.90\times10^{-1}$ & $0.19$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE gradient_ladders
+  at $T$, and volume error $\Ev$ at $T$, with the observed orders. The rung $N = 256$ of the
+  shear flow is a run with the class of the wall treatment that applies to prescribed inflow
+  values only: on $N \in (32, 64, 128)$ the two classes give equal errors in every printed and
+  stored digit.}\label{tab:kinematic-ladders}\footnotesize
+% BEGIN GENERATED TABLE kinematic_ladders (data/tables/kinematic_ladders.tex)
+%
+% END GENERATED TABLE kinematic_ladders
 \end{table}
 
 \subsection{Static sphere and ellipsoid}\label{sec:static}
 
-This test isolates the evaluation of \cref{sec:geometry}: $\ls$ is exact and is not
-advected. We compare a quadratic level-set function with the signed distance for the
-sphere with $R = 0.15$ (\cref{eq:quadratic-sphere}) and for the ellipsoid with the
-half-axes $(a_1, a_2, a_3) = (0.21, 0.15, 0.107)$ and
-$\ls = \sum_{i=1}^{3}(x_i - x_{0,i})^2/a_i^2 - 1$, both about
-$\x_0 = (0.35, 0.35, 0.35)$ in $\Omega = [0,1]^3$, with $N \in (32, 50, 80, 128)$. As
-expected for a plane in every cell of the narrow band (\cref{eq:plane}), the volume error
-$\Ev$ against the exact volume is second-order convergent for both functions and both
-interfaces (\cref{tab:volume-fraction}). The quadratic function has the larger error
-constant, $2.5\times10^{-3}$ against $1.6\times10^{-3}$ for the sphere at $N = 128$.
+This test isolates the evaluation of \cref{sec:geometry}, because $\ls$ is set exactly and
+is not advected. The sphere with $R = 0.15$ has the level-set function of
+\cref{eq:quadratic-sphere}, and the ellipsoid with the half-axes
+$(a_1, a_2, a_3) = (0.21, 0.15, 0.107)$ has the quadratic level-set function
+\begin{equation}
+  \ls(\x) = \frac{R_e}{2}\Bigl(\sum_{i=1}^{3}\frac{(x_i - x_{0,i})^2}{a_i^2} - 1\Bigr),
+  \qquad R_e := (a_1 a_2 a_3)^{1/3},
+  \label{eq:quadratic-ellipsoid}
+\end{equation}
+which is \cref{eq:quadratic-sphere} for $a_1 = a_2 = a_3 = R$. Both are centered at
+$\x_0 = (0.35, 0.35, 0.35)$ in $\Omega = [0,1]^3$, with $N \in (32, 50, 80, 128)$.
+As expected for a plane in every cell of the narrow band (\cref{eq:plane}), the volume error
+$\Ev$ against the exact volume converges with second order for both interfaces
+(\cref{tab:static}). The fit reproduces a quadratic function, and the curvature at the foot
+point has \TBD{static curvature} on every mesh, so that we give no order for it. With the
+signed distance of the same interfaces and the parallel-surface correction of the curvature
+at the cell center, the relative error on the same meshes converges with second order, from
+$5.9\times10^{-3}$ to $3.9\times10^{-4}$ for the sphere (configuration
+\url{paperCurvatureSphere3D.yaml}). For a general interface, $\ls$ is not quadratic in the
+stencil, and the error of the fit sets the accuracy of the curvature, which the droplets of
+\cref{sec:droplets} test.
 
-For the curvature (\cref{tab:curvature-sphere}), we evaluate the fit of the quadratic
-function at the foot point, and we apply the parallel-surface correction
-(\cref{eq:parallel-inverse}) to the signed distance. The fit reproduces a quadratic
-function, and we give no order for the remaining error: for the sphere it is at most
-about $10^{-11}$ of the exact curvature on every mesh, i.e., round-off, and for the
-ellipsoid at $N = 128$ it is $2\times10^{-8}$, $1.5\times10^{-9}$ of the mean exact curvature. For the signed distance, the observed order of the correction decreases from about $2.1$ to $1.9$ over the four meshes of the sphere, and a finer mesh is needed to confirm the second order. Hence, for an interface that is the zero level
-set of a quadratic function, the quadratic function is the better level-set function for
-the curvature. For a general interface, $\ls$ is not quadratic in the stencil, and the
-error of the fit sets the accuracy, which we have not tested here.
-
-\begin{table}[htb]\centering\caption{Static sphere and ellipsoid: volume error
-  $\Ev$ (\cref{eq:Eg}) of the volume fractions (\cref{sec:volume-fraction}) relative to
-  the exact volume, with the observed orders, for the quadratic level-set function and
-  for the signed distance.}\label{tab:volume-fraction}\footnotesize
-% BEGIN GENERATED TABLE volume_fraction (data/tables/volume_fraction.tex)
-% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Studies: paperCurvatureSphere3D, paperCurvatureEllipsoid3D; file leiaSetFields.csv (VOL_ALPHA_0) against the exact volume (ellipsoid: axes = (0.21, 0.15, 0.107) from the case template (default); sphere: R = 0.15 from the case template (default)); commits 57e2fdc3, 92d8b077-d.
-\begin{tabular}{rcccccccc}
-\toprule
- & \multicolumn{4}{c}{sphere} & \multicolumn{4}{c}{ellipsoid} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
- & \multicolumn{2}{c}{quadratic} & \multicolumn{2}{c}{distance} & \multicolumn{2}{c}{quadratic} & \multicolumn{2}{c}{distance} \\
-$N$ & $E_v$ & $\mathcal{O}$ & $E_v$ & $\mathcal{O}$ & $E_v$ & $\mathcal{O}$ & $E_v$ & $\mathcal{O}$ \\
-\midrule
-$32$ & $3.95\times10^{-2}$ & --- & $2.63\times10^{-2}$ & --- & $4.53\times10^{-2}$ & --- & $2.82\times10^{-2}$ & --- \\
-$50$ & $1.62\times10^{-2}$ & $1.99$ & $1.08\times10^{-2}$ & $1.99$ & $1.89\times10^{-2}$ & $1.96$ & $1.15\times10^{-2}$ & $2.00$ \\
-$80$ & $6.33\times10^{-3}$ & $2.00$ & $4.25\times10^{-3}$ & $1.99$ & $7.33\times10^{-3}$ & $2.01$ & $4.52\times10^{-3}$ & $1.99$ \\
-$128$ & $2.47\times10^{-3}$ & $2.00$ & $1.64\times10^{-3}$ & $2.02$ & $2.86\times10^{-3}$ & $2.00$ & $1.75\times10^{-3}$ & $2.02$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE volume_fraction
+\begin{table}[htb]\centering\caption{Static sphere and ellipsoid: errors $\Ekappa$
+  (\cref{eq:Epsi}) of the face curvature of \cref{sec:curvature} relative to the mean exact
+  curvature, and volume error $\Ev$ (\cref{eq:Eg}) of the volume fractions against the exact
+  volume, with the observed orders.}\label{tab:static}\footnotesize
+% BEGIN GENERATED TABLE static_geometry (data/tables/static_geometry.tex)
+%
+% END GENERATED TABLE static_geometry
 \end{table}
-
-\begin{table}[htb]\centering\caption{Face
-  curvature of the static sphere (top: errors $\Ekappa$ of \cref{eq:Epsi} relative to the
-  exact curvature $\kappa^e = 2/R$) and of the static ellipsoid (bottom: absolute
-  errors), with the observed orders. Quadratic level-set function: the curvature of the
-  fit (\cref{eq:kappa-fit}) at the foot point. Signed distance: the parallel-surface
-  correction (\cref{eq:parallel-inverse}). No order is given for an error below
-  $10^{-6}$ of the mean exact curvature.}\label{tab:curvature-sphere}\label{tab:curvature-ellipsoid}\footnotesize
-% BEGIN GENERATED TABLE curvature_sphere (data/tables/curvature_sphere.tex)
-% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Study: paperCurvatureSphere3D; file leiaTestFaceCurvature.csv, rows solverFootEvalFace/0 (quadratic) and solverCellCentreInverse/1 (distance); relative to KAPPA_EXACT; commits 92d8b077-d.
-\begin{tabular}{rcccccccc}
-\toprule
- & \multicolumn{4}{c}{quadratic level set} & \multicolumn{4}{c}{signed distance} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-$N$ & $E_{\kappa}^{L_1}$ & $\mathcal{O}$ & $E_{\kappa}^{L_2}$ & $\mathcal{O}$ & $E_{\kappa}^{L_1}$ & $\mathcal{O}$ & $E_{\kappa}^{L_2}$ & $\mathcal{O}$ \\
-\midrule
-$32$ & $1.81\times10^{-12}$ & --- & $2.30\times10^{-12}$ & --- & $4.65\times10^{-3}$ & --- & $5.93\times10^{-3}$ & --- \\
-$50$ & $3.46\times10^{-12}$ & --- & $4.71\times10^{-12}$ & --- & $1.78\times10^{-3}$ & $2.15$ & $2.37\times10^{-3}$ & $2.06$ \\
-$80$ & $6.83\times10^{-12}$ & --- & $9.52\times10^{-12}$ & --- & $6.86\times10^{-4}$ & $2.03$ & $9.42\times10^{-4}$ & $1.96$ \\
-$128$ & $8.26\times10^{-12}$ & --- & $1.33\times10^{-11}$ & --- & $2.81\times10^{-4}$ & $1.90$ & $3.88\times10^{-4}$ & $1.88$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE curvature_sphere
-\par\smallskip
-% BEGIN GENERATED TABLE curvature_ellipsoid (data/tables/curvature_ellipsoid.tex)
-% Generated by workflow/scripts/make_sl_amr_tables.py; do not edit. Study: paperCurvatureEllipsoid3D; file leiaTestFaceCurvature.csv, rows solverFootEvalFace/0 (quadratic) and solverCellCentreInverse/1 (distance); absolute errors; commits 57e2fdc3.
-\begin{tabular}{rcccccccc}
-\toprule
- & \multicolumn{4}{c}{quadratic level set} & \multicolumn{4}{c}{signed distance} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-$N$ & $E_{\kappa}^{L_1}$ & $\mathcal{O}$ & $E_{\kappa}^{L_2}$ & $\mathcal{O}$ & $E_{\kappa}^{L_1}$ & $\mathcal{O}$ & $E_{\kappa}^{L_2}$ & $\mathcal{O}$ \\
-\midrule
-$32$ & $1.49\times10^{-7}$ & --- & $3.92\times10^{-7}$ & --- & $3.61\times10^{-1}$ & --- & $6.98\times10^{-1}$ & --- \\
-$50$ & $4.28\times10^{-8}$ & --- & $1.03\times10^{-7}$ & --- & $1.20\times10^{-1}$ & $2.47$ & $1.66\times10^{-1}$ & $3.22$ \\
-$80$ & $1.85\times10^{-8}$ & --- & $4.38\times10^{-8}$ & --- & $4.59\times10^{-2}$ & $2.04$ & $5.71\times10^{-2}$ & $2.27$ \\
-$128$ & $8.17\times10^{-9}$ & --- & $2.05\times10^{-8}$ & --- & $1.85\times10^{-2}$ & $1.93$ & $2.31\times10^{-2}$ & $1.93$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE curvature_ellipsoid
-\end{table}
-% Verification on adapted meshes (version 2). Table bodies: data/tables/amr_*.tex, generated by
-%   workflow/scripts/make_sl_amr_v2_tables.py <root of the build trees> <out dir>
-% Sources of the numbers in the prose (all others are in the tables):
-%   order 1.9 of the psi error with the wall treatment: amr_translation.csv (8.544e-6 / 2.289e-6)
-%   localization at the x = 0 wall: STATUS.md 11.47 U15 (c) and the base-32 localization;
-%     workflow/scripts/amr_translation_exactness.py
-%   87 % of the excess (exact psi below the finest level), 29 % (false zero crossings):
-%     STATUS.md 11.47 U8 to U14 (oracle O1, sign guard), config/slAmr/amrDeformationSignGuard*.yaml
-%   droplet setup: cases/{stationary,oscillating}Droplet3D, config/gates/methodGate3D.yaml,
-%     config/slAmr/amrLadder{Stationary,Oscillating}{Uniform,Guard5Amr}3D.yaml
-%   guard 3 / guard 5, 1.61 / 1.004: config/slAmr/amrTranslatingGuard5N104.yaml (section 7)
+% Verification on adapted meshes (version 3). Table bodies: data/tables/{amr_translation,
+% amr_deformation,droplet_decision,droplets_*}.tex, generated by
+%   workflow/scripts/make_sl_amr_v3_tables.py <studies> <out>
+% from the studies config/slAmr/qv*.yaml (workflow/scripts/make_sl_amr_v3_configs.py).
 \subsection{Refinement and coarsening without strain}\label{sec:amr-translation}
 
 The adapted mesh adds two operations to the transport: the fit at a level edge and the
-transfer of $\ls$ at a mesh change. This test isolates them from the strain of the flow. A
-sphere of radius $R = 0.15$, centered at $(0.5, 0.5, 0.5)$ in the box $[0,2]\times[0,1]^2$,
-translates with $\v = (\cos(\pi t/T), 0, 0)$, $T = 1.9$, by $0.605$ and returns. The band
-leaves cells, the mesh merges them, and the band comes back over the same cells. The exact
-level-set function is the translated initial function at every time, and every error of this
-test is computed against it. Since a rigid translation has no strain, $\ls$ keeps its shape,
-and no value from the far field comes closer to the interface. We use the quadratic sphere
-$\ls = \|\x - \x_0\|^2 - R^2$ and the signed distance, two levels on base meshes with $16$ and
-$32$ cells per unit length and one level on base meshes with $32$ and $64$ cells, so that the
-finest cells have $N_f \in (64, 128)$ per unit length, and $\Co = 0.3$. The largest error of
-$\ls$, $e_\ls^{\max} := \max|\ls_c - \ls^e(\xc)|$ over the cells with $0 < \alpha_c < 1$ and
-over all written times, is an absolute value, and it is not used for an order. Two
-configurations are compared, the unit-cube fit with the standard boundary data in the wall
-cells and the band of \cref{eq:band}, and the wall treatment of \cref{sec:walls} with the wall
-zone of \cref{sec:band}.
+transfer of $\ls$ at a mesh change. This test isolates them from the strain of the flow. The
+quadratic sphere of \cref{eq:quadratic-sphere} with $R = 0.15$, centered at $(0.5, 0.5, 0.5)$
+in the box $[0,2]\times[0,1]^2$, translates with $\v = (\cos(\pi t/T), 0, 0)$, $T = 1.9$, by
+$0.605$ and returns. The band leaves cells, the mesh merges them, and the band comes back over
+the same cells. The exact level-set function is the translated initial function at every
+time, it is prescribed where the flow enters, and every error of this test is computed against
+it. A rigid translation keeps $\ls$ quadratic, and the fit at a level edge and the transfer
+reproduce it, so that the error of the departure point remains, which the time-dependent
+velocity makes $\mathcal{O}(\dt^3)$ per step. Two levels on base meshes with $16$ and $32$
+cells per unit length give $N_f \in (64, 128)$, and the comparison arm switches the
+coarsening off.
+
+\TBD{amr translation result}
 
 \begin{table}[tb]
   \centering
-  \caption{Oscillating translation of a sphere on adapted meshes: the largest error of $\ls$
-    and the shape error at $T$ of the quadratic sphere, the shape error at $T/2$ and $T$ and
-    the volume error at $T$ of the signed distance, and the mean number of cells, for the
-    unit-cube fit with the standard boundary data and for the wall treatment with the wall
-    zone, with and without coarsening: $N_f$ finest cells per unit length, $\Co = 0.3$,
-    16 processes.}
+  \caption{Oscillating translation of the quadratic sphere on adapted meshes: shape error at
+    $T/2$ and $T$, volume error at $T$, and the mean number of cells relative to the uniform mesh
+    of the finest cells, with and without coarsening: $N_f$ finest cells per unit length, two
+    levels, $\Co = 0.3$, 16 processes.}
   \label{tab:amr-translation}
-  \footnotesize\setlength{\tabcolsep}{3pt}
+  \small
 % BEGIN GENERATED TABLE amr_translation (data/tables/amr_translation.tex)
 \begin{tabular}{lrrlrrrrrr}
 \toprule
@@ -2057,46 +1937,23 @@ wall treatment & $128$ & $2$ & no & $2.29\times10^{-6}$ & $1.12\times10^{-5}$ & 
 % END GENERATED TABLE amr_translation
 \end{table}
 
-With the wall treatment, coarsening does not change the result (\cref{tab:amr-translation}).
-The largest error of the quadratic sphere is the same with and without coarsening to four
-digits, on both meshes, and so is its shape error at $T$. This error is larger than round-off,
-because the velocity depends on time and \cref{eq:departure} has an error of $\mathcal{O}(\dt^3)$
-per step.
-Between the two meshes, the largest error falls with the order $1.9$, the order of the
-departure point at a fixed Courant number. For the signed distance, the shape error at $T$ with
-coarsening is $0.99$ and $0.94$ times the error without coarsening, with $0.79$ and $0.66$ of its
-cells, and the shape error at $T/2$ is the same in every arm.
-
-With the unit-cube fit and the standard boundary data at the walls, coarsening increases the
-largest error of the quadratic sphere by a factor of $36$ on the coarser and $17$ on the finer
-mesh. A run that writes $\ls$ in every step shows where this error starts. Until $t = 1.6$, the
-error near the interface is the same with and without coarsening. The fit with the
-standard boundary data has an error of its own in the first layer of cells at the walls
-(\cref{sec:walls}), in both runs. With coarsening, the region at the wall $x = 0$ is coarse while
-the sphere is away, and this wall becomes the outflow wall after the reversal. The coarse cells
-carry the wall error farther into the domain, and on the coarser mesh a level edge in the
-stencils of the wall cells makes it grow, before the band reaches this region again on the way
-back. In the interior, the refinement and coarsening of this flow are therefore exact for a
-quadratic $\ls$, and their damage in this test enters from the walls. All further tests of
-adapted meshes in the kinematic setting have no flow through the walls.
-
 \subsection{Deformation flow on adapted meshes}\label{sec:amr-deformation}
 
 The deformation flow of \cref{sec:shear} strains the interface into a sheet, and the band of
 the finest cells follows it. We transport the quadratic sphere with two levels on base meshes
-with $16$, $32$ and $64$ cells per unit length, with and without coarsening, and with one level
-on base meshes with $64$ and $128$ cells, at $\Co = 0.3$ and with a mesh update every third
-step. \Cref{tab:amr-deformation} compares the shape errors with the uniform mesh of the finest
-cells, at $T/2$ against the exact solution and at $T$ against the initial function, and gives
-the mean number of cells relative to the uniform mesh. At $N_f = 256$, a uniform run with the
-exact reference at $T/2$ does not exist.
+with $16$, $32$ and $64$ cells per unit length, $N_f \in (64, 128, 256)$, and the comparison
+arm switches the coarsening off on the two coarser meshes. \Cref{tab:amr-deformation} compares
+the shape errors with the uniform mesh of the finest cells, at $T/2$ and at $T$ against the
+exact solution, and gives the mean number of cells relative to the uniform mesh.
+
+\TBD{amr deformation result}
 
 \begin{table}[tb]
   \centering
-  \caption{Deformation flow on adapted meshes: the shape error of the quadratic sphere at $T/2$
-    (against the exact solution) and at $T$, its ratio to the uniform mesh of the finest cells,
-    and the mean number of cells relative to that mesh: $N_f$ finest cells per unit length,
-    $\Co = 0.3$, a mesh update every third step, 16 processes (48 at $N_f = 256$).}
+  \caption{Deformation flow on adapted meshes: the shape error at $T/2$ and at $T$, its ratio to
+    the uniform mesh of the finest cells, and the mean number of cells relative to that mesh:
+    $N_f$ finest cells per unit length, two levels, $\Co = 0.3$, 16 processes (48 at
+    $N_f = 256$).}
   \label{tab:amr-deformation}
   \small
 % BEGIN GENERATED TABLE amr_deformation (data/tables/amr_deformation.tex)
@@ -2123,170 +1980,89 @@ one level, coarsening & $256$ & $9.47\times10^{-2}$ & $nan$ & $2.00\times10^{-2}
 % END GENERATED TABLE amr_deformation
 \end{table}
 
-Without coarsening, the adapted mesh gives the result of the uniform mesh at every resolution,
-at $T$ within $0.1\,\%$, with $16$ to $58\,\%$ of its cells. With coarsening, the shape error at
-$T/2$ is within $3.5\,\%$ of the uniform mesh at $N_f = 64$ and $128$, and at $N_f = 256$ it is
-$5.7\,\%$ above the run without coarsening. At $T$, however, the excess grows with the
-resolution, to $1.77$ times the uniform error at $N_f = 256$. With one level, the ratio is $1.15$
-at $N_f = 128$ and $1.14$ at $N_f = 256$, so that one level reduces the excess only on the finest
-mesh. The error at $T$ of a reversed flow is the part of the error that the reversal
-does not cancel, and coarsening adds to this part.
+\subsection{Stationary, oscillating and translating droplets}\label{sec:droplets}
 
-A diagnostic run locates the excess. If the cells below the finest level receive the exact
-$\ls$ after every step, $87\,\%$ of the excess of the shape error at $T$ disappears, at
-$N_f = 128$ with a fixed time step. The excess is therefore the error that the coarse cells
-outside the band carry. Under strain, the flow brings their values toward the interface, and the
-band reads them when it grows over these cells. A coarse cell in a valley of $\ls$ can also
-cross zero, which the band then refines: these false zero crossings carry $29\,\%$ of the excess
-at $N_f = 256$. A guard that keeps the sign of the coarse values removes them and lowers the ratio at
-$N_f = 256$ from $1.77$ to $1.55$, but it makes the error at $T$ worse by $4$ to $4.5\,\%$ on
-the two coarser meshes, and we do not use it. We have
-no coarsening rule that keeps the fine-scale information of $\ls$ under strain. Coarsening is on
-in every other run of this work, because the droplets of \cref{sec:droplets} are not affected
-by it, and for a reversed flow that is scored at $T$, the run without coarsening is the one that
-equals the uniform mesh.
-
-\subsection{Stationary and oscillating droplets}\label{sec:droplets}
-
-The droplets test the coupled method of \cref{sec:coupling} on adapted meshes. A water droplet
-of radius $R = \SI{1}{mm}$ sits at the center of a closed cube with the edge length
-$\SI{6}{mm}$ and no-slip walls, in air, without gravity:
+The droplets test the coupled method of \cref{sec:coupling} on adapted meshes, with the
+configuration of \cref{tab:method}. A water droplet of radius $R = \SI{1}{mm}$ is placed in a
+cube with the edge length $\SI{6}{mm}$, in air, without gravity:
 $\rho^- = \SI{998.2}{kg/m^3}$, $\mu^- = \SI{9.982e-4}{Pa\,s}$,
 $\rho^+ = \SI{1.19}{kg/m^3}$, $\mu^+ = \SI{1.8207e-5}{Pa\,s}$, and
-$\sigma = \SI{0.07274}{N/m}$. The stationary droplet starts as a sphere at rest. The
-oscillating droplet starts at rest as an ellipsoid with the semi-axes $1.1$, $0.9535$ and
-$\SI{0.9535}{mm}$, which has the volume of the sphere. Both runs end at $t = \SI{0.025}{s}$. The
-uniform meshes have $N_f \in (60, 80, 104)$ cells along an edge, i.e., $R/h$ from $10$ to $17.3$,
-and the adapted meshes have two levels on the base meshes with $N_f/4$ cells, with coarsening
-and load balancing, on 16 processes. These runs fit every cell with its own matrix,
-\cref{eq:lsq}, over its point neighbors as they are, with a fallback to a lower-order fit where
-the matrix of the normal equations is singular. In a cell whose $26$ neighbors have its
-level, this is the fit of the unit-cube operator, and at a level edge it fits the cells of
-both sizes without the data of \cref{sec:edge-fit}, which the band of $n_b = 10$ layers keeps
-away from every cell that the force reads. The departure point uses the Gauss gradient of the
-reconstructed velocity in \cref{eq:departure}, and the walls have the standard boundary data.
+$\sigma = \SI{0.07274}{N/m}$. The stationary droplet starts as a sphere at rest at the center of
+the closed cube with no-slip walls. The oscillating droplet starts at rest as an ellipsoid with
+the semi-axes $1.1$, $0.9535$ and $\SI{0.9535}{mm}$, which has the volume of the sphere. Both
+runs end at $t = \SI{0.025}{s}$. The translating droplet starts as a sphere $\SI{1.5}{mm}$
+upstream of the center, in a uniform stream of $\SI{0.05}{m/s}$ that enters through the face
+$x = 0$ with a prescribed velocity and leaves through the face $x = \SI{6}{mm}$ with a
+prescribed pressure, between four slip walls, and the run ends at $t = \SI{0.02}{s}$, after a
+travel of one radius. The level-set function has no prescribed value where the flow enters,
+and the wall treatment keeps the boundary values there (\cref{sec:walls}). The interface starts
+$\SI{0.5}{mm}$, i.e., $6.7$ cells at $N_f = 80$, from that boundary. The initial level-set
+function is \cref{eq:quadratic-sphere} for the spheres and \cref{eq:quadratic-ellipsoid} for
+the ellipsoid. The adapted meshes have two levels on the base meshes with $N_f/4$ cells along an
+edge, with $N_f \in (60, 80, 104)$, i.e., $R/h$ from $10$ to $17.3$, on 16 processes.
 
 For the stationary droplet, the exact solution is a sphere at rest with the pressure jump
-$2\sigma/R$. The shape error $E_R$ is the root mean square of $(r - R)/R$ over the zero
-crossings of $\ls$ along the lines between the centers of neighboring cells, with the distance
-$r$ of a crossing from the center of the droplet. The velocity error is the volume-weighted norm
+$2\sigma/R$, and for the translating droplet a sphere that moves with the stream. The shape
+error $E_R$ is the root mean square of $(r - R)/R$ over the zero crossings of $\ls$ along the
+lines between the centers of neighboring cells, with the distance $r$ of a crossing from the
+exact center of the droplet. The velocity error is the volume-weighted norm
 $\|\v\|_{L_2} := (\sum_c |\Cell{c}|\,\|\v_c\|^2 / \sum_c |\Cell{c}|)^{1/2}$, which measures the
 spurious currents. The pressure-jump error is $E_{\Delta p} := |\Delta p - 2\sigma/R|/(2\sigma/R)$,
 where $\Delta p$ is the mean pressure over the cells with $\alpha_c > 0.99$ minus the mean over
-the cells with $\alpha_c < 0.01$. The curvature error $E_{\kappa,\mathrm{b}}$ is the
-volume-weighted $L_2$ norm of $\kappa_{\Interface,c} - 2/R$ over the cells that share a face with
-a non-zero $(\nabla\alpha)_f$, divided by $2/R$. For the oscillating droplet, we report the
-period $T_2$ of the oscillation, from the zero crossings of the deformation, against the period
+the cells with $\alpha_c < 0.01$. The curvature error $\Ekappa$ is the $L_2$ norm of
+\cref{eq:Epsi} of the face curvature $\kappa_f$ that enters the force \cref{eq:face-force}, with
+$\kappa^e = 2/R$, relative to $2/R$. For the oscillating droplet, we report the period $T_2$ of
+the oscillation, from the zero crossings of the deformation, against the period
 $T_L = 2\pi/\omega$ of the mode $n = 2$ of \citet{lamb1932}, with
 $\omega^2 = 24\sigma/((3\rho^- + 2\rho^+)R^3)$, the damping rate $\lambda$ of the amplitude,
 $\Ev$, and $\|\v\|_{L_2}$, which here measures the oscillation itself. All values are taken at
 the end of the run.
 
-\begin{table}[tb]
-  \centering
-  \caption{Stationary droplet: the errors on the uniform mesh with their observed orders, and
-    the ratio adapted / uniform with the mean number of cells of the adapted mesh relative to the
-    uniform mesh (in parentheses): $R = \SI{1}{mm}$ in a cube of $\SI{6}{mm}$, $N_f$ finest cells
-    along an edge, two levels, 16 processes, $t = \SI{0.025}{s}$.}
-  \label{tab:amr-stationary}
-  \small
-% BEGIN GENERATED TABLE amr_droplet_stationary (data/tables/amr_droplet_stationary.tex)
-\begin{tabular}{llrrrrr}
-\toprule
-mesh & $N_f$ (cells) & $E_R$ & $\Ev$ & $\|\v\|_{L_2}$ (\si{m/s}) & $E_{\Delta p}$ & $E_{\kappa,\mathrm{b}}$ \\
-\midrule
-uniform & $60$ & $5.51\times10^{-4}$ & $6.18\times10^{-7}$ & $1.15\times10^{-6}$ & $1.01\times10^{-3}$ & $1.10\times10^{-3}$ \\
- & $80$ & $3.07\times10^{-4}$ & $6.24\times10^{-7}$ & $1.72\times10^{-6}$ & $5.32\times10^{-4}$ & $6.30\times10^{-4}$ \\
- & $104$ & $1.70\times10^{-4}$ & $1.16\times10^{-7}$ & $1.29\times10^{-6}$ & $2.77\times10^{-4}$ & $3.94\times10^{-4}$ \\
- & order & $2.14$ & $2.99$ & $-0.23$ & $2.35$ & $1.87$ \\
-\midrule
-adapted / uniform & $60$ ($0.41$) & $1.0000$ & $0.9997$ & $1.0000$ & $1.0000$ & $1.0000$ \\
- & $80$ ($0.29$) & $1.0000$ & $1.0001$ & $1.0000$ & $1.0000$ & $1.0000$ \\
- & $104$ ($0.23$) & $1.0000$ & $0.9993$ & $0.9999$ & $1.0000$ & $1.0000$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE amr_droplet_stationary
-\end{table}
+\paragraph{Curvature and level-set function}
+The two-phase solver of our earlier work transported a signed distance and computed the
+curvature at the cell center with the parallel-surface correction (\cref{sec:curvature}). That
+correction assumes that the level sets of $\ls$ are parallel surfaces, which the transport by a
+velocity that varies along the interface does not keep. \Cref{tab:droplet-decision} compares
+the parallel-surface correction at $N_f = 80$ with the quadratic level-set function and the curvature at the foot point, once
+evaluated per cell and once per face. \TBD{decision result}
 
 \begin{table}[tb]
   \centering
-  \caption{Oscillating droplet: the relative deviation of the period from the period of
-    \citet{lamb1932}, the damping rate, the volume error and the velocity norm on the uniform
-    mesh, and the ratio adapted / uniform with the mean number of cells of the adapted mesh
-    relative to the uniform mesh (in parentheses): setup as in \cref{tab:amr-stationary}.}
-  \label{tab:amr-oscillating}
-  \small
-% BEGIN GENERATED TABLE amr_droplet_oscillating (data/tables/amr_droplet_oscillating.tex)
-\begin{tabular}{llrrrr}
-\toprule
-mesh & $N_f$ (cells) & $T_2/T_L - 1$ & $\lambda$ (\si{1/s}) & $\Ev$ & $\|\v\|_{L_2}$ (\si{m/s}) \\
-\midrule
-uniform & $60$ & $-0.0136$ & $6.9$ & $4.34\times10^{-3}$ & $3.39\times10^{-3}$ \\
- & $80$ & $-0.0213$ & $5.6$ & $3.23\times10^{-3}$ & $3.70\times10^{-3}$ \\
- & $104$ & $-0.0255$ & $4.9$ & $2.59\times10^{-3}$ & $3.97\times10^{-3}$ \\
-\midrule
-adapted / uniform & $60$ ($0.40$) & $1.0001$ & $1.0001$ & $1.0000$ & $1.0000$ \\
- & $80$ ($0.29$) & $0.9999$ & $0.9999$ & $0.9999$ & $1.0000$ \\
- & $104$ ($0.23$) & $1.0000$ & $1.0001$ & $0.9998$ & $1.0000$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE amr_droplet_oscillating
+  \caption{Droplets at $N_f = 80$ on adapted meshes: the signed distance with the
+    parallel-surface correction against the quadratic level-set function with the curvature at
+    the foot point, per cell and per face. $E_\kappa(T)/E_\kappa(0)$ is the growth of the
+    curvature error of the translating droplet over the run.}
+  \label{tab:droplet-decision}
+  \footnotesize
+% BEGIN GENERATED TABLE droplet_decision (data/tables/droplet_decision.tex)
+%
+% END GENERATED TABLE droplet_decision
 \end{table}
 
-On both droplets, the adapted mesh gives the result of the uniform mesh of its finest cells
-(\cref{tab:amr-stationary,tab:amr-oscillating}). Every ratio lies between $0.9993$ and $1.0001$,
-with $23$ to $41\,\%$ of the cells. On the uniform meshes, the shape error of the stationary
-droplet converges with the order $2.1$, the pressure-jump error with $2.4$ and the curvature
-error with $1.9$. The spurious currents stay between $\SI{1.2e-6}{m/s}$ and $\SI{1.7e-6}{m/s}$ and do not
-converge in this range. The capillary velocity $\sigma/\mu^-$ is $\SI{72.9}{m/s}$, so that they
-are below $3\times10^{-8}$ of it. For the oscillating droplet, the damping rate approaches
-$5\nu^-/R^2 = \SI{5}{s^{-1}}$, the rate of \citet{lamb1932} for a drop with the kinematic
-viscosity $\nu^-$ and no surrounding fluid, and the period deviates from $T_L$ by $1.4$ to
-$2.5\,\%$. Lamb's period holds for an inviscid oscillation of infinitesimal amplitude, and the
-amplitude here is $10\,\%$ of the radius, so that this deviation is not an error of the method,
-and we do not report an order for it.
-
-\subsection{Load balancing}\label{sec:balance}
-
-The adapted mesh moves its cells between the processes as the band moves. A redistribution
-reorders the cells, and the result must not depend on it. We run four cases with and without
-load balancing on the same number of processes: the deformation flow with two levels and
-$N_f = 128$, and the stationary, the oscillating and a translating droplet with $N_f = 60$, the
-translating droplet also with $N_f = 104$ on 48 processes. \Cref{tab:amr-balance} gives the
-number of redistributions in the time loop, the largest relative change of the errors at the
-end of the run, and the wall-clock times.
+\paragraph{Convergence and the adapted mesh}
+\TBD{droplet ladder result}
 
 \begin{table}[tb]
   \centering
-  \caption{Load balancing: redistributions in the time loop, the largest relative change of the
-    errors at the end of the run between the runs with and without load balancing, the wall-clock
-    times and the speed-up, for an allowed imbalance of $20\,\%$. The droplets compare the
-    shape, velocity, gradient and curvature errors, and for the oscillating droplet the period and
-    the damping rate, the deformation flow $\Eg$ at $T/2$ and $T$ and $\Egrad$ at $T/2$. One node with two AMD EPYC 9655 processors.}
-  \label{tab:amr-balance}
-  \small\setlength{\tabcolsep}{4pt}
-% BEGIN GENERATED TABLE amr_balance (data/tables/amr_balance.tex)
-\begin{tabular}{lrrrrrrr}
-\toprule
-case & $N_f$ & ranks & redistributions & largest change & \multicolumn{2}{c}{wall clock (s)} & speed-up \\
-\cmidrule(lr){6-7}
- & & & & (relative) & without & with & \\
-\midrule
-deformation flow (kinematic) & $128$ & $16$ & $63$ & $0$ & $1906$ & $1155$ & $1.65$ \\
-stationary droplet & $60$ & $16$ & $0$ & $5.8\times10^{-6}$ & $599$ & $534$ & $1.12$ \\
-oscillating droplet & $60$ & $16$ & $0$ & $2.0\times10^{-8}$ & $684$ & $577$ & $1.19$ \\
-translating droplet & $60$ & $16$ & $3$ & $8.3\times10^{-7}$ & $730$ & $511$ & $1.43$ \\
-translating droplet & $104$ & $48$ & $8$ & $1.8\times10^{-6}$ & $3548$ & $1208$ & $2.94$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE amr_balance
+  \caption{Droplets with the configuration of \cref{tab:method}: the errors on the adapted mesh
+    with the observed order (least-squares slope over the three meshes), and the ratio adapted /
+    uniform with the mean number of cells of the adapted mesh relative to the uniform mesh (in
+    parentheses): $R = \SI{1}{mm}$ in a cube of $\SI{6}{mm}$, $N_f$ finest cells along an edge,
+    two levels, 16 processes.}
+  \label{tab:droplets}
+  \footnotesize
+% BEGIN GENERATED TABLE droplets_stationary (data/tables/droplets_stationary.tex)
+%
+% END GENERATED TABLE droplets_stationary
+\par\smallskip
+% BEGIN GENERATED TABLE droplets_oscillating (data/tables/droplets_oscillating.tex)
+%
+% END GENERATED TABLE droplets_oscillating
+\par\smallskip
+% BEGIN GENERATED TABLE droplets_translating (data/tables/droplets_translating.tex)
+%
+% END GENERATED TABLE droplets_translating
 \end{table}
-
-Load balancing does not change the result of the deformation flow at all, after $63$
-redistributions. In the droplets, the errors change by at most $6\times10^{-6}$ relative. The stationary and the oscillating droplet
-are redistributed only in the initial adaptation, and that redistribution alone makes them
-$1.12$ and $1.19$ times faster. The translating droplet on 48 processes is redistributed eight times as its band
-moves, and it is $2.94$ times faster with load balancing.
 % Conclusions and outlook, acknowledgements, data availability. Written by the main author
 % from the tables of sec_verification.tex; no number here that is not in a table.
 \section{Conclusions and outlook}\label{sec:conclusions}
@@ -2302,7 +2078,7 @@ boundary faces, edges and corners, transported as additional unknowns, give the 
 domain boundary data on both sides of their departure points. With them, the translation through an outflow boundary remains exact for a quadratic function, and the error of a rotation along the walls is of second order in the time step, whereas the fit with the standard boundary data, tested with the Gauss gradient of the velocity, does not converge with the time step.
 
 On adapted meshes, the same polynomial is computed as on the uniform mesh wherever it enters the
-curvature, because the band of the finest cells holds every cell that the surface tension force
+curvature, because the band of the finest cells holds every cell that the surface-tension force
 reads and the cells that their fits read. The fit at a change of the cell size and the transfer
 to new cells reproduce a quadratic level-set function, and with the wall treatment, refinement
 and coarsening leave the error of an oscillating translation unchanged. Coupled with the
