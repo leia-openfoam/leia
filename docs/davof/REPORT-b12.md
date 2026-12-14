@@ -61,3 +61,45 @@ the log has it.
 
 If PB12-1 and PB12-2 hold and the time ratios are within PB12-3, `nAlphaBounds 12` is
 recommended to Tomislav as the setting of both rows. Otherwise the table is information.
+
+## Verdicts (2026-12-15, tables in REPORT-b12-tables.md, aec30bb5, library dbf0bdea)
+
+The round was interrupted by a usage limit on 2026-12-13 after jobs J1 to J3 and finished on
+2026-12-15 with the two timing jobs. 88 runs, every fvSolution diff shows only nAlphaBounds.
+
+- PB12-1 held: with twelve passes both rows are bounded on every planar-faced case. The
+  largest remaining exception is min alpha -3.9e-9 (KCXL12) and -2.4e-9 (PLIC12) on S3_N64 at
+  Co 0.5. Every other undershoot and every overshoot is at 1e-13 or below (with six passes:
+  KCXL down to -8.3e-5 and up to 4.4e-5, plicRDF down to -4.1e-5 and up to 2.4e-4).
+- PB12-2 held: E_shape KCXL12 / KCXL is 1.000 to within 1e-6 on the planar-faced cases without
+  a thin filament, 0.987 to 1.0002 on the perturbed meshes, 0.980 on M1_2D_N128. KCXL12 is
+  below PLIC12 in all 28 cases (0.318 to 0.958). The band of M1_2D_N128 narrows from 0.664 to
+  0.709 (six passes, spread 6.8 %) to 0.677 to 0.695 (twelve passes, 2.7 %). M1_2D_N64 does
+  not change in any digit.
+- PB12-3: KCXL12 / KCXL 1.0035 and 1.0071 held. PLIC12 / PLIC6 0.987 held on S3_N64 and 1.038
+  on D_N64, above my 1.03, with PLIC12's three repeats between 67.8 and 83.2 s on a shared
+  node. That clause is not decided by this measurement.
+- PB12-4 held: on the perturbed meshes max alpha - 1 stays between 2e-3 and 1.2e-2 for both
+  rows (KCXL12 / KCXL 0.72 to 1.68, PLIC12 / PLIC6 0.75 to 1.16). The undershoots of the
+  perturbed cases go to round-off with twelve passes. The mass error of the perturbed cases
+  changes by at most 14 %, the plane counts by at most 5 %.
+- Same-job time KCXL / PLIC6 at N 64 on 8 ranks of a shared node, medians of three: 0.648
+  (shear 3D, Co 0.5) and 0.770 (deformation 3D, Co 0.5).
+- PN1 held in the main: the end L1 normal error of KCXL is below plicRDF's on all 3D N 64 and
+  N 128 cases (0.70 to 0.96) and above it on D2_T2 (1.13, 1.47), D2_T4_N128 (1.18), D_N32
+  (1.09, 1.06), M2_D_pert_N32 (1.03) and M1_2D_N128 (1.01). Not as predicted: D2_T4_N64 is
+  below (0.82). Over all 35 cases KCXL is below plicRDF in 28. Orders of the L1 normal error
+  between rungs: shear 3D 1.09 and 1.40 (plicRDF 1.08 and 1.28), deformation 3D 0.67 and 1.44
+  (0.20 and 1.67), shear 2D T = 8 0.80 and 2.23 (0.86 and 1.76).
+- New defect found by Part N (not predicted): in the resolved short-period 2D cases the DAVOF
+  rows K, KCX and KCXL have a maximum normal error of 2.0, that is a cell whose normal is
+  reversed, where plicRDF's maximum is 0.11 to 0.24. On D2_T2_N128 the L2 norm gives
+  0.1475^2 x 186 = 4.05, the contribution of exactly one cell with error 2. Without that cell
+  the L1 error would be 0.0166 against plicRDF's 0.0241. The DAVOF rows hold one to four more
+  planes than plicRDF in these cases. This goes to an investigation of its own.
+- The centroid columns (LCentreDiff*) hold values of 10 to 1e4 in a unit domain. They are not
+  a distance as written and are not used.
+
+Judgement by the decision rule: PB12-1 and PB12-2 hold and KCXL's time ratio is within
+PB12-3. `nAlphaBounds 12` is recommended to Tomislav as the setting of both rows. Not run with
+twelve passes for KCXL: the 3D N 128 rung and the dam break.
