@@ -111,27 +111,20 @@
 
 \begin{abstract}
 The level-set method describes the interface of a two-phase flow as the zero level set of a
-function $\ls$. The transport distorts the gradient of $\ls$, and a reinitialization that
-restores a signed distance adds a differential equation with its own parameters. We propose
-a semi-Lagrangian transport for the unstructured finite volume method that evaluates, at the
-departure point of each cell center, a quadratic polynomial fitted by weighted least squares to
-the $26$ point neighbors of the cell. On cubic cells, the fit is one fixed matrix. The same
-polynomial provides the curvature, so that a quadratic level-set function can replace the
-signed distance, and we solve no reinitialization equation. At the domain boundary, we transport the
-values of $\ls$ on the boundary faces, edges and corners as additional unknowns. For dynamic
-adaptive mesh refinement, the interface stays in a band of the finest cells whose width follows
-from the stencils of the surface-tension force, and the fit at a change of the cell size and
-the transfer of $\ls$ to new cells are exact for a quadratic $\ls$. On uniform cubic meshes, the
-translation of a quadratic level-set function through an outflow boundary is exact to the
+function $\ls$. We propose a semi-Lagrangian transport of $\ls$ for the unstructured finite
+volume method that evaluates, at the departure point of each cell center, a quadratic polynomial
+fitted by weighted least squares to the $26$ point neighbors of the cell. On cubic cells, the fit
+is one fixed matrix. The polynomial reproduces a quadratic $\ls$, and its derivatives at the
+foot point on the interface give the curvature, so that a quadratic level-set function replaces
+the signed distance and we solve no reinitialization equation. At the domain boundary, the
+values of $\ls$ on the boundary faces, edges and corners are transported as additional unknowns.
+On dynamically adapted meshes, the cells that the surface-tension force reads stay in a band of
+the finest cells, and the fit at a change of the cell size and the transfer of $\ls$ to new
+cells reproduce a quadratic $\ls$. Every verification case uses one configuration of the method.
+The translation of a quadratic level-set function through an outflow boundary is exact to the
 precision of the written fields, and the shape error in a shear flow that crosses the boundary
-converges with second order. On adapted meshes, coarsening does not change the error of an
-oscillating translation, and in a deformation flow the adapted mesh without coarsening equals
-the uniform mesh of its finest cells, while coarsening increases the error at the end of the
-reversed flow by up to a factor of $1.77$. Coupled with the two-phase Navier--Stokes equations
-in \OF{}, a stationary and an oscillating droplet on adapted meshes reproduce the errors of the
-uniform mesh within $0.1\,\%$ with $23$ to $41\,\%$ of its cells, and load balancing leaves the
-results unchanged. The implementation is available as an \OF{} module at
-\url{https://github.com/leia-openfoam/leia}.
+converges with second order. \TBD{abstract AMR and droplet results} The implementation is
+available as an \OF{} module at \url{https://github.com/leia-openfoam/leia}.
 \end{abstract}
 
 \begin{keyword}
@@ -228,9 +221,8 @@ statement:
     follows from the stencils of the surface-tension force and a measured guard, and away from
     the walls the fit at a change of the cell size and the transfer of $\ls$ and of the
     velocity to new cells are exact for quadratic fields.
-  \item[(vi)] Coupled with the two-phase Navier--Stokes equations in \OF{}, the adapted mesh
-    reproduces the errors of the uniform mesh of its finest cells for a stationary and an
-    oscillating droplet, also with dynamic load balancing.
+  \item[(vi)] Coupled with the two-phase Navier--Stokes equations in \OF{}, the quadratic
+    level-set function with the curvature at the foot point \TBD{contribution vi}.
 \end{enumerate}
 
 For the sake of conciseness, this work covers meshes of cubes, static and adapted, for

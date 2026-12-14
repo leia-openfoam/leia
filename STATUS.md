@@ -10556,5 +10556,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    studies. DEVIATION from the pre-registration: D2 compares the curvature error at T with its
    value at t = 0; with the quadratic level set the t = 0 value is the exactness of the fit
    (1.3e-7 relative), so the ratio says nothing, and the decision compares the absolute errors at T.
-6. **Lichtenberg not used**: the AMR clone there is at an old commit without the blastAMR fix, and
-   the slowness of the last coupled runs there (130-180 s per step, item 11.47-16) is unexplained.
+6. **Lichtenberg for the static-mesh runs** (clone `leia-kappa`, rebuilt at 60117359, job
+   58639042; ids in its `.my_jobs`): qvDeformation, qvDeformationN256 (96 ranks, slurm-fat),
+   qvRotationN72/N102/N144, qvRotationDtIdentity (drivers 58639067-72, staggered by one minute,
+   the concurrent-start race), and the uniform droplets qvDrop{Stat,Osc,Trans}UniN{80,60}
+   (58639538-43). The static-mesh kinematic runs run at the expected speed.
+7. **Likely cause of the slow coupled AMR runs on Lichtenberg (HYPOTHESIS)**: the blastAMR build
+   there (`$HOME/OpenFOAM/blastAMR-v2606`) is at 9c4f667 and lacks the fix e0c8e00 (FE: 89675c7,
+   "update once per distinct time index"), which every FE run has. Without it the mesh may
+   update in every outer corrector. Those runs are therefore also a different method. A separate
+   fixed build (`blastAMR-v2606-fix`, job 58639101) FAILED (mpi.h not found, mpicc PMIx symbol
+   error in the build job's module environment); the three adapted-deformation drivers that
+   depended on it (58639114-16) launched against no library, failed at the solver launch, were
+   cancelled by id and moved aside (`_VOID_blastAMRbuildFailed_2026-12-15`). The adapted runs
+   stay on the FE host.
+8. **FE follow-up chains** (waiters qv-wC2, qv-wD2, qv-wAB2 in `jobs.tsv`): after the decision
+   runs, the adapted deformation B16B32 with and without coarsening, the droplet ladders
+   qvDrop*AmrN60, *AmrN104 (translating on 32 ranks) and the balance controls, all with the
+   PROVISIONAL curvature cellFootPointEvaluatedFace (started before D4 to fit the 8 hours; void
+   if D4 selects the per-face arm). The adapted deformation at N_f = 256 (B64) does not fit.
