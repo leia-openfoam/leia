@@ -73,6 +73,8 @@ Foam::davofNormalModels::ringLinear::ringLinear
     convexOpposed_(dict.getOrDefault<Switch>("ringLinearConvexOpposed", Switch(false))),
     limit_(dict.getOrDefault<Switch>("ringLinearLimit", Switch(false))),
     diagCells_(dict.getOrDefault<Switch>("ringLinearDiagCells", Switch(false))),
+    diagFlip_(dict.getOrDefault<Switch>("ringLinearDiagFlip", Switch(false))),
+    diagFlipAll_(dict.getOrDefault<Switch>("ringLinearDiagFlipAll", Switch(false))),
     zonePlus_(),
     lastPass_(0),
     countersLocal_(false),
@@ -149,6 +151,11 @@ Foam::davofNormalModels::ringLinear::ringLinear
     if (diagCells_)
     {
         Info<< "davof: ringLinear diag cells on (one NEGW line per cell with a negative weight)" << endl;
+    }
+
+    if (diagFlip_)
+    {
+        Info<< "davof: ringLinear diag flip on (one FLIPC line per cell with n . grad alpha < 0)" << endl;
     }
 }
 
@@ -276,7 +283,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     const volScalarField& alpha1 = scheme_.alpha1();
     Map<scalar> mapA;
     Map<vector> mapCC;
-    if (gradAlpha_)
+    if (gradAlpha_ || diagFlip_)
     {
         mapA = exchange.getDatafromOtherProc(zone, alpha1);
         mapCC = exchange.getDatafromOtherProc(zone, mesh_.C());
@@ -318,6 +325,11 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
     const scalar tNow = mesh_.time().value();
     const bool convexActive =
         convex_ && tNow >= convexFrom_ && tNow < convexUntil_;
+    // ringLinearDiagFlip: the branch (1 gradient of alpha, 2 fit), the limit
+    // factor and the member count of every interface cell
+    labelList branchDiag(diagFlip_ ? labels.size() : 0, Zero);
+    labelList nMemDiag(diagFlip_ ? labels.size() : 0, Zero);
+    scalarField thetaDiag(diagFlip_ ? labels.size() : 0, scalar(-1));
     profilingTrigger pL("ringLinear::fit::loop");
 
     forAll(labels, i)
@@ -351,6 +363,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
                 {
                     nNew[i] = g/gMag;
                     ++nGrad;
+                    if (diagFlip_) branchDiag[i] = 1;
                     continue;
                 }
             }
@@ -552,9 +565,145 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
 
         const scalar aMag = mag(a);
         nNew[i] = (aMag > 0) ? a/aMag : vector(Zero);
+        if (diagFlip_)
+        {
+            branchDiag[i] = 2;
+            nMemDiag[i] = ms.size();
+            thetaDiag[i] = theta;
+        }
     }
 
     pL.stop();
+
+    if (diagFlip_)
+    {
+        // Print only (inv-flipnormal): the normal of every interface cell
+        // against the least-squares gradient of alpha over its ring. The
+        // normal points into the liquid (m_k = sum_f alpha_f S_f^out, the
+        // gradient branch takes +grad alpha), so n . grad alpha < 0 is a
+        // reversed normal. A cell without a model normal keeps m_k
+        // (davofNormalModel::select, noNormalFallback keep): branch 3.
+        const reconstruction::davof& sch = scheme_;
+        const vectorField& mA = scheme_.areaNormal().primitiveField();
+        const scalarField& Vc = mesh_.V();
+        const vectorField& Sf = mesh_.faceAreas();
+        const labelUList& own = mesh_.faceOwner();
+        const cellList& cellFaces = mesh_.cells();
+        const bool all = diagFlipAll_ && mesh_.time().writeTime();
+        label nPl = 0, nOpp = 0, nOppG = 0, nOppF = 0, nOppK = 0, nKeptAll = 0;
+        label nOppReg = 0, nOppSl = 0, nOppMist = 0, nOppRing = 0, nGZero = 0;
+        scalar volLiq = 0, volMinor = 0;
+        DynamicField<vector> dcs(100);
+        DynamicField<scalar> das(100);
+        forAll(labels, i)
+        {
+            const label celli = labels[i];
+            const vector mk = mA[celli];
+            const scalar mkMag = mag(mk);
+            vector nFin = nNew[i];
+            label br = branchDiag[i];
+            if (!(mag(nFin) > 0))
+            {
+                if (!(mkMag > 0)) continue;     // no normal: no plane
+                nFin = mk/mkMag;
+                br = 3;
+                ++nKeptAll;
+            }
+            ++nPl;
+            dcs.clear();
+            das.clear();
+            scalar aMin = GREAT, aMax = -GREAT;
+            vector mOthers(Zero);
+            for (const label gblIdx : stencil[celli])
+            {
+                const scalar aj = exchange.getValue(alpha1, mapA, gblIdx);
+                dcs.append(exchange.getValue(mesh_.C(), mapCC, gblIdx));
+                das.append(aj);
+                aMin = min(aMin, aj);
+                aMax = max(aMax, aj);
+                mOthers += exchange.getValue(mInterface_, mapM, gblIdx);
+            }
+            mOthers -= mInterface_[celli];
+            dcs -= C[celli];
+            const vector gA = lsGrad.grad(dcs, das);
+            const scalar gAMag = mag(gA);
+            const bool gOk = (gAMag > 0 && gAMag < ROOTVGREAT);
+            const scalar hc = Foam::cbrt(Vc[celli]);
+            const scalar ac = alpha1[celli];
+            const scalar aMinor = min(ac, 1 - ac);
+            const scalar nFinMag = mag(nFin);
+            scalar cosG = 0;
+            if (gOk) { cosG = (nFin & gA)/(nFinMag*gAMag); } else { ++nGZero; }
+            const scalar moMag = mag(mOthers);
+            const scalar cosR =
+                (moMag > 0) ? (nFin & mOthers)/(nFinMag*moMag) : scalar(0);
+            const scalar cosMG =
+                (mkMag > 0 && gOk) ? (mk & gA)/(mkMag*gAMag) : scalar(0);
+            const bool opp = (cosG < 0);
+            if (cosR < 0) ++nOppRing;
+            if (opp)
+            {
+                ++nOpp;
+                if (br == 1) { ++nOppG; } else if (br == 2) { ++nOppF; } else { ++nOppK; }
+                if (aMinor >= 1e-3) { ++nOppReg; }
+                else if (aMinor >= 1e-6) { ++nOppSl; }
+                else { ++nOppMist; }
+                volLiq += ac*Vc[celli];
+                volMinor += aMinor*Vc[celli];
+            }
+            if (opp || cosR < 0 || br == 3 || all)
+            {
+                Pout<< "FLIPC " << mesh_.time().timeIndex() << ' ' << tNow
+                    << ' ' << celli
+                    << ' ' << C[celli].x() << ' ' << C[celli].y() << ' ' << C[celli].z()
+                    << ' ' << ac << ' ' << 1 - ac << ' ' << br
+                    << ' ' << stencil[celli].size()
+                    << ' ' << aMin << ' ' << 1 - aMax
+                    << ' ' << nMemDiag[i] << ' ' << thetaDiag[i]
+                    << ' ' << mkMag/sqr(hc) << ' ' << cosMG << ' ' << cosG
+                    << ' ' << cosR << ' ' << (gOk ? gAMag*hc : scalar(0))
+                    << ' ' << (sch.explicitCut_[i] ? 1 : 0)
+                    << ' ' << nFin.x()/nFinMag << ' ' << nFin.y()/nFinMag
+                    << ' ' << nFin.z()/nFinMag << " R";
+                forAll(dcs, j)
+                {
+                    Pout<< ' ' << dcs[j].x()/hc << ' ' << dcs[j].y()/hc
+                        << ' ' << dcs[j].z()/hc << ' ' << das[j]
+                        << ' ' << 1 - das[j];
+                }
+                Pout<< " F";
+                for (const label facei : cellFaces[celli])
+                {
+                    if (!sch.hasValue_[facei]) continue;
+                    const scalar sgn = (own[facei] == celli) ? 1 : -1;
+                    const vector no = sgn*Sf[facei]/mag(Sf[facei]);
+                    Pout<< ' ' << no.x() << ' ' << no.y() << ' ' << no.z()
+                        << ' ' << sch.faceFraction(facei);
+                }
+                Pout<< endl;
+            }
+        }
+        reduce(nPl, sumOp<label>());
+        reduce(nOpp, sumOp<label>());
+        reduce(nOppG, sumOp<label>());
+        reduce(nOppF, sumOp<label>());
+        reduce(nOppK, sumOp<label>());
+        reduce(nKeptAll, sumOp<label>());
+        reduce(nOppReg, sumOp<label>());
+        reduce(nOppSl, sumOp<label>());
+        reduce(nOppMist, sumOp<label>());
+        reduce(nOppRing, sumOp<label>());
+        reduce(nGZero, sumOp<label>());
+        reduce(volLiq, sumOp<scalar>());
+        reduce(volMinor, sumOp<scalar>());
+        Info<< "davof: ringLinear flip: t " << tNow << " planes " << nPl
+            << " opposed " << nOpp << " grad " << nOppG << " fit " << nOppF
+            << " kept " << nOppK << " reg " << nOppReg << " sliver " << nOppSl
+            << " mist " << nOppMist << " liquidVol " << volLiq
+            << " minorVol " << volMinor << " oppRing " << nOppRing
+            << " gzero " << nGZero << " keptAll " << nKeptAll << endl;
+    }
+
     n = nNew;
     nYZero_ = nYZero;
     nNegWeight_ = nNegWeight;

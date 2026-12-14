@@ -27,6 +27,8 @@ License
 #include "implicitFunction.H"
 #include "mathematicalConstants.H"
 #include "davofInit.H"
+#include "gaussGrad.H"
+#include "linear.H"
 
 
 
@@ -185,6 +187,19 @@ void Foam::reconstructionError::calcError
     scalar sumP = 0, sumP2 = 0, maxP = 0;
     label nLocal = 0;
 
+    // printCells (default false, inv-flipnormal, print only): one RECCELL
+    // line per cell with a plane (Pout): the error d = |n - n_exact| and
+    // n . grad alpha / |grad alpha| with the Gauss linear gradient of alpha
+    const bool printCells = dict.getOrDefault<bool>("printCells", false);
+    const volScalarField* alphaPtr = nullptr;
+    tmp<volVectorField> tgradA;
+    if (printCells)
+    {
+        alphaPtr = &mesh_.lookupObject<volScalarField>(dict.get<word>("field"));
+        tmp<surfaceScalarField> taf(linearInterpolate(*alphaPtr));
+        tgradA = fv::gaussGrad<scalar>::gradf(taf(), "reconstructionError:gradAlpha");
+    }
+
     forAll(normal,cellI)
     {
         if(mag(normal[cellI]) != 0)
@@ -211,6 +226,26 @@ void Foam::reconstructionError::calcError
            sumP += dp;
            sumP2 += dp*dp;
            maxP = max(maxP, dp);
+
+           if (printCells)
+           {
+               const vector gA = tgradA()[cellI];
+               const scalar gAMag = mag(gA);
+               const scalar ac = (*alphaPtr)[cellI];
+               const point& cc = mesh_.C()[cellI];
+               Pout<< "RECCELL " << mesh_.time().timeIndex() << ' ' << cellI
+                   << ' ' << cc.x() << ' ' << cc.y() << ' ' << cc.z()
+                   << ' ' << ac << ' ' << 1 - ac << ' ' << diff
+                   << ' ' << normalCellI.x() << ' ' << normalCellI.y()
+                   << ' ' << normalCellI.z()
+                   << ' ' << exactNormal.x() << ' ' << exactNormal.y()
+                   << ' ' << exactNormal.z()
+                   << ' ' << centreCellI.x() << ' ' << centreCellI.y()
+                   << ' ' << centreCellI.z()
+                   << ' ' << ((gAMag > 0) ? (normalCellI & gA)/gAMag : scalar(0))
+                   << ' ' << mag(normal[cellI])
+                   << ' ' << dp << endl;
+           }
         }
     }
 

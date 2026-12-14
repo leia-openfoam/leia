@@ -210,6 +210,16 @@ class ringLinear
         //  one line per interface cell with a negative weight (Pout)
         bool diagCells_;
 
+        //- ringLinearDiagFlip (default false, inv-flipnormal, print only):
+        //  one line per reconstruction with the count of the interface cells
+        //  whose normal is opposed to the least-squares gradient of alpha
+        //  over the ring (n . grad alpha < 0, the normal points into the
+        //  liquid), and one FLIPC line per such cell (Pout).
+        //  ringLinearDiagFlipAll: at write times a FLIPC line for every
+        //  interface cell with a normal
+        bool diagFlip_;
+        bool diagFlipAll_;
+
         //- The cells the kept exchange pattern was set up for
         boolList zonePlus_;
 
