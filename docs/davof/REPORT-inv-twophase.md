@@ -344,3 +344,87 @@ gates of a key (bit-identical when off, S3_N32, D_N64, M1_2D_N64 over four rank 
 break ensemble) need about ten jobs and do not fit the remaining budget of about four. In that
 case the report names the rule and the test, and stops. If W1 is falsified and W2 to W4 hold,
 the report recommends no variant.
+
+## Addendum 3 (2026-12-15, about 00:50, before the jobs of round 3): first verdicts of round 2, hypothesis H-S, round 3
+
+Jobs of round 2: 58638749 (X_w, mpse0011), 58638750 (P_m3, mpse0013), 58638751 (X_m3, mpse0041).
+The three nodes were slower than mpse0001 (window 2 of the KCXL row 259 to 262 s of execution
+time against 165 to 178 s). X_w and X_m3 COMPLETED. P_m3 reached the time limit of 30 minutes in
+window 3 or 4. It is run on with `cont.sbatch`: the windows after the last stored window end
+start again from the stored state, as in the protocol, and the partial log is kept aside as
+`log.partial.<n>`. This is the finishing of a member and no new design.
+
+- **W0 held.** X_w has 392 / 839 / 1349 / 667 steps and 156 138 p_rgh iterations, the counts of
+  X_e0 and of round KCXL's DKCXL, on another node. The second read-out does not change the run.
+- X_m3: 392 / 828 / 1419 / 743 = 3382 steps, 166 920 p_rgh iterations (49.36 per step). The KCXL
+  ensemble is now 3247, 3179, 3342, 3382.
+- **W2 held.** Kinetic energy of the cells with alpha <= 1e-6 at the gas density, time mean over
+  0.2 to 0.32 s: 24.67 mJ (P_m3) against 28.81 (X_m3, 1.168) and 28.63 (X_w, 1.160). The cells with
+  1e-6 < alpha < 0.01 hold 0.44 to 0.48 mJ at the mixture density. The excess is kinetic energy of
+  gas.
+- **W3 falsified, with the opposite sign.** The largest y of the cells with alpha > 0.5 right of
+  the obstacle is 7.1, 7.5 and 8.3 mm LOWER in X_m3 than in P_m3 in the bins 0.24, 0.26, 0.28 s
+  (0.3708 against 0.3779 m, 0.4175 against 0.4250, 0.4598 against 0.4681). X_w equals X_m3 within
+  0.5 mm. The largest x agrees within 0.3 mm, the liquid volume in the tongue region within
+  0.2 % (600.4e-6 against 599.2e-6 m^3 in the bin 0.24 s). The tongue of the KCXL row is not ahead.
+  This part of M1 ("the connected structures reach further") is wrong.
+- Thin liquid before the impact (MEASURED, time mean over 0.2 to 0.32 s, X_m3 and X_w over P_m3):
+  cells in [0.01, 0.99] with no alpha > 0.99 within one face ring 1.208 and 1.210 (825 against
+  683), their liquid volume 1.732 and 1.726. With no alpha > 0.99 within two face rings: cells
+  4.08 and 4.05 (223 against 55), liquid volume 5.42 and 5.40 (23.5e-6 against 4.3e-6 m^3). In the
+  tongue region the KCXL row holds 1.037 of the cells in [0.01, 0.99] and 0.977 of the cells above
+  0.99 at the same liquid volume.
+- W1 and W4 need the complete P_m3 and are judged after its continuation.
+
+### Hypothesis H-S (mine, HYPOTHESIS, weight 0.5)
+
+The solver takes the surface tension force from `interfaceProperties` (curvature from the
+gradient of alpha, solver-source fact 4). Liquid that is thinner than two cells has no resolved
+curvature, and the force on it drives velocities in the gas, whose density is 1 kg/m^3. The
+velocity scale sqrt(sigma / (rho_gas h)) is 3.3 m/s for sigma 0.07 N/m and h 6.35 mm, the size of
+the largest gas speeds before the impact (4.3 to 4.6 m/s). The KCXL row holds 1.7 times (one
+ring) to 5.4 times (two rings) the liquid volume in thin liquid before the impact. H-S: the
+excess of the gas kinetic energy (1.16), of the final corrector's iterations (1.087) and of the
+steps of the impact bin (203 against 169) is driven by the surface tension force on thin
+liquid. The alternative (M1 without the tongue): the gas is displaced by the liquid itself, and
+the excess does not depend on sigma.
+
+### Round 3 (1 job with both rows one after the other on the same node, 8 ranks, to 0.5 s)
+
+| Row | Reconstruction | sigma | Windows | Read-out |
+|---|---|---|---|---|
+| P_s0 | plicRDF | 0 | 0.26, 0.5 | tpFO + tpFO2 |
+| X_s0 | KCXL | 0 | 0.26, 0.5 | tpFO + tpFO2 |
+
+One variable against P_e0 and X_e0 (and X_w, P_m3 for the second read-out): `sigma 0;` in
+`constant/transportProperties`, set by `foamDictionary`. The audit of `tp.sbatch` prints the
+difference. The comparison uses the phase in which the members of one row agree (0.2 to 0.32 s)
+and the impact bin, in which the two ensembles are separated (steps 167 to 178 against 190 to
+212, largest gas speed 34.7 to 35.6 m/s against 45.1 to 54.7 m/s).
+
+Predictions (H-S):
+
+- **S1**: kinetic energy of the cells with alpha <= 1e-6, time mean over 0.2 to 0.32 s, X_s0 over
+  P_s0 below 1.05 (with sigma 0.07: 1.16). Falsifier: at least 1.10.
+- **S2**: final corrector iterations per step in 0.2 to 0.32 s, X_s0 over P_s0 below 1.03 (with
+  sigma 0.07: 1.087). Falsifier: at least 1.06.
+- **S3**: impact bin 0.32 to 0.34 s: steps of X_s0 over P_s0 below 1.07 (with sigma 0.07: 1.20 in
+  the ensemble means), largest gas speed (bin mean of the step maxima) below 1.15 (1.47).
+  Falsifier: steps at least 1.12 and gas speed at least 1.30.
+- **S4** (the state stays, its consequence goes): the liquid volume in thin liquid (two rings)
+  of X_s0 stays at least 3 times P_s0's in 0.2 to 0.32 s. Falsifier: below 1.5. Then sigma changes
+  the transported state itself and S1 to S3 do not separate the two readings.
+
+Read without a prediction: the change of P_s0 against P_e0 and P_m3 in the same quantities (how
+much of plicRDF's own gas kinetic energy and iterations is driven by the surface tension
+force), and the steps of 0.36 to 0.5 s.
+
+How a prediction could hold for the wrong reason: S1 to S3 compare single runs. Admissible for
+0.2 to 0.32 s, where the members of a row agree within 1 % in these quantities, and for the
+impact bin only against the measured member ranges. A run without surface tension is a
+diagnostic of the mechanism and no proposed set-up.
+
+Decision rule: if S1 to S3 hold, the mechanism lies in the coupling (the curvature of
+`interfaceProperties` on thin liquid) and not in a rule of the DAVOF reconstruction. Then no
+key in leia is tested here. The report names the candidates that need Tomislav's decision. If
+S1 to S3 are falsified, H-S is wrong and the excess is carried by the displacement of the gas.
