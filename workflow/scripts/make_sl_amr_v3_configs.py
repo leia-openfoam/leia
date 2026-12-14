@@ -189,6 +189,21 @@ def main(check=False):
                                  "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel",
                                  ns(curv, p), DECISION_HEADER,
                                  setfields="-alphaName alpha.water"))
+    # ---------------------------------------------------------------- droplet ladders
+    if CURVATURE is not None:
+        for case, (tag, prob) in DROP_PROBLEM.items():
+            for n, adapted in (("60", True), ("104", True), ("60", False), ("80", False)):
+                mesh = "Amr" if adapted else "Uni"
+                p = dict(prob, N_CELLS=n)
+                written.append(write(
+                    f"qvDrop{tag}{mesh}N{n}", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                    16, "parallel", ns(CURVATURE, p, adapted=adapted),
+                    f"""The droplet ladder of the method (curvature {CURVATURE}, adopted by the decision runs
+qvDrop*N80*). Rungs N = 60, 80, 104 on the adapted mesh (N = 80: qvDrop{tag}N80<arm>), the
+uniform mesh at N = 60 and 80 (DYNAMIC_MESH staticMesh is the arm token).
+PREDICTION: adapted / uniform within 1 % in every gated metric at N = 60 and 80; observed
+order of the shape error and of the curvature error over the adapted ladder at least 1.5.""",
+                    setfields="-alphaName alpha.water", runtime=900))
     # ---------------------------------------------------------------- kinematic
     written.append(write(
         "qvTranslationExactSerial", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 1, "serial",

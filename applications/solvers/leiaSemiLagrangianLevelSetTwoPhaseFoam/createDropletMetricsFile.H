@@ -135,5 +135,10 @@ if (Pstream::master())
         << "spuriousDispPerStepOverH,"
         // |grad psi| - 1, volume-weighted L2, over the cells with |psi|/|grad psi|
         // below 2 cbrt(V_c): a band that does not depend on the narrow band (2026-12-03)
-        << "gradPsiL2ErrorDistBand" << nl;
+        << "gradPsiL2ErrorDistBand,"
+        // The face curvature that the force uses (the registered face field of the
+        // foot-point deliveries, else the interpolate of kappa), |Sf|-weighted over the
+        // CSF-active faces: L2 error against the exact curvature, mean, standard
+        // deviation (2026-12-15).
+        << "kErrL2ForceFaces,kappaMeanForceFaces,kappaStdDevForceFaces" << nl;
 }

@@ -325,6 +325,77 @@
     // The same statistic on the FACES the force is assembled on, |Sf|-weighted
     // over the CSF-active set -- the closest available analogue of "along the
     // interface", since the force consumes face values.
+    // faceKappaStats(kappaF) -> (mean, standard deviation, L2 error against the exact
+    // droplet curvature), |Sf|-weighted over the CSF-active faces; every rank calls it.
+    auto faceKappaStats = [&](const surfaceScalarField& kappaF) -> FixedList<scalar, 3>
+    {
+        const scalarField& kf = kappaF.primitiveField();
+        const scalarField& aSf = mesh.magSf().primitiveField();
+        scalar wSum = 0, wK = 0, wK2 = 0, wE2 = 0;
+        forAll(snIi, f)
+        {
+            if (mag(snIi[f]) <= 1e-8*snMx) { continue; }
+            wSum += aSf[f]; wK += aSf[f]*kf[f]; wK2 += aSf[f]*kf[f]*kf[f];
+            wE2 += aSf[f]*sqr(kf[f] - kappaExactDrop);
+        }
+        forAll(mesh.boundary(), patchi)
+        {
+            const fvPatch& fvp = mesh.boundary()[patchi];
+            if
+            (
+                !isA<processorFvPatch>(fvp)
+             || !refCast<const processorFvPatch>(fvp).procPolyPatch().owner()
+            )
+            {
+                continue;
+            }
+            const scalarField& snP = snA.boundaryField()[patchi];
+            const scalarField& kfP = kappaF.boundaryField()[patchi];
+            const scalarField& aP = mesh.magSf().boundaryField()[patchi];
+            forAll(snP, i)
+            {
+                if (mag(snP[i]) <= 1e-8*snMx) { continue; }
+                wSum += aP[i]; wK += aP[i]*kfP[i]; wK2 += aP[i]*kfP[i]*kfP[i];
+                wE2 += aP[i]*sqr(kfP[i] - kappaExactDrop);
+            }
+        }
+        reduce(wSum, sumOp<scalar>()); reduce(wK, sumOp<scalar>());
+        reduce(wK2, sumOp<scalar>()); reduce(wE2, sumOp<scalar>());
+        FixedList<scalar, 3> s(Zero);
+        if (wSum > 0)
+        {
+            s[0] = wK/wSum;
+            s[1] = Foam::sqrt(max(wK2/wSum - s[0]*s[0], scalar(0)));
+            s[2] = Foam::sqrt(wE2/wSum);
+        }
+        return s;
+    };
+    // The face curvature that the surface tension force USES (2026-12-15): the field
+    // named by surfaceTensionForce.faceCurvatureField if faceCurvatureSource is
+    // registered (the foot-point deliveries), else the interpolate of the cell field.
+    // kErrL2Band and the two columns below score the CELL field kappa, which for the
+    // foot-point deliveries is the curvature of the level set through the cell centre
+    // and not the curvature that the force applies.
+    FixedList<scalar, 3> forceFaceStats(Zero);
+    {
+        const dictionary& stfMD =
+            mesh.solutionDict().subDict("levelSet").subOrEmptyDict("surfaceTensionForce");
+        const word fcSource = stfMD.getOrDefault<word>("faceCurvatureSource", "model");
+        const word fcName = stfMD.getOrDefault<word>("faceCurvatureField", word::null);
+        if
+        (
+            fcSource == "registered"
+         && mesh.foundObject<surfaceScalarField>(fcName)
+        )
+        {
+            forceFaceStats =
+                faceKappaStats(mesh.lookupObject<surfaceScalarField>(fcName));
+        }
+        else
+        {
+            forceFaceStats = faceKappaStats(fvc::interpolate(kappa)());
+        }
+    }
     scalar kStdFaces = 0, kMeanFaces = 0;
     {
         const surfaceScalarField kappaF(fvc::interpolate(kappa));
@@ -504,6 +575,8 @@
             << divUBandL2 << ',' << divUBandLinf << ','
             << divPhiBandL2 << ',' << divPhiBandLinf << ','
             << spuriousDispPerStepOverH << ','
-            << gradPsiL2ErrorDistBand << nl;
+            << gradPsiL2ErrorDistBand << ','
+            << forceFaceStats[2] << ',' << forceFaceStats[0] << ','
+            << forceFaceStats[1] << nl;
     }
 }
