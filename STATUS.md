@@ -10479,3 +10479,22 @@ default, decision log 2026-12-03)
    the stream carries it to the upstream cap. Pre-registered on Lichtenberg:
    `config/slAmr/curvTranslatingLongInlet3D.yaml` (8 mm box, surface 1.5 mm from the inflow, four
    rungs at the cell sizes of the 6 mm ladder; K1 to K4) and `curvTranslatingControlN136.yaml`.
+   **NOT EVALUABLE (MEASURED 2026-12-14):** all five solver jobs (58522010, 58522011, 58522029,
+   58522054, 58522139, 96 cores each) ended with TIMEOUT at 10 h, at t = 0.0004 to 0.0042 s of
+   0.02 s (N = 80: 274 steps, N = 107: 198, N = 139: 94, N = 181: 1254). A step took 130 to 180 s;
+   the same N = 80 droplet takes about 1 s per step on 16 cores of the FE host. The linear
+   solvers converge in 1 to 9 iterations, the build is linux64GccDPInt32Opt. N = 80 and the
+   control N = 136 shared the node mpse0020 (CPU time 36 % of the wall time for N = 80), but
+   N = 107 ran alone on mpse0016 and was as slow. Cause OPEN. K1 to K4 are not evaluated.
+17. **Pre-print version 2 written** (2026-12-14, `docs/sl-amr/sl-amr-article/ms.tex`, supervisor:
+   "write a complete new version with my writing skill, THEN start review"). New sections:
+   dynamic adaptive mesh refinement (band, fit at the level edge, transfer, initial
+   adaptation), coupling to the Navier-Stokes equations, and four verification subsections
+   (oscillating translation, deformation flow on adapted meshes, stationary and oscillating
+   droplets, load balancing). Tables from `workflow/scripts/make_sl_amr_v2_tables.py` (FE host,
+   trees leia-amr-t, leia-amr-x, leia-amr-ff, leia-amr-sg, leia-amr-d, leia-amr-e). The droplet
+   tables are the guard-5 ladders with the per-cell fit (uncachedQuadraticWeightedLeastSquares);
+   the twelve `dropDec*` runs with the unit-cube fit (N = 80) are COMPLETED and not yet read (FE
+   host unreachable on 2026-12-14). The translating droplet is out of version 2 (item 16).
+   OPEN: the blastAMR branch `fix/update-once-per-time-index` (e0c8e00), which every AMR run
+   used, is not on GitHub; the data-availability section names it.

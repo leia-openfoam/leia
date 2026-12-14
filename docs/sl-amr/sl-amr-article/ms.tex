@@ -112,30 +112,30 @@
 The level-set method describes the interface of a two-phase flow as the zero level set of a
 function $\ls$. The transport distorts the gradient of $\ls$, and a reinitialization that
 restores a signed distance adds a differential equation with its own parameters. We propose
-a semi-Lagrangian transport that evaluates, at the departure point of each cell center, a
-quadratic polynomial fitted by weighted least squares to the $26$ point neighbors of the
-cell. On cubic cells, the fit is one fixed matrix. The same polynomial provides the
-curvature, so that a quadratic level-set function can replace the signed distance. The
-volume fraction, which we use as the phase indicator, is computed from a linear
-approximation of $\ls$ in each interface cell. At the
-domain boundary, we transport the values of $\ls$ on the boundary faces, edges and corners
-as additional unknowns, which requires a prescribed $\ls$ at inflow. On uniform cubic
-meshes, the translation of a quadratic level-set function through an outflow boundary is
-exact to the precision of the written fields, and the error of a rigid rotation along the
-walls is of second order in the time step. In a shear flow that crosses the
-domain boundary, computed with this wall treatment, the shape error of a quadratic
-level-set function converges with second order against the exact solution at the largest
-deformation. In a deformation flow, whose thin interfacial sheet meshes with up to $256$
-cells per unit length resolve only partly, the observed orders are $1.3$ to $1.8$. For a sphere and an ellipsoid, the volume
-error converges with second order, and the curvature of the quadratic level-set function
-has a relative error below $10^{-7}$. The two-phase Navier--Stokes equations are stated as
-the model, and their coupled verification is future work. The implementation is
-available as an OpenFOAM module at \url{https://github.com/leia-openfoam/leia}.
+a semi-Lagrangian transport for the unstructured finite volume method that evaluates, at the
+departure point of each cell center, a quadratic polynomial fitted by weighted least squares to
+the $26$ point neighbors of the cell. On cubic cells, the fit is one fixed matrix. The same
+polynomial provides the curvature, so that a quadratic level-set function can replace the
+signed distance, and no reinitialization is solved. At the domain boundary, we transport the
+values of $\ls$ on the boundary faces, edges and corners as additional unknowns. For dynamic
+adaptive mesh refinement, the interface stays in a band of the finest cells whose width follows
+from the stencils of the surface tension force, and the fit at a change of the cell size and
+the transfer of $\ls$ to new cells are exact for a quadratic $\ls$. On uniform cubic meshes, the
+translation of a quadratic level-set function through an outflow boundary is exact to the
+precision of the written fields, and the shape error in a shear flow that crosses the boundary
+converges with second order. On adapted meshes, coarsening does not change the error of an
+oscillating translation, and in a deformation flow the adapted mesh without coarsening equals
+the uniform mesh of its finest cells, while coarsening increases the error at the end of the
+reversed flow by up to a factor of $1.77$. Coupled with the two-phase Navier--Stokes equations
+in \OF{}, a stationary and an oscillating droplet on adapted meshes reproduce the errors of the
+uniform mesh within $0.1\,\%$ with $23$ to $41\,\%$ of its cells, and load balancing leaves the
+results unchanged. The implementation is available as an \OF{} module at
+\url{https://github.com/leia-openfoam/leia}.
 \end{abstract}
 
 \begin{keyword}
 level set \sep semi-Lagrangian \sep two-phase flow \sep least-squares reconstruction \sep
-curvature \sep unstructured finite volume method
+curvature \sep adaptive mesh refinement \sep unstructured finite volume method
 \end{keyword}
 
 \end{frontmatter}
@@ -152,12 +152,14 @@ as the zero level set of a function $\ls(\x,t)$ \citep{osher1988,sussman1994}. A
 flow solver computes the curvature of the interface from the second derivatives of $\ls$,
 and the curvature enters the surface tension force. An error of the curvature is therefore
 an error of a force, and it drives the so-called \emph{spurious currents}
-\citep{francois2006,popinet2018}. In our assessment, three difficulties arise on an
+\citep{francois2006,popinet2018}. In our assessment, four difficulties arise on an
 unstructured finite volume mesh. The transport does not keep $\ls$ a signed distance. A
 \emph{reinitialization} that restores it adds a differential equation with its own
 parameters and can displace the zero level set. An Eulerian transport scheme of order
 higher than two needs cells beyond the face neighbors, also at domain and process
-boundaries.
+boundaries. Finally, the interface is a surface, so that a uniform mesh spends most of its
+cells far from it, and a mesh that is refined near the interface changes the cell size in the
+stencils of the transport and of the curvature.
 
 \citet{osher1988} introduce the level-set method, and \citet{sussman1994} apply it to
 incompressible two-phase flows, with an iteration that maintains $\ls$ as the signed
@@ -182,18 +184,28 @@ accuracy, and \citet{francois2006} discretize the surface tension force
 \citep{brackbill1992} and the pressure gradient so that they balance exactly, which leaves
 the error of the curvature as the source of the spurious velocities of a static drop.
 
+Adaptive meshes concentrate the cells at the interface. \citet{strain1999tree} and
+\citet{min2007} transport the level-set function on quadtree and octree grids, and
+\citet{popinet2009} combines an octree discretization with a balanced-force surface tension
+model and a height-function curvature for the Volume-of-Fluid method. In \OF{}, hexahedral cells
+are refined into eight children, and the library blastAMR \citep{blastamr}, extracted from
+blastFoam \citep{blastfoam}, adds the redistribution of the cells among the processes, i.e.,
+dynamic load balancing.
+
 However, the semi-Lagrangian level-set methods above use the index structure of a regular
 or a tree-based grid, or they store the gradient as an additional unknown, and
 \citet{strain1999tree} and \citet{min2007} keep the reinitialization. The unstructured
 finite volume method stores one value of $\ls$ per cell, and a cell at the domain boundary
 has neighbors on one side only, although these cells transport an interface that touches a
-wall, as at a contact line. Can such cell-centered values be transported on a compact
-stencil without amplification, up to the domain boundary? Does the curvature of the
-transported zero level set then need a signed distance at all?
+wall, as at a contact line. On an adapted mesh, the stencil of a cell at a change of the cell
+size holds cells of two sizes, and every mesh change creates cells without a value. Can such
+cell-centered values be transported on a compact stencil without amplification, up to the
+domain boundary and across a change of the cell size? Does the curvature of the transported
+zero level set then need a signed distance at all?
 
 Our answer to both questions is one statement: \emph{the compact quadratic polynomial that
 transports $\ls$ also differentiates it, so that a quadratic level-set function can replace
-the signed distance, which requires that every cell, the cells at the domain boundary included, has data on both sides of its departure point.} Our contributions follow from this
+the signed distance, which requires that every cell, the cells at the domain boundary included, has data on both sides of its departure point, and, on an adapted mesh, that every cell whose polynomial enters the curvature has the finest cell size in its stencil.} Our contributions follow from this
 statement:
 \begin{enumerate}
   \setlength{\itemsep}{0pt}
@@ -210,22 +222,32 @@ statement:
     polynomial, which reproduces a quadratic $\ls$.
   \item[(iv)] Because the fit reproduces a quadratic polynomial, the translation of a
     quadratic level-set function, e.g., of a sphere, is exact up to the precision of the output, and the gradient and the Hessian of the fit provide the curvature.
+  \item[(v)] For dynamic adaptive mesh refinement, the width of the band of the finest cells
+    follows from the stencils of the surface tension force, and the fit at a change of the cell
+    size and the transfer of $\ls$ and of the velocity to new cells are exact for quadratic
+    fields.
+  \item[(vi)] Coupled with the two-phase Navier--Stokes equations in \OF{}, the adapted mesh
+    reproduces the errors of the uniform mesh of its finest cells for a stationary and an
+    oscillating droplet, also with dynamic load balancing.
 \end{enumerate}
 
-For the sake of conciseness, this work covers the transport of
-$\ls$, the volume fractions and the curvature on static meshes of cubes, for Courant numbers below one in the analysis and of at most one half in all runs. The unit-cube operator and the wall treatment require cubic cells, and their
-formulation for general unstructured meshes is future work. The wall treatment also
-requires a prescribed value of $\ls$ on a boundary through which the flow enters. The tests
-without such a value use the standard boundary data. We state the two-phase
-Navier--Stokes equations as the model, but the verification of the coupled solution and
-dynamic adaptive mesh refinement are future work. The method is implemented in the
+For the sake of conciseness, this work covers meshes of cubes, static and adapted, for
+Courant numbers below one in the analysis and of at most one half in all runs. The unit-cube
+operator and the wall treatment require cubic cells, and their formulation for general
+unstructured meshes is future work. The wall treatment also requires a prescribed value of
+$\ls$ on a boundary through which the flow enters. The tests without such a value use the
+standard boundary data. The coupled verification covers droplets that do not move through the
+domain. A droplet that is carried by a stream through an inflow boundary is future work,
+because the curvature error of such a droplet grows from the upstream side in our present
+setup, and we have not yet separated the boundary conditions from the method as the cause. The method is implemented in the
 module \texttt{leia} \citep{leia_repo} for \OF{} v2606 \citep{weller1998,openfoam_v2606}.
 
 In \cref{sec:model} we state the mathematical model, and in \cref{sec:overview} we give an
 overview of the method. \Cref{sec:transport,sec:walls} detail the transport in the interior
 of the mesh and at the walls, and \cref{sec:geometry} the volume fractions and the
-curvature. \Cref{sec:verification} verifies the method, and \cref{sec:conclusions}
-gives the conclusions and the outlook.
+curvature. \Cref{sec:amr} extends the method to adapted meshes, and \cref{sec:coupling}
+couples it with the Navier--Stokes equations. \Cref{sec:verification} verifies the method, and
+\cref{sec:conclusions} gives the conclusions and the outlook.
 % Section 2: the mathematical model that the solver solves. Every statement on the solver was
 % checked against applications/solvers/leiaLevelSetTwoPhaseFoam/{UEqn,pEqn}.H (shared by
 % leiaSemiLagrangianLevelSetTwoPhaseFoam), src/leiaLevelSet/surfaceTensionForce and
@@ -383,8 +405,8 @@ $\fSigma\approx\sigma\kappa\,\nabla\alpha$, and the curvature $\kappa$ (\cref{se
 We verify these three quantities in this work. We solve
 \cref{eq:continuity,eq:momentum} with the unstructured finite volume method in \OF{}, with
 the surface tension force and the pressure gradient discretized at the cell faces by the same
-face-normal gradient, i.e., in a balanced-force way \citep{francois2006,popinet2009}. The
-verification of this coupled solution is future work.
+face-normal gradient, i.e., in a balanced-force way \citep{francois2006,popinet2009}
+(\cref{sec:coupling}).
 % Section 3: the method at the level of a blackboard lecture, in the four steps of the
 % story: what we have -> what does not work -> how we solve it -> what else is needed.
 % The update (eq:update) and the polynomial (eq:poly) are defined here; the detail sections
@@ -427,7 +449,13 @@ direction, the wall included (\cref{sec:walls}).
 The flow solver needs the volume fractions and the curvature of the interface. We compute
 the volume fractions from a plane that is fitted to $\ls$ in every cell at the interface
 \citep{detrixhe2016}, and the curvature from $\gfit$ and $\Hfit$ of the polynomial that
-transports $\ls$ (\cref{sec:geometry}).
+transports $\ls$ (\cref{sec:geometry}). On an adapted mesh, the curvature reads $\ls$ in a few
+layers of cells around the interface. These layers and the cells that their fits read stay at
+the finest level, so that the curvature is computed as on the uniform mesh, and the fit at a
+change of the cell size and the transfer of $\ls$ to new cells reproduce a quadratic $\ls$
+(\cref{sec:amr}). The coupling with the flow solver uses the pressure-velocity algorithm of
+\OF{} and adds the level-set step, the curvature and a consistent mass flux
+(\cref{sec:coupling}).
 % Section 4: the update of a cell with a complete stencil. The update (eq:update) and the
 % polynomial (eq:poly) are stated in sec_overview.tex; this section details the departure
 % point (before the first subsection), the fit with the unit-cube operator (sec:fit), and
@@ -1263,6 +1291,256 @@ linearly between the values that its two cells give for the foot point of the fa
 center, and in (ii) between the two cell values $\kappa_{\Interface,c}$. The relations
 above are classical differential geometry. This work evaluates them with $\gfit$ and
 $\Hfit$ of the fit that transports $\ls$, and no finite-volume operator differentiates it.
+% Section "Dynamic adaptive mesh refinement". Statements on the implementation were checked
+% against src/leiaLevelSet/semiLagrangian/meshTransfer/{slInterfaceStencilRefinementBand,
+% slInterfaceStencilAndWallsRefinementBand,slQuadraticFitMeshTransfer,slCoarseningRule}.{H,C},
+% src/leiaLevelSet/semiLagrangian/cubicLatticeQuadraticWeightedLeastSquaresReconstruction.C
+% (restricted rows with the second moment, ghost data, unit operator only without restricted
+% data), applications/solvers/leiaSemiLagrangeLevelSetFoam/initialAdaptation.H and the
+% dynamicMeshDict.blastAMRgraded templates (refineInterval 1, maxRefinement 2 or 1).
+% Source of "guard 3 / guard 5" numbers: STATUS.md 11.47 T.11 and the RESULT blocks of
+% config/slAmr/amrTranslatingGuard5N104.yaml (1.61 and 1.004).
+\section{Dynamic adaptive mesh refinement}\label{sec:amr}
+
+A uniform mesh resolves the whole domain with the cell size that the interface needs,
+although the interface is a surface and most cells are far from it. Dynamic adaptive mesh
+refinement keeps the finest cells only near the interface. This section answers the question
+that the adapted mesh raises for the method of \cref{sec:transport,sec:walls,sec:geometry}:
+which cells must be at the finest level, and what happens to the fit and to $\ls$ where the
+cell size changes. Our answer is that the interface and every cell whose value of $\ls$
+enters the curvature stay inside a uniform region of the finest cells, and that every
+operation across a change of the cell size is exact for a quadratic $\ls$. With these two
+properties, a cell that the surface tension force reads computes the same polynomial as on
+the uniform mesh of the finest cells, and the coarser cells only have to carry $\ls$ until
+the interface reaches them.
+
+\paragraph{The mesh}
+We use the library blastAMR \citep{blastamr}, which extracts the load-balanced adaptive mesh
+refinement of blastFoam \citep{blastfoam} for \OF{}. A hexahedron of the level $\ell$ is
+split into eight children of the level $\ell + 1$, and eight children are merged into their
+parent. The cell size of the level $\ell$ is $h_\ell = 2^{-\ell} h_0$, where $h_0$ is the
+size of the base mesh, and the finest level $L$ has the size $h := h_L$. Two cells that share
+a face differ by at most one level, so that a face of a coarse cell is shared by up to four
+cells of the next level. The mesh reads one indicator value per cell: a cell with the value
+$1$ is refined, a cell with the value $0.5$ keeps its level, and a group of eight children is
+merged only if all of them have the value $0$. A cell changes by at most one level per mesh
+update, and the mesh is updated every $k$ time steps. After a mesh update, the cells are
+redistributed among the processes if the number of cells of a process deviates from the mean
+by more than $20\,\%$, with the graph partitioner Scotch \citep{pellegrini1996}. We run Scotch
+with one thread, because with several threads it returns a different partition in every
+call, and a partition that depends on the run makes two runs differ.
+
+\subsection{The band of the finest cells}\label{sec:band}
+
+The band starts from the \emph{seed}, the cells that have a face across which $\ls$ changes
+its sign. The seed depends only on the signs of $\ls$, so that every level-set function with
+the same zero level set gives the same seed. The layer $l$ holds the cells that share a point
+with a cell of the layer $l-1$, because the stencil of the fit consists of the point
+neighbors (\cref{sec:fit}). We count the layers that the surface tension force reads, from
+the interface outward. The face force $\sigma\kappa_f\,(\nabla\alpha)_f\cdot\Sf$ of
+\cref{sec:coupling} is not zero on a face whose two cells have different volume fractions.
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \item[(a)] A cell with $0 < \alpha_c < 1$ lies in the layers $l \le 1$. A cell that the
+    interface cuts at a corner has no face with a sign change, but a point neighbor that has
+    one.
+  \item[(b)] The force is not zero on the faces of these cells, whose other cells lie in
+    $l \le 2$.
+  \item[(c)] The face curvature $\kappa_f$ interpolates the curvatures of the two cells of
+    the face (\cref{sec:curvature}), and the curvature of a cell comes from its own fit, which
+    reads $\ls$ in $l \le 3$.
+  \item[(d)] A cell of the layers $l \le 3$ is transported with a complete stencil of its own
+    level only if the layer $l = 4$ is at the finest level.
+\end{enumerate}
+The finest band therefore holds the layers $l \le 4$ at least. Two further counts add to it.
+The \emph{guard} $g$ keeps the cells that the cells of the layer $l = 4$ read at the finest
+level, so that no value of $\ls$ that enters the curvature was computed from data of a
+coarser level in the last step. The stencils fix $g = 1$. The \emph{travel}
+$t := \lceil k\,\Co_{\max}\rceil$ adds the cells that the interface crosses between two mesh
+updates, where $k$ is the number of time steps between two updates and $\Co_{\max} \le 1$ is
+the largest Courant number. The band holds
+\begin{equation}
+  n_b = 3 + 1 + g + t
+  \label{eq:band}
+\end{equation}
+layers of the finest cells about the seed, and the same count of layers of every coarser
+level surrounds the region of the next finer level. A cell below the finest level is refined
+if any part of it lies in the band, i.e., the test uses the distance of the near side of the
+cell. The band sets the target level $\ell_c^*$ of every cell, and the indicator of
+the mesh is $1$ if $\ell_c < \ell_c^*$, $0.5$ if $\ell_c = \ell_c^*$, and $0$ otherwise.
+
+The deformation flow of \cref{sec:amr-deformation} updates the mesh every $k = 3$ steps at
+$\Co_{\max} = 0.3$, and all other runs every step, so that $t = 1$ in every run. All runs use
+the guard $g = 5$, one value for every case. The guard is the one count that the stencils do not fix: the transport carries a
+disturbance from the edge of the band inward, and a cell that is refined during the run
+receives the value that the transfer below gives it. With $g = 3$, the shape error of a
+droplet that translates on an adapted mesh with $104$ finest cells along the edge of the
+domain was $1.61$ times the error of the uniform mesh at the end of the run, and with $g = 5$ it was
+$1.004$ times. We have no derivation of this count, and \cref{eq:band} with $g = 5$ gives
+$n_b = 10$ layers.
+
+At a wall, a level edge in the stencil of a wall cell would combine the two difficulties of
+\cref{sec:walls} and of this section. When the wall treatment of \cref{sec:walls} is used, the
+cells within two base-cell sizes $2h_0$ of the domain boundary form a \emph{wall zone}: every
+cell of the zone takes the highest target level of any cell of the zone. The zone has one
+level, and no wall cell has a cell of another level in its stencil. The two base-cell sizes
+are the wall cell and the layer of cells that its stencil reads, measured with the base size,
+so that the zone is the same region at every level. The zone costs nothing while the band is
+away from all walls.
+
+\subsection{The fit at a level edge}\label{sec:edge-fit}
+
+The band keeps the level edges away from the cells that the force reads, but every cell of the
+mesh is transported, and the stencil of a cell at a level edge contains cells of two sizes.
+We fit every cell with data of its own level. A stencil cell of the next finer level is
+replaced by one datum per refined parent, the mean $\bar{\ls}_p$ of the eight children at the
+center $\x_p$ of their parent. The mean of the polynomial over the children is not its value at
+$\x_p$, and the equation of this datum in \cref{eq:lsq} reads
+\begin{equation}
+  \bar{\ls}_p = \ls_c + \gfit\cdot\dvec_p + \frac{1}{2}\,\dvec_p\cdot\Hfit\,\dvec_p
+    + \frac{1}{2}\,\Hfit : \mathbf{M}_p,
+  \qquad
+  \mathbf{M}_p := \frac{1}{8}\sum_{j=1}^{8} \boldsymbol{\delta}_j\otimes\boldsymbol{\delta}_j,
+  \label{eq:restricted-row}
+\end{equation}
+where $\dvec_p := \x_p - \xc$, $\boldsymbol{\delta}_j$ is the position of the child $j$
+relative to $\x_p$, and $\mathbf{M}_p$ is the second moment of the children, which is
+$(h_\ell/4)^2\,\mathbf{I}$ for the children of a cube of the size $h_\ell$ aligned with the
+coordinate axes. A stencil position of the own lattice of $\Cell{c}$ that lies in a cell
+$\Cell{q}$ of the next coarser level receives a \emph{ghost value}, the polynomial $P_q$ of
+the coarse cell evaluated at that position. The levels are fitted one after the other, from
+the coarsest to the finest, so that the polynomial of a coarse cell exists when a finer cell
+reads it. A cell whose $26$ lattice positions hold one datum each, a cell value of its own
+level or a ghost value, is fitted with the unit-cube operator of \cref{eq:unit}. A cell with a
+datum of \cref{eq:restricted-row}, or with a lattice position that neither its level nor a
+coarser cell covers, solves \cref{eq:lsq} with its own matrix.
+
+If $\ls$ is a quadratic polynomial, every datum of the fit is exact: the mean of a quadratic
+over the children is given by \cref{eq:restricted-row}, and the polynomial of the coarse cell
+is the quadratic itself. The fit then reproduces $\ls$ in every cell, and a quadratic
+level-set function is transported exactly on the adapted mesh, up to the error of the
+departure point. For a smooth $\ls$, the error of a ghost value is of third order in $h$, as
+the error of the fit, and the curvature divides it by $h^2$, so that a curvature computed
+from ghost values would be of first order. This is why the band of \cref{sec:band} keeps the
+level edges outside of the cells whose fit enters the curvature, and the accuracy of the fit
+at the edge is not relied on for the force.
+
+\subsection{The transfer at a mesh change}\label{sec:transfer}
+
+A mesh update creates cells that have no value of $\ls$. Before the update, we store the
+gradient $\gfit$ and the Hessian $\Hfit$ of the fit of every cell, and after the update we set
+\begin{equation}
+  \ls_{\text{child}} = \ls_{\text{parent}} + \gfit\cdot\dvec + \frac{1}{2}\,\dvec\cdot\Hfit\,\dvec,
+  \qquad
+  \ls_{\text{merged}} = \frac{1}{8}\sum_{j=1}^{8}\ls_{j} - \frac{h_{\ell+1}^2}{8}\operatorname{tr}(\Hfit),
+  \label{eq:transfer}
+\end{equation}
+where $\dvec$ is the position of the child center relative to the parent center, $\ls_j$ are
+the values of the eight children, $\Hfit$ is the mean of their Hessians, and $h_{\ell+1}$ is
+the size of the children. The children of a cube sit at $\pm h_{\ell+1}/2$ in every direction,
+so that the mean of a quadratic over them is its value at the parent center plus
+$(h_{\ell+1}^2/8)\operatorname{tr}(\Hfit)$. Both relations in \cref{eq:transfer} are therefore
+exact for a quadratic $\ls$, and every cell that does not change its level keeps its value bit
+for bit.
+
+The two-phase solver transfers the velocity, and the levels of the velocity that the BDF2
+scheme needs, with the same fit applied to cell averages. A child receives
+$\v_{\text{child}} = \v_{\text{parent}} + \nabla\v\cdot\dvec + \frac{1}{2}\dvec\cdot\nabla\nabla\v\,\dvec - (h_{\ell+1}^2/8)\operatorname{tr}(\nabla\nabla\v)$
+per component, where the gradient and the Hessian are those of the fit of the component. The
+mean of the eight children equals the parent value, so that the momentum of a refined cell is
+conserved, and the relation is exact for the cell averages of a quadratic velocity, whose
+average over a cube of the size $h_\ell$ is its center value plus
+$(h_\ell^2/24)\operatorname{tr}(\nabla\nabla\v)$. A merged cell keeps the volume-weighted
+mean of its children. The pressure is mapped by the mesh with first order, and the volumetric
+fluxes on the new faces are made divergence-free by a pressure correction before the time step
+continues (\cref{sec:coupling}). The band keeps every cell that changes its level outside of the
+layers that the interface reads, so that the volume fraction and the density are $0$ or $1$ and
+a phase value in those cells, and their mapping is exact.
+
+\paragraph{Initial adaptation}
+A run starts on the base mesh with $\ls$ set from the exact initial function. Before the first
+time step, the band is computed, the mesh is updated, and $\ls$ is set again from the exact
+initial function on the new mesh, until an update changes no cell. The run then starts with
+the exact initial $\ls$ on the adapted mesh. The mesh updates once per time index of \OF{},
+so each update advances the time index at the start time. The two-phase solver sets the time
+index back afterwards, because the BDF2 scheme of the momentum equation takes its first-order
+start-up step only while the time index is below two.
+
+\Cref{alg:amr} summarizes one time step on an adapted mesh.
+
+\begin{algorithm}[htb]
+  \caption{One time step of the transport on an adapted mesh. Lines 1 to 5 run every $k$
+    steps.}
+  \label{alg:amr}
+  {\small
+  \begin{algorithmic}[1]
+    \Require $\ls_c^n$ on the mesh of $\tn$, the face fluxes, and $\dt$ with $\Co < 1$
+    \State Compute the seed and the band, and the indicator of every cell.
+      \Comment \cref{eq:band}
+    \State Fit $\ls^n$ and store $\gfit$ and $\Hfit$ of every cell.
+      \Comment \cref{eq:unit,eq:restricted-row}
+    \State Refine and merge cells, and redistribute them among the processes.
+    \State Set $\ls^n$ in the new cells. \Comment \cref{eq:transfer}
+    \State Build the stencils, the restricted data and the ghost positions of the new mesh.
+    \State Transport $\ls$ to $\tnn$. \Comment \cref{alg:transport}
+    \State Compute the volume fractions and the curvature.
+      \Comment \cref{sec:geometry}
+  \end{algorithmic}
+  }
+\end{algorithm}
+
+% Section "Coupling to the Navier-Stokes equations". Checked against
+% applications/solvers/leiaSemiLagrangianLevelSetTwoPhaseFoam/{leiaSemiLagrangianLevelSetTwoPhaseFoam.C,
+% slAlphaEqn.H,rebuildAfterMeshChange.H,updateMassFlux.H,rhoLENTEqn.H} and
+% applications/solvers/leiaLevelSetTwoPhaseFoam/{UEqn,pEqn}.H, and the rendered droplet cases
+% (fvSchemes: ddt backward, div(rhoPhi,U) Gauss upwind, laplacian Gauss linear corrected;
+% fvSolution: nOuterCorrectors 3, p_rgh GAMG 1e-9; controlDict: deltaT = 0.010861 s (h/1e-2 m)^1.5).
+\section{Coupling to the Navier--Stokes equations}\label{sec:coupling}
+
+The level-set method delivers $\ls$, the volume fractions and the curvature, and the flow
+solver delivers the velocity that transports $\ls$. This section states which parts of the
+coupled solution are those of the standard two-phase solvers of \OF{} and which parts this work
+adds. We solve \cref{eq:continuity,eq:momentum} with the pressure-velocity coupling of the
+PIMPLE algorithm of \OF{}, which combines outer iterations over the momentum equation with
+pressure corrections, as the solver \texttt{interFoam} does. The momentum equation is
+discretized with the second-order backward differentiation formula (BDF2) in time, the
+convective flux of momentum with the upwind scheme, and the viscous term with the face
+viscosity $\mu_f$ and the face-normal gradient of the velocity, plus its explicit transposed
+part. The surface tension force enters the pressure equation as a face flux,
+\begin{equation}
+  F_{\Sigma,f} = \sigma\,\kappa_f\,(\nabla\alpha)_f\cdot\Sf,
+  \label{eq:face-force}
+\end{equation}
+where $(\nabla\alpha)_f\cdot\Sf$ is the same face-normal gradient that the pressure gradient
+uses, so that a uniform curvature produces a pressure jump and no velocity, as in the
+balanced-force method of \citet{francois2006}. The cell velocity is corrected with the
+reconstruction of the face fluxes of the pressure gradient and of $F_{\Sigma,f}$, as in
+\texttt{interFoam}.
+
+Five parts differ from \texttt{interFoam}. First, $\ls$ replaces the volume fraction as the
+transported unknown: the semi-Lagrangian step of \cref{alg:transport} advances $\ls$, and the
+volume fractions of \cref{sec:volume-fraction} follow from it, which gives the density and the
+viscosity of \cref{eq:indicator}. Second, the face curvature $\kappa_f$ in \cref{eq:face-force}
+interpolates linearly the two cell curvatures $\kappa_{\Interface,c}$ of the parallel-surface
+correction (\cref{eq:parallel-inverse}). Third, the velocity of the departure point: in the
+first outer iteration, the transport uses the cell velocity $\v_c$ reconstructed from the face
+fluxes (\cref{sec:transport}), extrapolated to $\tnn$ from the two previous time levels,
+$\v^{n+1,*} = \v^n + (\dt^n/\dt^{n-1})(\v^n - \v^{n-1})$, and in every further outer iteration
+it starts again from $\ls^n$ with the velocity reconstructed from the current fluxes. Fourth,
+the mass flux in the convective term of the momentum equation follows the method of
+\citet{liu2023}: the face density is computed from the new interface, and an auxiliary
+equation for the density, $\partial_t\rho + \nabla\cdot(\rho_f\,\v_f) = 0$, is solved with the
+same mass flux, so that the density in the time derivative and the mass flux in the convective
+term are consistent. Fifth, on an adapted mesh, the first outer iteration of a time step
+adapts the mesh before the level-set step (\cref{alg:amr}), transfers the velocity with
+\cref{eq:transfer}, sets the face velocities of the changed cells from the new cell values, and
+makes the fluxes divergence-free with a pressure correction on the new mesh.
+
+The droplets of \cref{sec:droplets} use three outer iterations per time step, a fixed time step
+$\dt = c\,(h/\ell)^{3/2}$ with $c = \SI{0.010861}{s}$ and $\ell = \SI{0.01}{m}$, which is about
+one third of the capillary time-step limit of \citet{brackbill1992} on every mesh, and the
+pressure is solved to an absolute tolerance of $10^{-9}$ in the final corrector.
+
 % Section "Verification". Every table body is data/tables/<name>.tex, generated by
 %   python3 workflow/scripts/make_sl_amr_tables.py        (studies/slAmr -> data/tables)
 % and never edited by hand; a table whose file does not exist is skipped.
@@ -1313,10 +1591,13 @@ the velocity gradient of \cref{eq:lsgrad} and the volume fractions of
 values and no reinitialization. The wall treatment of \cref{sec:walls} is used in the
 translation, in the rotation and in the shear test, where the exact $\ls$ is prescribed
 at inflow. The deformation flow, whose velocity vanishes on the boundary, uses the
-least-squares fit with the standard boundary data in the wall cells (\cref{sec:shear}). A file \url{config/slAmr/*.yaml} of the
+least-squares fit with the standard boundary data in the wall cells (\cref{sec:shear}).
+\Cref{sec:amr-translation,sec:amr-deformation,sec:droplets,sec:balance} repeat tests on adapted
+meshes, with the finest cell size $h = 1/N_f$, and compare them with the exact solution and with
+the uniform mesh of the finest cells. A file \url{config/slAmr/*.yaml} of the
 repository \citep{leia_repo}, written with the expected outcome before the run, defines
-every test, and the script \url{workflow/scripts/make_sl_amr_tables.py} generates all
-tables. The runs were performed with \OF{} (version v2606) \citep{weller1998} in an
+every test, and the scripts \url{workflow/scripts/make_sl_amr_tables.py} and
+\url{workflow/scripts/make_sl_amr_v2_tables.py} generate all tables. The runs were performed with \OF{} (version v2606) \citep{weller1998} in an
 Apptainer container on a node with two AMD EPYC 9655 processors.
 
 \paragraph{Error measures}
@@ -1713,6 +1994,299 @@ $128$ & $8.17\times10^{-9}$ & --- & $2.05\times10^{-8}$ & --- & $1.85\times10^{-
 \end{tabular}
 % END GENERATED TABLE curvature_ellipsoid
 \end{table}
+% Verification on adapted meshes (version 2). Table bodies: data/tables/amr_*.tex, generated by
+%   workflow/scripts/make_sl_amr_v2_tables.py <root of the build trees> <out dir>
+% Sources of the numbers in the prose (all others are in the tables):
+%   order 1.9 of the psi error with the wall treatment: amr_translation.csv (8.544e-6 / 2.289e-6)
+%   localization at the x = 0 wall: STATUS.md 11.47 U15 (c) and the base-32 localization;
+%     workflow/scripts/amr_translation_exactness.py
+%   87 % of the excess (exact psi below the finest level), 29 % (false zero crossings):
+%     STATUS.md 11.47 U8 to U14 (oracle O1, sign guard), config/slAmr/amrDeformationSignGuard*.yaml
+%   droplet setup: cases/{stationary,oscillating}Droplet3D, config/gates/methodGate3D.yaml,
+%     config/slAmr/amrLadder{Stationary,Oscillating}{Uniform,Guard5Amr}3D.yaml
+%   guard 3 / guard 5, 1.61 / 1.004: config/slAmr/amrTranslatingGuard5N104.yaml (section 7)
+\subsection{Refinement and coarsening without strain}\label{sec:amr-translation}
+
+The adapted mesh adds two operations to the transport: the fit at a level edge and the
+transfer of $\ls$ at a mesh change. This test isolates them from the strain of the flow. A
+sphere of radius $R = 0.15$, centered at $(0.5, 0.5, 0.5)$ in the box $[0,2]\times[0,1]^2$,
+translates with $\v = (\cos(\pi t/T), 0, 0)$, $T = 1.9$, by $0.605$ and returns. The band
+leaves cells, the mesh merges them, and the band comes back over the same cells. The exact
+level-set function is the translated initial function at every time, and every error of this
+test is computed against it. Since a rigid translation has no strain, $\ls$ keeps its shape,
+and no value from the far field comes closer to the interface. We use the quadratic sphere
+$\ls = \|\x - \x_0\|^2 - R^2$ and the signed distance, two levels on base meshes with $16$ and
+$32$ cells per unit length and one level on base meshes with $32$ and $64$ cells, so that the
+finest cells have $N_f \in (64, 128)$ per unit length, and $\Co = 0.3$. The largest error of
+$\ls$, $e_\ls^{\max} := \max|\ls_c - \ls^e(\xc)|$ over the cells with $0 < \alpha_c < 1$ and
+over all written times, is an absolute value, and it is not used for an order. Two
+configurations are compared, the unit-cube fit with the standard boundary data in the wall
+cells and the band of \cref{eq:band}, and the wall treatment of \cref{sec:walls} with the wall
+zone of \cref{sec:band}.
+
+\begin{table}[tb]
+  \centering
+  \caption{Oscillating translation of a sphere on adapted meshes: the largest error of $\ls$
+    and the shape error at $T$ of the quadratic sphere, the shape error at $T/2$ and $T$ and
+    the volume error at $T$ of the signed distance, and the mean number of cells, for the
+    unit-cube fit with the standard boundary data and for the wall treatment with the wall
+    zone, with and without coarsening: $N_f$ finest cells per unit length, $\Co = 0.3$,
+    16 processes.}
+  \label{tab:amr-translation}
+  \footnotesize\setlength{\tabcolsep}{3pt}
+% BEGIN GENERATED TABLE amr_translation (data/tables/amr_translation.tex)
+\begin{tabular}{lrrlrrrrrr}
+\toprule
+ & & & & \multicolumn{2}{c}{quadratic $\ls$} & \multicolumn{3}{c}{signed distance} & \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+configuration & $N_f$ & levels & coarsening & $e_{\ls}^{\max}$ & $\Eg(T)$ & $\Eg(T/2)$ & $\Eg(T)$ & $\Ev(T)$ & cells \\
+ & & & & & & & & & ($10^6$) \\
+\midrule
+unit-cube fit & $64$ & $2$ & yes & $3.25\times10^{-4}$ & $3.73\times10^{-4}$ & $1.99\times10^{-2}$ & $1.37\times10^{-3}$ & $2.00\times10^{-5}$ & $0.10$ \\
+unit-cube fit & $64$ & $2$ & no & $9.03\times10^{-6}$ & $3.27\times10^{-5}$ & $1.99\times10^{-2}$ & $1.38\times10^{-3}$ & $3.46\times10^{-5}$ & $0.14$ \\
+unit-cube fit & $64$ & $1$ & yes & $2.07\times10^{-5}$ & $5.02\times10^{-5}$ & $1.99\times10^{-2}$ & $1.37\times10^{-3}$ & $2.01\times10^{-5}$ & $0.12$ \\
+unit-cube fit & $128$ & $2$ & yes & $3.97\times10^{-5}$ & $6.76\times10^{-5}$ & $6.47\times10^{-3}$ & $1.69\times10^{-4}$ & $1.10\times10^{-5}$ & $0.34$ \\
+unit-cube fit & $128$ & $2$ & no & $2.29\times10^{-6}$ & $1.12\times10^{-5}$ & $6.47\times10^{-3}$ & $1.80\times10^{-4}$ & $3.15\times10^{-8}$ & $0.51$ \\
+unit-cube fit & $128$ & $1$ & yes & $2.29\times10^{-6}$ & $1.12\times10^{-5}$ & $6.47\times10^{-3}$ & $1.66\times10^{-4}$ & $1.28\times10^{-5}$ & $0.68$ \\
+wall treatment & $64$ & $2$ & yes & $8.54\times10^{-6}$ & $3.27\times10^{-5}$ & $1.99\times10^{-2}$ & $1.37\times10^{-3}$ & $1.87\times10^{-5}$ & $0.11$ \\
+wall treatment & $64$ & $2$ & no & $8.54\times10^{-6}$ & $3.27\times10^{-5}$ & $1.99\times10^{-2}$ & $1.38\times10^{-3}$ & $3.46\times10^{-5}$ & $0.15$ \\
+wall treatment & $128$ & $2$ & yes & $2.29\times10^{-6}$ & $1.12\times10^{-5}$ & $6.47\times10^{-3}$ & $1.68\times10^{-4}$ & $1.19\times10^{-5}$ & $0.34$ \\
+wall treatment & $128$ & $2$ & no & $2.29\times10^{-6}$ & $1.12\times10^{-5}$ & $6.47\times10^{-3}$ & $1.80\times10^{-4}$ & $3.14\times10^{-8}$ & $0.51$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE amr_translation
+\end{table}
+
+With the wall treatment, coarsening does not change the result (\cref{tab:amr-translation}).
+The largest error of the quadratic sphere is the same with and without coarsening to four
+digits, on both meshes, and so is its shape error at $T$. This error is larger than round-off,
+because the velocity depends on time and \cref{eq:departure} has an error of $\mathcal{O}(\dt^3)$
+per step.
+Between the two meshes, the largest error falls with the order $1.9$, the order of the
+departure point at a fixed Courant number. For the signed distance, the shape error at $T$ with
+coarsening is $0.99$ and $0.94$ times the error without coarsening, with $0.79$ and $0.66$ of its
+cells, and the shape error at $T/2$ is the same in every arm.
+
+With the unit-cube fit and the standard boundary data at the walls, coarsening increases the
+largest error of the quadratic sphere by a factor of $36$ on the coarser and $17$ on the finer
+mesh. A run that writes $\ls$ in every step shows where this error starts. Until $t = 1.6$, the
+error near the interface is the same with and without coarsening. The fit with the
+standard boundary data has an error of its own in the first layer of cells at the walls
+(\cref{sec:walls}), in both runs. With coarsening, the region at the wall $x = 0$ is coarse while
+the sphere is away, and this wall becomes the outflow wall after the reversal. The coarse cells
+carry the wall error farther into the domain, and on the coarser mesh a level edge in the
+stencils of the wall cells makes it grow, before the band reaches this region again on the way
+back. In the interior, the refinement and coarsening of this flow are therefore exact for a
+quadratic $\ls$, and their damage in this test enters from the walls. All further tests of
+adapted meshes in the kinematic setting have no flow through the walls.
+
+\subsection{Deformation flow on adapted meshes}\label{sec:amr-deformation}
+
+The deformation flow of \cref{sec:shear} strains the interface into a sheet, and the band of
+the finest cells follows it. We transport the quadratic sphere with two levels on base meshes
+with $16$, $32$ and $64$ cells per unit length, with and without coarsening, and with one level
+on base meshes with $64$ and $128$ cells, at $\Co = 0.3$ and with a mesh update every third
+step. \Cref{tab:amr-deformation} compares the shape errors with the uniform mesh of the finest
+cells, at $T/2$ against the exact solution and at $T$ against the initial function, and gives
+the mean number of cells relative to the uniform mesh. At $N_f = 256$, a uniform run with the
+exact reference at $T/2$ does not exist.
+
+\begin{table}[tb]
+  \centering
+  \caption{Deformation flow on adapted meshes: the shape error of the quadratic sphere at $T/2$
+    (against the exact solution) and at $T$, its ratio to the uniform mesh of the finest cells,
+    and the mean number of cells relative to that mesh: $N_f$ finest cells per unit length,
+    $\Co = 0.3$, a mesh update every third step, 16 processes (48 at $N_f = 256$).}
+  \label{tab:amr-deformation}
+  \small
+% BEGIN GENERATED TABLE amr_deformation (data/tables/amr_deformation.tex)
+\begin{tabular}{lrrrrrr}
+\toprule
+mesh & $N_f$ & $\Eg(T/2)$ & ratio & $\Eg(T)$ & ratio & cells \\
+ & & & & & & (uniform $=1$) \\
+\midrule
+uniform & $64$ & $1.32\times10^{0}$ & & $1.53\times10^{-1}$ & & $1$ \\
+two levels, coarsening & $64$ & $1.31\times10^{0}$ & $0.993$ & $1.56\times10^{-1}$ & $1.017$ & $0.47$ \\
+two levels, no coarsening & $64$ & $1.32\times10^{0}$ & $0.995$ & $1.53\times10^{-1}$ & $1.001$ & $0.58$ \\
+\midrule
+uniform & $128$ & $3.52\times10^{-1}$ & & $5.81\times10^{-2}$ & & $1$ \\
+two levels, coarsening & $128$ & $3.65\times10^{-1}$ & $1.035$ & $6.46\times10^{-2}$ & $1.111$ & $0.21$ \\
+two levels, no coarsening & $128$ & $3.56\times10^{-1}$ & $1.009$ & $5.81\times10^{-2}$ & $1.000$ & $0.30$ \\
+one level, coarsening & $128$ & $3.60\times10^{-1}$ & $1.023$ & $6.68\times10^{-2}$ & $1.149$ & $0.25$ \\
+\midrule
+uniform & $256$ & -- & & $1.75\times10^{-2}$ & & $1$ \\
+two levels, coarsening & $256$ & $9.99\times10^{-2}$ & $nan$ & $3.10\times10^{-2}$ & $1.771$ & $0.10$ \\
+two levels, no coarsening & $256$ & $9.45\times10^{-2}$ & $nan$ & $1.75\times10^{-2}$ & $1.000$ & $0.16$ \\
+one level, coarsening & $256$ & $9.47\times10^{-2}$ & $nan$ & $2.00\times10^{-2}$ & $1.140$ & $0.18$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE amr_deformation
+\end{table}
+
+Without coarsening, the adapted mesh gives the result of the uniform mesh at every resolution,
+at $T$ within $0.1\,\%$, with $16$ to $58\,\%$ of its cells. With coarsening, the shape error at
+$T/2$ is within $3.5\,\%$ of the uniform mesh at $N_f = 64$ and $128$, and at $N_f = 256$ it is
+$5.7\,\%$ above the run without coarsening. At $T$, however, the excess grows with the
+resolution, to $1.77$ times the uniform error at $N_f = 256$. With one level, the ratio is $1.15$
+at $N_f = 128$ and $1.14$ at $N_f = 256$, so that one level reduces the excess only on the finest
+mesh. The error at $T$ of a reversed flow is the part of the error that the reversal
+does not cancel, and coarsening adds to this part.
+
+A diagnostic run locates the excess. If the cells below the finest level receive the exact
+$\ls$ after every step, $87\,\%$ of the excess of the shape error at $T$ disappears, at
+$N_f = 128$ with a fixed time step. The excess is therefore the error that the coarse cells
+outside the band carry. Under strain, the flow brings their values toward the interface, and the
+band reads them when it grows over these cells. A coarse cell in a valley of $\ls$ can also
+cross zero, which the band then refines: these false zero crossings carry $29\,\%$ of the excess
+at $N_f = 256$. A guard that keeps the sign of the coarse values removes them and lowers the ratio at
+$N_f = 256$ from $1.77$ to $1.55$, but it makes the error at $T$ worse by $4$ to $4.5\,\%$ on
+the two coarser meshes, and we do not use it. We have
+no coarsening rule that keeps the fine-scale information of $\ls$ under strain. Coarsening is on
+in every other run of this work, because the droplets of \cref{sec:droplets} are not affected
+by it, and for a reversed flow that is scored at $T$, the run without coarsening is the one that
+equals the uniform mesh.
+
+\subsection{Stationary and oscillating droplets}\label{sec:droplets}
+
+The droplets test the coupled method of \cref{sec:coupling} on adapted meshes. A water droplet
+of radius $R = \SI{1}{mm}$ sits at the center of a closed cube with the edge length
+$\SI{6}{mm}$ and no-slip walls, in air, without gravity:
+$\rho^- = \SI{998.2}{kg/m^3}$, $\mu^- = \SI{9.982e-4}{Pa\,s}$,
+$\rho^+ = \SI{1.19}{kg/m^3}$, $\mu^+ = \SI{1.8207e-5}{Pa\,s}$, and
+$\sigma = \SI{0.07274}{N/m}$. The stationary droplet starts as a sphere at rest. The
+oscillating droplet starts at rest as an ellipsoid with the semi-axes $1.1$, $0.9535$ and
+$\SI{0.9535}{mm}$, which has the volume of the sphere. Both runs end at $t = \SI{0.025}{s}$. The
+uniform meshes have $N_f \in (60, 80, 104)$ cells along an edge, i.e., $R/h$ from $10$ to $17.3$,
+and the adapted meshes have two levels on the base meshes with $N_f/4$ cells, with coarsening
+and load balancing, on 16 processes. These runs fit every cell with its own matrix,
+\cref{eq:lsq}, over its point neighbors as they are, with a fallback to a lower-order fit where
+the matrix of the normal equations is singular. In a cell whose $26$ neighbors have its
+level, this is the fit of the unit-cube operator, and at a level edge it fits the cells of
+both sizes without the data of \cref{sec:edge-fit}, which the band of $n_b = 10$ layers keeps
+away from every cell that the force reads. The departure point uses the Gauss gradient of the
+reconstructed velocity in \cref{eq:departure}, and the walls have the standard boundary data.
+
+For the stationary droplet, the exact solution is a sphere at rest with the pressure jump
+$2\sigma/R$. The shape error $E_R$ is the root mean square of $(r - R)/R$ over the zero
+crossings of $\ls$ along the lines between the centers of neighboring cells, with the distance
+$r$ of a crossing from the center of the droplet. The velocity error is the volume-weighted norm
+$\|\v\|_{L_2} := (\sum_c |\Cell{c}|\,\|\v_c\|^2 / \sum_c |\Cell{c}|)^{1/2}$, which measures the
+spurious currents. The pressure-jump error is $E_{\Delta p} := |\Delta p - 2\sigma/R|/(2\sigma/R)$,
+where $\Delta p$ is the mean pressure over the cells with $\alpha_c > 0.99$ minus the mean over
+the cells with $\alpha_c < 0.01$. The curvature error $E_{\kappa,\mathrm{b}}$ is the
+volume-weighted $L_2$ norm of $\kappa_{\Interface,c} - 2/R$ over the cells that share a face with
+a non-zero $(\nabla\alpha)_f$, divided by $2/R$. For the oscillating droplet, we report the
+period $T_2$ of the oscillation, from the zero crossings of the deformation, against the period
+$T_L = 2\pi/\omega$ of the mode $n = 2$ of \citet{lamb1932}, with
+$\omega^2 = 24\sigma/((3\rho^- + 2\rho^+)R^3)$, the damping rate $\lambda$ of the amplitude,
+$\Ev$, and $\|\v\|_{L_2}$, which here measures the oscillation itself. All values are taken at
+the end of the run.
+
+\begin{table}[tb]
+  \centering
+  \caption{Stationary droplet: the errors on the uniform mesh with their observed orders, and
+    the ratio adapted / uniform with the mean number of cells of the adapted mesh relative to the
+    uniform mesh (in parentheses): $R = \SI{1}{mm}$ in a cube of $\SI{6}{mm}$, $N_f$ finest cells
+    along an edge, two levels, 16 processes, $t = \SI{0.025}{s}$.}
+  \label{tab:amr-stationary}
+  \small
+% BEGIN GENERATED TABLE amr_droplet_stationary (data/tables/amr_droplet_stationary.tex)
+\begin{tabular}{llrrrrr}
+\toprule
+mesh & $N_f$ (cells) & $E_R$ & $\Ev$ & $\|\v\|_{L_2}$ (\si{m/s}) & $E_{\Delta p}$ & $E_{\kappa,\mathrm{b}}$ \\
+\midrule
+uniform & $60$ & $5.51\times10^{-4}$ & $6.18\times10^{-7}$ & $1.15\times10^{-6}$ & $1.01\times10^{-3}$ & $1.10\times10^{-3}$ \\
+ & $80$ & $3.07\times10^{-4}$ & $6.24\times10^{-7}$ & $1.72\times10^{-6}$ & $5.32\times10^{-4}$ & $6.30\times10^{-4}$ \\
+ & $104$ & $1.70\times10^{-4}$ & $1.16\times10^{-7}$ & $1.29\times10^{-6}$ & $2.77\times10^{-4}$ & $3.94\times10^{-4}$ \\
+ & order & $2.14$ & $2.99$ & $-0.23$ & $2.35$ & $1.87$ \\
+\midrule
+adapted / uniform & $60$ ($0.41$) & $1.0000$ & $0.9997$ & $1.0000$ & $1.0000$ & $1.0000$ \\
+ & $80$ ($0.29$) & $1.0000$ & $1.0001$ & $1.0000$ & $1.0000$ & $1.0000$ \\
+ & $104$ ($0.23$) & $1.0000$ & $0.9993$ & $0.9999$ & $1.0000$ & $1.0000$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE amr_droplet_stationary
+\end{table}
+
+\begin{table}[tb]
+  \centering
+  \caption{Oscillating droplet: the relative deviation of the period from the period of
+    \citet{lamb1932}, the damping rate, the volume error and the velocity norm on the uniform
+    mesh, and the ratio adapted / uniform with the mean number of cells of the adapted mesh
+    relative to the uniform mesh (in parentheses): setup as in \cref{tab:amr-stationary}.}
+  \label{tab:amr-oscillating}
+  \small
+% BEGIN GENERATED TABLE amr_droplet_oscillating (data/tables/amr_droplet_oscillating.tex)
+\begin{tabular}{llrrrr}
+\toprule
+mesh & $N_f$ (cells) & $T_2/T_L - 1$ & $\lambda$ (\si{1/s}) & $\Ev$ & $\|\v\|_{L_2}$ (\si{m/s}) \\
+\midrule
+uniform & $60$ & $-0.0136$ & $6.9$ & $4.34\times10^{-3}$ & $3.39\times10^{-3}$ \\
+ & $80$ & $-0.0213$ & $5.6$ & $3.23\times10^{-3}$ & $3.70\times10^{-3}$ \\
+ & $104$ & $-0.0255$ & $4.9$ & $2.59\times10^{-3}$ & $3.97\times10^{-3}$ \\
+\midrule
+adapted / uniform & $60$ ($0.40$) & $1.0001$ & $1.0001$ & $1.0000$ & $1.0000$ \\
+ & $80$ ($0.29$) & $0.9999$ & $0.9999$ & $0.9999$ & $1.0000$ \\
+ & $104$ ($0.23$) & $1.0000$ & $1.0001$ & $0.9998$ & $1.0000$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE amr_droplet_oscillating
+\end{table}
+
+On both droplets, the adapted mesh gives the result of the uniform mesh of its finest cells
+(\cref{tab:amr-stationary,tab:amr-oscillating}). Every ratio lies between $0.9993$ and $1.0001$,
+with $23$ to $41\,\%$ of the cells. On the uniform meshes, the shape error of the stationary
+droplet converges with the order $2.1$, the pressure-jump error with $2.4$ and the curvature
+error with $1.9$. The spurious currents stay between $\SI{1.2e-6}{m/s}$ and $\SI{1.7e-6}{m/s}$ and do not
+converge in this range. The capillary velocity $\sigma/\mu^-$ is $\SI{72.9}{m/s}$, so that they
+are below $3\times10^{-8}$ of it. For the oscillating droplet, the damping rate approaches
+$5\nu^-/R^2 = \SI{5}{s^{-1}}$, the rate of \citet{lamb1932} for a drop with the kinematic
+viscosity $\nu^-$ and no surrounding fluid, and the period deviates from $T_L$ by $1.4$ to
+$2.5\,\%$. Lamb's period holds for an inviscid oscillation of infinitesimal amplitude, and the
+amplitude here is $10\,\%$ of the radius, so that this deviation is not an error of the method,
+and we do not report an order for it.
+
+\subsection{Load balancing}\label{sec:balance}
+
+The adapted mesh moves its cells between the processes as the band moves. A redistribution
+reorders the cells, and the result must not depend on it. We run four cases with and without
+load balancing on the same number of processes: the deformation flow with two levels and
+$N_f = 128$, and the stationary, the oscillating and a translating droplet with $N_f = 60$, the
+translating droplet also with $N_f = 104$ on 48 processes. \Cref{tab:amr-balance} gives the
+number of redistributions in the time loop, the largest relative change of the errors at the
+end of the run, and the wall-clock times.
+
+\begin{table}[tb]
+  \centering
+  \caption{Load balancing: redistributions in the time loop, the largest relative change of the
+    errors at the end of the run between the runs with and without load balancing, the wall-clock
+    times and the speed-up, for an allowed imbalance of $20\,\%$. The droplets compare the
+    shape, velocity, gradient and curvature errors, and for the oscillating droplet the period and
+    the damping rate, the deformation flow $\Eg$ at $T/2$ and $T$ and $\Egrad$ at $T/2$. One node with two AMD EPYC 9655 processors.}
+  \label{tab:amr-balance}
+  \small\setlength{\tabcolsep}{4pt}
+% BEGIN GENERATED TABLE amr_balance (data/tables/amr_balance.tex)
+\begin{tabular}{lrrrrrrr}
+\toprule
+case & $N_f$ & ranks & redistributions & largest change & \multicolumn{2}{c}{wall clock (s)} & speed-up \\
+\cmidrule(lr){6-7}
+ & & & & (relative) & without & with & \\
+\midrule
+deformation flow (kinematic) & $128$ & $16$ & $63$ & $0$ & $1906$ & $1155$ & $1.65$ \\
+stationary droplet & $60$ & $16$ & $0$ & $5.8\times10^{-6}$ & $599$ & $534$ & $1.12$ \\
+oscillating droplet & $60$ & $16$ & $0$ & $2.0\times10^{-8}$ & $684$ & $577$ & $1.19$ \\
+translating droplet & $60$ & $16$ & $3$ & $8.3\times10^{-7}$ & $730$ & $511$ & $1.43$ \\
+translating droplet & $104$ & $48$ & $8$ & $1.8\times10^{-6}$ & $3548$ & $1208$ & $2.94$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE amr_balance
+\end{table}
+
+Load balancing does not change the result of the deformation flow at all, after $63$
+redistributions. In the droplets, the errors change by at most $6\times10^{-6}$ relative. The stationary and the oscillating droplet
+are redistributed only in the initial adaptation, and that redistribution alone makes them
+$1.12$ and $1.19$ times faster. The translating droplet on 48 processes is redistributed eight times as its band
+moves, and it is $2.94$ times faster with load balancing.
 % Conclusions and outlook, acknowledgements, data availability. Written by the main author
 % from the tables of sec_verification.tex; no number here that is not in a table.
 \section{Conclusions and outlook}\label{sec:conclusions}
@@ -1727,28 +2301,38 @@ the curvature of the signed distance converges with second order. Values of the 
 boundary faces, edges and corners, transported as additional unknowns, give the cells at the
 domain boundary data on both sides of their departure points. With them, the translation through an outflow boundary remains exact for a quadratic function, and the error of a rotation along the walls is of second order in the time step, whereas the fit with the standard boundary data, tested with the Gauss gradient of the velocity, does not converge with the time step.
 
+On adapted meshes, the same polynomial is computed as on the uniform mesh wherever it enters the
+curvature, because the band of the finest cells holds every cell that the surface tension force
+reads and the cells that their fits read. The fit at a change of the cell size and the transfer
+to new cells reproduce a quadratic level-set function, and with the wall treatment, refinement
+and coarsening leave the error of an oscillating translation unchanged. Coupled with the
+two-phase Navier--Stokes equations, the stationary and the oscillating droplet on adapted meshes
+reproduce every error of the uniform mesh of the finest cells within $0.1\,\%$, with $23$ to
+$41\,\%$ of its cells, and load balancing changes the errors by at most $6\times10^{-6}$
+relative.
+
 These results hold within the following bounds. The unit-cube operator and the wall
 treatment require cubic cells, and the wall treatment requires prescribed values of the
 level-set function where the flow enters the domain: in the shear flow we prescribe the exact values, and without the wall treatment the least-squares fit with the standard boundary data is unstable at that boundary on the finest mesh. The quadratic level-set function
 is not uniformly more accurate than the signed distance: it gives the smaller shape error in
 the shear flow and the larger one in the deformation flow, whose thin interfacial sheet the
 tested meshes do not resolve and for which neither function reaches second-order
-convergence. The shear flow shows second-order convergence against the exact solution at the largest deformation for the quadratic function only. The deformation flow is not in the asymptotic range on the tested meshes, and the error at the end of a reversed flow shows only the part of the error that the reversal does not cancel. The stability statements are numerical evaluations for sampled Courant numbers and flow directions and not proofs, the wall analysis leaves a growth of up to $2.6\times10^{-4}$ per step at a Courant number of $0.0164$, all runs use Courant numbers of at most one half, and
-the meshes are static and uniform.
+convergence. The deformation flow is not in the asymptotic range on the tested meshes, and the error at the end of a reversed flow shows only the part of the error that the reversal does not cancel. On adapted meshes, coarsening increases this part in the deformation flow, by up to a factor of $1.77$ at the finest tested resolution, because the coarse cells outside the band carry a coarser approximation of the level-set function that the strain brings to the interface. Without coarsening, the adapted mesh equals the uniform mesh there. The guard of the band is a measured value without a derivation, the droplet runs use the per-cell fit without the data of the level edge, and a droplet translating through an inflow boundary is not covered. The stability statements are numerical evaluations for sampled Courant numbers and flow directions and not proofs, the wall analysis leaves a growth of up to $2.6\times10^{-4}$ per step at a Courant number of $0.0164$, and all runs use Courant numbers of at most one half.
 
-In future work, we couple the transport with the solution of the
-two-phase Navier--Stokes equations of \cref{sec:model}, verify the coupled method with
-stationary and oscillating droplets, and extend it to dynamic adaptive mesh refinement with a
-uniform band of the finest cells around the interface. A formulation of the wall treatment
-for general unstructured cells, and its extension to a prescribed contact angle, are further
-steps toward interfaces that touch the domain boundary.
+In future work, we develop a coarsening that keeps the fine-scale information of the level-set
+function under strain, verify the translating droplet with an inflow boundary that does not
+contaminate the far field, and formulate the wall treatment for general unstructured cells and
+for a prescribed contact angle.
 
 \section*{Acknowledgements}
 Calculations for this research were conducted on the Lichtenberg high performance computer
 of the TU Darmstadt.
 
 \section*{Data availability}
-The method is developed in a publicly available git repository \citep{leia_repo}. The
+The method is developed in a publicly available git repository \citep{leia_repo}, and the
+adaptive mesh refinement uses a fork of blastAMR \citep{blastamr} at
+\url{https://github.com/tmaric/blastAMR} (branch \path{fix/update-once-per-time-index}, which
+updates the mesh once per time index). The
 configuration files of all tests, the scripts that generate the tables from the output of the
 runs, and the tables of this manuscript are part of the repository. The header of every configuration file records the commit of the binaries of its run. The code and the configuration files name the level-set function \texttt{psi}.
 

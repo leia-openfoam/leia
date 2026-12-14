@@ -1,0 +1,20 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+mesh & $N_f$ & $\Eg(T/2)$ & ratio & $\Eg(T)$ & ratio & cells \\
+ & & & & & & (uniform $=1$) \\
+\midrule
+uniform & $64$ & $1.32\times10^{0}$ & & $1.53\times10^{-1}$ & & $1$ \\
+two levels, coarsening & $64$ & $1.31\times10^{0}$ & $0.993$ & $1.56\times10^{-1}$ & $1.017$ & $0.47$ \\
+two levels, no coarsening & $64$ & $1.32\times10^{0}$ & $0.995$ & $1.53\times10^{-1}$ & $1.001$ & $0.58$ \\
+\midrule
+uniform & $128$ & $3.52\times10^{-1}$ & & $5.81\times10^{-2}$ & & $1$ \\
+two levels, coarsening & $128$ & $3.65\times10^{-1}$ & $1.035$ & $6.46\times10^{-2}$ & $1.111$ & $0.21$ \\
+two levels, no coarsening & $128$ & $3.56\times10^{-1}$ & $1.009$ & $5.81\times10^{-2}$ & $1.000$ & $0.30$ \\
+one level, coarsening & $128$ & $3.60\times10^{-1}$ & $1.023$ & $6.68\times10^{-2}$ & $1.149$ & $0.25$ \\
+\midrule
+uniform & $256$ & -- & & $1.75\times10^{-2}$ & & $1$ \\
+two levels, coarsening & $256$ & $9.99\times10^{-2}$ & $nan$ & $3.10\times10^{-2}$ & $1.771$ & $0.10$ \\
+two levels, no coarsening & $256$ & $9.45\times10^{-2}$ & $nan$ & $1.75\times10^{-2}$ & $1.000$ & $0.16$ \\
+one level, coarsening & $256$ & $9.47\times10^{-2}$ & $nan$ & $2.00\times10^{-2}$ & $1.140$ & $0.18$ \\
+\bottomrule
+\end{tabular}

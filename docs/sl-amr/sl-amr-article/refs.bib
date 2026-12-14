@@ -287,3 +287,48 @@
   url     = {https://github.com/leia-openfoam/leia},
   note    = {Git repository}
 }
+
+% Added for version 2 (2026-12-14). blastamr: read on https://zenodo.org/records/8427734
+% (title, authors, date, version, DOI; the last two "authors" are account names as listed).
+% blastfoam: the Citation section of https://github.com/synthetik-technologies/blastfoam
+% (title of its BibTeX block, publisher, date; no author given). pellegrini1996: DOI
+% 10.1007/3-540-61142-8_588, LNCS 1067, pages 493-498 (Springer, dblp). lamb1932: the 6th
+% edition of Hydrodynamics (Cambridge University Press), source of the frequency and the
+% viscous damping rate of the n = 2 mode of a drop.
+@misc{blastamr,
+  author    = {Heylmun, Jeff and Fadeli, Mohammed Elwardi and Macpherson, Graham and Hoehler, Jacob and {openfoam-com} and {luanmingyi}},
+  title     = {{STFS-TUDa/blastAMR}: Load-balanced {AMR} library release},
+  year      = {2023},
+  note      = {Version v0.1-alpha},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.8427734},
+  url       = {https://doi.org/10.5281/zenodo.8427734}
+}
+
+@misc{blastfoam,
+  author       = {{Synthetik Applied Technologies, LLC.}},
+  title        = {{blastFoam}: A Solver for Compressible Multi-Fluid Flow with Application to High-Explosive Detonation},
+  year         = {2020},
+  howpublished = {\url{https://github.com/synthetik-technologies/blastfoam}}
+}
+
+@inproceedings{pellegrini1996,
+  author    = {Pellegrini, Fran{\c{c}}ois and Roman, Jean},
+  title     = {{SCOTCH}: A software package for static mapping by dual recursive bipartitioning of process and architecture graphs},
+  booktitle = {High-Performance Computing and Networking (HPCN-Europe 1996)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {1067},
+  pages     = {493--498},
+  publisher = {Springer},
+  year      = {1996},
+  doi       = {10.1007/3-540-61142-8_588}
+}
+
+@book{lamb1932,
+  author    = {Lamb, Horace},
+  title     = {Hydrodynamics},
+  edition   = {6th},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {1932}
+}
