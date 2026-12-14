@@ -1,0 +1,62 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# The droplet ladder of the method (curvature cellFootPointEvaluatedFace, adopted by the decision runs
+# qvDrop*N80*). Rungs N = 60, 80, 104 on the adapted mesh (N = 80: qvDropOscN80<arm>), the
+# uniform mesh at N = 60 and 80 (DYNAMIC_MESH staticMesh is the arm token).
+# PREDICTION: adapted / uniform within 1 % in every gated metric at N = 60 and 80; observed
+# order of the shape error and of the curvature error over the adapted ladder at least 1.5.
+# ============================================================================
+study_name: qvDropOscUniN60
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['staticMesh']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  N_CELLS: ['60']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

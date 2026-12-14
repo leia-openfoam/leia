@@ -88,7 +88,7 @@ METHOD_NS = {
 }
 # The two foot-point curvature models of the decision runs; CURVATURE is the adopted one.
 CURVATURE_ARMS = {"Cell": "cellFootPointEvaluatedFace", "Face": "footPointEvaluatedFace"}
-CURVATURE = None        # set after the decision runs qvDrop*N80*
+CURVATURE = "cellFootPointEvaluatedFace"   # PROVISIONAL until the decision runs qvDrop*N80* (D4)
 
 # Tokens that an arm may change (and then names in its study name).
 ARM_TOKENS = {"AMR_UNREFINE", "AMR_MAX_LEVEL", "REFINE_LEVELS", "DYNAMIC_MESH",
@@ -204,6 +204,15 @@ uniform mesh at N = 60 and 80 (DYNAMIC_MESH staticMesh is the arm token).
 PREDICTION: adapted / uniform within 1 % in every gated metric at N = 60 and 80; observed
 order of the shape error and of the curvature error over the adapted ladder at least 1.5.""",
                     setfields="-alphaName alpha.water", runtime=900))
+            p = dict(prob, N_CELLS="60")
+            axes = ns(CURVATURE, p)
+            axes["AMR_BALANCE"] = "no"
+            written.append(write(
+                f"qvDrop{tag}AmrN60NoBalance", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16,
+                "parallel", axes,
+                """Control arm of qvDrop*AmrN60: AMR_BALANCE no (no redistribution of the cells).
+PREDICTION: every gated metric within 1e-4 relative of the balanced run; the balanced run is
+not slower.""", setfields="-alphaName alpha.water", runtime=900))
     # ---------------------------------------------------------------- kinematic
     written.append(write(
         "qvTranslationExactSerial", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 1, "serial",
@@ -245,6 +254,18 @@ E_L1 and E_L2 of psi over the ladder N = 72, 102, 144 at least 1.8 (before: 2.00
                             "REPORT_WRITE_ONLY": "false"}),
         """Time-step study at N = 128 (DELTA_T is the axis). PREDICTION: order in dt of E_L1 at least
 1.8 (before: 2.0)."""))
+    written.append(write(
+        "qvRotationDtIdentity", "3DsphereRotation", "leiaSemiLagrangeLevelSetFoam", 48, "parallel",
+        kin(METHOD_STATIC, {"BC": "rigidMotionProfile", "ADJUST_TIME_STEP": "no",
+                            "DELTA_T": "0.003926990816987241", "N_CELLS": "128",
+                            "END_TIME": "6.283185307179586", "OSCILLATION": "off",
+                            "END_REFERENCE": "none", "PROFILE": "quadraticSphere",
+                            "PURGE_WRITE": "2", "REPORT_WRITE_ONLY": "false"}),
+        """Identity check of the time-step study: the coarsest step of wallTensorRotationCellGradDt3D
+(cubicLatticeWallTensor, 48 ranks, 2026-11-30) with the class of the method. The rotation
+fixes psi on every inflow face (rigidMotionProfile), where cubicLatticeWallTensorKeptInflow
+runs the code of cubicLatticeWallTensor. PREDICTION: psiError.csv equal in every L1 and L2
+column; then the pre-print takes the three steps of wallTensorRotationCellGradDt3D."""))
     for flow, case in (("Shear", "3Dshear"), ("Deformation", "3Ddeformation")):
         bc = {"BC": "characteristicProfile"} if flow == "Shear" else {}
         written.append(write(
