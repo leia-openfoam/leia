@@ -150,8 +150,15 @@ def table_translation_exact(sd, out):
     if not recs:
         return False
     recs.sort(key=lambda r: (r["N"], r["ranks"]))
-    body = [[f"${r['N']}$", f"${r['ranks']}$", num(r["E_ALL_L1"]), num(r["E_ALL_L2"]),
-             num(r["E_WALL_L1"]), num(r["E_WALL_L2"])] for r in recs]
+    keys = ("E_ALL_L1", "E_ALL_L2", "E_WALL_L1", "E_WALL_L2")
+    body = []
+    for n in sorted({r["N"] for r in recs}):
+        sel = [r for r in recs if r["N"] == n]
+        same = all(num(sel[0][k]) == num(x[k]) for x in sel for k in keys)
+        groups = [sel] if same else [[x] for x in sel]
+        for g in groups:
+            ranks = " and ".join(str(x["ranks"]) for x in g)
+            body.append([f"${n}$", ranks] + [num(g[0][k]) for k in keys])
     write(out, "translation_exact", list(recs[0].keys()), recs, "rrcccc",
           [["$N$", "processes", r"$E_{\ls}^{L_1}(C)$", r"$E_{\ls}^{L_2}(C)$",
             r"$E_{\ls}^{L_1}(\mathcal{W})$", r"$E_{\ls}^{L_2}(\mathcal{W})$"]], body,
@@ -420,7 +427,7 @@ def drop_metrics(c):
 
 METRICS = {"stationary": ("shapeError", "volumeError", "l2MagUPrime", "pressureJumpError", "kappaForceErrT"),
            "oscillating": ("periodVsLamb", "oscDampingRate", "volumeError", "oscL2MagU"),
-           "translating": ("shapeError", "volumeError", "pressureJumpError", "kappaForceErrT", "kappaGrowth")}
+           "translating": ("shapeError", "volumeError", "l2MagUPrime", "pressureJumpError", "kappaForceErrT")}
 TEXHEAD = {"shapeError": r"$E_R$", "volumeError": r"$\Ev$", "l2MagUPrime": r"$\|\v\|_{L_2}$",
            "pressureJumpError": r"$E_{\Delta p}$", "kappaForceErrT": r"$E_{\kappa}$",
            "periodVsLamb": r"$T_2/T_L - 1$", "oscDampingRate": r"$\lambda$ (\si{1/s})",
@@ -443,7 +450,10 @@ def table_droplet_decision(sd, out):
             ("quadratic, foot point per face", "qvDrop{t}N80Face"))
     recs, body = [], []
     for tag, flow in (("Stat", "stationary"), ("Osc", "oscillating"), ("Trans", "translating")):
-        body.append(m1.block_header(6, flow + " droplet"))
+        if body:
+            body.append("\\midrule")
+        heads = [TEXHEAD[m] for m in METRICS[flow]]
+        body.append([f"\\emph{{{flow} droplet}}"] + heads + [""] * (5 - len(heads)))
         for name, pat in arms:
             st = pat.format(t=tag)
             cc = [c for c in cases(sd, st) if completed(c, TP)]
@@ -459,7 +469,7 @@ def table_droplet_decision(sd, out):
         return False
     keys = sorted({k for r in recs for k in r})
     write(out, "droplet_decision", keys, recs, "lrrrrr",
-          [["level set, curvature", "", "", "", "", ""]], body,
+          [["level-set function, curvature", "", "", "", "", ""]], body,
           "Studies dropDec*AmrWall (2026-12-12), qvDrop*N80{Cell,Face}; metrics at T, "
           "make_gate_summary.case_vector; E_kappa = R/2 * kErrL2ForceFaces (kErrL2Band for "
           "the signed distance).")
