@@ -10514,3 +10514,47 @@ default, decision log 2026-12-03)
    Supports, does not prove (the curvature jump at 0.012 to 0.016 s is not matched by the gradient).
    Proposed discriminator (not run): N = 80 with the foot-point curvature (i), and with a velocity
    extension; prediction: growth below 3 times in at least one.
+
+### 11.49 Pre-print version 3: one method for every case, the quadratic level set (2026-12-15, FE host)
+
+Supervisor, 2026-12-15: "make sure we are everywhere using quadratic level set function and our
+best curvature model. we need to have the same setup of the method for all verification cases,
+and not method parameters adjusted for a study"; at most 25 pages; review with sub-agents until
+it stops improving; 9000 CPUh on Lichtenberg available.
+
+1. **One method definition.** `workflow/scripts/make_sl_amr_v3_configs.py` writes every study
+   `config/slAmr/qv*.yaml` from one dictionary (`--check` verifies it): the quadratic level set
+   (PROFILE quadraticSphere, or the new profile `quadraticEllipsoid`), the class
+   `cubicLatticeWallTensorKeptInflow` (on a patch that fixes psi it runs the code of
+   `cubicLatticeWallTensor`), `inflowOnly` face data, foot `taylorCellGradient`, Detrixhe-Aslam,
+   CFL 0.3 (the global default), on adapted meshes `blastAMRgraded`, two levels, the band
+   `interfaceStencilAndWalls` with guard 5, adaptation in every step, coarsening and load
+   balancing on. Before, the deformation flow used the unit-cube fit without the wall treatment
+   and an adaptation every third step, the translation and rotation ran at CFL 0.5, and the
+   droplets used the signed distance with `cellCentreInverse`.
+2. **Code** (commits 86adf5c3, eb6a0864): the profile `quadraticEllipsoid`
+   (psi = (R/2)(sum (x_i - c_i)^2/a_i^2 - 1), R = (a1 a2 a3)^(1/3)); the token PROFILE in the
+   three 3D droplet templates with the inert default signedDistance (the rendered system/ and
+   constant/ of dropDec{Stat,Osc,Trans}AmrInt equal the rendered cases of the FE runs except one
+   comment line); three droplet-metric columns `kErrL2ForceFaces`, `kappaMeanForceFaces`,
+   `kappaStdDevForceFaces`.
+3. **A measurement defect found** (2026-12-15): `kErrL2Band` and `kappaMean/StdDevActiveFaces`
+   score the CELL field kappa. With the foot-point deliveries that field is the curvature of the
+   level set through the cell centre (MEASURED: 135 1/m = 6.8 % of 2/R on the quadratic sphere at
+   t = 0, while the face field the force uses is exact to 1.3e-7). The new columns score the face
+   field the force uses. The first decision runs were stopped after 4 minutes and moved aside
+   (`_VOID_noDeliveredCurvatureMetric_2026-12-15`). For `cellCentreInverse` (corrected in place)
+   the old columns did score the delivered field, so the earlier droplet numbers are not affected.
+4. **Identity of the kept-inflow class where psi is prescribed** (MEASURED, qvShear against
+   exactShearWall3D, `compare_metrics_csv.py --tol 0`): N = 32 PASS in every column; N = 64 every
+   column equal except one report row of L_INF_E_PSI (6.2e-12 relative). The pre-print therefore
+   takes the shear rung N = 256 from exactShearWallN256, and (after `qvRotationDtIdentity`) the
+   time-step study from wallTensorRotationCellGradDt3D.
+5. **Runs** (FE host, tree `leia-amr-qv`, commit 4514efaf; chains qv-A 4-19, qv-B 20-35, qv-C
+   80-95, qv-D 0-3,36-47; logs `$R/logs/qv-chain-*.log`): the six decision runs
+   `qvDrop{Stat,Osc,Trans}N80{Cell,Face}` (read-out D1-D4 in their headers) and the kinematic
+   studies. DEVIATION from the pre-registration: D2 compares the curvature error at T with its
+   value at t = 0; with the quadratic level set the t = 0 value is the exactness of the fit
+   (1.3e-7 relative), so the ratio says nothing, and the decision compares the absolute errors at T.
+6. **Lichtenberg not used**: the AMR clone there is at an old commit without the blastAMR fix, and
+   the slowness of the last coupled runs there (130-180 s per step, item 11.47-16) is unexplained.
