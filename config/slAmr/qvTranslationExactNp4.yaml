@@ -1,0 +1,49 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# The 4-rank twin of qvTranslationExactSerial (same prediction).
+# ============================================================================
+study_name: qvTranslationExactNp4
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  DYNAMIC_MESH: ['staticMesh']
+  SL_MESH_TRANSFER: ['none']
+  BC: ['rigidMotionProfile']
+  N_CELLS: ['32', '64']
+  END_TIME: ['1.6']
+  OSCILLATION: ['off']
+  END_REFERENCE: ['translate']
+  PROFILE: ['quadraticSphere']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

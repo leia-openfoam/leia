@@ -1,0 +1,43 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# Static sphere: the curvature of the method (rows solverCellFootEvalFace and
+# solverFootEvalFace of leiaTestFaceCurvature.csv) and the volume fraction (leiaSetFields.csv).
+# PREDICTION: curvature L1 and L2 below 1e-6 relative at every N (a quadric is reproduced);
+# volume fraction second order.
+# ============================================================================
+study_name: qvCurvatureSphere
+case: 3Ddeformation
+mesh: hex
+mode: serial
+np: 1
+solver: leiaTestMeanCurvature
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  PROFILE: ['quadraticSphere']
+  N_CELLS: ['32', '50', '80', '128']
+  DIV: ['linear']
+  PURGE_WRITE: ['2']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

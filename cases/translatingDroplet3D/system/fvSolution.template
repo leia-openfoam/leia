@@ -382,7 +382,8 @@ levelSet
 
     profile
     {
-        type    signedDistance;
+        // PROFILE (default signedDistance): quadraticSphere | quadraticEllipsoid
+        type    @!PROFILE!@;
         limit   0.1;
     }
 
