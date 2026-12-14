@@ -21,6 +21,22 @@
 #       does not create the far-field error. FALSIFIED (P3) above 10 times.
 #   P4  the configuration of the pre-print is the one that passes P2 with the smaller uniform error
 #       of curvature and shape; if both pass, Wall (it is exact at walls on the translation).
+# RESULT (2026-12-14, MEASURED, FE host, tree leia-amr-sg, 16 ranks, all twelve COMPLETED;
+#   adapted / uniform at T, workflow/scripts/make_gate_summary.case_vector):
+#   P1 PASS: all twelve runs complete (3544 steps stationary and oscillating, 2835 translating).
+#   P2 PASS: stationary and oscillating within 0.02 % in every gated metric, in BOTH configurations;
+#     Int and Wall give the same values to five digits (stationary shape 3.0743e-4, curvature
+#     6.3038e-4; oscillating period against Lamb -2.134e-2, damping 5.616 1/s), and so does the older
+#     per-cell fit of the N = 80 ladder (3.07431e-4, 6.30382e-4), although 60 other CSV columns differ
+#     (the tokens were consumed: the logs select cubicLatticeQuadraticWeightedLeastSquares /
+#     cubicLatticeWallTensor, unit operator in 474 552 of 512 000 cells).
+#   P3 FALSIFIED: translating droplet, curvature error at T / t = 0: Int 19.7 (uniform) and 20.2
+#     (adapted), Wall (kept inflow) 19.7 and 20.2. The kept inflow does not change the growth; the
+#     missing inflow datum is not its cause. Adapted / uniform at T: shape 1.003, curvature 1.024,
+#     pressure jump 1.014, volume 0.97, in both configurations.
+#   P4: both pass P2 with equal uniform errors; by the rule written above, Wall. Cost: the wall zone
+#     of the translating droplet holds 348 144 cells after the initial adaptation against 135 484
+#     (Int), wall clock 4796 s against 1559 s; stationary 2697 s against 1994 s.
 # ============================================================================
 study_name: dropDecOscUniInt
 case: oscillatingDroplet3D

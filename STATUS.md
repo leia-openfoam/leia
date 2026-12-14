@@ -10498,3 +10498,10 @@ default, decision log 2026-12-03)
    host unreachable on 2026-12-14). The translating droplet is out of version 2 (item 16).
    OPEN: the blastAMR branch `fix/update-once-per-time-index` (e0c8e00), which every AMR run
    used, is not on GitHub; the data-availability section names it.
+18. **The droplet decision runs** (MEASURED 2026-12-14, `config/slAmr/dropDec*.yaml`, RESULT in every
+   header): P1 PASS, P2 PASS (stationary and oscillating adapted / uniform within 0.02 % in both
+   configurations; the unit-cube fit, the wall tensor and the older per-cell fit give the same
+   gated errors to five digits at N = 80), P3 FALSIFIED (translating droplet: curvature error at T
+   19.7 / 20.2 times t = 0 with and without the kept inflow; the inflow datum is not the cause),
+   P4: Wall by the written rule. The pre-print's droplet tables can be repeated with the unit-cube
+   fit at N = 60 and 104 (two reviewers name the different fit as a major point).
