@@ -1,0 +1,154 @@
+    // inv-twophase, addendum 2: second per-step read-out (line TPW). Read-only on the fields.
+    // z side-wall layers: cell centre within one cell (0.0064 m) of z = 0 or z = 0.1022.
+    // Thin liquid: cells with 0.01 <= alpha <= 0.99 and no alpha > 0.99 within one (two) face rings.
+    // Tongue region: x > 0.33 and y > 0.06 (right of the obstacle, above it).
+    twophaseW
+    {
+        type            coded;
+        libs            (utilityFunctionObjects);
+        name            twophaseTPW;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;
+        codeInclude
+        #{
+            #include "syncTools.H"
+            #include "wallPolyPatch.H"
+        #};
+        codeExecute
+        #{
+            const fvMesh& m = mesh();
+            const volScalarField& a = m.lookupObject<volScalarField>("alpha.water");
+            const volVectorField& U = m.lookupObject<volVectorField>("U");
+            const surfaceScalarField& phi = m.lookupObject<surfaceScalarField>("phi");
+            const scalarField& ai = a.primitiveField();
+            const vectorField& Ui = U.primitiveField();
+            const labelUList& own = m.owner();
+            const labelUList& nei = m.neighbour();
+            const labelUList& fOwn = m.faceOwner();
+            const label nInt = m.nInternalFaces();
+            const label nC = m.nCells();
+            const scalarField& V = m.V();
+            const vectorField& C = m.C();
+            const scalar dt = m.time().deltaTValue();
+            const scalar t = m.time().value();
+            const polyBoundaryMesh& pbm = m.boundaryMesh();
+
+            auto ringMax = [&](const scalarField& in) -> scalarField
+            {
+                scalarField out(in);
+                for (label f = 0; f < nInt; ++f)
+                {
+                    const label o = own[f], n = nei[f];
+                    out[o] = max(out[o], in[n]);
+                    out[n] = max(out[n], in[o]);
+                }
+                List<scalar> nb;
+                syncTools::swapBoundaryCellList(m, in, nb);
+                forAll(nb, bf)
+                {
+                    const label o = fOwn[nInt + bf];
+                    out[o] = max(out[o], nb[bf]);
+                }
+                return out;
+            };
+            const scalarField M1(ringMax(ai));
+            const scalarField M2(ringMax(M1));
+
+            boolList wall(nC, false);
+            forAll(pbm, pi)
+            {
+                if (isA<wallPolyPatch>(pbm[pi]))
+                {
+                    for (const label c : pbm[pi].faceCells()) wall[c] = true;
+                }
+            }
+
+            scalarField sumPhi(nC, Zero);
+            const scalarField& ph = phi.primitiveField();
+            for (label f = 0; f < nInt; ++f)
+            {
+                sumPhi[own[f]] += mag(ph[f]);
+                sumPhi[nei[f]] += mag(ph[f]);
+            }
+            forAll(phi.boundaryField(), pi)
+            {
+                const fvsPatchScalarField& pp = phi.boundaryField()[pi];
+                const labelUList& fc = m.boundary()[pi].faceCells();
+                forAll(pp, k) sumPhi[fc[k]] += mag(pp[k]);
+            }
+
+            const scalar zLo = 0.0064, zHi = 0.1022 - 0.0064;
+            scalarField S(14, Zero);
+            // maxima: 0 coNoZ 1 coZ 2 coNoWall 3 coWall 4 uGasNoZ 5 uGasZ
+            //         6 yTip 7 xTip 8 yTip01 9 xTip01
+            scalarField X(10, Zero);
+            forAll(ai, i)
+            {
+                const scalar x = ai[i];
+                const scalar xc = min(max(x, scalar(0)), scalar(1));
+                const scalar co = 0.5*sumPhi[i]/V[i]*dt;
+                const scalar u = mag(Ui[i]);
+                const scalar uuV = 0.5*u*u*V[i];
+                const bool zw = (C[i].z() < zLo || C[i].z() > zHi);
+                if (zw) X[1] = max(X[1], co); else X[0] = max(X[0], co);
+                if (wall[i]) X[3] = max(X[3], co); else X[2] = max(X[2], co);
+                if (x < 0.01)
+                {
+                    if (zw) X[5] = max(X[5], u); else X[4] = max(X[4], u);
+                }
+                if (x <= 1e-6)
+                {
+                    S[0] += uuV;
+                    if (zw) S[11] += uuV;
+                }
+                else if (x < 0.01)
+                {
+                    S[1] += (1 + 999*xc)*uuV;
+                }
+                S[2] += (1 - xc)*uuV;
+                S[3] += 1000*xc*uuV;
+                if (x >= 0.01 && x <= 0.99)
+                {
+                    if (M1[i] <= 0.99) { S[4] += 1; S[5] += x*V[i]; }
+                    if (M2[i] <= 0.99) { S[6] += 1; S[7] += x*V[i]; }
+                    if (zw) S[12] += 1;
+                }
+                if (zw) S[13] += x*V[i];
+                if (C[i].x() > 0.33 && C[i].y() > 0.06)
+                {
+                    S[8] += x*V[i];
+                    if (x >= 0.01 && x <= 0.99) S[9] += 1;
+                    if (x > 0.99) S[10] += 1;
+                }
+                if (x > 0.5)
+                {
+                    X[7] = max(X[7], C[i].x());
+                    if (C[i].x() > 0.33) X[6] = max(X[6], C[i].y());
+                }
+                if (x > 0.01)
+                {
+                    X[9] = max(X[9], C[i].x());
+                    if (C[i].x() > 0.33) X[8] = max(X[8], C[i].y());
+                }
+            }
+            forAll(S, k) reduce(S[k], sumOp<scalar>());
+            forAll(X, k) reduce(X[k], maxOp<scalar>());
+            Info<< "TPW t " << t << " dt " << dt
+                << " coNoZ " << X[0] << " coZ " << X[1]
+                << " coNoWall " << X[2] << " coWall " << X[3]
+                << " uGasNoZ " << X[4] << " uGasZ " << X[5]
+                << " KEg0 " << S[0] << " KEg1 " << S[1]
+                << " KEgasPart " << S[2] << " KEliqPart " << S[3]
+                << " nThin1 " << label(S[4]) << " vThin1 " << S[5]
+                << " nThin2 " << label(S[6]) << " vThin2 " << S[7]
+                << " vTongue " << S[8] << " nBandT " << label(S[9])
+                << " nFullT " << label(S[10])
+                << " KEg0Z " << S[11] << " nBandZ " << label(S[12])
+                << " vLiqZ " << S[13]
+                << " yTip " << X[6] << " xTip " << X[7]
+                << " yTip01 " << X[8] << " xTip01 " << X[9]
+                << endl;
+        #};
+    }

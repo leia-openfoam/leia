@@ -195,3 +195,152 @@ cell is open gas (classes GFAR and GRES 0.77 to 0.92) with a median speed of 16 
 90th percentile of 39 to 43 m/s in all three rows. Q2a falsified: faces with a density ratio
 above 10 are 1.02 (X) and 1.04 (K) of P_e0's over 0.5 to 1 s, the cells in (1e-6, 1 - 1e-6) 1.12
 and 1.17. Q2b: Spearman 0.36 (P_e0), 0.47 (X_e0), 0.63 (K_e0): held for K only.
+
+## Addendum 2 (2026-12-15, about 00:20, before the jobs of round 2): verdicts of round 1, hypothesis M1, round 2
+
+The session stopped on 2026-12-13 at about 12:10 (usage limit) and resumed on 2026-12-15. State
+checked on resumption (MEASURED): all four member jobs COMPLETED on mpse0001 (58570587 P_m1,
+58570588 P_m2, 58570864 X_m1, 58570977 X_m2), library dbf0bdea, solver 58b14668, every run folder
+complete with 3038 to 3381 `TPH` lines. Job 58570589 (X_m1) had landed on mpse0021, where it took
+531 s of wall clock for window 1 and 18 steps of window 2. I cancelled it and resubmitted it with
+`--exclude=mpse0021,mpse0025,mpse0046` (58570864). Jobs so far: 11, of which 4 are lost (three to
+my first-deltaT error of addendum 1, one to the slow node).
+
+Round KCXL's stored dam break (`roundKCXL/dam/DP`, `DKCXL`, read only) equals P_e0 and X_e0 in every
+count (MEASURED: 398 / 794 / 1223 / 623 and 139 774, 392 / 839 / 1349 / 667 and 156 138). R0 holds
+for X as well.
+
+### Verdicts of round 1 (numbers from `tp_tab.py`, tables file)
+
+| Run | steps w1 / w2 / w3 / w4 | steps | p_rgh iterations | per step |
+|---|---|---|---|---|
+| P_e0 | 398 / 794 / 1223 / 623 | 3038 | 139 774 | 46.01 |
+| P_m1 | 398 / 783 / 1217 / 655 | 3053 | 132 121 | 43.28 |
+| P_m2 | 398 / 785 / 1224 / 702 | 3109 | 141 916 | 45.65 |
+| X_e0 | 392 / 839 / 1349 / 667 | 3247 | 156 138 | 48.09 |
+| X_m1 | 393 / 815 / 1333 / 638 | 3179 | 148 661 | 46.76 |
+| X_m2 | 392 / 861 / 1432 / 657 | 3342 | 153 554 | 45.95 |
+| K_e0 | 398 / 832 / 1408 / 743 | 3381 | 159 761 | 47.25 |
+
+- **E1 held.** Steps of the plicRDF members 3038, 3053, 3109: (max - min) / mean = 2.3 %. First
+  bin with another step count 0.30 to 0.32 s (P_m1) and 0.32 to 0.34 s (P_m2). The p_rgh
+  iterations spread by 7.1 %, the iterations per step by 6.1 %.
+- **E2 held.** Steps of the KCXL members 3247, 3179, 3342 (spread 5.0 %). Ratio of the means
+  1.062, every KCXL member above every plicRDF member (3179 against 3109). The guard holds: the
+  KCXL members differ from X_e0 from the bins 0.24 to 0.26 s and 0.20 to 0.22 s on, and the
+  per-bin step ratio between members of one row after 0.4 s spans 0.62 to 1.97, as wide as
+  between the rows. p_rgh iterations: ratio of the means 1.108, ranges separated (148 661 against
+  141 916).
+- **E3 falsified** by its falsifier. Iterations per step: ratio of the means 1.043 (46.93 against
+  44.98), ranges 45.95 to 48.09 against 43.28 to 46.01, which overlap by 0.06. With three members
+  per row the excess of the iterations per step is not separated from the realization spread
+  over the whole run. It is separated in 0.20 to 0.32 s (final corrector 15.73 against 14.47 per
+  step, 1.087) and in 0.32 to 0.5 s (67.51 against 65.77, 1.027), and not in 0.5 to 1 s.
+- Q1a held, Q1b falsified for KCXL, Q1c falsified, Q2a falsified, Q2b held for K only
+  (addendum 1). With all members: gas cell in 87.5 % to 97.8 % of the steps after 0.32 s. Share of
+  the class GFRAG 0.113, 0.163, 0.219 (P) against 0.119, 0.182, 0.135 (X): no difference.
+
+Where the excess of the ensemble mean accumulates (MEASURED, X minus P, steps): 0 to 0.2 s -2.0,
+0.2 to 0.32 s +5.7, 0.32 to 0.36 s +31.3 (17 %), 0.36 to 0.5 s +10.3, 0.5 to 0.6 s +30.7 (16 %),
+0.6 to 0.76 s +119.3 (63 %), 0.76 to 1 s -6.0. Total +189.3. p_rgh iterations +14 847, of which
+51 % in 0.6 to 0.76 s and 17 % in 0.32 to 0.36 s.
+
+What is separated between the two ensembles (MEASURED, ranges of three members each):
+
+- Time-weighted means over 0.5 to 1 s, X / P: kinetic energy of the gas cells 1.171, of the
+  liquid cells (alpha > 0.99) 0.944, cells in (0, 1e-6] 1.190, in (1e-6, 1 - 1e-6) 1.112, in
+  [0.01, 0.99] 1.092, under-resolved liquid (alpha >= 0.01 and no alpha > 0.5 within two rings)
+  0.423, faces with a density ratio above 10 1.019. Not separated: enclosed gas cells 1.082,
+  the largest gas speed 1.019, final corrector iterations per step 1.044.
+- In 0.2 to 0.32 s, before the impact, while the members of a row are still within 1 % of each
+  other: kinetic energy of the gas cells 1.162, largest gas speed 1.033, cells in [0.01, 0.99]
+  1.032, liquid kinetic energy 0.988, final corrector iterations 1.087. The cell with the
+  largest Courant number is a gas cell of class GFAR at x = 0.315 m at a height of 0.255 to
+  0.300 m in X_e0 against 0.236 to 0.268 m in P_e0.
+- The impact bin 0.32 to 0.34 s: 203 steps (190 to 212) against 169 (167 to 171), largest gas
+  speed 51.3 m/s (45.1 to 54.7) against 35.0 (34.7 to 35.6).
+- Steps each class of cells would need alone (sum over the steps of the class's largest
+  Courant number over the largest of all cells, which is the time integral of the class's
+  largest Courant rate over 0.5), X / P: gas cells 1.056, cells in [0.01, 0.99] 1.054, class GFAR
+  1.098, class GFRAG 1.058, all separated. Liquid cells 1.018 and class GRES 1.028, not
+  separated. The interface cells alone would need 1693 (P) and 1784 (X) steps of the 3067 and
+  3256. DERIVED estimate, not a run: under `maxAlphaCo 0.5` with `maxCo 1` the counts would be
+  1897 and 1988 (0.62 and 0.61 of the present ones, ratio 1.048).
+- The cell with the largest Courant number lies within one cell of a z side wall in 0.369,
+  0.361, 0.303 of the steps after 0.32 s (X) against 0.172, 0.194, 0.242 (P), and has a wall face
+  in 0.475, 0.537, 0.507 against 0.289, 0.337, 0.386. K_e0: 0.350 and 0.456.
+- Final corrector (tolerance 1e-9, `relTol 0`): in 0.2 to 0.32 s it starts 0.089 decades higher
+  (-3.861 against -3.950) and converges 6.3 % slower per iteration (0.3425 against 0.3657 decades
+  per iteration, separated). Of the +1.26 iterations per step +0.24 come from the start and
+  +1.01 from the rate. In 0.32 to 0.5 s: +1.74, of which +0.82 from the start and +0.92 from the
+  rate (0.0691 against 0.0701, separated). In 0.5 to 1 s the rate is not separated.
+- H-C (z-symmetry): |asymZ| exceeds 1e-6 at 0.159 and 0.162 s (X_m1, X_m2) against 0.2265 and
+  0.2270 s (P_m1, P_m2), and 1e-5 at 0.205 and 0.242 s against 0.334 and 0.315 s. The KCXL row
+  loses the z-symmetry 0.07 to 0.11 s earlier. After 0.5 s the largest |asymZ| (5.5e-3 to 6.9e-3)
+  and the share of the z-velocity in the kinetic energy (0.091 to 0.100) are the same.
+
+### Hypothesis M1 (mine, HYPOTHESIS)
+
+The DAVOF rows transport thin liquid structures (the tongue behind the obstacle, sheets, the
+edges of the splash) as connected structures of partially filled cells where plicRDF sheds
+under-resolved fragments (0.42 of the fragments, 1.09 to 1.11 of the partially filled cells).
+The connected structures reach further and displace the gas faster. The gas cells and the
+interface cells then carry larger peak velocities (time integral of the largest Courant rate
++5 % to +7 % in both), the largest Courant number is reached earlier, and the time step is
+smaller. The same structures are what the final p_rgh corrector converges more slowly on (thin
+liquid between gas, more faces with a density jump). If M1 is right, the excess of steps is a
+property of the transported state and not a defect of a single rule of the reconstruction, and
+a key that removes it would have to shed the thin structures, which costs advection error.
+
+A second reading that the wall statistics suggest (H-W, HYPOTHESIS, my weight 0.25): the excess
+is carried by the cells at the walls, where the ring of a DAVOF cell is one-sided.
+
+### Round 2 (3 jobs, 8 ranks, shared nodes, no timing claim)
+
+Second read-out `tpFO2` (line `TPW`, every step, read-only, in the same functions block): the
+largest Courant number over the cells within one cell of a z side wall, over all other cells,
+over the cells with a wall face and over the cells without. Kinetic energy of the cells with
+alpha <= 1e-6 at the gas density (KEg0), of the cells with 1e-6 < alpha < 0.01 at the mixture
+density (KEg1), gas part and liquid part of the kinetic energy of all cells. Thin liquid: cells
+in [0.01, 0.99] with no alpha > 0.99 within one face ring (and within two), count and liquid
+volume. Tongue region (x > 0.33 m, y > 0.06 m): liquid volume, cells in [0.01, 0.99], cells above
+0.99, and the largest y and x of the cells with alpha > 0.5 and with alpha > 0.01. Shares of
+KEg0, of the band cells and of the liquid volume in the two cell layers at the z side walls.
+
+| Row | Reconstruction | Member | Read-out |
+|---|---|---|---|
+| X_w | KCXL | e0 (stored set-up) | tpFO + tpFO2 |
+| P_m3 | plicRDF | alpha = 1 - 3e-4 in the top layer | tpFO + tpFO2 |
+| X_m3 | KCXL | alpha = 1 - 3e-4 in the top layer | tpFO + tpFO2 |
+
+Predictions:
+
+- **W0** (the second read-out does not change the run): X_w has 392 / 839 / 1349 / 667 steps and
+  156 138 p_rgh iterations. Falsifier: any count differs. Then P_m3 and X_m3 are not counted as
+  members.
+- **E2 with four members**: X_m3 lies above every plicRDF member including P_m3, and the ratio
+  of the means stays between 1.03 and 1.10. Falsifier: the ranges overlap.
+- **W1** (H-W): the share of steps the cells away from the z side walls would need alone,
+  after 0.32 s, is at least 0.04 lower in X_m3 and X_w than in P_m3. Falsifier: lower by less than
+  0.02. Then the wall cells hold the largest Courant number more often in the KCXL row but by a
+  small margin, and the excess is not carried by them.
+- **W2** (M1, the gas is faster, not heavier): KEg0 of X_w and X_m3 over P_m3 in 0.22 to 0.32 s
+  is at least 1.10 (the kinetic energy of the gas cells at mixture density is 1.162). Falsifier:
+  below 1.05. Then the excess of the gas kinetic energy is the mixture density of cells with a
+  little liquid, and "faster gas" is not shown by it.
+- **W3** (M1, the tongue is ahead): the largest y of the cells with alpha > 0.5 right of the
+  obstacle is at least 6 mm higher in X_w and X_m3 than in P_m3 in each of the bins 0.24, 0.26,
+  0.28 s. Falsifier: within 3 mm in all three bins.
+- **W4** (M1, thin connected liquid): the liquid volume in thin liquid (no alpha > 0.99 within
+  one face ring), time mean over 0.5 to 1 s, is at least 1.2 times P_m3's in X_w and X_m3.
+  Falsifier: at most 1.05.
+
+How a prediction could hold for the wrong reason: W3 compares single runs, which is admissible
+only while the members of a row agree (until about 0.30 s, read from X_w against X_m3). W4 could
+hold through the count of thin cells at the walls alone, which the z-layer shares show.
+
+Decision rule: a key in leia only if W1 holds and a single rule at the walls can be named. The
+gates of a key (bit-identical when off, S3_N32, D_N64, M1_2D_N64 over four rank counts, the dam
+break ensemble) need about ten jobs and do not fit the remaining budget of about four. In that
+case the report names the rule and the test, and stops. If W1 is falsified and W2 to W4 hold,
+the report recommends no variant.

@@ -79,7 +79,14 @@ echo "----- audit: diff of system and constant files against the stored row $ref
 for f in fvSolution fvSchemes controlDict decomposeParDict; do echo "--- $f"; diff <(grep -v '^ *//' $ref/system/$f | grep -v '^ *$' | sed 's/  */ /g') <(grep -v '^ *//' system/$f | grep -v '^ *$' | sed 's/  */ /g'); done
 for f in transportProperties g turbulenceProperties; do echo "--- constant/$f"; diff $ref/constant/$f constant/$f; done
 echo "----- end audit"
-cat $I/tpFO >> system/controlDict
+if [ -n "$FO2" ]; then
+  # addendum 2: the second read-out (line TPW) inside the same functions block
+  awk 'NR==FNR {if ($0 == "}") last = NR; next} FNR != last' $I/tpFO $I/tpFO >> system/controlDict
+  cat $I/tpFO2 >> system/controlDict; echo "}" >> system/controlDict
+  echo "FO2 appended: $(grep -c 'twophaseTPW' system/controlDict) twophaseTPW, $(grep -c 'twophaseTP2' system/controlDict) twophaseTP2"
+else
+  cat $I/tpFO >> system/controlDict
+fi
 
 i=0; TS=0; TP=0
 for END in $WINS; do
@@ -91,7 +98,7 @@ for END in $WINS; do
   ex=$(grep -a '^ExecutionTime' log.solver.$i | tail -n 1 | awk '{print $3}')
   last=$(grep -a '^Time = ' log.solver.$i | tail -n 1 | awk '{print $3}')
   TS=$((TS+n)); TP=$((TP+pit))
-  echo "WIN $TAG $i END $END rc=$rc steps $n last $last p_rgh_iterations $pit ExecutionTime $ex TPH_lines $(grep -a -c '^TPH' log.solver.$i) TPC_lines $(grep -a -c 'TPC t' log.solver.$i) limit_lines $(grep -a -c 'ringLinear limit on' log.solver.$i) convex_lines $(grep -a -c 'ringLinear convex on' log.solver.$i) ccs_lines $(grep -a -c 'ringLinear explicit planes positioned by CCS' log.solver.$i)"
+  echo "WIN $TAG $i END $END rc=$rc steps $n last $last p_rgh_iterations $pit ExecutionTime $ex TPH_lines $(grep -a -c '^TPH' log.solver.$i) TPC_lines $(grep -a -c 'TPC t' log.solver.$i) TPW_lines $(grep -a -c '^TPW' log.solver.$i) limit_lines $(grep -a -c 'ringLinear limit on' log.solver.$i) convex_lines $(grep -a -c 'ringLinear convex on' log.solver.$i) ccs_lines $(grep -a -c 'ringLinear explicit planes positioned by CCS' log.solver.$i)"
   if [ $rc -ne 0 ]; then tail -n 30 log.solver.$i | cut -c1-250; break; fi
 done
 echo "RESULT $TAG ROW $ROW DT0 $DT0 steps $TS p_rgh_iterations $TP md5 lib $L5 solver $S5 host $(hostname) job $SLURM_JOB_ID"
