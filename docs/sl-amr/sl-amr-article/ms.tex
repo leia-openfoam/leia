@@ -310,10 +310,9 @@ couples it with the Navier--Stokes equations. \Cref{sec:verification} verifies t
     \fill (Lin) circle (0.8pt);
     \fill (Lout) circle (0.8pt);
   \end{tikzpicture}
-  \caption{Two-phase flow domain $\Omega$ with the boundary $\partial\Omega$: the phase
-    $\Omega^-(t)$ (gray), where the phase indicator is $\chi=1$ and the level-set function
-    $\ls$ is negative, the phase $\Omega^+(t)$, where $\chi=0$ and $\ls$ is positive, and the interface $\Interface(t)$ (solid line)
-    with the normal $\nSigma$, which points out of $\Omega^-(t)$. The level sets
+  \caption{Two-phase flow domain $\Omega$: the phase $\Omega^-(t)$ (gray) with $\chi=1$ and
+    $\ls<0$, the phase $\Omega^+(t)$ with $\chi=0$ and $\ls>0$, and the interface
+    $\Interface(t)$ (solid line) with the normal $\nSigma$. The level sets
     $\ls=\text{const.}\neq 0$ (dashed lines) are not equidistant, because $\ls$ is not required
     to be a signed distance.}
   \label{fig:domain}
@@ -395,11 +394,7 @@ level-set function $\ls^{n+1}$ at the new time $\tnn$ from \cref{eq:transport}
 $\alpha_c := \frac{1}{|\Cell{c}|}\int_{\Cell{c}}\chi\,dV$ of every cell $\Cell{c}$, which
 replaces $\chi$ in \cref{eq:indicator} and in the surface-tension force,
 $\fSigma\approx\sigma\kappa\,\nabla\alpha$, and the curvature $\kappa$ (\cref{sec:geometry}).
-We verify these three quantities in this work. We solve
-\cref{eq:continuity,eq:momentum} with the unstructured finite volume method in \OF{}, with
-the surface-tension force and the pressure gradient discretized at the cell faces by the same
-face-normal gradient, i.e., in a balanced-force way \citep{francois2006,popinet2009}
-(\cref{sec:coupling}).
+\Cref{sec:coupling} couples them with the flow solver.
 % Section 3: the method at the level of a blackboard lecture, in the four steps of the
 % story: what we have -> what does not work -> how we solve it -> what else is needed.
 % The update (eq:update) and the polynomial (eq:poly) are defined here; the detail sections
@@ -714,9 +709,8 @@ boundary cell has data on both sides of its departure point (\cref{sec:walls}).
 \section{Walls: boundary values as advected unknowns}
 \label{sec:walls}
 
-\Cref{sec:transport} closed with a condition: every boundary cell needs data on both sides
-of its departure point. The fit of a cell at a wall violates it, and this section replaces
-the fit there.
+This section replaces the fit of a cell at a wall, which violates the condition of
+\cref{sec:properties}.
 
 \paragraph{What does not work}
 A cell at a wall keeps $17$ of its $26$ neighbors, at only two wall-normal positions
@@ -930,7 +924,7 @@ prescribed value only if every wall face of the cell that meets it has one. In t
 flow of \cref{sec:shear} with a zero-gradient condition where the flow enters, the kept
 values give the shape error of the exact inflow values within $1\,\%$ for $N \ge 64$, and
 $2.4$ times that error at $N = 32$, where the sphere starts $3.2$ cells from the inflow
-boundary (configuration \url{shearKeptInflow3D.yaml}). Kept values therefore need an interface
+boundary. Kept values therefore need an interface
 that starts several cells away from an inflow boundary without data.
 
 \paragraph{Stability}
@@ -1294,8 +1288,6 @@ are parallel surfaces of the interface, as for a signed distance, and
   \label{fig:curvature}
 \end{figure}
 
-The relations above are classical differential geometry. This work evaluates them with $\gfit$
-and $\Hfit$ of the fit that transports $\ls$, and no finite-volume operator differentiates it.
 % Section "Dynamic adaptive mesh refinement". Statements on the implementation were checked
 % against src/leiaLevelSet/semiLagrangian/meshTransfer/{slInterfaceStencilRefinementBand,
 % slInterfaceStencilAndWallsRefinementBand,slQuadraticFitMeshTransfer,slCoarseningRule}.{H,C},
@@ -1307,22 +1299,15 @@ and $\Hfit$ of the fit that transports $\ls$, and no finite-volume operator diff
 % config/slAmr/amrTranslatingGuard5N104.yaml (1.61 and 1.004).
 \section{Dynamic adaptive mesh refinement}\label{sec:amr}
 
-A uniform mesh resolves the whole domain with the cell size that the interface needs,
-although the interface is a surface and most cells are far from it. Dynamic adaptive mesh
-refinement keeps the finest cells only near the interface. This section answers the question
-that the adapted mesh raises for the method of \cref{sec:transport,sec:walls,sec:geometry}:
-which cells must be at the finest level, and what happens to the fit and to $\ls$ where the
-cell size changes. Our answer is that the interface and every cell whose value of $\ls$
-enters the curvature stay inside a uniform region of the finest cells, and that every
-operation across a change of the cell size is exact for a quadratic $\ls$ in a cell without a
-boundary face in its stencil. With these two
-properties, a cell that the surface-tension force reads computes the same polynomial as on
-the uniform mesh of the finest cells, and the coarser cells only have to carry $\ls$ until
-the interface reaches them.
+Dynamic adaptive mesh refinement keeps the finest cells only near the interface. This section
+answers which cells must be at the finest level, and what happens to the fit and to $\ls$ where
+the cell size changes. The interface and every cell whose value of $\ls$ enters the curvature
+stay in a uniform region of the finest cells (\cref{sec:band}), and every operation across a
+change of the cell size is exact for a quadratic $\ls$ in a cell without a boundary face in its
+stencil (\cref{sec:edge-fit,sec:transfer}).
 
 \paragraph{The mesh}
-We use the library blastAMR \citep{blastamr}, which extracts the load-balanced adaptive mesh
-refinement of blastFoam \citep{blastfoam} for \OF{}. A hexahedron of the level $\ell$ is
+We use blastAMR \citep{blastamr}. A hexahedron of the level $\ell$ is
 split into eight children of the level $\ell + 1$, and eight children are merged into their
 parent. The cell size of the level $\ell$ is $h_\ell = 2^{-\ell} h_0$, where $h_0$ is the
 size of the base mesh, and the finest level $L$ has the size $h := h_L$. Two cells that share
@@ -1332,9 +1317,8 @@ $1$ is refined, a cell with the value $0.5$ keeps its level, and a group of eigh
 merged only if all of them have the value $0$. A cell changes by at most one level per mesh
 update, and the mesh is updated every $n_k$ time steps. After a mesh update, the cells are
 redistributed among the processes if the number of cells of a process deviates from the mean
-by more than $20\,\%$, with the graph partitioner Scotch \citep{pellegrini1996}. We run Scotch
-with one thread, because with several threads it returns a different partition in every
-call, and two runs with the same input then give different results.
+by more than $20\,\%$, with the graph partitioner Scotch \citep{pellegrini1996} on one thread,
+which gives the same partition in every run.
 
 \subsection{The band of the finest cells}\label{sec:band}
 
@@ -1473,10 +1457,9 @@ zone of \cref{sec:band} keeps both effects away from the band while it is away f
 A run starts on the base mesh with $\ls$ set from the exact initial function. Before the first
 time step, the band is computed, the mesh is updated, and $\ls$ is set again from the exact
 initial function on the new mesh, until an update changes no cell. The run then starts with
-the exact initial $\ls$ on the adapted mesh. The mesh updates once per time index of \OF{},
-so each update advances the time index at the start time. The two-phase solver sets the time
-index back afterwards, because the BDF2 scheme of the momentum equation takes its first-order
-start-up step only while the time index is below two.
+the exact initial $\ls$ on the adapted mesh. Each mesh update advances the time index of
+\OF{}, and the two-phase solver resets the index afterwards, so that the BDF2 scheme takes its
+first-order start-up step.
 
 \Cref{alg:amr} summarizes one time step on an adapted mesh.
 
@@ -1727,7 +1710,8 @@ gradient of the velocity in the departure point, the error in the wall cells is 
 first order in $\dt$, which isolates the role of the velocity gradient of
 \cref{eq:lsgrad} there. With the standard boundary data and the Gauss gradient, the
 error does not decrease with the time step, it increases at the smallest one, and the
-wall cells carry the largest error: by the log of the run (configuration \url{quadSphereRotationWallSource3D.yaml}), $32{,}256$ of the $33{,}280$ wall cells whose outflow faces are dropped fall back to a linear fit (\cref{sec:walls}). In the joint
+wall cells carry the largest error. In this run, $97\,\%$ of the wall cells have no datum on
+their outflow faces, and their fit falls back to a linear one (\cref{sec:walls}). In the joint
 refinement at the Courant number of the method, $\dt = 2\pi/(20.8\,N)$
 (\cref{tab:rotation-ladder}, bottom), the absolute error $h\,\Epsi$ falls with the observed
 order \TBD{rotation ladder}. Because the fit is exact for this $\ls$, this is
@@ -1825,7 +1809,7 @@ which is $48$ times the error at $T$ at $N = 128$. The volume error at $T$ conve
 orders of $2.9$ to $3.2$. The value of $\ls$ where the flow enters matters. With the
 zero-gradient value of $\ls$ read as a datum in place of \cref{eq:exact-characteristics},
 the shape error increased from $2.8\times10^{-2}$ at $N = 64$ to $2.1\times10^{-1}$ at
-$N = 128$ (configuration \url{paperShear3D.yaml}), and with the kept values of
+$N = 128$, and with the kept values of
 \cref{sec:walls}, the shape error equals the error with the exact values for $N \ge 64$.
 
 In the deformation flow, \TBD{deformation result}. The flow stretches the sphere into a sheet
@@ -1864,8 +1848,7 @@ $\Ev$ against the exact volume converges with second order for both interfaces
 point has \TBD{static curvature} on every mesh, so that we give no order for it. With the
 signed distance of the same interfaces and the parallel-surface correction of the curvature
 at the cell center, the relative error on the same meshes converges with second order, from
-$5.9\times10^{-3}$ to $3.9\times10^{-4}$ for the sphere (configuration
-\url{paperCurvatureSphere3D.yaml}). For a general interface, $\ls$ is not quadratic in the
+$5.9\times10^{-3}$ to $3.9\times10^{-4}$ for the sphere. For a general interface, $\ls$ is not quadratic in the
 stencil, and the error of the fit sets the accuracy of the curvature, which the droplets of
 \cref{sec:droplets} test.
 
