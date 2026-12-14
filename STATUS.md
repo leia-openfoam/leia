@@ -10505,3 +10505,12 @@ default, decision log 2026-12-03)
    19.7 / 20.2 times t = 0 with and without the kept inflow; the inflow datum is not the cause),
    P4: Wall by the written rule. The pre-print's droplet tables can be repeated with the unit-cube
    fit at N = 60 and 104 (two reviewers name the different fit as a major point).
+19. **Three agent reviews of version 2** (2026-12-14, `docs/sl-amr/sl-amr-article/agent-review/`,
+   analysis in `analysis.md`): all three MAJOR REVISION. NEW HYPOTHESIS for item 16, from reviewer 1:
+   the parallel-surface curvature (ii) is first order when psi is not a distance, and the droplets
+   transport a signed distance with the fluid velocity and no extension. MEASURED (dropDecTransUniInt,
+   N = 80): band L2 of (|grad psi| - 1) 1.2e-3 at t = 0, 8.2e-3 at 0.012 s, 1.4e-2 at T, while the
+   curvature error grows 20 times; the stationary droplet keeps 1.2e-3 and its curvature error falls.
+   Supports, does not prove (the curvature jump at 0.012 to 0.016 s is not matched by the gradient).
+   Proposed discriminator (not run): N = 80 with the foot-point curvature (i), and with a velocity
+   extension; prediction: growth below 3 times in at least one.
