@@ -167,9 +167,12 @@ def table_translation_exact(sd, out):
 
 
 def table_rotation(sd, out):
-    m1.ROT_DT_STUDY = "qvRotationDt"
+    # The time-step study of the method is wallTensorRotationCellGradDt3D (cubicLatticeWallTensor,
+    # FE host, 2026-11-30): qvRotationDtIdentity (cubicLatticeWallTensorKeptInflow, Lichtenberg)
+    # gives the psi errors of its coarsest step to 11-12 significant digits (STATUS 11.49).
+    m1.ROT_DT_STUDY = "wallTensorRotationCellGradDt3D"
     m1.ROT_DT_BLOCKS = (
-        ("qvRotationDt", "the method"),
+        ("wallTensorRotationCellGradDt3D", "the method"),
         ("wallTensorRotationDt3D", "Gauss gradient in the departure point"),
         ("quadSphereRotationUniformDt3D", "standard boundary data, Gauss gradient"),
     )
