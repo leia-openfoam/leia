@@ -116,9 +116,13 @@ def main():
     L.append('|' + '---|'*23)
     RO = []
     for case, np_, K, P, V, vr, kr, pr in D:
-        rv = fn_tab.read_run(vr) if vr and os.path.isdir(vr) else None
-        rk = fn_tab.read_run(kr) if kr and os.path.isdir(kr) else None
-        rp = fn_tab.read_run(pr) if pr and os.path.isdir(pr) else None
+        def rd(x):
+            try:
+                return fn_tab.read_run(x) if x and os.path.isdir(x) else None
+            except Exception as ex:
+                print('read_run failed', x, ex)
+                return None
+        rv, rk, rp = rd(vr), rd(kr), rd(pr)
         RO.append((case, np_, rv, rk, rp, V, K, P))
         nv, nk, npl = nonmist(rv), nonmist(rk), nonmist(rp)
         q = lambda s, k: g(s[k]) if s else '-'
@@ -159,7 +163,7 @@ def main():
         L.append('Lines of the job log `%s`:\n' % os.path.basename(damlog))
         L.append('```')
         for line in open(damlog, errors='replace'):
-            if re.match(r'^(job|md5|RESULT|FO|FLIP|DAM-DONE)', line):
+            if re.match(r'^(job|md5|RESULT|STORED|FO|FLIP|DAM-DONE)', line):
                 L.append(line.rstrip())
         L.append('```')
         L.append('\nHistory in ten equal parts of the window: opposed cell-steps (regular / sliver / mist), the mean count of cells with alpha in (1e-8, 1e-6], the mean count of planes.\n')

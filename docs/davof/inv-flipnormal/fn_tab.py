@@ -79,11 +79,12 @@ def read_run(path):
                     r['fo'].append(list(map(float, t[:12])))
     cd = open(os.path.join(path, 'system/controlDict')).read()
     m = re.search(r'origin\s+\(([-0-9.e ]+)\)', cd)
-    r['origin'] = tuple(map(float, m.group(1).split()))
-    r['radius'] = float(re.search(r'radius\s+([0-9.e-]+)', cd).group(1))
+    m2 = re.search(r'radius\s+([0-9.e-]+)', cd)
+    r['origin'] = tuple(map(float, m.group(1).split())) if m else None
+    r['radius'] = float(m2.group(1)) if m2 else None
     r['cyl'] = bool(re.search(r'functionType\s+cylinder', cd))
     m = re.search(r'_N(\d+)', os.path.basename(path))
-    r['h'] = 1.0/int(m.group(1))
+    r['h'] = 1.0/int(m.group(1)) if m else float('nan')
     e = os.path.join(path, 'postProcessing/volumeFractionError/0/volumeFractionError.dat')
     r['E'] = None
     if os.path.isfile(e):
@@ -93,6 +94,8 @@ def read_run(path):
 
 
 def dist_h(r, c):
+    if r['origin'] is None or r['radius'] is None:
+        return float('nan')
     dx = [c[i] - r['origin'][i] for i in range(3)]
     if r['cyl']:
         dx[1] = 0.0

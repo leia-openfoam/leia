@@ -39,7 +39,9 @@ for spec in $ROWS; do
     for k in ${keys//+/ }; do sed -i "/^ *ringLinearExplicitCentroids true;/a\\        ${k/=/ };" system/fvSolution; done
   fi
   foamDictionary -entry endTime -set $T1 system/controlDict > /dev/null
-  foamDictionary -entry writeInterval -set 1 system/controlDict > /dev/null
+  # writeInterval stays 0.02 as in the stored run (the adjustable write sets the step sequence), so that
+  # the steps and the p_rgh iterations can be compared with the stored log up to T1
+  foamDictionary -entry purgeWrite -set 1 system/controlDict > /dev/null
   sed -i '/^profiling/,/^}/ s/active *[a-z]*;/active false;/' system/controlDict
   cat >> system/controlDict <<'FO'
 
@@ -64,6 +66,9 @@ FO
   ps=$(grep -a -c 'Solving for p_rgh' log.solver)
   fo=$(ls postProcessing/opposedNormal/*/opposedNormal.dat 2>/dev/null | head -1)
   echo "RESULT $row rc=$rc steps $n first [$first] last [$last] ExecutionTime $ex p_rgh_solves $ps p_rgh_iterations $pit fo_lines $(grep -v -c '^#' $fo 2>/dev/null) fliplines $(grep -a -c 'ringLinear flip:' log.solver) member_area_lines $(grep -a -c 'ringLinear member plane area on' log.solver) End $(grep -a -c '^End' log.solver)"
+  if [ -n "$SLOG" ] && [ -f $S/$SLOG ]; then
+    awk -v t1=$T1 -v r=$srow '/^Time = / {t=$3+0; if (t > t1+1e-9) exit; n++} /Solving for p_rgh/ {s=$0; sub(/.*No Iterations /,"",s); it+=s+0; ps++} END {printf "STORED %s (%s up to %s) steps %d p_rgh_solves %d p_rgh_iterations %d\n", r, FILENAME, t1, n, ps, it}' $S/$SLOG
+  fi
   [ -n "$fo" ] && awk '!/^#/ {n++; pl+=$2; op+=$3; rg+=$4; sl+=$5; mi+=$6; if ($3>mx) mx=$3; a86+=$10; a62+=$11; pa+=$12} END {if (n) printf "FO %s steps %d mean_planes %.1f opposed_cellsteps %d regular %d sliver %d mist %d max_per_step %d mean_alpha_1e-8_1e-6 %.2f mean_alpha_1e-6_1e-2 %.2f mean_partial %.1f\n", r, n, pl/n, op, rg, sl, mi, mx, a86/n, a62/n, pa/n}' r=$row $fo
   grep -a 'ringLinear flip:' log.solver | awk '{for (i=4;i<NF;i+=2) s[$i]+=$(i+1); n++} END {if (n) printf "FLIP %s reconstructions %d planes %d opposed %d grad %d fit %d kept %d reg %d sliver %d mist %d oppRing %d keptAll %d ownOpp %d\n", r, n, s["planes"], s["opposed"], s["grad"], s["fit"], s["kept"], s["reg"], s["sliver"], s["mist"], s["oppRing"], s["keptAll"], s["ownOpp"]}' r=$row
   cd $W

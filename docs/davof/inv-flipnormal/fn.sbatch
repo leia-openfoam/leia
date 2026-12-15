@@ -14,6 +14,9 @@
 #                P = printCells true in the areaFractionError dictionary
 #   GROUP  run directory inv-flipnormal/$GROUP/name
 #   LMD5   md5 (8 characters) of this clone's libleiaDavof.so
+#   TMO    optional: seconds after which a run is stopped (timeout)
+#   MPIOPT optional: options of mpirun (job v3: --bind-to none, after a 2-rank run of job v1 ran at
+#          1 s per step with ClockTime twice ExecutionTime)
 # Submit from $W with -n <largest np>.
 W=${SLURM_SUBMIT_DIR:?}
 P=$W/inv-flipnormal
@@ -53,9 +56,9 @@ for spec in $SPECS; do
   if [ $np -gt 1 ]; then
     sed -i "s/^numberOfSubdomains .*/numberOfSubdomains $np;/" system/decomposeParDict
     decomposePar -force > log.decomposePar 2>&1
-    mpirun -np $np davofAdvectorFoam -parallel > log.davofAdvectorFoam 2>&1; rc=$?
+    ${TMO:+timeout $TMO} mpirun $MPIOPT -np $np davofAdvectorFoam -parallel > log.davofAdvectorFoam 2>&1; rc=$?
   else
-    davofAdvectorFoam > log.davofAdvectorFoam 2>&1; rc=$?
+    ${TMO:+timeout $TMO} davofAdvectorFoam > log.davofAdvectorFoam 2>&1; rc=$?
   fi
   f=$(ls postProcessing/volumeFractionError/*/volumeFractionError.dat 2>/dev/null | head -1)
   e=$(ls postProcessing/reconstructionError/*/error.dat 2>/dev/null | head -1)
