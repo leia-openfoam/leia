@@ -10745,3 +10745,6 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    Five more 2D templates (ellipseDroplet2D, osc/trans ISO/IST droplets) ran the code default `geo_lin`
    and now render the token with the same value; they are not part of the pre-print and are NOT gated
    until their next use.
+   RESULT (MEASURED, FE host): the gate passes; every column of every CSV is equal at tolerance 0 in the
+   five cases; the banners differ only in the label of the same value ("geo_lin (default)" -> "geo_lin",
+   "none (from clipToStencilBounds false)" -> "none"). No study of the pre-print is re-run.

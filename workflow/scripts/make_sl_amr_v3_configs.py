@@ -278,6 +278,14 @@ in docs/sl-amr/sl-amr-technical-report/data/figures/osc_fields_*).
   largest mode velocity) and the band vorticity per unit mode strength stays at 4.0 to 4.8 (parallel
   surface falls from 5.2 to 3.1). The interior flow is the linear mode in both arms (non-mode
   kinetic energy inside below 2e-3 of the mode)."""
+for _t in ("Osc", "Stat", "Trans", "Transl", "Rot"):
+    for _w in ("Before", "After"):
+        RESULTS[f"qvGateTpl{_t}{_w}"] = """RESULT (MEASURED 2026-12-15, FE host, same binaries; Before on the templates of 4d1ad82e,
+After on 50766fe1): every column of every metrics CSV is equal at tolerance 0 in all five cases (46, 46,
+46, 55, 12 steps). PASS: the template change is inert and no study of the pre-print is re-run. Deviation
+from the written read-out: the banners differ in two more lines than the case path and the PID, and only
+in the label of the value: "viscosity face model geo_lin (default)" -> "geo_lin" (the three droplets) and
+"slValueBound none (from clipToStencilBounds false)" -> "none" (translating droplet)."""
 RESULTS["qvAmrTranslationUniform"] = """RESULT (MEASURED 2026-12-15, FE host): shape error at T/2 and T equal to the adapted runs
 (with and without coarsening) in every printed digit at N = 64 and 128: PASS."""
 

@@ -14,6 +14,12 @@
 # templates) are equal in every column of every metrics CSV (compare_metrics_csv.py --tol 0, skipping the
 # wall-clock columns), and the solver banners differ only in the case path and the PID. FALSIFIED by any
 # difference: then every v3 study of that case is re-run with the new templates.
+# RESULT (MEASURED 2026-12-15, FE host, same binaries; Before on the templates of 4d1ad82e,
+# After on 50766fe1): every column of every metrics CSV is equal at tolerance 0 in all five cases (46, 46,
+# 46, 55, 12 steps). PASS: the template change is inert and no study of the pre-print is re-run. Deviation
+# from the written read-out: the banners differ in two more lines than the case path and the PID, and only
+# in the label of the value: "viscosity face model geo_lin (default)" -> "geo_lin" (the three droplets) and
+# "slValueBound none (from clipToStencilBounds false)" -> "none" (translating droplet).
 # ============================================================================
 study_name: qvGateTplRotBefore
 case: 3DsphereRotation
