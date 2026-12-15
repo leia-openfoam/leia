@@ -223,6 +223,60 @@ protected:
         symmTensor& H
     ) const;
 
+    // Read-only accessors since 2026-12-15 (access only, no change of
+    // behaviour): the derived geometry fit cubicLatticeFootCentred refits the
+    // 27 lattice data of the cell that contains a foot point.
+
+    //- Lattice vectors of cell c (rows); zero if c is not a hexahedron.
+    inline const tensor& cellLattice(const label c) const
+    {
+        return lattice_[c];
+    }
+
+    //- Refinement level of cell c.
+    inline label cellLevelOf(const label c) const { return cellLevel_[c]; }
+
+    //- Level of the compact stencil entry i of cell c (negative: no cell).
+    inline scalar stencilLevel(const label c, const label i) const
+    {
+        return stLevel_[c][raw(c, i)];
+    }
+
+    //- Raw position in stencil_[c] of the compact entry i.
+    inline label rawEntry(const label c, const label i) const
+    {
+        return raw(c, i);
+    }
+
+    //- The 27 data of a cell whose stencil is exactly the 26 cells of its own
+    //  level, in lattice order (slots 0..25, then the cell itself at 26).
+    //  False for every other cell.
+    inline bool latticeValues(const label c, FixedList<scalar, 27>& v) const
+    {
+        if (!slot_[c].size()) { return false; }
+        const List<scalar>& s = stencilPsi_[c];
+        const labelList& sl = slot_[c];
+        for (label i = 1; i < s.size() && i <= sl.size(); ++i)
+        {
+            v[sl[i - 1]] = s[i];
+        }
+        v[26] = s[0];
+        return true;
+    }
+
+    //- Lattice coordinates (each of -1, 0, 1) of slot k (0..25; 26 = centre),
+    //  the inverse of latticeSlot().
+    static inline vector latticeCoord(const label k)
+    {
+        const label idx = (k == 26) ? 13 : (k < 13 ? k : k + 1);
+        return vector
+        (
+            scalar(idx/9 - 1),
+            scalar((idx/3) % 3 - 1),
+            scalar(idx % 3 - 1)
+        );
+    }
+
 private:
 
     //- Levels, parents and lattices. Called once.
