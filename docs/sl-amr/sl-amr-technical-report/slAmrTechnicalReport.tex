@@ -108,8 +108,9 @@ method (\cref{sec:config}) and repeated every verification case with it.
   \item \Meas{} The droplet metric of the curvature scored the cell field, whereas the force
     uses the face field. We added the face field to the metrics (\cref{sec:metric-defect}).
   \item \Meas{} The kept-inflow class of the wall treatment gives the results of the earlier
-    class wherever the inflow value is prescribed (bit-identical on three shear meshes, equal to
-    $11$ to $12$ digits on the rotation time step), so that two earlier studies stay valid.
+    class wherever the inflow value is prescribed (equal in every column of the output except one
+    entry of a maximum norm on three shear meshes, equal to $11$ to $12$ digits on the rotation
+    time step), so that two earlier studies stay valid.
   \item \Meas{} In the kinematic deformation flow, the adapted mesh is $2.2$ to $5.6$ times slower
     than the uniform mesh of its finest cells on the same machine, with $37$ to $87\,\%$ of its
     cells.
@@ -217,8 +218,8 @@ $L_2$ norm of the face curvature that the force uses, over the faces across whic
 fraction changes. For the signed distance, whose force interpolates the corrected cell field linearly to the
 faces, the norm follows from the mean and the standard deviation of these face values. The reference runs also
 differ in the commit of the binaries (2026-12-12 against 2026-12-15). The per-cell delivery completes all three
-droplets. On the stationary and the translating droplet it improves every error except $E_R$
-(\cref{sec:shape-measure}), and on the oscillating droplet it damps the oscillation too strongly
+droplets. On the stationary and the translating droplet it improves every error except $E_R$ of
+the stationary droplet (\cref{sec:shape-measure}), and on the oscillating droplet it damps the oscillation too strongly
 (\cref{sec:oscillating}). The runs with the per-face delivery diverged for all three droplets. During the
 translating run, its curvature error grew to $1.1\times10^{-2}$ by $t = \SI{7.7}{ms}$, while the
 per-cell error stayed at $8.9\times10^{-4}$, and its parasitic currents were seven times larger.
@@ -361,8 +362,10 @@ $N_f = 256$ did not run (\cref{sec:infrastructure}).
 
 \begin{table}[htb]
   \centering\small
-  \caption{Wall-clock time of the deformation flow on the FE host, 16 processes, and the mean
-    number of cells relative to the uniform mesh of the finest cells.}
+  \caption{Wall-clock time of the deformation flow on the FE host, 16 processes, from the
+    \texttt{ExecutionTime} lines of the solver logs of \texttt{qvDeformation} (FE runs) and
+    \texttt{qvAmrDeformation*}, and the mean number of cells relative to the uniform mesh of the
+    finest cells.}
   \label{tab:cost}
   \begin{tabular}{lrrr}
     \toprule
@@ -425,7 +428,9 @@ shear rung $N = 256$. \path{wallTensorRotationCellGradDt3D}, \path{wallTensorRot
 \path{quadSphereRotationUniformDt3D} give the time-step study of the rotation.
 \path{dropDec*AmrWall} gives the signed-distance reference. \path{shearKeptInflow3D} and
 \path{paperShear3D} give the kept and the zero-gradient inflow values, and
-\path{amrTranslatingGuard5N104} gives the guard. The growth factors
+\path{amrTranslatingGuard5N104} gives the guard. The value of $97\,\%$ of the wall cells without a datum on their outflow faces in the rotation
+comes from the log of the run \path{quadSphereRotationWallSource3D} ($32256$ of $33280$ wall cells
+fall back to a linear fit). The growth factors
 $1.15$ to $1.29$ of the kept values at $\Co = 1$ come from the symbol analysis
 \path{docs/analysis-amplification-sl/sympy/wall_edges_corners.py --inflow kept}, quoted in the
 header of \path{cubicLatticeWallTensorKeptInflowReconstruction.H}.

@@ -10604,3 +10604,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    the pre-print very short, and place the rest in a longer technical report"). Next experiment:
    signed distance with the per-cell foot-point curvature at N_f = 80, to separate the level-set
    function from the curvature delivery as the cause of the over-damping.
+11. **Review rounds of version 3** (agent reviews in `docs/sl-amr/sl-amr-article/agent-review/v3-round*`):
+   round 1 (technical, style) and round 2 (technical, style) applied; round 3 (independent referee
+   and style, 2026-12-15): style findings fell to small items, the referee found claims that the
+   CSVs contradict (E_g at T/2 of the deformation flow normalized by an under-resolved reference:
+   50/75/90 % of the volume at N = 32/64/128; "within 0.1 %" only above 1e-7; translating E_R 42 %
+   above the bias at N_f = 104; the wall-symbol table mixed two analysis models, the omitted row
+   faceUnknownsTensorI grows 4.9e-3) and asked for clean comparison runs. Running on the FE host
+   (chains qv-E..H, 2026-12-15 12:24Z): qvDrop{Stat,Osc,Trans}N80SD (signed distance on the current
+   commit), qvDropOscN80SDCell (the over-damping discriminator), qvAmrTranslationUniform.
+   The stationary curvature error of 1e-7 at t = 0 against 1e-11 in the static test is
+   UNEXPLAINED (both use footPointTolRel 1e-6).

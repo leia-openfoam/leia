@@ -453,7 +453,8 @@ def fmt(m, v):
 
 
 def table_droplet_decision(sd, out):
-    arms = (("signed distance, parallel-surface", "dropDec{t}AmrWall"),
+    arms = (("signed distance, parallel-surface", "qvDrop{t}N80SD"),
+            ("signed distance, foot point per cell", "qvDrop{t}N80SDCell"),
             ("quadratic, foot point per cell", "qvDrop{t}N80Cell"),
             ("quadratic, foot point per face", "qvDrop{t}N80Face"))
     recs, body = [], []
@@ -464,6 +465,8 @@ def table_droplet_decision(sd, out):
         body.append([f"\\emph{{{flow} droplet}}"] + heads + [""] * (5 - len(heads)))
         for name, pat in arms:
             st = pat.format(t=tag)
+            if not os.path.isdir(os.path.join(sd, st)):
+                continue   # an arm that this droplet does not have (SDCell: oscillating only)
             cc = [c for c in cases(sd, st) if completed(c, TP)]
             if not cc:
                 body.append([name] + [m1.EMDASH] * 5)
@@ -478,7 +481,7 @@ def table_droplet_decision(sd, out):
     keys = sorted({k for r in recs for k in r})
     write(out, "droplet_decision", keys, recs, "lrrrrr",
           [["level-set function, curvature", "", "", "", "", ""]], body,
-          "Studies dropDec*AmrWall (2026-12-12), qvDrop*N80{Cell,Face}; metrics at T, "
+          "Studies qvDrop*N80{SD,SDCell,Cell,Face}, one commit; metrics at T, "
           "make_gate_summary.case_vector; E_kappa = R/2 * the |Sf|-weighted L2 error of the face "
           "curvature of the force on the active faces (kErrL2ForceFaces, or for the signed "
           "distance sqrt((kappaMeanActiveFaces - 2/R)^2 + kappaStdDevActiveFaces^2)).")
@@ -515,6 +518,9 @@ def table_droplets(sd, out, curv_tag):
                                                                     "kappaGrowth", "l2MagUPrime", "oscL2MagU")]
                 if any(abs(A[n][m]) < FLOOR for n in sorted(A) if A[n].get(m) is not None):
                     pts = []   # a value at round-off has no order
+                seq = [abs(A[n][m]) for n in sorted(A) if A[n].get(m) is not None]
+                if any(b >= a for a, b in zip(seq, seq[1:])):
+                    pts = []   # no order for a sequence that does not decrease monotonically
                 if len(pts) >= 2:
                     xm = sum(p[0] for p in pts) / len(pts)
                     ym = sum(p[1] for p in pts) / len(pts)
