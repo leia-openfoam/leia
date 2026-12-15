@@ -1,6 +1,0 @@
-case,finest_N,ranks,redistributions,largest_rel_change,wall_no,wall_yes,speedup,study
-deformation flow (kinematic),128,16,63,0.0,1906.0,1155.0,1.6502164502164502,amrBalanceDeformation3D
-stationary droplet,60,16,0,5.778994891800441e-06,599.0,534.0,1.1217228464419475,amrBalanceStationary3D
-oscillating droplet,60,16,0,2.007002060610009e-08,684.0,577.0,1.1854419410745234,amrBalanceOscillating3D
-translating droplet,60,16,3,8.329792498741291e-07,730.0,511.0,1.4285714285714286,amrBalanceTranslating3D
-translating droplet,104,48,8,1.833120094526369e-06,3548.0,1208.0,2.937086092715232,amrBalanceTranslatingN104np48

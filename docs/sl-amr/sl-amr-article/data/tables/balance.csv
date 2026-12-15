@@ -1,0 +1,4 @@
+flow,largest_rel_change,metric,wall_yes,wall_no,speedup
+stationary,2.033813703940358e-09,shapeError,917.0,928.0,1.0119956379498365
+oscillating,1.8452229096146803e-09,oscDampingRate,990.0,1049.0,1.0595959595959596
+translating,2.5237128324808136e-07,volumeError,1765.0,1734.0,0.9824362606232294
