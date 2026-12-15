@@ -10638,3 +10638,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    that ladder. Running (chains qv-T1, qv-T2 from 15:34Z): qvDropOscN80CellDtHalf and
    qvDropOscN80SDDtHalf, the time-step discriminator (pre-registered: excess change >= 30 % = time
    discretization, <= 10 % = spatial error of the delivery).
+14. **The time-step discriminator** (2026-12-15, FE host, N_f = 80, half capillary time step, 7088
+   steps). MEASURED: quadratic + per-cell 25.6 1/s (full step 26.9), signed distance +
+   parallel-surface 4.4 (5.6). The excess of the per-cell arm over Lamb changes 21.9 -> 20.6 1/s
+   (-6 %, pre-registered limit for a spatial error 10 %): the over-damping is a SPATIAL error of the
+   per-cell curvature delivery. The control missed its prediction (-21 %). DERIVED: about 1.2 to
+   1.3 1/s of damping is a time-discretization part common to both arms. Next (needs code, waits for
+   the supervisor): the exact curvature prescribed at the faces, and a record of the work of the
+   capillary force against d(sigma A)/dt.

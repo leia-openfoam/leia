@@ -366,6 +366,8 @@ quadratic, per cell & outer loop to $10^{-7}$ & 26.9 & $-5.35$ & $2.45\times10^{
 signed distance, per cell & none & 29.4 & $-6.20$ & $2.63\times10^{-3}$\\
 signed distance, parallel surface & none & 5.6 & $-2.13$ & $3.23\times10^{-3}$\\
 signed distance, parallel surface & \texttt{limitedLinearV 1} & 4.0 & $-2.25$ & $3.44\times10^{-3}$\\
+quadratic, per cell & half time step & 25.6 & $-5.87$ & $2.55\times10^{-3}$\\
+signed distance, parallel surface & half time step & 4.4 & $-2.28$ & $3.41\times10^{-3}$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -376,7 +378,13 @@ $1.5$. The excess therefore decreases with the resolution like a discretization 
 the capillary time step decreases with $h^{3/2}$, this ladder does not separate the error of
 the time discretization from the spatial error of the curvature delivery. The run with half the
 time step at $N_f = 80$ (\path{qvDropOscN80{CellDtHalf,SDDtHalf}}, pre-registered) separates the
-two.
+two. \Meas{} With half the time step, the excess of the per-cell arm changes from $21.9$ to
+$20.6\,\si{s^{-1}}$, by $6\,\%$, within the pre-registered $10\,\%$ of a spatial error. The arm
+with the parallel-surface correction changes from $5.6$ to $4.4\,\si{s^{-1}}$, and misses its
+prediction of $\pm 10\,\%$. \Der{} Both arms lose about $1.2$ to $1.3\,\si{s^{-1}}$ with half the
+time step. This part comes from the time discretization and is common to both arms. The
+remaining excess of about $20\,\si{s^{-1}}$ is a spatial error that only the per-cell delivery
+has.
 
 \subsection{The translating droplet}
 
@@ -499,10 +507,10 @@ and the reviews in \path{docs/sl-amr/sl-amr-article/agent-review/}.
 \section{Open questions and next experiments}\label{sec:next}
 
 \begin{enumerate}
-  \item \Hyp{} The run with half the time step decides whether the over-damping is an error of the
-    time discretization or a spatial error of the curvature delivery. The oscillating droplet
-    with the exact curvature prescribed at the faces then decides whether the per-cell delivery
-    alone causes it (\cref{sec:oscillating}).
+  \item \Hyp{} The over-damping is a spatial error of the per-cell delivery (\cref{sec:oscillating}).
+    The oscillating droplet with the exact curvature prescribed at the faces decides whether the
+    delivery alone causes it, and a record of the work of the capillary force against the rate of
+    change of the surface energy shows where the energy goes.
   \item \Hyp{} A record of the face-to-face variation of $\kappa_f$ in the droplets decides
     whether this variation causes the divergence of the per-face delivery
     (\cref{sec:curvature-decision}).

@@ -169,6 +169,15 @@ convection scheme nor the outer loop moves the per-cell arm by more than 4 %. O2
 prediction (4.0, 29 % below 5.6): upwind adds about 1.6 1/s on the signed-distance arm."""
 for _a in ("CellLLV", "SDLLV", "CellConv", "CellLU"):
     RESULTS[f"qvDropOscN80{_a}"] = _MATRIX
+_DTRES = """RESULT (MEASURED 2026-12-15, FE host, 7088 steps each): half time step: quadratic + per-cell 25.6 1/s
+(full step 26.9), period -5.87 %, volume error 2.55e-3; signed distance + parallel-surface 4.4 1/s
+(full step 5.6), period -2.28 %, volume error 3.41e-3. T1: the excess over Lamb changes 21.9 ->
+20.6 1/s (-6 %), within 10 %: the over-damping is a SPATIAL error of the per-cell curvature
+delivery, not an error of the time discretization. T2 MISSED its prediction (4.4, 21 % below 5.6).
+DERIVED: both arms lose about 1.2 to 1.3 1/s with half the step, a time-discretization part common to
+both, against a spatial excess of about 20 1/s that only the per-cell delivery has."""
+for _a in ("CellDtHalf", "SDDtHalf"):
+    RESULTS[f"qvDropOscN80{_a}"] = _DTRES
 for _t in ("Stat", "Osc", "Trans"):
     RESULTS[f"qvDrop{_t}N80SD"] = """RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
 printed digit (face-norm curvature error: stationary 6.16e-4, translating 1.04e-2, nine times the
