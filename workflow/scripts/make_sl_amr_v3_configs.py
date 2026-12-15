@@ -92,7 +92,7 @@ CURVATURE = "cellFootPointEvaluatedFace"   # PROVISIONAL until the decision runs
 
 # Tokens that an arm may change (and then names in its study name).
 ARM_TOKENS = {"AMR_UNREFINE", "AMR_MAX_LEVEL", "REFINE_LEVELS", "DYNAMIC_MESH",
-              "SL_MESH_TRANSFER", "CURVATURE_EXTENSION"}
+              "SL_MESH_TRANSFER", "CURVATURE_EXTENSION", "FACE_CURVATURE_SOURCE", "PROFILE"}
 
 
 # RESULT blocks (MEASURED 2026-12-15), appended to the headers of the named studies.
@@ -275,6 +275,35 @@ order of the shape error and of the curvature error over the adapted ladder at l
                 """Control arm of qvDrop*AmrN60: AMR_BALANCE no (no redistribution of the cells).
 PREDICTION: every gated metric within 1e-4 relative of the balanced run; the balanced run is
 not slower.""", setfields="-alphaName alpha.water", runtime=900))
+    # ---------------------------------------------------------------- round-3 arms
+    _R3 = """ROUND-3 ARMS (2026-12-15, after the referee report v3-round3-referee.md): the comparison arms on
+the commit of the quadratic runs, scored with kErrL2ForceFaces. SD = signed distance with the
+parallel-surface correction (the arm of version 2, only PROFILE and the curvature tokens differ
+from the method); SDCell = signed distance with the per-cell foot-point curvature (the
+discriminator of the over-damping of the oscillating droplet).
+PREDICTION (oscillating): if the damping rate of SDCell is within 1.5 times the SD arm, the
+level-set function causes the over-damping; if it is within 1.5 times the quadratic arm
+(26.9 1/s), the curvature delivery does. FALSIFIED if it lies between both bounds."""
+    for case, (tag, prob) in DROP_PROBLEM.items():
+        p = dict(prob, N_CELLS="80", PROFILE="signedDistance")
+        axes = ns("cellCentreInverse", p)
+        axes["FACE_CURVATURE_SOURCE"] = "model"
+        written.append(write(f"qvDrop{tag}N80SD", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", axes, _R3, setfields="-alphaName alpha.water"))
+    p = dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80", PROFILE="signedDistance")
+    written.append(write("qvDropOscN80SDCell", "oscillatingDroplet3D",
+                         "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel",
+                         ns("cellFootPointEvaluatedFace", p), _R3,
+                         setfields="-alphaName alpha.water"))
+    written.append(write(
+        "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
+        kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",
+                            "OSCILLATION": "on", "END_REFERENCE": "characteristic",
+                            "PROFILE": "quadraticSphere", "PURGE_WRITE": "2",
+                            "REPORT_WRITE_ONLY": "true"}),
+        """The uniform reference of qvAmrTranslation (round-3 referee, item 5): the same flow on the
+uniform mesh of the finest cells, N = 64 and 128. PREDICTION: the adapted shape error at T/2 and T
+within 1 % of this run."""))
     # ---------------------------------------------------------------- kinematic
     written.append(write(
         "qvTranslationExactSerial", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 1, "serial",
