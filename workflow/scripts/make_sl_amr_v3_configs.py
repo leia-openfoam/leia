@@ -215,6 +215,28 @@ for _t in ("Stat", "Osc", "Trans"):
     RESULTS[f"qvDrop{_t}N80SD"] = """RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
 printed digit (face-norm curvature error: stationary 6.16e-4, translating 1.04e-2, nine times the
 quadratic arm; oscillating damping 5.6 1/s)."""
+RESULTS["qvDropOscN80QuadPS"] = """RESULT (MEASURED 2026-12-15, FE host, cde78528): damping rate 2.70 1/s (per cell 26.9, signed
+distance + parallel surface 5.6, Lamb 5.0), period -2.1 % of Lamb, volume error 3.6e-3. Below 10 1/s: the
+pre-registered read-out PASSES, so the evaluation of the fit away from its centre causes the over-damping.
+The drop now damps LESS than Lamb (prolate peaks decay at 2.3 1/s, kinetic-energy peaks 3.42 -> 3.33e-9 J
+in 20 ms). Capillary work per unit fall of a^2 (S = W_cap/(a0^2 - a^2)) in the first 2 ms: per cell
+0.599, 0.591, 0.585 at 0.5, 1, 2 ms; signed distance 0.610, 0.613, 0.643; this arm 0.615, 0.617, 0.657,
+and 0.701 at 3 ms. The per-cell force does 4 to 9 % less work for the same fall of the mode amplitude
+(the over-damping); the parallel-surface force does 2 to 9 % more (the under-damping). The static
+error of the parallel-surface map on the quadratic ellipsoid (qvCurvatureEllipsoid,
+solverCellCentreInverse) is 3.6e-2 at N 80, order 0.9 (per cell 1.9e-3, order 1.6 to 2.6)."""
+RESULTS["qvDropStatN80QuadPS"] = """RESULT (MEASURED 2026-12-15, FE host, 84191f10): curvature error kErrL2ForceFaces/kappa at T
+4.9e-8 (per cell 6.9e-8), parasitic currents l2|U'| 7.6e-9 (per cell 6.5e-9), shape and volume errors
+equal to the per-cell arm to three digits. P1 PASSES."""
+RESULTS["qvDropTransN80QuadPS"] = """RESULT (MEASURED 2026-12-15, FE host, 84191f10): curvature error kErrL2ForceFaces/kappa at T
+1.57e-3 against 1.14e-3 per cell (+38 %): P2 FAILS on the curvature. Shape error 5.76e-4 (per cell
+5.48e-4, +5 %: within 10 %), volume error 2.8e-5 (per cell 7.4e-5, lower). Not in the read-out:
+parasitic currents l2|U'| 1.54e-4 (per cell 1.23e-4, +25 %), pressure-jump error 2.6e-4 (per cell 8.4e-5,
+3.1 times). Every step completes."""
+RESULTS["qvDropOscAmrN60QuadPS"] = """RESULT (MEASURED 2026-12-15, FE host, b953fea0): damping rate 4.27 1/s (per cell 44.2), period
+-1.3 % of Lamb, volume error 4.7e-3. Within 2.5 to 7.5 1/s: this rung PASSES. N_f = 80 (qvDropOscN80QuadPS,
+uniform mesh) gives 2.70 1/s, inside the band by 0.2 1/s. The rate FALLS with refinement (4.27, 2.70)
+where the per-cell rates fall towards Lamb from above (44.2, 26.9, 20.0)."""
 RESULTS["qvAmrTranslationUniform"] = """RESULT (MEASURED 2026-12-15, FE host): shape error at T/2 and T equal to the adapted runs
 (with and without coarsening) in every printed digit at N = 64 and 128: PASS."""
 

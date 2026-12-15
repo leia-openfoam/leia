@@ -10676,3 +10676,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    ladder N_f = 60, 104 with that delivery (qvDrop{Stat,Trans}N80QuadPS, qvDropOscAmrN{60,104}QuadPS).
    Also MEASURED: the boundary-face A/B on the shear flow is bit-identical (the earlier kinematic
    studies stand).
+17. **The parallel-surface delivery with the quadratic level set** (2026-12-15, FE host, N_f = 80
+   unless stated; RESULT blocks in `config/slAmr/qvDrop*QuadPS.yaml`). MEASURED:
+   - Oscillating droplet: damping rate 2.70 1/s (per cell 26.9, Lamb 5.0), period -2.1 %. The screen
+     passes (below 10 1/s). The drop now damps LESS than Lamb.
+   - Oscillating ladder: N_f = 60 gives 4.27 1/s, period -1.3 %. The rate falls with refinement
+     (4.27, 2.70). N_f = 104 runs.
+   - Stationary droplet: curvature error 4.9e-8, parasitic currents 7.6e-9. P1 passes.
+   - Translating droplet: curvature error 1.57e-3 against 1.14e-3 per cell (+38 %). P2 FAILS on the
+     curvature. Shape +5 %, volume lower. Pressure-jump error 3.1 times the per-cell value.
+   - Static quadratic ellipsoid: the parallel-surface map has a relative curvature error of 3.6e-2 at
+     N = 80, order 0.9. The per-cell foot point has 1.9e-3, order 1.6 to 2.6. The level sets of the
+     quadratic ellipsoid are not parallel, so the map is first order on any non-spherical interface.
+   - Energy record: S = W_cap/(a0^2 - a^2) is the capillary work per unit fall of the squared mode
+     amplitude. At 0.5, 1 and 2 ms: per cell 0.599, 0.591, 0.585; signed distance 0.610, 0.613, 0.643;
+     quadratic + parallel surface 0.615, 0.617, 0.657. The per-cell force does 2 to 9 % less work for the
+     same fall of the amplitude. That is the over-damping, and it starts in the first quarter period.
+   Assessment. The evaluation away from the fit centre causes the over-damping (MEASURED, the screen).
+   The parallel-surface delivery does not fix it for the quadratic level set: it is first order on the
+   ellipsoid, under-damps, and fails P2. No delivery is adopted. The decision is the supervisor's.
+   HYPOTHESIS for the next step: the discriminator is the capillary power on a FROZEN ellipsoid with the
+   exact Lamb mode-2 velocity, per delivery, against the exact rate of the surface energy. This static
+   gate separates an error of the force at t = 0 from an error that the transport builds up.

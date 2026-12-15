@@ -10,6 +10,10 @@
 # delivery; N_f = 80 is qvDropOscN80QuadPS. Known (per cell): 44.2, 26.9, 20.0 1/s.
 # PRE-REGISTERED READ-OUT (2026-12-15, before the run): the damping rate is within 50 % of Lamb's 5.0
 # 1/s on every rung (2.5 to 7.5 1/s); the period within 3 % of Lamb's on every rung.
+# RESULT (MEASURED 2026-12-15, FE host, b953fea0): damping rate 4.27 1/s (per cell 44.2), period
+# -1.3 % of Lamb, volume error 4.7e-3. Within 2.5 to 7.5 1/s: this rung PASSES. N_f = 80 (qvDropOscN80QuadPS,
+# uniform mesh) gives 2.70 1/s, inside the band by 0.2 1/s. The rate FALLS with refinement (4.27, 2.70)
+# where the per-cell rates fall towards Lamb from above (44.2, 26.9, 20.0).
 # ============================================================================
 study_name: qvDropOscAmrN60QuadPS
 case: oscillatingDroplet3D

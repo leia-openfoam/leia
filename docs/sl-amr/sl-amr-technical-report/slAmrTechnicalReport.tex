@@ -432,6 +432,29 @@ $\ls$ away from the interface, which the flow changes with its history, and a cu
 a dependence does net work over a cycle. A curvature that depends on the interface alone, such as
 the curvature of the exact shape prescribed at the faces, decides it.
 
+\paragraph{The parallel-surface delivery with the quadratic level set} The screen
+\path{qvDropOscN80QuadPS} keeps the quadratic level set and replaces only the delivery by the
+parallel-surface map, which evaluates the fit at the cell center. \Meas{} The damping rate is
+$2.70$\,\si{s^{-1}} at $N_f = 80$ and $4.27$\,\si{s^{-1}} at $N_f = 60$, against $26.9$ and
+$44.2$\,\si{s^{-1}} per cell and $5.0$\,\si{s^{-1}} from Lamb, and the period is within $2.1\,\%$ of
+Lamb's. The evaluation away from the fit center therefore causes the over-damping. The drop now damps
+less than Lamb's drop, and the rate falls with refinement. The stationary droplet keeps its curvature
+error at $4.9\times10^{-8}$ (per cell $6.9\times10^{-8}$). The translating droplet fails its read-out.
+Its curvature error at $T$ is $1.57\times10^{-3}$ against $1.14\times10^{-3}$ per cell, and its
+pressure-jump error is $3.1$ times the per-cell value. \Der{} The level sets of a quadric are not
+parallel, so the parallel-surface map is exact for the sphere only. \Meas{} On the static quadratic
+ellipsoid the map has a relative curvature error of $3.6\times10^{-2}$ at $N = 80$ and converges at
+order $0.9$, while the per-cell foot point has $1.9\times10^{-3}$. \Meas{} The energy record shows when
+the two deliveries part. Let $S = W_\sigma/(a_0^2 - a^2)$ be the capillary work per unit fall of the
+squared mode amplitude. At $0.5$, $1$ and $2$\,ms, $S$ is $0.599$, $0.591$ and $0.585$ per cell,
+$0.610$, $0.613$ and $0.643$ for the signed distance, and $0.615$, $0.617$ and $0.657$ for the quadratic
+level set with the parallel surface. The per-cell force does $2$ to $9\,\%$ less work for the same fall
+of the amplitude, starting in the first quarter period, and the parallel-surface force does more. No
+delivery is adopted. \Hyp{} The next discriminator is a static gate. It computes the capillary power on
+a frozen ellipsoid with the exact velocity of Lamb's mode~2, for each delivery, and compares it with the
+exact rate of change of the surface energy. It separates an error of the force at $t = 0$ from an error
+that the transport builds up.
+
 \subsection{The translating droplet}
 
 \Meas{} The shape error $E_R$ of the translating droplet is within $1.5\,\%$ of the bias of the

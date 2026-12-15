@@ -17,6 +17,9 @@
 #   P2 translating: kErrL2ForceFaces at T at most 1.14e-3 (not worse than per cell); shape and volume
 #      errors within 10 % of the per-cell arm.
 #   Every step completes.
+# RESULT (MEASURED 2026-12-15, FE host, 84191f10): curvature error kErrL2ForceFaces/kappa at T
+# 4.9e-8 (per cell 6.9e-8), parasitic currents l2|U'| 7.6e-9 (per cell 6.5e-9), shape and volume errors
+# equal to the per-cell arm to three digits. P1 PASSES.
 # ============================================================================
 study_name: qvDropStatN80QuadPS
 case: stationaryDroplet3D
