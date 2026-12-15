@@ -10789,3 +10789,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    all of it: the foot-centred fit has its own power error of +3.6 to +5.5 % at 0.5 to 1 ms, of the
    sign that under-damps. Both statements are about a prescribed-flow proxy; only a coupled run with
    a foot-centred delivery decides the damping.
+21. **Which foot-centred fit can be built with a compact stencil** (2026-12-15, Python on the same five
+   states, `foot_centred_fit_test.py` arms C and D; supervisor: "implement cellFootCentredFit"). B2 fits
+   the 27 cells around the cell that CONTAINS the foot point: data up to two layers from the cell,
+   wider than the cell-point-cell stencil of the reconstruction. Two compact forms, MEASURED, power
+   error in % of P0 at 0.5, 1, 2, 3 ms and force-weighted L2 curvature error:
+   - C, the production fit of the stencil neighbour nearest to the foot point (its coefficients are
+     already exchanged per stencil entry): +7.1, +10.9, +2.9, -7.8 %; L2 1.22e-2 to 2.48e-2, worse
+     than the production delivery. Discarded.
+   - D, the cell's own 27 data, unanchored, weights from the foot point: +2.1, +2.6, -2.7, -7.1 %;
+     L2 7.8e-3 to 1.73e-2 (better than production) but three quarters of the deficit at 3 ms remain.
+   DERIVED from B2 against D: the gain comes from moving the DATA stencil to the foot point, not from
+   the weights or the expansion point. A faithful B2 in the solver needs a stencil centred at the foot
+   point: either a two-layer stencil, or two exchanges over the cell-point-cell map (each cell sends
+   its foot point to its neighbours; the cell that contains a foot point fits there with its own 27
+   data and sends the curvature back). Both are compact and MPI-decomposable, and both are new
+   infrastructure. Decision for the supervisor before any C++.

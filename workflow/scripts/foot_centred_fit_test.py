@@ -142,6 +142,51 @@ def main():
         H = np.array([[2*c[4], c[7], c[8]], [c[7], 2*c[5], c[9]], [c[8], c[9], 2*c[6]]])/h**2
         return c[0], g, H
 
+    def closest_to(target, xe, val, g, H, xstart):
+        """Closest point of {P = 0} to target, P the quadratic expanded about xe."""
+        x = xstart.copy()
+        for _ in range(30):
+            for _ in range(4):
+                v, gg, _ = eval_poly(x, xe, val, g, H)
+                x = x - v*gg/(gg @ gg)
+            v, gg, _ = eval_poly(x, xe, val, g, H)
+            nh = gg/np.linalg.norm(gg)
+            xn = target + ((x - target) @ nh)*nh
+            if np.linalg.norm(xn - x) < 1e-12*h:
+                break
+            x = xn
+        for _ in range(4):
+            v, gg, _ = eval_poly(x, xe, val, g, H)
+            x = x - v*gg/(gg @ gg)
+        return x
+
+    def arms3(cell, xf):
+        """C: the production fit of the stencil neighbour nearest to the foot point;
+        D: the cell's own 27 data, unanchored, weights 1/|x_i - x_f|, centred at the foot."""
+        xc = centre(cell)
+        cand = [tuple(np.array(cell) + o) for o in blk27]
+        dist = [np.linalg.norm(centre(cc) - xf) for cc in cand]
+        cn = cand[int(np.argmin(dist))]
+        v1, g1, H1 = prod_fit(cn)
+        xe = centre(cn)
+        x1 = closest_to(xc, xe, v1, g1, H1, xf)
+        _, gC, HC = eval_poly(x1, xe, v1, g1, H1)
+        kC = kappa(gC, HC)
+        idx = np.array(cell) + blk27
+        x0 = xf.copy()
+        for _ in range(4):
+            X = (idx[:, ::-1] + 0.5)*h - x0
+            x, y, z = X[:, 0]/h, X[:, 1]/h, X[:, 2]/h
+            M = np.concatenate([np.ones((len(x), 1)), basis9(x, y, z)], axis=1)
+            sw = 1.0/np.maximum(np.sqrt(x*x + y*y + z*z), 1e-6)
+            f = psi[idx[:, 0], idx[:, 1], idx[:, 2]]
+            c, *_ = np.linalg.lstsq(M*sw[:, None], f*sw, rcond=None)
+            gD = c[1:4]/h
+            HD = np.array([[2*c[4], c[7], c[8]], [c[7], 2*c[5], c[9]], [c[8], c[9], 2*c[6]]])/h**2
+            x0 = x0 - c[0]*gD/(gD @ gD)
+        kD = kappa(gD, HD)
+        return kC, kD, int(np.argmin(dist)) != 13
+
     cache2 = {}
 
     def arms2(cell):
@@ -159,7 +204,8 @@ def main():
             x0 = x0 - vb*gb/(gb @ gb)
         vb, gb, Hb = foot_fit(x0)
         kB2 = kappa(gb, Hb)
-        cache2[cell] = (kA2, kB2)
+        kC, kD, moved = arms3(cell, xf)
+        cache2[cell] = (kA2, kB2, kC, kD, moved)
         return cache2[cell]
 
     cache = {}
@@ -204,6 +250,8 @@ def main():
         b1, b2 = arms2(il), arms2(ir)
         q["pyProdCellFoot_fp0"] = 0.5*(b1[0] + b2[0])
         q["pyProdFootCentred_fp0"] = 0.5*(b1[1] + b2[1])
+        q["pyNearestFitC_fp0"] = 0.5*(b1[2] + b2[2])
+        q["pyOwnReweightedD_fp0"] = 0.5*(b1[3] + b2[3])
         sAs += [a1[2], a2[2]]
         out.append(q)
     with open(a.dump_out, "w", newline="") as fh:
@@ -219,6 +267,8 @@ def main():
     kA2 = np.array([q["pyProdCellFoot_fp0"] for q in out], dtype=float)
     print(f"   F0': replica A2 vs solver per cell: rms {np.sqrt(np.mean((kA2 - kS)**2)):.4f} 1/m, "
           f"max {np.max(np.abs(kA2 - kS)):.4f} 1/m")
+    print(f"   arm C: the foot point is nearer to a neighbour centre in "
+          f"{sum(v[4] for v in cache2.values())} of {len(cache2)} cells")
     print(f"   arm A vs solver per cell: mean |dk| {np.mean(np.abs(kA - kS)):.3f} 1/m, "
           f"rms {np.sqrt(np.mean((kA - kS)**2)):.3f}; arm B vs solver: rms {np.sqrt(np.mean((kB - kS)**2)):.3f}")
 
