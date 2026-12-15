@@ -436,6 +436,18 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         axes["GEOMETRY_FIT"] = "cubicLatticeHessianFoot"
         written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", axes, _HFC, setfields="-alphaName alpha.water"))
+    _HFT = """COUPLED READ-OUT of cubicLatticeHessianFoot on the TRANSLATING droplet (2026-12-15). N_f = 80, the
+method with the per-cell delivery and GEOMETRY_FIT cubicLatticeHessianFoot. Known (qvDropTransN80Cell):
+face-norm curvature error kErrL2ForceFaces 1.14e-3 at T, not converging over N_f = 60, 80, 104.
+PRE-REGISTERED READ-OUT (2026-12-15, before the run): if the first-order Hessian error at the foot
+point sets the translating curvature error, kErrL2ForceFaces at T falls at least 2 times. FALSIFIED if it
+falls by less than 20 %. Every step completes; shape and volume errors within 10 % of the base arm."""
+    _pt = dict(DROP_PROBLEM["translatingDroplet3D"][1], N_CELLS="80")
+    _ax = ns("cellFootPointEvaluatedFace", _pt)
+    _ax["GEOMETRY_FIT"] = "cubicLatticeHessianFoot"
+    written.append(write("qvDropTransN80CellHF", "translatingDroplet3D",
+                         "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _HFT,
+                         setfields="-alphaName alpha.water"))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",
