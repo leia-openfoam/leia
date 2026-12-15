@@ -10549,7 +10549,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    exactShearWall3D, `compare_metrics_csv.py --tol 0`): N = 32 PASS in every column; N = 64 every
    column equal except one report row of L_INF_E_PSI (6.2e-12 relative). The pre-print therefore
    takes the shear rung N = 256 from exactShearWallN256, and (after `qvRotationDtIdentity`) the
-   time-step study from wallTensorRotationCellGradDt3D.
+   time-step study from wallTensorRotationCellGradDt3D. MEASURED: qvShear N = 128 also equal in
+   every column but L_INF (3 rungs); qvRotationDtIdentity (Lichtenberg) against the FE run:
+   E_L1 2.5908730266232e-4 against 2.5908730266214e-4, E_ALL_L2 equal to 11 digits (two
+   machines, round-off).
 5. **Runs** (FE host, tree `leia-amr-qv`, commit 4514efaf; chains qv-A 4-19, qv-B 20-35, qv-C
    80-95, qv-D 0-3,36-47; logs `$R/logs/qv-chain-*.log`): the six decision runs
    `qvDrop{Stat,Osc,Trans}N80{Cell,Face}` (read-out D1-D4 in their headers) and the kinematic
