@@ -70,9 +70,11 @@ cubicLatticeFootCentredReconstruction(const fvMesh& mesh)
         dimensionedScalar(dimless, Zero),
         zeroGradientFvPatchScalarField::typeName
     ),
+    latticeFld_(makePack(mesh, "slFootCentredLattice")),
     stPack0_(),
     stPack1_(),
     stPack2_(),
+    stLattice_(),
     stPackOk_(),
     nEval_(0),
     nCentred_(0),
@@ -198,9 +200,11 @@ void Foam::cubicLatticeFootCentredReconstruction::update
     tensorField& p1 = pack1_.primitiveFieldRef();
     tensorField& p2 = pack2_.primitiveFieldRef();
     scalarField& ok = packOk_.primitiveFieldRef();
+    tensorField& lat = latticeFld_.primitiveFieldRef();
     FixedList<scalar, 27> v;
     forAll(ok, c)
     {
+        lat[c] = cellLattice(c);
         if (latticeValues(c, v))
         {
             for (direction k = 0; k < 9; ++k)
@@ -223,10 +227,12 @@ void Foam::cubicLatticeFootCentredReconstruction::update
     pack1_.correctBoundaryConditions();
     pack2_.correctBoundaryConditions();
     packOk_.correctBoundaryConditions();
+    latticeFld_.correctBoundaryConditions();
     stencil_.collectData(pack0_, stPack0_);
     stencil_.collectData(pack1_, stPack1_);
     stencil_.collectData(pack2_, stPack2_);
     stencil_.collectData(packOk_, stPackOk_);
+    stencil_.collectData(latticeFld_, stLattice_);
 }
 
 
@@ -293,10 +299,12 @@ Foam::cubicLatticeFootCentredReconstruction::curvatureAtFootPoint
 
         const label r = rawEntry(c, best);
         entryData(c, r, V);
+        // positions of the 27 data in the lattice frame of the SENDING cell
         const point xj = stencilC(c, best);
+        const tensor& Lj = stLattice_[c][r];
         for (label k = 0; k < 27; ++k)
         {
-            X[k] = xj + (latticeCoord(k) & L);
+            X[k] = xj + (latticeCoord(k) & Lj);
         }
         if (!fitAt(x0, h, X, V, val, g, H) || magSqr(g) < VSMALL)
         {

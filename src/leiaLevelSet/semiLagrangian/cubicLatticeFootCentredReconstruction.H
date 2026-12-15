@@ -73,8 +73,14 @@ class cubicLatticeFootCentredReconstruction
     //- 1 where the cell has a regular lattice stencil, 0 elsewhere.
     volScalarField packOk_;
 
+    //- The lattice vectors of every cell. The 27 data of a cell are in the
+    //  lattice order of ITS OWN lattice, whose orientation follows the point
+    //  numbering of the cell and is not the same in every cell (decomposition,
+    //  refinement); the receiving cell places them with the sender's lattice.
+    volTensorField latticeFld_;
+
     //- The same per stencil entry (raw stencil positions).
-    List<List<tensor>> stPack0_, stPack1_, stPack2_;
+    List<List<tensor>> stPack0_, stPack1_, stPack2_, stLattice_;
     List<List<scalar>> stPackOk_;
 
     //- Counters of the evaluations since the last update.
