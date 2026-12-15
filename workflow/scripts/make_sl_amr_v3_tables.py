@@ -52,6 +52,7 @@ ME = "workflow/scripts/make_sl_amr_v3_tables.py"
 m1.ME = ME
 CURV_ROW = {"cell": "solverCellFootEvalFace", "face": "solverFootEvalFace"}
 SKIP = {"ELAPSED_CPU_TIME", "ELAPSED_CLOCK_TIME"}
+FLOOR = 1e-7   # a droplet metric below this value is at round-off: no ratio, no order
 
 
 def note(msg):
@@ -507,6 +508,8 @@ def table_droplets(sd, out, curv_tag):
                 pts = [(math.log(hs[n]), math.log(abs(A[n][m]))) for n in sorted(A)
                        if A[n].get(m) not in (None, 0) and m not in ("periodVsLamb", "oscDampingRate",
                                                                     "kappaGrowth", "l2MagUPrime", "oscL2MagU")]
+                if any(abs(A[n][m]) < FLOOR for n in sorted(A) if A[n].get(m) is not None):
+                    pts = []   # a value at round-off has no order
                 if len(pts) >= 2:
                     xm = sum(p[0] for p in pts) / len(pts)
                     ym = sum(p[1] for p in pts) / len(pts)
@@ -520,7 +523,8 @@ def table_droplets(sd, out, curv_tag):
                 continue
             fr = A[n]["cells"] / n ** 3 if A[n].get("cells") else None
             body.append(["adapted / uniform", f"${n}$ (${fr:.2f}$)" if fr else f"${n}$"]
-                        + [ratio(A[n].get(m), U[n].get(m), 4) if m != "kappaGrowth" else m1.EMDASH
+                        + [ratio(A[n].get(m), U[n].get(m), 4)
+                           if (U[n].get(m) is not None and abs(U[n][m]) >= FLOOR) else m1.EMDASH
                            for m in ms])
             recs.append(dict(flow=flow, mesh="uniform", N=n, **{m: U[n].get(m) for m in ms},
                              cells=U[n]["cells"], wall_clock=U[n]["wall_clock"]))
@@ -528,7 +532,8 @@ def table_droplets(sd, out, curv_tag):
               [r for r in recs if r["flow"] == flow], "ll" + "r" * len(ms),
               [["mesh", "$N_f$"] + [TEXHEAD[m] for m in ms]], body,
               f"Studies qvDrop{tag}*; curvature {curv_tag}; metrics at T (make_gate_summary)."
-              f" Order: least-squares slope over the adapted rungs.")
+              f" Order: least-squares slope over the adapted rungs. No ratio and no order for a value"
+              f" below {FLOOR:g} (round-off).")
         written += 1
     return written > 0
 
