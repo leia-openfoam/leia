@@ -237,6 +237,32 @@ RESULTS["qvDropOscAmrN60QuadPS"] = """RESULT (MEASURED 2026-12-15, FE host, b953
 -1.3 % of Lamb, volume error 4.7e-3. Within 2.5 to 7.5 1/s: this rung PASSES. N_f = 80 (qvDropOscN80QuadPS,
 uniform mesh) gives 2.70 1/s, inside the band by 0.2 1/s. The rate FALLS with refinement (4.27, 2.70)
 where the per-cell rates fall towards Lamb from above (44.2, 26.9, 20.0)."""
+RESULTS["qvDropOscAmrN104QuadPS"] = """RESULT (MEASURED 2026-12-15, FE host, b953fea0): damping rate 3.06 1/s (per cell 20.0), period
+-2.5 % of Lamb, volume error 2.8e-3. This rung PASSES. The ladder 4.27, 2.70, 3.06 1/s (N_f = 60, 80
+uniform, 104) is inside 2.5 to 7.5 on every rung, below Lamb's 5.0 on every rung, period within 3 %."""
+RESULTS["qvDropOscN80CellFields"] = RESULTS["qvDropOscN80QuadPSFields"] = """RESULT (MEASURED 2026-12-15, FE host, d4cc92ad; analysis 4d1ad82e: osc_field_slices.py,
+curvature_on_state.sh, static_capillary_power.py, axisym_reference_curvature.py; figures and the report
+in docs/sl-amr/sl-amr-technical-report/data/figures/osc_fields_*).
+  R1 PASSES: S = 0.59905, 0.59121, 0.58457 (per cell) and 0.61456, 0.61664, 0.65733 (parallel surface)
+     at 0.5, 1, 2 ms, equal to the adapted runs in every printed digit.
+  R2 PASSES: on the t = 0 state of this drop, G = diag(-2,1,1), the per-cell power is 0.13 % below the
+     exact curvature (per face 2e-8, parallel surface +0.23 %). The force is right at t = 0.
+  R3 as written is FALSIFIED: on the transported psi of the per-cell run, the per-cell and the per-face
+     foot-point deliveries stay within 4.4 % of each other (-0.13, -0.47, -0.04, +2.1, +4.4 % of the
+     reference power at 0, 0.5, 1, 2, 3 ms). The gap that grows is between the two FOOT-POINT
+     deliveries and the CELL-CENTRE deliveries (parallel surface, stabilized foot face).
+  Against a curvature that does not come from the fit (a Legendre series r(theta), l <= 8 and 12, fitted
+  to the zero crossings of psi; exact surface-of-revolution curvature; its own error 1e-3 to 2e-3 at
+  t = 0), the power error in units of the t = 0 power is: per cell -0.2, -0.4, -2.1, -6.9, -9.4 %;
+  parallel surface +0.1, +1.9, +2.5, +2.2, +0.4 % at 0, 0.5, 1, 2, 3 ms. The foot-point deficit grows as
+  the deficit of S grows; the parallel-surface error stays bounded. Force-weighted relative L2
+  curvature error at 3 ms: foot point 2.4e-2, parallel surface 1.4e-2.
+  Fields: the per-cell curvature alternates by +-100 1/m (5 %) between neighbouring cells on the
+  oblique part of the interface from 0.5 ms on (rms scatter about a smooth fit 52 to 65 1/m against 32
+  to 47 parallel surface); at the same place the velocities of the arms differ by 0.03 m/s (half the
+  largest mode velocity) and the band vorticity per unit mode strength stays at 4.0 to 4.8 (parallel
+  surface falls from 5.2 to 3.1). The interior flow is the linear mode in both arms (non-mode
+  kinetic energy inside below 2e-3 of the mode)."""
 RESULTS["qvAmrTranslationUniform"] = """RESULT (MEASURED 2026-12-15, FE host): shape error at T/2 and T equal to the adapted runs
 (with and without coarsening) in every printed digit at N = 64 and 128: PASS."""
 

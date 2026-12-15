@@ -10698,3 +10698,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    HYPOTHESIS for the next step: the discriminator is the capillary power on a FROZEN ellipsoid with the
    exact Lamb mode-2 velocity, per delivery, against the exact rate of the surface energy. This static
    gate separates an error of the force at t = 0 from an error that the transport builds up.
+   CORRECTION (2026-12-15, supervisor): the translating "P2 FAILS" is a formal fail of a relative
+   criterion ("not worse than per cell"). Both curvature errors (1.57e-3 and 1.14e-3) and both
+   pressure-jump errors (2.6e-4 and 8.4e-5) are small; they are not an argument against the
+   parallel-surface delivery. The arguments that stand are the first-order static error on a
+   non-spherical quadric and the damping below Lamb's. Ladder N_f = 104: 3.06 1/s, period -2.5 %; the
+   ladder 4.27, 2.70, 3.06 1/s passes its read-out on every rung.
+18. **The field runs of the oscillating droplet** (2026-12-15, FE host, uniform N = 80 to 3 ms,
+   `config/slAmr/qvDropOscN80{Cell,QuadPS}Fields.yaml`, RESULT blocks there; figures and the report in
+   `docs/sl-amr/sl-amr-technical-report/data/figures/osc_fields_*`). MEASURED:
+   - R1 passes: the uniform runs reproduce the energy record of the adapted runs in every printed digit.
+   - R2 passes: on the t = 0 state the per-cell capillary power under a prescribed mode-2 flow is
+     0.13 % below the exact curvature. The force is right at t = 0.
+   - R3 as written is falsified: per cell and per face stay within 4.4 % of each other on the same
+     transported psi. The gap grows between the foot-point deliveries and the cell-centre deliveries.
+   - Against a curvature that does not come from the fit (a Legendre series fitted to the zero
+     crossings of psi; its own error 1e-3 to 2e-3 at t = 0), the per-cell power error is -0.2, -0.4,
+     -2.1, -6.9, -9.4 % of the t = 0 power at 0, 0.5, 1, 2, 3 ms. The parallel-surface error is +0.1,
+     +1.9, +2.5, +2.2, +0.4 %. The foot-point deficit grows as the deficit of S grows.
+   - Fields: from 0.5 ms the per-cell curvature alternates by +-100 1/m (5 %) between neighbouring cells
+     on the oblique part of the interface. At the same place the velocities of the two arms differ by
+     0.03 m/s, half the largest mode velocity. The band vorticity per unit mode strength stays at 4.0
+     to 4.8 per cell and falls from 5.2 to 3.1 with the parallel surface.
+   Assessment. MEASURED: the deficit is built by the transport, not by the force at t = 0, and it is
+   a property of the evaluation at the foot point (per cell and per face alike) on the transported
+   psi. HYPOTHESIS: the flow makes psi non-quadratic in the band; the fit of a cell, evaluated up to
+   1.5 h from its centre, then carries an error that is proportional to the velocity gradient, and a
+   curvature error in phase with the velocity damps the mode. The next discriminator is a fit
+   centred at the foot point (`footAnchoredQuadraticWeightedLeastSquares` exists) on the same states.

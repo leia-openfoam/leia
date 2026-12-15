@@ -10,6 +10,9 @@
 # delivery; N_f = 80 is qvDropOscN80QuadPS. Known (per cell): 44.2, 26.9, 20.0 1/s.
 # PRE-REGISTERED READ-OUT (2026-12-15, before the run): the damping rate is within 50 % of Lamb's 5.0
 # 1/s on every rung (2.5 to 7.5 1/s); the period within 3 % of Lamb's on every rung.
+# RESULT (MEASURED 2026-12-15, FE host, b953fea0): damping rate 3.06 1/s (per cell 20.0), period
+# -2.5 % of Lamb, volume error 2.8e-3. This rung PASSES. The ladder 4.27, 2.70, 3.06 1/s (N_f = 60, 80
+# uniform, 104) is inside 2.5 to 7.5 on every rung, below Lamb's 5.0 on every rung, period within 3 %.
 # ============================================================================
 study_name: qvDropOscAmrN104QuadPS
 case: oscillatingDroplet3D
