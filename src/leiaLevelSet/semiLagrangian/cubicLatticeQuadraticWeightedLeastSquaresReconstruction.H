@@ -196,6 +196,12 @@ class cubicLatticeQuadraticWeightedLeastSquaresReconstruction
         const symmTensor& H
     ) const;
 
+protected:
+
+    // Protected since 2026-12-15 (access only, no change of behaviour): the
+    // derived geometry fit cubicLatticeHessianFoot evaluates the curvature at
+    // the foot point with a corrected Hessian and needs these two helpers.
+
     //- kappa = (tr(H)|g|^2 - g.H.g)/|g|^3.
     static inline scalar kappaOf(const vector& g, const symmTensor& H)
     {
@@ -216,6 +222,8 @@ class cubicLatticeQuadraticWeightedLeastSquaresReconstruction
         vector& gFoot,
         symmTensor& H
     ) const;
+
+private:
 
     //- Levels, parents and lattices. Called once.
     void build();
