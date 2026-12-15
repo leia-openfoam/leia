@@ -10589,12 +10589,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (measurement bias h^2/(8R^2) of the zero crossings of a quadratic) and on the oscillating
      damping; by D4 the supervisor decides. Version 3 uses the per-cell delivery.
    - Stationary droplet: curvature 1e-8, parasitic currents 1e-10 to 6e-9 m/s, volume 1e-11:
-     round-off. Translating: curvature 1.0e-3 to 1.4e-3, NOT converging; 16 times below the
-     signed distance at N_f = 80. OSCILLATING DROPLET OVER-DAMPED: 44, 27, 20 1/s at N_f = 60, 80,
+     round-off. Translating: curvature 1.0e-3 to 1.4e-3, NOT converging; 9 times below the
+     signed distance at N_f = 80 (same face norm; 16 times against the band norm of the
+     signed-distance run, which mixed two norms, corrected after the round-2 review). OSCILLATING DROPLET OVER-DAMPED: 44, 27, 20 1/s at N_f = 60, 80,
      104 against Lamb 5 1/s and 5.6 1/s of the signed distance (kinetic-energy peaks confirm).
    - Adapted / uniform within 0.1 % on all droplets; load balancing changes the errors by at most
      2.5e-7. Static ellipsoid: per-cell curvature second order (9.0e-4 at N = 128), per-face
-     exact (1.5e-9). Adapted deformation: coarsening ratio 1.114 at N_f = 128, 2.2 to 2.9 times
+     exact (1.5e-9). Adapted deformation: coarsening ratio 1.114 at N_f = 128, 2.2 to 5.6 times
      the wall clock of the uniform mesh on the FE host. Rung N_f = 256 not run.
    - Lichtenberg: coupled static-mesh runs differ in speed by up to 18 times between jobs of the
      same size (cause open).

@@ -415,9 +415,13 @@ def drop_metrics(c):
         v["kappaForceErrT"] = kT * R / 2 if kT is not None else None
         v["kappaForceErr0"] = k0 * R / 2 if k0 is not None else None
     elif rr:
-        # runs before 2026-12-15 (cellCentreInverse: the force uses interpolate(kappa) of the
-        # corrected cell field; kErrL2Band scores that cell field)
-        k0, kT = f(rr[0]["kErrL2Band"]), f(rr[-1]["kErrL2Band"])
+        # runs before 2026-12-15 (cellCentreInverse with FACE_CURVATURE_SOURCE model: the force
+        # uses interpolate(kappa) of the corrected cell field). The same face norm as
+        # kErrL2ForceFaces: sqrt((mean - 2/R)^2 + std^2) of the |Sf|-weighted face statistics.
+        def facenorm(x):
+            mn, sd = f(x.get("kappaMeanActiveFaces")), f(x.get("kappaStdDevActiveFaces"))
+            return math.sqrt((mn - 2.0 / R) ** 2 + sd ** 2) if mn is not None and sd is not None else None
+        k0, kT = facenorm(rr[0]), facenorm(rr[-1])
         v["kappaForceErrT"] = kT * R / 2 if kT is not None else None
         v["kappaForceErr0"] = k0 * R / 2 if k0 is not None else None
     v["kappaGrowth"] = (v["kappaForceErrT"] / v["kappaForceErr0"]
@@ -475,8 +479,9 @@ def table_droplet_decision(sd, out):
     write(out, "droplet_decision", keys, recs, "lrrrrr",
           [["level-set function, curvature", "", "", "", "", ""]], body,
           "Studies dropDec*AmrWall (2026-12-12), qvDrop*N80{Cell,Face}; metrics at T, "
-          "make_gate_summary.case_vector; E_kappa = R/2 * kErrL2ForceFaces (kErrL2Band for "
-          "the signed distance).")
+          "make_gate_summary.case_vector; E_kappa = R/2 * the |Sf|-weighted L2 error of the face "
+          "curvature of the force on the active faces (kErrL2ForceFaces, or for the signed "
+          "distance sqrt((kappaMeanActiveFaces - 2/R)^2 + kappaStdDevActiveFaces^2)).")
     return True
 
 

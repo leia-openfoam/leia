@@ -27,9 +27,9 @@
 #      oscillating 3004 of 3544, translating 2778 of 2835). The arm Cell completed all three.
 #   D2 NOT APPLICABLE as written: with the quadratic level set the curvature error at t = 0 is the
 #      exactness of the fit (1.3e-7), so the ratio T / t = 0 says nothing (deviation recorded in
-#      STATUS 11.49). Absolute error at T, translating, Cell 1.14e-3 against 1.80e-2 (signed
-#      distance, parallel-surface correction).
-#   D3 Cell: stationary curvature 6.9e-8 (6.3e-4), parasitic currents 6.5e-9 (1.7e-6) m/s,
+#      STATUS 11.49). Absolute error at T, translating, Cell 1.14e-3 against 1.04e-2 (signed
+#      distance, parallel-surface correction; both the face norm of the force).
+#   D3 Cell: stationary curvature 6.9e-8 (6.2e-4, face norm), parasitic currents 6.5e-9 (1.7e-6) m/s,
 #      pressure jump 6.3e-5 (5.3e-4), volume 1.9e-10 (6.2e-7); FAIL on E_R 5.43e-4 (3.07e-4,
 #      1.77 times): E_R is the linear interpolation of the zero crossings of a quadratic, the
 #      same value at t = 0. Oscillating: damping 26.9 1/s against 5.6 1/s (4.8 times) FAIL,

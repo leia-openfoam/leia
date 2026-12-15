@@ -11,7 +11,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{url}
-\makeatletter\g@addto@macro{\UrlBreaks}{\do\-\do\_\do\/}\makeatother
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\-\do\_\do\/\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\K\do\L\do\M\do\N\do\O\do\P\do\R\do\S\do\T\do\U\do\W}\makeatother
 \usepackage{siunitx}
 \usepackage{caption}
 \usepackage{tikz}
@@ -63,8 +63,9 @@ the verification campaign of December 2026\\[4pt]
 \large Technical report to version 3 of the pre-print, 2026-12-15}
 \author{Prepared by the SL-AMR session (Claude Code) for\\
 Tomislav Mari\'{c}, Mathematical Modeling and Analysis, TU Darmstadt}
-\date{Code: branch \path{feature/slls-amr} of the leia repository; runs: FE host tree
-\path{leia-amr-qv} and Lichtenberg clone \path{leia-kappa}}
+\date{Code: branch \path{feature/slls-amr} of the leia repository. Runs: the FE host, a node with
+two AMD EPYC 9655 processors (tree \path{leia-amr-qv}), and the Lichtenberg cluster (clone
+\path{leia-kappa}).}
 
 \begin{document}
 \maketitle
@@ -88,33 +89,36 @@ method (\cref{sec:config}) and repeated every verification case with it.
 
 \begin{enumerate}
   \item \Meas{} The per-cell curvature at the foot point is the curvature of the method. The
-    per-face evaluation is exact on the static ellipsoid, but it diverged in all three coupled
-    droplets (\cref{sec:curvature-decision}).
+    per-face evaluation keeps the curvature error of the static ellipsoid below $3\times10^{-8}$,
+    but the coupled runs with it diverged for all three droplets (\cref{sec:curvature-decision}).
   \item \Meas{} Against the signed distance with the parallel-surface correction, the quadratic
     level-set function with the per-cell curvature lowers the curvature error of the stationary
     droplet by four orders of magnitude, its parasitic currents by two, and the curvature error
-    of the translating droplet by a factor of $16$ at $N_f = 80$.
+    of the translating droplet by a factor of nine at $N_f = 80$, both measured on the face
+    curvature that the force uses.
   \item \Meas{} The oscillating droplet is damped four to nine times more strongly than the
     viscous rate of Lamb, while the signed distance gave a rate close to it. The cause is
-    open (\cref{sec:oscillating}). This is the main defect of version 3.
-  \item \Meas{} The curvature error of the translating droplet stays near $10^{-3}$ and does not
-    converge on the meshes $N_f \in (60, 80, 104)$.
+    open (\cref{sec:oscillating}). The over-damping is the main defect of version 3.
+  \item \Meas{} The curvature error of the translating droplet stays near $10^{-3}$ and grows
+    slightly on the meshes $N_f \in (60, 80, 104)$, and its volume error stops decreasing on the
+    finest mesh. The pre-registered order of at least $1.5$ fails.
   \item \Der{} The shape error $E_R$ of the droplets measures, for a quadratic level-set
     function, the interpolation error of its own zero crossings, of the order of $h^2/(8R^2)$
     (\cref{sec:shape-measure}). The pre-registered read-out D3 fails on $E_R$ for this reason.
-  \item \Meas{} The droplet metric of the curvature scored the cell field and not the face field
-    of the force. We added the face field to the metrics (\cref{sec:metric-defect}).
+  \item \Meas{} The droplet metric of the curvature scored the cell field, whereas the force
+    uses the face field. We added the face field to the metrics (\cref{sec:metric-defect}).
   \item \Meas{} The kept-inflow class of the wall treatment gives the results of the earlier
     class wherever the inflow value is prescribed (bit-identical on three shear meshes, equal to
     $11$ to $12$ digits on the rotation time step), so that two earlier studies stay valid.
-  \item \Meas{} In the kinematic deformation flow, the adapted mesh is $2.2$ to $2.9$ times slower
-    than the uniform mesh of its finest cells, with $37$ to $44\,\%$ of its cells.
+  \item \Meas{} In the kinematic deformation flow, the adapted mesh is $2.2$ to $5.6$ times slower
+    than the uniform mesh of its finest cells on the same machine, with $37$ to $87\,\%$ of its
+    cells.
 \end{enumerate}
 
-Decisions for the supervisor: (a) whether version 3 goes out with the over-damped oscillating
-droplet stated as a limitation, or after the discriminating run of \cref{sec:next}; (b) the
-release tag and the archive with a DOI; (c) whether the blastAMR change goes to the fork on
-GitHub (it is now a patch file in the leia repository).
+The supervisor decides three points. (a) Does version 3 go out with the over-damped oscillating
+droplet stated as a limitation, or after the discriminating run of \cref{sec:next}? (b) Which
+release tag and which archive with a DOI does it get? (c) Does the blastAMR change go to the fork
+on GitHub? It is now a patch file in the leia repository.
 
 %% ===========================================================================
 \section{One configuration for every case}\label{sec:config}
@@ -138,7 +142,7 @@ the end time. A comparison arm changes one named token and says so in its study 
     level-set function & quadratic (sphere, ellipsoid) & signed distance in the droplets \\
     fit & unit-cube operator, own matrix at a level edge & per-cell fit in the droplets \\
     walls & tensor interpolant, kept values without inflow data & unit-cube fit with standard data in the deformation flow \\
-    departure point & velocity gradient of the fit & Gauss gradient in the droplets \\
+    departure point & least-squares velocity gradient over the face neighbors & Gauss gradient (face values interpolated linearly) in the droplets \\
     curvature & foot point of the cell center & parallel-surface correction in the droplets \\
     Courant number & $0.3$ & $0.5$ in the translation and rotation \\
     adapted mesh & update in every step, wall zone, coarsening on & every third step and no wall zone in the deformation flow \\
@@ -157,26 +161,39 @@ repeated with the new class on Lichtenberg, gives the errors of the earlier FE r
 $12$ significant digits, the round-off of two machines, and the pre-print takes the three steps of
 the earlier study.
 
+\paragraph{Translation} \Meas{} \Cref{tab:translation} gives the errors of the translation through
+the outflow boundary, which the pre-print states in words.
+
+\begin{table}[htb]\centering\footnotesize
+  \caption{Translation of the quadratic sphere through the outflow boundary: errors of $\ls$ over
+    all cells $C$ and over the wall cells $\mathcal{W}$ at $T = 1.6$, in units of $h$,
+    $\Co = 0.3$, one and four processes.}\label{tab:translation}
+  \input{\tables/translation_exact.tex}
+\end{table}
+
 \paragraph{Kept values without inflow data} \Meas{} In the shear flow with a zero-gradient
 condition where the flow enters, the kept values give the shape error at $T$ of the exact inflow
-values within $1\,\%$ for $N \ge 64$, and $2.4$ times that error at $N = 32$, where the sphere
+values within $0.2\,\%$ for $N \ge 64$, and $2.4$ times that error at $N = 32$, where the sphere
 starts $3.2$ cells from the inflow boundary (\path{config/slAmr/shearKeptInflow3D.yaml}). With
 the zero-gradient value read as a datum instead, the shape error rose from $2.8\times10^{-2}$ at
 $N = 64$ to $2.1\times10^{-1}$ at $N = 128$ (\path{config/slAmr/paperShear3D.yaml}).
 
 \paragraph{The guard of the band} \Meas{} The guard $n_g = 5$ was measured on a translating droplet
-at $N_f = 104$ with an earlier configuration: a signed distance, the parallel-surface
+at $N_f = 104$ with an earlier configuration, which used a signed distance, the parallel-surface
 correction and the band without the wall zone. With $n_g = 3$, the shape error at the end was
 $1.61$ times the error of the uniform mesh, and with $n_g = 5$ it was $1.004$ times
-(\path{config/slAmr/amrTranslatingGuard5N104.yaml}). The adapted droplets of version 3 reproduce
-the uniform mesh within $0.1\,\%$ with $n_g = 5$, so that the value holds for the configuration of
-version 3 at $N_f \in (60, 80)$. We have no derivation of it.
+(\path{config/slAmr/amrTranslatingGuard5N104.yaml}). The adapted droplets of version 3 show that $n_g = 5$ is sufficient for the
+configuration of version 3 at $N_f \in (60, 80)$. We have no derivation of it.
 
 %% ===========================================================================
 \section{The curvature of the method}\label{sec:curvature-decision}
 
 Three curvature models were candidates, each pre-registered in the headers of
-\path{config/slAmr/qvDrop*N80*.yaml} with the read-out D1 to D4. The signed distance with the
+\path{config/slAmr/qvDrop*N80*.yaml} with four read-outs. D1 requires that all runs complete. D2
+requires that the curvature error of the translating droplet at $T$ is at most three times its
+value at $t = 0$. D3 requires the errors of the stationary and the oscillating droplet within
+$1.5$ times the signed-distance runs. D4 adopts the arm that passes D2 and D3 with the smaller
+translating curvature error, and otherwise leaves the choice to the supervisor. The signed distance with the
 parallel-surface correction at the cell center is the configuration of version 2. The quadratic
 level-set function with the curvature at the foot point comes in two deliveries to the faces.
 Per cell, every cell with a face across which the volume fraction changes evaluates the fit
@@ -195,12 +212,16 @@ center, and the face interpolates the two values.
   \input{\tables/droplet_decision.tex}
 \end{table}
 
-\Meas{} \Cref{tab:decision} gives the result. The per-cell delivery completes all three
+\Meas{} \Cref{tab:decision} gives the result. Every curvature error in it is the $|S_f|$-weighted
+$L_2$ norm of the face curvature that the force uses, over the faces across which the volume
+fraction changes. For the signed distance, whose force interpolates the corrected cell field linearly to the
+faces, the norm follows from the mean and the standard deviation of these face values. The reference runs also
+differ in the commit of the binaries (2026-12-12 against 2026-12-15). The per-cell delivery completes all three
 droplets. On the stationary and the translating droplet it improves every error except $E_R$
 (\cref{sec:shape-measure}), and on the oscillating droplet it damps the oscillation too strongly
-(\cref{sec:oscillating}). The per-face delivery diverged in all three droplets. During the
+(\cref{sec:oscillating}). The runs with the per-face delivery diverged for all three droplets. During the
 translating run, its curvature error grew to $1.1\times10^{-2}$ by $t = \SI{7.7}{ms}$, while the
-per-cell error stayed at $8.9\times10^{-4}$, and its parasitic velocity was seven times larger.
+per-cell error stayed at $8.9\times10^{-4}$, and its parasitic currents were seven times larger.
 
 \begin{table}[htb]
   \centering\footnotesize
@@ -211,28 +232,31 @@ per-cell error stayed at $8.9\times10^{-4}$, and its parasitic velocity was seve
   \input{\tables/static_both.tex}
 \end{table}
 
-\Meas{} On the static shapes (\cref{tab:static-both}), the per-face delivery is exact for the
-ellipsoid, and the per-cell delivery is second-order accurate, because it interpolates between
-the foot points of two cell centers while the curvature varies along the interface. On the
-sphere both are exact. \Hyp{} The per-face delivery evaluates one quadratic at a different point
+\Meas{} On the static shapes (\cref{tab:static-both}), the per-face delivery keeps the error of the
+ellipsoid below $3\times10^{-8}$, and the per-cell delivery has an error that converges with
+observed $L_2$ orders between $1.6$ and $3.7$, because it interpolates between the foot points of
+two cell centers while the curvature varies along the interface. On the sphere both are exact
+to round-off. The prediction of the configuration file, an error below $10^{-6}$, therefore
+holds for the per-face row and fails for the per-cell row on the ellipsoid. \Hyp{} The per-face delivery evaluates one quadratic at a different point
 of its zero set for every face, so that the face values of one cell differ by the variation of
 the curvature of its fit. The code records a face-to-face jump of first order for this delivery
 on a two-dimensional circle (\path{stabilizedFootPointFaceCurvature.H}). The pressure equation
 cannot balance such a jump, and the parasitic currents grow. A run that records the
 face-to-face variation of $\kappa_f$ in the droplets decides it.
 
-\paragraph{Deviations from the pre-registration} D2 compares the curvature error at $T$ with its
-value at $t = 0$. With the quadratic level-set function the value at $t = 0$ is the exactness of
-the fit, about $10^{-7}$, so that the ratio says nothing, and we compared the absolute errors at
-$T$. D3 requires the errors within $1.5$ times the signed distance. It fails on $E_R$ of the
+\paragraph{Deviations from the pre-registration} With the quadratic level-set function, the
+curvature error at $t = 0$ is about $10^{-7}$, so that the ratio of D2 does not measure the
+transport, and we compared the absolute errors at $T$. D3 requires the errors within $1.5$ times the signed distance. It fails on $E_R$ of the
 stationary droplet ($1.77$ times) for the reason of \cref{sec:shape-measure}, and on the damping
-rate of the oscillating droplet ($4.8$ times). By D4, neither delivery passes, and the decision is
+rate of the oscillating droplet ($4.8$ times) and on its period. The prediction of the droplet
+ladders (an order of at least $1.5$ for the shape and the curvature) fails for the translating
+droplet. By D4, neither delivery passes, and the decision is
 the supervisor's. We used the per-cell delivery, the only one that completes the runs.
 
 %% ===========================================================================
 \section{Droplets}\label{sec:droplets}
 
-The pre-print gives the droplet ladders in its Table~7. \Cref{tab:drop-stat,tab:drop-osc,tab:drop-trans}
+The pre-print gives the droplet ladders in its table of the droplets. \Cref{tab:drop-stat,tab:drop-osc,tab:drop-trans}
 repeat them here with the provenance in the table files.
 
 \begin{table}[htb]\centering\footnotesize
@@ -263,40 +287,50 @@ the linear interpolation puts the crossing at
 whose magnitude is at most $h^2/(8R)$ for $a = b = h/2$. A signed distance is linear along a radial
 line and has no such error. \Meas{} $E_R$ of the stationary droplet with the quadratic level-set
 function is $5.43\times10^{-4}$ at $t = 0$ and at $T$ ($N_f = 80$, $h^2/(8R^2) = 7.0\times10^{-4}$),
-and it converges with order $2.0$. $E_R$ therefore measures its own interpolation and not the
-shape of the droplet. A measure that interpolates the zero crossing with the fit of the cell
+and it converges with order $2.0$. $E_R$ therefore measures the error of its own linear
+interpolation, which is larger than the shape error of the droplet. A measure that interpolates the zero crossing with the fit of the cell
 would remove this bias.
+
+\subsection{The stationary droplet}
+
+\Meas{} The curvature error of the stationary droplet is about $10^{-8}$ and does not decrease
+with the resolution, against $10^{-11}$ on the static sphere with the same evaluation, and its
+pressure-jump error stays below $10^{-4}$ and grows slightly with the resolution
+(\cref{tab:drop-stat}). \Hyp{} The difference to the static sphere comes from the tolerance of the
+foot-point iteration in the solver. A run with a tighter tolerance decides it.
 
 \subsection{The oscillating droplet}\label{sec:oscillating}
 
 \Meas{} The damping rate of the oscillating droplet is $44$, $27$ and $20\,\si{s^{-1}}$ at
 $N_f = 60$, $80$ and $104$ (\cref{tab:drop-osc}), against the viscous rate
-$5\nu^-/R^2 = \SI{5}{s^{-1}}$ of Lamb and $5.6\,\si{s^{-1}}$ of the signed distance at $N_f = 80$.
-The damping is in the solution and not in the measure. The peaks of the kinetic energy of the
+$5\nu^-/R^2 = \SI{5}{s^{-1}}$ of Lamb \cite{lamb1932} and $5.6\,\si{s^{-1}}$ of the signed distance at $N_f = 80$.
+The solution itself is damped. The peaks of the kinetic energy of the
 disturbance fall from $3.0\times10^{-9}$ to $1.0\times10^{-9}$\,J over $\SI{20}{ms}$ with the
 quadratic level-set function, and from $3.3\times10^{-9}$ to $2.6\times10^{-9}$\,J with the signed
-distance. The period deviates from Lamb's by $-3.7$ to $-5.9\,\%$, against $-2.1\,\%$ with the
-signed distance. The adapted mesh is not the cause, because adapted and uniform agree within
+distance. The period is $3.7$ to $5.9\,\%$ shorter than Lamb's, by more on the finer meshes, against
+$2.1\,\%$ with the signed distance, and the volume error stays near $0.2\,\%$ without
+converging. The adapted mesh is not the cause, because adapted and uniform agree within
 $10^{-4}$.
 
-\Hyp{} Two causes are possible. The per-cell curvature interpolates between the foot points of
-the cell centers and smooths the curvature along a non-spherical interface, which weakens the
-restoring force of the mode $n = 2$. Or the quadratic level-set function, transported by a
-velocity that varies along the interface, loses the property that its fit is exact. The run
-with the signed distance and the per-cell curvature at the foot point separates the two: if
-its damping is close to the signed-distance run of \cref{tab:decision}, the level-set function is
-the cause, and if it is close to $27\,\si{s^{-1}}$, the curvature delivery is.
+\Hyp{} Two causes are possible. (i) The per-cell curvature changes the curvature along a
+non-spherical interface and with it the force of the second mode. A weaker force alone would
+lengthen the period, but the period is shorter, so that this cause alone does not explain the
+result. (ii) The quadratic level-set function loses the property that its fit is exact, and the
+error of the fit acts as a dissipative force. The run
+with the signed distance and the per-cell curvature at the foot point separates the two
+causes. If its damping is close to the signed-distance run of \cref{tab:decision}, the level-set function is
+the cause. If it is close to $27\,\si{s^{-1}}$, the curvature delivery is the cause.
 
 \subsection{The translating droplet}
 
-\Meas{} The translating droplet keeps its shape and its volume, which converge with orders of
-$1.4$, and its curvature error stays between $1.0\times10^{-3}$ and $1.4\times10^{-3}$ on the three
-meshes. The interface starts $6.7$ cells from the inflow boundary at $N_f = 80$, and the wall
+\Meas{} The shape error $E_R$ of the translating droplet is within $1.5\,\%$ of the bias of the
+measure at $N_f \le 80$, its volume error stops decreasing between $N_f = 80$ and $104$, and its
+curvature error grows from $1.0\times10^{-3}$ to $1.4\times10^{-3}$ on the three meshes. The interface starts $6.7$ cells from the inflow boundary at $N_f = 80$, and the wall
 treatment keeps the values there. \Hyp{} The kept values are constant in time, while the exact
 $\ls$ at the inflow changes as the droplet moves away, and the band reaches the inflow wall, so
 that the wall zone refines all walls. A run with the exact translated $\ls$ prescribed at the
 inflow (\path{rigidMotionProfile}) and a domain that starts farther upstream decides whether
-the inflow sets the floor of the curvature error.
+the inflow causes the growth of the curvature error with the resolution.
 
 \subsection{Load balancing}
 
@@ -315,11 +349,14 @@ processes, which we have not repeated.
 %% ===========================================================================
 \section{Adapted meshes in the kinematic tests}\label{sec:amr}
 
-\Meas{} The oscillating translation and the deformation flow are in Tables 5 and 6 of the
-pre-print. \Cref{tab:cost} gives the cost on the FE host. In the deformation flow the adapted
-mesh is slower than the uniform mesh of its finest cells, although it holds fewer cells, because
-every step adapts the mesh, redistributes the cells and rebuilds the stencils, and at
-$N_f \le 128$ these steps cost more than the saved cells. The adapted deformation flow at
+\Meas{} The oscillating translation and the deformation flow are in the tables of the adapted
+meshes of the pre-print. \Cref{tab:cost} gives the cost on the FE host, where the uniform runs of
+\path{qvDeformation} also ran (tree \path{leia-amr-qv}, solver logs). The uniform rows of the
+table in the pre-print come from the Lichtenberg runs of the same study. In the deformation flow the adapted
+mesh is slower than the uniform mesh of its finest cells, although it holds fewer cells.
+\Hyp{} Every step adapts the mesh, redistributes the cells and rebuilds the stencils, and at
+$N_f \le 128$ these steps cost more than the saved cells. A profile of one adapted step decides
+it. The adapted deformation flow at
 $N_f = 256$ did not run (\cref{sec:infrastructure}).
 
 \begin{table}[htb]
@@ -330,6 +367,10 @@ $N_f = 256$ did not run (\cref{sec:infrastructure}).
   \begin{tabular}{lrrr}
     \toprule
     mesh & $N_f$ & cells & wall clock (s) \\
+    \midrule
+    uniform & $64$ & $1$ & $101$ \\
+    adapted, coarsening & $64$ & $0.85$ & $563$ \\
+    adapted, no coarsening & $64$ & $0.87$ & $311$ \\
     \midrule
     uniform & $128$ & $1$ & $1608$ \\
     adapted, coarsening & $128$ & $0.37$ & $4608$ \\
@@ -356,8 +397,8 @@ foot-point deliveries, the cell field is the curvature of the level set through 
 $6.8\,\%$ away from $2/R$ on the quadratic sphere, while the face field of the force is exact to
 $1.3\times10^{-7}$. The two-phase solver now writes three further columns,
 \path{kErrL2ForceFaces}, \path{kappaMeanForceFaces} and \path{kappaStdDevForceFaces}, from the face
-field that the force uses. The first decision runs were stopped after four minutes and moved
-aside.
+field that the force uses. We stopped the first decision runs after four minutes, because their
+curvature metric scored the cell field, and we renamed their directories.
 
 %% ===========================================================================
 \section{Infrastructure and provenance}\label{sec:infrastructure}
@@ -371,14 +412,25 @@ of \cref{sec:config}.
 
 \paragraph{Lichtenberg} \Meas{} A separate build of blastAMR with the change of the FE host failed
 in the build job (\path{mpi.h} not found), and the three adapted deformation runs that depended on
-it started without the library, failed at the launch and were moved aside. The change of blastAMR
-(update once per time index) acts only in the first steps after the initial adaptation, so that
-it does not explain the slow adapted runs on Lichtenberg of 2026-12-13, as we first assumed and
-then retracted. \Meas{} The speed of the coupled solver on Lichtenberg differs between jobs of the
-same size by up to a factor of $18$ (uniform droplets, $2667$ to $18690$\,s for one run), so that
+it started without the library, failed at the launch, and we renamed their directories. We first
+assumed that the missing change of blastAMR (update once per time index) caused the slow adapted
+runs on Lichtenberg of 2026-12-13, and we retracted this assumption, because the change acts only
+in the first steps after the initial adaptation. \Meas{} The speed of the coupled solver on Lichtenberg differs between jobs of the same
+size by up to a factor of $18$ (uniform droplets at $N = 60$: $16569$\,s for the stationary and
+$912$\,s for the oscillating droplet, which have the same mesh and the same number of steps), so that
 we report no wall-clock comparison across the two machines. The cause is open.
 
-\paragraph{Records} \path{STATUS.md} section 11.49, the decision of 2026-12-15 in
+\paragraph{Earlier studies} The tables use earlier studies. \path{exactShearWallN256} gives the
+shear rung $N = 256$. \path{wallTensorRotationCellGradDt3D}, \path{wallTensorRotationDt3D} and
+\path{quadSphereRotationUniformDt3D} give the time-step study of the rotation.
+\path{dropDec*AmrWall} gives the signed-distance reference. \path{shearKeptInflow3D} and
+\path{paperShear3D} give the kept and the zero-gradient inflow values, and
+\path{amrTranslatingGuard5N104} gives the guard. The growth factors
+$1.15$ to $1.29$ of the kept values at $\Co = 1$ come from the symbol analysis
+\path{docs/analysis-amplification-sl/sympy/wall_edges_corners.py --inflow kept}, quoted in the
+header of \path{cubicLatticeWallTensorKeptInflowReconstruction.H}.
+
+\paragraph{Records} The records of this campaign are \path{STATUS.md} section 11.49, the decision of 2026-12-15 in
 \path{docs/knowledge-base/decision-log.md}, the RESULT blocks of \path{config/slAmr/qvDrop*N80*.yaml},
 and the reviews in \path{docs/sl-amr/sl-amr-article/agent-review/}.
 
@@ -386,13 +438,14 @@ and the reviews in \path{docs/sl-amr/sl-amr-article/agent-review/}.
 \section{Open questions and next experiments}\label{sec:next}
 
 \begin{enumerate}
-  \item \Hyp{} Over-damping of the oscillating droplet: the signed distance with the per-cell
-    curvature at the foot point, $N_f = 80$, separates the level-set function from the delivery
-    (\cref{sec:oscillating}).
-  \item \Hyp{} The face-to-face variation of the per-face delivery as the cause of its divergence:
-    record the variation of $\kappa_f$ in the droplets (\cref{sec:curvature-decision}).
-  \item \Hyp{} The floor of the translating curvature error: exact inflow data and a longer
-    upstream domain.
+  \item \Hyp{} A run with the signed distance and the per-cell curvature at the foot point at
+    $N_f = 80$ separates the level-set function from the curvature delivery as the cause of the
+    over-damping (\cref{sec:oscillating}).
+  \item \Hyp{} A record of the face-to-face variation of $\kappa_f$ in the droplets decides
+    whether this variation causes the divergence of the per-face delivery
+    (\cref{sec:curvature-decision}).
+  \item \Hyp{} A run with exact inflow data and a longer upstream domain decides whether the
+    inflow causes the growth of the translating curvature error.
   \item The adapted deformation flow at $N_f = 256$ on the FE host (48 processes, about two hours).
   \item The curvature and the transfer in wall cells with the tensor interpolant instead of the
     least-squares fit, which is not exact there.
@@ -404,34 +457,34 @@ and the reviews in \path{docs/sl-amr/sl-amr-article/agent-review/}.
 \section{Closed-form volume fraction}\label{sec:vf}
 
 The pre-print states the volume fraction of a cell of the narrow band in words. The formulas
-follow. In a cell of the narrow band, the linear function $\ls^l_c(\x) := \mathbf{m}_c\cdot\x + b_c$
+follow \cite{detrixhe2016}. In a cell of the narrow band, the linear function $\ls^l_c(\x) := \mathbf{m}_c\cdot\x + b_c$
 is fitted to the values of $\ls$ in the cell and in its face neighbors by unweighted least squares
 (\cref{fig:volume-fraction}a).
 Every face of the cell and every edge
 $(\mathbf{p}_0,\mathbf{p}_1)$ of this face give a tetrahedron $\mathcal{T}$ with the vertices $\xc$,
 $\x_f$, $\mathbf{p}_0$ and $\mathbf{p}_1$, where $\x_f$ is the face centroid. With the
 values of $\ls^l_c$ at the four vertices sorted as
-$\ell_1\le\ell_2\le\ell_3\le\ell_4$, the fraction of $\mathcal{T}$ with $\ls^l_c < 0$ is
+$\varphi_1\le\varphi_2\le\varphi_3\le\varphi_4$, the fraction of $\mathcal{T}$ with $\ls^l_c < 0$ is
 \begin{equation}
-  \lambda_{\mathcal{T}} =
+  \beta_{\mathcal{T}} =
   \begin{cases}
-    1 - \dfrac{\ell_4^3}
-        {(\ell_4-\ell_1)(\ell_4-\ell_2)(\ell_4-\ell_3)},
-      & \ell_3 \le 0 < \ell_4, \\[0.9ex]
-    \dfrac{\ell_3\ell_4(\ell_1^2+\ell_1\ell_2+\ell_2^2)
-           - \ell_1\ell_2(\ell_1+\ell_2)(\ell_3+\ell_4)
-           + \ell_1^2\ell_2^2}
-          {(\ell_3-\ell_1)(\ell_4-\ell_1)(\ell_3-\ell_2)(\ell_4-\ell_2)},
-      & \ell_2 \le 0 < \ell_3, \\[0.9ex]
-    -\dfrac{\ell_1^3}
-        {(\ell_2-\ell_1)(\ell_3-\ell_1)(\ell_4-\ell_1)},
-      & \ell_1 \le 0 < \ell_2,
+    1 - \dfrac{\varphi_4^3}
+        {(\varphi_4-\varphi_1)(\varphi_4-\varphi_2)(\varphi_4-\varphi_3)},
+      & \varphi_3 \le 0 < \varphi_4, \\[0.9ex]
+    \dfrac{\varphi_3\varphi_4(\varphi_1^2+\varphi_1\varphi_2+\varphi_2^2)
+           - \varphi_1\varphi_2(\varphi_1+\varphi_2)(\varphi_3+\varphi_4)
+           + \varphi_1^2\varphi_2^2}
+          {(\varphi_3-\varphi_1)(\varphi_4-\varphi_1)(\varphi_3-\varphi_2)(\varphi_4-\varphi_2)},
+      & \varphi_2 \le 0 < \varphi_3, \\[0.9ex]
+    -\dfrac{\varphi_1^3}
+        {(\varphi_2-\varphi_1)(\varphi_3-\varphi_1)(\varphi_4-\varphi_1)},
+      & \varphi_1 \le 0 < \varphi_2,
   \end{cases}
   \label{eq:tet-fraction}
 \end{equation}
-with $\lambda_{\mathcal{T}} = 1$ for $\ell_4\le 0$ and $\lambda_{\mathcal{T}} = 0$ for $\ell_1 > 0$
+with $\beta_{\mathcal{T}} = 1$ for $\varphi_4\le 0$ and $\beta_{\mathcal{T}} = 0$ for $\varphi_1 > 0$
 (\cref{fig:volume-fraction}b,c), and the volume fraction is the volume-weighted mean
-$\alpha_c = \sum_{\mathcal{T}} \lambda_{\mathcal{T}}\,|\mathcal{T}| / \sum_{\mathcal{T}} |\mathcal{T}|$ over the tetrahedra of the cell. We checked
+$\alpha_c = \sum_{\mathcal{T}} \beta_{\mathcal{T}}\,|\mathcal{T}| / \sum_{\mathcal{T}} |\mathcal{T}|$ over the tetrahedra of the cell. We checked
 the three cases of \cref{eq:tet-fraction}, as written here, against a direct numerical
 integration over the tetrahedron.
 
@@ -521,11 +574,11 @@ integration over the tetrahedron.
     \draw[thin] (v1) -- (v3) -- (v2) -- (v4) -- cycle;
     \draw[thin] (v3) -- (v4);
     \foreach \p in {v1,v2,v3,v4} \fill (\p) circle (1.1pt);
-    \node[anchor=east, inner sep=2pt] at (v1) {$\ell_1$};
-    \node[anchor=west, inner sep=2pt] at (v2) {$\ell_3$};
-    \node[anchor=north west, inner sep=1.5pt] at (v3) {$\ell_2$};
-    \node[anchor=south, inner sep=2.5pt] at (v4) {$\ell_4$};
-    \node[anchor=base] (panel) at (1.55,-1.80) {(b)\ \ $\ell_1\le 0<\ell_2$};
+    \node[anchor=east, inner sep=2pt] at (v1) {$\varphi_1$};
+    \node[anchor=west, inner sep=2pt] at (v2) {$\varphi_3$};
+    \node[anchor=north west, inner sep=1.5pt] at (v3) {$\varphi_2$};
+    \node[anchor=south, inner sep=2.5pt] at (v4) {$\varphi_4$};
+    \node[anchor=base] (panel) at (1.55,-1.80) {(b)\ \ $\varphi_1\le 0<\varphi_2$};
   \end{tikzpicture}
   \hspace{3mm}
   % ---------------------------------------------------------------- (c) two negative values
@@ -553,19 +606,19 @@ integration over the tetrahedron.
     \draw[thin] (v1) -- (v2) -- (v3) -- (v4) -- cycle;
     \draw[thin] (v2) -- (v4);
     \foreach \p in {v1,v2,v3,v4} \fill (\p) circle (1.1pt);
-    \node[anchor=east, inner sep=2pt] at (v1) {$\ell_1$};
-    \node[anchor=north west, inner sep=1.5pt] at (v2) {$\ell_2$};
-    \node[anchor=west, inner sep=2pt] at (v3) {$\ell_3$};
-    \node[anchor=south, inner sep=2.5pt] at (v4) {$\ell_4$};
-    \node[anchor=base] (panel) at (1.55,-1.80) {(c)\ \ $\ell_2\le 0<\ell_3$};
+    \node[anchor=east, inner sep=2pt] at (v1) {$\varphi_1$};
+    \node[anchor=north west, inner sep=1.5pt] at (v2) {$\varphi_2$};
+    \node[anchor=west, inner sep=2pt] at (v3) {$\varphi_3$};
+    \node[anchor=south, inner sep=2.5pt] at (v4) {$\varphi_4$};
+    \node[anchor=base] (panel) at (1.55,-1.80) {(c)\ \ $\varphi_2\le 0<\varphi_3$};
   \end{tikzpicture}
   \caption{Volume fraction of a cell of the narrow band. (a)~The plane $\ls^l_c = 0$ of the
     linear fit, with the gradient $\mathbf{m}_c$, cuts the cell $\Cell{c}$, and the side
     $\ls^l_c<0$ is shaded. The blue lines show one tetrahedron of the decomposition: cell
     centroid $\xc$, face centroid $\x_f$, and the points $\mathbf{p}_0$, $\mathbf{p}_1$ of a
     face edge. (b),~(c)~A tetrahedron with the sorted vertex values
-    $\ell_1,\dots,\ell_4$ and the cut $\ls^l_c = 0$ (dark gray). \Cref{eq:tet-fraction}
-    gives the volume fraction $\lambda_{\mathcal{T}}$ of the part with $\ls^l_c<0$ (light gray).}
+    $\varphi_1,\dots,\varphi_4$ and the cut $\ls^l_c = 0$ (dark gray). \Cref{eq:tet-fraction}
+    gives the volume fraction $\beta_{\mathcal{T}}$ of the part with $\ls^l_c<0$ (light gray).}
   \label{fig:volume-fraction}
 \end{figure}
 
@@ -574,7 +627,7 @@ integration over the tetrahedron.
 \section{The studies of version 3}\label{sec:studies}
 
 Every study is a file \path{config/slAmr/<study>.yaml} with its pre-registered read-out in the
-header. FE is the FE host (tree \path{leia-amr-qv}), L is Lichtenberg (clone \path{leia-kappa}).
+header. FE is the node with two AMD EPYC 9655 processors (tree \path{leia-amr-qv}), L is Lichtenberg (clone \path{leia-kappa}).
 
 \begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{llll}
@@ -599,4 +652,6 @@ header. FE is the FE host (tree \path{leia-amr-qv}), L is Lichtenberg (clone \pa
 \end{tabular}
 \end{center}
 
+\bibliographystyle{plain}
+\bibliography{../sl-amr-article/refs}
 \end{document}
