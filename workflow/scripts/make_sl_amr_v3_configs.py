@@ -522,6 +522,32 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run): the damping rate is within
         written.append(write(f"qvDropOscAmrN{n}QuadPS", "oscillatingDroplet3D",
                              "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _QPS3,
                              setfields="-alphaName alpha.water", runtime=900))
+    _FLD = """FIELD RUNS for the mechanism of the over-damping (2026-12-15, supervisor: "look at fields, do
+slices"). Oscillating droplet, quadratic level set, UNIFORM mesh N = 80, to 3 ms, fields written every
+0.25 ms and kept. Arms: the per-cell foot-point delivery (the method) and the parallel-surface delivery.
+MEASURED before: (a) on the adapted mesh, S = W_cap/(a0^2 - a^2) per cell 0.599, 0.591, 0.585 at 0.5, 1,
+2 ms, parallel surface 0.615, 0.617, 0.657; (b) static gate, post hoc on the qvCurvatureEllipsoid dumps
+(workflow/scripts/static_capillary_power.py, triaxial ellipsoid, prescribed linear flow): the per-cell
+delivery gives less capillary power than the exact curvature by 0.16 % (G = diag(-2,1,1)), 1.1 % and
+0.29 % at N = 80, at second order; the per-face foot point is exact to 1e-8.
+PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+  R1 the uniform arms reproduce the adapted S values within 1 % at 0.5, 1 and 2 ms; else these runs
+     do not represent the over-damping and no field conclusion is drawn from them.
+  R2 static gate on THIS droplet: leiaTestMeanCurvature on the t = 0 state, prescribed flow
+     G = diag(-2,1,1): if the per-cell power deficit against the exact curvature is below 0.5 %, the
+     2 to 9 % deficit of the run is built by the transport (HYPOTHESIS H-hist); if it is 1.8 % or more
+     (the deficit at 0.5 ms), the force is already wrong at t = 0.
+  R3 on the TRANSPORTED level set of the per-cell arm at 0.5, 1, 2 and 3 ms, the same prescribed-flow
+     power of the per-cell delivery relative to the per-face foot point (same psi) grows with time as
+     the deficit of S does; FALSIFIED for H-hist if it stays at its t = 0 value."""
+    for name, curv, extra in (("qvDropOscN80CellFields", "cellFootPointEvaluatedFace", {}),
+                              ("qvDropOscN80QuadPSFields", "cellCentreInverse",
+                               {"FACE_CURVATURE_SOURCE": "model"})):
+        _ax = dict(ns(curv, dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80",
+                                 END_TIME="0.003", WRITE_INTERVAL="0.00025"), adapted=False), **extra)
+        written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", _ax, _FLD, keep="all",
+                             setfields="-alphaName alpha.water", runtime=900))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",
