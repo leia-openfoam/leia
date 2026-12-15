@@ -10663,3 +10663,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    SL_STENCIL_BOUNDARY_FACES, so their studies ran with `include`, not with `inflowOnly`; the token
    is rendered since today, and the A/B qvShearBf{Include,InflowOnly} decides whether those studies
    stand.
+16. **The mechanism of the over-damping** (2026-12-15, FE host, N_f = 80). MEASURED: (i) the energy
+   record (new columns of the droplet metrics, bit-identical reruns) places the excess loss in the
+   capillary force: the viscous work and the momentum loss of the damped arms are not larger than
+   those of the undamped arm; (ii) the per-face foot-point delivery damps the drop as strongly in its
+   first cycle, so evaluating at the foot point is the common factor; (iii) the Hessian corrected by
+   grad H at the foot point (`cubicLatticeHessianFoot`, a geometry fit) passes its static gate (first
+   -> second order on the signed distance) and makes the drop gain energy (negative log); (iv) the
+   quadratic level set with the parallel-surface delivery (`cellCentreInverse`, evaluation at the cell
+   centre) does not over-damp: first cycle oblate extreme -0.952, KE peaks 3.416 and 3.422e-9 J
+   (signed distance: -0.917). Running: the stationary and translating droplets and the oscillating
+   ladder N_f = 60, 104 with that delivery (qvDrop{Stat,Trans}N80QuadPS, qvDropOscAmrN{60,104}QuadPS).
+   Also MEASURED: the boundary-face A/B on the shear flow is bit-identical (the earlier kinematic
+   studies stand).
