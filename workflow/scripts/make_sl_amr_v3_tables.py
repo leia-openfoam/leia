@@ -317,13 +317,15 @@ def table_static_geometry(sd, out, curv):
 # --------------------------------------------------------------------- adapted meshes
 def table_amr_translation(sd, out):
     recs, body = [], []
-    for st, coars in (("qvAmrTranslation", "yes"), ("qvAmrTranslationNoCoarsening", "no")):
+    for st, coars in (("qvAmrTranslationUniform", "uniform"), ("qvAmrTranslation", "yes"),
+                      ("qvAmrTranslationNoCoarsening", "no")):
         for c in cases(sd, st):
             t = tok(c)
             if not completed(c, K):
                 continue
             rr = rows(c, K + ".csv")
-            nf = m1.n_cells(t) * 2 ** int(t.get("AMR_MAX_LEVEL", 2))
+            nf = (m1.n_cells(t) if coars == "uniform"
+                  else m1.n_cells(t) * 2 ** int(t.get("AMR_MAX_LEVEL", 2)))
             hf = m1._half_and_final(c)
             last = m1.last_row(rr, "E_GEOM_ALPHA_REL")
             cells = mean_cells(c, K)
@@ -334,14 +336,17 @@ def table_amr_translation(sd, out):
                          "wall_clock": wall_clock(c, K)})
     if not recs:
         return False
-    recs.sort(key=lambda r: (r["N_f"], r["coarsening"] != "yes"))
+    recs.sort(key=lambda r: (r["N_f"], {"uniform": 0, "yes": 1, "no": 2}[r["coarsening"]]))
     for r in recs:
-        body.append([f"${r['N_f']}$", r["coarsening"], num(r["shape_half"]), num(r["shape_T"]),
+        if r["coarsening"] == "uniform":
+            r["cells_fraction"] = 1.0
+        label = {"uniform": "uniform", "yes": "adapted, coarsening", "no": "adapted, no coarsening"}[r["coarsening"]]
+        body.append([f"${r['N_f']}$", label, num(r["shape_half"]), num(r["shape_T"]),
                      num(r["vol_T"]), f"${r['cells_fraction']:.2f}$" if r["cells_fraction"] else m1.EMDASH])
     write(out, "amr_translation", list(recs[0].keys()), recs, "rlrrrr",
-          [["$N_f$", "coarsening", r"$\Eg(T/2)$", r"$\Eg(T)$", r"$\Ev(T)$", "cells"],
+          [["$N_f$", "mesh", r"$\Eg(T/2)$", r"$\Eg(T)$", r"$\Ev(T)$", "cells"],
            ["", "", "", "", "", "(uniform $=1$)"]], body,
-          "Studies qvAmrTranslation, qvAmrTranslationNoCoarsening; shape error against the "
+          "Studies qvAmrTranslationUniform, qvAmrTranslation, qvAmrTranslationNoCoarsening; shape error against the "
           "translated initial function; cells = mean over the mesh changes / (2 N_f^3).")
     return True
 

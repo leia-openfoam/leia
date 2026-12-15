@@ -13,6 +13,10 @@
 # PREDICTION (oscillating): if the damping rate of SDCell is within 1.5 times the SD arm, the
 # level-set function causes the over-damping; if it is within 1.5 times the quadratic arm
 # (26.9 1/s), the curvature delivery does. FALSIFIED if it lies between both bounds.
+# RESULT (MEASURED 2026-12-15, FE host): damping rate 29.4 1/s (quadratic, per cell 26.9; signed
+# distance, parallel-surface 5.6), period -6.2 %. Within 1.5 times the quadratic arm: the CURVATURE
+# DELIVERY (per-cell foot point) causes the over-damping, the quadratic level set does not. PASS of
+# the prediction as written.
 # ============================================================================
 study_name: qvDropOscN80SDCell
 case: oscillatingDroplet3D

@@ -13,6 +13,8 @@
 # PREDICTION (oscillating): if the damping rate of SDCell is within 1.5 times the SD arm, the
 # level-set function causes the over-damping; if it is within 1.5 times the quadratic arm
 # (26.9 1/s), the curvature delivery does. FALSIFIED if it lies between both bounds.
+# RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
+# printed digit (stationary curvature 6.16e-4 on the face norm, oscillating damping 5.6 1/s).
 # ============================================================================
 study_name: qvDropStatN80SD
 case: stationaryDroplet3D

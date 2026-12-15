@@ -153,6 +153,16 @@ deliveries); ellipsoid per face below 2.8e-8, per cell 3.3e-2 to 9.0e-4 (second 
 prediction (below 1e-6) holds for the per-face row and FAILS for the per-cell row on the
 ellipsoid. Volume fraction second order: PASS."""
 
+RESULTS["qvDropOscN80SDCell"] = """RESULT (MEASURED 2026-12-15, FE host): damping rate 29.4 1/s (quadratic, per cell 26.9; signed
+distance, parallel-surface 5.6), period -6.2 %. Within 1.5 times the quadratic arm: the CURVATURE
+DELIVERY (per-cell foot point) causes the over-damping, the quadratic level set does not. PASS of
+the prediction as written."""
+for _t in ("Stat", "Osc"):
+    RESULTS[f"qvDrop{_t}N80SD"] = """RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
+printed digit (stationary curvature 6.16e-4 on the face norm, oscillating damping 5.6 1/s)."""
+RESULTS["qvAmrTranslationUniform"] = """RESULT (MEASURED 2026-12-15, FE host): shape error at T/2 and T equal to the adapted runs
+(with and without coarsening) in every printed digit at N = 64 and 128: PASS."""
+
 COMMON_HEADER = """# ============================================================================
 # PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
 # workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.

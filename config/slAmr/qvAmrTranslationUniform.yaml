@@ -8,6 +8,8 @@
 # The uniform reference of qvAmrTranslation (round-3 referee, item 5): the same flow on the
 # uniform mesh of the finest cells, N = 64 and 128. PREDICTION: the adapted shape error at T/2 and T
 # within 1 % of this run.
+# RESULT (MEASURED 2026-12-15, FE host): shape error at T/2 and T equal to the adapted runs
+# (with and without coarsening) in every printed digit at N = 64 and 128: PASS.
 # ============================================================================
 study_name: qvAmrTranslationUniform
 case: 3Dtranslation

@@ -97,8 +97,10 @@ method (\cref{sec:config}) and repeated every verification case with it.
     of the translating droplet by a factor of nine at $N_f = 80$, both measured on the face
     curvature that the force uses.
   \item \Meas{} The oscillating droplet is damped four to nine times more strongly than the
-    viscous rate of Lamb, while the signed distance gave a rate close to it. The cause is
-    open (\cref{sec:oscillating}). The over-damping is the main defect of version 3.
+    viscous rate of Lamb, while the signed distance with the parallel-surface correction gives a
+    rate close to it. A signed distance with the per-cell curvature at the foot point damps it as
+    strongly as the quadratic level-set function, so that the curvature delivery causes the
+    over-damping (\cref{sec:oscillating}). The over-damping is the main defect of version 3.
   \item \Meas{} The curvature error of the translating droplet stays near $10^{-3}$ and grows
     slightly on the meshes $N_f \in (60, 80, 104)$, and its volume error stops decreasing on the
     finest mesh. The pre-registered order of at least $1.5$ fails.
@@ -204,20 +206,20 @@ center, and the face interpolates the two values.
 
 \begin{table}[htb]
   \centering\footnotesize
-  \caption{Droplets at $N_f = 80$ on adapted meshes: the signed distance with the parallel-surface
-    correction (runs \texttt{dropDec*AmrWall} of 2026-12-12) against the quadratic level-set
-    function with the curvature at the foot point per cell and per face. The per-face runs
-    diverged at the steps $1716$ of $3544$ (stationary), $3004$ of $3544$ (oscillating) and $2778$
-    of $2835$ (translating), so that they have no values at $T$.}
+  \caption{Droplets at $N_f = 80$ on adapted meshes, all arms on one commit and scored on the face
+    curvature of the force: the signed distance with the parallel-surface correction
+    (\texttt{qvDrop*N80SD}), the signed distance with the per-cell foot-point curvature
+    (oscillating only, \texttt{qvDropOscN80SDCell}), and the quadratic level-set function with the
+    curvature at the foot point per cell and per face. The per-face runs diverged at the steps
+    $1716$ of $3544$ (stationary), $3004$ of $3544$ (oscillating) and $2778$ of $2835$
+    (translating), so that they have no values at $T$.}
   \label{tab:decision}
   \input{\tables/droplet_decision.tex}
 \end{table}
 
 \Meas{} \Cref{tab:decision} gives the result. Every curvature error in it is the $|S_f|$-weighted
 $L_2$ norm of the face curvature that the force uses, over the faces across which the volume
-fraction changes. For the signed distance, whose force interpolates the corrected cell field linearly to the
-faces, the norm follows from the mean and the standard deviation of these face values. The reference runs also
-differ in the commit of the binaries (2026-12-12 against 2026-12-15). The per-cell delivery completes all three
+fraction changes (\path{kErrL2ForceFaces}), and all arms ran on one commit. The per-cell delivery completes all three
 droplets. On the stationary and the translating droplet it improves every error except $E_R$ of
 the stationary droplet (\cref{sec:shape-measure}), and on the oscillating droplet it damps the oscillation too strongly
 (\cref{sec:oscillating}). The runs with the per-face delivery diverged for all three droplets. During the
@@ -244,6 +246,12 @@ the curvature of its fit. The code records a face-to-face jump of first order fo
 on a two-dimensional circle (\path{stabilizedFootPointFaceCurvature.H}). The pressure equation
 cannot balance such a jump, and the parasitic currents grow. A run that records the
 face-to-face variation of $\kappa_f$ in the droplets decides it.
+
+\paragraph{The round-3 arms} \Meas{} On the referee's request (round 3), we repeated the
+signed-distance arm on the commit of the quadratic arms (\path{qvDrop*N80SD}), where only the
+profile and the curvature tokens differ from the method, and every curvature error is the
+column \path{kErrL2ForceFaces}. The stationary and the oscillating arm reproduce the earlier
+signed-distance runs of 2026-12-12 in every printed digit.
 
 \paragraph{Deviations from the pre-registration} With the quadratic level-set function, the
 curvature error at $t = 0$ is about $10^{-7}$, so that the ratio of D2 does not measure the
@@ -313,14 +321,17 @@ $2.1\,\%$ with the signed distance, and the volume error stays near $0.2\,\%$ wi
 converging. The adapted mesh is not the cause, because adapted and uniform agree within
 $10^{-4}$.
 
-\Hyp{} Two causes are possible. (i) The per-cell curvature changes the curvature along a
-non-spherical interface and with it the force of the second mode. A weaker force alone would
-lengthen the period, but the period is shorter, so that this cause alone does not explain the
-result. (ii) The quadratic level-set function loses the property that its fit is exact, and the
-error of the fit acts as a dissipative force. The run
-with the signed distance and the per-cell curvature at the foot point separates the two
-causes. If its damping is close to the signed-distance run of \cref{tab:decision}, the level-set function is
-the cause. If it is close to $27\,\si{s^{-1}}$, the curvature delivery is the cause.
+\Meas{} The run with the signed distance and the per-cell curvature at the foot point
+(\path{qvDropOscN80SDCell}, pre-registered) damps the droplet at $29.4\,\si{s^{-1}}$, within
+$1.1$ times the quadratic arm, and its period is $6.2\,\%$ shorter than Lamb's
+(\cref{tab:decision}). The curvature delivery therefore causes the over-damping, and the
+quadratic level-set function does not. \Hyp{} The per-cell delivery gives a face the curvature
+at the foot points of the two cell centers, which on a non-spherical interface are other points
+than the closest point of the face, and the static ellipsoid shows the resulting error
+(\cref{tab:static-both}). On a moving interface, this error changes with the shape and may act
+against the motion of the mode. The coupled run with the exact curvature of the ellipsoid
+prescribed at the faces, the well-balanced gate of this droplet, decides whether the delivery
+alone damps the oscillation.
 
 \subsection{The translating droplet}
 
@@ -443,9 +454,8 @@ and the reviews in \path{docs/sl-amr/sl-amr-article/agent-review/}.
 \section{Open questions and next experiments}\label{sec:next}
 
 \begin{enumerate}
-  \item \Hyp{} A run with the signed distance and the per-cell curvature at the foot point at
-    $N_f = 80$ separates the level-set function from the curvature delivery as the cause of the
-    over-damping (\cref{sec:oscillating}).
+  \item \Hyp{} The oscillating droplet with the exact curvature prescribed at the faces decides
+    whether the per-cell delivery alone causes the over-damping (\cref{sec:oscillating}).
   \item \Hyp{} A record of the face-to-face variation of $\kappa_f$ in the droplets decides
     whether this variation causes the divergence of the per-face delivery
     (\cref{sec:curvature-decision}).
