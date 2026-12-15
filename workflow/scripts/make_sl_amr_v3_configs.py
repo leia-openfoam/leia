@@ -831,7 +831,7 @@ reproduced exactly) and the Python arm B2 to 1 1/m rms on the transported states
             # 11 % in kErrL2ForceFaces with the new class): the BASE delivery serial, compared with
             # qvGateTplOscAfter (4 ranks). If it differs at the same level, the decomposition dependence
             # is not the new class's; if it agrees to 1e-9, the class is decomposition-dependent.
-            ("qvGateFcSerialBase", "qvGateTplOscAfter", {}, 1, "serial")):
+            ("qvGateFcSerialBaseOsc", "qvGateTplOscAfter", {}, 1, "serial")):
         ax = dict({w[0]: w[1] for w in written}[os.path.join(OUT, src + ".yaml")])
         ax.update(over)
         written.append(write(name, "oscillatingDroplet3D" if "Osc" in name else "translatingDroplet3D",

@@ -16,8 +16,8 @@
 # written states): the class equals the base per-cell delivery to 1e-6 relative at t = 0 (a quadric is
 # reproduced exactly) and the Python arm B2 to 1 1/m rms on the transported states.
 # ============================================================================
-study_name: qvGateFcSerialBase
-case: translatingDroplet3D
+study_name: qvGateFcSerialBaseOsc
+case: oscillatingDroplet3D
 mesh: hex
 mode: serial
 np: 1
