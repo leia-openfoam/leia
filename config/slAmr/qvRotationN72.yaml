@@ -8,6 +8,8 @@
 # Rigid rotation along the walls, one revolution, N = 72, dt = 2 pi/1500 (the CFL 0.3 of
 # the method as a fixed step; the earlier ladder ran at 0.5). PREDICTION: observed order of
 # E_L1 and E_L2 of psi over the ladder N = 72, 102, 144 at least 1.8 (before: 2.00).
+# RESULT (MEASURED 2026-12-15, Lichtenberg): orders 2.00 (E_L1, E_L2 interface cells) and
+# 2.09, 2.08 (wall cells): PASS.
 # ============================================================================
 study_name: qvRotationN72
 case: 3DsphereRotation

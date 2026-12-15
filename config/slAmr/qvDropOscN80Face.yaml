@@ -21,6 +21,21 @@
 #   D4  the adopted model is the arm that passes D2 and D3 with the smaller translating
 #       curvature error at T; if neither passes D2, the arm with the smaller growth, and the
 #       supervisor decides.
+# RESULT (MEASURED 2026-12-15, FE host, tree leia-amr-qv, 16 ranks; tables droplet_decision,
+# static_both of docs/sl-amr/sl-amr-article/data/tables):
+#   D1 FAIL for the arm Face: the three per-face runs DIVERGED (stationary step 1716 of 3544,
+#      oscillating 3004 of 3544, translating 2778 of 2835). The arm Cell completed all three.
+#   D2 NOT APPLICABLE as written: with the quadratic level set the curvature error at t = 0 is the
+#      exactness of the fit (1.3e-7), so the ratio T / t = 0 says nothing (deviation recorded in
+#      STATUS 11.49). Absolute error at T, translating, Cell 1.14e-3 against 1.80e-2 (signed
+#      distance, parallel-surface correction).
+#   D3 Cell: stationary curvature 6.9e-8 (6.3e-4), parasitic currents 6.5e-9 (1.7e-6) m/s,
+#      pressure jump 6.3e-5 (5.3e-4), volume 1.9e-10 (6.2e-7); FAIL on E_R 5.43e-4 (3.07e-4,
+#      1.77 times): E_R is the linear interpolation of the zero crossings of a quadratic, the
+#      same value at t = 0. Oscillating: damping 26.9 1/s against 5.6 1/s (4.8 times) FAIL,
+#      period -5.4 % against -2.1 %.
+#   D4: neither arm passes; by the written rule the supervisor decides. The arm Cell is used in
+#      version 3 (the only one that completes), with the over-damping stated as a limitation.
 # ============================================================================
 study_name: qvDropOscN80Face
 case: oscillatingDroplet3D

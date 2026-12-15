@@ -9,6 +9,8 @@
 # levels on base N = 16 and 32 (finest 64 and 128). PREDICTION: e_psi^max below 1e-4 and the
 # shape error at T below 1e-4 at both resolutions (before, cubicLatticeWallTensor with the same
 # band: 8.5e-6 / 3.3e-5 at 64, 2.3e-6 / 1.1e-5 at 128).
+# RESULT (MEASURED 2026-12-15, FE host): shape error at T 3.27e-5 (N_f 64), 1.12e-5 (128), the
+# same with and without coarsening: PASS.
 # ============================================================================
 study_name: qvAmrTranslation
 case: 3Dtranslation

@@ -6,6 +6,8 @@
 # The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
 # METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
 # The rung N = 256 of qvDeformation (same prediction).
+# RESULT (MEASURED 2026-12-15, Lichtenberg and FE): shape and volume errors equal to
+# paperDeformationUnitCube3D in every printed digit: PASS (within 10 %).
 # ============================================================================
 study_name: qvDeformationN256
 case: 3Ddeformation

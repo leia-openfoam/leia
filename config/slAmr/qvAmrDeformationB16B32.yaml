@@ -9,6 +9,9 @@
 # shape error at T within 1.3 times the uniform mesh of the same finest size (qvDeformation,
 # qvDeformationN256) at every rung (before, interval 3 and the band without the wall zone:
 # 1.02, 1.11, 1.77).
+# RESULT (MEASURED 2026-12-15, FE host): shape error at T / uniform 1.014 (N_f 64), 1.114 (128)
+# with coarsening, 1.001 and 1.000 without: PASS (bound 1.3). The rung N_f = 256
+# (qvAmrDeformationB64) did not run.
 # ============================================================================
 study_name: qvAmrDeformationB16B32
 case: 3Ddeformation

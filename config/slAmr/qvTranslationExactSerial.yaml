@@ -8,6 +8,8 @@
 # The sphere leaves through the outflow wall (exactness of the transport of a quadratic).
 # PREDICTION: E_L1 and E_L2 of psi below 1e-8 at N = 32 and 64 (CFL 0.5 before: 2.4e-10 to
 # 8.5e-10); serial and 4 ranks equal to 1e-12.
+# RESULT (MEASURED 2026-12-15, FE host): E_ALL_L1 and E_ALL_L2 below 1e-9 h at N = 32 and 64,
+# serial and 4 ranks equal in every printed digit: PASS.
 # ============================================================================
 study_name: qvTranslationExactSerial
 case: 3Dtranslation

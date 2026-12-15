@@ -6,6 +6,8 @@
 # The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
 # METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
 # The 4-rank twin of qvTranslationExactSerial (same prediction).
+# RESULT (MEASURED 2026-12-15, FE host): E_ALL_L1 and E_ALL_L2 below 1e-9 h at N = 32 and 64,
+# serial and 4 ranks equal in every printed digit: PASS.
 # ============================================================================
 study_name: qvTranslationExactNp4
 case: 3Dtranslation

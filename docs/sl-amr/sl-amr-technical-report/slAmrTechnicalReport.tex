@@ -1,611 +1,602 @@
-%% Technical report on the campaign of 2026-12-01: the deformation flow, the walls and the
-%% dynamic mesh of the semi-Lagrangian level set on cubic cells.
-%% Build:  latexmk -pdf slAmrTechnicalReport.tex      (or: make report-sl-amr)
-%% Every number is written first in the RESULT block of a config header under config/slAmr/,
-%% in STATUS.md section 11.47, or in the header of a script; this report quotes it with its
-%% source. Claims carry a mark: MEASURED, DERIVED or HYPOTHESIS.
+%% Technical report on the verification campaign of version 3 of the pre-print (2026-12-14 to 2026-12-15).
+%% Build: latexmk -pdf slAmrTechnicalReport.tex
+%% Every table is a file of ../sl-amr-article/data/tables/, written by
+%% workflow/scripts/make_sl_amr_v3_tables.py from the studies config/slAmr/qv*.yaml (and the earlier
+%% studies named in the text). Claims carry a mark: MEASURED (a number in a table or in STATUS.md 11.49),
+%% DERIVED (a closed form, given here), HYPOTHESIS (an experiment is named that decides it).
 \documentclass[11pt,a4paper]{article}
 \usepackage[a4paper,margin=24mm]{geometry}
-\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,bm}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{url}
-\makeatletter\g@addto@macro{\UrlBreaks}{\do\-\do\_}\makeatother
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\-\do\_\do\/}\makeatother
+\usepackage{siunitx}
 \usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\frenchspacing
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\tables}{../sl-amr-article/data/tables}
 \newcommand{\Meas}{\textsc{measured}}
 \newcommand{\Der}{\textsc{derived}}
 \newcommand{\Hyp}{\textsc{hypothesis}}
-\newcommand{\e}[2]{#1\times10^{#2}}
-\DeclareRobustCommand{\cfg}[1]{\texttt{\detokenize{#1}}}
-\setlength{\parskip}{3pt}
-\setlength{\emergencystretch}{2em}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-\title{The deformation flow, the walls and the dynamic mesh\\ in the semi-Lagrangian level
-set on cubic cells:\\ what was found on 2026-12-01, and what to decide\\[4pt]
-\large Technical report}
-\author{Prepared by the development session (Claude Code) for\\
+\newcommand{\Interface}{\Sigma}
+\newcommand{\nSigma}{\mathbf{n}_\Sigma}
+\let\textv\v
+\renewcommand{\v}{\TextOrMath{\textv}{\mathbf{v}}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\g}{\mathbf{g}}
+\newcommand{\fSigma}{\mathbf{f}_\Sigma}
+\newcommand{\rhoratio}{\rho^- / \rho^+}
+\newcommand{\ls}{\phi}
+\newcommand{\gradls}{\nabla\ls}
+\newcommand{\Cell}[1]{\Omega_{#1}}
+\newcommand{\Sf}{\mathbf{S}_f}
+\newcommand{\Sfhat}{\hat{\mathbf{S}}_f}
+\newcommand{\xc}{\x_c}                 % centre of cell c
+\newcommand{\xd}{\x_d}                 % departure point (foot) of the characteristic
+\newcommand{\dvec}{\mathbf{d}}         % displacement from a cell centre
+\newcommand{\Volflux}{\ensuremath{F_f}}
+\newcommand{\tn}{t^n}
+\newcommand{\tnn}{t^{n+1}}
+\newcommand{\dt}{\Delta t}
+\newcommand{\Co}{\mathrm{Co}}          % Courant number |v| dt / h
+\newcommand{\gfit}{\mathbf{g}_c}
+\newcommand{\Hfit}{\mathbf{H}_c}
+\newcommand{\Pc}{P_c}
+\newcommand{\Eg}{E_g}                  % shape (L1) error of the volume fractions
+\newcommand{\Ev}{E_v}                  % relative volume error
+\newcommand{\Epsi}{E_{\ls}}            % error of psi in the interface cells, in units of h
+\newcommand{\Ekappa}{E_{\kappa}}       % curvature error
+\newcommand{\Egrad}{E_{\nabla\ls}}      % relative error of the fit gradient against the exact gradient
+\newcommand{\Such}{\ensuremath{\, : \,}}
+\newcommand{\OF}{OpenFOAM}
+
+\title{Semi-Lagrangian level set with a quadratic least-squares fit on adapted cubic meshes:\\
+the verification campaign of December 2026\\[4pt]
+\large Technical report to version 3 of the pre-print, 2026-12-15}
+\author{Prepared by the SL-AMR session (Claude Code) for\\
 Tomislav Mari\'{c}, Mathematical Modeling and Analysis, TU Darmstadt}
-\date{Branch \path{feature/slls-amr}; records: \path{STATUS.md} section 11.47,
-\path{config/slAmr/*.yaml}}
+\date{Code: branch \path{feature/slls-amr} of the leia repository; runs: FE host tree
+\path{leia-amr-qv} and Lichtenberg clone \path{leia-kappa}}
 
 \begin{document}
 \maketitle
 
-\noindent The supervisor gave three jobs for one night: find and solve the problem of the 3D
-deformation flow, improve the method for dynamic local AMR with blastAMR on these advection
-cases, and fix the wall influence of the reconstruction. This report is the assessment. The
-summary comes first, the details after. Every claim has a mark: \Meas{} (a number in a
-committed config header or in \path{STATUS.md}), \Der{} (a closed form or a script result) or
-\Hyp{} (an experiment is named that decides it). Every study had its read-out in its config
-header before the run. No maximum norm is used for a verdict.
+\noindent The pre-print (\path{docs/sl-amr/sl-amr-article/ms.tex}) states the method and the
+verification that supports it, in at most 25 pages. This report gives what the pre-print leaves
+out: the decision on the curvature, the comparison runs and controls, the deviations from the
+pre-registered read-outs, a defect of the measurement that we found and fixed, the cost of the
+runs, the infrastructure, and the open questions with the experiments that decide them. Every
+claim carries a mark: \Meas{} (a number in a table of this report or in \path{STATUS.md} section
+11.49), \Der{} (a closed form, given here), or \Hyp{} (an experiment is named that decides it).
+The summary comes first, the details follow.
 
 %% ===========================================================================
-\section{Summary}
-\label{sec:summary}
+\section{Summary}\label{sec:summary}
 
-\paragraph{1. The deformation flow.} The error of this flow is the resolution of the sheet
-that the flow forms at $T/2$, and the interpolation at the departure point damps what the
-mesh does not resolve (\Meas{}, \Der{}). At $T/2$ the part of the exact phase that is at
-least 3 cells thick is $4.5\,\%$ of its volume at $N=64$ and $33\,\%$ at $N=128$. Against
-the exact field the shape error at $T/2$ is $1.32$ and $\e{3.52}{-1}$ at $N=64$ and $128$
-(quadratic level set), with the order $1.91$. This is 6 times the error at $T$: the reversed
-flow reports a part of the error only. Three remedies are excluded by measurement: a more
-accurate departure point, a larger time step, and the back-and-forth corrected step (its
-error at $T/2$ is $0.99$ to $1.01$ times that of the plain step). The remedy is resolution.
-The new rung $N=256$ confirms it: the order of the shape error at $T$ rises from $1.40$ to
-$1.73$ (quadratic) and from $1.47$ to $1.82$ (signed distance). A matched comparison answers
-the supervisor's question on the linear method: its reconstruction has the same error at
-$T/2$ and a 12 times smaller error at $T$ at $N=128$, because its step does not damp; that
-step is linearly unstable (\Meas{}, \Der{}).
+The supervisor asked on 2026-12-15 for the quadratic level-set function and the best curvature
+model in every verification case, and for one configuration of the method without a method
+parameter adjusted to a study. We wrote every configuration file from one definition of the
+method (\cref{sec:config}) and repeated every verification case with it.
 
-\paragraph{2. The shear flow and the walls.} The rung $N=256$ of the shear ladder of the
-pre-print draft is destroyed: the largest error of $\phi$ reaches $\e{2}{8}$, the shape error
-at $T$ is $2.44$ (\Meas{}). The cause is the boundary that the flow enters, where the
-unit-cube fit reads a zero-gradient face value as a datum. The ladder $N=32$ to $128$ of the
-draft stands on this treatment, so I retract it as evidence. With the wall treatment of the
-pre-print and exact data where the flow enters (a new patch value), the shear flow equals
-the old numbers at $T$ within $5\,\%$, has no growth of the gradient, and the quadratic
-level set converges with the orders $2.27$ and $2.05$ at $T/2$ against the exact field
-(\Meas{}). At $N=256$ the run with the kept-inflow rule is complete: $\e{1.21}{-4}$ at
-$T$, order $2.71$, no growth. The run with exact inflow data had not ended when this
-report was written.
-
-\paragraph{3. The dynamic mesh.} Two defects were found. (a) After every change of the mesh
-the time step of a reversed flow came from the flux with its base amplitude: an adapted run
-took 1520 steps against 1046. This is corrected. (b) With the band of 6 finest layers and
-two cells of the middle level, the adapted run loses accuracy in a flow with strong
-compression: with the finest cell $1/64$ the shape error at $T$ is $1.64$ times (quadratic)
-and $1.34$ times (distance) the error of the uniform mesh. The adaptation itself is clean:
-a band that refines every cell equals the uniform run in the printed digits. A numpy
-prototype shows the cause: the information outside the band is lost on the coarse cells,
-and the compression carries those level sets into the stencils of the interface cells. A
-new band, \texttt{interfaceGraded}, keeps the same 6 cell layers at every level. It lowers
-the error and uses $0.8$ times the cells (section~\ref{sec:amr}), but it does not reach the
-uniform error at $T$: with the finest cell $1/128$ it has $1.92$ times (quadratic) and
-$1.56$ times (distance) that error, with $12\,\%$ of the cells. At $T/2$, against the
-exact field, the adapted runs are within $1$ to $30\,\%$ of the uniform mesh on the deformation flow; the deficit
-is in the part of the error that the way back does not undo. At an equal cell count the
-adapted mesh is far ahead of the uniform mesh. The mesh can adapt in every third step at a
-Courant number of $0.3$, which makes the run $2.2$ times faster with the same errors.
-
-\paragraph{4. The wall rule on the dynamic mesh.} The adapted rotation of the sphere along
-the walls, which failed on 2026-11-25 with a volume error of $26\,\%$, now equals the
-uniform mesh: shape error $\e{4.0299}{-5}$ against $\e{4.0307}{-5}$ (\Meas{}).
-
-\paragraph{Decisions for the supervisor.} They are listed in section~\ref{sec:decisions}.
-The three most important: (i) the shear ladder of the pre-print must be replaced by the
-ladder with the wall treatment and exact inflow data; (ii) the pre-print should report the
-error at $T/2$ against the exact field next to the error at $T$; (iii) the band
-\texttt{interfaceGraded} as the band of the AMR line.
-
-%% ===========================================================================
-\section{The deformation flow}
-\label{sec:deformation}
-
-\paragraph{The measurement.} The velocity is $\mathbf{v}(\mathbf{x},t)=\mathbf{v}_0(\mathbf{x})
-\cos(\pi t/T)$, so the flow over $[0,t]$ is the flow of the steady field $\mathbf{v}_0$ over
-the pseudo-time $s(t)=(T/\pi)\sin(\pi t/T)$. The exact level-set function is
-$\phi_e(\mathbf{x},t)=\phi_0(\mathbf{X})$, with $\mathbf{X}$ the foot of the characteristic
-through $\mathbf{x}$ (classical RK4 in $s$, steps of at most $0.005$). The solver has this
-reference as \texttt{endReference characteristic}: it gives the shape error and the volume
-error against the exact field at every write time, also on a dynamic mesh.
-
-\begin{table}[h]
-\centering
-\caption{Deformation flow, unit-cube fit, shape error against the exact field at $T/2$ and at
-$T$ (\Meas{}, \cfg{exactDeformation3D}, \cfg{paperDeformationUnitCubeN256}; $T=3$, CFL
-$0.3$). ``Corrected'' is the back-and-forth corrected step. The uniform mesh $N=256$ has no
-value at $T/2$.}
-\label{tab:def}
-\begin{tabular}{rlrrrr}
-\toprule
-$N$ & step & quadratic, $T/2$ & quadratic, $T$ & distance, $T/2$ & distance, $T$ \\
-\midrule
-32  & plain     & $3.50$ & $\e{3.79}{-1}$ & $2.37$ & $\e{2.62}{-1}$ \\
-64  & plain     & $1.32$ & $\e{1.53}{-1}$ & $1.06$ & $\e{1.02}{-1}$ \\
-128 & plain     & $\e{3.52}{-1}$ & $\e{5.81}{-2}$ & $\e{3.14}{-1}$ & $\e{3.68}{-2}$ \\
-256 & plain     & --- & $\e{1.75}{-2}$ & --- & $\e{1.04}{-2}$ \\
-\midrule
-64  & corrected & $1.34$ & $\e{1.34}{-3}$ & $1.07$ & $\e{9.66}{-4}$ \\
-128 & corrected & $\e{3.48}{-1}$ & $\e{2.82}{-4}$ & --- & --- \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{What the numbers say.}
 \begin{enumerate}
-\item At $T/2$ the error is large and converges: orders $1.40$ and $1.91$ (quadratic), $1.15$
-and $1.76$ (distance). At $N=128$ it is $35\,\%$ and $31\,\%$ (\Meas{}).
-\item At $T$ the orders are $1.31$, $1.40$, $1.73$ (quadratic) and $1.36$, $1.47$, $1.82$
-(distance). The order rises with the mesh, as the under-resolution predicts (\Meas{},
-pre-registered D3 and D4 pass). The volume error at $T$ stays at first order ($0.98$ and
-$0.85$ on the last rung).
-\item The corrected step removes the damping: its error at $T$ is 113 and 206 times lower.
-At $T/2$ it changes nothing ($1.01$ and $0.99$ times the plain step). So the error at $T$ of
-the plain step is the damping, which the way back does not undo, and the error at $T/2$ is
-the resolution. The corrected step is an instrument that separates the two; it is not a
-remedy (\Meas{}, pre-registered E3 not met).
-\item The departure point is not the cause: three integrators give $\e{1.532}{-1}$,
-$\e{1.530}{-1}$, $\e{1.532}{-1}$ at $N=64$ (\Meas{}). A larger time step raises the error:
-$\e{8.4}{-2}$, $\e{1.53}{-1}$, $\e{2.60}{-1}$, $\e{3.43}{-1}$ at CFL $0.15$, $0.3$, $0.6$,
-$0.9$ (\Meas{}).
-\item The symbol of the step explains the damping (\Der{},
-\path{docs/analysis-amplification-sl/sympy/damping_marginal_waves.py}): a wave of 8 cells
-keeps $0.31$ of its amplitude over 100 cells at a Courant number of $0.3$, a wave of 12
-cells keeps $0.78$.
+  \item \Meas{} The per-cell curvature at the foot point is the curvature of the method. The
+    per-face evaluation is exact on the static ellipsoid, but it diverged in all three coupled
+    droplets (\cref{sec:curvature-decision}).
+  \item \Meas{} Against the signed distance with the parallel-surface correction, the quadratic
+    level-set function with the per-cell curvature lowers the curvature error of the stationary
+    droplet by four orders of magnitude, its parasitic currents by two, and the curvature error
+    of the translating droplet by a factor of $16$ at $N_f = 80$.
+  \item \Meas{} The oscillating droplet is damped four to nine times more strongly than the
+    viscous rate of Lamb, while the signed distance gave a rate close to it. The cause is
+    open (\cref{sec:oscillating}). This is the main defect of version 3.
+  \item \Meas{} The curvature error of the translating droplet stays near $10^{-3}$ and does not
+    converge on the meshes $N_f \in (60, 80, 104)$.
+  \item \Der{} The shape error $E_R$ of the droplets measures, for a quadratic level-set
+    function, the interpolation error of its own zero crossings, of the order of $h^2/(8R^2)$
+    (\cref{sec:shape-measure}). The pre-registered read-out D3 fails on $E_R$ for this reason.
+  \item \Meas{} The droplet metric of the curvature scored the cell field and not the face field
+    of the force. We added the face field to the metrics (\cref{sec:metric-defect}).
+  \item \Meas{} The kept-inflow class of the wall treatment gives the results of the earlier
+    class wherever the inflow value is prescribed (bit-identical on three shear meshes, equal to
+    $11$ to $12$ digits on the rotation time step), so that two earlier studies stay valid.
+  \item \Meas{} In the kinematic deformation flow, the adapted mesh is $2.2$ to $2.9$ times slower
+    than the uniform mesh of its finest cells, with $37$ to $44\,\%$ of its cells.
 \end{enumerate}
 
-\paragraph{The linear line against the quadratic fit, matched.} The supervisor found it
-suspicious that the linear method had a higher order on this flow than the quadratic
-method. The number of the linear line ($2.28$) was from a study of August with other
-meshes and another Courant number. I ran the reconstruction of the linear line
-(\texttt{quadraticTaylor}: a Taylor polynomial about the arrival cell with nested
-least-squares gradients, here without its clip) on the meshes, the Courant number and the
-exact reference of Table~\ref{tab:def} (\Meas{}, \path{linearQuadraticMatched3D}). My
-pre-registered hypothesis, that the linear line has the larger error, is falsified:
-\begin{center}
-\begin{tabular}{rlrrrr}
-\toprule
-$N$ & reconstruction & quadratic, $T/2$ & quadratic, $T$ & distance, $T/2$ & distance, $T$ \\
-\midrule
-32  & Taylor & $3.58$ & $\e{1.57}{-1}$ & $2.43$ & $\e{8.94}{-2}$ \\
-64  & Taylor & $1.32$ & $\e{3.11}{-2}$ & $1.06$ & $\e{2.13}{-2}$ \\
-128 & Taylor & $\e{3.46}{-1}$ & $\e{4.84}{-3}$ & $\e{3.03}{-1}$ & $\e{3.35}{-3}$ \\
-128 & least-squares fit & $\e{3.52}{-1}$ & $\e{5.81}{-2}$ & $\e{3.14}{-1}$ & $\e{3.68}{-2}$ \\
-\bottomrule
+Decisions for the supervisor: (a) whether version 3 goes out with the over-damped oscillating
+droplet stated as a limitation, or after the discriminating run of \cref{sec:next}; (b) the
+release tag and the archive with a DOI; (c) whether the blastAMR change goes to the fork on
+GitHub (it is now a patch file in the leia repository).
+
+%% ===========================================================================
+\section{One configuration for every case}\label{sec:config}
+
+The script \path{workflow/scripts/make_sl_amr_v3_configs.py} writes the $38$ configuration files
+\path{config/slAmr/qv*.yaml} from one dictionary of the method, and its option \path{--check}
+verifies that no file deviates from it. Only the problem data change between the cases: the
+domain, the velocity or the fluid properties, the boundary values of $\ls$, the resolution and
+the end time. A comparison arm changes one named token and says so in its study name.
+\Cref{tab:config} lists the settings and what changed against version 2.
+
+\begin{table}[htb]
+  \centering\small
+  \caption{The configuration of the method in version 3 and the setting of version 2 that it
+    replaces.}
+  \label{tab:config}
+  \begin{tabular}{>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}}
+    \toprule
+    part & version 3 (every case) & version 2 \\
+    \midrule
+    level-set function & quadratic (sphere, ellipsoid) & signed distance in the droplets \\
+    fit & unit-cube operator, own matrix at a level edge & per-cell fit in the droplets \\
+    walls & tensor interpolant, kept values without inflow data & unit-cube fit with standard data in the deformation flow \\
+    departure point & velocity gradient of the fit & Gauss gradient in the droplets \\
+    curvature & foot point of the cell center & parallel-surface correction in the droplets \\
+    Courant number & $0.3$ & $0.5$ in the translation and rotation \\
+    adapted mesh & update in every step, wall zone, coarsening on & every third step and no wall zone in the deformation flow \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Identity of the kept-inflow class} \Meas{} The class
+\path{cubicLatticeWallTensorKeptInflow} keeps the boundary value where the flow enters without a
+prescribed value, and on a patch that fixes the value it runs the code of
+\path{cubicLatticeWallTensor}. The shear flow fixes $\ls$ on every inflow face, and its runs with
+the two classes are equal in every column of the solver output on $N \in (32, 64, 128)$, except
+one maximum-norm entry that differs by $6\times10^{-12}$ relative. The pre-print therefore takes the
+shear rung $N = 256$ from the earlier run. The coarsest step of the rotation time-step study,
+repeated with the new class on Lichtenberg, gives the errors of the earlier FE run to $11$ and
+$12$ significant digits, the round-off of two machines, and the pre-print takes the three steps of
+the earlier study.
+
+\paragraph{Kept values without inflow data} \Meas{} In the shear flow with a zero-gradient
+condition where the flow enters, the kept values give the shape error at $T$ of the exact inflow
+values within $1\,\%$ for $N \ge 64$, and $2.4$ times that error at $N = 32$, where the sphere
+starts $3.2$ cells from the inflow boundary (\path{config/slAmr/shearKeptInflow3D.yaml}). With
+the zero-gradient value read as a datum instead, the shape error rose from $2.8\times10^{-2}$ at
+$N = 64$ to $2.1\times10^{-1}$ at $N = 128$ (\path{config/slAmr/paperShear3D.yaml}).
+
+\paragraph{The guard of the band} \Meas{} The guard $n_g = 5$ was measured on a translating droplet
+at $N_f = 104$ with an earlier configuration: a signed distance, the parallel-surface
+correction and the band without the wall zone. With $n_g = 3$, the shape error at the end was
+$1.61$ times the error of the uniform mesh, and with $n_g = 5$ it was $1.004$ times
+(\path{config/slAmr/amrTranslatingGuard5N104.yaml}). The adapted droplets of version 3 reproduce
+the uniform mesh within $0.1\,\%$ with $n_g = 5$, so that the value holds for the configuration of
+version 3 at $N_f \in (60, 80)$. We have no derivation of it.
+
+%% ===========================================================================
+\section{The curvature of the method}\label{sec:curvature-decision}
+
+Three curvature models were candidates, each pre-registered in the headers of
+\path{config/slAmr/qvDrop*N80*.yaml} with the read-out D1 to D4. The signed distance with the
+parallel-surface correction at the cell center is the configuration of version 2. The quadratic
+level-set function with the curvature at the foot point comes in two deliveries to the faces.
+Per cell, every cell with a face across which the volume fraction changes evaluates the fit
+curvature at the foot point of its own center, and a face interpolates linearly between its two
+cells. Per face, each of the two cells of a face evaluates its fit at the foot point of the face
+center, and the face interpolates the two values.
+
+\begin{table}[htb]
+  \centering\footnotesize
+  \caption{Droplets at $N_f = 80$ on adapted meshes: the signed distance with the parallel-surface
+    correction (runs \texttt{dropDec*AmrWall} of 2026-12-12) against the quadratic level-set
+    function with the curvature at the foot point per cell and per face. The per-face runs
+    diverged at the steps $1716$ of $3544$ (stationary), $3004$ of $3544$ (oscillating) and $2778$
+    of $2835$ (translating), so that they have no values at $T$.}
+  \label{tab:decision}
+  \input{\tables/droplet_decision.tex}
+\end{table}
+
+\Meas{} \Cref{tab:decision} gives the result. The per-cell delivery completes all three
+droplets. On the stationary and the translating droplet it improves every error except $E_R$
+(\cref{sec:shape-measure}), and on the oscillating droplet it damps the oscillation too strongly
+(\cref{sec:oscillating}). The per-face delivery diverged in all three droplets. During the
+translating run, its curvature error grew to $1.1\times10^{-2}$ by $t = \SI{7.7}{ms}$, while the
+per-cell error stayed at $8.9\times10^{-4}$, and its parasitic velocity was seven times larger.
+
+\begin{table}[htb]
+  \centering\footnotesize
+  \caption{Static sphere and ellipsoid: relative $L_2$ error of the face curvature, per cell and
+    per face (rows \texttt{solverCellFootEvalFace} and \texttt{solverFootEvalFace} of
+    \texttt{leiaTestFaceCurvature.csv}).}
+  \label{tab:static-both}
+  \input{\tables/static_both.tex}
+\end{table}
+
+\Meas{} On the static shapes (\cref{tab:static-both}), the per-face delivery is exact for the
+ellipsoid, and the per-cell delivery is second-order accurate, because it interpolates between
+the foot points of two cell centers while the curvature varies along the interface. On the
+sphere both are exact. \Hyp{} The per-face delivery evaluates one quadratic at a different point
+of its zero set for every face, so that the face values of one cell differ by the variation of
+the curvature of its fit. The code records a face-to-face jump of first order for this delivery
+on a two-dimensional circle (\path{stabilizedFootPointFaceCurvature.H}). The pressure equation
+cannot balance such a jump, and the parasitic currents grow. A run that records the
+face-to-face variation of $\kappa_f$ in the droplets decides it.
+
+\paragraph{Deviations from the pre-registration} D2 compares the curvature error at $T$ with its
+value at $t = 0$. With the quadratic level-set function the value at $t = 0$ is the exactness of
+the fit, about $10^{-7}$, so that the ratio says nothing, and we compared the absolute errors at
+$T$. D3 requires the errors within $1.5$ times the signed distance. It fails on $E_R$ of the
+stationary droplet ($1.77$ times) for the reason of \cref{sec:shape-measure}, and on the damping
+rate of the oscillating droplet ($4.8$ times). By D4, neither delivery passes, and the decision is
+the supervisor's. We used the per-cell delivery, the only one that completes the runs.
+
+%% ===========================================================================
+\section{Droplets}\label{sec:droplets}
+
+The pre-print gives the droplet ladders in its Table~7. \Cref{tab:drop-stat,tab:drop-osc,tab:drop-trans}
+repeat them here with the provenance in the table files.
+
+\begin{table}[htb]\centering\footnotesize
+  \caption{Stationary droplet, configuration of \cref{tab:config}: errors on the adapted mesh with
+    the least-squares order, and the ratio adapted / uniform with the relative number of cells.
+    No ratio and no order for a value below $10^{-7}$ (round-off).}\label{tab:drop-stat}
+  \input{\tables/droplets_stationary.tex}
+\end{table}
+\begin{table}[htb]\centering\footnotesize
+  \caption{Oscillating droplet, as \cref{tab:drop-stat}.}\label{tab:drop-osc}
+  \input{\tables/droplets_oscillating.tex}
+\end{table}
+\begin{table}[htb]\centering\footnotesize
+  \caption{Translating droplet, as \cref{tab:drop-stat}.}\label{tab:drop-trans}
+  \input{\tables/droplets_translating.tex}
+\end{table}
+
+\subsection{The shape error of a quadratic level-set function}\label{sec:shape-measure}
+
+\Der{} The shape error $E_R$ is the root mean square of $(r - R)/R$ over the zero crossings of $\ls$
+along the lines between the centers of neighboring cells, with the crossing found by linear
+interpolation. Along a radial line with the centers at $r = R - a$ and $r = R + b$, $a + b = h$,
+the quadratic $\ls = (r^2 - R^2)/(2R)$ takes the values $-a + a^2/(2R)$ and $b + b^2/(2R)$, and
+the linear interpolation puts the crossing at
+\begin{equation}
+  r^* - R = -\frac{ab}{2R} + \mathcal{O}(h^3),
+\end{equation}
+whose magnitude is at most $h^2/(8R)$ for $a = b = h/2$. A signed distance is linear along a radial
+line and has no such error. \Meas{} $E_R$ of the stationary droplet with the quadratic level-set
+function is $5.43\times10^{-4}$ at $t = 0$ and at $T$ ($N_f = 80$, $h^2/(8R^2) = 7.0\times10^{-4}$),
+and it converges with order $2.0$. $E_R$ therefore measures its own interpolation and not the
+shape of the droplet. A measure that interpolates the zero crossing with the fit of the cell
+would remove this bias.
+
+\subsection{The oscillating droplet}\label{sec:oscillating}
+
+\Meas{} The damping rate of the oscillating droplet is $44$, $27$ and $20\,\si{s^{-1}}$ at
+$N_f = 60$, $80$ and $104$ (\cref{tab:drop-osc}), against the viscous rate
+$5\nu^-/R^2 = \SI{5}{s^{-1}}$ of Lamb and $5.6\,\si{s^{-1}}$ of the signed distance at $N_f = 80$.
+The damping is in the solution and not in the measure. The peaks of the kinetic energy of the
+disturbance fall from $3.0\times10^{-9}$ to $1.0\times10^{-9}$\,J over $\SI{20}{ms}$ with the
+quadratic level-set function, and from $3.3\times10^{-9}$ to $2.6\times10^{-9}$\,J with the signed
+distance. The period deviates from Lamb's by $-3.7$ to $-5.9\,\%$, against $-2.1\,\%$ with the
+signed distance. The adapted mesh is not the cause, because adapted and uniform agree within
+$10^{-4}$.
+
+\Hyp{} Two causes are possible. The per-cell curvature interpolates between the foot points of
+the cell centers and smooths the curvature along a non-spherical interface, which weakens the
+restoring force of the mode $n = 2$. Or the quadratic level-set function, transported by a
+velocity that varies along the interface, loses the property that its fit is exact. The run
+with the signed distance and the per-cell curvature at the foot point separates the two: if
+its damping is close to the signed-distance run of \cref{tab:decision}, the level-set function is
+the cause, and if it is close to $27\,\si{s^{-1}}$, the curvature delivery is.
+
+\subsection{The translating droplet}
+
+\Meas{} The translating droplet keeps its shape and its volume, which converge with orders of
+$1.4$, and its curvature error stays between $1.0\times10^{-3}$ and $1.4\times10^{-3}$ on the three
+meshes. The interface starts $6.7$ cells from the inflow boundary at $N_f = 80$, and the wall
+treatment keeps the values there. \Hyp{} The kept values are constant in time, while the exact
+$\ls$ at the inflow changes as the droplet moves away, and the band reaches the inflow wall, so
+that the wall zone refines all walls. A run with the exact translated $\ls$ prescribed at the
+inflow (\path{rigidMotionProfile}) and a domain that starts farther upstream decides whether
+the inflow sets the floor of the curvature error.
+
+\subsection{Load balancing}
+
+\begin{table}[htb]\centering\footnotesize
+  \caption{Load balancing at $N_f = 60$, 16 processes, FE host: the largest relative change of
+    the droplet errors between the runs with and without redistribution of the cells, and the
+    wall-clock times.}\label{tab:balance}
+  \input{\tables/balance.tex}
+\end{table}
+
+\Meas{} Load balancing changes the errors by at most $3\times10^{-7}$ relative (\cref{tab:balance}).
+At $N_f = 60$ on 16 processes, it saves at most $6\,\%$ of the wall-clock time. The earlier
+measurement of version 2 found a speed-up of $2.9$ for the translating droplet at $N_f = 104$ on 48
+processes, which we have not repeated.
+
+%% ===========================================================================
+\section{Adapted meshes in the kinematic tests}\label{sec:amr}
+
+\Meas{} The oscillating translation and the deformation flow are in Tables 5 and 6 of the
+pre-print. \Cref{tab:cost} gives the cost on the FE host. In the deformation flow the adapted
+mesh is slower than the uniform mesh of its finest cells, although it holds fewer cells, because
+every step adapts the mesh, redistributes the cells and rebuilds the stencils, and at
+$N_f \le 128$ these steps cost more than the saved cells. The adapted deformation flow at
+$N_f = 256$ did not run (\cref{sec:infrastructure}).
+
+\begin{table}[htb]
+  \centering\small
+  \caption{Wall-clock time of the deformation flow on the FE host, 16 processes, and the mean
+    number of cells relative to the uniform mesh of the finest cells.}
+  \label{tab:cost}
+  \begin{tabular}{lrrr}
+    \toprule
+    mesh & $N_f$ & cells & wall clock (s) \\
+    \midrule
+    uniform & $128$ & $1$ & $1608$ \\
+    adapted, coarsening & $128$ & $0.37$ & $4608$ \\
+    adapted, no coarsening & $128$ & $0.44$ & $3489$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Meas{} Coarsening raises the shape error at $T$ of the deformation flow by $11\,\%$ at $N_f = 128$,
+as in version 2. A diagnostic run of version 2 (\path{STATUS.md} 11.47 U8 to U14) set $\ls$ in the
+cells below the finest level to the exact value after every step, and $87\,\%$ of this excess
+disappeared at $N_f = 128$. A guard that keeps the sign of the coarse values removed the false zero
+crossings, which carried $29\,\%$ of the excess at $N_f = 256$, but it made the error worse by $4$ to
+$4.5\,\%$ on the coarser meshes. We have no coarsening rule that keeps the fine-scale information
+of $\ls$ under strain.
+
+%% ===========================================================================
+\section{A defect of the curvature measure}\label{sec:metric-defect}
+
+\Meas{} The droplet metrics \path{kErrL2Band} and \path{kappaMean/StdDevActiveFaces} score the cell
+field \path{kappa}. With the parallel-surface correction that field is corrected in place and is
+the field that the force interpolates, so that the earlier droplet numbers are valid. With the
+foot-point deliveries, the cell field is the curvature of the level set through the cell center,
+$6.8\,\%$ away from $2/R$ on the quadratic sphere, while the face field of the force is exact to
+$1.3\times10^{-7}$. The two-phase solver now writes three further columns,
+\path{kErrL2ForceFaces}, \path{kappaMeanForceFaces} and \path{kappaStdDevForceFaces}, from the face
+field that the force uses. The first decision runs were stopped after four minutes and moved
+aside.
+
+%% ===========================================================================
+\section{Infrastructure and provenance}\label{sec:infrastructure}
+
+\paragraph{Machines} The adapted runs, the translation, the shear flow, the static tests and the
+balance controls ran on the FE host (two AMD EPYC 9655, Apptainer image of \OF{} v2606, tree
+\path{leia-amr-qv}). The rotation ladder, the deformation flow on uniform meshes and the droplets
+on uniform meshes ran on Lichtenberg (clone \path{leia-kappa}, commit 60117359). The time-step
+study of the rotation and the shear rung $N = 256$ are earlier FE runs, valid by the identities
+of \cref{sec:config}.
+
+\paragraph{Lichtenberg} \Meas{} A separate build of blastAMR with the change of the FE host failed
+in the build job (\path{mpi.h} not found), and the three adapted deformation runs that depended on
+it started without the library, failed at the launch and were moved aside. The change of blastAMR
+(update once per time index) acts only in the first steps after the initial adaptation, so that
+it does not explain the slow adapted runs on Lichtenberg of 2026-12-13, as we first assumed and
+then retracted. \Meas{} The speed of the coupled solver on Lichtenberg differs between jobs of the
+same size by up to a factor of $18$ (uniform droplets, $2667$ to $18690$\,s for one run), so that
+we report no wall-clock comparison across the two machines. The cause is open.
+
+\paragraph{Records} \path{STATUS.md} section 11.49, the decision of 2026-12-15 in
+\path{docs/knowledge-base/decision-log.md}, the RESULT blocks of \path{config/slAmr/qvDrop*N80*.yaml},
+and the reviews in \path{docs/sl-amr/sl-amr-article/agent-review/}.
+
+%% ===========================================================================
+\section{Open questions and next experiments}\label{sec:next}
+
+\begin{enumerate}
+  \item \Hyp{} Over-damping of the oscillating droplet: the signed distance with the per-cell
+    curvature at the foot point, $N_f = 80$, separates the level-set function from the delivery
+    (\cref{sec:oscillating}).
+  \item \Hyp{} The face-to-face variation of the per-face delivery as the cause of its divergence:
+    record the variation of $\kappa_f$ in the droplets (\cref{sec:curvature-decision}).
+  \item \Hyp{} The floor of the translating curvature error: exact inflow data and a longer
+    upstream domain.
+  \item The adapted deformation flow at $N_f = 256$ on the FE host (48 processes, about two hours).
+  \item The curvature and the transfer in wall cells with the tensor interpolant instead of the
+    least-squares fit, which is not exact there.
+  \item A shape measure that interpolates the zero crossing with the fit (\cref{sec:shape-measure}).
+\end{enumerate}
+
+\appendix
+%% ===========================================================================
+\section{Closed-form volume fraction}\label{sec:vf}
+
+The pre-print states the volume fraction of a cell of the narrow band in words. The formulas
+follow. In a cell of the narrow band, the linear function $\ls^l_c(\x) := \mathbf{m}_c\cdot\x + b_c$
+is fitted to the values of $\ls$ in the cell and in its face neighbors by unweighted least squares
+(\cref{fig:volume-fraction}a).
+Every face of the cell and every edge
+$(\mathbf{p}_0,\mathbf{p}_1)$ of this face give a tetrahedron $\mathcal{T}$ with the vertices $\xc$,
+$\x_f$, $\mathbf{p}_0$ and $\mathbf{p}_1$, where $\x_f$ is the face centroid. With the
+values of $\ls^l_c$ at the four vertices sorted as
+$\ell_1\le\ell_2\le\ell_3\le\ell_4$, the fraction of $\mathcal{T}$ with $\ls^l_c < 0$ is
+\begin{equation}
+  \lambda_{\mathcal{T}} =
+  \begin{cases}
+    1 - \dfrac{\ell_4^3}
+        {(\ell_4-\ell_1)(\ell_4-\ell_2)(\ell_4-\ell_3)},
+      & \ell_3 \le 0 < \ell_4, \\[0.9ex]
+    \dfrac{\ell_3\ell_4(\ell_1^2+\ell_1\ell_2+\ell_2^2)
+           - \ell_1\ell_2(\ell_1+\ell_2)(\ell_3+\ell_4)
+           + \ell_1^2\ell_2^2}
+          {(\ell_3-\ell_1)(\ell_4-\ell_1)(\ell_3-\ell_2)(\ell_4-\ell_2)},
+      & \ell_2 \le 0 < \ell_3, \\[0.9ex]
+    -\dfrac{\ell_1^3}
+        {(\ell_2-\ell_1)(\ell_3-\ell_1)(\ell_4-\ell_1)},
+      & \ell_1 \le 0 < \ell_2,
+  \end{cases}
+  \label{eq:tet-fraction}
+\end{equation}
+with $\lambda_{\mathcal{T}} = 1$ for $\ell_4\le 0$ and $\lambda_{\mathcal{T}} = 0$ for $\ell_1 > 0$
+(\cref{fig:volume-fraction}b,c), and the volume fraction is the volume-weighted mean
+$\alpha_c = \sum_{\mathcal{T}} \lambda_{\mathcal{T}}\,|\mathcal{T}| / \sum_{\mathcal{T}} |\mathcal{T}|$ over the tetrahedra of the cell. We checked
+the three cases of \cref{eq:tet-fraction}, as written here, against a direct numerical
+integration over the tetrahedron.
+
+% Volume fraction of a narrow-band cell (\cref{sec:volume-fraction}). TikZ only, no external
+% data. (a) A cube cut by the plane psi^l_c = 0 of the linear fit; (b), (c) one tetrahedron
+% of the decomposition with one and with two negative vertex values. The plane in (a) is
+% z = 0.75 + 0.30 (x - 1) + 0.30 (y - 1) on the cube [0,2]^3; the tetrahedron in (a) has the
+% vertices x_c = (1,1,1), x_f = (1,0,1), p_0 = (2,0,0), p_1 = (2,0,2), of which only p_0 lies
+% on the negative side: it is the case of panel (b).
+\begin{figure}[tb]
+  \centering
+  \colorlet{geomaccent}{blue!65!black}
+  % ---------------------------------------------------------------- (a) the cell
+  \begin{tikzpicture}[
+      x={(0.95cm,0cm)}, y={(0.40cm,0.29cm)}, z={(0cm,0.95cm)},
+      >={Stealth[length=1.6mm,width=1.2mm]},
+      line cap=round, line join=round, baseline=(panel.base),
+      lbl/.style={inner sep=1.5pt, fill=white, fill opacity=0.8, text opacity=1}]
+    \small
+    % cut heights of the plane on the four vertical edges
+    \pgfmathsetmacro{\za}{0.75 - 0.30 - 0.30} % edge (0,0)
+    \pgfmathsetmacro{\zb}{0.75 + 0.30 - 0.30} % edge (2,0)
+    \pgfmathsetmacro{\zc}{0.75 + 0.30 + 0.30} % edge (2,2)
+    \pgfmathsetmacro{\zd}{0.75 - 0.30 + 0.30} % edge (0,2)
+    % hidden edges
+    \draw[very thin, densely dashed, black!50]
+      (0,2,0) -- (0,0,0) (0,2,0) -- (2,2,0) (0,2,0) -- (0,2,2);
+    % the negative side (below the plane): visible faces
+    \fill[black!10] (0,0,0) -- (2,0,0) -- (2,0,\zb) -- (0,0,\za) -- cycle;
+    \fill[black!17] (2,0,0) -- (2,2,0) -- (2,2,\zc) -- (2,0,\zb) -- cycle;
+    % the cut polygon
+    \fill[black!32, fill opacity=0.8]
+      (0,0,\za) -- (2,0,\zb) -- (2,2,\zc) -- (0,2,\zd) -- cycle;
+    \draw[semithick] (0,0,\za) -- (2,0,\zb) -- (2,2,\zc);
+    \draw[semithick, densely dashed] (2,2,\zc) -- (0,2,\zd) -- (0,0,\za);
+    % visible edges of the cube
+    \draw[thin] (0,0,0) -- (2,0,0) -- (2,0,2) -- (0,0,2) -- cycle;
+    \draw[thin] (2,0,0) -- (2,2,0) -- (2,2,2) -- (2,0,2);
+    \draw[thin] (0,0,2) -- (0,2,2) -- (2,2,2);
+    % one tetrahedron of the decomposition: x_c, x_f, p_0, p_1
+    \coordinate (xc) at (1,1,1);
+    \coordinate (xf) at (1,0,1);
+    \coordinate (p0) at (2,0,0);
+    \coordinate (p1) at (2,0,2);
+    \draw[geomaccent, thin] (xf) -- (p0) (xf) -- (p1);
+    \draw[geomaccent, thin, densely dashed] (xc) -- (xf) (xc) -- (p0) (xc) -- (p1);
+    \draw[geomaccent, semithick] (p0) -- (p1);
+    \foreach \p in {xc,xf,p0,p1} \fill[geomaccent] (\p) circle (1.1pt);
+    \node[anchor=west, inner sep=1.5pt] at ($(xc) + (0.11,0,0)$) {$\xc$};
+    \node[anchor=north east, inner sep=1.5pt] at ($(xf) + (0.0,0,-0.02)$) {$\x_f$};
+    \node[anchor=north west, inner sep=1.5pt] at (p0) {$\mathbf{p}_0$};
+    \node[anchor=south west, inner sep=1.5pt] at ($(p1) + (0.03,0,-0.08)$) {$\mathbf{p}_1$};
+    % the gradient m_c of the linear fit (direction of the plane normal)
+    \coordinate (q) at (0.25,0.50,0.375);
+    \draw[->, semithick] (q) -- ($(q) + (-0.249,-0.249,0.829)$);
+    \fill (q) circle (0.8pt);
+    \node[anchor=west, inner sep=2pt] at ($(q) + (-0.235,-0.235,0.80)$) {$\mathbf{m}_c$};
+    % labels
+    \node[anchor=west, inner sep=2pt] (lab) at (2.5,2,1.42) {$\ls^l_c = 0$};
+    \draw[very thin] (lab.west) -- (1.85,2,1.30);
+    \node[anchor=west, inner sep=2pt] (neg) at (2.5,2,0.20) {$\ls^l_c<0$};
+    \draw[very thin] (neg.west) -- (2,1.1,0.45);
+    \node[anchor=north] at (1.0,0,-0.08) {$\Cell{c}$};
+    \node[anchor=base] (panel) at (1.0,0,-1.0) {(a)};
+  \end{tikzpicture}
+  \hspace{3mm}
+  % ---------------------------------------------------------------- (b) one negative value
+  \begin{tikzpicture}[
+      scale=0.68,
+      line cap=round, line join=round, baseline=(panel.base)]
+    \small
+    \coordinate (v1) at (0.00,0.00);   % varphi_1 <= 0
+    \coordinate (v2) at (3.10,0.55);
+    \coordinate (v3) at (1.95,-0.75);
+    \coordinate (v4) at (1.35,2.55);
+    % cut points on the three edges that leave v1
+    \coordinate (c2) at ($(v1)!0.42!(v2)$);
+    \coordinate (c3) at ($(v1)!0.50!(v3)$);
+    \coordinate (c4) at ($(v1)!0.40!(v4)$);
+    % the negative part
+    \fill[black!10] (v1) -- (c3) -- (c4) -- cycle;
+    \fill[black!32, fill opacity=0.8] (c2) -- (c3) -- (c4) -- cycle;
+    \draw[semithick] (c3) -- (c4);
+    \draw[semithick, densely dashed] (c4) -- (c2) -- (c3);
+    % the tetrahedron
+    \draw[very thin, densely dashed, black!50] (v1) -- (v2);
+    \draw[thin] (v1) -- (v3) -- (v2) -- (v4) -- cycle;
+    \draw[thin] (v3) -- (v4);
+    \foreach \p in {v1,v2,v3,v4} \fill (\p) circle (1.1pt);
+    \node[anchor=east, inner sep=2pt] at (v1) {$\ell_1$};
+    \node[anchor=west, inner sep=2pt] at (v2) {$\ell_3$};
+    \node[anchor=north west, inner sep=1.5pt] at (v3) {$\ell_2$};
+    \node[anchor=south, inner sep=2.5pt] at (v4) {$\ell_4$};
+    \node[anchor=base] (panel) at (1.55,-1.80) {(b)\ \ $\ell_1\le 0<\ell_2$};
+  \end{tikzpicture}
+  \hspace{3mm}
+  % ---------------------------------------------------------------- (c) two negative values
+  \begin{tikzpicture}[
+      scale=0.68,
+      line cap=round, line join=round, baseline=(panel.base)]
+    \small
+    \coordinate (v1) at (0.00,0.00);   % varphi_1 <= 0
+    \coordinate (v3) at (3.10,0.55);   % varphi_3 > 0
+    \coordinate (v2) at (1.95,-0.75);  % varphi_2 <= 0
+    \coordinate (v4) at (1.35,2.55);   % varphi_4 > 0
+    % cut points on the four edges between a negative and a positive vertex
+    \coordinate (c13) at ($(v1)!0.50!(v3)$);
+    \coordinate (c14) at ($(v1)!0.42!(v4)$);
+    \coordinate (c23) at ($(v2)!0.48!(v3)$);
+    \coordinate (c24) at ($(v2)!0.40!(v4)$);
+    % the negative part (the wedge with the edge v1-v2)
+    \fill[black!10] (v1) -- (v2) -- (c24) -- (c14) -- cycle;
+    \fill[black!17] (v2) -- (c23) -- (c24) -- cycle;
+    \fill[black!32, fill opacity=0.8] (c13) -- (c23) -- (c24) -- (c14) -- cycle;
+    \draw[semithick] (c23) -- (c24) -- (c14);
+    \draw[semithick, densely dashed] (c14) -- (c13) -- (c23);
+    % the tetrahedron
+    \draw[very thin, densely dashed, black!50] (v1) -- (v3);
+    \draw[thin] (v1) -- (v2) -- (v3) -- (v4) -- cycle;
+    \draw[thin] (v2) -- (v4);
+    \foreach \p in {v1,v2,v3,v4} \fill (\p) circle (1.1pt);
+    \node[anchor=east, inner sep=2pt] at (v1) {$\ell_1$};
+    \node[anchor=north west, inner sep=1.5pt] at (v2) {$\ell_2$};
+    \node[anchor=west, inner sep=2pt] at (v3) {$\ell_3$};
+    \node[anchor=south, inner sep=2.5pt] at (v4) {$\ell_4$};
+    \node[anchor=base] (panel) at (1.55,-1.80) {(c)\ \ $\ell_2\le 0<\ell_3$};
+  \end{tikzpicture}
+  \caption{Volume fraction of a cell of the narrow band. (a)~The plane $\ls^l_c = 0$ of the
+    linear fit, with the gradient $\mathbf{m}_c$, cuts the cell $\Cell{c}$, and the side
+    $\ls^l_c<0$ is shaded. The blue lines show one tetrahedron of the decomposition: cell
+    centroid $\xc$, face centroid $\x_f$, and the points $\mathbf{p}_0$, $\mathbf{p}_1$ of a
+    face edge. (b),~(c)~A tetrahedron with the sorted vertex values
+    $\ell_1,\dots,\ell_4$ and the cut $\ls^l_c = 0$ (dark gray). \Cref{eq:tet-fraction}
+    gives the volume fraction $\lambda_{\mathcal{T}}$ of the part with $\ls^l_c<0$ (light gray).}
+  \label{fig:volume-fraction}
+\end{figure}
+
+
+%% ===========================================================================
+\section{The studies of version 3}\label{sec:studies}
+
+Every study is a file \path{config/slAmr/<study>.yaml} with its pre-registered read-out in the
+header. FE is the FE host (tree \path{leia-amr-qv}), L is Lichtenberg (clone \path{leia-kappa}).
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+  \toprule
+  study & cases & machine & state \\
+  \midrule
+  \texttt{qvTranslationExactSerial}, \texttt{qvTranslationExactNp4} & $N = 32, 64$ & FE & completed \\
+  \texttt{qvRotationN72}, \texttt{N102}, \texttt{N144} & one each & L & completed \\
+  \texttt{qvRotationDtIdentity} & coarsest step & L & completed, identity \\
+  \texttt{qvShear} & $N = 32, 64, 128$ & FE & completed, identity \\
+  \texttt{qvDeformation}, \texttt{qvDeformationN256} & $N = 32$ to $256$ & L (and FE to 128) & completed \\
+  \texttt{qvCurvatureSphere}, \texttt{qvCurvatureEllipsoid} & $N = 32$ to $128$ & FE & completed \\
+  \texttt{qvAmrTranslation}, \texttt{...NoCoarsening} & $N_f = 64, 128$ & FE & completed \\
+  \texttt{qvAmrDeformationB16B32}, \texttt{...NoCoarseningB16B32} & $N_f = 64, 128$ & FE & completed \\
+  \texttt{qvAmrDeformationB64} & $N_f = 256$ & --- & not run \\
+  \texttt{qvDrop\{Stat,Osc,Trans\}N80Cell} & $N_f = 80$ & FE & completed \\
+  \texttt{qvDrop\{Stat,Osc,Trans\}N80Face} & $N_f = 80$ & FE & diverged \\
+  \texttt{qvDrop\{Stat,Osc,Trans\}AmrN60}, \texttt{AmrN104} & $N_f = 60, 104$ & FE & completed \\
+  \texttt{qvDrop\{Stat,Osc,Trans\}AmrN60NoBalance} & $N_f = 60$ & FE & completed \\
+  \texttt{qvDrop\{Stat,Osc,Trans\}UniN60}, \texttt{UniN80} & $N = 60, 80$ & L & completed \\
+  \bottomrule
 \end{tabular}
 \end{center}
-At $T/2$ the two reconstructions have the same error (within $3\,\%$). At $T$ the Taylor
-reconstruction has an error that is $2.4$, $4.9$ and $12$ times smaller, with the orders
-$2.3$ and $2.7$. The cause is \Der{} (\path{taylor_step_symbol.py}): the step with the
-Taylor reconstruction has the growth factor $|G|^2 = 1+\theta^4/4$ for every mode, with
-$\theta$ the Courant vector times the symbol of the gradient. It damps nothing and
-amplifies every mode a little ($\e{1.0}{-3}$ per step at a Courant number of $0.3$ along an
-axis, $\e{5.3}{-3}$ for an oblique Courant vector): it is linearly unstable, which is why
-the linear line needs its clip. The least-squares value fit has $|G|\le 1$ and damps. With its clip, the linear line does not return the quadratic level set at all: the
-shape error at $T$ is $\e{2.5}{-1}$ at $N=128$ (one arm, \path{linearQuadraticMatchedClip3D}),
-because a clip to the bounds of the stencil cannot hold the minimum of the level-set
-function inside the sheet.
-
-\paragraph{Assessment.} The observation of the supervisor is right, and it is a property
-of the two methods: the error at $T$ of a reversed flow measures the damping, and a step
-without damping has almost none of it, stable or not. At the largest deformation the two
-methods are equally accurate. The quadratic least-squares fit is the stable one, not the
-more accurate one on this flow. The stable step with little damping that is on record is
-the corrected step of Table~\ref{tab:def} ($\e{2.8}{-4}$ at $T$, $N=128$), at three times
-the cost. Whether the pre-print should state this comparison is a decision
-(section~\ref{sec:decisions}).
-
-%% ===========================================================================
-\section{Walls, and flows through the boundary}
-\label{sec:walls}
-
-\paragraph{The failure.} The shear flow enters the unit cube through $z=0$ in the first half
-of the period and through $z=1$ in the second half. The ladder of the draft used the
-unit-cube fit with the standard boundary data, which reads the zero-gradient face value as a
-datum. At $N=128$ this gave a transient: the largest $|\nabla\phi|$ in the narrow band
-reached $\e{9.7}{3}$ in one run and $\e{1.5}{4}$ in a second run of the same configuration
-(an unstable growth amplifies round-off differently in each run), and the reversal carried
-the disturbance out of the domain. At $N=256$
-the run has twice the steps. The largest error of $\phi$ is $1.5$ to $7.6$ at $t=0.42$ and
-$\e{2}{8}$ at $t=1.4$; the band gradient reaches $\e{2}{9}$; the shape error at $T$ is
-$2.44$ (\Meas{}, \path{paperShearUnitCubeN256}). At $T$ the disturbed cells form a column
-around the axis of the flow, where the velocity normal to the boundary is largest. The
-growth factor per step at the boundary does not depend on $h$, so twice the steps square the
-amplification (\Hyp{}; the two runs below test it).
-
-\paragraph{The remedy.} Two new run-time-selectable parts, both inert by default.
-\begin{enumerate}
-\item The patch value \texttt{characteristicProfile} gives the exact $\phi$ of a prescribed
-flow on a boundary. With it the wall treatment of the pre-print (boundary values as
-advected unknowns, the 27-point tensor interpolant in a wall cell, the datum of the boundary
-condition where the departure point is outside the domain) runs on the shear flow.
-\item The reconstruction \texttt{cubicLatticeWallTensorKeptInflow} is for a boundary without
-data: a boundary point whose departure point is outside the domain keeps its value. Its
-symbol has no growth for a Courant number up to $0.75$ (\Der{}).
-\end{enumerate}
-
-\begin{table}[h]
-\centering
-\caption{Shear flow, shape error at $T/2$ and at $T$ against the exact field (\Meas{}). Wall
-treatment with exact inflow data: \cfg{exactShearWall3D}. Unit-cube fit with the standard
-boundary data: \cfg{exactShear3D} and \cfg{paperShearUnitCube3D}. Kept inflow:
-\cfg{shearKeptInflow3D} (value at $T$ only). The last column is the largest
-$|\nabla\phi|$ in the narrow band over the run, quadratic arm.}
-\label{tab:shear}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{rlrrrrr}
-\toprule
-$N$ & configuration & quad., $T/2$ & quad., $T$ & dist., $T/2$ & dist., $T$ & gradient \\
-\midrule
-32  & wall treatment, exact data & $\e{7.60}{-1}$ & $\e{3.72}{-2}$ & $\e{5.45}{-1}$ & $\e{7.80}{-2}$ & $14.7$ \\
-64  & wall treatment, exact data & $\e{1.58}{-1}$ & $\e{5.47}{-3}$ & $\e{2.35}{-1}$ & $\e{1.78}{-2}$ & $9.3$ \\
-128 & wall treatment, exact data & $\e{3.80}{-2}$ & $\e{7.88}{-4}$ & $\e{8.10}{-2}$ & $\e{2.11}{-3}$ & $6.5$ \\
-\midrule
-32  & unit-cube fit & $\e{8.07}{-1}$ & $\e{3.92}{-2}$ & $\e{5.58}{-1}$ & $\e{7.88}{-2}$ & $14.7$ \\
-64  & unit-cube fit & $\e{1.60}{-1}$ & $\e{5.48}{-3}$ & $\e{2.36}{-1}$ & $\e{1.78}{-2}$ & $14.9$ \\
-128 & unit-cube fit & $\e{5.26}{-2}$ & $\e{7.80}{-4}$ & $\e{9.11}{-2}$ & $\e{2.10}{-3}$ & $\e{1.5}{4}$ \\
-256 & unit-cube fit & --- & destroyed & --- & $2.44$ & $\e{2}{9}$ \\
-\midrule
-32  & kept inflow & --- & $\e{9.11}{-2}$ & --- & $\e{8.05}{-2}$ & --- \\
-64  & kept inflow & --- & $\e{5.48}{-3}$ & --- & $\e{1.77}{-2}$ & $9.3$ \\
-128 & kept inflow & --- & $\e{7.88}{-4}$ & --- & $\e{2.11}{-3}$ & $6.5$ \\
-256 & kept inflow & --- & $\e{1.21}{-4}$ & --- & --- & $6.0$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{What the numbers say.}
-\begin{enumerate}
-\item With exact inflow data the wall treatment has the orders $2.77$ and $2.80$ at $T$ and
-$2.27$ and $2.05$ at $T/2$ for the quadratic level set. This is second order against the
-exact field at the largest deformation, on a flow that passes through the boundary. For the
-signed distance the orders at $T/2$ are $1.21$ and $1.54$.
-\item The transient is gone: the band gradient stays below $15$ on every rung, against
-$\e{1.5}{4}$ at $N=128$ with the unit-cube fit. At $T/2$ and $N=128$ the wall treatment has
-$0.72$ times the error of the unit-cube fit, which carries its transient there.
-\item The kept-inflow rule equals the control from $N=64$ on and removes the transient. At
-$N=32$ the quadratic arm is $2.3$ times worse: the sphere starts 3 cells from the inflow
-boundary, and a kept value is not the continuation of the field. A boundary that the
-interface approaches needs data.
-\end{enumerate}
-
-\paragraph{The rung $N=256$.} With the kept-inflow rule the run is complete (\Meas{},
-\path{shearKeptInflowN256}, quadratic): the shape error at $T$ is $\e{1.21}{-4}$, the
-order from $N=128$ is $2.71$, and the largest $|\nabla\phi|$ in the narrow band over the
-run is $6.0$ (the destroyed run: $\e{2}{9}$). The instability of the boundary that the
-flow enters is removed, and the hypothesis on its cause holds. The run with exact inflow
-data (\path{exactShearWallN256}) was at $t=2.4$ of 3 when this report was written, with
-the same largest gradient; the RESULT block of its config does not hold its errors yet.
-
-%% ===========================================================================
-\section{The dynamic mesh}
-\label{sec:amr}
-
-%%AMR-BEGIN
-\paragraph{Two defects of the line as built.}
-\begin{enumerate}
-\item \emph{The time step.} After every change of the mesh the solver set the flux to its
-base amplitude, and the time step of a reversed flow came from it. It stayed at its first
-value: 1520 steps against 1046 of the uniform mesh (\Meas{}). The flux is now set to the
-present time. All adapted runs of a reversed flow before this correction have a smaller
-Courant number than their uniform control, which hid a part of the deficit.
-\item \emph{The band.} The band \texttt{interface} keeps 6 finest layers around the
-interface; the mesh adds two cells of the middle level and then the base level. Table
-\ref{tab:amr} shows its deficit at $T$.
-\end{enumerate}
-
-\paragraph{The adaptation itself is clean.} A band so wide that every cell is at the finest
-level gives the uniform result in the printed digits: $1.3217\,|\,\e{1.5318}{-1}$ (quadratic)
-and $1.0634\,|\,\e{1.0212}{-1}$ (distance) at $T/2\,|\,T$, with 1046 steps (\Meas{},
-\path{amrBandNullB16}). The fit on refined cells, the transfer and the flux change nothing.
-
-\paragraph{The cause.} A numpy prototype of the step on a uniform mesh ($N=64$, the
-deformation flow, exact velocity) replaces the field outside the band, after every step, by
-its coarse representation: block means and the quadratic of the fit of the block means,
-which is exact for a quadratic field and idempotent. Nothing else changes. Outside 6 layers
-with a ratio of 4, the error at $T$ is $1.68$ times the uniform error; the solver has
-$1.64$ (\Meas{}, \path{sl_proto_amr.py}). So the deficit is the information that the
-coarse cells lose, and not the fit at a transition. A second test agrees: the corrected
-step, which has almost no damping, does not lower the error at $T$ on the adapted mesh; it
-raises it ($\e{8.9}{-2}$ against $\e{5.6}{-2}$, distance, finest $1/128$;
-\path{amrGradedBackAndForthB32}, hypothesis falsified). The deficit is not the damping
-of the fit on the coarse cells, and no change of the step repairs it. The compression of the
-flow carries level sets from the coarse region into the stencils of the interface cells: a
-level set that is 3 cells from the interface at $T/2$ was 20 to 30 cells away at the start.
-Table~\ref{tab:proto} gives the variants. A wider finest band is expensive; one more level
-of resolution next to the band is cheap; an indicator that keeps a block coarse only where
-the fit represents the field removes the deficit.
-
-\begin{table}[h]
-\centering
-\caption{Prototype of the adapted step, $N=64$, quadratic level set, deformation flow,
-1046 steps (\Meas{}, laptop). Error at $T$ over the uniform error (sign-mismatch volume),
-and the mean cell count over the uniform count.}
-\label{tab:proto}
-\begin{tabular}{lrr}
-\toprule
-variant & error ratio at $T$ & cells \\
-\midrule
-6 finest layers, ratio 4 outside (the band \texttt{interface}) & $1.68$ & $0.30$ \\
-12 finest layers, ratio 4 outside & $1.28$ & $0.59$ \\
-6 finest layers, ratio 2 outside & $1.15$ & $0.33$ \\
-6 finest layers, 12 cell sizes at ratio 2, then ratio 4 (graded) & $1.18$ & $0.34$ \\
-6 finest layers, levels from the fit residual, tolerance 2 cells & $1.14$ & $0.35$ \\
-6 finest layers, levels from the fit residual, tolerance 1 cell & $1.02$ & $0.42$ \\
-6 finest layers, levels from the fit residual, tolerance 0.5 cells & $1.00$ & $0.51$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Correction after the supervisor's remark (2026-12-01).} The supervisor stated:
-coarsening should have no impact on any error of the volume fraction, because the
-interface is within the uniformly refined region. The paragraph above names the
-compression as the path from the coarse cells to the interface. That path was a
-hypothesis, and it is incomplete. Three results (STATUS 11.47 L4):
-\begin{enumerate}
-\item \emph{The premise does not hold in every step} (\Meas{},
-\path{bandMarginDiagnostic3D}). The band class now prints in every step whether an
-interface-layer cell is below the finest level. In the adapted deformation run (finest
-$1/128$) this happens in 86 of 2050 steps, from $t=0.86$ on, with up to 117 cells:
-where the sheet is under-resolved, new zero crossings of $\phi$ appear outside the band.
-Before $t=0.86$ it does not happen. With the adaptation in every step the event starts at
-the same time (\path{bandMarginDiagnosticInterval1}). This is a defect of the band rule.
-\item \emph{Where the premise holds, the coarse cells still reach the interface, without
-compression} (\Meas{}, prototype, translation of a signed-distance sphere): none at a
-Courant number of $0.3$, and $4.9$ times the uniform error at $0.075$.
-\item \emph{The cause is the centred stencil} (\Der{},
-\path{band_edge_upstream_mode.py}). The step reads the downstream neighbour. A disturbance
-that is held at the downstream edge of the band decays upstream by
-$q=(1-c)/(1+c)$ per cell, with the local Courant number $c$: after 6 layers $0.024$ at
-$c=0.3$, $0.41$ at $c=0.075$, $0.70$ at $c=0.03$. The band shields the interface only where
-the local Courant number is near the largest one.
-\end{enumerate}
-The compression adds a second path (\Der{}, \path{band_material_history.py}: at $T/2$ one
-third of the second neighbours of the interface hold material that started more than 6
-cells away), but a band that also follows the material does not help in the prototype.
-For the coupled solver this matters: near a droplet at rest the local Courant number is
-near zero, so the disturbance at the edge of the band must be small by itself (a quadratic
-level set of a sphere is exact on the coarse cells, and the adapted rotation equals the
-uniform run), or the edge needs a treatment.
-
-\paragraph{The graded band.} The class \texttt{interfaceGraded} keeps the same count of cell
-layers at every level: 6 finest layers, then 6 layers of the middle level, then the base
-level. The count is the stencil count of the existing band, so there is no new setting. The
-class counts the distance from the interface in finest cell sizes and writes, for every
-cell, refine, keep or unrefine from its target level; the mesh dictionary
-\texttt{blastAMRgraded} adds no buffer layers of its own. The class
-\texttt{interfaceGradedAndWalls} adds the two finest layers at the boundary that the wall
-treatment needs.
-
-\begin{table}[h]
-\centering
-\caption{Dynamic mesh, two levels, corrected time-step law (\Meas{}). Shape error against
-the exact field at $T/2\,|\,T$, in brackets the ratio to the uniform mesh with the same
-finest cell, and the mean cell count as a share of that uniform mesh. Deformation:
-\cfg{amrBandDeformationB16}, \cfg{amrBandDeformationB32},
-\cfg{amrGradedDeformationB16}, \cfg{amrGradedDeformationB32}. Shear (unit-cube fit):
-\cfg{amrGradedShear3D}, \cfg{exactAmrShear3D}.}
-\label{tab:amr}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{L{27mm}L{37mm}L{43mm}L{43mm}r}
-\toprule
-flow, finest cell & band & quadratic & distance & cells \\
-\midrule
-%%AMRTABLE
-deformation, $1/64$ & \texttt{interface} & $1.45\,|\,0.251$ (1.09, 1.64) & $1.08\,|\,0.137$ (1.02, 1.34) & 30\,\% \\
- & \texttt{interfaceGraded} & $1.39\,|\,0.205$ (1.05, 1.34) & $1.07\,|\,0.118$ (1.01, 1.16) & 24\,\% \\
- & \texttt{interfaceResidual}, tol. 2 & $1.37\,|\,0.202$ (1.04, 1.32) & $1.08\,|\,0.121$ (1.01, 1.18) & 33\,\% \\
- & \texttt{interfaceResidual}, tol. 1 & $1.37\,|\,0.182$ (1.03, 1.19) & $1.07\,|\,0.122$ (1.01, 1.20) & 41\,\% \\
-\addlinespace
-deformation, $1/128$ & \texttt{interface} & $0.458\,|\,0.149$ (1.30, 2.57) & --- & 14\,\% \\
- & \texttt{interface}, 12 layers & $0.387\,|\,0.0887$ (1.10, 1.53) & --- & 24\,\% \\
- & \texttt{interfaceGraded} & $0.444\,|\,0.112$ (1.26, 1.92) & $0.341\,|\,0.0574$ (1.09, 1.56) & 11\,\% \\
- & \texttt{interfaceGraded}, every 3rd step & $0.444\,|\,0.11$ (1.26, 1.89) & $0.341\,|\,0.0564$ (1.09, 1.54) & 11\,\% \\
-\addlinespace
-shear, unit-cube fit, $1/64$ & \texttt{interface} & $0.237\,|\,0.0423$ (1.49, 7.72) & $0.233\,|\,0.0268$ (0.99, 1.50) & 23\,\% \\
- & \texttt{interfaceGraded} & $0.222\,|\,0.0423$ (1.39, 7.73) & $0.236\,|\,0.0264$ (1.00, 1.48) & 20\,\% \\
-\addlinespace
-shear, unit-cube fit, $1/128$ & \texttt{interface} & $0.0633\,|\,0.0357$ (1.20, 45.78) & $0.0841\,|\,0.00802$ (0.92, 3.82) & 10\,\% \\
- & \texttt{interfaceGraded} & $0.052\,|\,0.0106$ (0.99, 13.57) & $0.0852\,|\,0.00635$ (0.93, 3.02) & 9\,\% \\
-\addlinespace
-shear, wall treatment, $1/64$ & \texttt{interfaceGradedAndWalls} & $0.213\,|\,0.0227$ (1.35, 4.14) & $0.231\,|\,0.0193$ (0.98, 1.09) & 37\,\% \\
-\addlinespace
-shear, wall treatment, $1/128$ & \texttt{interfaceGradedAndWalls} & $0.0354\,|\,0.00854$ (0.93, 10.84) & $0.083\,|\,0.00582$ (1.02, 2.76) & 19\,\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{How to read Table~\ref{tab:amr}.}
-\begin{enumerate}
-\item At $T/2$, against the exact field, the adapted runs are within $0$ to $10\,\%$ of the
-uniform mesh for the signed distance, and up to $50\,\%$ above it for the quadratic level
-set.
-This is the error that a flow without a reversal has.
-\item At $T$ the adapted runs are $1.1$ to $46$ times the uniform mesh. The adapted mesh
-adds an error of about the same size at $T/2$ and at $T$ (graded band, deformation,
-distance, finest $1/128$: $0.027$ and $0.021$). At $T/2$ this is a small part of the error.
-At $T$ the reversal has removed most of the other error on the uniform mesh, and what the
-coarse cells lost does not come back.
-\item The quadratic level set is the weak arm at $T$. Its values far from the interface are
-large, so a coarse cell loses more.
-\item At an equal cell count the adapted mesh is far ahead: 226\,000 cells with the finest
-cell $1/128$ give $\e{3.41}{-1}\,|\,\e{5.74}{-2}$ (deformation, distance); the uniform mesh
-$N=64$ with 262\,144 cells gives $1.06\,|\,\e{1.02}{-1}$.
-\item The graded band has a lower or an equal error at $T$ than the band
-\texttt{interface} with fewer cells in every pair (equal within $1.3\,\%$ on the shear
-flow at the finest size $1/64$; $3.4$ times lower for the quadratic level set at $1/128$).
-\item The error at $T$ falls slowly with the cell count (deformation, quadratic, finest
-$1/128$: $1.92$ times the uniform error with $12\,\%$ of the cells, $1.45$ to $1.53$ with
-$24$ to $28\,\%$). No band that was built beats this trend.
-\end{enumerate}
-
-%%AMRMORE
-\paragraph{The cost, and the adaptation interval.} One cell and step of an adapted run
-costs about 18 times that of the static mesh: the graded run with the finest cell $1/128$
-(226\,000 cells) takes 1363~s on 16 cores, more than the uniform mesh $N=128$ (\Meas{}).
-More than half of the time is the construction of the two reconstruction objects (for the
-advection and for the mesh transfer) after every change of the mesh. One layer of the band
-is the travel of the interface between two adaptations, so at a Courant number of $0.3$
-the mesh can adapt in every third step. This is measured: the errors change by at most
-$1.6\,\%$, and the run is $2.2$ to $2.3$ times faster (\path{amrGradedIntervalB32}, Table
-\ref{tab:amr}). The value $\lfloor 1/\mathrm{CFL}\rfloor$ is derived, not tuned. One
-shared reconstruction object is the next step; it changes two composition roots.
-
-\paragraph{The wall layers.} With the band \texttt{interfaceGradedAndWalls} the adapted
-rotation along the walls has the shape error $\e{4.0346}{-5}$ (uniform $\e{4.0307}{-5}$)
-with 349\,000 cells; the first band with wall layers needed 690\,000 to 1\,034\,000
-(\Meas{}, \path{wallGradedRotationAmr3D}).
-
-\paragraph{The complete configuration on the shear flow.} Wall treatment, exact inflow
-data, graded band with wall layers (\path{amrWallGradedShear3D}, the last rows of Table
-\ref{tab:amr}, ratios to the uniform wall-treated run). At $T/2$ it equals the uniform wall-treated run: $0.93$ (quadratic) and $1.02$ (distance)
-times its error at the finest size $1/128$, without growth of the gradient at the
-boundary. At $T$ it has $10.8$ and $2.76$ times the uniform error. The uniform error at $T$
-of this flow is 48 times below its error at $T/2$; what the coarse cells lose is not
-cancelled by the reversal (\Meas{}).
-
-\paragraph{The band from the residual of the fit (a candidate).} The class
-\texttt{interfaceResidual} adds, to the graded band, a target level from the residual of
-the quadratic fit of the scheme on the 26 neighbours of a cell: a cell stays coarse only
-where this residual, as a displacement of the level sets, is below a tolerance in finest
-cell sizes. It needs one tolerance for every case. At the finest size $1/64$ and a tolerance of one cell it lowers the error at $T$ of the
-quadratic level set from $1.34$ to $1.19$ times the uniform error, for $1.6$ times the
-cells of the graded band; for the signed distance it gives nothing ($1.20$ against $1.16$).
-At the finest size $1/128$ it has $1.45$ times the uniform error at $T$ with $28\,\%$ of the
-uniform cells; the band \texttt{interface} with 12 layers has $1.53$ with $24\,\%$
-(\Meas{}, \path{amrResidualDeformationB16}, \path{amrResidualDeformationB32tol1}). The
-prototype had $1.02$; it evaluated the residual at the coarse spacing from the fine field,
-and the class predicts it from the residual at the own size. As built, the indicator does
-not use cells better than a wider band, and I do not propose it.
-An indicator from the 6 face neighbours only is worse than the graded band in the
-prototype ($1.32$ times the uniform error at $0.36$ of the cells) and was not built.
-
-\paragraph{The finest cell $1/256$.} The graded band on the base mesh $N=64$ runs the
-deformation flow with $1.04$ million cells in the mean, $6\,\%$ of the uniform mesh
-$N=256$ (\Meas{}, \path{amrGradedDeformationB64}, quadratic). At $T/2$ the shape error is
-$\e{1.25}{-1}$: $0.35$ times that of the uniform mesh $N=128$, with half of its cells. The
-adapted runs converge with the orders $1.64$ and $1.83$ at $T/2$. At $T$ the error is
-$\e{5.9}{-2}$, equal to the uniform mesh $N=128$ and $3.4$ times the uniform mesh $N=256$;
-the adapted runs converge with first order there ($0.87$, $0.92$). The dynamic mesh
-delivers the resolution that this flow needs at the largest deformation; the part of the
-error that the reversal does not remove is first order on it.
-
-%%AMR-END
-
-%% ===========================================================================
-\section{Code that changed}
-\label{sec:code}
-
-Every item is a new run-time-selectable class or an opt-in key, and the defaults are
-unchanged, with one exception: item~1 corrects a defect of the solver on dynamic meshes
-(static meshes do not run that code).
-\begin{enumerate}
-\item \path{rebuildAfterMeshChange.H}: the flux and the velocity are set to the present time
-after a change of the mesh.
-\item Refinement bands (family \texttt{slRefinementBand}): \texttt{interfaceAndWalls},
-\texttt{interfaceGraded}, \texttt{interfaceGradedAndWalls}; mesh dictionary
-\texttt{blastAMRgraded}.
-\item Reconstruction \texttt{cubicLatticeWallTensorKeptInflow}; two hooks in the base class;
-the boundary state of the wall treatment lives in the mesh registry and is kept through a
-change of the mesh.
-\item Patch value \texttt{characteristicProfile}: the exact $\phi$ of a prescribed flow.
-\item Solver key \texttt{endReference characteristic}: the exact reference at the report
-time, on static and dynamic meshes.
-\item Scheme \texttt{pointValueBackAndForth}: an instrument (section~\ref{sec:deformation}).
-\item Scripts: \path{workflow/scripts/sl_exact_field.py}, \path{sl_grad_error.py}; the
-prototype \path{docs/analysis-amplification-sl/numpy/sl_proto_amr.py}; the symbol scripts
-\path{damping_marginal_waves.py} and \path{wall_edges_corners.py --inflow kept}.
-\end{enumerate}
-Inertness gates on record: \path{wallHooksIdentity3Dserial}, \path{wallStateIdentity3Dserial}
-(tolerance 0), \path{bfWallExact3Dserial}; the null arms of the band study
-(\path{amrBandNullB16}).
-
-%% ===========================================================================
-\section{Routes}
-\label{sec:routes}
-
-\paragraph{Abandon.}
-\begin{itemize}
-\item A more accurate departure point, a larger time step, or the corrected step as a remedy
-for the deformation flow (negative log, 2026-12-01).
-\item The unit-cube fit with zero-gradient face values as data on a boundary that the flow
-enters (negative log, retraction log).
-\item A wider band of finest cells as the first remedy for the deficit of the dynamic mesh
-(it works, at twice the cells), a level indicator from face neighbours, and the level
-indicator from the residual of the fit as built.
-\item The error at $T$ of a reversed flow as the only measure of accuracy.
-\end{itemize}
-
-\paragraph{Pursue.}
-\begin{itemize}
-\item The error at $T/2$ against the exact field as a standard column of every reversed-flow
-study.
-\item The wall treatment with data on every boundary that the flow enters.
-\item The graded band on the dynamic mesh, with the adaptation in every
-$\lfloor 1/\mathrm{CFL}\rfloor$-th step and, next, one shared reconstruction object.
-\item For flows with strong compression: more resolution outside the band (one more
-level of the base mesh) before a wider finest band; both are measured in
-section~\ref{sec:amr}.
-\end{itemize}
-
-%% ===========================================================================
-\section{Decisions for the supervisor}
-\label{sec:decisions}
-
-%%DEC-BEGIN
-The developer proposes; the supervisor decides. Each item names what I recommend.
-
-\begin{enumerate}
-\item \textbf{The shear ladder of the pre-print.} The ladder with the unit-cube fit is
-retracted as evidence (retraction log, 2026-12-01). Recommended: the ladder with the wall
-treatment and exact inflow data (\path{exactShearWall3D}, Table~\ref{tab:shear}), with the
-rung $N=256$ when it lands, and one sentence on the failure of the fit with zero-gradient
-data at $N=256$. The table \path{data/tables/exact_ladders.tex} is generated.
-\item \textbf{The error at $T/2$ in the pre-print.} Recommended: report the shape error
-against the exact field at $T/2$ next to the error at $T$ for both flows. The shear flow
-then shows second order for the quadratic level set at the largest deformation, and the
-deformation flow shows the size of the error that the value at $T$ hides.
-\item \textbf{The deformation ladder.} The rung $N=256$ is in the generated table. The text
-of the abstract, of the verification section and of the conclusions still names
-$N\in(32,64,128)$ and the orders $1.3$ to $1.5$. Recommended: orders $1.3$ to $1.8$, rising
-with the mesh.
-\item \textbf{The band of the AMR line.} Recommended: \texttt{interfaceGraded}
-(\texttt{interfaceGradedAndWalls} with the wall treatment) with the mesh dictionary
-\texttt{blastAMRgraded} as the configuration of the next version; the band
-\texttt{interface} stays selectable.
-\item \textbf{The adaptation interval.} Recommended, if the study
-\path{amrGradedIntervalB32} confirms the errors: $\lfloor 1/\mathrm{CFL}\rfloor$ steps
-between two adaptations, as a derived value.
-\item \textbf{The level indicator from the residual of the fit.} The class
-\texttt{interfaceResidual} is built and measured (section~\ref{sec:amr}). As built it does
-not use cells better than a wider band, and it needs one tolerance. Recommended: do not
-adopt it. A form that evaluates the residual at the coarser spacing, as the prototype
-does, is open; it needs the residual from the reconstruction.
-\item \textbf{One shared reconstruction object} for the advection and the mesh transfer
-(cost of an adapted step). It changes two composition roots and needs a bit-identity gate.
-\item \textbf{A boundary without data.} Recommended: the class
-\texttt{cubicLatticeWallTensorKeptInflow} stays as the treatment for such a boundary, with
-its limit stated (the interface must stay several cells away); a boundary that the
-interface approaches needs data.
-\item \textbf{The linear line.} The matched comparison is done
-(section~\ref{sec:deformation}): the same error at $T/2$, a 12 times smaller error at $T$
-for the reconstruction of the linear line, which is linearly unstable. Decide whether the
-pre-print states this, and whether a stable step with little damping (the corrected step,
-three times the cost) should become a part of the method. With the clip of the linear
-line one arm is measured (it fails for the quadratic level set); the arms with the signed
-distance are queued and not read.
-\item \textbf{The deformation ladder on one binary state.} The control arms of the rung
-$N=256$ equal the ladder in the table values bit for bit, but differ at round-off
-($\e{1.6}{-11}$ relative) in the gradient metrics. The rule of that study asks for a
-re-run of $N=32$ to $128$; it is not done.
-\item \textbf{Housekeeping.} The tag \texttt{sl-preprint-v1}; the acknowledgement (the
-runs of this report were made on the FE host, not on Lichtenberg); the e-mail address of
-the second author; three proposed rules for the writing skill; the two uncommitted files
-of a third-order foot integrator.
-\end{enumerate}
-%%DEC-END
 
 \end{document}

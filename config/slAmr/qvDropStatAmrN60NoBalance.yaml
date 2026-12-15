@@ -8,6 +8,9 @@
 # Control arm of qvDrop*AmrN60: AMR_BALANCE no (no redistribution of the cells).
 # PREDICTION: every gated metric within 1e-4 relative of the balanced run; the balanced run is
 # not slower.
+# RESULT (MEASURED 2026-12-15, FE host): largest relative change of the
+# metrics above 1e-7: stationary 2.0e-9, oscillating 1.8e-9, translating 2.5e-7: PASS. Wall clock
+# with / without balancing 917 / 928, 990 / 1049, 1765 / 1734 s.
 # ============================================================================
 study_name: qvDropStatAmrN60NoBalance
 case: stationaryDroplet3D

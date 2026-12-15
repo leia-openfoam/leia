@@ -10,6 +10,8 @@
 # fixes psi on every inflow face (rigidMotionProfile), where cubicLatticeWallTensorKeptInflow
 # runs the code of cubicLatticeWallTensor. PREDICTION: psiError.csv equal in every L1 and L2
 # column; then the pre-print takes the three steps of wallTensorRotationCellGradDt3D.
+# RESULT (MEASURED 2026-12-15, Lichtenberg): E_L1 2.5908730266232e-4 against
+# 2.5908730266214e-4 (FE, wallTensorRotationCellGradDt3D), E_ALL_L2 equal to 11 digits: PASS.
 # ============================================================================
 study_name: qvRotationDtIdentity
 case: 3DsphereRotation

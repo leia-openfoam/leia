@@ -9,6 +9,10 @@
 # solverFootEvalFace of leiaTestFaceCurvature.csv) and the volume fraction (leiaSetFields.csv).
 # PREDICTION: curvature L1 and L2 below 1e-6 relative at every N (a quadric is reproduced);
 # volume fraction second order.
+# RESULT (MEASURED 2026-12-15, FE host): sphere relative curvature error below 1.3e-11 (both
+# deliveries); ellipsoid per face below 2.8e-8, per cell 3.3e-2 to 9.0e-4 (second order): the
+# prediction (below 1e-6) holds for the per-face row and FAILS for the per-cell row on the
+# ellipsoid. Volume fraction second order: PASS.
 # ============================================================================
 study_name: qvCurvatureSphere
 case: 3Ddeformation

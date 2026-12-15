@@ -10,6 +10,12 @@
 # uniform mesh at N = 60 and 80 (DYNAMIC_MESH staticMesh is the arm token).
 # PREDICTION: adapted / uniform within 1 % in every gated metric at N = 60 and 80; observed
 # order of the shape error and of the curvature error over the adapted ladder at least 1.5.
+# RESULT (MEASURED 2026-12-15; adapted FE host, uniform Lichtenberg; tables droplets_*):
+#   adapted / uniform within 0.1 % in every metric above round-off at N = 60 and 80: PASS.
+#   Orders over the adapted ladder: stationary E_R 2.0 (measurement bias), curvature, volume and
+#   parasitic currents at round-off (no order); oscillating damping 44, 27, 20 1/s (Lamb 5 1/s);
+#   translating E_R 1.4, volume 1.4, curvature error 1.0e-3 to 1.4e-3, not converging: the
+#   prediction (order at least 1.5 for shape and curvature) FAILS for the translating droplet.
 # ============================================================================
 study_name: qvDropOscUniN60
 case: oscillatingDroplet3D

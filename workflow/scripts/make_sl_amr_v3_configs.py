@@ -94,6 +94,65 @@ CURVATURE = "cellFootPointEvaluatedFace"   # PROVISIONAL until the decision runs
 ARM_TOKENS = {"AMR_UNREFINE", "AMR_MAX_LEVEL", "REFINE_LEVELS", "DYNAMIC_MESH",
               "SL_MESH_TRANSFER", "CURVATURE_EXTENSION"}
 
+
+# RESULT blocks (MEASURED 2026-12-15), appended to the headers of the named studies.
+RESULTS = {}
+_DEC = """RESULT (MEASURED 2026-12-15, FE host, tree leia-amr-qv, 16 ranks; tables droplet_decision,
+static_both of docs/sl-amr/sl-amr-article/data/tables):
+  D1 FAIL for the arm Face: the three per-face runs DIVERGED (stationary step 1716 of 3544,
+     oscillating 3004 of 3544, translating 2778 of 2835). The arm Cell completed all three.
+  D2 NOT APPLICABLE as written: with the quadratic level set the curvature error at t = 0 is the
+     exactness of the fit (1.3e-7), so the ratio T / t = 0 says nothing (deviation recorded in
+     STATUS 11.49). Absolute error at T, translating, Cell 1.14e-3 against 1.80e-2 (signed
+     distance, parallel-surface correction).
+  D3 Cell: stationary curvature 6.9e-8 (6.3e-4), parasitic currents 6.5e-9 (1.7e-6) m/s,
+     pressure jump 6.3e-5 (5.3e-4), volume 1.9e-10 (6.2e-7); FAIL on E_R 5.43e-4 (3.07e-4,
+     1.77 times): E_R is the linear interpolation of the zero crossings of a quadratic, the
+     same value at t = 0. Oscillating: damping 26.9 1/s against 5.6 1/s (4.8 times) FAIL,
+     period -5.4 % against -2.1 %.
+  D4: neither arm passes; by the written rule the supervisor decides. The arm Cell is used in
+     version 3 (the only one that completes), with the over-damping stated as a limitation."""
+for _t in ("Stat", "Osc", "Trans"):
+    for _a in ("Cell", "Face"):
+        RESULTS[f"qvDrop{_t}N80{_a}"] = _DEC
+_LAD = """RESULT (MEASURED 2026-12-15; adapted FE host, uniform Lichtenberg; tables droplets_*):
+  adapted / uniform within 0.1 % in every metric above round-off at N = 60 and 80: PASS.
+  Orders over the adapted ladder: stationary E_R 2.0 (measurement bias), curvature, volume and
+  parasitic currents at round-off (no order); oscillating damping 44, 27, 20 1/s (Lamb 5 1/s);
+  translating E_R 1.4, volume 1.4, curvature error 1.0e-3 to 1.4e-3, not converging: the
+  prediction (order at least 1.5 for shape and curvature) FAILS for the translating droplet."""
+for _t in ("Stat", "Osc", "Trans"):
+    for _n in ("AmrN60", "AmrN104", "UniN60", "UniN80"):
+        RESULTS[f"qvDrop{_t}{_n}"] = _LAD
+    RESULTS[f"qvDrop{_t}AmrN60NoBalance"] = """RESULT (MEASURED 2026-12-15, FE host): largest relative change of the
+metrics above 1e-7: stationary 2.0e-9, oscillating 1.8e-9, translating 2.5e-7: PASS. Wall clock
+with / without balancing 917 / 928, 990 / 1049, 1765 / 1734 s."""
+RESULTS["qvShear"] = """RESULT (MEASURED 2026-12-15): bit-identical to exactShearWall3D on N = 32, 64, 128 in every
+column except one row of L_INF_E_PSI (6.2e-12 relative): PASS."""
+RESULTS["qvDeformation"] = """RESULT (MEASURED 2026-12-15, Lichtenberg and FE): shape and volume errors equal to
+paperDeformationUnitCube3D in every printed digit: PASS (within 10 %)."""
+RESULTS["qvDeformationN256"] = RESULTS["qvDeformation"]
+RESULTS["qvRotationDtIdentity"] = """RESULT (MEASURED 2026-12-15, Lichtenberg): E_L1 2.5908730266232e-4 against
+2.5908730266214e-4 (FE, wallTensorRotationCellGradDt3D), E_ALL_L2 equal to 11 digits: PASS."""
+for _n in ("72", "102", "144"):
+    RESULTS[f"qvRotationN{_n}"] = """RESULT (MEASURED 2026-12-15, Lichtenberg): orders 2.00 (E_L1, E_L2 interface cells) and
+2.09, 2.08 (wall cells): PASS."""
+RESULTS["qvTranslationExactSerial"] = """RESULT (MEASURED 2026-12-15, FE host): E_ALL_L1 and E_ALL_L2 below 1e-9 h at N = 32 and 64,
+serial and 4 ranks equal in every printed digit: PASS."""
+RESULTS["qvTranslationExactNp4"] = RESULTS["qvTranslationExactSerial"]
+RESULTS["qvAmrTranslation"] = """RESULT (MEASURED 2026-12-15, FE host): shape error at T 3.27e-5 (N_f 64), 1.12e-5 (128), the
+same with and without coarsening: PASS."""
+RESULTS["qvAmrTranslationNoCoarsening"] = RESULTS["qvAmrTranslation"]
+RESULTS["qvAmrDeformationB16B32"] = """RESULT (MEASURED 2026-12-15, FE host): shape error at T / uniform 1.014 (N_f 64), 1.114 (128)
+with coarsening, 1.001 and 1.000 without: PASS (bound 1.3). The rung N_f = 256
+(qvAmrDeformationB64) did not run."""
+RESULTS["qvAmrDeformationNoCoarseningB16B32"] = RESULTS["qvAmrDeformationB16B32"]
+for _s in ("qvCurvatureSphere", "qvCurvatureEllipsoid"):
+    RESULTS[_s] = """RESULT (MEASURED 2026-12-15, FE host): sphere relative curvature error below 1.3e-11 (both
+deliveries); ellipsoid per face below 2.8e-8, per cell 3.3e-2 to 9.0e-4 (second order): the
+prediction (below 1e-6) holds for the per-face row and FAILS for the per-cell row on the
+ellipsoid. Volume fraction second order: PASS."""
+
 COMMON_HEADER = """# ============================================================================
 # PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
 # workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
@@ -113,6 +172,8 @@ def yaml_list(v):
 def write(name, case, solver, np_, mode, axes, header, keep="last", runtime=600,
           setfields="-alphaName alpha"):
     lines = [COMMON_HEADER.rstrip("\n")]
+    if name in RESULTS:
+        header = header.rstrip("\n") + "\n" + RESULTS[name]
     for h in header.strip("\n").splitlines():
         lines.append("# " + h if h else "#")
     lines.append("# " + "=" * 76)

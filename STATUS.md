@@ -10582,3 +10582,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    qvDrop*AmrN60, *AmrN104 (translating on 32 ranks) and the balance controls, all with the
    PROVISIONAL curvature cellFootPointEvaluatedFace (started before D4 to fit the 8 hours; void
    if D4 selects the per-face arm). The adapted deformation at N_f = 256 (B64) does not fit.
+9. **RESULTS of version 3** (MEASURED 2026-12-15; tables `docs/sl-amr/sl-amr-article/data/tables/`
+   from `make_sl_amr_v3_tables.py`; RESULT blocks in every `config/slAmr/qv*.yaml`):
+   - Curvature decision: the per-face delivery (`footPointEvaluatedFace`) DIVERGED in all three
+     droplets; the per-cell delivery completed. D2 not applicable (exact start), D3 fails on E_R
+     (measurement bias h^2/(8R^2) of the zero crossings of a quadratic) and on the oscillating
+     damping; by D4 the supervisor decides. Version 3 uses the per-cell delivery.
+   - Stationary droplet: curvature 1e-8, parasitic currents 1e-10 to 6e-9 m/s, volume 1e-11:
+     round-off. Translating: curvature 1.0e-3 to 1.4e-3, NOT converging; 16 times below the
+     signed distance at N_f = 80. OSCILLATING DROPLET OVER-DAMPED: 44, 27, 20 1/s at N_f = 60, 80,
+     104 against Lamb 5 1/s and 5.6 1/s of the signed distance (kinetic-energy peaks confirm).
+   - Adapted / uniform within 0.1 % on all droplets; load balancing changes the errors by at most
+     2.5e-7. Static ellipsoid: per-cell curvature second order (9.0e-4 at N = 128), per-face
+     exact (1.5e-9). Adapted deformation: coarsening ratio 1.114 at N_f = 128, 2.2 to 2.9 times
+     the wall clock of the uniform mesh on the FE host. Rung N_f = 256 not run.
+   - Lichtenberg: coupled static-mesh runs differ in speed by up to 18 times between jobs of the
+     same size (cause open).
+10. **Pre-print version 3** (25 pages, `ms.tex`) and the **technical report**
+   (`docs/sl-amr/sl-amr-technical-report/slAmrTechnicalReport.tex`, supervisor 2026-12-15: "Keep
+   the pre-print very short, and place the rest in a longer technical report"). Next experiment:
+   signed distance with the per-cell foot-point curvature at N_f = 80, to separate the level-set
+   function from the curvature delivery as the cause of the over-damping.

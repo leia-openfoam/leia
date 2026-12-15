@@ -6,6 +6,8 @@
 # The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
 # METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
 # The shear flow, reversed at T/2, uniform mesh. PREDICTION: bit-identical to exactShearWall3D (quadraticSphere arm): the shear case fixes psi on every inflow face, so the kept-inflow rule never acts.
+# RESULT (MEASURED 2026-12-15): bit-identical to exactShearWall3D on N = 32, 64, 128 in every
+# column except one row of L_INF_E_PSI (6.2e-12 relative): PASS.
 # ============================================================================
 study_name: qvShear
 case: 3Dshear

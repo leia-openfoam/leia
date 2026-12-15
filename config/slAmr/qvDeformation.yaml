@@ -6,6 +6,8 @@
 # The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
 # METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
 # The deformation flow, reversed at T/2, uniform mesh. PREDICTION: shape and volume error at T within 10 % of paperDeformationUnitCube3D (the velocity vanishes on the walls, so the wall treatment changes the far field only).
+# RESULT (MEASURED 2026-12-15, Lichtenberg and FE): shape and volume errors equal to
+# paperDeformationUnitCube3D in every printed digit: PASS (within 10 %).
 # ============================================================================
 study_name: qvDeformation
 case: 3Ddeformation
