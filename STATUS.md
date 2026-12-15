@@ -10777,3 +10777,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    second difference, and it is tied to the centre). F0': A2 equals the solver's per-cell column to
    0.1 1/m rms at every state (else stop). F1': B2 stays within 2.5 % of P0 at every instant. FALSIFIED
    if B2 loses at least half of A2's deficit at 2 and 3 ms.
+   RESULT (MEASURED, FE host, 9499a219): F0' PASSES, A2 equals the solver's per-cell delivery to 1e-4
+   1/m at every state. Power error in % of P0 at 0, 0.5, 1, 2, 3 ms: A2 -0.24, -0.35, -2.1, -6.9, -9.4;
+   B2 -0.24, +3.6, +5.5, +1.2, -3.3; parallel surface +0.1, +1.9, +2.5, +2.2, +0.4. Force-weighted
+   relative L2 curvature error at 0.5, 1, 2, 3 ms: A2 8.9e-3, 1.17e-2, 1.73e-2, 2.42e-2; B2 7.8e-3,
+   1.08e-2, 1.07e-2, 1.64e-2. F1' FAILS as written (B2 exceeds 2.5 % at 0.5, 1 and 3 ms). The
+   falsification does NOT trigger (B2 loses none of A2's deficit at 2 ms and a third at 3 ms).
+   Assessment: centring the fit at the foot point removes most of the growing deficit (at 3 ms -9.4 ->
+   -3.3, at 2 ms -6.9 -> +1.2) and lowers the curvature error by 1.1 to 1.6 times, so the evaluation
+   away from the fit centre is the larger part of the deficit (MEASURED on the same states). It is not
+   all of it: the foot-centred fit has its own power error of +3.6 to +5.5 % at 0.5 to 1 ms, of the
+   sign that under-damps. Both statements are about a prescribed-flow proxy; only a coupled run with
+   a foot-centred delivery decides the damping.
