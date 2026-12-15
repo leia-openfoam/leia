@@ -224,6 +224,7 @@ SourceFiles
 #include "surfaceIteratorPLIC.H"
 #include "cutCellPLIC.H"
 #include "davofCellCut.H"
+#include "davofFanCellCut.H"
 #include "davofNormalModel.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -484,7 +485,52 @@ class davof
             label nTensorFallback_;
 
 
+        // inv-warpedcut 2026-12-15 (the last data members: the layout of
+        // the members above is unchanged)
+
+            //- cellCut openfoam | fan (default openfoam). fan: every cell
+            //  cut of the reconstruction (the CCS positioning and the
+            //  explicit plane) is the cut of the polyhedron whose faces are
+            //  the triangle fans about the face centres, the geometry of
+            //  OpenFOAM's own V_k and S_f (davofFanCellCut.H). Its V(p) is
+            //  continuous on non-planar faces. Set iff the key is fan.
+            autoPtr<davofFanCellCut> fanCutPos_;
+            autoPtr<davofFanCellCut> fanCut_;
+
+            //- positioningExitDiag (default false, print only): every CCS
+            //  positioning that ends at positioningMaxIter is classified by
+            //  one-sided cuts at the vertex levels of the cell (EXITDIAG
+            //  line per reconstruction). positioningScanCells N (default 0,
+            //  print only): the first N of them are printed with their
+            //  iterates, the one-sided volumes at every vertex level of
+            //  OpenFOAM's cut and of the fan cut, and a uniform scan.
+            bool exitDiag_ = false;
+            label scanCells_ = 0;
+            label nScanned_ = 0;
+            autoPtr<cutCellPLIC> diagCut_;
+            autoPtr<davofFanCellCut> diagFan_;
+            label nX4_ = 0;
+            label nXEndFull_ = 0;
+            label nXEndEmpty_ = 0;
+            label nXInner_ = 0;
+            label nXOther_ = 0;
+            label nXNonMono_ = 0;
+            scalar xMaxJump_ = 0;
+            scalar xMaxResOther_ = 0;
+
+
     // Private Member Functions
+
+        //- positioningExitDiag: classify the positioning of celli along
+        //  the unit normal n that ended at maxIter (see exitDiag_)
+        void exitDiagnostics
+        (
+            const label celli,
+            const vector& n,
+            const scalar alpha,
+            const scalar pFinal,
+            const scalar rFinal
+        );
 
         //- The second moments about the centroid of the cut polygon of
         //  the last positionPlane (sIterPLIC_), global frame, by the fan

@@ -161,11 +161,24 @@ bool Foam::reconstruction::davof::positionPlane
         }
         const scalar ac = alpha1_[celli];
         Foam::davof::ccsRecord rec;
-        const label status = Foam::davof::ccsPositionPlane
-        (
-            mesh_, cutCellPos_, celli, ac, n/nMag, pPlane_[celli],
-            positioningTol_, positioningMaxIter_, rec
-        );
+        // cellCut fan (inv-warpedcut 2026-12-15): the same iteration on the
+        // cut of the fan polyhedron
+        const label status =
+            fanCutPos_
+          ? Foam::davof::ccsPositionPlane
+            (
+                mesh_, *fanCutPos_, celli, ac, n/nMag, pPlane_[celli],
+                positioningTol_, positioningMaxIter_, rec
+            )
+          : Foam::davof::ccsPositionPlane
+            (
+                mesh_, cutCellPos_, celli, ac, n/nMag, pPlane_[celli],
+                positioningTol_, positioningMaxIter_, rec
+            );
+        if (exitDiag_ && rec.exitCode == 4)
+        {
+            exitDiagnostics(celli, n/nMag, ac, rec.pFinal, rec.rFinal);
+        }
         const bool atEnd = (ac < isoFaceTol_) || (1 - ac < isoFaceTol_);
         ++nPosCells_;
         nPosEvals_ += rec.nEvals;
@@ -181,8 +194,16 @@ bool Foam::reconstruction::davof::positionPlane
 
         if (status == 0)
         {
-            normal_[celli] = cutCellPos_.faceArea();
-            centre_[celli] = cutCellPos_.faceCentre();
+            if (fanCutPos_)
+            {
+                normal_[celli] = fanCutPos_->faceArea();
+                centre_[celli] = fanCutPos_->faceCentre();
+            }
+            else
+            {
+                normal_[celli] = cutCellPos_.faceArea();
+                centre_[celli] = cutCellPos_.faceCentre();
+            }
             if (mag(normal_[celli]) != 0)
             {
                 return true;
@@ -658,6 +679,33 @@ Foam::reconstruction::davof::davof
         Info<< endl;
     }
 
+    // inv-warpedcut 2026-12-15: the cell cut and the diagnostics of the
+    // positionings that end at maxIter (all default off)
+    {
+        const word cc(modelDict().getOrDefault<word>("cellCut", "openfoam"));
+        if (cc != "openfoam" && cc != "fan")
+        {
+            FatalIOErrorInFunction(modelDict())
+                << "cellCut '" << cc << "' unknown. Valid: openfoam, fan."
+                << exit(FatalIOError);
+        }
+        if (cc == "fan")
+        {
+            fanCutPos_.reset(new davofFanCellCut(mesh_));
+            fanCut_.reset(new davofFanCellCut(mesh_));
+            Info<< "davof: cellCut fan (the cell cuts of the reconstruction cut"
+                << " the polyhedron of the triangle fans about the face"
+                << " centres, the geometry of V_k and S_f)" << endl;
+        }
+        exitDiag_ = modelDict().getOrDefault<bool>("positioningExitDiag", false);
+        scanCells_ = modelDict().getOrDefault<label>("positioningScanCells", 0);
+        if (exitDiag_)
+        {
+            Info<< "davof: positioningExitDiag on (scan cells " << scanCells_
+                << ")" << endl;
+        }
+    }
+
     normalModel_ = davofNormalModel::New(modelDict(), *this);
 
     Info<< "davof: normalModel " << normalModel_->type() << ", applyTo "
@@ -754,6 +802,8 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
     nPosEnd_ = nPosEndNoPlane_ = 0;
     maxPosRes_ = sumPosRes_ = 0;
     posEvalHist_ = Zero;
+    nX4_ = nXEndFull_ = nXEndEmpty_ = nXInner_ = nXOther_ = nXNonMono_ = 0;
+    xMaxJump_ = xMaxResOther_ = 0;
 
     // A cell whose face fractions are all equal holds no interface (all
     // wet, all dry): its sum_f S_f vanishes only to round-off. Zero it.
@@ -989,12 +1039,28 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
 
         if (mMag > 0)
         {
-            const label status = cutCell_.calcSubCell(celli, p, n);
-            const scalar alphaPlane =
+            label status;
+            scalar alphaPlane;
+            vector areaPlane;
+            if (fanCut_)
+            {
+                // cellCut fan (inv-warpedcut 2026-12-15)
+                status = fanCut_->calcSubCell(celli, p, n);
+                alphaPlane =
+                    (status == 0) ? fanCut_->VolumeOfFluid() : ((status < 0) ? 1 : 0);
+                areaPlane = (status == 0) ? fanCut_->faceArea() : vector(Zero);
+                explicitCut_[i] = (status == 0);
+                explicitCentre_[i] = (status == 0) ? fanCut_->faceCentre() : mesh_.cellCentres()[celli];
+            }
+            else
+            {
+            status = cutCell_.calcSubCell(celli, p, n);
+            alphaPlane =
                 (status == 0) ? cutCell_.VolumeOfFluid() : ((status < 0) ? 1 : 0);
-            const vector areaPlane = (status == 0) ? cutCell_.faceArea() : vector(Zero);
+            areaPlane = (status == 0) ? cutCell_.faceArea() : vector(Zero);
             explicitCut_[i] = (status == 0);
             explicitCentre_[i] = (status == 0) ? cutCell_.faceCentre() : mesh_.cellCentres()[celli];
+            }
 
             planeVolDefect_[celli] = mag(alphaPlane - alpha1_[celli]);
             planeAreaDefect_[celli] =
@@ -1147,6 +1213,242 @@ void Foam::reconstruction::davof::reconstruct(bool forceUpdate)
         }
     }
     Info<< endl;
+    if (exitDiag_ && positioning_ == "ccs")
+    {
+        // inv-warpedcut: the classes of the maxIter exits of this
+        // reconstruction and the volume the returned planes miss (the final
+        // plane of every interface cell)
+        label n4 = nX4_, nEF = nXEndFull_, nEE = nXEndEmpty_, nIn = nXInner_;
+        label nOt = nXOther_, nNM = nXNonMono_;
+        scalar jMax = xMaxJump_, rOt = xMaxResOther_;
+        scalar sumRV = 0, sumARV = 0;
+        const scalarField& Vc = mesh_.V();
+        for (const label celli : interfaceLabels_)
+        {
+            sumRV += positioningResidual_[celli]*Vc[celli];
+            sumARV += mag(positioningResidual_[celli])*Vc[celli];
+        }
+        reduce(n4, sumOp<label>()); reduce(nEF, sumOp<label>());
+        reduce(nEE, sumOp<label>()); reduce(nIn, sumOp<label>());
+        reduce(nOt, sumOp<label>()); reduce(nNM, sumOp<label>());
+        reduce(jMax, maxOp<scalar>()); reduce(rOt, maxOp<scalar>());
+        reduce(sumRV, sumOp<scalar>()); reduce(sumARV, sumOp<scalar>());
+        Info<< "davof: EXITDIAG maxIter " << n4 << " endFull " << nEF
+            << " endEmpty " << nEE << " innerJump " << nIn << " other " << nOt
+            << " nonMonoLevel " << nNM << " maxJump " << jMax
+            << " maxResOther " << rOt << " sumResV " << sumRV
+            << " sumAbsResV " << sumARV << endl;
+    }
+}
+
+
+void Foam::reconstruction::davof::exitDiagnostics
+(
+    const label celli,
+    const vector& n,
+    const scalar alpha,
+    const scalar pFinal,
+    const scalar rFinal
+)
+{
+    if (!diagCut_)
+    {
+        diagCut_.reset(new cutCellPLIC(mesh_));
+        diagFan_.reset(new davofFanCellCut(mesh_));
+    }
+    cutCellPLIC& oc = *diagCut_;
+    davofFanCellCut& fc = *diagFan_;
+    const bool useFan = bool(fanCutPos_);
+    const pointField& P = mesh_.points();
+    const scalar Vc = mesh_.V()[celli];
+    const scalar T = min(max(alpha, scalar(0)), scalar(1))*Vc;
+    const point& xc = mesh_.C()[celli];
+    const scalar h = Foam::cbrt(Vc);
+    const scalar eps = 1e-10*h;
+
+    auto Vof = [&](const scalar p, scalar& A) -> scalar
+    {
+        const label st = oc.calcSubCell(celli, p, n);
+        A = (st == 0) ? mag(oc.faceArea()) : 0;
+        return (st == 0) ? oc.subCellVolume() : ((st < 0) ? Vc : 0);
+    };
+    auto Vfan = [&](const scalar p, scalar& A) -> scalar
+    {
+        const label st = fc.calcSubCell(celli, p, n);
+        A = (st == 0) ? mag(fc.faceArea()) : 0;
+        return (st == 0) ? fc.subCellVolume() : ((st < 0) ? Vc : 0);
+    };
+    auto Vuse = [&](const scalar p, scalar& A) -> scalar
+    {
+        return useFan ? Vfan(p, A) : Vof(p, A);
+    };
+
+    // the vertex levels of the cell along n
+    const labelList& cp = mesh_.cellPoints(celli);
+    scalarList lev(cp.size());
+    forAll(cp, i) lev[i] = (P[cp[i]] - xc) & n;
+    Foam::sort(lev);
+    const scalar pMin = lev.first(), pMax = lev.last();
+
+    // the class: the target above the volume just inside the full end (1),
+    // below the volume just inside the empty end (2), inside a jump at an
+    // inner vertex level (3), none of these (4)
+    label cls = 0;
+    bool nonMono = false;
+    scalar jumpMax = 0;
+    scalar Am = 0, Ap = 0;
+    const scalar Vfull = Vuse(pMin + eps, Ap);
+    const scalar Vempty = Vuse(pMax - eps, Am);
+    if (T > Vfull + 4*eps*Ap) cls = 1;
+    else if (T < Vempty - 4*eps*Am) cls = 2;
+    jumpMax = max(mag(Vc - Vfull) - 4*eps*Ap, mag(Vempty) - 4*eps*Am);
+    for (label k = 1; k < lev.size() - 1; ++k)
+    {
+        if (lev[k] - lev[k - 1] <= 2*eps && k > 1) continue;
+        if (lev[k] - pMin <= 2*eps || pMax - lev[k] <= 2*eps) continue;
+        const scalar Vm = Vuse(lev[k] - eps, Am);
+        const scalar Vp = Vuse(lev[k] + eps, Ap);
+        const scalar allow = 4*eps*max(Am, Ap);
+        jumpMax = max(jumpMax, mag(Vm - Vp) - allow);
+        if (Vp > Vm + allow) nonMono = true;
+        if (cls == 0 && T < Vm - allow && T > Vp + allow) cls = 3;
+    }
+    if (cls == 0) cls = 4;
+    ++nX4_;
+    if (cls == 1) ++nXEndFull_;
+    if (cls == 2) ++nXEndEmpty_;
+    if (cls == 3) ++nXInner_;
+    if (cls == 4)
+    {
+        ++nXOther_;
+        xMaxResOther_ = max(xMaxResOther_, mag(rFinal));
+    }
+    if (nonMono) ++nXNonMono_;
+    xMaxJump_ = max(xMaxJump_, jumpMax/Vc);
+
+    if (nScanned_ >= scanCells_) return;
+    ++nScanned_;
+
+    // the printed scan of this cell
+    const auto prec0 = Pout.precision();
+    Pout.precision(12);
+    Pout<< "SCAN cell " << celli << " timeIndex " << mesh_.time().timeIndex()
+        << " Vk " << Vc << " h " << h << " alpha " << alpha
+        << " n " << n << " pMin " << pMin << " pMax " << pMax
+        << " pFinal " << pFinal << " rFinal " << rFinal
+        << " class " << cls << " nonMono " << nonMono
+        << " cutInUse " << (useFan ? "fan" : "openfoam") << endl;
+    {
+        // the geometry: the points and the faces (point lists, owner flag)
+        const cell& c = mesh_.cells()[celli];
+        Pout<< "SCANGEOM cell " << celli << " centre " << xc << " points";
+        forAll(cp, i) Pout<< " " << cp[i] << P[cp[i]];
+        Pout<< endl;
+        for (const label facei : c)
+        {
+            scalar dev = 0;
+            const vector nf = normalised(mesh_.faceAreas()[facei]);
+            for (const label pi : mesh_.faces()[facei])
+            {
+                dev = max(dev, mag((P[pi] - mesh_.faceCentres()[facei]) & nf));
+            }
+            Pout<< "SCANGEOM cell " << celli << " face " << facei << " owner "
+                << (mesh_.faceOwner()[facei] == celli) << " points "
+                << mesh_.faces()[facei] << " centre level "
+                << ((mesh_.faceCentres()[facei] - xc) & n)
+                << " warp/sqrt|S_f| "
+                << dev/Foam::sqrt(mag(mesh_.faceAreas()[facei])) << endl;
+        }
+    }
+    {
+        // the iterates of the positioning, repeated on the diagnostic cut
+        DynamicList<scalar> trace(80);
+        Foam::davof::ccsRecord rec;
+        if (useFan)
+        {
+            Foam::davof::ccsPositionPlane
+            (
+                mesh_, fc, celli, alpha, n, pPlane_[celli],
+                positioningTol_, positioningMaxIter_, rec, &trace
+            );
+        }
+        else
+        {
+            Foam::davof::ccsPositionPlane
+            (
+                mesh_, oc, celli, alpha, n, pPlane_[celli],
+                positioningTol_, positioningMaxIter_, rec, &trace
+            );
+        }
+        for (label k = 0; k + 1 < trace.size(); k += 2)
+        {
+            Pout<< "SCANITER cell " << celli << " cut " << k/2 << " p "
+                << trace[k] << " (p-pMin)/(pMax-pMin) "
+                << (trace[k] - pMin)/(pMax - pMin) << " r/Vk " << trace[k + 1]
+                << endl;
+        }
+        Pout<< "SCANITER cell " << celli << " exit " << rec.exitCode
+            << " cuts " << rec.nEvals << " cubic " << rec.nHermite
+            << " newton " << rec.nNewton << " bisect " << rec.nBisect
+            << " rFinal " << rec.rFinal << endl;
+    }
+    // the one-sided volumes at every vertex level, both cuts
+    forAll(lev, k)
+    {
+        scalar a1, a2, a3, a4;
+        const scalar om = (k == 0) ? Vc : Vof(lev[k] - eps, a1);
+        const scalar op = (k == lev.size() - 1) ? 0 : Vof(lev[k] + eps, a2);
+        const scalar fm = (k == 0) ? Vc : Vfan(lev[k] - eps, a3);
+        const scalar fp = (k == lev.size() - 1) ? 0 : Vfan(lev[k] + eps, a4);
+        Pout<< "SCANLEVEL cell " << celli << " level " << k << " p " << lev[k]
+            << " s " << (lev[k] - pMin)/(pMax - pMin)
+            << " openfoam V-/Vk " << om/Vc << " V+/Vk " << op/Vc
+            << " drop/Vk " << (om - op)/Vc
+            << " fan V-/Vk " << fm/Vc << " V+/Vk " << fp/Vc
+            << " drop/Vk " << (fm - fp)/Vc << endl;
+    }
+    {
+        // the uniform scan: rises of V with p, the difference of the cuts
+        const label N = 4000;
+        label nRiseO = 0, nRiseF = 0;
+        scalar riseO = 0, riseF = 0, dMax = 0, a;
+        scalar vo0 = Vc, vf0 = Vc;
+        for (label k = 1; k < N; ++k)
+        {
+            const scalar p = pMin + (pMax - pMin)*scalar(k)/N;
+            const scalar vo = Vof(p, a);
+            const scalar vf = Vfan(p, a);
+            if (vo > vo0 + 1e-13*Vc) { ++nRiseO; riseO = max(riseO, vo - vo0); }
+            if (vf > vf0 + 1e-13*Vc) { ++nRiseF; riseF = max(riseF, vf - vf0); }
+            dMax = max(dMax, mag(vo - vf));
+            vo0 = vo; vf0 = vf;
+        }
+        Pout<< "SCANUNI cell " << celli << " intervals " << N
+            << " openfoam rises " << nRiseO << " maxRise/Vk " << riseO/Vc
+            << " fan rises " << nRiseF << " maxRise/Vk " << riseF/Vc
+            << " max|Vof-Vfan|/Vk " << dMax/Vc << endl;
+    }
+    {
+        // bisection for the target on both cuts: what the bracket closes to
+        for (label which = 0; which < 2; ++which)
+        {
+            scalar lo = pMin, hi = pMax, a;
+            scalar vlo = Vc, vhi = 0;
+            label it = 0;
+            for (; it < 200 && hi - lo > 1e-15*h; ++it)
+            {
+                const scalar pm = 0.5*(lo + hi);
+                const scalar v = which ? Vfan(pm, a) : Vof(pm, a);
+                if (v > T) { lo = pm; vlo = v; } else { hi = pm; vhi = v; }
+            }
+            Pout<< "SCANROOT cell " << celli << (which ? " fan" : " openfoam")
+                << " bisections " << it << " p " << 0.5*(lo + hi)
+                << " s " << (0.5*(lo + hi) - pMin)/(pMax - pMin)
+                << " (Vlo-T)/Vk " << (vlo - T)/Vc << " (Vhi-T)/Vk "
+                << (vhi - T)/Vc << " gap/Vk " << (vlo - vhi)/Vc << endl;
+        }
+    }
+    Pout.precision(prec0);
 }
 
 
@@ -1157,8 +1459,13 @@ Foam::symmTensor Foam::reconstruction::davof::cutPolygonMoments()
     // a triangle with the vertices 0, v1, v2 the integral of x x^T is
     // (A_t/12)(2 v1 v1^T + 2 v2 v2^T + v1 v2^T + v2 v1^T)
     const bool ccs = (positioning_ == "ccs");
-    const DynamicList<point>& pts = ccs ? cutCellPos_.facePoints() : sIterPLIC_.facePoints();
-    const point& c = ccs ? cutCellPos_.faceCentre() : sIterPLIC_.surfaceCentre();
+    const bool fan = (ccs && fanCutPos_);
+    const DynamicList<point>& pts =
+        fan ? fanCutPos_->facePoints()
+      : (ccs ? cutCellPos_.facePoints() : sIterPLIC_.facePoints());
+    const point& c =
+        fan ? fanCutPos_->faceCentre()
+      : (ccs ? cutCellPos_.faceCentre() : sIterPLIC_.surfaceCentre());
     const label n = pts.size();
 
     symmTensor M(Zero);

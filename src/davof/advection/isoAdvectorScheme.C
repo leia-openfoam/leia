@@ -61,6 +61,11 @@ Foam::isoAdvectorScheme::isoAdvectorScheme
     }
     Info<< "isoAdvector: OpenFOAM's isoAdvection (libgeometricVoF) with the"
         << " reconstruction scheme " << iso_.surf().type() << endl;
+    advectDiag_ = modelDict().getOrDefault<bool>("advectDiag", false);
+    if (advectDiag_)
+    {
+        Info<< "isoAdvector: advectDiag on" << endl;
+    }
     if (isA<reconstruction::davof>(iso_.surf()))
     {
         davofPtr_ = &refCast<reconstruction::davof>(iso_.surf());
@@ -255,8 +260,141 @@ void Foam::isoAdvectorScheme::predictFaceFractions()
 }
 
 
+void Foam::isoAdvectorScheme::advectDiagnostics()
+{
+    // inv-warpedcut 2026-12-15 (key advectDiag, print only). The balance of
+    // the step, the faces whose transported volume exceeds |phi| dt times
+    // the upwind cell's old alpha (at least 1), and the cells above 1.
+    const fvMesh& mesh = alpha1_.mesh();
+    const scalar dt = mesh.time().deltaTValue();
+    const scalarField& V = mesh.V();
+    const scalarField& aNew = alpha1_.primitiveField();
+    const scalarField& aOld = alpha1_.oldTime().primitiveField();
+    const scalarField& phiIn = phi_.primitiveField();
+    const surfaceScalarField& aPhi = iso_.alphaPhi();
+    const scalarField& aPhiIn = aPhi.primitiveField();
+    const labelUList& own = mesh.faceOwner();
+    const labelUList& nei = mesh.faceNeighbour();
+    const label nInt = mesh.nInternalFaces();
+
+    // sum_f phi_f per cell (outward) and the inflow excess per cell
+    scalarField sumPhi(mesh.nCells(), Zero);
+    scalarField excessIn(mesh.nCells(), Zero);
+    label nExcess = 0;
+    scalar excessRelMax = 0, excessVol = 0;
+    const scalar tolX = 1e-10;
+    for (label facei = 0; facei < nInt; ++facei)
+    {
+        const scalar p = phiIn[facei];
+        sumPhi[own[facei]] += p;
+        sumPhi[nei[facei]] -= p;
+        const label u = (p >= 0) ? own[facei] : nei[facei];
+        const label d = (p >= 0) ? nei[facei] : own[facei];
+        const scalar cap = mag(p)*max(aOld[u], scalar(1));
+        const scalar x = mag(aPhiIn[facei]) - cap;
+        if (cap > 0 && x > tolX*cap)
+        {
+            ++nExcess;
+            excessRelMax = max(excessRelMax, x/cap);
+            excessVol += x*dt;
+            excessIn[d] += x*dt;
+        }
+    }
+    scalar bndFlux = 0;
+    forAll(phi_.boundaryField(), patchi)
+    {
+        const fvsPatchScalarField& pp = phi_.boundaryField()[patchi];
+        const fvsPatchScalarField& ap = aPhi.boundaryField()[patchi];
+        const labelUList& fc = mesh.boundary()[patchi].faceCells();
+        const bool coupled = pp.coupled();
+        forAll(pp, i)
+        {
+            sumPhi[fc[i]] += pp[i];
+            if (!coupled) bndFlux += ap[i]*dt;
+        }
+    }
+
+    scalar dM = 0, src = 0, divMaxLiq = 0;
+    label nOver = 0, nOverRes = 0, nOverNbrRes = 0, nOverExcess = 0;
+    label nOverOldFull = 0;
+    label nRise = 0, nRiseExcess = 0, nRiseConv = 0, nRiseRes = 0, nRiseNbrRes = 0;
+    scalar overMax = 0, overVol = 0, overVolExcess = 0;
+    const scalar tolO = 1e-9;
+    const volScalarField* resPtr =
+        davofPtr_ ? &davofPtr_->positioningResidual() : nullptr;
+    forAll(aNew, celli)
+    {
+        dM += (aNew[celli] - aOld[celli])*V[celli];
+        src += dt*sumPhi[celli]*min(aOld[celli], scalar(1));
+        if (aOld[celli] > 1e-8)
+        {
+            divMaxLiq = max(divMaxLiq, mag(sumPhi[celli])/V[celli]);
+        }
+        const scalar o = aNew[celli] - 1;
+        if (o > tolO)
+        {
+            ++nOver;
+            overMax = max(overMax, o);
+            overVol += o*V[celli];
+            if (aOld[celli] > 1 - 1e-8) ++nOverOldFull;
+            // the cells that rise in this step (not the ones that stay
+            // above 1 from an earlier step)
+            const bool rises = (aNew[celli] > aOld[celli] + tolO);
+            if (rises) ++nRise;
+            if (excessIn[celli] > 0)
+            {
+                ++nOverExcess;
+                overVolExcess += min(o*V[celli], excessIn[celli]);
+                if (rises) ++nRiseExcess;
+            }
+            if (rises && sumPhi[celli] < 0) ++nRiseConv;
+            if (resPtr)
+            {
+                const scalarField& res = resPtr->primitiveField();
+                bool nb = false;
+                for (const label cj : mesh.cellCells()[celli])
+                {
+                    if (mag(res[cj]) > 1e-10) nb = true;
+                }
+                if (mag(res[celli]) > 1e-10) { ++nOverRes; if (rises) ++nRiseRes; }
+                if (nb) { ++nOverNbrRes; if (rises) ++nRiseNbrRes; }
+            }
+        }
+    }
+    reduce(nRise, sumOp<label>()); reduce(nRiseExcess, sumOp<label>());
+    reduce(nRiseConv, sumOp<label>()); reduce(nRiseRes, sumOp<label>());
+    reduce(nRiseNbrRes, sumOp<label>());
+    reduce(dM, sumOp<scalar>()); reduce(src, sumOp<scalar>());
+    reduce(bndFlux, sumOp<scalar>()); reduce(divMaxLiq, maxOp<scalar>());
+    reduce(nExcess, sumOp<label>()); reduce(excessRelMax, maxOp<scalar>());
+    reduce(excessVol, sumOp<scalar>());
+    reduce(nOver, sumOp<label>()); reduce(nOverRes, sumOp<label>());
+    reduce(nOverNbrRes, sumOp<label>()); reduce(nOverExcess, sumOp<label>());
+    reduce(nOverOldFull, sumOp<label>());
+    reduce(overMax, maxOp<scalar>()); reduce(overVol, sumOp<scalar>());
+    reduce(overVolExcess, sumOp<scalar>());
+    const auto prec0 = Info.stream().precision();
+    Info.stream().precision(10);
+    Info<< "ADVDIAG dM " << dM << " divSource " << src << " boundaryOut "
+        << bndFlux << " dM-divSource+boundaryOut " << dM - src + bndFlux
+        << " max|divPhi|liquid " << divMaxLiq
+        << " | facesAbovePhi " << nExcess << " maxRel " << excessRelMax
+        << " volume " << excessVol
+        << " | cellsAbove1 " << nOver << " max " << overMax << " volume "
+        << overVol << " oldFull " << nOverOldFull << " withExcessInflow "
+        << nOverExcess << " (volume covered " << overVolExcess
+        << ") ownPositioningResidual " << nOverRes << " neighbourResidual "
+        << nOverNbrRes
+        << " | risingAbove1 " << nRise << " withExcessInflow " << nRiseExcess
+        << " sumPhiNegative " << nRiseConv << " ownPositioningResidual "
+        << nRiseRes << " neighbourResidual " << nRiseNbrRes << endl;
+    Info.stream().precision(prec0);
+}
+
+
 void Foam::isoAdvectorScheme::afterAdvect()
 {
+    if (advectDiag_) advectDiagnostics();
     if (!davofPtr_) return;
     predictFaceFractions();
     davofPtr_->correctFaceFractions();

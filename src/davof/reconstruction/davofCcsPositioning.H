@@ -79,6 +79,7 @@ SourceFiles
 
 #include "fvMesh.H"
 #include "cutCellPLIC.H"
+#include "DynamicList.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -187,7 +188,8 @@ inline label ccsPositionPlane
     const scalar p0,
     const scalar tolRel,
     const label maxIter,
-    ccsRecord& rec
+    ccsRecord& rec,
+    DynamicList<scalar>* trace = nullptr   // diagnostics: (p, r/V_c) of every cut
 )
 {
     const scalar Vc = mesh.V()[celli];
@@ -219,6 +221,7 @@ inline label ccsPositionPlane
         A = (status == 0) ? mag(cut.faceArea()) : 0;
         r = V - target;
         ++rec.nEvals;
+        if (trace) { trace->append(p); trace->append(r/Vc); }
     };
 
     // the bracket: lo with r >= 0 (more liquid), hi with r <= 0
