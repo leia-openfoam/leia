@@ -533,6 +533,67 @@ def table_droplets(sd, out, curv_tag):
     return written > 0
 
 
+def table_balance(sd, out):
+    """The balance controls: qvDrop*AmrN60 (AMR_BALANCE yes) against qvDrop*AmrN60NoBalance."""
+    recs, body = [], []
+    for tag, flow in (("Stat", "stationary"), ("Osc", "oscillating"), ("Trans", "translating")):
+        a = [c for c in cases(sd, f"qvDrop{tag}AmrN60") if completed(c, TP)]
+        b = [c for c in cases(sd, f"qvDrop{tag}AmrN60NoBalance") if completed(c, TP)]
+        if not a or not b:
+            continue
+        va, vb = drop_metrics(a[0]), drop_metrics(b[0])
+        worst, which = 0.0, ""
+        for m in METRICS[flow]:
+            x, y = va.get(m), vb.get(m)
+            if x is None or y is None or abs(y) < 1e-7:
+                continue   # a value at round-off (volume and velocity of the stationary droplet)
+            d = abs(x - y) / abs(y)
+            if d > worst:
+                worst, which = d, m
+        recs.append({"flow": flow, "largest_rel_change": worst, "metric": which,
+                     "wall_yes": va["wall_clock"], "wall_no": vb["wall_clock"],
+                     "speedup": vb["wall_clock"] / va["wall_clock"] if va["wall_clock"] else None})
+        body.append([flow, num(worst, 1), f"${vb['wall_clock']:.0f}$", f"${va['wall_clock']:.0f}$",
+                     f"${vb['wall_clock'] / va['wall_clock']:.2f}$"])
+    if not recs:
+        return False
+    write(out, "balance", list(recs[0].keys()), recs, "lrrrr",
+          [["droplet", "largest change", r"\multicolumn{2}{c}{wall clock (s)}", "speed-up"],
+           ["", "(relative)", "without", "with", ""]], body,
+          "Studies qvDrop*AmrN60 (balance) and qvDrop*AmrN60NoBalance; N_f = 60, 16 processes; "
+          "largest relative change of the metrics of the droplet tables at T whose value is at least 1e-7.")
+    return True
+
+
+def table_static_both(sd, out):
+    """Static curvature, relative L2 error of both foot-point deliveries."""
+    recs, body = [], []
+    for shape, st in (("sphere", "qvCurvatureSphere"), ("ellipsoid", "qvCurvatureEllipsoid")):
+        for c in cases(sd, st):
+            n = m1.n_cells(tok(c))
+            row = {"shape": shape, "N": n}
+            for model, key in (("solverCellFootEvalFace", "cell"), ("solverFootEvalFace", "face")):
+                hit = [r for r in rows(c, m1.CURV_CSV) if r.get("MODEL") == model
+                       and f(r.get("FOOT_POINT")) is not None and int(f(r["FOOT_POINT"])) == 0]
+                if hit:
+                    r = hit[-1]
+                    row[key] = f(r["E_L2"]) / f(r["KAPPA_EXACT"])
+            recs.append(row)
+    if not recs:
+        return False
+    by = {(r["shape"], r["N"]): r for r in recs}
+    for n in sorted({r["N"] for r in recs}):
+        s_, e_ = by.get(("sphere", n), {}), by.get(("ellipsoid", n), {})
+        body.append([f"${n}$", num(s_.get("cell")), num(s_.get("face")), num(e_.get("cell")), num(e_.get("face"))])
+    write(out, "static_both", ["shape", "N", "cell", "face"], recs, "rcccc",
+          [["", r"\multicolumn{2}{c}{sphere}", r"\multicolumn{2}{c}{ellipsoid}"],
+           ["$N$", "per cell", "per face", "per cell", "per face"]], body,
+          "Studies qvCurvatureSphere, qvCurvatureEllipsoid; relative L2 error of the face curvature, "
+          "rows solverCellFootEvalFace/0 and solverFootEvalFace/0.",
+          cmid=r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}")
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("studies")
@@ -548,7 +609,9 @@ def main():
                      ("amr_translation", lambda: table_amr_translation(a.studies, a.out)),
                      ("amr_deformation", lambda: table_amr_deformation(a.studies, a.out)),
                      ("droplet_decision", lambda: table_droplet_decision(a.studies, a.out)),
-                     ("droplets", lambda: table_droplets(a.studies, a.out, tag))):
+                     ("droplets", lambda: table_droplets(a.studies, a.out, tag)),
+                     ("balance", lambda: table_balance(a.studies, a.out)),
+                     ("static_both", lambda: table_static_both(a.studies, a.out))):
         try:
             ok = fn()
             note(f"{name}: {'written' if ok else 'no data'}")
