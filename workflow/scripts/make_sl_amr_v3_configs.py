@@ -471,6 +471,24 @@ falls by less than 20 %. Every step completes; shape and volume errors within 10
     written.append(write("qvDropTransN80CellHF", "translatingDroplet3D",
                          "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _HFT,
                          setfields="-alphaName alpha.water"))
+    _QPS2 = """THE PARALLEL-SURFACE DELIVERY WITH THE QUADRATIC LEVEL SET on the stationary and the translating
+droplet (2026-12-15). The screen qvDropOscN80QuadPS gave no over-damping (first cycle: oblate extreme
+-0.952, KE peaks 3.416 and 3.422e-9 J). This decides whether the method changes its curvature
+delivery for the quadratic level set. For the quadratic sphere the level sets are concentric spheres,
+so the parallel-surface map is exact. Arms: quadratic level set + cellCentreInverse, faceCurvatureSource
+model, N_f = 80. Known (per cell, qvDrop{Stat,Trans}N80Cell): stationary curvature error 6.9e-8,
+parasitic currents 6.5e-9; translating curvature error 1.14e-3.
+PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+  P1 stationary: curvature error kErrL2ForceFaces at T below 1e-6, parasitic currents below 1e-7.
+  P2 translating: kErrL2ForceFaces at T at most 1.14e-3 (not worse than per cell); shape and volume
+     errors within 10 % of the per-cell arm.
+  Every step completes."""
+    for case, (tag, prob) in DROP_PROBLEM.items():
+        if tag == "Osc":
+            continue
+        _ax = dict(ns("cellCentreInverse", dict(prob, N_CELLS="80")), FACE_CURVATURE_SOURCE="model")
+        written.append(write(f"qvDrop{tag}N80QuadPS", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", _ax, _QPS2, setfields="-alphaName alpha.water"))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",
