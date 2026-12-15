@@ -94,7 +94,7 @@ CURVATURE = "cellFootPointEvaluatedFace"   # PROVISIONAL until the decision runs
 ARM_TOKENS = {"AMR_UNREFINE", "AMR_MAX_LEVEL", "REFINE_LEVELS", "DYNAMIC_MESH",
               "SL_MESH_TRANSFER", "CURVATURE_EXTENSION", "FACE_CURVATURE_SOURCE", "PROFILE",
               "MOMENTUM_DIV_SCHEME", "N_OUTER_CORRECTORS", "PIMPLE_RESIDUAL_CONTROL_FILE",
-              "OUTER_U_TOL", "OUTER_P_TOL"}
+              "OUTER_U_TOL", "OUTER_P_TOL", "CAPILLARY_DT_COEFF"}
 
 
 # RESULT blocks (MEASURED 2026-12-15), appended to the headers of the named studies.
@@ -337,6 +337,24 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         axes.update(extra)
         written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", axes, _OSC, setfields="-alphaName alpha.water"))
+    _DT = """THE TIME-STEP DISCRIMINATOR of the over-damping (2026-12-15, after the matrix
+qvDropOscN80{CellLLV,SDLLV,CellConv,CellLU} excluded the convection scheme and the outer loop).
+Oscillating droplet, N_f = 80, the method except CAPILLARY_DT_COEFF halved (0.010861 -> 0.0054305,
+twice the steps). Known at the full time step: quadratic + per-cell 26.9 1/s, signed distance +
+parallel-surface 5.6 1/s, Lamb 5.0. The excess damping rate of the per-cell arm is 21.9 1/s.
+PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+  T1 (quadratic + per-cell): if the over-damping is an error of the time discretization (a lag or a
+     lead of the force against the interface), the excess changes by at least 30 % (below 15.3 or
+     above 28.5 1/s excess). If it is a spatial error of the curvature delivery at fixed h, the
+     excess stays within 10 % (19.7 to 24.1 1/s excess, rate 24.7 to 29.1 1/s).
+  T2 (signed distance + parallel-surface): the control. PREDICTION: within 10 % of 5.6 1/s."""
+    for name, prob, curv, extra in (
+            ("qvDropOscN80CellDtHalf", pq, "cellFootPointEvaluatedFace", {}),
+            ("qvDropOscN80SDDtHalf", psd, "cellCentreInverse", {"FACE_CURVATURE_SOURCE": "model"})):
+        axes = ns(curv, dict(prob, CAPILLARY_DT_COEFF="0.0054305"))
+        axes.update(extra)
+        written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", axes, _DT, setfields="-alphaName alpha.water"))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",
