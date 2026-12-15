@@ -133,6 +133,25 @@ int main(int argc, char *argv[])
         mesh
     );
 
+    // The flux of a WRITTEN two-phase state (workflow/scripts/curvature_on_state.sh,
+    // 2026-12-15): the reconstruction of the two-phase cases looks up phi for its
+    // inflow faces. Read and registered only if the start time has a phi file, so
+    // the static studies (no phi) are unchanged.
+    autoPtr<surfaceScalarField> phiState;
+    {
+        IOobject phiIO
+        (
+            "phi", runTime.timeName(), mesh,
+            IOobject::READ_IF_PRESENT, IOobject::NO_WRITE
+        );
+        if (phiIO.typeHeaderOk<surfaceScalarField>(true))
+        {
+            phiState.reset(new surfaceScalarField(phiIO, mesh));
+            Info<< "Read the flux phi of the state (registered for the reconstruction)"
+                << nl << endl;
+        }
+    }
+
     // Exact interface curvature.
     //
     // A circle and a sphere have CONSTANT exact curvature, so neither gate can
