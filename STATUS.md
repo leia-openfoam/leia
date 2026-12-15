@@ -10646,3 +10646,20 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    1.3 1/s of damping is a time-discretization part common to both arms. Next (needs code, waits for
    the supervisor): the exact curvature prescribed at the faces, and a record of the work of the
    capillary force against d(sigma A)/dt.
+15. **The adapted deformation at N_f = 256 and the slow runs on Lichtenberg** (2026-12-15, agent
+   report `docs/sl-amr/sl-amr-technical-report/b64-investigation.md`). MEASURED: shape error at T,
+   coarsening / uniform = 1.014, 1.114, **1.716** at N_f = 64, 128, 256 (pre-registered limit 1.3
+   FAILS; the excess grows with the resolution); without coarsening 1.001, 1.000, 1.0001. Refinement
+   alone is exact; the defect is in psi of the cells that become coarse (hypotheses H1 restriction
+   error, H2 semi-Lagrangian error on the coarse level, with their deciding experiments in the
+   report). The fixed blastAMR is built in `$HOME/OpenFOAM/blastAMR-v2606-fix` (job 58666732): the
+   default module tree changed to spmodules_2026_02, and `run-studies.sbatch`, `build-kappa.sbatch`
+   and the `env_preamble` of `profiles/slurm` load no compiler or MPI module any more. MEASURED: the
+   slowness of Lichtenberg runs is the rank placement. Without binding, 48 ranks ran on 44 CPUs (four
+   on one CPU), 8 to 17 s per step; with `--cpu-bind=cores` 1.0 to 1.1 s per step. On the FE host,
+   a core set across two NUMA nodes stalled an AMR droplet run in the same way (two runs voided:
+   `qvDropOscN80SDE_VOID_*`). Whether `profiles/slurm` gets `--cpu-bind=cores` is for the supervisor.
+   Found on the way: 3Dshear, 3Ddeformation and ellipsoidDroplet3D did not render
+   SL_STENCIL_BOUNDARY_FACES, so their studies ran with `include`, not with `inflowOnly`; the token
+   is rendered since today, and the A/B qvShearBf{Include,InflowOnly} decides whether those studies
+   stand.
