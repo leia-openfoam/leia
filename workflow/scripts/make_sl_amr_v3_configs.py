@@ -447,6 +447,16 @@ shape error at T within 1.3 times the uniform mesh of the same finest size (qvDe
 qvDeformationN256) at every rung (before, interval 3 and the band without the wall zone:
 1.02, 1.11, 1.77).""", keep="processors", runtime=900))
     written.append(write(
+        "qvAmrDeformationNoCoarseningB64", "3Ddeformation", "leiaSemiLagrangeLevelSetFoam", 48,
+        "parallel",
+        kin(dict(amr, AMR_UNREFINE="false"),
+            dict(N_CELLS="64", END_TIME="3.0", PROFILE="quadraticSphere",
+                 END_REFERENCE="characteristic", SL_RESCALE_EVENTS="0", PURGE_WRITE="2",
+                 REPORT_WRITE_ONLY="true")),
+        """Control arm of qvAmrDeformationB64 (N_f = 256): AMR_UNREFINE false. PREDICTION: shape error at T
+within 1 % of the uniform mesh qvDeformationN256 (as at N_f = 64 and 128).""", keep="processors",
+        runtime=900))
+    written.append(write(
         "qvAmrDeformationNoCoarseningB16B32", "3Ddeformation", "leiaSemiLagrangeLevelSetFoam", 16,
         "parallel",
         kin(dict(amr, AMR_UNREFINE="false"),
