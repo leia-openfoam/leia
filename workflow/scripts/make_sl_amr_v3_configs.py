@@ -810,6 +810,49 @@ difference: then every v3 study of that case is re-run with the new templates.""
         for when in ("Before", "After"):
             written.append(write(f"qvGateTpl{tag}{when}", case, solver, 4, "parallel", ax, _TPL,
                                  setfields=sf))
+    # THE FOOT-CENTRED GEOMETRY FIT (2026-12-15, supervisor: "build option 1 and run the droplet
+    # screens"). Gates first, then the screens; every read-out written before the run.
+    _FCG = """GATES of the geometry fit cubicLatticeFootCentred (2026-12-15, commit 634f22b3, built on the FE host).
+G0 INERTNESS of the rebuild (the class is new, the base class gained read-only accessors): the short
+oscillating and translating configs of the template gate, unchanged, on the new binaries. PRE-REGISTERED:
+every column of every metrics CSV equal to qvGateTpl{Osc,Trans}After at tolerance 0.
+G3 DECOMPOSITION: the oscillating droplet with GEOMETRY_FIT cubicLatticeFootCentred, N_f = 48, 23 steps,
+serial and 4 ranks. PRE-REGISTERED: kErrL2ForceFaces, kappaMeanForceFaces, l2MagUPrime and the m2 mode
+coefficient agree to 1e-9 relative at every step, and the log reports foot-centred curvatures on every
+rank (the fallback count below 1 % of the evaluations). G1/G2 (static, curvature_on_state.sh on the five
+written states): the class equals the base per-cell delivery to 1e-6 relative at t = 0 (a quadric is
+reproduced exactly) and the Python arm B2 to 1 1/m rms on the transported states."""
+    for name, src, over, np_, mode in (
+            ("qvGateFcInertOsc", "qvGateTplOscAfter", {}, 4, "parallel"),
+            ("qvGateFcInertTrans", "qvGateTplTransAfter", {}, 4, "parallel"),
+            ("qvGateFcSerialOsc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeFootCentred"}, 1, "serial"),
+            ("qvGateFcNp4Osc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeFootCentred"}, 4, "parallel")):
+        ax = dict({w[0]: w[1] for w in written}[os.path.join(OUT, src + ".yaml")])
+        ax.update(over)
+        written.append(write(name, "oscillatingDroplet3D" if "Osc" in name else "translatingDroplet3D",
+                             "leiaSemiLagrangianLevelSetTwoPhaseFoam", np_, mode, ax, _FCG,
+                             setfields="-alphaName alpha.water"))
+    _FCS = """SCREENS of the geometry fit cubicLatticeFootCentred (2026-12-15), N_f = 80, the production
+configuration of qvDrop{Osc,Stat,Trans}N80Cell plus GEOMETRY_FIT cubicLatticeFootCentred (the per-cell
+delivery takes the curvature at the foot point from the fit centred there; nothing else changes).
+MEASURED before (same states, Python arm B2): the foot-centred fit keeps most of the capillary power that
+the per-cell delivery loses, and has its own error of +3.6 to +5.5 % of the initial power at 0.5 to 1 ms,
+of the sign that under-damps. Known: per cell 26.9 1/s, parallel surface 2.7 1/s, Lamb 5.0 1/s.
+PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+  S1 oscillating: if the evaluation away from the fit centre causes the over-damping, the damping rate is
+     below 10 1/s; FALSIFIED above 20 1/s. As a delivery it passes within 2.5 to 7.5 1/s with the period
+     within 3 % of Lamb's. Escalation on a pass: the ladder N_f = 60, 104.
+  S2 stationary: curvature error kErrL2ForceFaces/kappa at T below 1e-6 and parasitic currents l2|U'|
+     below 1e-7 (a quadratic sphere is reproduced exactly by every quadratic fit).
+  S3 translating: every step completes; curvature error at T below 5e-3 (per cell 1.14e-3, parallel
+     surface 1.57e-3: all three are small); shape and volume errors within 20 % of the per-cell arm.
+  All: the log reports the fallback count to the base fit; above 5 % of the evaluations the arm does not
+     test the class and is not read."""
+    for case, (tag, prob) in DROP_PROBLEM.items():
+        _a = ns("cellFootPointEvaluatedFace", dict(prob, N_CELLS="80"))
+        _a["GEOMETRY_FIT"] = "cubicLatticeFootCentred"
+        written.append(write(f"qvDrop{tag}N80FootC", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", _a, _FCS, setfields="-alphaName alpha.water"))
     if check:
         bad = 0
         for path, axes in written:

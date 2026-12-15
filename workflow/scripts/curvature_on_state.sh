@@ -1,5 +1,5 @@
 #!/bin/bash
-# curvature_on_state.sh <case> <time> <out>
+# curvature_on_state.sh <case> <time> <out> [<geometryFit type>]
 #
 # Run leiaTestMeanCurvature on ONE written time of a finished (reconstructed)
 # two-phase case: every curvature delivery of the app is evaluated on the SAME
@@ -15,7 +15,7 @@
 # Run inside the OpenFOAM environment with the leia binaries of the clone
 # (source etc/leia-env.sh first). Serial.
 set -u
-case=$1; t=$2; out=$3
+case=$1; t=$2; out=$3; gfit=${4:-}
 [ -d "$case/$t" ] || { echo "no time $t in $case" >&2; exit 1; }
 rm -rf "$out"; mkdir -p "$out"
 cp -r "$case/constant" "$case/system" "$out/"
@@ -38,6 +38,10 @@ if [ ! -f "$out/0/phi" ]; then
     done
 fi
 foamDictionary -entry startFrom -set startTime "$out/system/controlDict" > /dev/null
+# optional geometry fit of the curvature path (levelSet.geometryFit.type)
+if [ -n "$gfit" ]; then
+    foamDictionary -entry levelSet.geometryFit.type -set "$gfit" "$out/system/fvSolution" > /dev/null
+fi
 foamDictionary -entry startTime -set 0 "$out/system/controlDict" > /dev/null
 # the app reads the reconstruction settings of the case; it refuses offsetCorrection != none
 (cd "$out" && leiaTestMeanCurvature > log.leiaTestMeanCurvature 2>&1)
