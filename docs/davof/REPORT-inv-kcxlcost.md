@@ -314,3 +314,143 @@ Job kc_wG: K, KCXL, KW, KCXLW, RSW on D_N32 (1 rank), M1_2D_N64, D_N64 and M3_S3
 all` and `ringLinearPosDiag` on D_N64. Job kc_wT: M2_S3_pert_N64, rows K, KW, KCXL, KCXLW, RSW
 interleaved in three repeats with profiling, KW, KCXLW and RSW with `ringLinearPosDiag`, then
 M2_D_pert_N64 in single runs K, KW, KCXL, KCXLW.
+
+## Results of the second round (2026-12-13 and 2026-12-15)
+
+Library 4d50bfda (commit d95a6682, clean tree, build job 58570822). The work stopped on
+2026-12-13 after the submission of the jobs 58570848 and 58570849 (a usage limit of the agent)
+and resumed on 2026-12-15. All numbers are in `REPORT-inv-kcxlcost-tables.md`, sections 2, 5
+and 6.
+
+### Runs and what of them is used
+
+| job | name | node | content | used for |
+|---|---|---|---|---|
+| 58570848 | kc_wG | mpse0014 | gates of the library and of the key `warped` on D_N32, M1_2D_N64, D_N64, M3_S3_poly_N64, `all` on D_N64 | gates, counts |
+| 58570849 | kc_wT | mpse0014 | M2_S3_pert_N64 in three repeats, M2_D_pert_N64 in single runs | errors, counts. Not the timing: the K runs took 78.9, 184.5 and 23.4 s where 18 s is normal (other load on the node) |
+| 58638538 | kc_wT2 | mpse0020 | M2_S3_pert_N64 in three repeats | errors only. Not the timing: the node held 315 allocated cores of 384, the runs took 22 to 47 s |
+| 58639085 | kc_wT3 | mpsd0340 | M2_S3_pert_N64, rows K, KW, KCXL, KCXLW, RSW in four interleaved repeats | timing and profile of W |
+| 58639523 | kc_iD | mpsd0111 | D_N64, rows K, KCXL, R, S, RS in three interleaved repeats | timing and profile of the class (a) keys |
+| 58639524 | kc_iP | mpsd0110 | M3_S3_poly_N64, the same rows | timing and profile of the class (a) keys |
+
+The last three jobs ran on nodes that held no job at submission (Intel Xeon Platinum 8470Q,
+chosen with `-w`, not exclusive). There one row spreads by at most 0.6 % over its repeats,
+against 1 to 5 % on the loaded nodes of the first round. The repetition of the timing was not
+in the pre-registration. It repeats the pre-registered measurement of P6 and of PW3 because the
+shared nodes disturbed it. Every run of the three jobs reproduces its reference in all read-outs,
+so the digits are the same on the two processor types.
+
+### The class (a) keys on idle nodes (MEASURED, P6 again)
+
+Medians of the ratios of ExecutionTime over three interleaved repeats (minimum to maximum):
+
+| case | KCXL / K | R / KCXL | S / KCXL | RS / KCXL | RS / K |
+|---|---|---|---|---|---|
+| D_N64 | 1.0714 (1.0694 to 1.0791) | 0.9779 (0.9772 to 0.9816) | 0.9966 (0.9966 to 0.9996) | 0.9764 (0.9731 to 0.9786) | 1.0465 (1.0461 to 1.0501) |
+| M3_S3_poly_N64 | 1.1058 (1.1052 to 1.1107) | 0.9757 (0.9750 to 0.9784) | 0.9966 (0.9952 to 0.9997) | 0.9709 (0.9695 to 0.9729) | 1.0753 (1.0736 to 1.0769) |
+
+P6 holds with these numbers: RS / KCXL lies inside the predicted 0.96 to 0.99 on both cases, R
+saves 2.2 and 2.4 % (predicted 1.5 to 3.5 %), S saves 0.3 % (predicted at most 1 %), and RS is
+below KCXL in every repeat. The key S alone is not a saving that the measurement resolves on
+D_N64 (0.0 to 0.3 %). On the busiest rank it removes 0.92 and 0.94 s of boundary evaluations and
+the fit grows by 0.83 and 0.75 s: the waiting moves, as in the first round. The profile on the
+busiest rank (seconds, medians of three):
+
+| case, rank | loop K | loop KCXL | KCXL - K | first positioning | of it: loop over the cells | of it: boundary evaluations | fit, KCXL - K | loop RS - KCXL |
+|---|---|---|---|---|---|---|---|---|
+| D_N64, rank 0 | 24.09 | 25.88 | 1.78 | 2.48 | 1.40 | 1.07 | -0.41 | -0.63 |
+| M3_S3_poly_N64, rank 2 | 23.60 | 26.43 | 2.82 | 3.40 | 2.24 | 1.16 | -0.27 | -0.91 |
+| M2_S3_pert_N64, rank 7 | 16.46 | 20.72 | 4.25 | 4.76 | 3.16 | 1.59 | -0.21 | not run |
+
+The answer of the first round stands: KCXL - K is the first positioning.
+
+### Predictions of addendum W
+
+- PW0 held (MEASURED). Without the key the library 4d50bfda reproduces the main library's K
+  and KCXL in all read-outs on D_N32, M1_2D_N64, D_N64 and M3_S3_poly_N64 (1/1 run each in job
+  58570848, 3/3 more on D_N64 and M3_S3_poly_N64 in the idle-node jobs) and on M2_S3_pert_N64
+  (10/10 for K and for KCXL in three jobs).
+- PW1 held (MEASURED). `warped` flags 0 of 32768, 0 of 4096 and 0 of 262144 cells on D_N32,
+  M1_2D_N64 and D_N64 (largest deviation exactly 0), and KW, KCXLW and RSW reproduce K, KCXL and
+  KCXL there in all read-outs. On M3_S3_poly_N64 it flags 250252 of 512693 cells (largest
+  deviation 0.221 sqrt(|S_f|)). There the cuts per positioning go from 3.091 to 3.093 (first)
+  and from 3.276 to 3.283 (second) with 0.012 and 0.021 inverse quadratic steps per positioning,
+  and E_shape changes by 2.3e-14 (KW) and 4.2e-13 (KCXLW, RSW) relative.
+- PW2 held (MEASURED). On M2_S3_pert_N64 all 524288 cells are flagged (largest deviation 0.104
+  sqrt(|S_f|)). Cuts per positioning 8.526 to 5.151 (first) and 9.046 to 6.036 (second), 9.053
+  to 6.042 for K. Predicted 4.8 to 6.2. Cubic steps per positioning 6.1 to 6.2 become 1.1 to 1.2
+  with 1.9 (first) and 2.35 (second) inverse quadratic steps, bisection steps 0.36 to 0.10 and
+  0.67 to 0.43. Cuts per interface cell and step, section B included: K 10.053 to 7.042, KCXL
+  17.861 to 11.756, with R and S 10.840.
+- PW3 held (MEASURED, job 58639085, medians of four repeats, minimum to maximum). KW / K 0.8937
+  (0.8919 to 0.8999), predicted 0.88 to 0.95. KCXLW / KCXL 0.8369 (0.8362 to 0.8378), predicted
+  0.83 to 0.92. RSW / KCXL 0.8158 (0.8139 to 0.8161), predicted 0.80 to 0.90. KCXL / K 1.2422
+  (1.2392 to 1.2471), KCXLW / K 1.0393 (1.0376 to 1.0441), RSW / K 1.0137 (1.0085 to 1.0172),
+  RSW / KW 1.1325 (1.1287 to 1.1360). On rank 7 the positioning of section D falls from 3.61 to
+  2.27 s (K) and the loop of the first positioning from 3.16 to 1.89 s (KCXL).
+- PW4 falsified, and its falsifier fired on the second case (MEASURED). M2_S3_pert_N64: E_shape
+  differs by 2.69e-4 (KW) and 4.95e-4 (KCXLW, RSW) relative, predicted below 1e-5. E_mass 1.002
+  and 1.002 of the reference, E_bound 0.975 and 0.962. M2_D_pert_N64 (single runs): E_shape
+  differs by 1.16e-3 (KW) and 1.80e-2 (KCXLW), above the falsifier 1e-3. E_mass 1.293 and 1.074,
+  E_bound 0.636 and 0.676. E_shape is lower with the key in all four pairs. max alpha - 1 goes
+  from 0.00998 to 0.01540 (K) and from 0.00550 to 0.00781 (KCXL) on M2_S3_pert_N64, from 0.01096
+  to 0.01022 (K) and from 0.00635 to 0.00981 (KCXL) on M2_D_pert_N64. The differences are not
+  round-off, see the next section.
+- PW5 falsified (MEASURED, information). `all` on D_N64: cuts per positioning 2.982 to 3.057
+  (first) and 3.227 to 3.514 (second, more than 0.1), floor exits 4764 to 17716, residual max
+  2.0e-14 to 2.9e-13 of V_k, E_shape 2.13e-3 relative away from KCXL. Where the slope is the
+  area of the cut polygon the inverse quadratic step is worse than the cubic. `all` is rejected.
+
+### The positioning does not reach its tolerance on the perturbed mesh (MEASURED)
+
+Sums over all reconstructions of a run (solver logs, `positioningTol` 1e-14, `positioningMaxIter`
+30). The residual is |V(p) - alpha_k V_k| / V_k of the returned plane.
+
+| run | positionings | cuts per positioning | floor exits | maxIter exits | share of the positionings | residual max | residual mean |
+|---|---|---|---|---|---|---|---|
+| D_N64, K | 4313646 | 3.237 | 2429 | 0 | 0 | 2.1e-14 | 2.1e-15 |
+| D_N64, KCXL | 8361652 | 3.107 | 4764 | 0 | 0 | 2.0e-14 | 2.1e-15 |
+| M3_S3_poly_N64, K | 1667309 | 3.275 | 808 | 0 | 0 | 1.8e-14 | 1.7e-15 |
+| M3_S3_poly_N64, KCXL | 3282488 | 3.185 | 1609 | 9 | 0.0003 % | 3.2e-06 | 1.1e-12 |
+| M2_S3_pert_N64, K | 1869174 | 9.053 | 33296 | 64693 | 3.46 % | 3.7e-02 | 1.1e-05 |
+| M2_S3_pert_N64, KW | 1870758 | 6.042 | 1503 | 42698 | 2.28 % | 3.7e-02 | 1.1e-05 |
+| M2_S3_pert_N64, KCXL | 3580961 | 8.798 | 54400 | 102232 | 2.85 % | 3.7e-02 | 1.5e-05 |
+| M2_S3_pert_N64, KCXLW | 3581326 | 5.613 | 6625 | 54998 | 1.54 % | 3.8e-02 | 1.4e-05 |
+| M2_D_pert_N64, K | 4409584 | 8.771 | 47542 | 111707 | 2.53 % | 3.8e-02 | 5.1e-06 |
+| M2_D_pert_N64, KW | 4422099 | 5.818 | 5253 | 69513 | 1.57 % | 3.5e-02 | 5.3e-06 |
+| M2_D_pert_N64, KCXL | 8532733 | 8.753 | 96364 | 213785 | 2.51 % | 3.8e-02 | 1.0e-05 |
+| M2_D_pert_N64, KCXLW | 8535685 | 5.566 | 20453 | 101461 | 1.19 % | 3.8e-02 | 1.0e-05 |
+
+On the perturbed mesh 2.5 to 3.5 % of the positionings of the rows K and KCXL end at maxIter
+with up to 32 cuts each, and the returned plane misses the volume by up to 3.8 % of V_k. On the
+hexahedral mesh no positioning ends at maxIter and the residual stays at 2e-14. HYPOTHESIS, not
+tested: V(p) of OpenFOAM's cut jumps where the plane passes a vertex of a non-planar face,
+because the fan centre of the sub-face jumps from the average of its own points to the face
+centre, so a target volume inside the jump has no root. This is the defect that the item
+"consistent cell cut for warped faces behind a key" of the open points addresses, and it is a
+candidate reason for the mass and bound errors of all rows on the perturbed mesh (HYPOTHESIS).
+
+Consequences for W. The key changes the result on the perturbed mesh by 3e-4 to 2e-2 of E_shape
+because both iterations return planes that are not volume consistent in 1 to 3 % of the
+positionings, and they return different ones. With the key fewer positionings end at maxIter
+(3.46 to 2.28 % for K, 2.85 to 1.54 % for KCXL), the largest and the mean residual stay. The
+cuts of the maxIter exits are at most 12.1 % of the cuts of KW and 8.8 % of KCXLW. A stall exit
+that ends these positionings early would save at most that share of the positioning, which is
+1.9 % of the time loop of KW and 2.1 % of KCXLW on the busiest rank. That is at the 2 % threshold
+of the brief and it is not pursued.
+
+### Verdict
+
+- Class (a). `ringLinearExplicitCCSReuseCut` is a candidate for the row KCXL: no digit changes
+  in any run, 2.2 and 2.4 % of the ExecutionTime of KCXL saved on D_N64 and M3_S3_poly_N64.
+  `ringLinearExplicitCCSNoSync` changes no digit and saves 0.3 % (0.0 to 0.5 %). It is a
+  candidate by the rule, and its gain is at the edge of what the measurement resolves. Both
+  together: 2.4 % and 2.9 %. With both keys KCXL costs 1.047 (D_N64) and 1.075
+  (M3_S3_poly_N64) of K.
+- Class (b). W is information by my rule: PW0 and PW1 hold and the falsifier of PW3 did not
+  fire, but the falsifier of PW4 fired on M2_D_pert_N64. By the brief's criterion E_shape is
+  reproduced to 1e-10 relative on the four gate cases (identical on three, 4.2e-13 on the
+  polyhedral mesh), and that criterion does not test the key, which acts on the perturbed mesh.
+  There it saves 10.6 % (K), 16.3 % (KCXL) and 18.4 % (KCXL with R and S) of the ExecutionTime
+  and brings KCXL with R and S to 1.014 of K without the key and 1.133 of K with the key.
+- The remaining cost of KCXL over K is the method's own first positioning.
