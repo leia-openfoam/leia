@@ -30,7 +30,8 @@ import numpy as np
 MODELS = ["solverCellFootEvalFace_fp0", "solverFootEvalFace_fp0",
           "solverCellCentreInverse_fp1", "solverStabFootFace_fp1",
           # the Python arms of foot_centred_fit_test.py, when the dump carries them
-          "pyCentreFitAtFoot_fp0", "pyFootCentredFit_fp0"]
+          "pyCentreFitAtFoot_fp0", "pyFootCentredFit_fp0",
+          "pyProdCellFoot_fp0", "pyProdFootCentred_fp0"]
 
 
 def read_internal(path, ncells):

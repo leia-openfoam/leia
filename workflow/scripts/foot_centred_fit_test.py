@@ -85,6 +85,83 @@ def main():
         d = x - x0
         return val + g @ d + 0.5*d @ H @ d, g + H @ d, H
 
+    # ---- the production fit, replicated (cubicLatticeQuadraticWeightedLeastSquares) ----
+    # anchored at psi_c, constant-free 9-term basis in units of h, the 26 neighbours,
+    # squared weights 1/|d|^2 (row weights 1/|d|), fitted on psi_i - psi_c
+    nb26 = np.array([(dk, dj, di) for dk in (-1, 0, 1) for dj in (-1, 0, 1) for di in (-1, 0, 1)
+                     if (dk, dj, di) != (0, 0, 0)])
+
+    def basis9(x, y, z):
+        return np.stack([x, y, z, x*x, y*y, z*z, x*y, x*z, y*z], axis=-1)
+
+    def prod_fit(cell):
+        idx = np.array(cell) + nb26
+        D = idx[:, ::-1] - np.array(cell)[::-1]          # (dx, dy, dz) in units of h
+        f = psi[idx[:, 0], idx[:, 1], idx[:, 2]] - psi[cell]
+        M = basis9(D[:, 0].astype(float), D[:, 1].astype(float), D[:, 2].astype(float))
+        sw = 1.0/np.linalg.norm(D, axis=1)
+        c, *_ = np.linalg.lstsq(M*sw[:, None], f*sw, rcond=None)
+        g = c[:3]/h
+        H = np.array([[2*c[3], c[6], c[7]], [c[6], 2*c[4], c[8]], [c[7], c[8], 2*c[5]]])/h**2
+        return psi[cell], g, H
+
+    def closest_point(x0, val, g, H, xstart):
+        """Closest point of {P = 0} to x0, P the quadratic about x0: alternate a Newton step onto
+        the zero set with a projection of the displacement onto the local normal."""
+        x = xstart.copy()
+        for _ in range(30):
+            for _ in range(4):
+                v, gg, _ = eval_poly(x, x0, val, g, H)
+                x = x - v*gg/(gg @ gg)
+            v, gg, _ = eval_poly(x, x0, val, g, H)
+            nh = gg/np.linalg.norm(gg)
+            d = x - x0
+            xn = x0 + (d @ nh)*nh
+            if np.linalg.norm(xn - x) < 1e-12*h:
+                break
+            x = xn
+        for _ in range(4):
+            v, gg, _ = eval_poly(x, x0, val, g, H)
+            x = x - v*gg/(gg @ gg)
+        return x
+
+    blk27 = np.array([(dk, dj, di) for dk in (-1, 0, 1) for dj in (-1, 0, 1) for di in (-1, 0, 1)])
+
+    def foot_fit(xf):
+        """The same basis plus the constant, centred at xf, over the 27 cells around the cell that
+        contains xf, squared weights 1/|x_i - xf|^2 (floor 1e-6 h)."""
+        cell = np.floor(xf/h).astype(int)[::-1]
+        idx = cell + blk27
+        X = (idx[:, ::-1] + 0.5)*h - xf
+        x, y, z = X[:, 0]/h, X[:, 1]/h, X[:, 2]/h
+        M = np.concatenate([np.ones((len(x), 1)), basis9(x, y, z)], axis=1)
+        sw = 1.0/np.maximum(np.sqrt(x*x + y*y + z*z), 1e-6)
+        f = psi[idx[:, 0], idx[:, 1], idx[:, 2]]
+        c, *_ = np.linalg.lstsq(M*sw[:, None], f*sw, rcond=None)
+        g = c[1:4]/h
+        H = np.array([[2*c[4], c[7], c[8]], [c[7], 2*c[5], c[9]], [c[8], c[9], 2*c[6]]])/h**2
+        return c[0], g, H
+
+    cache2 = {}
+
+    def arms2(cell):
+        if cell in cache2:
+            return cache2[cell]
+        xc = centre(cell)
+        v0, g0, H0 = prod_fit(cell)
+        xf = closest_point(xc, v0, g0, H0, xc)
+        _, g, H = eval_poly(xf, xc, v0, g0, H0)
+        kA2 = kappa(g, H)
+        # B2: re-centre at the closest point; re-project once on the new fit
+        x0 = xf.copy()
+        for _ in range(3):
+            vb, gb, Hb = foot_fit(x0)
+            x0 = x0 - vb*gb/(gb @ gb)
+        vb, gb, Hb = foot_fit(x0)
+        kB2 = kappa(gb, Hb)
+        cache2[cell] = (kA2, kB2)
+        return cache2[cell]
+
     cache = {}
 
     def arms(cell):
@@ -124,6 +201,9 @@ def main():
         a1, a2 = arms(il), arms(ir)
         q["pyCentreFitAtFoot_fp0"] = 0.5*(a1[0] + a2[0])
         q["pyFootCentredFit_fp0"] = 0.5*(a1[1] + a2[1])
+        b1, b2 = arms2(il), arms2(ir)
+        q["pyProdCellFoot_fp0"] = 0.5*(b1[0] + b2[0])
+        q["pyProdFootCentred_fp0"] = 0.5*(b1[1] + b2[1])
         sAs += [a1[2], a2[2]]
         out.append(q)
     with open(a.dump_out, "w", newline="") as fh:
@@ -136,6 +216,9 @@ def main():
     kS = np.array([float(q["solverCellFootEvalFace_fp0"]) for q in out])
     print(f"{a.psi}: faces {len(out)}, cells {len(cache)}, foot distance mean {np.mean(sAs):.3f} h, "
           f"max {np.max(sAs):.3f} h")
+    kA2 = np.array([q["pyProdCellFoot_fp0"] for q in out], dtype=float)
+    print(f"   F0': replica A2 vs solver per cell: rms {np.sqrt(np.mean((kA2 - kS)**2)):.4f} 1/m, "
+          f"max {np.max(np.abs(kA2 - kS)):.4f} 1/m")
     print(f"   arm A vs solver per cell: mean |dk| {np.mean(np.abs(kA - kS)):.3f} 1/m, "
           f"rms {np.sqrt(np.mean((kA - kS)**2)):.3f}; arm B vs solver: rms {np.sqrt(np.mean((kB - kS)**2)):.3f}")
 

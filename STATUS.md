@@ -10764,3 +10764,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      every instant (as the cell-centre evaluation does).
    - FALSIFIED if B loses at least half of A's deficit at 2 and 3 ms: then the cause is in the
      transported psi itself, not in where the fit is evaluated.
+   RESULT (MEASURED, FE host): F0 FAILS, so no conclusion from F1. Arm A gives -0.2, -2.4, -4.0, -5.1,
+   -2.7 % of P0 at 0, 0.5, 1, 2, 3 ms against the solver's -0.2, -0.4, -2.1, -6.9, -9.4 %: the Python fit
+   (10 coefficients, weights 1/(d^2+h^2), Newton projection) is not the production fit (anchored at
+   psi_c, 9 coefficients, 26 neighbours, weights 1/d, closest point). Observation only: within the
+   replica, moving the centre to the foot (B) raises the power by 2.1, 5.2, 7.4, 5.4 % of P0, and B stays
+   within +2.7 %; B has the lowest force-weighted L2 curvature error of all deliveries at 0.5 to 2 ms.
+   RE-RUN, pre-registered before it: arm A2 = the production fit replicated exactly (anchored at psi_c,
+   the 26 neighbours, weights 1/|d|, the closest point by alternating projection); arm B2 = the same
+   weight law and basis plus the constant, centred at the closest point found by A2, over the 27 cells
+   around the cell that contains it (the anchor needs a datum, so B2 is unanchored: this is the only
+   second difference, and it is tied to the centre). F0': A2 equals the solver's per-cell column to
+   0.1 1/m rms at every state (else stop). F1': B2 stays within 2.5 % of P0 at every instant. FALSIFIED
+   if B2 loses at least half of A2's deficit at 2 and 3 ms.
