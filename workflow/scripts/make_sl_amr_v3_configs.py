@@ -552,6 +552,32 @@ within 1 % of the uniform mesh qvDeformationN256 (as at N_f = 64 and 128).""", k
 solverFootEvalFace of leiaTestFaceCurvature.csv) and the volume fraction (leiaSetFields.csv).
 PREDICTION: curvature L1 and L2 below 1e-6 relative at every N (a quadric is reproduced);
 volume fraction second order."""))
+    # static gate of the geometry fit cubicLatticeHessianFoot (2026-12-15)
+    _HF = """STATIC GATE of the geometry fit cubicLatticeHessianFoot (2026-12-15): the curvature at the foot
+point with the Hessian corrected by grad H (row solverCellFootEvalFace of leiaTestFaceCurvature.csv,
+the per-cell delivery that the coupled method uses). Base = GEOMETRY_FIT none (the method).
+PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+  S1 (signed distance, sphere and ellipsoid, T != 0): the base row converges at first order (L2
+     order 0.7 to 1.3); with cubicLatticeHessianFoot the L2 order is at least 1.8 over the ladder
+     and the L2 error at N = 128 is at least 5 times below the base. FALSIFIED if the order stays
+     below 1.5.
+  S2 (quadratic ellipsoid, T = 0 up to round-off): the row equals the base within 1e-10 relative."""
+    for name, case, prob in (
+            ("qvCurvSDSphereBase", "3Ddeformation", {"PROFILE": "signedDistance"}),
+            ("qvCurvSDSphereHF", "3Ddeformation", {"PROFILE": "signedDistance",
+                                                   "GEOMETRY_FIT": "cubicLatticeHessianFoot"}),
+            ("qvCurvSDEllipsoidBase", "ellipsoidDroplet3D", {"PROFILE": "signedDistance",
+                                                             "PSI_SURFACE": "signedDistanceEllipsoid"}),
+            ("qvCurvSDEllipsoidHF", "ellipsoidDroplet3D", {"PROFILE": "signedDistance",
+                                                           "PSI_SURFACE": "signedDistanceEllipsoid",
+                                                           "GEOMETRY_FIT": "cubicLatticeHessianFoot"}),
+            ("qvCurvEllipsoidHF", "ellipsoidDroplet3D", {"PROFILE": "quadraticEllipsoid",
+                                                         "PSI_SURFACE": "signedDistanceEllipsoid",
+                                                         "GEOMETRY_FIT": "cubicLatticeHessianFoot"})):
+        ax = dict(METHOD_SL)
+        ax.update(prob)
+        ax.update({"N_CELLS": ["32", "50", "80", "128"], "DIV": "linear", "PURGE_WRITE": "2"})
+        written.append(write(name, case, "leiaTestMeanCurvature", 1, "serial", ax, _HF))
     if check:
         bad = 0
         for path, axes in written:

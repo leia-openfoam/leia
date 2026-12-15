@@ -1,0 +1,48 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# STATIC GATE of the geometry fit cubicLatticeHessianFoot (2026-12-15): the curvature at the foot
+# point with the Hessian corrected by grad H (row solverCellFootEvalFace of leiaTestFaceCurvature.csv,
+# the per-cell delivery that the coupled method uses). Base = GEOMETRY_FIT none (the method).
+# PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+#   S1 (signed distance, sphere and ellipsoid, T != 0): the base row converges at first order (L2
+#      order 0.7 to 1.3); with cubicLatticeHessianFoot the L2 order is at least 1.8 over the ladder
+#      and the L2 error at N = 128 is at least 5 times below the base. FALSIFIED if the order stays
+#      below 1.5.
+#   S2 (quadratic ellipsoid, T = 0 up to round-off): the row equals the base within 1e-10 relative.
+# ============================================================================
+study_name: qvCurvSDSphereBase
+case: 3Ddeformation
+mesh: hex
+mode: serial
+np: 1
+solver: leiaTestMeanCurvature
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  PROFILE: ['signedDistance']
+  N_CELLS: ['32', '50', '80', '128']
+  DIV: ['linear']
+  PURGE_WRITE: ['2']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

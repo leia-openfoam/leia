@@ -70,6 +70,16 @@ levelSet
         type @!ADVECTION!@;   // eulerian | semiLagrangian
     }
 
+    // Dedicated GEOMETRY fit (2026-12-15, the static gate of cubicLatticeHessianFoot):
+    // the curvature / fitDerivatives / foot-point path uses THIS object, while
+    // semiLagrangian.reconstruction advects. none (default) = one object for both:
+    // slAdvection constructs no second fit, so the default is the behaviour without
+    // this block.
+    geometryFit
+    {
+        type    @!GEOMETRY_FIT!@;
+    }
+
     narrowBand  
     {
       type  @!NARROWBAND!@;
