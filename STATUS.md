@@ -10615,3 +10615,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    commit), qvDropOscN80SDCell (the over-damping discriminator), qvAmrTranslationUniform.
    The stationary curvature error of 1e-7 at t = 0 against 1e-11 in the static test is
    UNEXPLAINED (both use footPointTolRel 1e-6).
+12. **Supervisor decisions and the over-damping matrix** (2026-12-15): (a) version 3 waits for the
+   over-damping experiment; (b) placeholder tag `sl-amr-preprint-v3` and placeholder FigShare DOI in
+   the data availability; (c) blastAMR branch `fix/update-once-per-time-index` (e0c8e00) PUSHED to
+   github.com/tmaric/blastAMR. MEASURED before the matrix: the outer-iteration residuals of the
+   three oscillating arms are equal (median remainder after outer iteration 3: Ux 5e-9, p_rgh 1e-7;
+   step 1: Ux 1e-4, p_rgh 2e-5; the initial pressure projection gives the stationary droplet a first
+   p_rgh residual of 3e-8), so the outer loop does not distinguish the damped from the undamped arm.
+   Running (FE host, chains qv-O1..O4 from 14:36Z): qvDropOscN80CellLLV, qvDropOscN80SDLLV,
+   qvDropOscN80CellConv (residual control 1e-7, up to 30 outer iterations), qvDropOscN80CellLU; the
+   read-out is pre-registered in their headers. A separate agent builds the fixed blastAMR on
+   Lichtenberg (`blastAMR-v2606-fix`) and runs qvAmrDeformationB64 and qvAmrDeformationNoCoarseningB64
+   (report: docs/sl-amr/sl-amr-technical-report/b64-investigation.md).

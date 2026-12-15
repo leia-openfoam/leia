@@ -1950,10 +1950,15 @@ Calculations for this research were conducted on the Lichtenberg high performanc
 of the TU Darmstadt.
 
 \section*{Data availability}
-The method is developed in a publicly available git repository \citep{leia_repo} (branch
-\path{feature/slls-amr}). The adaptive mesh refinement uses blastAMR \citep{blastamr} with a
-change of six lines that updates the mesh once per time index, which the repository holds as the
-patch \path{etc/blastAMR/0001-adaptiveFvMesh-update-once-per-time-index.patch}. The script
+% PLACEHOLDERS (supervisor 2026-12-15): the release tag and the FigShare DOI are set at the release.
+The method is developed in a publicly available git repository \citep{leia_repo}, and this work
+is the release with the tag \texttt{sl-amr-preprint-v3}. The code, the configuration files, the
+input data, the output of every run and the post-processing are archived on FigShare,
+\url{https://doi.org/10.6084/m9.figshare.XXXXXXXX}. The adaptive mesh refinement uses blastAMR
+\citep{blastamr} with a change of six lines that updates the mesh once per time index, in the
+branch \path{fix/update-once-per-time-index} of the fork \url{https://github.com/tmaric/blastAMR}
+(commit \texttt{e0c8e00}), which the repository also holds as the patch
+\path{etc/blastAMR/0001-adaptiveFvMesh-update-once-per-time-index.patch}. The script
 \path{workflow/scripts/make_sl_amr_v3_configs.py} writes the configuration files of all tests
 from one definition of the method, each with the expected outcome before the run, and
 \path{workflow/scripts/make_sl_amr_v3_tables.py} generates every table from the output of the
