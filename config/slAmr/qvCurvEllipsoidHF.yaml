@@ -14,6 +14,13 @@
 #      and the L2 error at N = 128 is at least 5 times below the base. FALSIFIED if the order stays
 #      below 1.5.
 #   S2 (quadratic ellipsoid, T = 0 up to round-off): the row equals the base within 1e-10 relative.
+# RESULT (MEASURED 2026-12-15, FE host, serial, row solverCellFootEvalFace, relative L2 at
+# N = 32, 50, 80, 128): signed-distance sphere, base 1.20e-1, 7.48e-2, 4.89e-2, 3.03e-2 (orders 1.06,
+# 0.90, 1.02); cubicLatticeHessianFoot 1.99e-2, 8.45e-3, 3.57e-3, 1.36e-3 (orders 1.92, 1.83, 2.05),
+# 22 times below the base at N = 128. Signed-distance ellipsoid, base 1.71e-1 ... 4.89e-2 (orders
+# 0.73, 1.02, 0.95); corrected 9.54e-2, 3.36e-2, 1.18e-2, 5.11e-3 (orders 2.34, 2.22, 1.78), 9.6
+# times below. S1 PASS. Quadratic ellipsoid: the corrected row equals the base (qvCurvatureEllipsoid)
+# to 12 digits at every N. S2 PASS.
 # ============================================================================
 study_name: qvCurvEllipsoidHF
 case: ellipsoidDroplet3D

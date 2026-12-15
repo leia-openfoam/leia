@@ -178,6 +178,16 @@ DERIVED: both arms lose about 1.2 to 1.3 1/s with half the step, a time-discreti
 both, against a spatial excess of about 20 1/s that only the per-cell delivery has."""
 for _a in ("CellDtHalf", "SDDtHalf"):
     RESULTS[f"qvDropOscN80{_a}"] = _DTRES
+_HFS = """RESULT (MEASURED 2026-12-15, FE host, serial, row solverCellFootEvalFace, relative L2 at
+N = 32, 50, 80, 128): signed-distance sphere, base 1.20e-1, 7.48e-2, 4.89e-2, 3.03e-2 (orders 1.06,
+0.90, 1.02); cubicLatticeHessianFoot 1.99e-2, 8.45e-3, 3.57e-3, 1.36e-3 (orders 1.92, 1.83, 2.05),
+22 times below the base at N = 128. Signed-distance ellipsoid, base 1.71e-1 ... 4.89e-2 (orders
+0.73, 1.02, 0.95); corrected 9.54e-2, 3.36e-2, 1.18e-2, 5.11e-3 (orders 2.34, 2.22, 1.78), 9.6
+times below. S1 PASS. Quadratic ellipsoid: the corrected row equals the base (qvCurvatureEllipsoid)
+to 12 digits at every N. S2 PASS."""
+for _a in ("qvCurvSDSphereBase", "qvCurvSDSphereHF", "qvCurvSDEllipsoidBase", "qvCurvSDEllipsoidHF",
+           "qvCurvEllipsoidHF"):
+    RESULTS[_a] = _HFS
 for _t in ("Stat", "Osc", "Trans"):
     RESULTS[f"qvDrop{_t}N80SD"] = """RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
 printed digit (face-norm curvature error: stationary 6.16e-4, translating 1.04e-2, nine times the
