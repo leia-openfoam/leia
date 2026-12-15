@@ -395,6 +395,22 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         axes.update(extra)
         written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", axes, _EN, setfields="-alphaName alpha.water"))
+    _QPS = """THE DELIVERY SCREEN for the quadratic level set (2026-12-15, supervisor: "investigate and fix this
+for the quadratic level set function"). MEASURED before (qvDropOscN80{Cell,SD,SDCell}E): the loss is
+in the capillary force; the viscous work and the momentum loss are equal in the arms. HYPOTHESIS: the
+per-cell foot-point curvature uses the Hessian of the cell's fit at the foot point, up to 1.5 h
+from the fit centre, with an error of order s D3psi (the third derivatives of psi) that the flow
+creates in the transported psi and that depends on the history of the flow. The parallel-surface
+delivery evaluates the fit at the cell centre. This arm: quadratic level set + the parallel-surface
+delivery (cellCentreInverse, faceCurvatureSource model), no other change.
+PRE-REGISTERED READ-OUT (2026-12-15, before the run): if the evaluation away from the fit centre
+causes the over-damping, the damping rate is below 10 1/s (the signed-distance arm: 5.6). FALSIFIED
+above 20 1/s. Between: open. The level sets of the quadratic ellipsoid are not parallel, so a
+static curvature error of the parallel-surface map is expected and is NOT part of the read-out."""
+    written.append(write("qvDropOscN80QuadPS", "oscillatingDroplet3D",
+                         "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel",
+                         dict(ns("cellCentreInverse", pq), FACE_CURVATURE_SOURCE="model"), _QPS,
+                         setfields="-alphaName alpha.water"))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",
