@@ -826,7 +826,12 @@ reproduced exactly) and the Python arm B2 to 1 1/m rms on the transported states
             ("qvGateFcInertOsc", "qvGateTplOscAfter", {}, 4, "parallel"),
             ("qvGateFcInertTrans", "qvGateTplTransAfter", {}, 4, "parallel"),
             ("qvGateFcSerialOsc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeFootCentred"}, 1, "serial"),
-            ("qvGateFcNp4Osc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeFootCentred"}, 4, "parallel")):
+            ("qvGateFcNp4Osc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeFootCentred"}, 4, "parallel"),
+            # G3 CONTROL (pre-registered 2026-12-15 after G3 failed: serial and 4 ranks differ by up to
+            # 11 % in kErrL2ForceFaces with the new class): the BASE delivery serial, compared with
+            # qvGateTplOscAfter (4 ranks). If it differs at the same level, the decomposition dependence
+            # is not the new class's; if it agrees to 1e-9, the class is decomposition-dependent.
+            ("qvGateFcSerialBase", "qvGateTplOscAfter", {}, 1, "serial")):
         ax = dict({w[0]: w[1] for w in written}[os.path.join(OUT, src + ".yaml")])
         ax.update(over)
         written.append(write(name, "oscillatingDroplet3D" if "Osc" in name else "translatingDroplet3D",
