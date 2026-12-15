@@ -157,9 +157,10 @@ RESULTS["qvDropOscN80SDCell"] = """RESULT (MEASURED 2026-12-15, FE host): dampin
 distance, parallel-surface 5.6), period -6.2 %. Within 1.5 times the quadratic arm: the CURVATURE
 DELIVERY (per-cell foot point) causes the over-damping, the quadratic level set does not. PASS of
 the prediction as written."""
-for _t in ("Stat", "Osc"):
+for _t in ("Stat", "Osc", "Trans"):
     RESULTS[f"qvDrop{_t}N80SD"] = """RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
-printed digit (stationary curvature 6.16e-4 on the face norm, oscillating damping 5.6 1/s)."""
+printed digit (face-norm curvature error: stationary 6.16e-4, translating 1.04e-2, nine times the
+quadratic arm; oscillating damping 5.6 1/s)."""
 RESULTS["qvAmrTranslationUniform"] = """RESULT (MEASURED 2026-12-15, FE host): shape error at T/2 and T equal to the adapted runs
 (with and without coarsening) in every printed digit at N = 64 and 128: PASS."""
 

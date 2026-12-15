@@ -14,7 +14,8 @@
 # level-set function causes the over-damping; if it is within 1.5 times the quadratic arm
 # (26.9 1/s), the curvature delivery does. FALSIFIED if it lies between both bounds.
 # RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
-# printed digit (stationary curvature 6.16e-4 on the face norm, oscillating damping 5.6 1/s).
+# printed digit (face-norm curvature error: stationary 6.16e-4, translating 1.04e-2, nine times the
+# quadratic arm; oscillating damping 5.6 1/s).
 # ============================================================================
 study_name: qvDropOscN80SD
 case: oscillatingDroplet3D
