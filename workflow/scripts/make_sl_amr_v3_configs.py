@@ -92,7 +92,9 @@ CURVATURE = "cellFootPointEvaluatedFace"   # PROVISIONAL until the decision runs
 
 # Tokens that an arm may change (and then names in its study name).
 ARM_TOKENS = {"AMR_UNREFINE", "AMR_MAX_LEVEL", "REFINE_LEVELS", "DYNAMIC_MESH",
-              "SL_MESH_TRANSFER", "CURVATURE_EXTENSION", "FACE_CURVATURE_SOURCE", "PROFILE"}
+              "SL_MESH_TRANSFER", "CURVATURE_EXTENSION", "FACE_CURVATURE_SOURCE", "PROFILE",
+              "MOMENTUM_DIV_SCHEME", "N_OUTER_CORRECTORS", "PIMPLE_RESIDUAL_CONTROL_FILE",
+              "OUTER_U_TOL", "OUTER_P_TOL"}
 
 
 # RESULT blocks (MEASURED 2026-12-15), appended to the headers of the named studies.
@@ -306,6 +308,35 @@ level-set function causes the over-damping; if it is within 1.5 times the quadra
                          "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel",
                          ns("cellFootPointEvaluatedFace", p), _R3,
                          setfields="-alphaName alpha.water"))
+    _OSC = """THE OVER-DAMPING MATRIX (supervisor 2026-12-15: "look into the convective schemes used, it
+could be that Gauss upwind is causing overdamping"; "First time step may require many more
+iterations to recover Young-Laplace pressure ... look into the residuals"). Oscillating droplet,
+N_f = 80, the method except the named tokens. Known: quadratic + per-cell 26.9 1/s, signed distance
++ per-cell 29.4, signed distance + parallel-surface 5.6, Lamb 5.0; all with Gauss upwind and three
+outer iterations. MEASURED before the run: the outer-iteration residual histories of the three arms
+are equal (median remainder after iteration 3: Ux 5e-9, p_rgh 1e-7; step 1: Ux 1e-4, p_rgh 2e-5).
+PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+  O1/O4 (quadratic + per-cell, limitedLinearV 1 / linearUpwind gradU): if upwind causes the
+     over-damping, the damping rate falls below 10 1/s. FALSIFIED (upwind is not the cause) if it
+     stays above 20 1/s.
+  O2 (signed distance + parallel-surface, limitedLinearV 1): the control of O1; the scheme effect
+     on a correct arm. PREDICTION: within 20 % of 5.6 1/s.
+  O3 (quadratic + per-cell, upwind, outer loop converged to 1e-7 in U and p_rgh, at most 30
+     iterations): if the unconverged outer loop causes it, below 10 1/s. FALSIFIED above 20 1/s."""
+    pq = dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80")
+    psd = dict(pq, PROFILE="signedDistance")
+    for name, prob, curv, extra in (
+            ("qvDropOscN80CellLLV", pq, "cellFootPointEvaluatedFace", {"MOMENTUM_DIV_SCHEME": "limitedLinearV 1"}),
+            ("qvDropOscN80SDLLV", psd, "cellCentreInverse", {"MOMENTUM_DIV_SCHEME": "limitedLinearV 1",
+                                                              "FACE_CURVATURE_SOURCE": "model"}),
+            ("qvDropOscN80CellConv", pq, "cellFootPointEvaluatedFace",
+             {"PIMPLE_RESIDUAL_CONTROL_FILE": "residualControl.on", "N_OUTER_CORRECTORS": "30",
+              "OUTER_U_TOL": "1.0e-7", "OUTER_P_TOL": "1.0e-7"}),
+            ("qvDropOscN80CellLU", pq, "cellFootPointEvaluatedFace", {"MOMENTUM_DIV_SCHEME": "linearUpwind gradU"})):
+        axes = ns(curv, prob)
+        axes.update(extra)
+        written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", axes, _OSC, setfields="-alphaName alpha.water"))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",

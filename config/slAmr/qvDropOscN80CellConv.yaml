@@ -1,0 +1,83 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# THE OVER-DAMPING MATRIX (supervisor 2026-12-15: "look into the convective schemes used, it
+# could be that Gauss upwind is causing overdamping"; "First time step may require many more
+# iterations to recover Young-Laplace pressure ... look into the residuals"). Oscillating droplet,
+# N_f = 80, the method except the named tokens. Known: quadratic + per-cell 26.9 1/s, signed distance
+# + per-cell 29.4, signed distance + parallel-surface 5.6, Lamb 5.0; all with Gauss upwind and three
+# outer iterations. MEASURED before the run: the outer-iteration residual histories of the three arms
+# are equal (median remainder after iteration 3: Ux 5e-9, p_rgh 1e-7; step 1: Ux 1e-4, p_rgh 2e-5).
+# PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+#   O1/O4 (quadratic + per-cell, limitedLinearV 1 / linearUpwind gradU): if upwind causes the
+#      over-damping, the damping rate falls below 10 1/s. FALSIFIED (upwind is not the cause) if it
+#      stays above 20 1/s.
+#   O2 (signed distance + parallel-surface, limitedLinearV 1): the control of O1; the scheme effect
+#      on a correct arm. PREDICTION: within 20 % of 5.6 1/s.
+#   O3 (quadratic + per-cell, upwind, outer loop converged to 1e-7 in U and p_rgh, at most 30
+#      iterations): if the unconverged outer loop causes it, below 10 1/s. FALSIFIED above 20 1/s.
+# ============================================================================
+study_name: qvDropOscN80CellConv
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['30']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  N_CELLS: ['80']
+  PIMPLE_RESIDUAL_CONTROL_FILE: ['residualControl.on']
+  OUTER_U_TOL: ['1.0e-7']
+  OUTER_P_TOL: ['1.0e-7']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
