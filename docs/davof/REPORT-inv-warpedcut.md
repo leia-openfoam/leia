@@ -248,6 +248,107 @@ The printed scans show the sizes.
   for S it is reported as the cause of the mass error of both rows, with the recommendation
   to initialise phi this way on meshes with non-planar faces.
 
+
+## Addendum A: which statement of the flux integration carries the overshoot (pre-registered 2026-12-15, before the first job with the test instrument)
+
+State after the jobs 58650639 and 58650640, whose numbers stand in the results
+section. MEASURED: the fan cut removes every maxIter exit, the mass error equals
+the accumulated discrete divergence of phi, and the overshoot stays with the fan
+cut and with solenoidal phi, for KCXL and for plicRDF. The cell cut is therefore
+not the cause of the overshoot. On M2_S3_pert_N32 between 25725 and 29819
+face-steps carry more than |phi_f| dt, the largest relative excess lies between
+0.129 and 0.183, and no face does on the planar and on the polyhedral mesh.
+
+### A.1 Reading of OpenFOAM v2606 cutFaceAdvect.C (DERIVED)
+
+1. `cutFaceAdvect::timeIntegratedFaceFlux` (lines 187-331) integrates the whole
+   face when the arrival times of the interface at the face points change
+   direction 0 or 2 times around the face (lines 262-264). It decomposes the face
+   into the triangles (x_f, v_i, v_i+1) when they change direction more than
+   twice (lines 266-299). On a planar convex face the arrival time is a linear
+   function in the plane of the face, so that the second path needs a face whose
+   points do not lie in one plane, or equal times within round-off.
+2. The overload `timeIntegratedArea(fPts, pTimes, dt, magSf, Un0)` of the
+   triangle path (lines 381-517) differs from the overload of the whole face
+   (lines 639-776) in two statements.
+   D1, line 452: the initial submerged area is cut with `pTimes`. The whole-face
+   overload cuts with `-sign(Un0)*pTimes_` (line 707), and the commented lines
+   450-451 carry the same sign. For Un0 > 0 line 452 returns the area of the part
+   of the triangle that the interface has NOT reached.
+   D2, line 464: `for (const scalar timeI : order)` iterates the sort permutation
+   (the labels 0, 1, 2) as if it were the vertex times. The whole-face overload
+   reads `pTimes_[oI]` (lines 718-720). With dt < 1 no vertex time is inserted,
+   the sweep goes in one quadrilateral from the first intersection line to the
+   line at dt, and for a triangle that the interface passes completely within the
+   step the sweep between the first and the last vertex time is left out.
+3. On both paths the submerged area of a face that is cut during the step is a
+   sum of magnitudes: `mag(subFaceArea())` (lines 453, 708) and the
+   quadrilateral strips (lines 483-488, 739-746). The volume of the face is
+   phi/|S_f| times the time integral of this sum (lines 264, 287-289). On a
+   non-planar face the sum of the magnitudes can exceed |S_f| before the last
+   vertex time, by an amount of second order in the warp. No statement of
+   `timeIntegratedFaceFlux` limits the volume of a face to the interval between 0
+   and phi dt.
+
+### A.2 Hypotheses
+
+H-A: the two statements D1 and D2 cause the overshoot.
+H-B: the excess of the sum of magnitudes over |S_f| (item 3) causes it.
+Both are the flux integration on non-planar faces, both act on plicRDF as on
+DAVOF, and neither is the cell cut.
+
+### A.3 Test instrument
+
+`applications/test/wcCutFaceAdvectFix/wcCutFaceAdvectFix.C` of this branch, a
+library that is loaded with LD_PRELOAD and replaces two member functions of
+OpenFOAM's `cutFaceAdvect` (the calls in libgeometricVoF.so are bound through
+the PLT). It is not linked by leia, it changes no default, and without
+LD_PRELOAD no run sees it. Environment variable WC_TRIFIX: 0 the original
+statements, 1 D2 corrected, 2 D1 corrected, 3 both, 4 the volume of a face
+clipped to the interval between 0 and phi dt, 7 all three. It counts per path
+the faces outside that interval before the clip.
+
+### A.4 Runs
+
+1 rank: M2_S3_pert_N32 KCXL with WC_TRIFIX 0, 1, 2, 3, 4, 7, fan with 3 and 7,
+PLIC6 with 3 and 7, KCXL and fan with solenoidal phi and 7, M2_D_pert_N32 KCXL,
+fan and PLIC6 with 7, gates S3_N32 (hexahedral), D_N32 and M3_S3_poly_N32 KCXL
+with 7. 8 ranks: M2_S3_pert_N64 KCXL with 3 and 7, fan with 7, PLIC6 with 7,
+M2_D_pert_N64 KCXL, fan and PLIC6 with 7, M2_S3_pert_N64_co0.2 KCXL with 7,
+D_N64 KCXL with 7.
+
+### A.5 Predictions
+
+PA0 (gate of the instrument). M2_S3_pert_N32 KCXL with WC_TRIFIX 0 gives the
+E strings and the md5 of the bounding lines of the stored KCXL run. Falsifier:
+any difference. Then the instrument is not neutral and the test is void.
+PA1. On M2_S3_pert_N32 the triangle path is taken and carries faces above
+phi dt (count above 0 on path 2). On S3_N32 (hexahedral) and D_N32 no face of
+any path lies above phi dt by more than 1e-10 relative, and E_shape with
+WC_TRIFIX 7 equals the stored KCXL value to 1e-10 relative. Falsifier: a face
+above phi dt on a planar mesh, or a larger change of E_shape.
+PA2. With WC_TRIFIX 7 the largest max(alpha) - 1 over the run lies below 1e-6
+on M2_S3_pert_N32 and M2_S3_pert_N64 for KCXL, fan and PLIC6 (without the
+instrument 2.5e-3 to 5.5e-3). Falsifier: above 1e-4. Then face volumes above
+phi dt are not the cause of the overshoot.
+PA3 (H-A against H-B). With WC_TRIFIX 3 on M2_S3_pert_N32 KCXL, H-A predicts
+max(alpha) - 1 at least 10 times smaller than 2.62e-3, H-B predicts a fall by
+less than a factor 2. A value between the two means that both contribute.
+PA4. E_shape with WC_TRIFIX 7 lies within 2 per cent of the value of the same
+row without the instrument. Falsifier: worse by more than 2 per cent.
+PA5. E_mass with the standard phi and WC_TRIFIX 7 lies within 5 per cent of
+the value of the same row without the instrument, because the mass error is the
+accumulated divergence of phi, which the clip does not change. With solenoidal
+phi it stays below 1e-10.
+
+### A.6 Decision rule
+
+If PA2 holds, the overshoot on perturbed meshes is caused by face volumes above
+phi dt of OpenFOAM's flux integration on non-planar faces, for DAVOF and for
+plicRDF alike. The remedy then belongs in `cutFaceAdvect` or in a class of
+leia that replaces it, and whether it is reported upstream is Tomislav's
+decision. No change of leia follows from this addendum.
+
 ## Results
 
 (appended after the runs)

@@ -1,0 +1,3 @@
+wcCutFaceAdvectFix.C
+
+LIB = $(FOAM_USER_LIBBIN)/libwcCutFaceAdvectFix
