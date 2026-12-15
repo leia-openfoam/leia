@@ -100,6 +100,15 @@ class isoAdvectorScheme
         //  step's reconstruction (see the Description)
         void predictFaceFractions();
 
+        //- advectDiag (default false, print only; inv-warpedcut
+        //  2026-12-15): one ADVDIAG line per step with the volume balance
+        //  of the step (change of sum alpha V, the divergence source
+        //  dt sum_k min(alpha_k, 1) sum_f phi_f, the boundary flux), the
+        //  faces whose transported volume exceeds |phi_f| dt, and the cells
+        //  above 1 with their attribution
+        bool advectDiag_ = false;
+        void advectDiagnostics();
+
         //- The face update and the corrector after isoAdvection's step
         void afterAdvect();
 
