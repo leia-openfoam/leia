@@ -329,6 +329,7 @@ levelSet
         venkK               @!SL_VENKK!@;
         fit                 @!SL_FIT!@;
         reconstruction      @!SL_RECONSTRUCTION!@;
+        stencilBoundaryFaces @!SL_STENCIL_BOUNDARY_FACES!@;   // include | exclude | inflowOnly (rendered since 2026-12-15; default include = the code default)
 
         // Transfer of psi to a refined, unrefined or redistributed mesh (RTS
         // slMeshTransfer): none | quadraticFit. Read on a dynamic mesh only.

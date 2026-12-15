@@ -1,0 +1,53 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# A/B OF THE BOUNDARY-FACE TOKEN (2026-12-15). Until today the 3Dshear template did not render
+# SL_STENCIL_BOUNDARY_FACES, so qvShear (and qvDeformation, qvCurvatureEllipsoid) ran with the code
+# default include, not with inflowOnly of the method. Both arms N = 32, 8 processes, identical except
+# the token. PRE-REGISTERED READ-OUT: if every column of the metrics CSV is equal (compare_metrics_csv
+# --tol 0), the earlier studies stand; otherwise they are void and are re-run with the token.
+# ============================================================================
+study_name: qvShearBfInclude
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 8
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['include']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  DYNAMIC_MESH: ['staticMesh']
+  SL_MESH_TRANSFER: ['none']
+  BC: ['characteristicProfile']
+  N_CELLS: ['32']
+  END_TIME: ['3.0']
+  PROFILE: ['quadraticSphere']
+  END_REFERENCE: ['characteristic']
+  SL_RESCALE_EVENTS: ['0']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

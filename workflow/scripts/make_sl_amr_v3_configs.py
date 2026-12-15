@@ -626,11 +626,25 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         ax.update(prob)
         ax.update({"N_CELLS": ["32", "50", "80", "128"], "DIV": "linear", "PURGE_WRITE": "2"})
         written.append(write(name, case, "leiaTestMeanCurvature", 1, "serial", ax, _HF))
+    # A/B of the boundary-face token in the kinematic cases (2026-12-15): 3Dshear, 3Ddeformation and
+    # ellipsoidDroplet3D did not render SL_STENCIL_BOUNDARY_FACES before today, so their studies ran
+    # with the code default include, not with inflowOnly of METHOD_SL.
+    _BF = """A/B OF THE BOUNDARY-FACE TOKEN (2026-12-15). Until today the 3Dshear template did not render
+SL_STENCIL_BOUNDARY_FACES, so qvShear (and qvDeformation, qvCurvatureEllipsoid) ran with the code
+default include, not with inflowOnly of the method. Both arms N = 32, 8 processes, identical except
+the token. PRE-REGISTERED READ-OUT: if every column of the metrics CSV is equal (compare_metrics_csv
+--tol 0), the earlier studies stand; otherwise they are void and are re-run with the token."""
+    for name, bf in (("qvShearBfInclude", "include"), ("qvShearBfInflowOnly", "inflowOnly")):
+        sh = [w for w in written if os.path.basename(w[0]) == "qvShear.yaml"][0][1]
+        ax = dict(sh)
+        ax.update({"N_CELLS": "32", "SL_STENCIL_BOUNDARY_FACES": bf})
+        written.append(write(name, "3Dshear", "leiaSemiLagrangeLevelSetFoam", 8, "parallel", ax, _BF))
     if check:
         bad = 0
         for path, axes in written:
             for k, v in METHOD_SL.items():
-                if axes.get(k) != v and k not in ARM_TOKENS:
+                if axes.get(k) != v and k not in ARM_TOKENS \
+                        and os.path.basename(path) != "qvShearBfInclude.yaml":  # the A/B control
                     print(f"{os.path.basename(path)}: {k} = {axes.get(k)} != {v}")
                     bad += 1
         print(f"{len(written)} configs, {bad} deviations from METHOD_SL")

@@ -227,6 +227,7 @@ levelSet
         venkK               @!SL_VENKK!@;
         fit                 @!SL_FIT!@;
         reconstruction      @!SL_RECONSTRUCTION!@;
+        stencilBoundaryFaces @!SL_STENCIL_BOUNDARY_FACES!@;   // include | exclude | inflowOnly (rendered since 2026-12-15; default include = the code default)
 
         // Reconstruction stencil: point = cell-point-cell (default; required on
         // hex), face = cell-face-cell (polyhedra only -- compact, ~3-4x smaller).
