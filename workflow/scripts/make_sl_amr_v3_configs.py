@@ -188,6 +188,17 @@ to 12 digits at every N. S2 PASS."""
 for _a in ("qvCurvSDSphereBase", "qvCurvSDSphereHF", "qvCurvSDEllipsoidBase", "qvCurvSDEllipsoidHF",
            "qvCurvEllipsoidHF"):
     RESULTS[_a] = _HFS
+_ENRES = """RESULT (MEASURED 2026-12-15, FE host, 3544 steps each). E1 PASS: every column of the earlier runs
+equal (compare_metrics_csv --tol 0). E2: at t = 24.9 ms, viscous work / momentum loss (face form, in
+which the pressure does no work) / kinetic-energy peaks over three periods: quadratic + per cell
+9.1e-10 / 7.6e-10 J / fall 2.8 times; signed distance + parallel surface 1.02e-9 / 9.8e-10 J / fall
+1.15 times; signed distance + per cell 1.09e-9 / 8.9e-10 J / fall 2.9 times. The damped arms lose
+NOT more energy in the flow than the undamped arm: (b) is excluded, the excess loss is in the
+capillary force, (a). The surface energy sum |grad alpha| V is too coarse for the budget of the
+force (the total energy grows in the first 0.75 ms), so the size of (a) is the remainder. Side
+result: the momentum loss is about as large as the viscous work in every arm."""
+for _a in ("CellE", "SDE", "SDCellE"):
+    RESULTS[f"qvDropOscN80{_a}"] = _ENRES
 for _t in ("Stat", "Osc", "Trans"):
     RESULTS[f"qvDrop{_t}N80SD"] = """RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
 printed digit (face-norm curvature error: stationary 6.16e-4, translating 1.04e-2, nine times the
