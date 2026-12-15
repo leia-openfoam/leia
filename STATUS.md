@@ -10627,3 +10627,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    read-out is pre-registered in their headers. A separate agent builds the fixed blastAMR on
    Lichtenberg (`blastAMR-v2606-fix`) and runs qvAmrDeformationB64 and qvAmrDeformationNoCoarseningB64
    (report: docs/sl-amr/sl-amr-technical-report/b64-investigation.md).
+13. **The over-damping matrix** (2026-12-15, FE host, N_f = 80, 3544 steps each, read-out
+   pre-registered in the config headers). MEASURED: the damping rate of the quadratic + per-cell arm
+   is 26.9 1/s with upwind, 25.9 with limitedLinearV 1, 27.5 with linearUpwind, and 26.9 with the
+   outer loop converged to 1e-7 (4 to 10 outer iterations in 3470 steps, 74 steps at the cap of 30;
+   every printed digit equal to 3 iterations). The convection scheme and the outer loop do NOT cause
+   the over-damping. On the signed-distance + parallel-surface arm, limitedLinearV 1 lowers the rate
+   5.6 -> 4.0 1/s (upwind adds about 1.6 1/s; prediction +-20 % missed). DERIVED: the excess over
+   Lamb (39.2, 21.9, 15.0 1/s at N_f = 60, 80, 104) falls at orders 2.0 and 1.5, but dt ~ h^1.5 in
+   that ladder. Running (chains qv-T1, qv-T2 from 15:34Z): qvDropOscN80CellDtHalf and
+   qvDropOscN80SDDtHalf, the time-step discriminator (pre-registered: excess change >= 30 % = time
+   discretization, <= 10 % = spatial error of the delivery).

@@ -159,6 +159,16 @@ RESULTS["qvDropOscN80SDCell"] = """RESULT (MEASURED 2026-12-15, FE host): dampin
 distance, parallel-surface 5.6), period -6.2 %. Within 1.5 times the quadratic arm: the CURVATURE
 DELIVERY (per-cell foot point) causes the over-damping, the quadratic level set does not. PASS of
 the prediction as written."""
+_MATRIX = """RESULT (MEASURED 2026-12-15, FE host, 3544 steps each): damping rate (1/s) / period against Lamb /
+volume error: quadratic + per-cell, upwind, 3 outer 26.9 / -5.35 % / 2.45e-3; limitedLinearV 1
+25.9 / -4.97 % / 2.57e-3; linearUpwind 27.5 / -4.79 % / 2.50e-3; outer loop converged to 1e-7
+(3470 steps converged in 4 to 10 iterations, 74 steps at the cap of 30) 26.9 / -5.35 % /
+2.45e-3, the 3-iteration values in every printed digit; signed distance + parallel-surface,
+upwind 5.6 / -2.13 %, limitedLinearV 1 4.0 / -2.25 %. O1, O3, O4 FALSIFIED as causes: neither the
+convection scheme nor the outer loop moves the per-cell arm by more than 4 %. O2 MISSED its
+prediction (4.0, 29 % below 5.6): upwind adds about 1.6 1/s on the signed-distance arm."""
+for _a in ("CellLLV", "SDLLV", "CellConv", "CellLU"):
+    RESULTS[f"qvDropOscN80{_a}"] = _MATRIX
 for _t in ("Stat", "Osc", "Trans"):
     RESULTS[f"qvDrop{_t}N80SD"] = """RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
 printed digit (face-norm curvature error: stationary 6.16e-4, translating 1.04e-2, nine times the

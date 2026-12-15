@@ -1840,7 +1840,9 @@ and its volume error do not converge. On the finest mesh, its damping rate is fo
 $5\nu^-/R^2$, $\nu^- := \mu^-/\rho^-$, of \citet{lamb1932}, whereas the signed distance gave a
 rate close to it \citep{slamr_tr}. A signed distance with the same curvature at the foot point
 damps the droplet as strongly, so that the curvature delivery causes the over-damping, and the
-quadratic level-set function does not \citep{slamr_tr}. The translating droplet has $E_R$ within $2\,\%$ of the bias of the
+quadratic level-set function does not \citep{slamr_tr}. Neither a bounded second-order
+convection scheme of the momentum equation nor an outer loop that converges to $10^{-7}$ changes
+this rate by more than $4\,\%$ \citep{slamr_tr}. The translating droplet has $E_R$ within $2\,\%$ of the bias of the
 measure at $N_f \le 80$ and $42\,\%$ above it at $N_f = 104$, its volume error stops decreasing on
 the finest mesh, and its curvature error grows slightly with
 the resolution, so that the pre-registered order of at least $1.5$ is not reached. On all three

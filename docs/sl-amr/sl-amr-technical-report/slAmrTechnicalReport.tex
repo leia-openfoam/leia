@@ -334,6 +334,50 @@ against the motion of the mode. The coupled run with the exact curvature of the 
 prescribed at the faces, the well-balanced gate of this droplet, decides whether the delivery
 alone damps the oscillation.
 
+\Meas{} Two other causes are excluded by a pre-registered matrix at $N_f = 80$
+(\path{qvDropOscN80{CellLLV,SDLLV,CellConv,CellLU}}, \cref{tab:osc-matrix}). The first is the
+first-order upwind scheme of the convection term of the momentum equation. The bounded
+second-order scheme \texttt{limitedLinearV 1} and the scheme \texttt{linearUpwind} change the
+damping rate of the per-cell arm by less than $4\,\%$. On the arm with the parallel-surface
+correction, \texttt{limitedLinearV 1} lowers the rate from $5.6$ to $4.0\,\si{s^{-1}}$, so that
+the upwind scheme adds about $1.6\,\si{s^{-1}}$ there, and the pre-registered prediction of
+$\pm 20\,\%$ is missed. The second is an outer loop that does not converge. The three outer
+iterations leave a median initial residual of $5\times10^{-9}$ for $U_x$ and $10^{-7}$ for
+$p_{\mathrm{rgh}}$ in the last iteration, and the residual histories of the damped and the
+undamped arm are the same. In the first time step, three iterations leave $10^{-4}$ and
+$2\times10^{-5}$. With a residual control of $10^{-7}$ for both and at most 30 outer iterations,
+3470 of 3544 steps converge in 4 to 10 iterations, the first step in 10, and the damping rate,
+the period and the volume error are the values of three iterations in every printed digit.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The over-damping matrix of the oscillating droplet: damping rate, period against
+Lamb's and volume error at $N_f = 80$, uniform mesh, 16 processes, FE host. Only the named
+setting differs from the method.}\label{tab:osc-matrix}
+\begin{tabular}{llrrr}
+\toprule
+level set and curvature & changed setting & rate & period & volume error\\
+ & & ($\si{s^{-1}}$) & (\%) & \\
+\midrule
+quadratic, per cell & none (upwind, 3 outer iterations) & 26.9 & $-5.35$ & $2.45\times10^{-3}$\\
+quadratic, per cell & \texttt{limitedLinearV 1} & 25.9 & $-4.97$ & $2.57\times10^{-3}$\\
+quadratic, per cell & \texttt{linearUpwind} & 27.5 & $-4.79$ & $2.50\times10^{-3}$\\
+quadratic, per cell & outer loop to $10^{-7}$ & 26.9 & $-5.35$ & $2.45\times10^{-3}$\\
+signed distance, per cell & none & 29.4 & $-6.20$ & $2.63\times10^{-3}$\\
+signed distance, parallel surface & none & 5.6 & $-2.13$ & $3.23\times10^{-3}$\\
+signed distance, parallel surface & \texttt{limitedLinearV 1} & 4.0 & $-2.25$ & $3.44\times10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Der{} The excess of the damping rate of the per-cell arm over Lamb's rate is $39.2$, $21.9$
+and $15.0\,\si{s^{-1}}$ at $N_f = 60$, $80$ and $104$, which gives observed orders of $2.0$ and
+$1.5$. The excess therefore decreases with the resolution like a discretization error. Because
+the capillary time step decreases with $h^{3/2}$, this ladder does not separate the error of
+the time discretization from the spatial error of the curvature delivery. The run with half the
+time step at $N_f = 80$ (\path{qvDropOscN80{CellDtHalf,SDDtHalf}}, pre-registered) separates the
+two.
+
 \subsection{The translating droplet}
 
 \Meas{} The shape error $E_R$ of the translating droplet is within $1.5\,\%$ of the bias of the
@@ -455,8 +499,10 @@ and the reviews in \path{docs/sl-amr/sl-amr-article/agent-review/}.
 \section{Open questions and next experiments}\label{sec:next}
 
 \begin{enumerate}
-  \item \Hyp{} The oscillating droplet with the exact curvature prescribed at the faces decides
-    whether the per-cell delivery alone causes the over-damping (\cref{sec:oscillating}).
+  \item \Hyp{} The run with half the time step decides whether the over-damping is an error of the
+    time discretization or a spatial error of the curvature delivery. The oscillating droplet
+    with the exact curvature prescribed at the faces then decides whether the per-cell delivery
+    alone causes it (\cref{sec:oscillating}).
   \item \Hyp{} A record of the face-to-face variation of $\kappa_f$ in the droplets decides
     whether this variation causes the divergence of the per-face delivery
     (\cref{sec:curvature-decision}).

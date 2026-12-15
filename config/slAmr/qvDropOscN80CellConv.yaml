@@ -20,6 +20,14 @@
 #      on a correct arm. PREDICTION: within 20 % of 5.6 1/s.
 #   O3 (quadratic + per-cell, upwind, outer loop converged to 1e-7 in U and p_rgh, at most 30
 #      iterations): if the unconverged outer loop causes it, below 10 1/s. FALSIFIED above 20 1/s.
+# RESULT (MEASURED 2026-12-15, FE host, 3544 steps each): damping rate (1/s) / period against Lamb /
+# volume error: quadratic + per-cell, upwind, 3 outer 26.9 / -5.35 % / 2.45e-3; limitedLinearV 1
+# 25.9 / -4.97 % / 2.57e-3; linearUpwind 27.5 / -4.79 % / 2.50e-3; outer loop converged to 1e-7
+# (3470 steps converged in 4 to 10 iterations, 74 steps at the cap of 30) 26.9 / -5.35 % /
+# 2.45e-3, the 3-iteration values in every printed digit; signed distance + parallel-surface,
+# upwind 5.6 / -2.13 %, limitedLinearV 1 4.0 / -2.25 %. O1, O3, O4 FALSIFIED as causes: neither the
+# convection scheme nor the outer loop moves the per-cell arm by more than 4 %. O2 MISSED its
+# prediction (4.0, 29 % below 5.6): upwind adds about 1.6 1/s on the signed-distance arm.
 # ============================================================================
 study_name: qvDropOscN80CellConv
 case: oscillatingDroplet3D
