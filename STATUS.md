@@ -10805,3 +10805,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    its foot point to its neighbours; the cell that contains a foot point fits there with its own 27
    data and sends the curvature back). Both are compact and MPI-decomposable, and both are new
    infrastructure. Decision for the supervisor before any C++.
+22. **The geometry fit `cubicLatticeFootCentred`** (2026-12-15, supervisor: "build option 1 and run the
+   droplet screens"). Built as a geometry-fit class (`GEOMETRY_FIT`), because the curvature extension of
+   the coupled solver is an if chain over dictionary words and takes no new branch. The 27 lattice data
+   of every regular cell and its lattice are exchanged once per update over the cell-point-cell map; the
+   cell that contains the foot point is found in the stencil, and its 27 data are fitted about the foot
+   point (10 coefficients, weights 1/|d|). The base class gained read-only accessors only. Gates
+   (MEASURED, FE host, configs `qvGateFc*`):
+   - G0 PASSES: the rebuild is inert, every CSV of the short oscillating and translating configs equal
+     at tolerance 0.
+   - G3 FAILED on the first build (634f22b3): serial and 4 ranks 1e-4 apart from step 1 and up to 11 %
+     in the curvature error; the base delivery (control `qvGateFcSerialBaseOsc`) agrees to 2.5e-8.
+     Cause: the 27 data of a neighbour were placed with the receiving cell's lattice; the lattice frame
+     follows the point numbering of each cell. Fixed in cc7e3dce (the sender's lattice is exchanged
+     too); the defective runs are renamed `_VOID_latticeFrame_2026-12-15`. After the fix G3 PASSES:
+     8e-8 at most, the level of the base control; 0 fallbacks to the base fit on both decompositions.
+   - G1 PASSES: at t = 0 the class equals the base delivery to 6.8e-8 relative.
+   - G2 FAILS as written (1 1/m rms against the Python arm B2): 0.2, 1.2, 2.1, 1.7 1/m at 0.5 to 3 ms,
+     confined to at most 96 of 12 700 faces (cells whose foot point lies outside the cells of their
+     stencil, where the class falls back to the base fit and Python reached one cell further). The
+     capillary power and the L2 curvature error equal those of B2 to three or four digits.
+   Screens started 2026-12-15 ~23:00 UTC: `qvDrop{Osc,Stat,Trans}N80FootC` (read-outs in the headers).
