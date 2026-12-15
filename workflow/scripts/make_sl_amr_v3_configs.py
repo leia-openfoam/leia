@@ -374,6 +374,27 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         axes.update(extra)
         written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", axes, _DT, setfields="-alphaName alpha.water"))
+    _EN = """THE ENERGY RECORD of the over-damping (2026-12-15, supervisor: "implement the energy record and
+rerun"). The arms qvDropOscN80{Cell,SD,SDCell} again, on the commit with the energy columns of the
+droplet metrics (kineticEnergy, surfaceEnergy, capillaryPower{Face,Cell}, viscousDissipation and
+their time integrals). Known: the over-damping is a spatial error of the per-cell delivery (not
+the convection scheme, the outer loop or the time step).
+PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+  E1: every column of the earlier run is equal (compare_metrics_csv --tol 0, timing skipped).
+  E2: the energy lost over the first period, Delta E = E(0) - E(T_1), E = kineticEnergy +
+     surfaceEnergy, splits into the viscous work and a remainder (numerical dissipation). The
+     part of the DIFFERENCE between the per-cell arm and the parallel-surface arm that is at
+     least 50 % of it names the mechanism: (a) the remainder, with the capillary work not equal to
+     the release of surface energy: the force is not consistent with the surface energy; (b) the
+     viscous work: the force puts energy into small-scale velocity that viscosity removes."""
+    for name, prob, curv, extra in (
+            ("qvDropOscN80CellE", pq, "cellFootPointEvaluatedFace", {}),
+            ("qvDropOscN80SDE", psd, "cellCentreInverse", {"FACE_CURVATURE_SOURCE": "model"}),
+            ("qvDropOscN80SDCellE", psd, "cellFootPointEvaluatedFace", {})):
+        axes = ns(curv, prob)
+        axes.update(extra)
+        written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", axes, _EN, setfields="-alphaName alpha.water"))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",
