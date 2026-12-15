@@ -386,6 +386,52 @@ time step. This part comes from the time discretization and is common to both ar
 remaining excess of about $20\,\si{s^{-1}}$ is a spatial error that only the per-cell delivery
 has.
 
+\paragraph{The energy record} The droplet metrics write, in every step, the kinetic energy
+$E_k$, the viscous dissipation $\sum_c 2\mu_c\,\mathbf{D}_c\mathbin{:}\mathbf{D}_c V_c$, and the power of
+the capillary force in the face form
+\begin{equation}
+  P_\sigma = \sum_f \frac{G_{\sigma,f}\,F_f}{|\Sf|\,\delta_f^{-1}},
+\end{equation}
+where $G_{\sigma,f}$ is the integrated face force of the momentum equation, $F_f$ the volumetric
+face flux and $\delta_f^{-1}$ the inverse distance of the cell centers. In this form the pressure
+does no work, because $\sum_f (p_N - p_P)F_f = -\sum_c p_c \sum_{f \in c} F_f = 0$ for a
+divergence-free flux. With the time integrals $W_\sigma$ and $W_\nu$, the loss of the momentum
+discretization is $D = W_\sigma - W_\nu - \Delta E_k$. \Meas{} The three arms of
+\path{qvDropOscN80{Cell,SD,SDCell}E} reproduce their earlier runs in every column. At
+$t = 24.9$\,ms, $W_\nu$ and $D$ are $9.1\times10^{-10}$ and $7.6\times10^{-10}$\,J with the
+per-cell delivery and the quadratic level-set function, $1.02\times10^{-9}$ and
+$9.8\times10^{-10}$\,J with the signed distance and the parallel-surface correction, and
+$1.09\times10^{-9}$ and $8.9\times10^{-10}$\,J with the signed distance and the per-cell delivery.
+The peaks of $E_k$ fall by the factors $2.8$, $1.15$ and $2.9$ over three periods. The damped arms
+therefore do not lose more energy in the flow than the undamped arm, and the excess loss is in the
+capillary force: it takes more energy from the flow than the surface energy stores. In every arm
+$D$ is about as large as $W_\nu$. The diffuse surface energy $\sigma\sum_c|\nabla\alpha|_c V_c$ is too
+coarse to close the budget of the force, because the total energy grows in the first $0.75$\,ms
+with it.
+
+\paragraph{A corrected Hessian at the foot point} The per-cell delivery evaluates the curvature of
+the fitted quadratic at the foot point $\xc + \mathbf{s}$ with the Hessian $\mathbf{H}_c$ of
+the cell center. For a level-set function that is not quadratic, the Hessian at the foot point is
+$\mathbf{H}_c + \mathbf{T}\cdot\mathbf{s}$ with $\mathbf{T} = \nabla\mathbf{H}$, so that the error is of
+order $|\mathbf{s}||\mathbf{T}|$ and first order in $h$. The geometry fit
+\path{cubicLatticeHessianFoot} computes $\mathbf{T}$ from the Hessians of the neighbour fits and
+evaluates $\mathbf{H}_c + \mathbf{T}\cdot\mathbf{s}$ and $\g + \tfrac12(\mathbf{T}\cdot\mathbf{s})\cdot\mathbf{s}$
+at the foot point. The transport is not changed. \Meas{} In the static gate
+(\path{qvCurvSD*}, pre-registered), the per-cell curvature of the signed distance converges at
+first order without the correction and at second order with it, with errors at $N = 128$ that are
+$22$ (sphere) and $10$ (ellipsoid) times lower. On the quadratic ellipsoid the corrected values
+equal the uncorrected ones to $12$ digits. \Meas{} In the oscillating droplet
+(\path{qvDropOscN80{CellHF,SDCellHF}}), the over-damping disappears, but the drop gains energy:
+the peaks of $E_k$ rise, the prolate extreme at $8$\,ms is $1.33$ times the initial amplitude, and
+$W_\sigma$ is $6.6\times10^{-9}$\,J at $10$\,ms against $2.7\times10^{-9}$ (per cell) and
+$3.8\times10^{-9}$\,J (parallel surface). The mean face curvature drifts to $2077\,\si{m^{-1}}$ at
+$3.6$\,ms and its standard deviation doubles. The correction is therefore not a fix. \Der{} The
+work of the capillary force over a cycle depends on the first-order Hessian term at the foot
+point, and the correction reverses its sign. \Hyp{} The curvature at the foot point depends on
+$\ls$ away from the interface, which the flow changes with its history, and a curvature with such
+a dependence does net work over a cycle. A curvature that depends on the interface alone, such as
+the curvature of the exact shape prescribed at the faces, decides it.
+
 \subsection{The translating droplet}
 
 \Meas{} The shape error $E_R$ of the translating droplet is within $1.5\,\%$ of the bias of the
@@ -421,8 +467,11 @@ table in the pre-print come from the Lichtenberg runs of the same study. In the 
 mesh is slower than the uniform mesh of its finest cells, although it holds fewer cells.
 \Hyp{} Every step adapts the mesh, redistributes the cells and rebuilds the stencils, and at
 $N_f \le 128$ these steps cost more than the saved cells. A profile of one adapted step decides
-it. The adapted deformation flow at
-$N_f = 256$ did not run (\cref{sec:infrastructure}).
+it. \Meas{} The adapted deformation flow at $N_f = 256$ ran on Lichtenberg with the fixed blastAMR
+(report \path{b64-investigation.md}): the shape error at $T$ is $1.716$ times the uniform mesh with
+coarsening and $1.0001$ times without it, so that the ratio grows as $1.014$, $1.114$, $1.716$ over
+$N_f = 64$, $128$, $256$. Refinement alone is exact, and the defect is in $\ls$ of the cells that
+become coarse.
 
 \begin{table}[htb]
   \centering\small
