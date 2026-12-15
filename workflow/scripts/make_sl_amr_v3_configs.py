@@ -94,7 +94,7 @@ CURVATURE = "cellFootPointEvaluatedFace"   # PROVISIONAL until the decision runs
 ARM_TOKENS = {"AMR_UNREFINE", "AMR_MAX_LEVEL", "REFINE_LEVELS", "DYNAMIC_MESH",
               "SL_MESH_TRANSFER", "CURVATURE_EXTENSION", "FACE_CURVATURE_SOURCE", "PROFILE",
               "MOMENTUM_DIV_SCHEME", "N_OUTER_CORRECTORS", "PIMPLE_RESIDUAL_CONTROL_FILE",
-              "OUTER_U_TOL", "OUTER_P_TOL", "CAPILLARY_DT_COEFF"}
+              "OUTER_U_TOL", "OUTER_P_TOL", "CAPILLARY_DT_COEFF", "GEOMETRY_FIT"}
 
 
 # RESULT blocks (MEASURED 2026-12-15), appended to the headers of the named studies.
@@ -411,6 +411,21 @@ static curvature error of the parallel-surface map is expected and is NOT part o
                          "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel",
                          dict(ns("cellCentreInverse", pq), FACE_CURVATURE_SOURCE="model"), _QPS,
                          setfields="-alphaName alpha.water"))
+    _HFC = """COUPLED READ-OUT of the geometry fit cubicLatticeHessianFoot (2026-12-15), run after its static
+gate (qvCurvSD*HF). Oscillating droplet, N_f = 80, the method with the per-cell foot-point delivery
+and GEOMETRY_FIT cubicLatticeHessianFoot (the curvature at the foot point with the Hessian
+corrected by grad H; the transport is unchanged). Known: per cell without the correction 26.9 1/s
+(quadratic) and 29.4 (signed distance); parallel surface 5.6; Lamb 5.0.
+PRE-REGISTERED READ-OUT (2026-12-15, before the run):
+  C1 (quadratic): if the first-order error of the Hessian at the foot point causes the
+     over-damping, the damping rate is below 10 1/s. FALSIFIED above 20 1/s.
+  C2 (signed distance): the same thresholds.
+  Both: every step completes; the period within 3 % of Lamb's."""
+    for name, prob in (("qvDropOscN80CellHF", pq), ("qvDropOscN80SDCellHF", psd)):
+        axes = ns("cellFootPointEvaluatedFace", prob)
+        axes["GEOMETRY_FIT"] = "cubicLatticeHessianFoot"
+        written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", axes, _HFC, setfields="-alphaName alpha.water"))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",
