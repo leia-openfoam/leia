@@ -10748,3 +10748,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    RESULT (MEASURED, FE host): the gate passes; every column of every CSV is equal at tolerance 0 in the
    five cases; the banners differ only in the label of the same value ("geo_lin (default)" -> "geo_lin",
    "none (from clipToStencilBounds false)" -> "none"). No study of the pre-print is re-run.
+20. **The foot-centred fit test** (2026-12-15, pre-registered before the run). CORRECTION first: the class
+   `footAnchoredQuadraticWeightedLeastSquares` that I named as this test moves the weights of the
+   TRANSPORT fit to the departure point; its curvature queries stay on the cell-centre fit, so it does
+   not test the hypothesis. The test is done in Python on the five written states of
+   qvDropOscN80CellFields (`workflow/scripts/foot_centred_fit_test.py`). Arms, the same fit (10
+   coefficients, cells within 1.8 h of the centre, weights 1/(d^2 + h^2)), differing only in its centre:
+   A centred at the cell centre and evaluated at the foot point (the per-cell delivery), B re-centred at
+   the foot point. Scored by `axisym_reference_curvature.py` (prescribed mode-2 flow, the
+   fit-independent reference). PRE-REGISTERED READ-OUT:
+   - F0 (control of the replica): A reproduces the per-cell power error of the solver (-0.4, -2.1,
+     -6.9, -9.4 % of P0 at 0.5 to 3 ms) within 30 % of each value at 1, 2 and 3 ms; otherwise the
+     replica does not represent the delivery and no conclusion is drawn.
+   - F1: if the evaluation away from the fit centre causes the deficit, B stays within 2.5 % of P0 at
+     every instant (as the cell-centre evaluation does).
+   - FALSIFIED if B loses at least half of A's deficit at 2 and 3 ms: then the cause is in the
+     transported psi itself, not in where the fit is evaluated.

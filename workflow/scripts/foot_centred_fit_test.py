@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Foot-centred fit test of the over-damping (2026-12-15, STATUS 11.49 item 20).
+
+HYPOTHESIS under test: the per-cell foot-point curvature loses capillary power on the transported
+psi because it evaluates a quadratic fit CENTRED AT THE CELL CENTRE at the foot point, up to 1.5 h
+away, where the fit carries an error of order (grad H) . s once the flow has made psi non-quadratic.
+
+Two arms on the same written state, differing ONLY in the centre of the fit:
+  A (control)  fit centred at the cell centre x_c, the foot point found by Newton on that fit,
+               the curvature of that fit evaluated at the foot point (what the per-cell delivery does);
+  B (test)     the fit centred at the current estimate of the foot point and re-fitted there:
+               x_0 = x_c; repeat 4 times: fit at x_0, project x_0 to the zero set of that fit;
+               the curvature of the fit centred at the final foot point, at its centre.
+Both arms use the same fit: a full quadratic (10 coefficients) in (x - x_0), least squares over the
+cells with |x_i - x_0| <= 1.8 h, weights 1/(|x_i - x_0|^2 + h^2) (a diagnostic choice in mesh units,
+the same in both arms). Cells: the owner and the neighbour of every face of the per-face dump.
+The face value is the arithmetic mean of the two cells (the delivery of the per-cell model).
+
+Writes the dump with two more columns, pyCentreFitAtFoot_fp0 (A) and pyFootCentredFit_fp0 (B), for
+axisym_reference_curvature.py, which scores them against the fit-independent reference curvature.
+
+Usage: foot_centred_fit_test.py --n 80 --length 0.006 psi_file dump_in dump_out
+"""
+import argparse
+import csv
+
+import numpy as np
+
+
+def read_internal(path, ncells):
+    with open(path) as fh:
+        txt = fh.read()
+    i = txt.index("internalField")
+    start = txt.index("(", txt.index("List<", i)) + 1
+    end = txt.index("\n)\n", start)
+    return np.array(txt[start:end].split(), dtype=float)[:ncells]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n", type=int, default=80)
+    ap.add_argument("--length", type=float, default=0.006)
+    ap.add_argument("--radius", type=float, default=1.8, help="stencil radius in cells")
+    ap.add_argument("psi")
+    ap.add_argument("dump_in")
+    ap.add_argument("dump_out")
+    a = ap.parse_args()
+    n, L = a.n, a.length
+    h = L/n
+    psi = read_internal(a.psi, n**3).reshape(n, n, n)   # [k, j, i]
+
+    def centre(idx):
+        return (np.array(idx[::-1], dtype=float) + 0.5)*h     # (x, y, z) from (k, j, i)
+
+    r = int(np.ceil(a.radius)) + 1
+    off = np.array([(dk, dj, di) for dk in range(-r, r + 1) for dj in range(-r, r + 1)
+                    for di in range(-r, r + 1)])
+
+    def fit(x0):
+        """Weighted quadratic fit centred at x0: returns value, gradient, Hessian at x0."""
+        base = np.floor(x0/h - 0.5).astype(int)[::-1]       # (k, j, i) of a nearby cell
+        idx = base + off
+        ok = np.all((idx >= 0) & (idx < n), axis=1)
+        idx = idx[ok]
+        X = (idx[:, ::-1] + 0.5)*h - x0
+        d2 = np.sum(X*X, axis=1)
+        sel = d2 <= (a.radius*h)**2
+        X, idx, d2 = X[sel], idx[sel], d2[sel]
+        f = psi[idx[:, 0], idx[:, 1], idx[:, 2]]
+        x, y, z = X[:, 0]/h, X[:, 1]/h, X[:, 2]/h            # scaled for conditioning
+        M = np.stack([np.ones_like(x), x, y, z, x*x, y*y, z*z, x*y, x*z, y*z], axis=1)
+        w = 1.0/(d2/h**2 + 1.0)
+        sw = np.sqrt(w)
+        c, *_ = np.linalg.lstsq(M*sw[:, None], f*sw, rcond=None)
+        val = c[0]
+        g = np.array([c[1], c[2], c[3]])/h
+        H = np.array([[2*c[4], c[7], c[8]], [c[7], 2*c[5], c[9]], [c[8], c[9], 2*c[6]]])/h**2
+        return val, g, H
+
+    def kappa(g, H):
+        gg = g @ g
+        return (np.trace(H)*gg - g @ H @ g)/gg**1.5
+
+    def eval_poly(x, x0, val, g, H):
+        d = x - x0
+        return val + g @ d + 0.5*d @ H @ d, g + H @ d, H
+
+    cache = {}
+
+    def arms(cell):
+        if cell in cache:
+            return cache[cell]
+        xc = centre(cell)
+        # A: fit at the cell centre, Newton foot point on that fit, curvature there
+        v0, g0, H0 = fit(xc)
+        xf = xc.copy()
+        for _ in range(6):
+            v, g, H = eval_poly(xf, xc, v0, g0, H0)
+            xf = xf - v*g/(g @ g)
+        v, g, H = eval_poly(xf, xc, v0, g0, H0)
+        kA = kappa(g, H)
+        sA = np.linalg.norm(xf - xc)/h
+        # B: re-centre the fit at the foot point estimate
+        x0 = xc.copy()
+        for _ in range(4):
+            vb, gb, Hb = fit(x0)
+            x0 = x0 - vb*gb/(gb @ gb)
+        vb, gb, Hb = fit(x0)
+        kB = kappa(gb, Hb)
+        cache[cell] = (kA, kB, sA)
+        return cache[cell]
+
+    rows = list(csv.DictReader(open(a.dump_in)))
+    out = []
+    sAs = []
+    for q in rows:
+        X = np.array([float(q["x"]), float(q["y"]), float(q["z"])])
+        frac = np.abs(X/h - np.round(X/h))
+        ax = int(np.argmin(frac))
+        cl = X.copy(); cl[ax] -= 0.5*h
+        cr = X.copy(); cr[ax] += 0.5*h
+        il = tuple(np.floor(cl/h).astype(int)[::-1])
+        ir = tuple(np.floor(cr/h).astype(int)[::-1])
+        a1, a2 = arms(il), arms(ir)
+        q["pyCentreFitAtFoot_fp0"] = 0.5*(a1[0] + a2[0])
+        q["pyFootCentredFit_fp0"] = 0.5*(a1[1] + a2[1])
+        sAs += [a1[2], a2[2]]
+        out.append(q)
+    with open(a.dump_out, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(out[0].keys()))
+        w.writeheader()
+        w.writerows(out)
+    # control of the replica: arm A against the solver's per-cell delivery on the same faces
+    kA = np.array([q["pyCentreFitAtFoot_fp0"] for q in out], dtype=float)
+    kB = np.array([q["pyFootCentredFit_fp0"] for q in out], dtype=float)
+    kS = np.array([float(q["solverCellFootEvalFace_fp0"]) for q in out])
+    print(f"{a.psi}: faces {len(out)}, cells {len(cache)}, foot distance mean {np.mean(sAs):.3f} h, "
+          f"max {np.max(sAs):.3f} h")
+    print(f"   arm A vs solver per cell: mean |dk| {np.mean(np.abs(kA - kS)):.3f} 1/m, "
+          f"rms {np.sqrt(np.mean((kA - kS)**2)):.3f}; arm B vs solver: rms {np.sqrt(np.mean((kB - kS)**2)):.3f}")
+
+
+if __name__ == "__main__":
+    main()
