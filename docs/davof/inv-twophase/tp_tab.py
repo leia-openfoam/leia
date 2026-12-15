@@ -485,6 +485,51 @@ def sec_w(R, labs):
             if base is None: base = v
             else: print(f'| {l} / {labs[0]} | ' + ' | '.join((f'{a/b:.3f}' if b else '-') for a, b in zip(v, base)) + ' |')
 
+def sec_s0(R, labs):
+    labs = [l for l in labs if l in R and any(s.get('tpw') for s in R[l])]
+    if len(labs) < 2: return
+    L = math.log10
+    print('\n## Round 3: surface tension off (rows *_s0, sigma 0) against sigma 0.07, rows in pairs (reference, KCXL)\n')
+    print('Time-weighted means, KE in mJ, vThin in 1e-6 m^3. c3: final corrector iterations per step. log r0, rate: its initial residual and decades per iteration. ug: largest |U| in gas cells, mean over the steps, m/s.\n')
+    names = ['steps', 'c3', 'log r0', 'rate', 'KEg0', 'KEg1', 'KEgasPart', 'KEliqPart', 'nBand', 'nThin1', 'vThin1', 'nThin2', 'vThin2', 'ug']
+    for t0, t1 in ((0.0, 0.2), (0.2, 0.32), (0.32, 0.36), (0.36, 0.5)):
+        print(f'\n{t0:g} to {t1:g} s\n')
+        print('| row | ' + ' | '.join(names) + ' |'); print('|---|' + '---|' * len(names))
+        vals = {}
+        for l in labs:
+            T = [s for s in R[l] if s.get('tpw') and s['tph'] and t0 < s['t'] <= t1 + 1e-9 and len(s['it']) > 2 and s['res'][2] > 0 and s['fres'][2] > 0]
+            if not T: continue
+            w = sum(s['tpw']['dt'] for s in T); tw = lambda f: sum(f(s) * s['tpw']['dt'] for s in T) / w
+            v = [float(len(T)), mean([s['it'][2] for s in T]), mean([L(s['res'][2]) for s in T]),
+                 sum(L(s['res'][2]) - L(s['fres'][2]) for s in T) / max(1, sum(s['it'][2] for s in T)),
+                 1e3 * tw(lambda s: s['tpw']['KEg0']), 1e3 * tw(lambda s: s['tpw']['KEg1']), 1e3 * tw(lambda s: s['tpw']['KEgasPart']), 1e3 * tw(lambda s: s['tpw']['KEliqPart']),
+                 tw(lambda s: s['tph']['nBand']), tw(lambda s: s['tpw']['nThin1']), 1e6 * tw(lambda s: s['tpw']['vThin1']), tw(lambda s: s['tpw']['nThin2']), 1e6 * tw(lambda s: s['tpw']['vThin2']),
+                 mean([max(s['tph']['uCls'][3:7]) for s in T])]
+            vals[l] = v
+            print(f'| {l} | ' + ' | '.join(f'{x:.4g}' for x in v) + ' |')
+        for i in range(0, len(labs) - 1, 2):
+            a, b = labs[i], labs[i + 1]
+            if a in vals and b in vals:
+                print(f'| {b} / {a} (log r0: difference) | ' + ' | '.join((f'{y-x:+.3f}' if n == 'log r0' else (f'{y/x:.3f}' if x else '-')) for n, x, y in zip(names, vals[a], vals[b])) + ' |')
+        for a, b in ((labs[0], labs[2]), (labs[1], labs[3])) if len(labs) >= 4 else ():
+            if a in vals and b in vals:
+                print(f'| {b} / {a} (log r0: difference) | ' + ' | '.join((f'{y-x:+.3f}' if n == 'log r0' else (f'{y/x:.3f}' if x else '-')) for n, x, y in zip(names, vals[a], vals[b])) + ' |')
+    print('\n### Steps and largest gas speed (bin mean of the step maxima, m/s) per 0.02 s\n')
+    print('| t from | ' + ' | '.join(f'{l}: steps | {l}: ug | {l}: p_rgh it' for l in labs) + ' |'); print('|---|' + '---|' * (3 * len(labs)))
+    BB = {l: binsof([s for s in R[l] if s['tph']]) for l in labs}
+    for k in sorted(set(k for b in BB.values() for k in b)):
+        if not (0.18 - 1e-9 <= k * 0.02 < 0.5 - 1e-9): continue
+        row = []
+        for l in labs:
+            S = BB[l].get(k, [])
+            row.append(f"{len(S)} | {mean([max(s['tph']['uCls'][3:7]) for s in S]):.1f} | {sum(sum(s['it']) for s in S)}" if S else ' | | ')
+        print(f'| {k*0.02:.2f} | ' + ' | '.join(row) + ' |')
+    print('\n### Steps and p_rgh iterations to 0.5 s\n')
+    print('| row | steps to 0.26 s | 0.26 to 0.5 s | p_rgh it to 0.26 s | 0.26 to 0.5 s |'); print('|---|---|---|---|---|')
+    for l in labs:
+        A = [s for s in R[l] if s['t'] <= 0.26 + 1e-9]; B = [s for s in R[l] if 0.26 + 1e-9 < s['t'] <= 0.5 + 1e-9]
+        print(f"| {l} | {len(A)} | {len(B)} | {sum(sum(s['it']) for s in A)} | {sum(sum(s['it']) for s in B)} |")
+
 def sec_det(R, labs):
     labs = [l for l in labs if l in R]
     print('\n## The phase before the impact, per 0.02 s from 0.10 to 0.36 s (the members of one row are identical in step count until 0.30 s)\n')
@@ -534,6 +579,8 @@ def main():
     if sec == 'w':
         sec_ens(R)
         sec_w(R, list(R))
+    if sec == 's0':
+        sec_s0(R, list(R))
     if sec in ('det', 'all'):
         sec_det(R, [l for l in fo if l.endswith('_e0')] or fo[:3])
     if sec in ('cls', 'all'):

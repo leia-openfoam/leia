@@ -6,7 +6,7 @@ I=$W/inv-twophase
 cd $W || exit 1
 r=inv-twophase/runs
 OUT=$I/leia/docs/davof/REPORT-inv-twophase-tables.md
-M3=""; for t in P_m3 X_m3; do grep -q '^RESULT' $I/logs/tp_$t.*.out 2>/dev/null && M3="$M3 $t"; done
+M3=""; for t in P_m3 X_m3; do cat $I/logs/tp_${t}*.out 2>/dev/null | grep -q "^RESULT $t " && M3="$M3 $t"; done
 SP=""; for t in P_e0 P_m1 P_m2; do SP="$SP $t=$r/$t"; done
 echo "$M3" | grep -q P_m3 && SP="$SP P_m3=$r/P_m3"
 for t in X_e0 X_m1 X_m2; do SP="$SP $t=$r/$t"; done
@@ -38,6 +38,12 @@ if [ -n "$W2" ]; then
   echo; echo "# Round 2: the second read-out (addendum 2)"; echo
   python3 $I/tp_tab.py w $W2
 fi
+if [ -d $r/P_s0 ] && [ -d $r/X_s0 ]; then
+  echo; echo "# Round 3: surface tension off (addendum 3)"; echo
+  python3 $I/tp_tab.py s0 P_m3=$r/P_m3 X_w=$r/X_w P_s0=$r/P_s0 X_s0=$r/X_s0
+fi
+echo; echo "# Coarse jet: the p_rgh solves of the stored logs of rounds KCX and KC (jet_tab.py, no job)"; echo
+python3 $I/jet_tab.py JSu=roundKCX/jet/JSu JKCX=roundKCX/jet/JKCX JKC=roundKC/jet/JKC
 [ -f $I/extra_tables.md ] && cat $I/extra_tables.md
 echo
 echo "# Part 0: the stored logs of rounds KCX (DP, DKCX) and DB2 (DK), per 0.02 s (hist.py)"
