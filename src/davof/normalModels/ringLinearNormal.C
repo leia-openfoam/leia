@@ -75,6 +75,8 @@ Foam::davofNormalModels::ringLinear::ringLinear
     diagCells_(dict.getOrDefault<Switch>("ringLinearDiagCells", Switch(false))),
     diagFlip_(dict.getOrDefault<Switch>("ringLinearDiagFlip", Switch(false))),
     diagFlipAll_(dict.getOrDefault<Switch>("ringLinearDiagFlipAll", Switch(false))),
+    diagFlipCells_(dict.getOrDefault<Switch>("ringLinearDiagFlipCells", Switch(true))),
+    memberPlaneArea_(dict.getOrDefault<Switch>("ringLinearMemberPlaneArea", Switch(false))),
     zonePlus_(),
     lastPass_(0),
     countersLocal_(false),
@@ -156,6 +158,18 @@ Foam::davofNormalModels::ringLinear::ringLinear
     if (diagFlip_)
     {
         Info<< "davof: ringLinear diag flip on (one FLIPC line per cell with n . grad alpha < 0)" << endl;
+    }
+
+    if (memberPlaneArea_)
+    {
+        Info<< "davof: ringLinear member plane area on (a ring member enters the fit with the direction of its m_j and the area of its plane positioned by CCS from alpha_j)" << endl;
+        if (!(explicitCentroids_ && explicitCCS_))
+        {
+            FatalIOErrorInFunction(dict)
+                << "ringLinearMemberPlaneArea needs ringLinearExplicitCentroids"
+                << " and ringLinearExplicitCCS (the planes positioned from alpha)."
+                << exit(FatalIOError);
+        }
     }
 }
 
@@ -378,7 +392,16 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
         {
             const vector nk = exchange.getValue(normal, mapN, gblIdx);
             if (!(mag(nk) > 0)) continue;       // holds no plane
-            const vector mj = exchange.getValue(mInterface_, mapM, gblIdx);
+            // ringLinearMemberPlaneArea: the member enters with the
+            // direction of its m_j and the area |Sigma_j| of its plane
+            // positioned by CCS from alpha_j along m_j (|nk|, with
+            // ringLinearExplicitCCS), not with |m_j|
+            const vector mjT = exchange.getValue(mInterface_, mapM, gblIdx);
+            const scalar mjTMag = memberPlaneArea_ ? mag(mjT) : scalar(0);
+            const vector mj =
+                (memberPlaneArea_ && mjTMag > 0)
+              ? vector(mjT*(mag(nk)/mjTMag))
+              : mjT;
             if (sameSide_ && (mj & mk) < 0)
             {
                 skipped = true;
@@ -592,6 +615,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
         const bool all = diagFlipAll_ && mesh_.time().writeTime();
         label nPl = 0, nOpp = 0, nOppG = 0, nOppF = 0, nOppK = 0, nKeptAll = 0;
         label nOppReg = 0, nOppSl = 0, nOppMist = 0, nOppRing = 0, nGZero = 0;
+        label nOppOwn = 0;      // opposed cells whose own m_k is opposed
         scalar volLiq = 0, volMinor = 0;
         DynamicField<vector> dcs(100);
         DynamicField<scalar> das(100);
@@ -644,6 +668,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
             if (opp)
             {
                 ++nOpp;
+                if (cosMG < 0) ++nOppOwn;
                 if (br == 1) { ++nOppG; } else if (br == 2) { ++nOppF; } else { ++nOppK; }
                 if (aMinor >= 1e-3) { ++nOppReg; }
                 else if (aMinor >= 1e-6) { ++nOppSl; }
@@ -651,7 +676,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
                 volLiq += ac*Vc[celli];
                 volMinor += aMinor*Vc[celli];
             }
-            if (opp || cosR < 0 || br == 3 || all)
+            if (diagFlipCells_ && (opp || cosR < 0 || br == 3 || all))
             {
                 Pout<< "FLIPC " << mesh_.time().timeIndex() << ' ' << tNow
                     << ' ' << celli
@@ -694,6 +719,7 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
         reduce(nOppMist, sumOp<label>());
         reduce(nOppRing, sumOp<label>());
         reduce(nGZero, sumOp<label>());
+        reduce(nOppOwn, sumOp<label>());
         reduce(volLiq, sumOp<scalar>());
         reduce(volMinor, sumOp<scalar>());
         Info<< "davof: ringLinear flip: t " << tNow << " planes " << nPl
@@ -701,7 +727,8 @@ void Foam::davofNormalModels::ringLinear::fit(vectorField& n, const label pass)
             << " kept " << nOppK << " reg " << nOppReg << " sliver " << nOppSl
             << " mist " << nOppMist << " liquidVol " << volLiq
             << " minorVol " << volMinor << " oppRing " << nOppRing
-            << " gzero " << nGZero << " keptAll " << nKeptAll << endl;
+            << " gzero " << nGZero << " keptAll " << nKeptAll
+            << " ownOpp " << nOppOwn << endl;
     }
 
     n = nNew;

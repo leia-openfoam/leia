@@ -220,6 +220,24 @@ class ringLinear
         bool diagFlip_;
         bool diagFlipAll_;
 
+        //- ringLinearDiagFlipCells (default true): with ringLinearDiagFlip
+        //  the FLIPC line per cell. false leaves the one line per
+        //  reconstruction (the counts)
+        bool diagFlipCells_;
+
+        //- ringLinearMemberPlaneArea (default false, inv-flipnormal): a
+        //  ring member j enters the fit with the direction of its
+        //  transported area normal m_j = sum_f alpha_f S_f and with the
+        //  area |Sigma_j| of its plane positioned by CCS from alpha_j along
+        //  m_j (ringLinearExplicitCCS) instead of |m_j|. The weight
+        //  g_j |Sigma_j| of a member is then the interface area its volume
+        //  fraction holds, so a near-empty or near-full cell whose face
+        //  fractions overstate its interface (a face fraction of 0.1 to 0.4
+        //  next to alpha of 1e-8, measured 2026-12-15) cannot set a normal.
+        //  For face fractions cut by one plane |m_j| = |Sigma_j| and the
+        //  fit is unchanged
+        bool memberPlaneArea_;
+
         //- The cells the kept exchange pattern was set up for
         boolList zonePlus_;
 
