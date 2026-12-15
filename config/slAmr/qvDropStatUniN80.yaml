@@ -55,6 +55,7 @@ axes_override:
   CAPILLARY_FORCE_CENTRING: ['endStep']
   CAPILLARY_DT_COEFF: ['0.010861']
   PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
   CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
   DYNAMIC_MESH: ['staticMesh']
   PROFILE: ['quadraticSphere']

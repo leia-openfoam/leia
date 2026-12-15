@@ -247,6 +247,9 @@ levelSet
     //       -- the rhoLENT-style consistent flux (step 2b).
     massFlux
     {
+        // Face viscosity (decision 2026-12-15: one setting for every case, see default.parameter):
+        //   alg_lin alg_harm alg_blend | geo_lin geo_harm geo_blend
+        viscosityFaceModel  @!VISCOSITY_FACE_MODEL!@;
         type                @!MASS_FLUX!@;
         alphaFSource        @!MASS_FLUX_ALPHAF_SOURCE!@;
         // rhoLENT ONLY, inert elsewhere. Clip the auxiliary density to

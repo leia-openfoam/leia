@@ -260,6 +260,9 @@ levelSet
     //       iteration; rho is reset from Detrixhe-Aslam alpha after convergence.
     massFlux
     {
+        // Face viscosity (decision 2026-12-15: one setting for every case, see default.parameter):
+        //   alg_lin alg_harm alg_blend | geo_lin geo_harm geo_blend
+        viscosityFaceModel  @!VISCOSITY_FACE_MODEL!@;
         type                @!MASS_FLUX!@;
         // rhoLENT defaults to the symmetric owner/neighbour-plane face
         // fraction, approximating the paper's unique geometric alpha_f.

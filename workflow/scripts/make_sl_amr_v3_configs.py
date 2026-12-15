@@ -26,7 +26,9 @@ PROBLEM DATA (case, resolution, end time, velocity, boundary data of psi, the ti
 time-step study) varies per study. A comparison arm (no coarsening, one level, a uniform
 mesh, a second curvature model in the decision runs) changes exactly one named token and says
 so in its study name. --check verifies that the method tokens of every written config equal
-METHOD_SL except the named arm tokens, and exits non-zero otherwise.
+METHOD_SL (and METHOD_NS for the coupled solver) except the named arm tokens, and that the case
+renders every method token of the config (NOT_READ_BY_SOLVER lists the documented exceptions);
+it exits non-zero otherwise.
 """
 import os
 import sys
@@ -85,6 +87,19 @@ METHOD_NS = {
     "CAPILLARY_FORCE_CENTRING": "endStep",
     "CAPILLARY_DT_COEFF": "0.010861",
     "PSI_FILTER": "none",
+    # Supervisor 2026-12-15: one face viscosity for every case (cases/default.parameter).
+    "VISCOSITY_FACE_MODEL": "geo_lin",
+}
+# Method tokens that a solver does not read, so its cases need not render them (2026-12-15).
+# Every other method token of a config MUST be rendered by the case: an unrendered token is
+# silently replaced by a code default (the face viscosity of the 3D droplets until 2026-12-15).
+NOT_READ_BY_SOLVER = {
+    # the coupled solver has only the semi-Lagrangian transport
+    "leiaSemiLagrangianLevelSetTwoPhaseFoam": {"ADVECTION"},
+    # the static curvature gate transports nothing
+    "leiaTestMeanCurvature": {"SL_FOOT_INTEGRATOR", "SL_SOURCE", "SL_TRACE_VELOCITY",
+                              "FLUX_PROJECTION", "CFL"},
+    "leiaSemiLagrangeLevelSetFoam": set(),
 }
 # The two foot-point curvature models of the decision runs; CURVATURE is the adopted one.
 CURVATURE_ARMS = {"Cell": "cellFootPointEvaluatedFace", "Face": "footPointEvaluatedFace"}
@@ -754,6 +769,39 @@ the token. PRE-REGISTERED READ-OUT: if every column of the metrics CSV is equal 
         ax = dict(sh)
         ax.update({"N_CELLS": "32", "SL_STENCIL_BOUNDARY_FACES": bf})
         written.append(write(name, "3Dshear", "leiaSemiLagrangeLevelSetFoam", 8, "parallel", ax, _BF))
+    # INERTNESS GATE of the template change of 2026-12-15 (supervisor: one face viscosity, geo_lin, for
+    # every case; every method token rendered by every case). Each pair is the same config text under
+    # two names: Before runs on the templates of 4d1ad82e, After on the new templates, same binaries.
+    _TPL = """INERTNESS GATE of the template change of 2026-12-15. The 3D droplet templates now render
+VISCOSITY_FACE_MODEL (geo_lin, the new repository default and the former code default), PHASE_INDICATOR,
+SL_SCHEME, SL_LIMITER, SL_STENCIL; translatingDroplet3D also SL_CLIP, the value-bound and cone entries,
+SL_QUAD_PIVOT_TOL and SL_WRITE_FIT_ORDER; 3Dtranslation and 3DsphereRotation render SL_STENCIL. Every
+rendered value equals the code default that ran before. A short copy of the production config, 4 ranks.
+PRE-REGISTERED READ-OUT (2026-12-15, before the run): Before (templates of 4d1ad82e) and After (new
+templates) are equal in every column of every metrics CSV (compare_metrics_csv.py --tol 0, skipping the
+wall-clock columns), and the solver banners differ only in the case path and the PID. FALSIFIED by any
+difference: then every v3 study of that case is re-run with the new templates."""
+    _src = {w[0]: w[1] for w in written}
+    def _ax(name):
+        return dict(_src[os.path.join(OUT, name + ".yaml")])
+    gates = [
+        ("Osc", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam", "qvDropOscN80Cell",
+         {"N_CELLS": "48", "END_TIME": "0.0007", "WRITE_INTERVAL": "0.0007"}, "-alphaName alpha.water"),
+        ("Stat", "stationaryDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam", "qvDropStatN80Cell",
+         {"N_CELLS": "48", "END_TIME": "0.0007", "WRITE_INTERVAL": "0.0007"}, "-alphaName alpha.water"),
+        ("Trans", "translatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam", "qvDropTransN80Cell",
+         {"N_CELLS": "48", "END_TIME": "0.0007", "WRITE_INTERVAL": "0.0007"}, "-alphaName alpha.water"),
+        ("Transl", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", "qvTranslationExactNp4",
+         {"N_CELLS": "32", "END_TIME": "0.1"}, "-alphaName alpha"),
+        ("Rot", "3DsphereRotation", "leiaSemiLagrangeLevelSetFoam", "qvRotationN72",
+         {"N_CELLS": "32", "END_TIME": "0.05"}, "-alphaName alpha"),
+    ]
+    for tag, case, solver, srcname, over, sf in gates:
+        ax = _ax(srcname)
+        ax.update(over)
+        for when in ("Before", "After"):
+            written.append(write(f"qvGateTpl{tag}{when}", case, solver, 4, "parallel", ax, _TPL,
+                                 setfields=sf))
     if check:
         bad = 0
         for path, axes in written:
@@ -762,8 +810,36 @@ the token. PRE-REGISTERED READ-OUT: if every column of the metrics CSV is equal 
                         and os.path.basename(path) != "qvShearBfInclude.yaml":  # the A/B control
                     print(f"{os.path.basename(path)}: {k} = {axes.get(k)} != {v}")
                     bad += 1
-        print(f"{len(written)} configs, {bad} deviations from METHOD_SL")
-        return 1 if bad else 0
+        # the coupled solver: METHOD_NS as well
+        for path, axes in written:
+            if "TwoPhaseFoam" not in open(path).read():
+                continue
+            for k, v in METHOD_NS.items():
+                if axes.get(k) != v and k not in ARM_TOKENS:
+                    print(f"{os.path.basename(path)}: {k} = {axes.get(k)} != {v} (METHOD_NS)")
+                    bad += 1
+        # every method token must be rendered by the case (else a code default runs)
+        import glob, re
+        import yaml
+        method = set(METHOD_SL) | set(METHOD_NS) | set(METHOD_KIN) | set(METHOD_AMR) | set(METHOD_STATIC)
+        rendered = {}
+        unrendered = 0
+        for path, axes in written:
+            y = yaml.safe_load(open(path))
+            case, solver = y["case"], y["solver"]
+            if case not in rendered:
+                toks = set()
+                for f in glob.glob(os.path.join(REPO, "cases", case, "**", "*"), recursive=True):
+                    if os.path.isfile(f):
+                        toks |= set(re.findall(r"@!([A-Z0-9_]+)!@", open(f, errors="ignore").read()))
+                rendered[case] = toks
+            miss = sorted((set(axes) & method) - rendered[case] - NOT_READ_BY_SOLVER.get(solver, set()))
+            if miss:
+                print(f"{os.path.basename(path)}: case {case} does not render {miss}")
+                unrendered += 1
+        print(f"{len(written)} configs, {bad} deviations from METHOD_SL/METHOD_NS, "
+              f"{unrendered} configs with method tokens the case does not render")
+        return 1 if (bad or unrendered) else 0
     for path, _ in written:
         print(os.path.relpath(path, REPO))
     return 0

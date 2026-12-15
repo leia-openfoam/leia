@@ -138,6 +138,7 @@ levelSet
         //                                       Cheap/CPU-bound but UNSTABLE here (gradient
         //                                       injection amplifies |grad psi|). Research.
         scheme              @!SL_SCHEME!@;
+        stencil             @!SL_STENCIL!@;   // code default point
         // normalProjected only (inert for pointValue/fluxForm):
         renormalization     @!SL_RENORMALIZATION!@;   // geometric | strain | none
         offsetEngine        @!SL_OFFSET_ENGINE!@;     // rayRoot | footPoint

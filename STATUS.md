@@ -10726,3 +10726,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    1.5 h from its centre, then carries an error that is proportional to the velocity gradient, and a
    curvature error in phase with the velocity damps the mode. The next discriminator is a fit
    centred at the foot point (`footAnchoredQuadraticWeightedLeastSquares` exists) on the same states.
+19. **One method setting for every case: the audit and the face viscosity** (2026-12-15, supervisor:
+   "the same settings for the method and its models everywhere, no case-specific viscosity or temporal
+   scheme"). MEASURED (the solver banners and the rendered dictionaries of qvDrop{Osc,Stat,Trans}N80Cell):
+   the three droplet runs use the same method in every line. But the 3D droplet templates did not render
+   `VISCOSITY_FACE_MODEL`, so they ran the solver default `geo_lin`, while the 2D templates rendered the
+   repository default `alg_lin`; `translatingDroplet3D` did not render `SL_CLIP`, the value bound and its
+   cone entries, `SL_QUAD_PIVOT_TOL`, `SL_WRITE_FIT_ORDER`; `3Dtranslation` and `3DsphereRotation` did not
+   render `SL_STENCIL`; the droplet templates hard-coded the phase indicator and relied on code defaults
+   for the scheme, the slope limiter and the stencil. Every value that ran equals the method value.
+   DECIDED (supervisor): `geo_lin` for every case and as the repository default (decision-log).
+   Changes: the templates render every method token; METHOD_NS of the config generator carries the face
+   viscosity; `--check` fails when a case does not render a method token of its config
+   (NOT_READ_BY_SOLVER lists the exceptions: ADVECTION for the coupled solver, the transport tokens for
+   the static curvature gate). Inertness gate `config/slAmr/qvGateTpl{Osc,Stat,Trans,Transl,Rot}{Before,After}`
+   (pre-registered: every CSV column equal at tolerance 0); Before runs on the templates of 4d1ad82e.
+   Every 2D study before 2026-12-15 ran `alg_lin`; none is part of the pre-print.
+   Five more 2D templates (ellipseDroplet2D, osc/trans ISO/IST droplets) ran the code default `geo_lin`
+   and now render the token with the same value; they are not part of the pre-print and are NOT gated
+   until their next use.

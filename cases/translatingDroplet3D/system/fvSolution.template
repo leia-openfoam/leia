@@ -280,6 +280,9 @@ levelSet
     //       -- the rhoLENT-style consistent flux (step 2b).
     massFlux
     {
+        // Face viscosity (decision 2026-12-15: one setting for every case, see default.parameter):
+        //   alg_lin alg_harm alg_blend | geo_lin geo_harm geo_blend
+        viscosityFaceModel  @!VISCOSITY_FACE_MODEL!@;
         type                @!MASS_FLUX!@;   // interpolatedDensity | geometricFaceDensity
         // alpha_f from the UPWIND (donor) cell's level-set plane -- the phase
         // composition the flux carries through the face (consistent + stable).
@@ -405,7 +408,7 @@ levelSet
 
     phaseIndicator
     {
-        type    detrixheAslam;
+        type    @!PHASE_INDICATOR!@;
     }
 
     // SDPLS source (S = f_nl(psi^n) psi, vanishes identically on psi = 0).
@@ -570,10 +573,28 @@ levelSet
         //   extension : reconstruct(phiExt) of the velocityExtension model, so the
         //               extension enters the trace. Needs traceVelocity projectedFlux.
         traceFlux           @!SL_TRACE_FLUX!@;
+        scheme              @!SL_SCHEME!@;   // code default pointValue
+        slopeLimiter        @!SL_LIMITER!@;   // code default none
+        stencil             @!SL_STENCIL!@;   // code default point
         CFLmax              0.5;
         limitSlope          false;
-        clipToStencilBounds false;
+        clipToStencilBounds @!SL_CLIP!@;   // quasi-monotone clip of the reconstructed value to the stencil bounds (see default.parameter)
+        clipRegion @!SL_CLIP_REGION!@;   // all | outsideBand -- WHERE the clip may act (see default.parameter)
+        clipKeepExtrema @!SL_CLIP_KEEP_EXTREMA!@;   // exempt a cell whose psi is already its stencil's extremum (see default.parameter)
+        // The bound on the reconstructed value is a runtime-selected model.
+        // fromClipSwitch (the default) follows clipToStencilBounds, so this
+        // block is inert until a study overrides SL_VALUE_BOUND. The three
+        // cone entries are read by valueBound lipschitzCone only.
+        // See cases/default.parameter and workflow/README.md.
+        valueBound          @!SL_VALUE_BOUND!@;
+        lipschitzMode       @!SL_CONE_L_MODE!@;
+        lipschitzConstant   @!SL_CONE_L!@;
+        onInadmissible      @!SL_CONE_INADMISSIBLE!@;
         curvatureNewtonIters 3;
+        // geometric admissibility of the quadratic fit (see default.parameter
+        // SL_QUAD_PIVOT_TOL); 0 reproduces the pre-2026-09-05 behaviour
+        quadraticPivotTol   @!SL_QUAD_PIVOT_TOL!@;
+        writeFitOrder       @!SL_WRITE_FIT_ORDER!@;
 
         // ---- scalar source after the characteristic step (RTS slSource) ----
         // D_t psi = psi*F, applied as psi <- psi*exp(dt*F) in the band

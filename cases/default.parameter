@@ -942,7 +942,12 @@ MASS_FLUX_ALPHAF_SOURCE donorPlane;
 //
 // harmonic and normalBlend are both worse than linear everywhere here, so the
 // series/parallel argument for them does not describe what this discretisation needs.
-VISCOSITY_FACE_MODEL alg_lin;
+// DECISION (supervisor, 2026-12-15): geo_lin is the method setting for EVERY case, the
+// value every 3D droplet study of the pre-print ran with (then as the solver's code default,
+// because the 3D templates did not render this token). The measurement above (2D translating
+// droplet, alg_lin best) stands as a record; every 2D study before 2026-12-15 ran alg_lin.
+// One method setting for all cases outweighs it (decision-log 2026-12-15).
+VISCOSITY_FACE_MODEL geo_lin;
 
 // rhoLENT ONLY (inert for every other mass-flux model, which solve no density
 // equation). Clip the auxiliary density to [rho2, rho1] immediately after the

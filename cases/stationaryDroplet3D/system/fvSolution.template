@@ -274,6 +274,9 @@ levelSet
     //       -- the rhoLENT-style consistent flux (step 2b).
     massFlux
     {
+        // Face viscosity (decision 2026-12-15: one setting for every case, see default.parameter):
+        //   alg_lin alg_harm alg_blend | geo_lin geo_harm geo_blend
+        viscosityFaceModel  @!VISCOSITY_FACE_MODEL!@;
         type                @!MASS_FLUX!@;   // interpolatedDensity | geometricFaceDensity
         // alpha_f from the UPWIND (donor) cell's level-set plane -- the phase
         // composition the flux carries through the face (consistent + stable).
@@ -394,7 +397,7 @@ levelSet
 
     phaseIndicator
     {
-        type    detrixheAslam;
+        type    @!PHASE_INDICATOR!@;
     }
 
     // SDPLS source (S = f_nl(psi^n) psi, vanishes identically on psi = 0).
@@ -558,6 +561,9 @@ levelSet
         //   extension : reconstruct(phiExt) of the velocityExtension model, so the
         //               extension enters the trace. Needs traceVelocity projectedFlux.
         traceFlux           @!SL_TRACE_FLUX!@;
+        scheme              @!SL_SCHEME!@;   // code default pointValue
+        slopeLimiter        @!SL_LIMITER!@;   // code default none
+        stencil             @!SL_STENCIL!@;   // code default point
         CFLmax              0.5;
         limitSlope          false;
         clipToStencilBounds @!SL_CLIP!@;   // quasi-monotone clip of the reconstructed value to the stencil bounds (see default.parameter)
