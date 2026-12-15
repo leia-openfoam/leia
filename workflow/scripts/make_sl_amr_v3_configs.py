@@ -199,6 +199,18 @@ force (the total energy grows in the first 0.75 ms), so the size of (a) is the r
 result: the momentum loss is about as large as the viscous work in every arm."""
 for _a in ("CellE", "SDE", "SDCellE"):
     RESULTS[f"qvDropOscN80{_a}"] = _ENRES
+RESULTS["qvShearBfInclude"] = RESULTS["qvShearBfInflowOnly"] = """RESULT (MEASURED 2026-12-15, FE host): every
+column of the metrics CSV equal (compare_metrics_csv --tol 0), although inflowOnly dropped 8836
+boundary-face entries from 1024 cells. The wall-tensor reconstruction does not read those entries
+(its wall cells use the tensor interpolant). The earlier studies on 3Dshear stand; 3Ddeformation and
+ellipsoidDroplet3D use the same class (DERIVED: they stand too)."""
+_HFCR = """RESULT (MEASURED 2026-12-15, FE host, partial: to 10 ms): the over-damping is gone, but the
+drop GAINS energy: kinetic-energy peaks 3.62e-9 -> 3.72e-9 J (quadratic), the prolate extreme at 8 ms
+is +1.33 a0; capillary work 6.6e-9 J at 10 ms (per cell 2.7e-9, signed distance + parallel surface
+3.8e-9); the mean face curvature drifts to 2077 at 3.6 ms (per cell 2009) and its standard deviation
+doubles. C1 and C2 FAIL as a fix (energy growth). The capillary work over a cycle depends on the
+first-order Hessian term at the foot point, and the correction reverses its sign."""
+RESULTS["qvDropOscN80CellHF"] = RESULTS["qvDropOscN80SDCellHF"] = _HFCR
 for _t in ("Stat", "Osc", "Trans"):
     RESULTS[f"qvDrop{_t}N80SD"] = """RESULT (MEASURED 2026-12-15, FE host): the same values as dropDec*AmrWall (2026-12-12) in every
 printed digit (face-norm curvature error: stationary 6.16e-4, translating 1.04e-2, nine times the

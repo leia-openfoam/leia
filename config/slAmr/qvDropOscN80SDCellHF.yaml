@@ -15,6 +15,12 @@
 #      over-damping, the damping rate is below 10 1/s. FALSIFIED above 20 1/s.
 #   C2 (signed distance): the same thresholds.
 #   Both: every step completes; the period within 3 % of Lamb's.
+# RESULT (MEASURED 2026-12-15, FE host, partial: to 10 ms): the over-damping is gone, but the
+# drop GAINS energy: kinetic-energy peaks 3.62e-9 -> 3.72e-9 J (quadratic), the prolate extreme at 8 ms
+# is +1.33 a0; capillary work 6.6e-9 J at 10 ms (per cell 2.7e-9, signed distance + parallel surface
+# 3.8e-9); the mean face curvature drifts to 2077 at 3.6 ms (per cell 2009) and its standard deviation
+# doubles. C1 and C2 FAIL as a fix (energy growth). The capillary work over a cycle depends on the
+# first-order Hessian term at the foot point, and the correction reverses its sign.
 # ============================================================================
 study_name: qvDropOscN80SDCellHF
 case: oscillatingDroplet3D

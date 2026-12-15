@@ -10,6 +10,11 @@
 # default include, not with inflowOnly of the method. Both arms N = 32, 8 processes, identical except
 # the token. PRE-REGISTERED READ-OUT: if every column of the metrics CSV is equal (compare_metrics_csv
 # --tol 0), the earlier studies stand; otherwise they are void and are re-run with the token.
+# RESULT (MEASURED 2026-12-15, FE host): every
+# column of the metrics CSV equal (compare_metrics_csv --tol 0), although inflowOnly dropped 8836
+# boundary-face entries from 1024 cells. The wall-tensor reconstruction does not read those entries
+# (its wall cells use the tensor interpolant). The earlier studies on 3Dshear stand; 3Ddeformation and
+# ellipsoidDroplet3D use the same class (DERIVED: they stand too).
 # ============================================================================
 study_name: qvShearBfInclude
 case: 3Dshear
