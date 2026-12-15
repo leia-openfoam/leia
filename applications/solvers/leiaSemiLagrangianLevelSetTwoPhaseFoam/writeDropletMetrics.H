@@ -534,6 +534,74 @@
             divUBandL2*hCell*runTime.deltaTValue()/max(hCell, VSMALL);
     }
 
+    // ---- ENERGY RECORD (2026-12-15). The continuous energy balance of the droplet is
+    //   d/dt (E_kin + sigma A) = - int 2 mu D:D dV,  and  int f_sigma.u dV = - sigma dA/dt.
+    // The columns give every term in a discrete form, so that the post-processing finds
+    // (i) the numerical dissipation E_kin + sigma A + viscousWork - const, and (ii) the
+    // work of the capillary force against the release of surface energy. A is the
+    // diffuse area sum |grad alpha| V. The capillary power is evaluated with the force
+    // flux G_f that the momentum equation uses (fSigma->faceSurfaceTensionForceFlux,
+    // as in the driver split above) in two forms: the face form G_f phi_f /(|Sf|
+    // deltaCoeff_f), and the cell form sum V reconstruct(G).U. The viscous dissipation
+    // uses the cell viscosity mixture.mu(). Read-only: every rank calls every reduction.
+    scalar kineticEnergyTotal = 0, surfaceEnergy = 0;
+    scalar capillaryPowerFace = 0, capillaryPowerCell = 0, viscousDissipation = 0;
+    {
+        const surfaceScalarField GE(fSigma->faceSurfaceTensionForceFlux());
+        const scalarField& Gi = GE.primitiveField();
+        const scalarField& phiI = phi.primitiveField();
+        const scalarField& aI = mesh.magSf().primitiveField();
+        const scalarField& dcI = mesh.deltaCoeffs().primitiveField();
+        forAll(Gi, f)
+        {
+            capillaryPowerFace += Gi[f]*phiI[f]/(aI[f]*dcI[f]);
+        }
+        forAll(mesh.boundary(), patchi)
+        {
+            const fvPatch& fvp = mesh.boundary()[patchi];
+            if
+            (
+                !isA<processorFvPatch>(fvp)
+             || !refCast<const processorFvPatch>(fvp).procPolyPatch().owner()
+            )
+            {
+                continue;
+            }
+            const scalarField& GP = GE.boundaryField()[patchi];
+            const scalarField& phiP = phi.boundaryField()[patchi];
+            const scalarField& aP = mesh.magSf().boundaryField()[patchi];
+            const scalarField& dcP = mesh.deltaCoeffs().boundaryField()[patchi];
+            forAll(GP, i)
+            {
+                capillaryPowerFace += GP[i]*phiP[i]/(aP[i]*dcP[i]);
+            }
+        }
+
+        const volVectorField fCell(fvc::reconstruct(GE));
+        const volVectorField gradAlphaE(fvc::grad(alpha1));
+        const volTensorField gradUE(fvc::grad(U));
+        const volScalarField muE(mixture.mu());
+        const scalarField& Vc = mesh.V();
+        forAll(Vc, c)
+        {
+            kineticEnergyTotal += 0.5*Vc[c]*rho[c]*magSqr(U[c]);
+            surfaceEnergy += Vc[c]*mag(gradAlphaE[c]);
+            capillaryPowerCell += Vc[c]*(fCell[c] & U[c]);
+            const symmTensor D(symm(gradUE[c]));
+            viscousDissipation += 2*muE[c]*Vc[c]*(D && D);
+        }
+        reduce(capillaryPowerFace, sumOp<scalar>());
+        reduce(kineticEnergyTotal, sumOp<scalar>());
+        reduce(surfaceEnergy, sumOp<scalar>());
+        reduce(capillaryPowerCell, sumOp<scalar>());
+        reduce(viscousDissipation, sumOp<scalar>());
+        surfaceEnergy *= dropletSigma;
+        const scalar dtE = runTime.deltaTValue();
+        capillaryWorkFaceAccum += capillaryPowerFace*dtE;
+        capillaryWorkCellAccum += capillaryPowerCell*dtE;
+        viscousWorkAccum += viscousDissipation*dtE;
+    }
+
     if (Pstream::master())
     {
         dropletFilePtr()
@@ -577,6 +645,10 @@
             << spuriousDispPerStepOverH << ','
             << gradPsiL2ErrorDistBand << ','
             << forceFaceStats[2] << ',' << forceFaceStats[0] << ','
-            << forceFaceStats[1] << nl;
+            << forceFaceStats[1] << ','
+            << kineticEnergyTotal << ',' << surfaceEnergy << ','
+            << capillaryPowerFace << ',' << capillaryPowerCell << ','
+            << viscousDissipation << ',' << capillaryWorkFaceAccum << ','
+            << capillaryWorkCellAccum << ',' << viscousWorkAccum << nl;
     }
 }

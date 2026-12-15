@@ -63,6 +63,18 @@ reduce(dropletInitialPhaseVolume, sumOp<scalar>());
 
 scalar capillaryResidualWorkAccum = 0;
 
+// ENERGY RECORD (2026-12-15): running time integrals of the capillary power (face and
+// cell form) and of the viscous dissipation, and sigma for the surface energy.
+scalar capillaryWorkFaceAccum = 0;
+scalar capillaryWorkCellAccum = 0;
+scalar viscousWorkAccum = 0;
+const scalar dropletSigma =
+    dimensionedScalar
+    (
+        "sigma", dimMass/sqr(dimTime),
+        mesh.lookupObject<IOdictionary>("transportProperties")
+    ).value();
+
 autoPtr<OFstream> dropletFilePtr;
 if (Pstream::master())
 {
@@ -140,5 +152,12 @@ if (Pstream::master())
         // foot-point deliveries, else the interpolate of kappa), |Sf|-weighted over the
         // CSF-active faces: L2 error against the exact curvature, mean, standard
         // deviation (2026-12-15).
-        << "kErrL2ForceFaces,kappaMeanForceFaces,kappaStdDevForceFaces" << nl;
+        << "kErrL2ForceFaces,kappaMeanForceFaces,kappaStdDevForceFaces,"
+        // The energy record (2026-12-15, writeDropletMetrics.H): total kinetic energy,
+        // surface energy sigma*sum|grad alpha|V, capillary power in the face form
+        // sum G_f phi_f/(|Sf| deltaCoeff_f) and in the cell form sum V reconstruct(G).U,
+        // viscous dissipation sum 2 mu D:D V, and the running time integrals of the
+        // three powers.
+        << "kineticEnergy,surfaceEnergy,capillaryPowerFace,capillaryPowerCell,"
+        << "viscousDissipation,capillaryWorkFace,capillaryWorkCell,viscousWork" << nl;
 }
