@@ -489,6 +489,17 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         _ax = dict(ns("cellCentreInverse", dict(prob, N_CELLS="80")), FACE_CURVATURE_SOURCE="model")
         written.append(write(f"qvDrop{tag}N80QuadPS", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", _ax, _QPS2, setfields="-alphaName alpha.water"))
+    _QPS3 = """LADDER of the oscillating droplet with the quadratic level set and the parallel-surface delivery
+(2026-12-15): rungs N_f = 60 and 104 on the adapted mesh, as qvDropOscAmrN{60,104} of the per-cell
+delivery; N_f = 80 is qvDropOscN80QuadPS. Known (per cell): 44.2, 26.9, 20.0 1/s.
+PRE-REGISTERED READ-OUT (2026-12-15, before the run): the damping rate is within 50 % of Lamb's 5.0
+1/s on every rung (2.5 to 7.5 1/s); the period within 3 % of Lamb's on every rung."""
+    for n in ("60", "104"):
+        _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS=n),
+                      adapted=True), FACE_CURVATURE_SOURCE="model")
+        written.append(write(f"qvDropOscAmrN{n}QuadPS", "oscillatingDroplet3D",
+                             "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _QPS3,
+                             setfields="-alphaName alpha.water", runtime=900))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",
