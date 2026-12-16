@@ -64,6 +64,7 @@ def main():
     ap.add_argument("--dump-in", default="dumpTraj.csv")
     ap.add_argument("--dump-out", default="dumpSLV.csv")
     ap.add_argument("--margin", type=float, default=0.6e-3, help="box half-width beyond the largest semi-axis")
+    ap.add_argument("--velocity", default="U", choices=["U", "phi"], help="U, or reconstruct(phi) as the solver's trace")
     a = ap.parse_args()
     n, L, dt = a.n, a.length, a.dt
     h = L/n
@@ -78,7 +79,7 @@ def main():
     print(f"box: cells {lo}..{hi - 1} ({m}^3 = {m**3})")
     U, GU = [], []
     for t in wtimes:
-        u = tvt.read_field(os.path.join(a.case, t, "U"), nc, 3).reshape(n, n, n, 3)
+        u = tvt.read_velocity(a.case, t, n, h, a.velocity)
         gr = np.zeros((n, n, n, 3, 3))
         for comp in range(3):
             dz, dy, dx = np.gradient(u[..., comp], h)

@@ -10965,3 +10965,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    written psi than the characteristic solution is, and its fit-based map reproduces pyLsf1 within
    1 %-point) and H2 (SUPPORTED within 2.5 % at every state with an L2 not above pyLsf1's; FALSIFIED within
    1.5 %-points of pyLsf1 at 2 and 3 ms).
+   FIRST RUN, trace velocity U (MEASURED 2026-12-17): E1 FAILS, so the test arm is NOT READ. The emulated psi
+   departs from the written psi by 0.0079, 0.0173, 0.0271, 0.0291 h at 0.5 to 3 ms, more than the
+   characteristic solution does, and the fit-based map on it gives -11.9, -23.6, -11.4, -4.0 % of the
+   initial power (L2 up to 1.2e-1) against +0.10, -1.09, -4.26, -5.34 on the written psi. The emulated psi
+   is much rougher than the solver's (the fit's Delta_s V of it is 1.7 to 2.3 times the written one).
+   The likely cause: the solver traces with reconstruct(phi) (`traceVelocity projectedFlux`), the emulator
+   with the cell-centred U, which carries more of the grid-scale force imbalance. Item 26 also used U, so
+   its conclusion holds for U only. Both tests are re-run with reconstruct(phi) (on the uniform hex mesh:
+   u_x = (phi_west + phi_east)/(2 h^2)), the read-out unchanged. Report of the first run:
+   `docs/sl-amr/sl-amr-technical-report/data/figures/sl_transported_v_U_static_power_report.txt`.

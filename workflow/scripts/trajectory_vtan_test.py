@@ -79,6 +79,38 @@ def read_field(path, ncells, ncomp):
         else np.array(body.split(), dtype=float)[:ncells]
 
 
+def read_labels(path):
+    with open(path) as fh:
+        txt = fh.read()
+    m = re.compile(r"\n(\d+)\s*\n\(").search(txt)
+    nl = int(m.group(1))
+    return np.array(txt[m.end():].split(None, nl)[:nl], dtype=np.int64)
+
+
+def read_velocity(case, t, n, h, mode, mesh_cache={}):
+    """The trace velocity at the cell centres, array [k, j, i, 3]. mode U: the written cell velocity.
+    mode phi: fvc::reconstruct(phi) of the solver's projectedFlux trace; on the uniform hex mesh of a single
+    blockMesh block it is u_x = (phi_west + phi_east)/(2 h^2), likewise for y and z (owner < neighbour, so the
+    face normal of an internal face points in +x, +y or +z)."""
+    nc = n**3
+    if mode == "U":
+        return read_field(os.path.join(case, t, "U"), nc, 3).reshape(n, n, n, 3)
+    if "own" not in mesh_cache:
+        own = read_labels(os.path.join(case, "constant", "polyMesh", "owner"))
+        nei = read_labels(os.path.join(case, "constant", "polyMesh", "neighbour"))
+        mesh_cache["own"], mesh_cache["nei"] = own[:len(nei)], nei
+    own, nei = mesh_cache["own"], mesh_cache["nei"]
+    phi = read_field(os.path.join(case, t, "phi"), len(nei), 1)
+    u = np.zeros((nc, 3))
+    cnt = np.zeros((nc, 3))
+    for comp, step in enumerate((1, n, n*n)):
+        sel = (nei - own) == step
+        np.add.at(u[:, comp], own[sel], phi[sel]); np.add.at(cnt[:, comp], own[sel], 1)
+        np.add.at(u[:, comp], nei[sel], phi[sel]); np.add.at(cnt[:, comp], nei[sel], 1)
+    u = u/np.maximum(cnt, 1)/h**2
+    return u.reshape(n, n, n, 3)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=80)
@@ -90,6 +122,7 @@ def main():
     ap.add_argument("--dump-out", default="dumpTraj.csv")
     ap.add_argument("--substeps", type=int, default=16)
     ap.add_argument("--stride", type=int, default=1, help="use every stride-th write of U (sampling test)")
+    ap.add_argument("--velocity", default="U", choices=["U", "phi"], help="U, or reconstruct(phi) as the solver's trace")
     ap.add_argument("--save", default="", help="write Delta_s V per support cell to <cs>/cell_<t>/<save>.npz")
     a = ap.parse_args()
     n, L = a.n, a.length
@@ -101,7 +134,7 @@ def main():
     # velocity and its gradient at every write, arrays [k, j, i, 12]
     UG = []
     for t in wtimes:
-        U = read_field(os.path.join(a.case, t, "U"), nc, 3).reshape(n, n, n, 3)   # [k, j, i, comp]
+        U = read_velocity(a.case, t, n, h, a.velocity)   # [k, j, i, comp]
         gr = np.zeros((n, n, n, 3, 3))
         for comp in range(3):
             dz, dy, dx = np.gradient(U[..., comp], h)
