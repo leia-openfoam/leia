@@ -10861,3 +10861,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - Not adopted. Next discriminator (proposed, not run): the stationary screen to t = 8 ms with fields
      written every 0.5 ms during the growth, on the adapted and on the uniform N_f = 80 mesh, to see the
      linear mode and to exclude the adaptation.
+24. **Diagnostic of the `cubicLatticeFootCentred` instability** (MEASURED 2026-12-16, FE host, binaries
+   cc7e3dce, `config/slAmr/qvDiagStatFootC{Adapted,Uniform}.yaml`, scripts `foot_centred_diag_post.sh`
+   and `face_curvature_pattern.py`). The stationary screen to 8 ms, fields every 0.5 ms.
+   - W1 PASSES: the adapted arm equals the screen's first 1134 rows at tolerance 0.
+   - W2: the uniform arm grows like the adapted arm. l2|U'| doubles every 0.5 ms from t = 1 ms on, at
+     1.30e3 1/s (adapted) and 1.35e3 1/s (uniform). The mesh adaptation is NOT the cause.
+   - W3, on the delivered face curvature of the uniform arm (the growing part, about 12 900 active
+     faces): not cell-to-cell (at most 40 % opposite-sign neighbours) and not a low mode (all
+     correlations 0.23 or less). The largest 1 % of the faces carry 49 to 55 % of the error, at the
+     limit of LOCALIZED.
+   - Located: 51 % of the active faces join a cell that uses its own 27 data with a cell whose foot
+     point lies in another cell and that uses that cell's data. These faces carry 60 to 81 % of the
+     error, with an rms 2.1 to 2.5 times that of the faces whose two cells use their own data.
+   - Assessment (HYPOTHESIS, supported by the location): the face-to-face difference of the curvature,
+     which is the only part of the force that reaches the velocity, grows where two neighbouring cells
+     take their curvature from different data sets. The difference then responds to the difference of
+     two fits and not with the restoring sign of one fit.
+   - The written cell field `kappa` is the cell-centre curvature without extension, not the delivered
+     value. A first W3 run on it was not a read-out.

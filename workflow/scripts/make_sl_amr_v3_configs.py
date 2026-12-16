@@ -306,6 +306,21 @@ the instability is still small: S = Wcap/(a0^2-a^2) 0.597, 0.599, 0.593 at 0.5, 
 0.591, 0.585; parallel surface 0.615, 0.617, 0.657): no large part of the missing capillary power comes back."""
 for _t in ("Osc", "Stat", "Trans"):
     RESULTS[f"qvDrop{_t}N80FootC"] = _FCRES
+_FCWRES = """RESULT (MEASURED 2026-12-16, FE host, binaries cc7e3dce, 16 ranks; foot_centred_diag_post.sh,
+face_curvature_pattern.py). W1 PASS: every column of the adapted arm equals the screen's first 1134 rows at
+tolerance 0. W2: the uniform arm grows like the adapted arm; l2|U'| doubles every 0.5 ms from t = 1 ms on, rate
+1.30e3 1/s (adapted) and 1.35e3 1/s (uniform) between 1.5 and 7.5 ms, within 4 %: the mesh adaptation is NOT the
+cause. W3 (delivered face curvature kappaStableFootFace of the uniform arm, growing part e_f(t) - e_f(0.5 ms),
+about 12 900 active faces): NOT cell-to-cell (opposite-sign tangential neighbours 0.01 at 1 ms rising to 0.40,
+correlation with (-1)^(i+j+k) below 0.02); NOT a low mode (all correlations 0.23 or less; an l = 1 part grows to
+-0.19 along z at 8 ms); at the LOCALIZED limit (largest 1 % of the faces carry 0.49 to 0.55 of sum e^2 from 2.5 to
+6 ms). Located: 51 % of the active faces join one cell whose foot point lies in the cell itself and one whose foot
+point lies in another cell (where the class fits another cell's 27 data); these faces carry 0.60 to 0.81 of sum
+e^2 from 1.5 ms on, rms 2.1 to 2.5 times that of the faces whose two cells both use their own data (0.38 of the
+faces, 0.11 to 0.25 of sum e^2). The written cell field kappa is the cell-centre curvature without extension
+and does not show the delivered value (identical at every time)."""
+for _a in ("Adapted", "Uniform"):
+    RESULTS[f"qvDiagStatFootC{_a}"] = _FCWRES
 
 COMMON_HEADER = """# ============================================================================
 # PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
