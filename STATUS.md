@@ -10826,3 +10826,38 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      stencil, where the class falls back to the base fit and Python reached one cell further). The
      capillary power and the L2 curvature error equal those of B2 to three or four digits.
    Screens started 2026-12-15 ~23:00 UTC: `qvDrop{Osc,Stat,Trans}N80FootC` (read-outs in the headers).
+23. **The screens of `cubicLatticeFootCentred` FAIL: the coupled loop with this delivery is unstable**
+   (MEASURED 2026-12-16, FE host, cc7e3dce, 16 ranks, `workflow/scripts/foot_centred_screen_eval.py`,
+   RESULT blocks in `qvDrop{Osc,Stat,Trans}N80FootC`). All three runs complete. 1.1 to 1.3 % of the
+   foot-point curvatures come from the base fit (limit 5 %), so the arms test the class.
+   - S2, stationary droplet, FAILS. kErrL2ForceFaces/kappa at T is 1.78e-1 (per cell 6.9e-8). The
+     parasitic currents l2|U'| are 1.05e-2 m/s (per cell 6.5e-9). Pressure-jump error 2.4e-2 (6.3e-5),
+     shape error 1.6e-2 (5.4e-4), volume error 1.2e-3 (1.9e-10).
+   - The time history shows the mechanism class. The curvature error and l2|U'| grow together by a
+     factor 10 per 250 steps (1.76 ms, rate 1.3e3 1/s, factor 1.0093 per step) from step 300 to step
+     1500. They saturate near 300 1/m and 1e-2 m/s after step 2000. The per-cell arm stays at 1e-9 m/s.
+     The fallback count stays at 79 for the whole run, so the fallbacks do not drive the growth.
+   - The end state has no cell-to-cell pattern: 39 % of the neighbour pairs in the interface layer
+     have opposite error signs, and the correlation with (-1)^(i+j+k) is below 0.01
+     (`workflow/scripts/curvature_error_pattern.py`). It has no low spherical mode either
+     (correlations below 0.08). That state has saturated, so the linear mode is NOT observed: the run
+     wrote no fields during the growth.
+   - S3, translating droplet, FAILS. kErrL2ForceFaces/kappa at T is 1.70e-1 (per cell 1.14e-3), the
+     shape error 6.5e-2 (5.5e-4, 119 times), the volume error 3.3e-3 (7.4e-5).
+   - S1, oscillating droplet, is NOT READ. The damping rate is 11.5 1/s, between the support limit 10
+     and the falsification limit 20. The period is -7.3 % and fails the 3 % of a delivery pass. The run
+     carries the same instability (l2|U| over the run 1.3e-2 against 3.7e-3 per cell), so the rate is
+     not a measurement of the damping.
+   - The energy record up to 2 ms, where the instability is still small: S = Wcap/(a0^2-a^2) is 0.597,
+     0.599, 0.593 at 0.5, 1, 2 ms (per cell 0.599, 0.591, 0.585; parallel surface 0.615, 0.617, 0.657).
+     The foot-centred delivery does not bring back a large part of the missing capillary power in the
+     coupled run. The static test on the same kind of states (item 20, arm B2) predicted more.
+   - Assessment. G1 passed at t = 0, so the class evaluates a quadratic psi correctly. The defect is in
+     the response of the delivered curvature to a psi that is not quadratic, inside the coupled loop.
+     HYPOTHESIS: the curvature of cell c comes from the 27 data of another cell j, unanchored, and the
+     selected cell j changes when the foot point crosses a face. The force at c then does not respond
+     to a local perturbation of psi with the restoring sign that the per-cell anchored fit has. The
+     cell-to-cell form of this hypothesis is not supported at the saturated end state.
+   - Not adopted. Next discriminator (proposed, not run): the stationary screen to t = 8 ms with fields
+     written every 0.5 ms during the growth, on the adapted and on the uniform N_f = 80 mesh, to see the
+     linear mode and to exclude the adaptation.

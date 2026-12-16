@@ -288,6 +288,24 @@ in the label of the value: "viscosity face model geo_lin (default)" -> "geo_lin"
 "slValueBound none (from clipToStencilBounds false)" -> "none" (translating droplet)."""
 RESULTS["qvAmrTranslationUniform"] = """RESULT (MEASURED 2026-12-15, FE host): shape error at T/2 and T equal to the adapted runs
 (with and without coarsening) in every printed digit at N = 64 and 128: PASS."""
+_FCRES = """RESULT (MEASURED 2026-12-16, FE host, cc7e3dce, 16 ranks; foot_centred_screen_eval.py). All three runs
+complete; 78 to 86 of about 6850 foot-point curvatures per update (1.1 to 1.3 %) come from the base fit, below
+the 5 % limit, so the arms test the class. S2 FAILS: kErrL2ForceFaces/kappa at T 1.78e-1 (per cell 6.9e-8),
+l2|U'| 1.05e-2 m/s (per cell 6.5e-9), pressure-jump error 2.4e-2 (6.3e-5), shape error 1.6e-2 (5.4e-4),
+volume error 1.2e-3 (1.9e-10). Time history: the curvature error and l2|U'| grow together by a factor 10 per
+250 steps (1.76 ms, rate 1.3e3 1/s, 1.0093 per step) from step 300 to step 1500 and saturate near 300 1/m and
+1e-2 m/s after step 2000; the per-cell arm stays at 1e-9 m/s. The coupled loop with this delivery is UNSTABLE.
+At the end state the error has no cell-to-cell pattern (39 % of the neighbour pairs opposite, correlation with
+(-1)^(i+j+k) below 0.01) and no low spherical mode (correlations below 0.08); that state has saturated, so the
+linear mode is not observed (no fields were written during the growth). S3 FAILS: kErrL2ForceFaces/kappa at T
+1.70e-1 (per cell 1.14e-3), shape error 6.5e-2 (5.5e-4, 119 times), volume error 3.3e-3 (7.4e-5), l2|U'|
+1.1e-2 m/s. S1 NOT READ: damping rate 11.5 1/s (between the support limit 10 and the falsification limit 20),
+period -7.3 % (fails the 3 % of a delivery pass), and the run carries the same instability (l2|U| over the run
+1.3e-2 against 3.7e-3 per cell), so the rate is not a measurement of the damping. Energy record up to 2 ms, where
+the instability is still small: S = Wcap/(a0^2-a^2) 0.597, 0.599, 0.593 at 0.5, 1, 2 ms (per cell 0.599,
+0.591, 0.585; parallel surface 0.615, 0.617, 0.657): no large part of the missing capillary power comes back."""
+for _t in ("Osc", "Stat", "Trans"):
+    RESULTS[f"qvDrop{_t}N80FootC"] = _FCRES
 
 COMMON_HEADER = """# ============================================================================
 # PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
