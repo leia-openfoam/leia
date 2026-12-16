@@ -10893,3 +10893,36 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    parallel surface), pyLsfTraj (control against the per-cell replica A2). Read-out C1, C2, M, D, T in the
    script header: M decides whether the general map behaves like the per-cell delivery (predicted) or like
    the parallel surface.
+   RESULT (MEASURED 2026-12-16, FE host, `level_set_family_map_test.py` + `axisym_reference_curvature.py
+   --lmax 8`, report `docs/sl-amr/sl-amr-technical-report/data/figures/lsf_map_static_power_report.txt`).
+   Power error in % of the initial power at 0, 0.5, 1, 2, 3 ms (relative L2 of the face curvature at 2 ms):
+
+   | arm | 0 | 0.5 | 1 | 2 | 3 ms | L2 at 2 ms |
+   |---|---|---|---|---|---|---|
+   | per-cell replica A2 (the method) | -0.24 | -0.35 | -2.12 | -6.87 | -9.43 | 1.73e-2 |
+   | pyLsfTraj, all orders of the fitted quadric | -0.23 | -0.34 | -2.11 | -6.85 | -9.40 | 1.73e-2 |
+   | pyLsf1, first-order general map | -0.04 | +0.10 | -1.09 | -4.26 | -5.34 | 1.65e-2 |
+   | pyPs1, first-order distance map | -0.47 | +1.50 | +2.31 | +2.54 | +1.42 | 1.16e-2 |
+   | pyPsExact = solver parallel surface | +0.12 | +1.94 | +2.49 | +2.19 | +0.35 | 1.13e-2 |
+   | pyCentreNoExt, no extension | -0.26 | +1.38 | +1.97 | +2.00 | -0.17 | 2.75e-2 |
+
+   - C1 PASSES: the replica of the parallel surface equals the solver row (rms 0.0000 1/m).
+   - C2 PASSES: the trajectory map is within 0.03 %-points of A2 at every state (rms 0.08 to 0.78 1/m).
+     The full map of the fitted quadric IS the per-cell delivery, as derived.
+   - M: NEITHER outcome as written. The first-order general map is not within 1.5 %-points of A2 at 2 and
+     3 ms (-4.26 against -6.87, -5.34 against -9.43), and it is not within 2.5 % of zero. It keeps 51 to
+     62 % of the per-cell deficit. Not a candidate.
+   - D: pyPs1 is within 1.5 %-points of the solver's parallel surface at every state (largest gap 1.07 at
+     3 ms). pyPs1 and pyLsf1 differ only by the Delta_s V term. That term alone carries 62 to 77 % of the
+     gap between the distance map and the per-cell delivery (3.40 of 4.43 %-points at 1 ms, 6.80 of 9.41
+     at 2 ms, 6.76 of 10.85 at 3 ms). The rest is in the higher-order terms of the same map (pyLsfTraj
+     minus pyLsf1: -1.0, -2.6, -4.1 %-points).
+   - T: the truncation floor of the first-order maps at t = 0 is -0.04 % (general) and -0.47 % (distance).
+   - Assessment (DERIVED from C2 and D): the power deficit of the per-cell delivery enters through what the
+     fitted quadric says about the level sets AWAY from the zero set, above all the tangential variation of
+     |grad psi| (Delta_s V), which the fit takes from H. The distance model discards that information and
+     keeps the power, at the price of first order on a non-spherical quadric. Even the curvature of the
+     level set through the cell centre, with no extension at all, keeps the power (within 2 %), with an L2
+     error 1.6 times larger. HYPOTHESIS: on the transported psi the fit's Delta_s V is biased. The question
+     for the theory is the true tangential variation of |grad psi| after transport, and how a compact
+     estimate of it behaves.
