@@ -10926,3 +10926,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      error 1.6 times larger. HYPOTHESIS: on the transported psi the fit's Delta_s V is biased. The question
      for the theory is the true tangential variation of |grad psi| after transport, and how a compact
      estimate of it behaves.
+26. **Delta_s V from the velocity gradient along the trajectory: static test, PRE-REGISTERED** (2026-12-16,
+   supervisor: "Estimate Delta_s V from the velocity gradient along the trajectory"; script
+   `workflow/scripts/trajectory_vtan_test.py`, its header holds the derivation and the read-out).
+   DERIVED: D ln V/Dt = +n.(grad u).n with V = 1/|grad psi|, and exactly grad psi(x, t) = G^T grad psi0(X0)
+   with the inverse deformation gradient G = dX0/dx of the backward characteristic. The test integrates the
+   characteristics backward through the written velocity fields of `qvDropOscN80CellFields` (every 0.25 ms,
+   RK4), takes V_traj = 1/|G^T grad psi0(X0)| on every cell, fits V_traj (not psi) for Delta_s V, and puts it
+   into the first-order general map (arm pyLsf1Traj, one variable against pyLsf1 of item 25). Read-out C0,
+   C1, H in the header: H is SUPPORTED if the power error stays within 2.5 % at every state with an L2 not
+   above pyLsf1's, and FALSIFIED if pyLsf1Traj stays within 1.5 %-points of pyLsf1 at 2 and 3 ms.

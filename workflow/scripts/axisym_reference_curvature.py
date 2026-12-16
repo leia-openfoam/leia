@@ -34,7 +34,9 @@ MODELS = ["solverCellFootEvalFace_fp0", "solverFootEvalFace_fp0",
           "pyProdCellFoot_fp0", "pyProdFootCentred_fp0",
           "pyNearestFitC_fp0", "pyOwnReweightedD_fp0",
           # the arms of level_set_family_map_test.py (2026-12-16)
-          "pyCentreNoExt_fp0", "pyPs1_fp0", "pyLsf1_fp0", "pyPsExact_fp1", "pyLsfTraj_fp0"]
+          "pyCentreNoExt_fp0", "pyPs1_fp0", "pyLsf1_fp0", "pyPsExact_fp1", "pyLsfTraj_fp0",
+          # the arms of trajectory_vtan_test.py (2026-12-16)
+          "pyLsf1Traj_fp0", "pyLsf1TrajV_fp0"]
 
 
 def read_internal(path, ncells):
