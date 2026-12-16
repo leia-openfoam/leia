@@ -10936,3 +10936,23 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    into the first-order general map (arm pyLsf1Traj, one variable against pyLsf1 of item 25). Read-out C0,
    C1, H in the header: H is SUPPORTED if the power error stays within 2.5 % at every state with an L2 not
    above pyLsf1's, and FALSIFIED if pyLsf1Traj stays within 1.5 %-points of pyLsf1 at 2 and 3 ms.
+   RESULT (MEASURED 2026-12-17, FE host, report
+   `docs/sl-amr/sl-amr-technical-report/data/figures/trajectory_vtan_static_power_report.txt`).
+   Power error in % of the initial power at 0, 0.5, 1, 2, 3 ms (relative L2 at 3 ms):
+   general map with the fit's Delta_s V -0.04, +0.10, -1.09, -4.26, -5.34 (2.3e-2); with the trajectory's
+   Delta_s V -0.05, +10.7, +14.1, +0.1, -16.5 (5.0e-2); the variant with V_traj also in |A|^2 V is equal
+   within 0.2 %-points.
+   - C0 PASSES (-0.05 against -0.04 at t = 0). C1 PASSES (the rms of Delta_s V_traj changes by 0.000 % with
+     half the substep).
+   - H: neither outcome as written. The power error moves away from the fit arm in BOTH directions and the
+     L2 error doubles. The trajectory estimate is not usable as it stands.
+   - Why (MEASURED): V_traj agrees with 1/|g| of the fit within 0.7 to 2.0 % rms, and the discrete psi stays
+     within 0.007 to 0.021 h of the characteristic solution. But Delta_s V_traj is 3 to 4 times larger in rms
+     than the fit's (2.1e6 against 4.4e5 at 1 ms) and nearly uncorrelated with it (0.41, 0.30, 0.14, 0.18 at
+     0.5 to 3 ms). Sampling the velocity every 0.5 ms instead of 0.25 ms changes Delta_s V_traj little
+     (correlation 0.97 and 0.98), so the content is not aliasing of the write interval. It is grid-scale
+     spatial content of the strain of the coupled velocity, which the exact characteristic map keeps and
+     the production transport (one 27-point fit per step) does not.
+   - Assessment: the exact characteristic V belongs to another field than the discrete psi whose zero set
+     the force needs. The consistent estimate is V transported with the production SL operator itself;
+     that is the next test (item 27).

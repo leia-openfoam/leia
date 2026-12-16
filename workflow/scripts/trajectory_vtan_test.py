@@ -65,6 +65,10 @@ def read_field(path, ncells, ncomp):
     with open(path) as fh:
         txt = fh.read()
     i = txt.index("internalField")
+    mu = re.compile(r"internalField\s+uniform\s+\(?([^;]*?)\)?\s*;").match(txt, i)
+    if mu:
+        v = np.array(mu.group(1).split(), dtype=float)
+        return np.tile(v, (ncells, 1)) if ncomp > 1 else np.full(ncells, v[0])
     m = re.compile(r"\n(\d+)\s*\n\(").search(txt, i)
     start = m.end()
     end = txt.index("\n)\n", start)
@@ -85,11 +89,13 @@ def main():
     ap.add_argument("--dump-in", default="dumpLsf.csv")
     ap.add_argument("--dump-out", default="dumpTraj.csv")
     ap.add_argument("--substeps", type=int, default=16)
+    ap.add_argument("--stride", type=int, default=1, help="use every stride-th write of U (sampling test)")
+    ap.add_argument("--save", default="", help="write Delta_s V per support cell to <cs>/cell_<t>/<save>.npz")
     a = ap.parse_args()
     n, L = a.n, a.length
     h = L/n
     nc = n**3
-    wtimes = sorted([d for d in os.listdir(a.case) if re.fullmatch(r"[0-9.e+-]+", d)], key=float)
+    wtimes = sorted([d for d in os.listdir(a.case) if re.fullmatch(r"[0-9.e+-]+", d)], key=float)[::a.stride]
     tw = np.array([float(t) for t in wtimes])
     print("write times:", " ".join(wtimes))
     # velocity and its gradient at every write, arrays [k, j, i, 12]
@@ -236,6 +242,9 @@ def main():
             print(f"   Delta_s V: fit rms {np.sqrt(np.mean(lap_fit**2)):.4e}, trajectory rms "
                   f"{np.sqrt(np.mean(lap_traj**2)):.4e}, rms difference {np.sqrt(np.mean((lap_fit - lap_traj)**2)):.4e}, "
                   f"corr {np.corrcoef(lap_fit, lap_traj)[0, 1]:+.3f}")
+        if a.save:
+            np.savez(os.path.join(cdir, a.save + ".npz"), cells=np.array(support),
+                     lap_fit=results[a.substeps][2], lap_traj=results[a.substeps][3])
         if len(results) == 2:
             l1, l2 = results[a.substeps][3], results[2*a.substeps][3]
             print(f"   C1: rms Delta_s V_traj changes by {abs(np.sqrt(np.mean(l2**2))/np.sqrt(np.mean(l1**2)) - 1)*100:.3f} % "
@@ -244,6 +253,8 @@ def main():
         for q, (il, ir) in zip(rows, faces):
             q["pyLsf1Traj_fp0"] = 0.5*(k1[il] + k1[ir])
             q["pyLsf1TrajV_fp0"] = 0.5*(k1V[il] + k1V[ir])
+        if not a.dump_out:
+            continue
         with open(os.path.join(cdir, a.dump_out), "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
             w.writeheader()
