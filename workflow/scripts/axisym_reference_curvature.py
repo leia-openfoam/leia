@@ -139,8 +139,12 @@ def main():
             e = km - kr
             bias = [np.sum((wt*e)[bins == i])/max(np.sum(wt[bins == i]), 1e-300) for i in range(nb)]
             rms = math.sqrt(np.sum(wt*e*e)/np.sum(wt))
+            emean = np.sum(wt*e)/np.sum(wt)
+            rmsc = math.sqrt(np.sum(wt*(e - emean)**2)/np.sum(wt))
             Pm = np.sum(km*w)
-            print(f"   {m:28s} rel L2 (force weights) {rms/np.mean(kr):.3e}  P/P_ref-1 {Pm/Pref - 1:+.3e}  bias:"
+            # the projection removes a uniform curvature error; the L2 about the force-weighted mean is the
+            # part of the error that can reach the velocity (2026-12-17)
+            print(f"   {m:28s} rel L2 (force weights) {rms/np.mean(kr):.3e}  about the mean {rmsc/np.mean(kr):.3e}  P/P_ref-1 {Pm/Pref - 1:+.3e}  bias:"
                   + " ".join("%+9.2f" % v for v in bias))
 
 

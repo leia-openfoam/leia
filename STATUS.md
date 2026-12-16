@@ -11022,3 +11022,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    from the zero set enter. Z0: L2 at t = 0 below 1e-2. Z1 SUPPORTED if the L2 at 2 and 3 ms is below the
    parallel surface's (1.13e-2, 1.34e-2) and the power error stays within 2.5 %; FALSIFIED if the L2 at 2 and
    3 ms is at or above the per-cell delivery's (1.73e-2, 2.42e-2).
+   RESULT (MEASURED 2026-12-17, FE host, report
+   `docs/sl-amr/sl-amr-technical-report/data/figures/zero_set_fit_static_power_report.txt`; static ladder by
+   `workflow/scripts/zero_set_fit_static_gates.sh`). No cell had fewer than 10 crossings.
+   - Power error in % of the initial power at 0, 0.5, 1, 2, 3 ms: +0.94, +0.94, +0.61, +0.00, -0.98. The only
+     arm within 1 % at every state (per cell -0.24 to -9.43, parallel surface +0.12 to +2.49).
+   - Relative L2 at the same states: 7.75e-3, 8.25e-3, 9.14e-3, 1.15e-2, 1.27e-2 (per cell 1.21e-3 to 2.42e-2,
+     parallel surface 3.54e-3 to 1.34e-2). The error grows 1.6 times from 0 to 3 ms (per cell 20 times,
+     parallel surface 3.8 times).
+   - Z0 PASSES (7.75e-3 below 1e-2). Z1: NOT supported as written by 2 %: the L2 at 2 ms is 1.15e-2 against
+     1.13e-2 for the parallel surface (at 3 ms 1.27e-2 against 1.34e-2); the power criterion holds. Not falsified.
+   - The angular bins show a uniform bias of +12 to +17 1/m (0.7 % of kappa) at every angle and time. The
+     projection removes a uniform curvature error (a property of the balanced force, written before this
+     run). POST HOC, the relative L2 about the force-weighted mean, all arms, at 0, 0.5, 1, 2, 3 ms:
+     per cell 1.11e-3, 8.91e-3, 1.17e-2, 1.72e-2, 2.37e-2; parallel surface 3.51e-3, 9.88e-3, 1.22e-2, 1.13e-2,
+     1.32e-2; general map with the fit 2.14e-3 ... 2.30e-2; zero-set fit 1.61e-3, 3.51e-3, 5.29e-3, 9.00e-3,
+     1.05e-2. After transport the zero-set fit is the most accurate arm at every state (2.8 times below the
+     parallel surface at 0.5 ms, 2.3 times below the per-cell delivery at 3 ms).
+   - Static order (exact face curvature, unit box): sphere L2 6.57e-2, 2.49e-2, 9.47e-3, 3.68e-3 at N = 32, 50,
+     80, 128 (orders 2.17, 2.06, 2.01; per cell and parallel surface exact, 1e-11); ellipsoid 1.68e-1, 6.27e-2,
+     2.38e-2, 9.43e-3 (orders 2.21, 2.06, 1.97; per cell 1.34e-2 ... 6.82e-4, orders 2.1 to 2.4; parallel surface
+     5.50e-2 ... 1.42e-2, orders 0.86 to 1.07). Second order with a large constant: 14 times the per-cell error
+     on the static ellipsoid at N = 80. Most of it is the uniform bias (about the mean 1.33e-2).
+   - Assessment: the curvature of the zero set alone is robust to what the transport does to psi away from
+     the zero set, and it keeps the capillary power. Its static constant is large, because a paraboloid over
+     a disc of radius 2.5 h does not represent a curved quadric. Caution: the reference curvature is also built
+     from the zero crossings (linear, global fit). It is the right target, because the force needs the
+     curvature of the zero set that also defines alpha, but the agreement of two zero-set constructions is not
+     independent evidence of a smaller force error. Only a coupled screen measures that.
