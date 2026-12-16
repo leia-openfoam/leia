@@ -10880,3 +10880,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      two fits and not with the restoring sign of one fit.
    - The written cell field `kappa` is the cell-centre curvature without extension, not the delivered
      value. A first W3 run on it was not a read-out.
+25. **The level-set-family map of the curvature: static test on the transported states, PRE-REGISTERED**
+   (2026-12-16, supervisor: "yes"; script `workflow/scripts/level_set_family_map_test.py`, its header holds
+   the derivation and the read-out). DERIVED: between the level sets of psi the mean curvature changes as
+   d kappa/ds = -(Delta_s V + |A|^2 V) with V = 1/|grad psi|. The distance model (parallel surface) keeps
+   |A|^2 V and drops Delta_s V, the tangential variation of |grad psi|, which is not zero on a non-spherical
+   quadric. Checked on an exact ellipsoid before the run (numpy, laptop): the first-order general map is
+   second order (relative error 4.15e-3 at offsets up to h, 9.8e-4 up to h/2), the first-order distance
+   map is not (6.2e-3, 2.3e-3), the solver's parallel-surface map is first order (4.5e-3, 2.1e-3), and the
+   trajectory map equals the closest-point curvature to 4e-5. Arms on the five states of
+   `qvDropOscN80CellFields`: pyCentreNoExt, pyPs1, pyLsf1, pyPsExact (control against the solver's
+   parallel surface), pyLsfTraj (control against the per-cell replica A2). Read-out C1, C2, M, D, T in the
+   script header: M decides whether the general map behaves like the per-cell delivery (predicted) or like
+   the parallel surface.

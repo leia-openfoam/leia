@@ -32,7 +32,9 @@ MODELS = ["solverCellFootEvalFace_fp0", "solverFootEvalFace_fp0",
           # the Python arms of foot_centred_fit_test.py, when the dump carries them
           "pyCentreFitAtFoot_fp0", "pyFootCentredFit_fp0",
           "pyProdCellFoot_fp0", "pyProdFootCentred_fp0",
-          "pyNearestFitC_fp0", "pyOwnReweightedD_fp0"]
+          "pyNearestFitC_fp0", "pyOwnReweightedD_fp0",
+          # the arms of level_set_family_map_test.py (2026-12-16)
+          "pyCentreNoExt_fp0", "pyPs1_fp0", "pyLsf1_fp0", "pyPsExact_fp1", "pyLsfTraj_fp0"]
 
 
 def read_internal(path, ncells):
