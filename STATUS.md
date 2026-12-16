@@ -10956,3 +10956,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - Assessment: the exact characteristic V belongs to another field than the discrete psi whose zero set
      the force needs. The consistent estimate is V transported with the production SL operator itself;
      that is the next test (item 27).
+27. **Delta_s V from V transported with the production SL operator: static test, PRE-REGISTERED** (2026-12-17,
+   script `workflow/scripts/sl_transported_v_test.py`, derivation and read-out in its header). An offline
+   emulator of the solver's step (the anchored 27-point fit, the Taylor departure point with the cell
+   velocity gradient, the fixed step 7.05443e-6 s, the written U interpolated in time) transports psi and
+   V = 1/|grad psi| with its source D ln V/Dt = n.(grad u).n from t = 0 to 3 ms. Arm pyLsf1SLV: the general
+   map with Delta_s V from the fit of the transported V. Read-out E1 (the emulated psi is closer to the
+   written psi than the characteristic solution is, and its fit-based map reproduces pyLsf1 within
+   1 %-point) and H2 (SUPPORTED within 2.5 % at every state with an L2 not above pyLsf1's; FALSIFIED within
+   1.5 %-points of pyLsf1 at 2 and 3 ms).
