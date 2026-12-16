@@ -40,7 +40,7 @@ MODELS = ["solverCellFootEvalFace_fp0", "solverFootEvalFace_fp0",
           # the arms of sl_transported_v_test.py (2026-12-17)
           "pyLsf1SLV_fp0", "pyLsf1EmuPsi_fp0",
           # zero_set_fit_test.py (2026-12-17)
-          "pyZeroSetFit_fp0"]
+          "pyZeroSetFit_fp0", "pyZeroSetQuadric_fp0"]
 
 
 def read_internal(path, ncells):

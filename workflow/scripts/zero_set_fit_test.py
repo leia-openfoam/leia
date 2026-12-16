@@ -32,6 +32,15 @@ PRE-REGISTERED READ-OUT (2026-12-17, before the run), on the five states 0, 0.5,
      the per-cell delivery's (1.73e-2, 2.42e-2): then the zero set of the transported psi itself carries the
      error, not the structure away from it. Anything between is reported as it is.
 
+ITEM 29 (2026-12-17, --model quadric, PRE-REGISTERED before the run): the same crossings, an implicit quadric
+fitted algebraically (exact for a quadratic psi, whose restriction to a mesh line is quadratic, so the 3-point
+crossings are exact). ZQ0: on the static sphere and ellipsoid ladders relative L2 below 1e-6 at every N, and on
+the droplet at t = 0 equal to the per-cell delivery within 5 % (both at the floor of the reference). ZQ1: after
+transport the L2 about the force-weighted mean at 0.5 to 3 ms at most 1.2 times the paraboloid's (3.51e-3,
+5.29e-3, 9.00e-3, 1.05e-2) and the power error within 2.5 %: then a candidate for a coupled screen. FALSIFIED if
+the L2 about the mean at 2 and 3 ms is at or above the per-cell delivery's (1.72e-2, 2.37e-2): the extra freedom
+of the quadric brings the noise back.
+
 Usage: zero_set_fit_test.py --n 80 --length 0.006 --cs <dir> --times t1 ... --dump-in dumpHyb.csv --dump-out dumpZS.csv
 """
 import argparse
@@ -60,6 +69,8 @@ def main():
     ap.add_argument("--dump-out", default="dumpZS.csv")
     ap.add_argument("--radius", type=float, default=2.5)
     ap.add_argument("--minpts", type=int, default=10)
+    ap.add_argument("--model", default="paraboloid", choices=["paraboloid", "quadric"],
+                    help="paraboloid: height fit in the normal frame (item 28); quadric: implicit quadric, item 29")
     a = ap.parse_args()
     n, L = a.n, a.length
     h = L/n
@@ -134,6 +145,35 @@ def main():
                     X = centre(p) + s*h*np.array(e[::-1], dtype=float)
                     pts.append(X)
             pts = np.array(pts)
+            if a.model == "quadric":
+                # ITEM 29: algebraic fit of an implicit quadric Q(y) = c . (1, y, y y) to the crossings within
+                # 2.5 h of x_f (y = (X - x_f)/h), c the right singular vector of the smallest singular value
+                # (exact when the crossings lie on a quadric); kappa of {Q = 0} at the point reached from x_f by
+                # Newton along grad Q, the sign of c chosen so that grad Q points along the fit normal.
+                if len(pts):
+                    y = (pts - xf)/h
+                    y = y[np.sum(y*y, axis=1) <= a.radius**2]
+                if not len(pts) or len(y) < a.minpts:
+                    nfb[0] += 1
+                    cache[c] = kc
+                    return kc
+                X_, Y_, Z_ = y[:, 0], y[:, 1], y[:, 2]
+                B = np.stack([np.ones_like(X_), X_, Y_, Z_, X_*X_, Y_*Y_, Z_*Z_, X_*Y_, X_*Z_, Y_*Z_], axis=1)
+                _, sv, vt = np.linalg.svd(B, full_matrices=False)
+                cq = vt[-1]
+                Hq = np.array([[2*cq[4], cq[7], cq[8]], [cq[7], 2*cq[5], cq[9]], [cq[8], cq[9], 2*cq[6]]])
+                gq0 = cq[1:4]
+                if gq0 @ nrm < 0:
+                    cq, Hq, gq0 = -cq, -Hq, -gq0
+                yy = np.zeros(3)
+                for _ in range(6):
+                    Gq = gq0 + Hq @ yy
+                    qv = cq[0] + gq0 @ yy + 0.5*yy @ Hq @ yy
+                    yy = yy - qv*Gq/(Gq @ Gq)
+                Gq = gq0 + Hq @ yy
+                k = (np.trace(Hq)*(Gq @ Gq) - Gq @ Hq @ Gq)/np.linalg.norm(Gq)**3/h
+                cache[c] = k
+                return k
             if len(pts):
                 rel = (pts - xf)/h
                 xi, eta, zeta = rel @ t1, rel @ t2, rel @ nrm
@@ -158,7 +198,7 @@ def main():
             cl = X.copy(); cl[ax] -= 0.5*h
             cr = X.copy(); cr[ax] += 0.5*h
             il = tuple(np.floor(cl/h).astype(int)[::-1]); ir = tuple(np.floor(cr/h).astype(int)[::-1])
-            q["pyZeroSetFit_fp0"] = 0.5*(kappa_zs(il) + kappa_zs(ir))
+            q["pyZeroSetFit_fp0" if a.model == "paraboloid" else "pyZeroSetQuadric_fp0"] = 0.5*(kappa_zs(il) + kappa_zs(ir))
         print(f"t = {t}: {len(cache)} support cells, {nfb[0]} kept the per-cell value (fewer than {a.minpts} crossings)")
         with open(os.path.join(cdir, a.dump_out), "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))

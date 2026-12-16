@@ -11050,3 +11050,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      from the zero crossings (linear, global fit). It is the right target, because the force needs the
      curvature of the zero set that also defines alpha, but the agreement of two zero-set constructions is not
      independent evidence of a smaller force error. Only a coupled screen measures that.
+29. **Zero-set curvature from an implicit quadric fitted to the crossings: PRE-REGISTERED** (2026-12-17,
+   `zero_set_fit_test.py --model quadric`, read-out in its header). The same crossings as item 28; an
+   implicit quadric (10 coefficients, algebraic fit) instead of the paraboloid in the normal frame. Exact for
+   a quadratic psi. ZQ0: static ladders below 1e-6, droplet at t = 0 equal to per cell within 5 %. ZQ1: after
+   transport the L2 about the mean at most 1.2 times the paraboloid's and the power within 2.5 %;
+   FALSIFIED at or above the per-cell delivery at 2 and 3 ms.
