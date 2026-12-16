@@ -10975,3 +10975,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    its conclusion holds for U only. Both tests are re-run with reconstruct(phi) (on the uniform hex mesh:
    u_x = (phi_west + phi_east)/(2 h^2)), the read-out unchanged. Report of the first run:
    `docs/sl-amr/sl-amr-technical-report/data/figures/sl_transported_v_U_static_power_report.txt`.
+   RE-RUN, trace velocity reconstruct(phi) as in the solver (MEASURED 2026-12-17, report
+   `docs/sl-amr/sl-amr-technical-report/data/figures/sl_transported_v_phi_static_power_report.txt`).
+   - E1 PASSES. The emulated psi equals the written psi within 0.0023, 0.0025, 0.0029, 0.0038 h at 0.5 to 3 ms.
+     The fit-based Delta_s V of the emulated psi correlates 0.991 to 0.999 with that of the written psi, and
+     its map reproduces pyLsf1 within 0.58 to 0.87 %-points. The emulator represents the solver's transport.
+   - Power error in % of the initial power at 0.5, 1, 2, 3 ms (relative L2 at 2 and 3 ms):
+     general map with the fit's Delta_s V +0.10, -1.09, -4.26, -5.34 (1.65e-2, 2.30e-2); with Delta_s V of the
+     SL-transported V +5.04, +6.70, +0.84, -8.14 (1.62e-2, 2.22e-2); with Delta_s V of the exact characteristics
+     through reconstruct(phi) +4.83, +5.73, +0.10, -8.02 (1.58e-2, 2.11e-2). Parallel surface +1.94, +2.49,
+     +2.19, +0.35 (1.13e-2, 1.34e-2).
+   - H2: NEITHER outcome as written. Not within 2.5 % (5.0, 6.7, -8.1); not within 1.5 %-points of the fit
+     arm (0.84 against -4.26, -8.14 against -5.34). The L2 error at 2 and 3 ms is 2 to 8 % below the fit arm.
+   - The two trajectory estimates AGREE cell by cell: the correlation of Delta_s V from the SL-transported V
+     and from the exact characteristics is 0.998, 0.983, 0.898, 0.929 at 0.5 to 3 ms, with rms within 8 to
+     47 % of each other. Both correlate only 0.27 to 0.40 with the Delta_s V of the psi fit, and their rms is
+     close to it (0.95 to 1.6 times). Two independent routes give one tangential variation of |grad psi|;
+     the quadratic fit of psi gives another.
+   - POST HOC, NOT PRE-REGISTERED: the power error integrated over 0 to 3 ms is -13.4 (per cell, damping
+     26.9 1/s), -7.7 (general map, fit), +2.8 (characteristics), +4.3 (SL-transported V), +5.2 %P0 ms
+     (parallel surface, damping 2.7 1/s). The one-signed drift of the per-cell delivery is gone in the
+     trajectory arms; their power error changes sign. HYPOTHESIS: if the damping depends linearly on this
+     integral (two points only), the trajectory arms would give about 4 to 6 1/s (Lamb 5.0). Only a coupled
+     screen can test it.
+   - Limit (DERIVED and MEASURED): the map is first order in psi_c. At t = 0 its L2 error is 3.5e-3, against
+     1.2e-3 for the per-cell delivery (the all-orders map of the fitted quadric). At N = 80 the truncation is
+     as large as the parallel surface's error on the static ellipsoid.
+   - RETRACTION of item 26 (written 2026-12-17 earlier the same night): "the grid-scale strain of the coupled
+     velocity, which the exact characteristic map keeps" was a property of the cell velocity U that the test
+     used, not of the velocity the solver transports psi with. With reconstruct(phi), V_traj agrees with
+     1/|g| of the fit within 0.15 to 0.63 % rms (U: 0.7 to 2.0 %), the characteristic solution stays within
+     0.0025 to 0.0089 h of the written psi (U: 0.007 to 0.021 h), and Delta_s V_traj has the rms of the fit's.
+     The trace velocity matters: the SL step driven by U makes psi much rougher (E1 of the first run).

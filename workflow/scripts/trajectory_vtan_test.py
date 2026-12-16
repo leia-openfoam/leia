@@ -100,6 +100,8 @@ def read_velocity(case, t, n, h, mode, mesh_cache={}):
         nei = read_labels(os.path.join(case, "constant", "polyMesh", "neighbour"))
         mesh_cache["own"], mesh_cache["nei"] = own[:len(nei)], nei
     own, nei = mesh_cache["own"], mesh_cache["nei"]
+    if not os.path.exists(os.path.join(case, t, "phi")):      # t = 0: no flux written, U is uniform zero
+        return read_field(os.path.join(case, t, "U"), nc, 3).reshape(n, n, n, 3)
     phi = read_field(os.path.join(case, t, "phi"), len(nei), 1)
     u = np.zeros((nc, 3))
     cnt = np.zeros((nc, 3))

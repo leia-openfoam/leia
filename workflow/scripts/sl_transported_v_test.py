@@ -65,6 +65,7 @@ def main():
     ap.add_argument("--dump-out", default="dumpSLV.csv")
     ap.add_argument("--margin", type=float, default=0.6e-3, help="box half-width beyond the largest semi-axis")
     ap.add_argument("--velocity", default="U", choices=["U", "phi"], help="U, or reconstruct(phi) as the solver's trace")
+    ap.add_argument("--save", default="", help="write Delta_s V per support cell to <cs>/cell_<t>/<save>.npz")
     a = ap.parse_args()
     n, L, dt = a.n, a.length, a.dt
     h = L/n
@@ -195,6 +196,8 @@ def main():
         print(f"   Delta_s V rms: fit of written psi {np.sqrt(np.mean(lapW**2)):.3e}, fit of emulated psi "
               f"{np.sqrt(np.mean(lapE**2)):.3e} (corr with written {np.corrcoef(lapW, lapE)[0, 1]:+.3f}), "
               f"transported V {np.sqrt(np.mean(lapV**2)):.3e} (corr with written fit {np.corrcoef(lapW, lapV)[0, 1]:+.3f})")
+        if a.save:
+            np.savez(os.path.join(cdir, a.save + ".npz"), cells=np.array(sorted(cells)), lap_fit=lapW, lap_slv=lapV)
         for q, (il, ir) in zip(rows, faces):
             q["pyLsf1SLV_fp0"] = 0.5*(k_slv[il] + k_slv[ir])
             q["pyLsf1EmuPsi_fp0"] = 0.5*(k_emu[il] + k_emu[ir])
