@@ -11056,3 +11056,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    a quadratic psi. ZQ0: static ladders below 1e-6, droplet at t = 0 equal to per cell within 5 %. ZQ1: after
    transport the L2 about the mean at most 1.2 times the paraboloid's and the power within 2.5 %;
    FALSIFIED at or above the per-cell delivery at 2 and 3 ms.
+   RESULT (MEASURED 2026-12-17, FE host, report
+   `docs/sl-amr/sl-amr-technical-report/data/figures/zero_set_quadric_static_power_report.txt`).
+   - ZQ0: static sphere 2.8e-12 to 6.3e-12 at N = 32 to 128 (exact); droplet at t = 0 1.20e-3 against 1.21e-3 per
+     cell (within 1 %). Static ellipsoid 1.70e-2, 6.72e-3, 2.35e-3, 9.07e-4: NOT below 1e-6 as written. I was wrong
+     in the threshold: every cell is exact at its foot point, but the face value is the mean of two cells and
+     carries the same second-order face error as the per-cell delivery (1.34e-2 ... 6.82e-4). Equal to it within
+     1.3 times.
+   - ZQ1 FALSIFIED. L2 about the mean at 0.5, 1, 2 ms: 9.84e-3, 1.73e-2, 2.82e-2, at or above the per-cell delivery
+     (8.91e-3, 1.17e-2, 1.72e-2). At 3 ms the algebraic quadric degenerates in some cells: L2 9.8, power error
+     -1045 %. The free quadric (10 coefficients) brings the noise back; the paraboloid in the normal frame
+     (6 coefficients, a graph over the tangent plane) does not.
