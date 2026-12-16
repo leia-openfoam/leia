@@ -11007,3 +11007,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      1/|g| of the fit within 0.15 to 0.63 % rms (U: 0.7 to 2.0 %), the characteristic solution stays within
      0.0025 to 0.0089 h of the written psi (U: 0.007 to 0.021 h), and Delta_s V_traj has the rms of the fit's.
      The trace velocity matters: the SL step driven by U makes psi much rougher (E1 of the first run).
+   POST HOC (derived arms, power is linear in kappa_f): the parallel-surface map plus the first-order
+   non-parallel correction psi_c Delta_s V has the L2 error 1.28e-3 (fit) and 1.29e-3 (transported V) at
+   t = 0, against 3.54e-3 for the parallel surface alone and 1.21e-3 per cell: the Delta_s V term is exactly
+   what makes the parallel surface first order on a quadric. After transport the same arms have 1.60e-2 to
+   1.65e-2 at 2 ms against 1.13e-2 for the parallel surface alone. Every arm that uses the structure of psi
+   away from its zero set, by any estimate, is less accurate after transport than the arm that ignores it.
+   Report: `docs/sl-amr/sl-amr-technical-report/data/figures/lsf_hybrid_static_power_report.txt`.
+28. **Curvature from the zero set only: static test, PRE-REGISTERED** (2026-12-17, script
+   `workflow/scripts/zero_set_fit_test.py`, read-out in its header). Per support cell: the zero crossings of
+   psi on the segments between face neighbours in the 5 x 5 x 5 block (quadratic root through three collinear
+   cell values), a weighted paraboloid fitted to the crossings within 2.5 h of the foot point in the frame of
+   the fit normal, and the mean curvature of the paraboloid there. No Hessian of psi and no structure away
+   from the zero set enter. Z0: L2 at t = 0 below 1e-2. Z1 SUPPORTED if the L2 at 2 and 3 ms is below the
+   parallel surface's (1.13e-2, 1.34e-2) and the power error stays within 2.5 %; FALSIFIED if the L2 at 2 and
+   3 ms is at or above the per-cell delivery's (1.73e-2, 2.42e-2).
