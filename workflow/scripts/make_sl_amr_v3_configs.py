@@ -876,6 +876,35 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         _a["GEOMETRY_FIT"] = "cubicLatticeFootCentred"
         written.append(write(f"qvDrop{tag}N80FootC", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", _a, _FCS, setfields="-alphaName alpha.water"))
+    _FCW = """DIAGNOSTIC of the instability of cubicLatticeFootCentred (2026-12-16, supervisor: "yes, run the two
+stationary diagnostic runs"). The configuration of qvDropStatN80FootC, END_TIME 8 ms (1134 steps), fields
+written every 0.5 ms and kept. Arm Adapted: the production mesh adaptation, as in the screen. Arm Uniform:
+the uniform mesh of the finest cells (N_f = 80), otherwise identical.
+MEASURED before (screen, STATUS 11.49 item 23): curvature error and l2|U'| grow by 10 times per 250 steps
+(1.76 ms) from step 300 to 1500, from 1e-9 m/s; at t = 8 ms (step 1134) the screen has l2|U'| near 1e-5 m/s,
+still small, so the written states show the LINEAR mode. The saturated end state had no cell-to-cell pattern.
+PRE-REGISTERED READ-OUT (2026-12-16, before the run):
+  W1 Adapted reproduces the screen: every column of its CSV equal to the screen's first 1134 rows
+     (compare_metrics_csv --tol 0, timing columns skipped). Else the field writes change the run and
+     the arm is read only for its own history.
+  W2 Uniform: if l2|U'| grows by more than 10 times between 3 and 8 ms at a rate within a factor 2 of the
+     adapted arm, the mesh adaptation is NOT the cause. If it grows by less than 3 times over 3 to 8 ms,
+     the adaptation is part of the mechanism.
+  W3 Pattern of the curvature error e = kappa - 2000 1/m in the interface cells at the written times of
+     the growth (curvature_error_pattern.py): CELL-TO-CELL if more than 70 % of the neighbour pairs have
+     opposite signs or |corr with (-1)^(i+j+k)| > 0.5; LOW MODE if |corr| > 0.5 with a spherical mode of
+     degree l <= 4; LOCALIZED if the largest 1 % of |e| carries more than half of sum e^2, and then the
+     cells are located (refinement-level edge, fallback cells, position of the foot point in its cell).
+     Otherwise the pattern is not classified by these tests, and the report says so.
+  The read-out decides only the mechanism; neither arm can pass the method."""
+    for _arm, _adapt in (("Adapted", True), ("Uniform", False)):
+        _a = ns("cellFootPointEvaluatedFace",
+                dict(DROP_PROBLEM["stationaryDroplet3D"][1], N_CELLS="80", END_TIME="0.008",
+                     WRITE_INTERVAL="0.0005"), adapted=_adapt)
+        _a["GEOMETRY_FIT"] = "cubicLatticeFootCentred"
+        written.append(write(f"qvDiagStatFootC{_arm}", "stationaryDroplet3D",
+                             "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _a, _FCW,
+                             keep="all", setfields="-alphaName alpha.water", runtime=900))
     if check:
         bad = 0
         for path, axes in written:
