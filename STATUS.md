@@ -11114,3 +11114,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    2.00). The route is close to `cubicLatticeHessianFoot` (negative log 2026-12-15: second order on the static
    gates, energy GAIN on the oscillating droplet); the new reasons to re-open are the convex weights and the
    unchanged gradient. Read-out H0 to H3 in the headers of `config/slAmr/qv*HT.yaml` and `qvGateHt*.yaml`.
+   MEASURED 2026-12-17 (FE host, tree leia-amr-ht at 9042a03d): H0 PASS (bit-identical when not selected). H1 PASS:
+   relative L2 at N = 128 of the signed-distance sphere 4.73e-4 (order 1.88; base 3.03e-2, HessianFoot 1.36e-3) and
+   of the signed-distance ellipsoid 2.53e-3 (order 1.98; base 4.89e-2, HessianFoot 5.11e-3); the quadratic
+   ellipsoid equals the base. H2 PASS: serial against 4 ranks within 8.2e-9 on the gated columns. In the 4-rank
+   gate, 22 % of the evaluations have an extrapolating direction (foot point more than h from the centre in one
+   direction). The first static launch stopped at the lookup of phi (inflowOnly in a test without flux; folders
+   `*_VOID_launchFailureNoPhi_2026-12-17`); the static configs use include, as the base and HessianFoot rows.
+   Running: the screens H3 (stationary and translating on 8 ranks, oscillating on 16 ranks).

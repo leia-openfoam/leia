@@ -45,7 +45,7 @@ study_name: qvDropTransN80HT
 case: translatingDroplet3D
 mesh: hex
 mode: parallel
-np: 16
+np: 8
 solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
 theme: sl-amr
 solve_runtime: 600

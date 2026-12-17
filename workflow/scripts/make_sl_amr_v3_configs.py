@@ -321,6 +321,20 @@ faces, 0.11 to 0.25 of sum e^2). The written cell field kappa is the cell-centre
 and does not show the delivered value (identical at every time)."""
 for _a in ("Adapted", "Uniform"):
     RESULTS[f"qvDiagStatFootC{_a}"] = _FCWRES
+_HTRES = """RESULT H0-H2 (MEASURED 2026-12-17, FE host, tree leia-amr-ht at 9042a03d, scripts hessian_trilinear_*).
+H0 PASS: every column of every metrics CSV of qvGateHtInert{Osc,Trans} equals qvGateZsInert{Osc,Trans} at tolerance 0.
+H1 PASS (row solverCellFootEvalFace, relative L1 / L2 at N = 32, 50, 80, 128): signed-distance sphere L2 7.03e-3,
+2.93e-3, 1.14e-3, 4.73e-4 (orders 1.96, 2.00, 1.88), 64 times below the base and 2.9 times below HessianFoot
+(1.36e-3) at N = 128; signed-distance ellipsoid L2 8.84e-2, 1.65e-2, 6.41e-3, 2.53e-3 (orders 3.76, 2.02, 1.98),
+19 times below the base and 2.0 times below HessianFoot (5.11e-3); quadratic ellipsoid: E_L1 and E_L2 identical to
+the base at every N, the force-weighted L2 differs by 1.1e-10 relative at N = 128 (round-off). The static test
+calls update once, so the log has no counts there. H2 PASS: serial against 4 ranks, kErrL2ForceFaces 6.5e-10,
+kappaMeanForceFaces 0, l2MagUPrime 8.2e-9, m2CosCoefficient 1.5e-10 relative at most (base control: 6.9e-10, 0,
+1.9e-8, 0); 1936 of 2480 evaluations with convex weights, 544 (22 %) with an extrapolating direction, none from the
+base fit, on both decompositions."""
+for _a in ("qvCurvSDSphereHT", "qvCurvSDEllipsoidHT", "qvCurvEllipsoidHT", "qvGateHtInertOsc",
+           "qvGateHtInertTrans", "qvGateHtSerialOsc", "qvGateHtNp4Osc"):
+    RESULTS[_a] = _HTRES
 _ZSGRES = """RESULT (MEASURED 2026-12-17, FE host, tree leia-amr-zs at 1bc93844, scripts zero_set_class_gate_*).
 G0 PASS: every column of every metrics CSV of qvGateZsInert{Osc,Trans} equals qvGateTpl{Osc,Trans}After at
 tolerance 0. G3 PASS: kErrL2ForceFaces and kappaMeanForceFaces identical, l2MagUPrime 5.7e-9 and m2CosCoefficient
@@ -1043,8 +1057,11 @@ PRE-REGISTERED READ-OUT (2026-12-17, before any run):
     for case, (tag, prob) in DROP_PROBLEM.items():
         _a = ns("cellFootPointEvaluatedFace", dict(prob, N_CELLS="80"))
         _a["GEOMETRY_FIT"] = "cubicLatticeHessianTrilinear"
+        # stationary and translating on 8 ranks (two free 8-core sets of one NUMA node each); H2 bounds
+        # the effect of the decomposition on the gated columns by 1e-8
         written.append(write(f"qvDrop{tag}N80HT", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
-                             16, "parallel", _a, _HT, setfields="-alphaName alpha.water"))
+                             16 if tag == "Osc" else 8, "parallel", _a, _HT,
+                             setfields="-alphaName alpha.water"))
     _FCW = """DIAGNOSTIC of the instability of cubicLatticeFootCentred (2026-12-16, supervisor: "yes, run the two
 stationary diagnostic runs"). The configuration of qvDropStatN80FootC, END_TIME 8 ms (1134 steps), fields
 written every 0.5 ms and kept. Arm Adapted: the production mesh adaptation, as in the screen. Arm Uniform:
