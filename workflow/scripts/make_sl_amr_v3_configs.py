@@ -737,6 +737,34 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", _ax, _FLD, keep="all",
                              setfields="-alphaName alpha.water", runtime=900))
+    _EXT = """INTERVENTION: the level set traced with a velocity that is constant along the interface normal (2026-12-17,
+STATUS 11.49 item 36). MEASURED (gradient_jump_test.py on qvDropOscN80{Cell,QuadPS}Fields): the two phases strain the
+band differently, and |grad psi| becomes discontinuous across the zero set; the P2 part of the jump of ln|grad psi|
+is -0.055, -0.197, -0.335 at 1, 2, 3 ms in the per-cell arm, 0.6 times the potential-flow value 5 (m2(t) - m2(0))/R
+(water side 0.9 times its value). Every delivery fits one quadric across the zero set (curvature_linear_response.py:
+a smoothed jump gives the per-cell delivery 1.6 to 3.6 times the grid-scale curvature noise of the parallel surface).
+Intervention: VELOCITY_EXTENSION closestPoint (Uext(x) = U(foot point of x), so n.grad(Uext) = 0 in the band) and
+SL_TRACE_FLUX extension (the trace reconstructs the extended flux). The interface moves with U; the band is not
+strained, so no jump can form. Uniform N = 80 to 3 ms as qvDropOscN80{Cell,QuadPS}Fields; the control is
+qvDropOscN80CellFields re-run in the same tree.
+PRE-REGISTERED READ-OUT (2026-12-17, before the runs):
+  E1 the extension works: |J_P2| at 2 ms is below 0.2 times the control's (0.197).
+  E2 per cell, S = W_cap/(a0^2 - a^2) (capillaryWorkFace): the deficit of the per-cell arm against the parallel surface
+     without extension is 2.6, 4.2, 11.0 % at 0.5, 1, 2 ms. SUPPORTED (the jump causes the over-damping) if the per-cell
+     arm with the extension has S within 3 % of the parallel-surface arm with the extension at 1 and 2 ms; FALSIFIED if
+     the gap at 2 ms stays at 70 % of 11.0 % or more (7.7 %).
+  E3 the cost is reported: volume error and the extension counters (closestPoint fallbacks) from the log.
+  Caveat: closestPoint was decomposition-dependent on the 2D gate (negative log 2026-09-27); this is a mechanism test,
+  not a candidate for the method."""
+    for name, curv, extra in (("qvDropOscN80CellFieldsExt", "cellFootPointEvaluatedFace", {}),
+                              ("qvDropOscN80QuadPSFieldsExt", "cellCentreInverse",
+                               {"FACE_CURVATURE_SOURCE": "model"})):
+        _ax = dict(ns(curv, dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80",
+                                 END_TIME="0.003", WRITE_INTERVAL="0.00025"), adapted=False), **extra,
+                   VELOCITY_EXTENSION="closestPoint", SL_TRACE_FLUX="extension")
+        written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", _ax, _EXT, keep="all",
+                             setfields="-alphaName alpha.water", runtime=900))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",

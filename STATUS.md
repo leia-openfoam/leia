@@ -11249,3 +11249,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    2.5 % and the parallel surface at 5 %, at the same volume; only the semi-axes differ from qvDropOscN80{Cell,QuadPS}.
    FE host, tree leia-amr-zs: per cell 5 % on 16 ranks (cores 80-95), 2.5 % on 8 ranks (cores 0-3, 20-23), the
    parallel surface 5 % on cores 4-19 after the N_f = 176 parallel-surface run.
+   POST HOC (2026-12-17, outside the pre-registered K1 to K4): with the jump spread over 0.1 R and 0.2 R the per-cell
+   delivery has 1.6 to 3.6 times the grid-scale rest of the parallel surface (0.1 R: 0.25/0.16, 0.20/0.08, 0.14/0.04 at
+   R/h = 13.3, 22.7, 37.3; per cell order about 0.6, parallel surface about 1.4); S is within 7 % of 1 for both.
+36. **The jump of |grad psi| across the interface: MEASURED, and the extension intervention PRE-REGISTERED** (2026-12-17).
+   DERIVED: the mode-l potential flows have the normal strain -(l-1)/R (inside) and +(l+2)/R (outside) times the normal
+   velocity at the interface, and D ln|grad psi|/Dt = -n.grad(u).n, so the transported level set gets a jump of
+   ln|grad psi| across the zero set of (2l+1)(eta(t) - eta(0))/R. Script `workflow/scripts/gradient_jump_test.py`
+   (pre-registered in its header: the P2 part follows 5 dm2/R within a factor 2), output
+   `docs/sl-amr/sl-amr-technical-report/data/tables/gradient_jump_fields.txt`. RESULT (MEASURED on
+   qvDropOscN80{Cell,QuadPS}Fields, uniform N = 80): the jump exists. Per cell, J_P2 = -0.055, -0.197, -0.335 at 1, 2,
+   3 ms against -0.093, -0.318, -0.549 predicted (ratio 0.59 to 0.65); the water side follows its prediction within 7 to
+   16 %, the air side reaches about half (the air Stokes layer of 0.2 mm overlaps the 1.5 to 4 h of the fit). By 3 ms
+   |grad psi| differs by 40 % across the zero set. The parallel-surface arm has the smaller jump (ratio 0.44 to 0.50,
+   air side 0.3 of its prediction). PASSES as pre-registered. Assessment (HYPOTHESIS): every curvature delivery reads a
+   quadric fitted across this jump; the per-cell delivery turns it into more grid-scale noise (item 34, post hoc), and
+   the noise drives the band vorticity that strains the air side further.
+   PRE-REGISTERED intervention (configs `config/slAmr/qvDropOscN80{Cell,QuadPS}FieldsExt.yaml`, read-out E1 to E3 in the
+   headers): the trace with the closest-point extension (n.grad(Uext) = 0 in the band), so no jump can form; control
+   qvDropOscN80CellFields re-run in the same tree (leia-amr-zs).
