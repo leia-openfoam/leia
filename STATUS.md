@@ -11129,3 +11129,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    interpolation runs on the box corner k closest to c, a stencil entry of c whose 27 entries hold every corner, so
    the weights are convex at every foot point; a remote k gets a query and returns the Hessian (two exchanges per
    update). Read-out C0 to C3 in the headers of `config/slAmr/qv*HC.yaml` and `qvGateHc*.yaml`.
+   RESULT C0 to C2 (MEASURED 2026-12-17, the FE host, tree leia-amr-hc at a8eebfd1, script
+   `workflow/scripts/hessian_convex_gates.sh`). C0 PASS: qvGateHcInert{Osc,Trans} equal qvGateZsInert in every
+   column of the four CSV files at tolerance 0. C1 PASS: the signed-distance sphere L2 6.80e-3, 2.95e-3, 1.16e-3,
+   4.84e-4 at N = 32, 50, 80, 128 (order 1.87 between the two finest rungs, the parent 4.73e-4); the signed-distance
+   ellipsoid 8.84e-2, 1.62e-2, 6.36e-3, 2.50e-3 (order 1.99, the parent 2.53e-3); the quadratic ellipsoid equal to
+   the parent and the base in L1 and L2 at all four rungs. C2: serial against 4 and 8 ranks (scotch) within
+   6.9e-10 relative in the four columns at every one of 46 steps, and the convex cache gives 2480 of 2480
+   evaluations. But both parallel runs show 0 remote evaluating cells in every update, so C2 does NOT test the
+   exchange. DERIVED: scotch cuts the centred droplet into near-octants whose seams pass through the droplet
+   centre; next to such a seam the foot-point direction is radial and lies in the seam plane, so the corner cell
+   k never crosses it. PRE-REGISTERED C2b (2026-12-17, before the run, header of
+   `workflow/scripts/hessian_convex_remote_gate.sh`): the serial gate case on 5 ranks with method simple,
+   n (5 1 1), seams at x = 1.2, 2.4, 3.6 and 4.8 mm, so the droplet is cut 0.6 mm from its centre and ranks 0 and
+   4 hold no interface cell; PASS needs remote cells > 0 in every update after the first, the four columns within
+   1e-7 of the serial run at every step, all 46 steps, and at least 99 % from the convex cache. The HC droplet
+   screens start after C2b passes.
