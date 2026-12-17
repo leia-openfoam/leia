@@ -891,6 +891,52 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         _a["GEOMETRY_FIT"] = "cubicLatticeFootCentred"
         written.append(write(f"qvDrop{tag}N80FootC", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", _a, _FCS, setfields="-alphaName alpha.water"))
+    _ZSG = """GATES of the geometry fit cubicLatticeZeroSetParaboloid (2026-12-17, supervisor: "yes, build the zero-set
+paraboloid class and run the gates"; built on the FE host in a new tree). The curvature at the foot point from a
+paraboloid fitted to the zero crossings of psi in the 5 x 5 x 5 lattice block (STATUS 11.49 item 28).
+G0 INERTNESS of the rebuild (the class is new; cubicLatticeFootCentred's members became protected, access only):
+the short oscillating and translating configs of the template gate on the new binaries. PRE-REGISTERED: every
+column of every metrics CSV equal to qvGateTpl{Osc,Trans}After at tolerance 0.
+G3 DECOMPOSITION: the oscillating droplet with the class, N_f = 48, serial against 4 ranks. PRE-REGISTERED (the
+base delivery itself differs by up to 2.5e-8 between serial and 4 ranks, MEASURED 2026-12-15, qvGateFcSerialBaseOsc):
+kErrL2ForceFaces, kappaMeanForceFaces, l2MagUPrime and the m2 mode coefficient agree to 1e-7 relative at every
+step, and the log reports zero-set curvatures on every rank with the fallback below 1 % of the evaluations.
+G1 (static, curvature_on_state.sh on the five written states of qvDropOscN80CellFields): the class agrees with the
+Python arm pyZeroSetFit (zero_set_fit_test.py) within 0.3 %-points of power and 10 % of the L2 about the mean at
+every state (the class starts from the closest point, Python from a Newton point along the gradient, and the
+class takes the other triple at the block edge)."""
+    for name, src, over, np_, mode in (
+            ("qvGateZsInertOsc", "qvGateTplOscAfter", {}, 4, "parallel"),
+            ("qvGateZsInertTrans", "qvGateTplTransAfter", {}, 4, "parallel"),
+            ("qvGateZsSerialOsc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeZeroSetParaboloid"}, 1, "serial"),
+            ("qvGateZsNp4Osc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeZeroSetParaboloid"}, 4, "parallel")):
+        ax = dict({w[0]: w[1] for w in written}[os.path.join(OUT, src + ".yaml")])
+        ax.update(over)
+        written.append(write(name, "oscillatingDroplet3D" if "Osc" in name else "translatingDroplet3D",
+                             "leiaSemiLagrangianLevelSetTwoPhaseFoam", np_, mode, ax, _ZSG,
+                             setfields="-alphaName alpha.water"))
+    _ZSS = """SCREENS of the geometry fit cubicLatticeZeroSetParaboloid (2026-12-17), N_f = 80, the production
+configuration of qvDrop{Osc,Stat,Trans}N80Cell plus GEOMETRY_FIT cubicLatticeZeroSetParaboloid (the per-cell
+delivery takes the curvature at the foot point from a paraboloid fitted to the zero crossings of psi; nothing else
+changes). MEASURED before (Python, the five transported states): power error within 1 % at every state, the
+smallest L2 about the force-weighted mean after transport; second order on static quadrics with a large constant
+and a uniform bias of 0.7 %. Known: per cell 26.9 1/s, parallel surface 2.7 1/s, Lamb 5.0 1/s; the foot-centred
+fit made the coupled loop unstable (growth 1.3e3 1/s on the stationary droplet).
+PRE-REGISTERED READ-OUT (2026-12-17, before the run):
+  P1 oscillating: as a delivery it passes within 2.5 to 7.5 1/s with the period within 3 % of Lamb's; below 10 1/s
+     supports "the over-damping comes from the structure away from the zero set"; FALSIFIED above 20 1/s.
+     Escalation on a pass: the ladder N_f = 60, 104.
+  P2 stationary: STABLE: l2|U'| at T below 1e-5 m/s and l2|U'|(T)/l2|U'|(T/2) below 2 (no exponential growth like
+     the foot-centred fit); kErrL2ForceFaces/kappa at T below 1e-2 (the paraboloid is not exact for a sphere: the
+     static error at t = 0 is 7.8e-3 with a uniform bias). The uniform bias shifts the pressure jump by about 0.7 %.
+  P3 translating: every step completes; kErrL2ForceFaces/kappa at T below 2e-2; shape and volume errors within
+     20 % of the per-cell arm.
+  All: the log reports the fallback count; above 5 % of the evaluations the arm does not test the class."""
+    for case, (tag, prob) in DROP_PROBLEM.items():
+        _a = ns("cellFootPointEvaluatedFace", dict(prob, N_CELLS="80"))
+        _a["GEOMETRY_FIT"] = "cubicLatticeZeroSetParaboloid"
+        written.append(write(f"qvDrop{tag}N80ZsP", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", _a, _ZSS, setfields="-alphaName alpha.water"))
     _FCW = """DIAGNOSTIC of the instability of cubicLatticeFootCentred (2026-12-16, supervisor: "yes, run the two
 stationary diagnostic runs"). The configuration of qvDropStatN80FootC, END_TIME 8 ms (1134 steps), fields
 written every 0.5 ms and kept. Arm Adapted: the production mesh adaptation, as in the screen. Arm Uniform:

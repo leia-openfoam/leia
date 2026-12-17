@@ -1,0 +1,84 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# SCREENS of the geometry fit cubicLatticeZeroSetParaboloid (2026-12-17), N_f = 80, the production
+# configuration of qvDrop{Osc,Stat,Trans}N80Cell plus GEOMETRY_FIT cubicLatticeZeroSetParaboloid (the per-cell
+# delivery takes the curvature at the foot point from a paraboloid fitted to the zero crossings of psi; nothing else
+# changes). MEASURED before (Python, the five transported states): power error within 1 % at every state, the
+# smallest L2 about the force-weighted mean after transport; second order on static quadrics with a large constant
+# and a uniform bias of 0.7 %. Known: per cell 26.9 1/s, parallel surface 2.7 1/s, Lamb 5.0 1/s; the foot-centred
+# fit made the coupled loop unstable (growth 1.3e3 1/s on the stationary droplet).
+# PRE-REGISTERED READ-OUT (2026-12-17, before the run):
+#   P1 oscillating: as a delivery it passes within 2.5 to 7.5 1/s with the period within 3 % of Lamb's; below 10 1/s
+#      supports "the over-damping comes from the structure away from the zero set"; FALSIFIED above 20 1/s.
+#      Escalation on a pass: the ladder N_f = 60, 104.
+#   P2 stationary: STABLE: l2|U'| at T below 1e-5 m/s and l2|U'|(T)/l2|U'|(T/2) below 2 (no exponential growth like
+#      the foot-centred fit); kErrL2ForceFaces/kappa at T below 1e-2 (the paraboloid is not exact for a sphere: the
+#      static error at t = 0 is 7.8e-3 with a uniform bias). The uniform bias shifts the pressure jump by about 0.7 %.
+#   P3 translating: every step completes; kErrL2ForceFaces/kappa at T below 2e-2; shape and volume errors within
+#      20 % of the per-cell arm.
+#   All: the log reports the fallback count; above 5 % of the evaluations the arm does not test the class.
+# ============================================================================
+study_name: qvDropOscN80ZsP
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['cubicLatticeZeroSetParaboloid']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

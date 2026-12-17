@@ -11067,3 +11067,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (8.91e-3, 1.17e-2, 1.72e-2). At 3 ms the algebraic quadric degenerates in some cells: L2 9.8, power error
      -1045 %. The free quadric (10 coefficients) brings the noise back; the paraboloid in the normal frame
      (6 coefficients, a graph over the tangent plane) does not.
+30. **The geometry fit `cubicLatticeZeroSetParaboloid`: built, gates and screens PRE-REGISTERED** (2026-12-17,
+   supervisor: "yes, build the zero-set paraboloid class and run the gates"). The curvature at the foot point
+   from a paraboloid fitted to the zero crossings of psi (item 28), as a geometry-fit class derived from
+   `cubicLatticeFootCentred`, which already exchanges the 27 data and the lattice of every cell over the compact
+   stencil. The values of c, its 26 neighbours and theirs are placed on the 5 x 5 x 5 lattice of c in the lattice
+   coordinates of c (with the sender's lattice), so the block does not depend on the stencil order or on the
+   decomposition. `cubicLatticeFootCentred`'s members became protected (access only). Gates G0, G3, G1 and
+   screens P1 to P3 pre-registered in the headers of `config/slAmr/qvGateZs*.yaml` and
+   `config/slAmr/qvDrop{Osc,Stat,Trans}N80ZsP.yaml`.

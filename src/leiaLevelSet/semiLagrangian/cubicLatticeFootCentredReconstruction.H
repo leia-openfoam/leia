@@ -67,6 +67,12 @@ class cubicLatticeFootCentredReconstruction
 :
     public cubicLatticeQuadraticWeightedLeastSquaresReconstruction
 {
+protected:
+
+    // Protected since 2026-12-17 (access only, no change of behaviour): the
+    // derived geometry fit cubicLatticeZeroSetParaboloid reads the exchanged
+    // 27 data and lattices of the stencil entries.
+
     //- The 27 lattice data of every regular cell (slots 0..8, 9..17, 18..26).
     volTensorField pack0_, pack1_, pack2_;
 
