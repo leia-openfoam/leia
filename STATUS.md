@@ -11249,6 +11249,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    2.5 % and the parallel surface at 5 %, at the same volume; only the semi-axes differ from qvDropOscN80{Cell,QuadPS}.
    FE host, tree leia-amr-zs: per cell 5 % on 16 ranks (cores 80-95), 2.5 % on 8 ranks (cores 0-3, 20-23), the
    parallel surface 5 % on cores 4-19 after the N_f = 176 parallel-surface run.
+   RESULT A1, part 1 (MEASURED 2026-12-17, tree leia-amr-zs, COMPLETED 3544 steps): per cell at a0 = 5 %: damping
+   32.1 1/s (excess 27.1 1/s), period -4.97 %, volume error 7.2e-4, kinetic-energy peaks fall monotonically; at 10 %
+   26.9 1/s (excess 21.9), -5.35 %, 2.45e-3. rho = 1.24, above 0.75: the excess damping does NOT fall with the
+   amplitude, the mechanism is linear. I was wrong in the prediction (rho about 0.5): the over-damping is not a coupling
+   of the non-spherical base state. A linear mechanism agrees with the jump of item 36, which grows with the
+   displacement. rho above 1 suggests a further part that does not scale with the amplitude (HYPOTHESIS; the 2.5 % arm
+   tests it). A2, per cell: the period error does not fall to a quarter (-5.35 to -4.97 %); the parallel-surface arm
+   at 5 % is queued.
    POST HOC (2026-12-17, outside the pre-registered K1 to K4): with the jump spread over 0.1 R and 0.2 R the per-cell
    delivery has 1.6 to 3.6 times the grid-scale rest of the parallel surface (0.1 R: 0.25/0.16, 0.20/0.08, 0.14/0.04 at
    R/h = 13.3, 22.7, 37.3; per cell order about 0.6, parallel surface about 1.4); S is within 7 % of 1 for both.
