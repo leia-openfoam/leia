@@ -980,6 +980,66 @@ PRE-REGISTERED READ-OUT (2026-12-17, before the run):
         _a["GEOMETRY_FIT"] = "cubicLatticeZeroSetParaboloid"
         written.append(write(f"qvDrop{tag}N80ZsP", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", _a, _ZSS, setfields="-alphaName alpha.water"))
+    _HT = """THE HESSIAN INTERPOLATED AT THE FOOT POINT: geometry fit cubicLatticeHessianTrilinear (2026-12-17,
+supervisor: "Do the C++ implementation change and test that", on the SLLS curvature note "Interpolate the Hessian
+at the interface" of the theory work). The curvature at the foot point x* of the per-cell delivery is evaluated
+with H* = sum_a w_a H_a, the trilinear interpolation of the fitted centre Hessians of the eight lattice centres
+around x*, and the gradient of the cell's own fit at x*. The weights reproduce linear functions, so
+H* = H(x*) + O(h^2) for smooth data. Corners from the 27 lattice entries of the cell: where |s_j| >= h the weights
+extrapolate (counted in the log). Nothing else changes. Related route (negative log 2026-12-15):
+cubicLatticeHessianFoot adds grad(H).s with central differences and corrects the gradient; second order on the
+static gates (signed-distance sphere 1.36e-3 at N = 128, 22 times below the base) and the oscillating droplet
+GAINED energy (kinetic-energy peaks 3.62e-9 -> 3.72e-9 J, prolate extreme +1.33 a0 at 8 ms).
+PRE-REGISTERED READ-OUT (2026-12-17, before any run):
+  H0 inertness of the rebuild (a new class only): qvGateHtInert{Osc,Trans} equal to qvGateZsInert{Osc,Trans}
+     (tree leia-amr-zs) in every column of every metrics CSV at tolerance 0.
+  H1 static, row solverCellFootEvalFace of leiaTestMeanCurvature.csv, N = 32, 50, 80, 128:
+     signed-distance sphere and ellipsoid: L2 order at least 1.8 between the two finest rungs and the L2 error
+     at N = 128 at least 5 times below the base (1.20e-1 ... 3.03e-2 and 1.71e-1 ... 4.89e-2); FALSIFIED if
+     the order stays below 1.5. Quadratic ellipsoid: the row equals the base within 1e-10 relative (every
+     fitted Hessian is exact and equal). The log counts: the extrapolating evaluations are reported with the
+     result; fallbacks below 1 % of the evaluations.
+  H2 decomposition, oscillating droplet with the class, serial against 4 ranks (as G3 of the zero-set
+     paraboloid): kErrL2ForceFaces, kappaMeanForceFaces, l2MagUPrime and m2CosCoefficient agree to 1e-7
+     relative at every step.
+  H3 screens at N_f = 80, the production configuration of qvDrop{Osc,Stat,Trans}N80Cell plus GEOMETRY_FIT:
+     oscillating: PASSES as a fix if the damping rate is within 2.5 to 7.5 1/s, the period within 3 % of Lamb's,
+       and no kinetic-energy peak exceeds the one before it; FALSIFIED as a fix above 20 1/s (no effect) or if
+       the kinetic-energy peaks grow (the route of cubicLatticeHessianFoot). PREDICTION (H, before the run):
+       the convex weights differ from the central differences only at second order, so the drop gains energy as
+       with cubicLatticeHessianFoot; a pass would show that the extrapolating weights or the gradient
+       correction of that class caused the gain.
+     stationary: l2|U'| at T below 1e-5 m/s and l2|U'|(T)/l2|U'|(T/2) below 2; the quadratic sphere stays near a
+       quadratic, so every metric within 10 % of qvDropStatN80Cell.
+     translating: every step completes; kErrL2ForceFaces at T falls at least 2 times from 1.14e-3 (per cell) if
+       the first-order Hessian error sets it, FALSIFIED below a 20 % fall; shape and volume within 10 % of the
+       per-cell arm."""
+    for name, case, prob in (
+            ("qvCurvSDSphereHT", "3Ddeformation", {"PROFILE": "signedDistance"}),
+            ("qvCurvSDEllipsoidHT", "ellipsoidDroplet3D", {"PROFILE": "signedDistance",
+                                                           "PSI_SURFACE": "signedDistanceEllipsoid"}),
+            ("qvCurvEllipsoidHT", "ellipsoidDroplet3D", {"PROFILE": "quadraticEllipsoid",
+                                                         "PSI_SURFACE": "signedDistanceEllipsoid"})):
+        ax = dict(METHOD_SL)
+        ax.update(prob)
+        ax["GEOMETRY_FIT"] = "cubicLatticeHessianTrilinear"
+        ax.update({"N_CELLS": ["32", "50", "80", "128"], "DIV": "linear", "PURGE_WRITE": "2"})
+        written.append(write(name, case, "leiaTestMeanCurvature", 1, "serial", ax, _HT))
+    for name, src, over, np_, mode in (
+            ("qvGateHtInertOsc", "qvGateTplOscAfter", {}, 4, "parallel"),
+            ("qvGateHtInertTrans", "qvGateTplTransAfter", {}, 4, "parallel"),
+            ("qvGateHtSerialOsc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeHessianTrilinear"}, 1, "serial"),
+            ("qvGateHtNp4Osc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeHessianTrilinear"}, 4, "parallel")):
+        ax = dict({w[0]: w[1] for w in written}[os.path.join(OUT, src + ".yaml")])
+        ax.update(over)
+        written.append(write(name, "oscillatingDroplet3D" if "Osc" in name else "translatingDroplet3D",
+                             "leiaSemiLagrangianLevelSetTwoPhaseFoam", np_, mode, ax, _HT,
+                             setfields="-alphaName alpha.water"))
+    for case, (tag, prob) in DROP_PROBLEM.items():
+        _a = ns("cellFootPointEvaluatedFace", dict(prob, N_CELLS="80"))
+        _a["GEOMETRY_FIT"] = "cubicLatticeHessianTrilinear"
+        written.append(write(f"qvDrop{tag}N80HT", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel", _a, _HT, setfields="-alphaName alpha.water"))
     _FCW = """DIAGNOSTIC of the instability of cubicLatticeFootCentred (2026-12-16, supervisor: "yes, run the two
 stationary diagnostic runs"). The configuration of qvDropStatN80FootC, END_TIME 8 ms (1134 steps), fields
 written every 0.5 ms and kept. Arm Adapted: the production mesh adaptation, as in the screen. Arm Uniform:

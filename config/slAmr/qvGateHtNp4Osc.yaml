@@ -1,0 +1,101 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# THE HESSIAN INTERPOLATED AT THE FOOT POINT: geometry fit cubicLatticeHessianTrilinear (2026-12-17,
+# supervisor: "Do the C++ implementation change and test that", on the SLLS curvature note "Interpolate the Hessian
+# at the interface" of the theory work). The curvature at the foot point x* of the per-cell delivery is evaluated
+# with H* = sum_a w_a H_a, the trilinear interpolation of the fitted centre Hessians of the eight lattice centres
+# around x*, and the gradient of the cell's own fit at x*. The weights reproduce linear functions, so
+# H* = H(x*) + O(h^2) for smooth data. Corners from the 27 lattice entries of the cell: where |s_j| >= h the weights
+# extrapolate (counted in the log). Nothing else changes. Related route (negative log 2026-12-15):
+# cubicLatticeHessianFoot adds grad(H).s with central differences and corrects the gradient; second order on the
+# static gates (signed-distance sphere 1.36e-3 at N = 128, 22 times below the base) and the oscillating droplet
+# GAINED energy (kinetic-energy peaks 3.62e-9 -> 3.72e-9 J, prolate extreme +1.33 a0 at 8 ms).
+# PRE-REGISTERED READ-OUT (2026-12-17, before any run):
+#   H0 inertness of the rebuild (a new class only): qvGateHtInert{Osc,Trans} equal to qvGateZsInert{Osc,Trans}
+#      (tree leia-amr-zs) in every column of every metrics CSV at tolerance 0.
+#   H1 static, row solverCellFootEvalFace of leiaTestMeanCurvature.csv, N = 32, 50, 80, 128:
+#      signed-distance sphere and ellipsoid: L2 order at least 1.8 between the two finest rungs and the L2 error
+#      at N = 128 at least 5 times below the base (1.20e-1 ... 3.03e-2 and 1.71e-1 ... 4.89e-2); FALSIFIED if
+#      the order stays below 1.5. Quadratic ellipsoid: the row equals the base within 1e-10 relative (every
+#      fitted Hessian is exact and equal). The log counts: the extrapolating evaluations are reported with the
+#      result; fallbacks below 1 % of the evaluations.
+#   H2 decomposition, oscillating droplet with the class, serial against 4 ranks (as G3 of the zero-set
+#      paraboloid): kErrL2ForceFaces, kappaMeanForceFaces, l2MagUPrime and m2CosCoefficient agree to 1e-7
+#      relative at every step.
+#   H3 screens at N_f = 80, the production configuration of qvDrop{Osc,Stat,Trans}N80Cell plus GEOMETRY_FIT:
+#      oscillating: PASSES as a fix if the damping rate is within 2.5 to 7.5 1/s, the period within 3 % of Lamb's,
+#        and no kinetic-energy peak exceeds the one before it; FALSIFIED as a fix above 20 1/s (no effect) or if
+#        the kinetic-energy peaks grow (the route of cubicLatticeHessianFoot). PREDICTION (H, before the run):
+#        the convex weights differ from the central differences only at second order, so the drop gains energy as
+#        with cubicLatticeHessianFoot; a pass would show that the extrapolating weights or the gradient
+#        correction of that class caused the gain.
+#      stationary: l2|U'| at T below 1e-5 m/s and l2|U'|(T)/l2|U'|(T/2) below 2; the quadratic sphere stays near a
+#        quadratic, so every metric within 10 % of qvDropStatN80Cell.
+#      translating: every step completes; kErrL2ForceFaces at T falls at least 2 times from 1.14e-3 (per cell) if
+#        the first-order Hessian error sets it, FALSIFIED below a 20 % fall; shape and volume within 10 % of the
+#        per-cell arm.
+# ============================================================================
+study_name: qvGateHtNp4Osc
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.0007']
+  WRITE_INTERVAL: ['0.0007']
+  N_CELLS: ['48']
+  GEOMETRY_FIT: ['cubicLatticeHessianTrilinear']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

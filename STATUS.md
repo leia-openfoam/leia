@@ -11101,3 +11101,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    MEASURED from it: the per-cell delivery loses 22.5, 21.8, 20.4 % of the amplitude in the first half period at
    N_f = 60, 80, 104 (Lamb 2 %, parallel surface about 5 %, of which 3 to 5 % is the prolate/oblate asymmetry of the
    mode-2 measure at 10 % amplitude) and then decays at 41, 24, 21 1/s (Lamb 5.0).
+   MEASURED 2026-12-17: the control re-run of N_f = 60 in the tree leia-amr-zs equals the earlier run in every
+   common column of the three metrics CSVs at tolerance 0 over 2302 steps (the new run adds the eight energy columns).
+   Momentum convection stays `Gauss upwind` (supervisor 2026-12-17). Its share of the damping is item 13: about
+   1 to 1.6 1/s at N_f = 80.
+32. **The Hessian interpolated at the foot point: PRE-REGISTERED** (2026-12-17, supervisor: "Do the C++
+   implementation change and test that", on the theory note "Interpolate the Hessian at the interface",
+   `C:\workspace\SLLS-Curvature\slls-curvature.tex`). New geometry fit `cubicLatticeHessianTrilinear`: the
+   per-cell foot-point curvature with the trilinear interpolation of the fitted centre Hessians of the eight lattice
+   centres around the foot point, and the gradient of the cell's own fit. The reference calculation of the note
+   reproduces (curvature error 7.98e-3 without and 2.27e-4 with the interpolation at h = 1/64, orders 1.03 and
+   2.00). The route is close to `cubicLatticeHessianFoot` (negative log 2026-12-15: second order on the static
+   gates, energy GAIN on the oscillating droplet); the new reasons to re-open are the convex weights and the
+   unchanged gradient. Read-out H0 to H3 in the headers of `config/slAmr/qv*HT.yaml` and `qvGateHt*.yaml`.
