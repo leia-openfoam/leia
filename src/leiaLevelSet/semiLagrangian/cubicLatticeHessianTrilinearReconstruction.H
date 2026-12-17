@@ -61,6 +61,12 @@ class cubicLatticeHessianTrilinearReconstruction
 :
     public cubicLatticeQuadraticWeightedLeastSquaresReconstruction
 {
+protected:
+
+    // Protected since 2026-12-17 (access only, no change of behaviour): the
+    // derived geometry fit cubicLatticeHessianConvex reads the exchanged
+    // Hessians of the stencil entries.
+
     //- Fitted Hessian of every cell, and 1 where it is valid (a second-order
     //  fit of a cube cell), 0 elsewhere. Exchanged over the stencil map.
     volSymmTensorField hessFld_;

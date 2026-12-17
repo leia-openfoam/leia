@@ -11122,3 +11122,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    direction). The first static launch stopped at the lookup of phi (inflowOnly in a test without flux; folders
    `*_VOID_launchFailureNoPhi_2026-12-17`); the static configs use include, as the base and HessianFoot rows.
    Running: the screens H3 (stationary and translating on 8 ranks, oscillating on 16 ranks).
+33. **The convex variant of the Hessian interpolation: PRE-REGISTERED** (2026-12-17, supervisor: "yes, build the
+   convex variant now in a new tree"). DERIVED: the extrapolating evaluations of item 32 belong to the full or empty
+   support cells, whose centres lie up to 1.53 h from the interface (lattice sphere at R/h = 13.3: 30 % of them,
+   none of the 2776 cut cells, 17 % of all support cells). New geometry fit `cubicLatticeHessianConvex`: the
+   interpolation runs on the box corner k closest to c, a stencil entry of c whose 27 entries hold every corner, so
+   the weights are convex at every foot point; a remote k gets a query and returns the Hessian (two exchanges per
+   update). Read-out C0 to C3 in the headers of `config/slAmr/qv*HC.yaml` and `qvGateHc*.yaml`.

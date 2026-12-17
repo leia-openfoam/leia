@@ -1,0 +1,90 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# THE HESSIAN INTERPOLATED AT THE FOOT POINT WITH CONVEX WEIGHTS EVERYWHERE: geometry fit
+# cubicLatticeHessianConvex (2026-12-17, supervisor: "yes, build the convex variant now in a new tree"). The parent
+# cubicLatticeHessianTrilinear extrapolates where the foot point is at least h from the cell centre in one direction
+# (22 % of the evaluations in its screens; on a lattice sphere 30 % of the full or empty support cells and none of the
+# cut cells). This class interpolates on the cell k of the box of the foot point that is closest to c: every corner
+# is a lattice entry of k, so the weights are convex at every foot point. k is a stencil entry of c; if it is on
+# another rank, the query goes to its owner and the interpolated Hessian comes back (two exchanges per update, every
+# rank takes part). The result is cached per cell in update(); the gradient stays that of the cell's own fit.
+# PRE-REGISTERED READ-OUT (2026-12-17, before any run):
+#   C0 inertness: qvGateHcInert{Osc,Trans} equal to qvGateZsInert{Osc,Trans} in every column at tolerance 0.
+#   C1 static, as H1 of the parent: signed-distance sphere and ellipsoid L2 order at least 1.8 between the two finest
+#      rungs; PREDICTION (DERIVED: both interpolations are second-order consistent, the constants differ only in the
+#      cells that extrapolate in the parent) the L2 error at N = 128 within a factor 2 of the parent (4.73e-4 and
+#      2.53e-3). Quadratic ellipsoid equal to the base within 1e-10 relative in E_L1 and E_L2.
+#   C2 decomposition: serial against 4 ranks and against 8 ranks, kErrL2ForceFaces, kappaMeanForceFaces, l2MagUPrime
+#      and m2CosCoefficient agree to 1e-7 relative at every step; the log shows remote queries (> 0) on the parallel
+#      runs, else the exchange is not tested; the convex cache gives at least 99 % of the evaluations.
+#   C3 screens at N_f = 80, the thresholds of H3: oscillating passes as a fix within 2.5 to 7.5 1/s with the period
+#      within 3 % of Lamb's and no growing kinetic-energy peak, FALSIFIED as a fix above 20 1/s or with growing
+#      peaks. Read with the parent: if the parent gains energy and this class does not, the extrapolating weights
+#      caused the gain; if both gain, the interpolated Hessian itself does. Stationary and translating as H3.
+# ============================================================================
+study_name: qvDropTransN80HC
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 8
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticSphere']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

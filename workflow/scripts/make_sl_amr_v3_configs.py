@@ -1062,6 +1062,56 @@ PRE-REGISTERED READ-OUT (2026-12-17, before any run):
         written.append(write(f"qvDrop{tag}N80HT", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16 if tag == "Osc" else 8, "parallel", _a, _HT,
                              setfields="-alphaName alpha.water"))
+    _HC = """THE HESSIAN INTERPOLATED AT THE FOOT POINT WITH CONVEX WEIGHTS EVERYWHERE: geometry fit
+cubicLatticeHessianConvex (2026-12-17, supervisor: "yes, build the convex variant now in a new tree"). The parent
+cubicLatticeHessianTrilinear extrapolates where the foot point is at least h from the cell centre in one direction
+(22 % of the evaluations in its screens; on a lattice sphere 30 % of the full or empty support cells and none of the
+cut cells). This class interpolates on the cell k of the box of the foot point that is closest to c: every corner
+is a lattice entry of k, so the weights are convex at every foot point. k is a stencil entry of c; if it is on
+another rank, the query goes to its owner and the interpolated Hessian comes back (two exchanges per update, every
+rank takes part). The result is cached per cell in update(); the gradient stays that of the cell's own fit.
+PRE-REGISTERED READ-OUT (2026-12-17, before any run):
+  C0 inertness: qvGateHcInert{Osc,Trans} equal to qvGateZsInert{Osc,Trans} in every column at tolerance 0.
+  C1 static, as H1 of the parent: signed-distance sphere and ellipsoid L2 order at least 1.8 between the two finest
+     rungs; PREDICTION (DERIVED: both interpolations are second-order consistent, the constants differ only in the
+     cells that extrapolate in the parent) the L2 error at N = 128 within a factor 2 of the parent (4.73e-4 and
+     2.53e-3). Quadratic ellipsoid equal to the base within 1e-10 relative in E_L1 and E_L2.
+  C2 decomposition: serial against 4 ranks and against 8 ranks, kErrL2ForceFaces, kappaMeanForceFaces, l2MagUPrime
+     and m2CosCoefficient agree to 1e-7 relative at every step; the log shows remote queries (> 0) on the parallel
+     runs, else the exchange is not tested; the convex cache gives at least 99 % of the evaluations.
+  C3 screens at N_f = 80, the thresholds of H3: oscillating passes as a fix within 2.5 to 7.5 1/s with the period
+     within 3 % of Lamb's and no growing kinetic-energy peak, FALSIFIED as a fix above 20 1/s or with growing
+     peaks. Read with the parent: if the parent gains energy and this class does not, the extrapolating weights
+     caused the gain; if both gain, the interpolated Hessian itself does. Stationary and translating as H3."""
+    for name, case, prob in (
+            ("qvCurvSDSphereHC", "3Ddeformation", {"PROFILE": "signedDistance"}),
+            ("qvCurvSDEllipsoidHC", "ellipsoidDroplet3D", {"PROFILE": "signedDistance",
+                                                           "PSI_SURFACE": "signedDistanceEllipsoid"}),
+            ("qvCurvEllipsoidHC", "ellipsoidDroplet3D", {"PROFILE": "quadraticEllipsoid",
+                                                         "PSI_SURFACE": "signedDistanceEllipsoid"})):
+        ax = dict(METHOD_SL)
+        ax.update(prob)
+        ax["GEOMETRY_FIT"] = "cubicLatticeHessianConvex"
+        ax["SL_STENCIL_BOUNDARY_FACES"] = "include"   # as qvCurv*HT: the static test has no flux
+        ax.update({"N_CELLS": ["32", "50", "80", "128"], "DIV": "linear", "PURGE_WRITE": "2"})
+        written.append(write(name, case, "leiaTestMeanCurvature", 1, "serial", ax, _HC))
+    for name, src, over, np_, mode in (
+            ("qvGateHcInertOsc", "qvGateTplOscAfter", {}, 4, "parallel"),
+            ("qvGateHcInertTrans", "qvGateTplTransAfter", {}, 4, "parallel"),
+            ("qvGateHcSerialOsc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeHessianConvex"}, 1, "serial"),
+            ("qvGateHcNp4Osc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeHessianConvex"}, 4, "parallel"),
+            ("qvGateHcNp8Osc", "qvGateTplOscAfter", {"GEOMETRY_FIT": "cubicLatticeHessianConvex"}, 8, "parallel")):
+        ax = dict({w[0]: w[1] for w in written}[os.path.join(OUT, src + ".yaml")])
+        ax.update(over)
+        written.append(write(name, "oscillatingDroplet3D" if "Osc" in name else "translatingDroplet3D",
+                             "leiaSemiLagrangianLevelSetTwoPhaseFoam", np_, mode, ax, _HC,
+                             setfields="-alphaName alpha.water"))
+    for case, (tag, prob) in DROP_PROBLEM.items():
+        _a = ns("cellFootPointEvaluatedFace", dict(prob, N_CELLS="80"))
+        _a["GEOMETRY_FIT"] = "cubicLatticeHessianConvex"
+        written.append(write(f"qvDrop{tag}N80HC", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16 if tag == "Osc" else 8, "parallel", _a, _HC,
+                             setfields="-alphaName alpha.water"))
     _FCW = """DIAGNOSTIC of the instability of cubicLatticeFootCentred (2026-12-16, supervisor: "yes, run the two
 stationary diagnostic runs"). The configuration of qvDropStatN80FootC, END_TIME 8 ms (1134 steps), fields
 written every 0.5 ms and kept. Arm Adapted: the production mesh adaptation, as in the screen. Arm Uniform:
@@ -1098,7 +1148,9 @@ PRE-REGISTERED READ-OUT (2026-12-16, before the run):
                 if axes.get(k) != v and k not in ARM_TOKENS \
                         and os.path.basename(path) not in ("qvShearBfInclude.yaml",  # the A/B control
                                                            "qvCurvSDSphereHT.yaml", "qvCurvSDEllipsoidHT.yaml",
-                                                           "qvCurvEllipsoidHT.yaml"):  # matched to the base rows
+                                                           "qvCurvEllipsoidHT.yaml", "qvCurvSDSphereHC.yaml",
+                                                           "qvCurvSDEllipsoidHC.yaml",
+                                                           "qvCurvEllipsoidHC.yaml"):  # matched to the base rows
                     print(f"{os.path.basename(path)}: {k} = {axes.get(k)} != {v}")
                     bad += 1
         # the coupled solver: METHOD_NS as well
