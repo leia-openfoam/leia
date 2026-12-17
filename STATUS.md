@@ -11122,6 +11122,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    moves away from Lamb in both arms with refinement; the per-cell period stays 2.4 to 3.4 % below the parallel
    surface's at every rung, so this part of its period error does not fall with h. HYPOTHESIS: the period limit of
    this set-up is not Lamb's linear value (10 % amplitude, 6 mm box), so the period is compared between arms.
+   RESULT N_f = 176, per cell (MEASURED 2026-12-17, tree leia-amr-zs, COMPLETED 11564 steps to 25 ms): damping
+   14.83 1/s, excess over Lamb 9.83 1/s; the observed orders of the excess over the five rungs are 2.02, 1.45,
+   0.64, 0.98. L1 as pre-registered: 14.83 lies above 14.5, so the reading is "supports a limit above Lamb", by a
+   margin of 0.3 1/s; the predictions were 12.0 (Lamb at order 1.45), 10.2 (order 2) and 15.3 (free-fit limit).
+   I was wrong that the data pointed to a limit near 16.5 1/s, about 3 times Lamb: the interim fit predicted 16.9
+   at N_f = 176 and the measurement is 14.83. The fall from 136 to 176 (2.81 1/s) is larger than the fall from
+   104 to 136 (2.35 1/s) at nearly the same h ratio, so the three finest rungs do not form a converging sequence
+   and no limit can be extrapolated from them. DERIVED: the ladder is not in the asymptotic range at R/h = 29; the
+   pre-registered reading holds by its rule, but the limit is undecided. L2: the first-half-period loss is 16.4 %,
+   above 15 %, so L2 is not falsified; the order of (loss - 2 %) is 0.46 (before 0.12, 0.28, 0.47). L3: period
+   error -5.8 % (-6.3 % at 136), volume error 1.29e-3 (order 0.98). The parallel surface at N_f = 176 is running
+   (13 ms of 25 at 20:30 UTC). `workflow/scripts/osc_ladder_vector.py` has the N_f = 176 rungs; the histories CSV
+   and the figure `osc_ladder_vs_lamb.png` include N_f = 176.
 32. **The Hessian interpolated at the foot point: PRE-REGISTERED** (2026-12-17, supervisor: "Do the C++
    implementation change and test that", on the theory note "Interpolate the Hessian at the interface",
    `C:\workspace\SLLS-Curvature\slls-curvature.tex`). New geometry fit `cubicLatticeHessianTrilinear`: the
