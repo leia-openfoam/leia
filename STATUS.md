@@ -11283,6 +11283,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    S = 0.44 and rest 1.14 on the sharp jump (per cell 1.23, 0.83), the slope term alone S = 0.62, 0.84, 0.89 and rest
    0.61, 0.23, 0.10 on the sharp, 0.1 R and 0.2 R jumps (per cell 1.23/0.83, 1.07/0.25, 0.98/0.09). A sharp kink on the
    cell's plane does not represent a jump that is smoothed over cells and varies along the interface.
+   RESULT, closestPoint arm (MEASURED 2026-12-17, tree leia-amr-zs, COMPLETED 425 steps): E1 FAILS. |J_P2| at 2 ms is
+   0.109 with the opposite sign (control 0.197); the extension does not remove the jump. The coupled loop with this
+   trace is destabilized at the interface: the largest velocity grows from 0.31 m/s at 0.5 ms to 3.4 and 5.9 m/s at 1
+   and 2 ms, in cells at psi/h = 0.5 to 2.4 on the air side next to the zero set (per cell without extension 0.05 m/s);
+   S = 0.68, 0.80, 3.41 at 0.5, 1, 2 ms (the force injects energy); volume change -0.63 % at 3 ms (control +0.08 %).
+   The arm is not a valid instrument and gives no verdict on the mechanism; the parallel-surface arm with closestPoint
+   was therefore not run (the chain was stopped by me after the control). The steadyUpwind arm decides E1 and E2.
 37. **Screens with the steadyUpwind extension in the trace: PRE-REGISTERED, conditional** (2026-12-17; configs
    `config/slAmr/qvDrop{Osc,Stat,Trans}N80CellExtSU.yaml`, read-out in their headers). They start only if the
    intervention arm qvDropOscN80CellFieldsExtSU supports E2 of item 36.
