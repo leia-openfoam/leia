@@ -630,7 +630,9 @@ PRE-REGISTERED READ-OUT (2026-12-17, before the run), per cell:
      between, undecided. The observed orders of the excess over Lamb over all five rungs are reported.
   L2 the first-half-period loss: FALSIFIED as a resolution-independent defect if it falls below 15 % at N_f = 176.
   L3 the period error and the volume error are reported per rung, with their observed orders.
-  Parallel surface at N_f = 136: reported next to the rungs 60, 80, 104 (4.27, 2.70, 3.06 1/s).
+  Parallel surface at N_f = 136 and 176 (176 added 2026-12-17, supervisor: "also run the parallel surface at
+     N_f = 176"): reported next to the rungs 60, 80, 104 (4.27, 2.70, 3.06 1/s), with the observed order of its
+     difference to Lamb over the five rungs. No threshold: it is the comparison arm.
 CONTROL: qvDropOscAmrN60 is re-run in the same tree as these rungs and compared with the earlier run at
 tolerance 0; a difference means the trees differ and the new rungs are compared with care."""
     for n in ("136", "176"):
@@ -639,11 +641,12 @@ tolerance 0; a difference means the trees differ and the new rungs are compared 
                              ns("cellFootPointEvaluatedFace",
                                 dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS=n), adapted=True),
                              _HIR, setfields="-alphaName alpha.water", runtime=900 if n == "136" else 2400))
-    _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="136"),
-                  adapted=True), FACE_CURVATURE_SOURCE="model")
-    written.append(write("qvDropOscAmrN136QuadPS", "oscillatingDroplet3D",
-                         "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _HIR,
-                         setfields="-alphaName alpha.water", runtime=900))
+    for n in ("136", "176"):
+        _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS=n),
+                      adapted=True), FACE_CURVATURE_SOURCE="model")
+        written.append(write(f"qvDropOscAmrN{n}QuadPS", "oscillatingDroplet3D",
+                             "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _HIR,
+                             setfields="-alphaName alpha.water", runtime=900 if n == "136" else 2400))
     _FLD = """FIELD RUNS for the mechanism of the over-damping (2026-12-15, supervisor: "look at fields, do
 slices"). Oscillating droplet, quadratic level set, UNIFORM mesh N = 80, to 3 ms, fields written every
 0.25 ms and kept. Arms: the per-cell foot-point delivery (the method) and the parallel-surface delivery.

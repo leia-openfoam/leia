@@ -11094,7 +11094,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    resolution ladder (item 31); nothing more could be read from them.
 31. **The oscillating droplet at higher resolution: PRE-REGISTERED** (2026-12-17, supervisor: "We should test also
    higher resolutions"). Per cell at N_f = 136 and 176 (R/h = 22.7 and 29.3), the parallel surface at N_f = 136, and
-   the control re-run of N_f = 60 in the same tree. Read-out L1 to L3 in the headers of
+   the control re-run of N_f = 60 in the same tree; the parallel surface at N_f = 176 added the same day (supervisor). Read-out L1 to L3 in the headers of
    `config/slAmr/qvDropOscAmrN{136,176}.yaml`. The plot of the existing ladder against Lamb's solution:
    `docs/sl-amr/sl-amr-technical-report/data/figures/osc_ladder_vs_lamb.png` (script
    `workflow/scripts/plot_osc_ladder_vs_lamb.py`, data `docs/sl-amr/sl-amr-technical-report/data/tables/osc_ladder_histories.csv`).

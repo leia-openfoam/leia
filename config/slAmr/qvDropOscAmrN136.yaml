@@ -19,7 +19,9 @@
 #      between, undecided. The observed orders of the excess over Lamb over all five rungs are reported.
 #   L2 the first-half-period loss: FALSIFIED as a resolution-independent defect if it falls below 15 % at N_f = 176.
 #   L3 the period error and the volume error are reported per rung, with their observed orders.
-#   Parallel surface at N_f = 136: reported next to the rungs 60, 80, 104 (4.27, 2.70, 3.06 1/s).
+#   Parallel surface at N_f = 136 and 176 (176 added 2026-12-17, supervisor: "also run the parallel surface at
+#      N_f = 176"): reported next to the rungs 60, 80, 104 (4.27, 2.70, 3.06 1/s), with the observed order of its
+#      difference to Lamb over the five rungs. No threshold: it is the comparison arm.
 # CONTROL: qvDropOscAmrN60 is re-run in the same tree as these rungs and compared with the earlier run at
 # tolerance 0; a difference means the trees differ and the new rungs are compared with care.
 # ============================================================================
