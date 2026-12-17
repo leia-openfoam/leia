@@ -11195,3 +11195,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    this class both gain energy, so the interpolated Hessian itself carries the growing mode; the extrapolating
    weights make it about 2.6 times faster and start it earlier. The stationary and translating screens continue
    to T.
+   RESULT C3, part 2 (MEASURED 2026-12-17): both screens COMPLETED, both FAIL. Stationary (T = 25 ms): the growth
+   holds at a factor of 1.8 per ms from 6 to 23 ms (maximum velocity 1.35e-7 m/s at 6 ms, 5.8e-4 at 20 ms, 2.3e-2
+   at 25 ms); l2|U'|(T) 2.29e-4 m/s against the threshold 1e-5 and 6.47e-9 per cell; l2|U'|(T)/l2|U'|(T/2) 2157
+   against 2.01 per cell; kErrL2ForceFaces/kappa at T 5.5e-3 against 6.9e-8; pressure-jump error 2.2e-4 against
+   6.3e-5; shape error 5.70e-4 against 5.43e-4; volume error 7.6e-7 against 1.9e-10. Translating (T = 20 ms):
+   kErrL2ForceFaces/kappa at T 8.55e-3 against 1.14e-3 per cell (7.5 times higher; a fall of 2 times was needed);
+   l2|U'| 4.52e-4 against 1.23e-4; shape error 7.58e-4 against 5.48e-4 (38 % higher; within 10 % was needed);
+   volume error 9.1e-6 against 7.4e-5; the force-face curvature error rises after 14 ms (2.1 to 8.3), the start of
+   the same growth.
