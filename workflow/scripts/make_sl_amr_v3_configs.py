@@ -998,7 +998,8 @@ PRE-REGISTERED READ-OUT (2026-12-17, before any run):
      at N = 128 at least 5 times below the base (1.20e-1 ... 3.03e-2 and 1.71e-1 ... 4.89e-2); FALSIFIED if
      the order stays below 1.5. Quadratic ellipsoid: the row equals the base within 1e-10 relative (every
      fitted Hessian is exact and equal). The log counts: the extrapolating evaluations are reported with the
-     result; fallbacks below 1 % of the evaluations.
+     result; fallbacks below 1 % of the evaluations. SL_STENCIL_BOUNDARY_FACES include, as in the base and
+     HessianFoot rows (this test has no flux for inflowOnly; the first launch stopped at the lookup of phi).
   H2 decomposition, oscillating droplet with the class, serial against 4 ranks (as G3 of the zero-set
      paraboloid): kErrL2ForceFaces, kappaMeanForceFaces, l2MagUPrime and m2CosCoefficient agree to 1e-7
      relative at every step.
@@ -1023,6 +1024,10 @@ PRE-REGISTERED READ-OUT (2026-12-17, before any run):
         ax = dict(METHOD_SL)
         ax.update(prob)
         ax["GEOMETRY_FIT"] = "cubicLatticeHessianTrilinear"
+        # The static test has no flux, and inflowOnly reads phi: the base and HessianFoot rows
+        # (qvCurvSD*{Base,HF}, 2026-12-15) ran with the code default include, before the template
+        # rendered the token. include keeps the comparison to one variable.
+        ax["SL_STENCIL_BOUNDARY_FACES"] = "include"
         ax.update({"N_CELLS": ["32", "50", "80", "128"], "DIV": "linear", "PURGE_WRITE": "2"})
         written.append(write(name, case, "leiaTestMeanCurvature", 1, "serial", ax, _HT))
     for name, src, over, np_, mode in (
@@ -1074,7 +1079,9 @@ PRE-REGISTERED READ-OUT (2026-12-16, before the run):
         for path, axes in written:
             for k, v in METHOD_SL.items():
                 if axes.get(k) != v and k not in ARM_TOKENS \
-                        and os.path.basename(path) != "qvShearBfInclude.yaml":  # the A/B control
+                        and os.path.basename(path) not in ("qvShearBfInclude.yaml",  # the A/B control
+                                                           "qvCurvSDSphereHT.yaml", "qvCurvSDEllipsoidHT.yaml",
+                                                           "qvCurvEllipsoidHT.yaml"):  # matched to the base rows
                     print(f"{os.path.basename(path)}: {k} = {axes.get(k)} != {v}")
                     bad += 1
         # the coupled solver: METHOD_NS as well
