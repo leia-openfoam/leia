@@ -11138,7 +11138,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    gate, 22 % of the evaluations have an extrapolating direction (foot point more than h from the centre in one
    direction). The first static launch stopped at the lookup of phi (inflowOnly in a test without flux; folders
    `*_VOID_launchFailureNoPhi_2026-12-17`); the static configs use include, as the base and HessianFoot rows.
-   Running: the screens H3 (stationary and translating on 8 ranks, oscillating on 16 ranks).
+   RESULT H3 (MEASURED 2026-12-17, the FE host, tree leia-amr-ht at 9042a03d): all three screens FAIL; the class
+   is FALSIFIED as a fix. Stationary: the maximum velocity grows exponentially from the first millisecond, by a
+   factor of about 4.4 per ms (rate about 1.5e3 1/s): 1.9e-7, 8.4e-6, 2.9e-3 and 8.2e-2 m/s at 1, 5, 9 and 11 ms,
+   against 2.1e-8 m/s in qvDropStatN80Cell at 11 ms; no mesh adaptation at the onset; stopped by me at 18.5 ms
+   (maximum velocity 34 to 86 m/s), the verdict was decided (l2|U'| 4e-4 m/s at 11 ms against the threshold 1e-5
+   at T). Oscillating (16 ranks): the history follows the per-cell arm until 5.1 ms (one kinetic-energy peak,
+   3.43e-9 J at 2.1 ms); at step 730 (5.16 ms) the maximum velocity jumps from 9.0e-2 to 1.3e-1 m/s, one step
+   after kErrL2ForceFaces jumps from 154 to 174; DIVERGED at step 1567 (11.05 ms, sigFpe). Translating: maximum
+   velocity above 0.1 m/s at 5.71 ms, above 1 m/s at 7.75 ms, DIVERGED at step 2312 (16.25 ms); the per-cell arm
+   completes 20 ms at 5.1e-2 m/s. The prediction (energy gain as cubicLatticeHessianFoot) HELD, in a stronger
+   form: a growing mode at rest. About 22 % of the evaluations extrapolate throughout (1504 of 6976 at 5.1 ms).
+   The HC screens (item 33) decide between the extrapolating weights and the interpolated Hessian as the cause.
 33. **The convex variant of the Hessian interpolation: PRE-REGISTERED** (2026-12-17, supervisor: "yes, build the
    convex variant now in a new tree"). DERIVED: the extrapolating evaluations of item 32 belong to the full or empty
    support cells, whose centres lie up to 1.53 h from the interface (lattice sphere at R/h = 13.3: 30 % of them,
@@ -11170,3 +11181,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    (poles at x = 1.9 and 4.1 mm), and the 2.4 and 3.6 mm seams cross it at n_x = 0.5 to 0.6. PRE-REGISTERED C2c
    (header of the same script, NX = 6): seams at x = 1 to 5 mm, the seams at 2 and 4 mm 0.8 h inside the poles,
    ranks 0 and 5 without interface cells, the same five criteria. The HC screens start after C2c passes.
+   RESULT C2c (MEASURED 2026-12-17): PASS. 46 steps on 6 ranks, 48 to 80 remote evaluating cells in every one of
+   138 updates, three columns equal to serial and l2MagUPrime within 8.7e-9, 100 % from the cache, ranks 0 and 5
+   without interface cells. The exchange gives the serial result. The HC screens started at 15:01 UTC (translating
+   and oscillating) and 15:06 UTC (stationary, after the HT stationary screen was stopped, item 32).

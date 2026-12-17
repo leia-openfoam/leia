@@ -36,6 +36,12 @@
 # seams at 2 and 4 mm lie 0.1 mm = 0.8 h inside the poles; the first cell of rank 2 (x = 2.0625 mm)
 # has its foot point at the pole, s_x = -1.3 h, so its corner cell is on rank 1 (DERIVED). Ranks 0
 # and 5 hold no interface cell. Read-out (1) to (5) as above, with 6 ranks.
+#
+# RESULT C2c (MEASURED 2026-12-17, the FE host, tree leia-amr-hc at a8eebfd1): PASS. 46 steps on 6
+# ranks; 48 to 80 remote evaluating cells in every one of 138 updates; kErrL2ForceFaces,
+# kappaMeanForceFaces and m2CosCoefficient equal to the serial run, l2MagUPrime within 8.7e-9; 344064
+# of 344064 evaluations from the convex cache; ranks 0 and 5 without interface cells (44, 524, 524,
+# 44 on ranks 1 to 4). The query and reply exchange gives the serial result.
 set -u
 ROOT=$(pwd)
 S=$ROOT/studies/slAmr/qvGateHcSerialOsc/oscillatingDroplet3D_00000
