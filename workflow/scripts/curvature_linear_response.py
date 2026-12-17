@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Linear response of the curvature deliveries to a prescribed displacement of the level set (2026-12-17,
+STATUS 11.49 item 34, supervisor: "do both, start N_f = 224 and the linear-response derivation").
+
+A frozen sphere psi0 = (r^2 - R^2)/(2R) (the quadratic level set) on a cubic lattice of spacing h. The
+production fit is reproduced: the anchored weighted least-squares quadratic on the 26 lattice neighbours,
+weights 1/|xi|^2 in the normal equations, basis (xi_a, xi_a^2/2, xi_a xi_b) (the 9 x 26 unit operator of
+cubicLatticeQuadraticWeightedLeastSquaresReconstruction). A displacement field xi gives
+psi = psi0 - eps xi.grad(psi0) = psi0 - eps (r/R) xi_r; only xi_r enters. The deliveries:
+  cell   per-cell foot point: the curvature of the cell's quadric at the closest point of its zero set
+         (cellFootPointEvaluatedFace), face value = mean of the two cells (uniform mesh: fvc::interpolate);
+  ps     parallel-surface inverse at the cell centre with the Gaussian term (cellCentreInverse);
+  ht     the Hessian interpolated trilinearly from the 8 centres of the box anchored at c towards the foot
+         point, extrapolating where |s_j| > h, gradient of the own fit at the foot point (HT);
+  hc     the same with the 8 centres of the box that contains the foot point (HC).
+The face weight is |alpha_o - alpha_n| (the CSF delta), alpha by sub-sampling psi0. The exact response of the
+zero set to xi_r = P_l(cos theta) on r = R: d kappa = (l - 1)(l + 2)/R^2 P_l. Read-out per delivery: the
+stiffness ratio S = <dk_f, dk_ex>_w / <dk_ex, dk_ex>_w and the relative rms of the rest.
+
+Fields xi_r (axisymmetric, xi_r(R) = P_l):
+  smoothIn   (r/R)^(l-1) P_l on both sides (the interior potential flow continued outwards);
+  kinked     (r/R)^(l-1) P_l inside, (R/r)^(l+2) P_l outside (the potential flows of the two phases);
+  layer<d>   the kinked field with the jump of d xi_r/dr spread over a layer of thickness d (in units of R):
+             xi_r = w xi_in + (1 - w) xi_out, w = (1 - tanh((r - R)/d))/2;
+  gauge      d psi = psi0 P_l (the zero set does not move; the exact response is 0).
+PRE-REGISTERED (2026-12-17, before the first run; HYPOTHESIS H-kink): the mode-2 flow has a different normal strain
+in the two phases (inside -(l-1)/R, outside +(l+2)/R times the displacement), so the transported level set gets a
+kink of d|grad psi|/dn at the interface; the per-cell delivery extrapolates its quadric across the kink by up to
+1.5 h and converts it into a curvature error that does not fall with h while h exceeds the viscous layer.
+  K1 smoothIn: every delivery has |S - 1| falling with h (order 1 or more over R/h = 13.3 to 29.3).
+  K2 kinked: per cell, |S - 1| at R/h = 29.3 is at least 0.7 times its value at R/h = 13.3 (no convergence), and
+     S_cell - S_ps lies between +0.03 and +0.12 at R/h = 13.3 to 22.7 (the measured period gap of 2.4 to 3.4 % is a
+     stiffness gap of about 6 %; positive = stiffer = shorter period, as measured). FALSIFIED if the per-cell error
+     falls at order 0.7 or more, or if |S_cell - S_ps| < 0.015 at R/h = 13.3.
+  K3 layer0.051 (the water-side Stokes layer, 0.051 mm on R = 1 mm): the per-cell |S - 1| falls by at least 2 times
+     from R/h = 13.3 to 29.3 (the layer becomes resolved, h/delta = 1.5 to 0.67).
+  K4 gauge (zero set fixed, exact response 0): reported per delivery as rest/ref against the mode-2 response.
+Usage: curvature_linear_response.py [--rh 10,13.3,...] [--l 2] [--fields ...] [--out csv]"""
+import argparse, csv, sys
+import numpy as np
+
+def unit_operator():
+    B, w = [], []
+    off = []
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            for k in (-1, 0, 1):
+                if i == j == k == 0:
+                    continue
+                x = np.array([i, j, k], float)
+                off.append((i, j, k))
+                B.append([x[0], x[1], x[2], .5*x[0]**2, .5*x[1]**2, .5*x[2]**2, x[0]*x[1], x[0]*x[2], x[1]*x[2]])
+                w.append(1.0/(x @ x))
+    B = np.array(B); W = np.diag(w)
+    P = np.linalg.solve(B.T @ W @ B, B.T @ W)   # 9 x 26
+    return P, off
+
+P, OFF = unit_operator()
+
+def fit(psi, idx, h):
+    """g (n,3) and H (n,3,3) of the cells idx (n,3) of the lattice array psi."""
+    pc = psi[idx[:, 0], idx[:, 1], idx[:, 2]]
+    r = np.stack([psi[idx[:, 0]+o[0], idx[:, 1]+o[1], idx[:, 2]+o[2]] - pc for o in OFF], axis=1)
+    q = r @ P.T
+    g = q[:, :3]/h
+    H = np.zeros((len(idx), 3, 3))
+    H[:, 0, 0], H[:, 1, 1], H[:, 2, 2] = q[:, 3], q[:, 4], q[:, 5]
+    H[:, 0, 1] = H[:, 1, 0] = q[:, 6]; H[:, 0, 2] = H[:, 2, 0] = q[:, 7]; H[:, 1, 2] = H[:, 2, 1] = q[:, 8]
+    return pc, g, H/h**2
+
+def kappa_of(g, H):
+    gg = np.einsum("ni,ni->n", g, g); gHg = np.einsum("ni,nij,nj->n", g, H, g)
+    return (np.trace(H, axis1=1, axis2=2)*gg - gHg)/gg**1.5
+
+def gauss_of(g, H):
+    adj = np.zeros_like(H)
+    for a in range(3):
+        for b in range(3):
+            m = np.delete(np.delete(H, b, axis=1), a, axis=2)
+            adj[:, a, b] = (-1)**(a+b)*(m[:, 0, 0]*m[:, 1, 1] - m[:, 0, 1]*m[:, 1, 0])
+    gg = np.einsum("ni,ni->n", g, g)
+    return np.einsum("ni,nij,nj->n", g, adj, g)/gg**2
+
+def foot(pc, g, H):
+    """closest point s of the quadric pc + g.s + s.H.s/2 = 0 to s = 0: s = -lam (I + lam H)^-1 g."""
+    lam = pc/np.einsum("ni,ni->n", g, g)
+    I = np.eye(3)[None]
+    for _ in range(30):
+        M = I + lam[:, None, None]*H
+        Minv = np.linalg.inv(M)
+        s = -lam[:, None]*np.einsum("nij,nj->ni", Minv, g)
+        q = pc + np.einsum("ni,ni->n", g, s) + .5*np.einsum("ni,nij,nj->n", s, H, s)
+        ds = -np.einsum("nij,nj->ni", Minv, g + np.einsum("nij,nj->ni", H, s))   # d s / d lam
+        dq = np.einsum("ni,ni->n", g + np.einsum("nij,nj->ni", H, s), ds)
+        lam = lam - q/dq
+    return s
+
+class Case:
+    def __init__(self, rh, R=1.0, shift=(0.31, 0.17, 0.43)):
+        self.h = h = R/rh; self.R = R
+        n = int(np.ceil((R + 6*h)/h))*2 + 1
+        self.n = n
+        ax = (np.arange(n) - n//2)*h
+        self.c0 = np.array(shift)*h
+        X, Y, Z = np.meshgrid(ax - self.c0[0], ax - self.c0[1], ax - self.c0[2], indexing="ij")
+        self.X, self.Y, self.Z = X, Y, Z
+        self.r = np.sqrt(X**2 + Y**2 + Z**2)
+        self.ct = np.where(self.r > 0, Z/np.maximum(self.r, 1e-300), 1.0)
+        self.psi0 = (self.r**2 - R**2)/(2*R)
+        # alpha by 4^3 sub-sampling of psi0 < 0 in the cells near the interface
+        alpha = (self.r < R).astype(float)
+        band = np.abs(self.r - R) < 1.0*h
+        sub = (np.arange(4) + .5)/4 - .5
+        cnt = np.zeros_like(alpha)
+        for a in sub:
+            for b in sub:
+                for c in sub:
+                    cnt += ((X + a*h)**2 + (Y + b*h)**2 + (Z + c*h)**2 < R**2)
+        alpha[band] = cnt[band]/64.0
+        self.alpha = alpha
+        # active faces (|delta alpha| > 0) in the three directions, the support cells
+        faces = []
+        sup = np.zeros_like(alpha, bool)
+        for d in range(3):
+            sl0 = [slice(2, n-3)]*3; sl1 = [slice(2, n-3)]*3
+            sl1[d] = slice(3, n-2)
+            w = np.abs(alpha[tuple(sl0)] - alpha[tuple(sl1)])
+            ii = np.argwhere(w > 1e-12) + 2
+            jj = ii.copy(); jj[:, d] += 1
+            faces.append((ii, jj, w[w > 1e-12]))
+            sup[ii[:, 0], ii[:, 1], ii[:, 2]] = True; sup[jj[:, 0], jj[:, 1], jj[:, 2]] = True
+        self.faces = faces
+        self.sup = np.argwhere(sup)
+        self.supmap = -np.ones(alpha.shape, int)
+        self.supmap[sup] = np.arange(len(self.sup))
+
+    def xi_r(self, field, l, Pl):
+        r, R = self.r, self.R
+        if field == "gauge":
+            return None
+        xin = (r/R)**(l - 1)*Pl
+        xout = (R/np.maximum(r, 1e-300))**(l + 2)*Pl
+        if field == "smoothIn":
+            return xin
+        if field == "smoothOut":
+            return xout
+        if field == "kinked":
+            return np.where(r < R, xin, xout)
+        if field.startswith("layer"):
+            d = float(field[5:])
+            w = .5*(1 - np.tanh((r - R)/d))
+            return w*xin + (1 - w)*xout
+        raise ValueError(field)
+
+    def deliver(self, psi, kind):
+        h = self.h
+        idx = self.sup
+        pc, g, H = fit(psi, idx, h)
+        if kind == "ps":
+            k = kappa_of(g, H); K = gauss_of(g, H)
+            gm = np.linalg.norm(g, axis=1); n = g/gm[:, None]
+            hnn = np.einsum("ni,nij,nj->n", n, H, n)
+            D = gm**2 - 2*pc*hnn
+            d = 2*pc/(gm + np.sqrt(np.maximum(D, 0)))
+            return (k - 2*K*d)/(1 - d*k + K*d**2)
+        s = foot(pc, g, H)
+        gs = g + np.einsum("nij,nj->ni", H, s)
+        if kind == "cell":
+            return kappa_of(gs, H)
+        # Hessians of the lattice cells around: fit every cell of the box set
+        xs = s/h
+        if kind == "ht":
+            sg = np.where(xs >= 0, 1, -1)
+            base = idx.copy(); t = np.abs(xs); step = sg
+        else:  # hc: the box that contains the foot point
+            fl = np.floor(xs).astype(int)
+            base = idx + fl; t = xs - fl; step = np.ones_like(fl)
+        Hi = np.zeros_like(H)
+        cache = {}
+        for a in (0, 1):
+            for b in (0, 1):
+                for c in (0, 1):
+                    kk = base + step*np.array([a, b, c])
+                    _, _, Hk = fit(psi, kk, h)
+                    wgt = (t[:, 0] if a else 1 - t[:, 0])*(t[:, 1] if b else 1 - t[:, 1])*(t[:, 2] if c else 1 - t[:, 2])
+                    Hi += wgt[:, None, None]*Hk
+        return kappa_of(gs, Hi)
+
+    def faces_of(self, kc):
+        out_k, out_w, out_x = [], [], []
+        for ii, jj, w in self.faces:
+            a = self.supmap[ii[:, 0], ii[:, 1], ii[:, 2]]; b = self.supmap[jj[:, 0], jj[:, 1], jj[:, 2]]
+            out_k.append(.5*(kc[a] + kc[b])); out_w.append(w)
+            xa = np.stack([self.X[tuple(ii.T)], self.Y[tuple(ii.T)], self.Z[tuple(ii.T)]], 1)
+            xb = np.stack([self.X[tuple(jj.T)], self.Y[tuple(jj.T)], self.Z[tuple(jj.T)]], 1)
+            out_x.append(.5*(xa + xb))
+        return np.concatenate(out_k), np.concatenate(out_w), np.concatenate(out_x)
+
+
+def run(rh, l, fields, kinds, eps=1e-7):
+    C = Case(rh)
+    R = C.R
+    Pl = np.polynomial.legendre.legval(C.ct, [0]*l + [1])
+    rows = []
+    base = {k: C.deliver(C.psi0, k) for k in kinds}
+    _, wf, xf = C.faces_of(np.zeros(len(C.sup)))
+    rf = np.linalg.norm(xf, axis=1); ctf = xf[:, 2]/rf
+    Plf = np.polynomial.legendre.legval(ctf, [0]*l + [1])
+    for field in fields:
+        xr = C.xi_r(field, l, Pl)
+        dpsi = C.psi0*Pl if field == "gauge" else -(C.r/R)*xr
+        dkex = np.zeros_like(Plf) if field == "gauge" else (l - 1)*(l + 2)/R**2*Plf
+        for kind in kinds:
+            kp = C.deliver(C.psi0 + eps*dpsi, kind); km = C.deliver(C.psi0 - eps*dpsi, kind)
+            dk = (kp - km)/(2*eps)
+            dkf, _, _ = C.faces_of(dk)
+            ref = (l - 1)*(l + 2)/R**2*Plf
+            S = np.sum(wf*dkf*ref)/np.sum(wf*ref*ref)
+            rest = dkf - S*ref
+            rel = np.sqrt(np.sum(wf*rest**2)/np.sum(wf*ref**2))
+            base_err = np.sqrt(np.sum(wf*(C.faces_of(base[kind])[0] - 2/R)**2)/np.sum(wf))*R/2
+            rows.append(dict(rh=rh, l=l, field=field, kind=kind, S=S, restRel=rel, baseErr=base_err,
+                             nSup=len(C.sup), nFace=len(wf)))
+            print("R/h=%5.1f l=%d %-11s %-4s  S=%+.4f  rest/ref=%.3e  base|dk|=%.1e" %
+                  (rh, l, field, kind, S, rel, base_err), flush=True)
+    return rows
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rh", default="10,13.3,17.3,22.7,29.3")
+    ap.add_argument("--l", default="2")
+    ap.add_argument("--fields", default="smoothIn,kinked,gauge")
+    ap.add_argument("--kinds", default="cell,ps,ht,hc")
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+    allrows = []
+    for l in [int(x) for x in a.l.split(",")]:
+        for rh in [float(x) for x in a.rh.split(",")]:
+            allrows += run(rh, l, a.fields.split(","), a.kinds.split(","))
+    if a.out:
+        with open(a.out, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(allrows[0].keys())); w.writeheader(); w.writerows(allrows)

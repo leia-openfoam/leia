@@ -11217,3 +11217,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    l2|U'| 4.52e-4 against 1.23e-4; shape error 7.58e-4 against 5.48e-4 (38 % higher; within 10 % was needed);
    volume error 9.1e-6 against 7.4e-5; the force-face curvature error rises after 14 ms (2.1 to 8.3), the start of
    the same growth.
+34. **Linear response of the curvature deliveries: PRE-REGISTERED** (2026-12-17, supervisor: "do both, start
+   N_f = 224 and the linear-response derivation ... investigate this until the morning and try to solve it").
+   Script `workflow/scripts/curvature_linear_response.py` (laptop, numpy, no solver): the production 27-point fit,
+   foot point and deliveries (per cell, parallel surface, HT, HC) on a frozen quadratic sphere, linearized about a
+   prescribed displacement xi_r of mode l; the read-out is the stiffness ratio S of the delivered face curvature
+   against the exact (l-1)(l+2)/R^2 response, with the CSF face weight. HYPOTHESIS H-kink: the two phases strain
+   the band differently (inside -(l-1)/R, outside +(l+2)/R times the displacement), the level set gets a kink of
+   d|grad psi|/dn at the interface, and the per-cell delivery turns it into a curvature error that does not fall
+   with h while h exceeds the viscous layer (0.051 mm on the water side). Read-out K1 to K4 in the script header.
+   The sixth rung `qvDropOscAmrN224` (per cell, 24 ranks, FE host, started 21:35 UTC, about 20 h) runs; its
+   read-out L1 to L3 is in its config header.
