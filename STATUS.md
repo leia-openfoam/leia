@@ -11275,3 +11275,6 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    S = 0.44 and rest 1.14 on the sharp jump (per cell 1.23, 0.83), the slope term alone S = 0.62, 0.84, 0.89 and rest
    0.61, 0.23, 0.10 on the sharp, 0.1 R and 0.2 R jumps (per cell 1.23/0.83, 1.07/0.25, 0.98/0.09). A sharp kink on the
    cell's plane does not represent a jump that is smoothed over cells and varies along the interface.
+37. **Screens with the steadyUpwind extension in the trace: PRE-REGISTERED, conditional** (2026-12-17; configs
+   `config/slAmr/qvDrop{Osc,Stat,Trans}N80CellExtSU.yaml`, read-out in their headers). They start only if the
+   intervention arm qvDropOscN80CellFieldsExtSU supports E2 of item 36.

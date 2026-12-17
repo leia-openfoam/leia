@@ -768,6 +768,24 @@ PRE-REGISTERED READ-OUT (2026-12-17, before the runs):
         written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", _ax, _EXT, keep="all",
                              setfields="-alphaName alpha.water", runtime=900))
+    _SU = """SCREENS of the per-cell delivery with the level set traced by the steadyUpwind velocity extension (2026-12-17,
+STATUS 11.49 item 37). Launched ONLY if the intervention arm qvDropOscN80CellFieldsExtSU supports E2 (item 36): the
+per-cell work ratio S within 3 % of the parallel surface with the extension at 1 and 2 ms. Tokens: the method of
+qvDrop{Osc,Stat,Trans}N80Cell plus VELOCITY_EXTENSION steadyUpwind and SL_TRACE_FLUX extension (adapted N_f = 80).
+PRE-REGISTERED READ-OUT (2026-12-17, before the runs):
+  oscillating: PASSES as a fix of the over-damping if the damping rate is at most 10 1/s (per cell without extension
+    26.9, parallel surface 2.70, Lamb 5.0) and no kinetic-energy peak exceeds the one before it; FALSIFIED above 20 1/s.
+    The period is compared with the parallel surface (-2.1 %) and Lamb; the volume error is reported against 2.45e-3.
+  stationary: l2|U'| at T below 1e-5 m/s and l2|U'|(T)/l2|U'|(T/2) below 2 (per cell 6.5e-9, 2.01).
+  translating: every step completes; kErrL2ForceFaces/kappa at T at most 1.5 times the per-cell 1.14e-3; shape and
+    volume error within 1.5 times the per-cell arm (5.48e-4, 7.39e-5)."""
+    for case in ("oscillatingDroplet3D", "stationaryDroplet3D", "translatingDroplet3D"):
+        tag, prob = DROP_PROBLEM[case]
+        _ax = dict(ns("cellFootPointEvaluatedFace", dict(prob, N_CELLS="80"), adapted=True),
+                   VELOCITY_EXTENSION="steadyUpwind", SL_TRACE_FLUX="extension")
+        written.append(write(f"qvDrop{tag}N80CellExtSU", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16 if case == "oscillatingDroplet3D" else 8, "parallel", _ax, _SU,
+                             setfields="-alphaName alpha.water", runtime=900))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",

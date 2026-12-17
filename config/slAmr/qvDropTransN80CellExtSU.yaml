@@ -1,0 +1,81 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# SCREENS of the per-cell delivery with the level set traced by the steadyUpwind velocity extension (2026-12-17,
+# STATUS 11.49 item 37). Launched ONLY if the intervention arm qvDropOscN80CellFieldsExtSU supports E2 (item 36): the
+# per-cell work ratio S within 3 % of the parallel surface with the extension at 1 and 2 ms. Tokens: the method of
+# qvDrop{Osc,Stat,Trans}N80Cell plus VELOCITY_EXTENSION steadyUpwind and SL_TRACE_FLUX extension (adapted N_f = 80).
+# PRE-REGISTERED READ-OUT (2026-12-17, before the runs):
+#   oscillating: PASSES as a fix of the over-damping if the damping rate is at most 10 1/s (per cell without extension
+#     26.9, parallel surface 2.70, Lamb 5.0) and no kinetic-energy peak exceeds the one before it; FALSIFIED above 20 1/s.
+#     The period is compared with the parallel surface (-2.1 %) and Lamb; the volume error is reported against 2.45e-3.
+#   stationary: l2|U'| at T below 1e-5 m/s and l2|U'|(T)/l2|U'|(T/2) below 2 (per cell 6.5e-9, 2.01).
+#   translating: every step completes; kErrL2ForceFaces/kappa at T at most 1.5 times the per-cell 1.14e-3; shape and
+#     volume error within 1.5 times the per-cell arm (5.48e-4, 7.39e-5).
+# ============================================================================
+study_name: qvDropTransN80CellExtSU
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 8
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticSphere']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  N_CELLS: ['80']
+  VELOCITY_EXTENSION: ['steadyUpwind']
+  SL_TRACE_FLUX: ['extension']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
