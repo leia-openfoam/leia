@@ -7,6 +7,8 @@ License
 #include "addToRunTimeSelectionTable.H"
 #include "zeroGradientFvPatchFields.H"
 
+#include <cmath>
+
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
@@ -188,7 +190,7 @@ Foam::cubicLatticeHessianTrilinearReconstruction::curvatureAtFootPoint
     bool extrap = false;
     for (direction j = 0; j < 3; ++j)
     {
-        lo[j] = label(Foam::floor(xs[j]));
+        lo[j] = label(std::floor(xs[j]));
         if (lo[j] < -1) { lo[j] = -1; }
         if (lo[j] > 0) { lo[j] = 0; }
         u[j] = xs[j] - lo[j];
