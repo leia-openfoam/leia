@@ -616,6 +616,34 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run): the damping rate is within
         written.append(write(f"qvDropOscAmrN{n}QuadPS", "oscillatingDroplet3D",
                              "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _QPS3,
                              setfields="-alphaName alpha.water", runtime=900))
+    _HIR = """HIGHER RESOLUTION of the oscillating droplet (2026-12-17, supervisor: "We should test also higher
+resolutions, like 17 cells per diameter is very coarse for UFVM"; R/h = 17.3 is 35 cells per diameter, still
+coarse). The method (per-cell foot point) on the adapted mesh at N_f = 136 (R/h = 22.7) and 176 (R/h = 29.3);
+the parallel surface at N_f = 136 as the comparison arm. 16 ranks inside one NUMA node.
+MEASURED before (per cell, adapted): damping 44.2, 26.9, 20.0 1/s at N_f = 60, 80, 104 (Lamb 5.0); the order of the
+excess over Lamb falls from 2.0 to 1.45; a free-limit fit of the three rungs gives order 3.0 and a limit of 14.1 1/s.
+The amplitude loss in the first half period is 22.5, 21.8, 20.4 % (Lamb 2 %), and the period error -3.7, -5.3, -5.9 %.
+PRE-REGISTERED READ-OUT (2026-12-17, before the run), per cell:
+  L1 damping rate. PREDICTED if it converges to Lamb at the last order (1.45): 15.2 and 12.0 1/s at N_f = 136 and
+     176; at order 2: 13.8 and 10.2. PREDICTED if it converges to the wrong limit of the free fit: 16.7 and 15.3.
+     Reading at N_f = 176: below 13 1/s supports convergence to Lamb; above 14.5 supports a limit above Lamb;
+     between, undecided. The observed orders of the excess over Lamb over all five rungs are reported.
+  L2 the first-half-period loss: FALSIFIED as a resolution-independent defect if it falls below 15 % at N_f = 176.
+  L3 the period error and the volume error are reported per rung, with their observed orders.
+  Parallel surface at N_f = 136: reported next to the rungs 60, 80, 104 (4.27, 2.70, 3.06 1/s).
+CONTROL: qvDropOscAmrN60 is re-run in the same tree as these rungs and compared with the earlier run at
+tolerance 0; a difference means the trees differ and the new rungs are compared with care."""
+    for n in ("136", "176"):
+        written.append(write(f"qvDropOscAmrN{n}", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             16, "parallel",
+                             ns("cellFootPointEvaluatedFace",
+                                dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS=n), adapted=True),
+                             _HIR, setfields="-alphaName alpha.water", runtime=900 if n == "136" else 2400))
+    _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="136"),
+                  adapted=True), FACE_CURVATURE_SOURCE="model")
+    written.append(write("qvDropOscAmrN136QuadPS", "oscillatingDroplet3D",
+                         "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _HIR,
+                         setfields="-alphaName alpha.water", runtime=900))
     _FLD = """FIELD RUNS for the mechanism of the over-damping (2026-12-15, supervisor: "look at fields, do
 slices"). Oscillating droplet, quadratic level set, UNIFORM mesh N = 80, to 3 ms, fields written every
 0.25 ms and kept. Arms: the per-cell foot-point delivery (the method) and the parallel-surface delivery.

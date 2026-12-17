@@ -1,0 +1,83 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# HIGHER RESOLUTION of the oscillating droplet (2026-12-17, supervisor: "We should test also higher
+# resolutions, like 17 cells per diameter is very coarse for UFVM"; R/h = 17.3 is 35 cells per diameter, still
+# coarse). The method (per-cell foot point) on the adapted mesh at N_f = 136 (R/h = 22.7) and 176 (R/h = 29.3);
+# the parallel surface at N_f = 136 as the comparison arm. 16 ranks inside one NUMA node.
+# MEASURED before (per cell, adapted): damping 44.2, 26.9, 20.0 1/s at N_f = 60, 80, 104 (Lamb 5.0); the order of the
+# excess over Lamb falls from 2.0 to 1.45; a free-limit fit of the three rungs gives order 3.0 and a limit of 14.1 1/s.
+# The amplitude loss in the first half period is 22.5, 21.8, 20.4 % (Lamb 2 %), and the period error -3.7, -5.3, -5.9 %.
+# PRE-REGISTERED READ-OUT (2026-12-17, before the run), per cell:
+#   L1 damping rate. PREDICTED if it converges to Lamb at the last order (1.45): 15.2 and 12.0 1/s at N_f = 136 and
+#      176; at order 2: 13.8 and 10.2. PREDICTED if it converges to the wrong limit of the free fit: 16.7 and 15.3.
+#      Reading at N_f = 176: below 13 1/s supports convergence to Lamb; above 14.5 supports a limit above Lamb;
+#      between, undecided. The observed orders of the excess over Lamb over all five rungs are reported.
+#   L2 the first-half-period loss: FALSIFIED as a resolution-independent defect if it falls below 15 % at N_f = 176.
+#   L3 the period error and the volume error are reported per rung, with their observed orders.
+#   Parallel surface at N_f = 136: reported next to the rungs 60, 80, 104 (4.27, 2.70, 3.06 1/s).
+# CONTROL: qvDropOscAmrN60 is re-run in the same tree as these rungs and compared with the earlier run at
+# tolerance 0; a difference means the trees differ and the new rungs are compared with care.
+# ============================================================================
+study_name: qvDropOscAmrN136QuadPS
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['model']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellCentreInverse']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  N_CELLS: ['136']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

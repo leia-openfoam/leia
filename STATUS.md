@@ -11086,3 +11086,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      3 ms); the L2 about the mean equals the Python arm within 2 % at every state. The class reproduces the
      accuracy of the arm; it keeps the power closer to zero at 3 ms (-0.56 against -0.98 %).
    Screens `qvDrop{Osc,Stat,Trans}N80ZsP` started 2026-12-17 (read-outs P1 to P3 in the headers).
+   SCREENS STOPPED (MEASURED 2026-12-17, 08:40 UTC, my own runs, stopped by their session ids): all three are
+   destroyed by 5.6 to 7 ms. Stationary: l2|U'| 2.1e-3 at step 200, 0.23 m/s at step 1000, kErrL2ForceFaces/kappa
+   5.0, the sphere deformed (m2 -6.2e-5, as large as the oscillating drop's initial amplitude 7.4e-5).
+   Oscillating and translating: the same growth (0.23 and 0.15 m/s, curvature errors 6.2 and 4.0). P1 to P3 FAIL.
+   The class is not a delivery for the coupled solver. The three runs were stopped to free the cores for the
+   resolution ladder (item 31); nothing more could be read from them.
+31. **The oscillating droplet at higher resolution: PRE-REGISTERED** (2026-12-17, supervisor: "We should test also
+   higher resolutions"). Per cell at N_f = 136 and 176 (R/h = 22.7 and 29.3), the parallel surface at N_f = 136, and
+   the control re-run of N_f = 60 in the same tree. Read-out L1 to L3 in the headers of
+   `config/slAmr/qvDropOscAmrN{136,176}.yaml`. The plot of the existing ladder against Lamb's solution:
+   `docs/sl-amr/sl-amr-technical-report/data/figures/osc_ladder_vs_lamb.png` (script
+   `workflow/scripts/plot_osc_ladder_vs_lamb.py`, data `docs/sl-amr/sl-amr-technical-report/data/tables/osc_ladder_histories.csv`).
+   MEASURED from it: the per-cell delivery loses 22.5, 21.8, 20.4 % of the amplitude in the first half period at
+   N_f = 60, 80, 104 (Lamb 2 %, parallel surface about 5 %, of which 3 to 5 % is the prolate/oblate asymmetry of the
+   mode-2 measure at 10 % amplitude) and then decays at 41, 24, 21 1/s (Lamb 5.0).
