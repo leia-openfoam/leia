@@ -3,7 +3,7 @@
 
 Usage: plot_osc_ladder_vs_lamb.py <histories.csv> <out.png>
 histories.csv: rows "study,TIME,m2CosCoefficient" (the solver CSVs of qvDropOscAmrN60, qvDropOscN80Cell,
-qvDropOscAmrN104 and qvDropOscAmrN104QuadPS). Top: a(t)/a0 per rung and Lamb. Bottom: |a| at each extremum
+qvDropOscAmrN104, qvDropOscAmrN136 and qvDropOscAmrN136QuadPS; N136 added 2026-12-17). Top: a(t)/a0 per rung and Lamb. Bottom: |a| at each extremum
 (one per half period of Lamb) and Lamb's envelope. Water drop in air, R = 1 mm: rho 998.2/1.19, nu 1e-6/1.53e-5,
 sigma 0.07274; Lamb: omega^2 = 24 sigma/((3 rho- + 2 rho+) R^3), rate 5 nu-/R^2."""
 import csv, sys
@@ -21,8 +21,9 @@ lamb = lambda t: np.exp(-lam*t)*(np.cos(wd*t) + lam/wd*np.sin(wd*t))
 ink, ink2, grid = "#191919", "#666666", "#e6e6e6"
 cell = {"qvDropOscAmrN60": ("per cell, $N_f$ = 60 (R/h = 10)", "#84b9f3"),
         "qvDropOscN80Cell": ("per cell, $N_f$ = 80 (R/h = 13.3)", "#257de0"),
-        "qvDropOscAmrN104": ("per cell, $N_f$ = 104 (R/h = 17.3)", "#0f4a96")}
-ps = ("qvDropOscAmrN104QuadPS", "parallel surface, $N_f$ = 104", "#f47230")
+        "qvDropOscAmrN104": ("per cell, $N_f$ = 104 (R/h = 17.3)", "#0f4a96"),
+        "qvDropOscAmrN136": ("per cell, $N_f$ = 136 (R/h = 22.7)", "#08254d")}
+ps = ("qvDropOscAmrN136QuadPS", "parallel surface, $N_f$ = 136", "#f47230")
 fig, axs = plt.subplots(2, 1, figsize=(8.5, 8.2), sharex=True, gridspec_kw={"height_ratios": [3, 2], "hspace": 0.14})
 t = np.linspace(0, 0.025, 3000)
 ax = axs[0]
@@ -51,7 +52,7 @@ te, ev = env(ps[0])
 ax2.plot(te*1e3, ev, color=ps[2], lw=2, marker="s", ms=6, markeredgecolor="white", markeredgewidth=1, label=ps[1])
 ax2.set_ylim(0, 1.05); ax2.set_ylabel("|a| at each extremum", color=ink); ax2.set_xlabel("time (ms)", color=ink)
 ax2.legend(frameon=False, loc="lower left", fontsize=8.5, labelcolor=ink)
-ax2.annotate("about 20 % lost in the first half period,\nthe same on every mesh", xy=(4.1, 0.79), xytext=(6.0, 0.18),
+ax2.annotate("18 to 23 % lost in the first half period,\nslowly less on finer meshes", xy=(4.1, 0.79), xytext=(6.0, 0.18),
              fontsize=8.5, color=ink, arrowprops=dict(arrowstyle="-", color=ink2, lw=0.8))
 for a_ in axs:
     a_.grid(True, color=grid, lw=0.8); a_.set_axisbelow(True)

@@ -11105,6 +11105,23 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    common column of the three metrics CSVs at tolerance 0 over 2302 steps (the new run adds the eight energy columns).
    Momentum convection stays `Gauss upwind` (supervisor 2026-12-17). Its share of the damping is item 13: about
    1 to 1.6 1/s at N_f = 80.
+   RESULT N_f = 136 (MEASURED 2026-12-17, the FE host, tree leia-amr-zs, both runs COMPLETED to 25 ms; script
+   `workflow/scripts/osc_ladder_vector.py` = `make_gate_summary.case_vector` with the 3D gate's oscillating arm; histories in
+   `osc_ladder_histories.csv`, figure updated). Per cell at N_f = 60, 80, 104, 136: damping 44.2, 26.9, 20.0,
+   17.6 1/s; excess over Lamb 39.2, 21.9, 15.0, 12.6 with observed orders 2.02, 1.45, 0.64; first-half-period loss
+   22.5, 21.8, 20.4, 18.2 %; period error -3.7, -5.3, -5.9, -6.3 %; volume error 2.39e-3, 2.45e-3, 2.14e-3,
+   1.66e-3 (orders -0.09, 0.52, 0.94). Parallel surface at the same rungs: damping 4.27, 2.70, 3.06, 3.94 1/s
+   (difference to Lamb -0.73, -2.30, -1.94, -1.06, not monotone); first-half-period loss 1.5, 4.8, 5.7, 7.0 %;
+   period error -1.3, -2.1, -2.5, -3.0 %; volume error 4.66e-3, 3.56e-3, 2.83e-3, 1.88e-3 (orders 0.94, 0.87, 1.53).
+   L1 (decided at N_f = 176, interim): 17.6 1/s at N_f = 136 lies above all three predictions (15.2 for Lamb at
+   order 1.45, 13.8 at order 2, 16.7 for the free-fit limit). The order of the excess falls at every rung, and
+   the free-limit fit of the three finest rungs moves from 14.1 1/s (60, 80, 104) to 16.5 1/s (80, 104, 136,
+   fitted order 4.2; it predicts 16.9 at N_f = 176). DERIVED from these four rungs: the data support a limit of
+   the per-cell delivery above Lamb, at about 3 times Lamb's rate; HYPOTHESIS until N_f = 176 lands. L2 (interim):
+   18.2 % at N_f = 136, above the 15 % threshold; the order of (loss - 2 %) rises 0.12, 0.28, 0.47. L3: the period
+   moves away from Lamb in both arms with refinement; the per-cell period stays 2.4 to 3.4 % below the parallel
+   surface's at every rung, so this part of its period error does not fall with h. HYPOTHESIS: the period limit of
+   this set-up is not Lamb's linear value (10 % amplitude, 6 mm box), so the period is compared between arms.
 32. **The Hessian interpolated at the foot point: PRE-REGISTERED** (2026-12-17, supervisor: "Do the C++
    implementation change and test that", on the theory note "Interpolate the Hessian at the interface",
    `C:\workspace\SLLS-Curvature\slls-curvature.tex`). New geometry fit `cubicLatticeHessianTrilinear`: the
