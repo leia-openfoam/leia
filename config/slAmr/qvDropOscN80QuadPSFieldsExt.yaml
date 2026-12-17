@@ -23,7 +23,9 @@
 #      the gap at 2 ms stays at 70 % of 11.0 % or more (7.7 %).
 #   E3 the cost is reported: volume error and the extension counters (closestPoint fallbacks) from the log.
 #   Caveat: closestPoint was decomposition-dependent on the 2D gate (negative log 2026-09-27); this is a mechanism test,
-#   not a candidate for the method.
+#   not a candidate for the method. The third arm (...CellFieldsExtSU) uses the steadyUpwind extension (one implicit
+#   fvMatrix solve of sign(psi) n.grad(Uext) = 0, decomposition-consistent by construction) with the same read-out E1, E2
+#   (against ...QuadPSFieldsExt) and E3.
 # ============================================================================
 study_name: qvDropOscN80QuadPSFieldsExt
 case: oscillatingDroplet3D

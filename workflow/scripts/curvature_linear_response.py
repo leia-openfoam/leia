@@ -68,6 +68,42 @@ def fit(psi, idx, h):
     H[:, 0, 1] = H[:, 1, 0] = q[:, 6]; H[:, 0, 2] = H[:, 2, 0] = q[:, 7]; H[:, 1, 2] = H[:, 2, 1] = q[:, 8]
     return pc, g, H/h**2
 
+OFFA = np.array(OFF, float)                       # (26, 3) lattice offsets
+BQ = np.stack([OFFA[:, 0], OFFA[:, 1], OFFA[:, 2], .5*OFFA[:, 0]**2, .5*OFFA[:, 1]**2, .5*OFFA[:, 2]**2,
+               OFFA[:, 0]*OFFA[:, 1], OFFA[:, 0]*OFFA[:, 2], OFFA[:, 1]*OFFA[:, 2]], 1)
+WQ = 1.0/np.einsum("ij,ij->i", OFFA, OFFA)
+import os
+JTERMS = [int(x) for x in os.environ.get("JTERMS", "0,1,2,3").split(",")]
+RIDGE = 1e-6                                      # ridge on the jump coefficients (lattice units); inert for a quadric
+
+
+def fit_jump(psi, idx, h):
+    """Jump-aware fit: the quadric Q of the cell's own side, plus, on the lattice points beyond the cell's own
+    linear interface plane, H(d) (b0 d + b1 (t1.xi) d + b2 (t2.xi) d + c d^2). Returns Q's g and H."""
+    pc, g, H = fit(psi, idx, h)
+    gl = g*h                                       # lattice-unit gradient of the plain fit
+    gm = np.linalg.norm(gl, axis=1)
+    nrm = gl/gm[:, None]
+    a = np.where(np.abs(nrm[:, 0:1]) < 0.9, np.array([[1.0, 0, 0]]), np.array([[0, 1.0, 0]]))
+    t1 = np.cross(nrm, a); t1 /= np.linalg.norm(t1, axis=1)[:, None]; t2 = np.cross(nrm, t1)
+    r = np.stack([psi[idx[:, 0]+o[0], idx[:, 1]+o[1], idx[:, 2]+o[2]] for o in OFF], axis=1) - pc[:, None]
+    dpl = (pc[:, None] + gl @ OFFA.T)/gm[:, None]   # distance of every lattice point to the plane (lattice units)
+    side_c = np.sign(pc)[:, None]
+    opp = (np.sign(dpl) != side_c) & (np.abs(dpl) > 0)
+    hd = np.where(opp, dpl, 0.0)
+    out_g = np.zeros_like(g); out_H = np.zeros_like(H)
+    for i in range(len(idx)):
+        allj = [hd[i], hd[i]*(OFFA @ t1[i]), hd[i]*(OFFA @ t2[i]), hd[i]*dpl[i]]
+        Bj = np.concatenate([BQ, np.stack([allj[k] for k in JTERMS], 1)], 1)
+        A = (Bj.T*WQ) @ Bj
+        A[9:, 9:] += RIDGE*np.eye(len(JTERMS))
+        q = np.linalg.solve(A, (Bj.T*WQ) @ r[i])
+        out_g[i] = q[:3]/h
+        Hq = np.array([[q[3], q[6], q[7]], [q[6], q[4], q[8]], [q[7], q[8], q[5]]])
+        out_H[i] = Hq/h**2
+    return pc, out_g, out_H
+
+
 def kappa_of(g, H):
     gg = np.einsum("ni,ni->n", g, g); gHg = np.einsum("ni,nij,nj->n", g, H, g)
     return (np.trace(H, axis1=1, axis2=2)*gg - gHg)/gg**1.5
@@ -155,7 +191,9 @@ class Case:
     def deliver(self, psi, kind):
         h = self.h
         idx = self.sup
-        pc, g, H = fit(psi, idx, h)
+        pc, g, H = (fit_jump if kind == "jump" else fit)(psi, idx, h)
+        if kind == "jump":
+            kind = "cell"
         if kind == "ps":
             k = kappa_of(g, H); K = gauss_of(g, H)
             gm = np.linalg.norm(g, axis=1); n = g/gm[:, None]

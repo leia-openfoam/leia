@@ -11268,3 +11268,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    PRE-REGISTERED intervention (configs `config/slAmr/qvDropOscN80{Cell,QuadPS}FieldsExt.yaml`, read-out E1 to E3 in the
    headers): the trace with the closest-point extension (n.grad(Uext) = 0 in the band), so no jump can form; control
    qvDropOscN80CellFields re-run in the same tree (leia-amr-zs).
+   Third arm added before any run: the steadyUpwind extension (`qvDropOscN80CellFieldsExtSU`), decomposition-consistent
+   by construction. FAILED ROUTE (2026-12-17, laptop, `curvature_linear_response.py --kinds jump`, JTERMS): a jump-aware
+   per-cell fit (the quadric of the cell's own side plus terms H(d)(b0 d + b1 (t1.xi) d + b2 (t2.xi) d + c d^2) beyond the
+   cell's own plane) keeps the quadric exact (4e-12) but does not reduce the error at R/h = 13.3: all four terms give
+   S = 0.44 and rest 1.14 on the sharp jump (per cell 1.23, 0.83), the slope term alone S = 0.62, 0.84, 0.89 and rest
+   0.61, 0.23, 0.10 on the sharp, 0.1 R and 0.2 R jumps (per cell 1.23/0.83, 1.07/0.25, 0.98/0.09). A sharp kink on the
+   cell's plane does not represent a jump that is smoothed over cells and varies along the interface.

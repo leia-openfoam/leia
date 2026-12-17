@@ -755,13 +755,16 @@ PRE-REGISTERED READ-OUT (2026-12-17, before the runs):
      the gap at 2 ms stays at 70 % of 11.0 % or more (7.7 %).
   E3 the cost is reported: volume error and the extension counters (closestPoint fallbacks) from the log.
   Caveat: closestPoint was decomposition-dependent on the 2D gate (negative log 2026-09-27); this is a mechanism test,
-  not a candidate for the method."""
-    for name, curv, extra in (("qvDropOscN80CellFieldsExt", "cellFootPointEvaluatedFace", {}),
-                              ("qvDropOscN80QuadPSFieldsExt", "cellCentreInverse",
-                               {"FACE_CURVATURE_SOURCE": "model"})):
+  not a candidate for the method. The third arm (...CellFieldsExtSU) uses the steadyUpwind extension (one implicit
+  fvMatrix solve of sign(psi) n.grad(Uext) = 0, decomposition-consistent by construction) with the same read-out E1, E2
+  (against ...QuadPSFieldsExt) and E3."""
+    for name, curv, extra, vext in (("qvDropOscN80CellFieldsExt", "cellFootPointEvaluatedFace", {}, "closestPoint"),
+                                    ("qvDropOscN80QuadPSFieldsExt", "cellCentreInverse",
+                                     {"FACE_CURVATURE_SOURCE": "model"}, "closestPoint"),
+                                    ("qvDropOscN80CellFieldsExtSU", "cellFootPointEvaluatedFace", {}, "steadyUpwind")):
         _ax = dict(ns(curv, dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80",
                                  END_TIME="0.003", WRITE_INTERVAL="0.00025"), adapted=False), **extra,
-                   VELOCITY_EXTENSION="closestPoint", SL_TRACE_FLUX="extension")
+                   VELOCITY_EXTENSION=vext, SL_TRACE_FLUX="extension")
         written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", _ax, _EXT, keep="all",
                              setfields="-alphaName alpha.water", runtime=900))
