@@ -681,6 +681,36 @@ PRE-REGISTERED READ-OUT (2026-12-17, before the run):
                          ns("cellFootPointEvaluatedFace",
                             dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="224"), adapted=True),
                          _N224, setfields="-alphaName alpha.water", runtime=3600))
+    _AMP = """AMPLITUDE DISCRIMINATOR of the over-damping (2026-12-17, STATUS 11.49 item 35; supervisor: "investigate this until
+the morning ... and try to solve it"). Question: is the per-cell over-damping a LINEAR defect (an excess damping rate
+that does not depend on the amplitude) or does it scale with the deformation amplitude (a coupling of the non-spherical
+base state to the motion)? Same method, mesh and problem as qvDropOscN80Cell / qvDropOscN80QuadPS (N_f = 80, adapted);
+only the initial semi-axes differ, at the same volume: a0 = 5 % (a = 1.05 mm, b = c = 0.9759001 mm) and a0 = 2.5 %
+(a = 1.025 mm, b = c = 0.9877296 mm); the reference runs have a0 = 10 % (1.1 and 0.9534626 mm).
+MEASURED before: at a0 = 10 % per cell 26.9 1/s (excess over Lamb 21.9 1/s), period -5.3 %; parallel surface 2.70 1/s,
+period -2.1 %. The static linear response about the sphere (item 34, curvature_linear_response.py) finds the per-cell
+delivery MORE accurate than the parallel surface on every linear field (smooth field: noise 1.4e-3 against 4.0e-2), so
+a linear defect about the sphere does not explain the over-damping.
+PRE-REGISTERED READ-OUT (2026-12-17, before the runs):
+  A1 per cell, ratio rho = excess(a0)/excess(10 %) with excess = damping - 5.0 1/s. At a0 = 5 %: rho >= 0.75 means a
+     linear mechanism (amplitude-independent); rho <= 0.6 means the excess scales with the amplitude (PREDICTED, from
+     the item-34 result: rho about 0.5 at 5 % and 0.25 at 2.5 %); between, undecided. The 2.5 % arm decides the law.
+  A2 period: if the period errors of both arms fall to about a quarter at 5 % (a frequency shift in a0^2), the L3
+     hypothesis of item 31 (the period limit at 10 % is not Lamb's) is supported. The per-cell minus parallel-surface
+     gap is reported.
+  Caution: at a smaller amplitude the mode coefficient is smaller and its measurement noise relatively larger; the
+  damping fit uses the whole 25 ms."""
+    for tag, ax_, by_, np_ in (("HalfAmp", "1.05e-3", "0.9759001e-3", 16), ("QuarterAmp", "1.025e-3", "0.9877296e-3", 8)):
+        pa = dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80", DROPLET_AXIS_X=ax_, DROPLET_AXIS_Y=by_,
+                  DROPLET_AXIS_Z=by_)
+        written.append(write(f"qvDropOscN80Cell{tag}", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                             np_, "parallel", ns("cellFootPointEvaluatedFace", pa, adapted=True), _AMP,
+                             setfields="-alphaName alpha.water", runtime=900))
+        if tag == "HalfAmp":
+            _ax = dict(ns("cellCentreInverse", pa, adapted=True), FACE_CURVATURE_SOURCE="model")
+            written.append(write(f"qvDropOscN80QuadPS{tag}", "oscillatingDroplet3D",
+                                 "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _AMP,
+                                 setfields="-alphaName alpha.water", runtime=900))
     _FLD = """FIELD RUNS for the mechanism of the over-damping (2026-12-15, supervisor: "look at fields, do
 slices"). Oscillating droplet, quadratic level set, UNIFORM mesh N = 80, to 3 ms, fields written every
 0.25 ms and kept. Arms: the per-cell foot-point delivery (the method) and the parallel-surface delivery.

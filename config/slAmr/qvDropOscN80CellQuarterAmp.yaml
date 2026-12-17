@@ -1,0 +1,88 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# AMPLITUDE DISCRIMINATOR of the over-damping (2026-12-17, STATUS 11.49 item 35; supervisor: "investigate this until
+# the morning ... and try to solve it"). Question: is the per-cell over-damping a LINEAR defect (an excess damping rate
+# that does not depend on the amplitude) or does it scale with the deformation amplitude (a coupling of the non-spherical
+# base state to the motion)? Same method, mesh and problem as qvDropOscN80Cell / qvDropOscN80QuadPS (N_f = 80, adapted);
+# only the initial semi-axes differ, at the same volume: a0 = 5 % (a = 1.05 mm, b = c = 0.9759001 mm) and a0 = 2.5 %
+# (a = 1.025 mm, b = c = 0.9877296 mm); the reference runs have a0 = 10 % (1.1 and 0.9534626 mm).
+# MEASURED before: at a0 = 10 % per cell 26.9 1/s (excess over Lamb 21.9 1/s), period -5.3 %; parallel surface 2.70 1/s,
+# period -2.1 %. The static linear response about the sphere (item 34, curvature_linear_response.py) finds the per-cell
+# delivery MORE accurate than the parallel surface on every linear field (smooth field: noise 1.4e-3 against 4.0e-2), so
+# a linear defect about the sphere does not explain the over-damping.
+# PRE-REGISTERED READ-OUT (2026-12-17, before the runs):
+#   A1 per cell, ratio rho = excess(a0)/excess(10 %) with excess = damping - 5.0 1/s. At a0 = 5 %: rho >= 0.75 means a
+#      linear mechanism (amplitude-independent); rho <= 0.6 means the excess scales with the amplitude (PREDICTED, from
+#      the item-34 result: rho about 0.5 at 5 % and 0.25 at 2.5 %); between, undecided. The 2.5 % arm decides the law.
+#   A2 period: if the period errors of both arms fall to about a quarter at 5 % (a frequency shift in a0^2), the L3
+#      hypothesis of item 31 (the period limit at 10 % is not Lamb's) is supported. The per-cell minus parallel-surface
+#      gap is reported.
+#   Caution: at a smaller amplitude the mode coefficient is smaller and its measurement noise relatively larger; the
+#   damping fit uses the whole 25 ms.
+# ============================================================================
+study_name: qvDropOscN80CellQuarterAmp
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 8
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  N_CELLS: ['80']
+  DROPLET_AXIS_X: ['1.025e-3']
+  DROPLET_AXIS_Y: ['0.9877296e-3']
+  DROPLET_AXIS_Z: ['0.9877296e-3']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

@@ -11228,3 +11228,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    with h while h exceeds the viscous layer (0.051 mm on the water side). Read-out K1 to K4 in the script header.
    The sixth rung `qvDropOscAmrN224` (per cell, 24 ranks, FE host, started 21:35 UTC, about 20 h) runs; its
    read-out L1 to L3 is in its config header.
+   RESULT (MEASURED 2026-12-17, laptop, table `docs/sl-amr/sl-amr-technical-report/data/tables/
+   curvature_linear_response_l2.csv`, R/h = 10 to 37.3, mode l = 2). Every delivery reproduces the quadratic sphere to
+   1e-14 (the base state is exact). K1 PASSES: on the smooth field |S - 1| falls at about second order for every
+   delivery (per cell 1.7e-3 at R/h = 10, 1.0e-4 at 37.3; the parallel surface carries an O(h) rest of 5.3e-2 to
+   1.4e-2 against 2.5e-3 to 1.8e-4 per cell). K2 FALSIFIED: on the kinked field every delivery has a large error that
+   GROWS with R/h (per cell S = 1.07, 1.23, 1.40, 1.60, 1.83, 2.10; the rest 0.65 to 2.2 of the signal), and
+   S_cell - S_ps is -0.08 to -0.03, the opposite sign to the prediction: the kink acts on every delivery in the same
+   way and does not explain the per-cell over-damping or its period gap. K3 FALSIFIED: with the kink spread over the
+   water-side layer the per-cell |S - 1| is 0.11, 0.24, 0.31, 0.32, 0.29, 0.24; it does not halve from R/h = 13.3
+   to 29.3. K4: the gauge mode (zero set fixed) gives a rest of 5.3e-2 to 1.4e-2 per cell and parallel surface
+   (order 1) and 6.6e-3 to 4.9e-4 for HT and HC (order 2): the two unstable classes are the LEAST sensitive to a
+   change of psi away from the zero set, so this sensitivity is not the stability criterion either.
+   Assessment: about the sphere, the per-cell delivery is the most accurate of the four on every linear field, and the
+   parallel surface is the noisiest; the dynamic difference (per cell over-damps, the parallel surface does not) is
+   not a linear property about the sphere. HYPOTHESIS for item 35: the over-damping comes from the non-spherical base
+   state (the drop starts as a 10 % quadratic ellipsoid), so its excess rate scales with the amplitude.
+35. **The amplitude discriminator: PRE-REGISTERED** (2026-12-17; configs `config/slAmr/qvDropOscN80{Cell,QuadPS}HalfAmp.yaml`,
+   `qvDropOscN80CellQuarterAmp.yaml`, read-out A1 and A2 in their headers): the N_f = 80 per-cell arm at a0 = 5 % and
+   2.5 % and the parallel surface at 5 %, at the same volume; only the semi-axes differ from qvDropOscN80{Cell,QuadPS}.
+   FE host, tree leia-amr-zs: per cell 5 % on 16 ranks (cores 80-95), 2.5 % on 8 ranks (cores 0-3, 20-23), the
+   parallel surface 5 % on cores 4-19 after the N_f = 176 parallel-surface run.
