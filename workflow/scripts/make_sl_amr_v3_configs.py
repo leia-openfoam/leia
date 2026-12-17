@@ -321,6 +321,18 @@ faces, 0.11 to 0.25 of sum e^2). The written cell field kappa is the cell-centre
 and does not show the delivered value (identical at every time)."""
 for _a in ("Adapted", "Uniform"):
     RESULTS[f"qvDiagStatFootC{_a}"] = _FCWRES
+_ZSGRES = """RESULT (MEASURED 2026-12-17, FE host, tree leia-amr-zs at 1bc93844, scripts zero_set_class_gate_*).
+G0 PASS: every column of every metrics CSV of qvGateZsInert{Osc,Trans} equals qvGateTpl{Osc,Trans}After at
+tolerance 0. G3 PASS: kErrL2ForceFaces and kappaMeanForceFaces identical, l2MagUPrime 5.7e-9 and m2CosCoefficient
+1.4e-10 relative at most; 2496 of 2496 evaluations from the zero-set paraboloid on both decompositions; the twelve
+columns that differ (mass residual, clip fraction, divergence near zero) differ as much in the base delivery's own
+control (qvGateFcSerialBaseOsc against qvGateTplOscAfter). G1 FAILS AS WRITTEN on power: the class against the Python
+arm +0.93/+0.94, +1.16/+0.94, +0.93/+0.61, +0.12/+0.00, -0.56/-0.98 % of the initial power at 0, 0.5, 1, 2, 3 ms
+(0.32 and 0.42 %-points at 1 and 3 ms, threshold 0.3); the L2 about the mean agrees within 2 % at every state
+(1.60e-3, 3.56e-3, 5.29e-3, 8.95e-3, 1.06e-2 against 1.61e-3, 3.51e-3, 5.29e-3, 9.00e-3, 1.05e-2). Face values
+differ by 0.3 to 5.0 1/m rms (the origin and the block-edge triple, named in the header)."""
+for _a in ("InertOsc", "InertTrans", "SerialOsc", "Np4Osc"):
+    RESULTS[f"qvGateZs{_a}"] = _ZSGRES
 
 COMMON_HEADER = """# ============================================================================
 # PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY

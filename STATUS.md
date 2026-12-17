@@ -11076,3 +11076,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    decomposition. `cubicLatticeFootCentred`'s members became protected (access only). Gates G0, G3, G1 and
    screens P1 to P3 pre-registered in the headers of `config/slAmr/qvGateZs*.yaml` and
    `config/slAmr/qvDrop{Osc,Stat,Trans}N80ZsP.yaml`.
+   GATES (MEASURED 2026-12-17, FE host, tree `leia-amr-zs` at 1bc93844; RESULT blocks in `qvGateZs*.yaml`):
+   - G0 PASSES: every CSV of the short oscillating and translating configs equal to the pre-change runs at
+     tolerance 0.
+   - G3 PASSES: the curvature columns identical between serial and 4 ranks, l2|U'| within 5.7e-9 and the m2
+     coefficient within 1.4e-10 relative; every evaluation from the zero-set paraboloid on both decompositions.
+     The columns that differ differ as much in the base delivery's own control.
+   - G1 FAILS AS WRITTEN on power by 0.02 and 0.12 %-points (0.32 and 0.42 against the threshold 0.3 at 1 and
+     3 ms); the L2 about the mean equals the Python arm within 2 % at every state. The class reproduces the
+     accuracy of the arm; it keeps the power closer to zero at 3 ms (-0.56 against -0.98 %).
+   Screens `qvDrop{Osc,Stat,Trans}N80ZsP` started 2026-12-17 (read-outs P1 to P3 in the headers).
