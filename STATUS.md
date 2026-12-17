@@ -11185,3 +11185,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    138 updates, three columns equal to serial and l2MagUPrime within 8.7e-9, 100 % from the cache, ranks 0 and 5
    without interface cells. The exchange gives the serial result. The HC screens started at 15:01 UTC (translating
    and oscillating) and 15:06 UTC (stationary, after the HT stationary screen was stopped, item 32).
+   RESULT C3, part 1 (MEASURED 2026-12-17, tree leia-amr-hc at a8eebfd1): the convex variant does NOT remove the
+   growth. Oscillating (16 ranks, 81 remote evaluating cells in the last update): maximum velocity above 0.1 m/s at
+   5.64 ms (HT 5.16 ms), 3.3 m/s at 7.5 ms, DIVERGED at step 1435 (10.0 ms); the kinetic-energy peaks are 3.50e-9 J
+   at 2.0 ms and 4.46e-9 J at 6.0 ms, so they grow: FALSIFIED as a fix. Stationary: flat at 5 to 9e-8 m/s until
+   5 ms, then exponential growth by a factor of about 1.8 per ms (rate about 580 1/s; HT 4.6 per ms, 1.5e3 1/s):
+   1.35e-7, 2.38e-7, 4.32e-7, 5.77e-7 m/s at 6, 7, 8, 8.5 ms; kErrL2ForceFaces 4.2e-5 at 0.5 ms, 5.6e-4 at 8.5 ms.
+   Translating: no growth at 3.7 ms (HT grew from 5.4 ms); still running. Read-out of the header: the parent and
+   this class both gain energy, so the interpolated Hessian itself carries the growing mode; the extrapolating
+   weights make it about 2.6 times faster and start it earlier. The stationary and translating screens continue
+   to T.
