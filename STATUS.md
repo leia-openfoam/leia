@@ -11145,3 +11145,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    4 hold no interface cell; PASS needs remote cells > 0 in every update after the first, the four columns within
    1e-7 of the serial run at every step, all 46 steps, and at least 99 % from the convex cache. The HC droplet
    screens start after C2b passes.
+   RESULT C2b (MEASURED 2026-12-17): 46 steps, the four columns within 7.7e-9 of serial, 100 % from the cache,
+   ranks 0 and 4 without interface cells, but again 0 remote cells in all 138 updates: FAIL on the read-out that
+   matters. I was wrong that the seams through the centre were the only reason. A remote corner cell needs a
+   seam within about one cell of the interface where the interface normal is nearly normal to the seam, because
+   the foot-point distance of the evaluating cells stays below about 1.5 h. The droplet is a prolate spheroid
+   (poles at x = 1.9 and 4.1 mm), and the 2.4 and 3.6 mm seams cross it at n_x = 0.5 to 0.6. PRE-REGISTERED C2c
+   (header of the same script, NX = 6): seams at x = 1 to 5 mm, the seams at 2 and 4 mm 0.8 h inside the poles,
+   ranks 0 and 5 without interface cells, the same five criteria. The HC screens start after C2c passes.
