@@ -809,6 +809,25 @@ peaks rising; 2.70 1/s at 10 %), the per-cell delivery over-damps more at 5 % (3
                   adapted=True), FACE_CURVATURE_SOURCE="model")
     written.append(write("qvDropOscN80SDPSHalfAmp", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                          8, "parallel", _ax, _SDH, setfields="-alphaName alpha.water", runtime=900))
+    _QD = """THE QUADRATIC-DISTANCE PROFILE, a diagnostic (2026-12-18, STATUS 11.49 item 39). HYPOTHESIS: the parallel surface on
+the quadratic-ellipsoid profile gains energy at small amplitude (item 35, A2) because that profile stores the initial
+shape in |grad psi| along the interface (its level sets are not parallel), and the parallel surface misreads this at
+first order in the offset; the signed distance has no such memory and is the only pair near Lamb (5.6 1/s at N_f = 80).
+The profile psi0 = f(phi) = phi + phi^2/(2 R), phi the signed distance to the ellipsoid, R = (abc)^(1/3) = 1 mm, has
+parallel level sets (the parallel surface is exact on it) and equals the quadratic sphere for a sphere. This config is
+the reference arm: the signed distance with the parallel surface on the UNIFORM N = 80 mesh to 25 ms (the field runs
+showed that the uniform mesh reproduces the adapted energy record, item 18 R1), 8 ranks. The second arm is the same case
+with psi0 transformed by f after leiaSetFields, `workflow/scripts/run_quadratic_distance_profile.sh`.
+PRE-REGISTERED READ-OUT (2026-12-18, before the runs):
+  Q1 the reference arm reproduces qvDropOscN80SD (adapted, 5.6 1/s, period -2.1 %) within 0.5 1/s and 0.3 %.
+  Q2 the quadratic-distance arm: damping within 2.5 to 7.5 1/s, kinetic-energy peaks not rising, period within 0.5 %
+     of the reference arm. SUPPORTS the hypothesis; FALSIFIED if its rate is below 2.5 1/s (as the quadratic ellipsoid
+     with the parallel surface, 2.70) or above 7.5 1/s."""
+    _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80",
+                                            PROFILE="signedDistance"), adapted=False),
+               FACE_CURVATURE_SOURCE="model")
+    written.append(write("qvDropOscN80SDPSUniform", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                         8, "parallel", _ax, _QD, setfields="-alphaName alpha.water", runtime=900))
     for n in ("60", "104", "136"):
         _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS=n,
                                                 PROFILE="signedDistance"), adapted=True),

@@ -11337,3 +11337,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    RESULT S1, N_f = 60 (MEASURED): the signed-distance pair 6.94 1/s, period -1.37 %, kinetic-energy peaks falling;
    with N_f = 80 (5.6 1/s) the excess over Lamb is 1.94 and 0.62 1/s.
    PRE-REGISTERED S3 (header of `config/slAmr/qvDropOscN80SDPSHalfAmp.yaml`): the signed-distance pair at a0 = 5 %.
+39. **The quadratic-distance profile, a diagnostic: PRE-REGISTERED** (2026-12-18; read-out Q1, Q2 in the header of
+   `config/slAmr/qvDropOscN80SDPSUniform.yaml`). psi0 = phi + phi^2/(2 R), phi the signed distance to the ellipsoid,
+   R = 1 mm: parallel level sets (the parallel surface is exact on it) and equal to the quadratic sphere for a sphere.
+   Two uniform N = 80 arms to 25 ms on 8 ranks each: the signed distance with the parallel surface (workflow) and the
+   same case with psi0 transformed by f after leiaSetFields (`workflow/scripts/run_quadratic_distance_profile.sh`;
+   a diagnostic outside the workflow, the proper form is a new class of the profile family).
