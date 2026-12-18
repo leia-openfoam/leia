@@ -1,0 +1,18 @@
+// The kinematic potential-flow test of the drop oscillation (2026-12-18, STATUS 11.49 item 41).
+// A sphere of radius R = 1/6 at the centre of the unit cube (R/L as the droplet cases) in the
+// prescribed linear strain u = A0 cos(pi t/tau) (2x, -y, -z): the potential flow inside a drop
+// that oscillates in the mode l = 2 with the shape amplitude of the 10 % oscillating droplet.
+// No surface tension, no momentum equation. The exact psi is psi0 mapped back by
+// F = diag(e^{2S}, e^{-S}, e^{-S}), S = A0 tau/pi sin(pi t/tau); it returns to psi0 at t = k tau.
+// The quadratic sphere stays a quadratic polynomial under this map, so the quadratic fit
+// transports it exactly up to the error of the departure point.
+values
+{
+    solver (leiaSemiLagrangeLevelSetFoam);
+    N_CELLS ( 80 );
+    END_TIME ( 6 );
+    BC ( zeroGradient );
+    PROFILE ( quadraticSphere );
+    END_REFERENCE ( none );
+    TANH_LIMIT ( 0.1 );   // read only by the tanh profile, which this case does not use (as 3Dtranslation)
+}

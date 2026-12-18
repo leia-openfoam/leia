@@ -881,6 +881,41 @@ PRE-REGISTERED READ-OUT (2026-12-18, before the runs):
         written.append(write(f"qvDropOscAmrN{n}SDPS", "oscillatingDroplet3D",
                              "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _SDPS,
                              setfields="-alphaName alpha.water", runtime=900))
+    _KS = """THE KINEMATIC POTENTIAL-FLOW TEST of the drop oscillation (2026-12-18, STATUS 11.49 item 41; supervisor:
+"yes, build the kinematic potential-flow test"). The coupled oscillating droplet leaves a change of ln|grad psi| on the
+WATER side that does not return with the motion (item 40, P1: P0 -0.025 after 3.1 periods on the quadratic-distance
+arm; the air side oscillates and ends at -0.002). Inside the drop the l = 2 potential flow is the linear strain
+u = A(t)(2x, -y, -z). Case cases/oscillatingStrain3D prescribes it in the whole unit cube, A = A0 cos(pi t/tau),
+A0 = 0.115296, tau = 1 (shape amplitude eps = 2 S0 = 0.0734 as |m2|/R of the 10 % droplet), sphere R = 1/6 at the
+centre, uniform hex mesh, zeroGradient psi on the walls (2 R from the interface), END_TIME 6 = three periods 2 tau.
+The time step is FIXED: 376, 576, 852 steps per tau at N = 60, 80, 104 (dt ~ h^1.5 as the capillary limit of the
+coupled runs; 576 at N = 80 is the coupled step count per period); qvStrainOscN80Dt4 has 144. Both profiles:
+quadraticSphere and signedDistance. Read-out: workflow/scripts/strain_gradient_drift.py (numerical minus the exact
+psi of the same instant, the same measurement on both).
+DERIVED before the run: the quadratic sphere stays a quadratic polynomial under the map F = diag(e^2S, e^-S, e^-S),
+so the quadratic fit reproduces it; the Taylor foot is the second-order expansion of exp(-dt c G0) for the linear
+velocity, its per-step error is O((dt A)^3) with a factor cos^3 that sums to zero over a whole period, and the sum of
+the right-end samples of cos over a whole period is zero. So at t = 2, 4, 6 tau the quadratic arm returns to psi0 up
+to O((dt A)^4) per step (about 1e-12).
+PRE-REGISTERED READ-OUT (2026-12-18, before the runs):
+  K1 exactness, quadraticSphere, every config, t = 2, 4, 6 tau: L2(psi - exact)/h over |d| < 4 h at most 1e-6, and
+     |dP0 num - exact| at most 1e-5 on both sides. FAIL = a defect of the transport machinery (trace velocity, foot,
+     fit, walls) on a field it must reproduce.
+  K2 the coupled drift: HYPOTHESIS H-SL (the semi-Lagrangian step makes the water-side drift of the coupled run)
+     predicts |dP0_in num - exact| >= 0.005 at 6 tau in the quadraticSphere arm at N = 80. FALSIFIED if below 0.0025
+     (a tenth of the coupled drift); then the drift comes from the coupled velocity near the interface.
+  K3 signedDistance (not reproduced by the fit): |dP0 num - exact| per side at 6 tau on N = 60, 80, 104 with the
+     observed order. PASS if the order is at least 1.5 on the water side; FALSIFIED (a ratchet of the transport that
+     does not converge) if it is below 0.5.
+  K4 qvStrainOscN80Dt4 against qvStrainOscN80: a drift made per step falls about 4 times with 4 times fewer steps."""
+    for n, steps, tag in (("60", 376, ""), ("80", 576, ""), ("104", 852, ""), ("80", 144, "Dt4")):
+        written.append(write(
+            f"qvStrainOscN{n}{tag}", "oscillatingStrain3D", "leiaSemiLagrangeLevelSetFoam", 8, "parallel",
+            kin(METHOD_STATIC, {"N_CELLS": n, "END_TIME": "6", "BC": "zeroGradient", "END_REFERENCE": "none",
+                                "PROFILE": ["quadraticSphere", "signedDistance"],
+                                "OSC_STRAIN_DT": "%.13g" % (1.0/steps), "OSC_STRAIN_WRITE_STEPS": str(steps//2),
+                                "PURGE_WRITE": "0", "REPORT_WRITE_ONLY": "true"}),
+            _KS, keep="all", runtime=600))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",

@@ -365,6 +365,15 @@ WRITE_CONTROL runTime;  // controlDict writeControl of 3Dtranslation (2026-12-01
 TRANSLATION_WRITE_INTERVAL 0.1; // controlDict writeInterval of 3Dtranslation (the value the
                         // template had; WRITE_INTERVAL is not used there, so its global
                         // default 0.02 does not change this case)
+// cases/oscillatingStrain3D only (2026-12-18, STATUS 11.49 item 41): the water-side flow of the l = 2
+// drop oscillation, u = A0 cos(pi t/tau) (2x, -y, -z) about the centre of the unit cube. No other case
+// renders these four tokens. A0 = pi S0/tau with S0 = 0.0367, so that the shape amplitude eps = 2 S0 =
+// 0.0734 equals |m2|/R at t = 0 of the 10 % oscillating droplet. The time step is FIXED and a whole
+// number of steps per tau (576 at N = 80, the step count per period of the coupled N_f = 80 run).
+OSC_STRAIN_A 0.115296;          // A0 [1/s]
+OSC_STRAIN_TAU 1;               // tau [s]: the velocity reverses at t = tau, 3 tau, ...
+OSC_STRAIN_DT 1.736111111111e-3; // deltaT = tau/576
+OSC_STRAIN_WRITE_STEPS 144;     // writeInterval in steps = tau/4
 DYNAMIC_MESH staticMesh; // constant/dynamicMeshDict of 3Dtranslation, 3Dshear, 3Ddeformation:
                         // staticMesh (default: the mesh does not change, as in every run
                         // before 2026-11-23) | blastAMR (adaptive refinement with load

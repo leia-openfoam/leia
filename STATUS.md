@@ -11362,6 +11362,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    PRE-REGISTERED S6 (header of `config/slAmr/qvDropOscN80SDPSQuarterAmpDtHalf.yaml`, 05:00 UTC): the a0 = 2.5 % pair
    with half the capillary time step, cores 0-3, 20-23 (about 07:50 UTC). If the temporal part is a damping that does
    not depend on the amplitude (5.6 -> 4.4 1/s at 10 %), the rate falls to -2.7 +- 0.6 1/s.
+   RESULT S1, N_f = 136 (MEASURED 2026-12-18 ~08:10 UTC, 16 ranks, COMPLETED, 7855 steps): 5.71 1/s, period -3.01 %,
+   volume error 1.7e-3. The excess over Lamb is 1.94, 0.62, -0.07, +0.71 1/s at N_f = 60, 80, 104, 136: every rung lies
+   within 2.5 to 7.5 1/s and |rate - 5.0| grows from N_f = 80 to 136 by 1.15 times (< 2): S1 PASSES. The three finest
+   rungs scatter within +-0.7 1/s of Lamb without a monotone trend, and the period error keeps growing with refinement
+   (-1.37, -2.1, -2.55, -3.01 %); the period does not converge on this ladder.
+   RESULT S6 (MEASURED 2026-12-18 ~07:40 UTC, 8 ranks, COMPLETED, 7088 steps): -2.41 1/s (full time step -1.53),
+   period -1.14 %, kinetic-energy peaks rise 15 % (2.32 to 2.66e-10 J). Inside the predicted -2.7 +- 0.6: S6 SUPPORTED.
+   Halving the time step lowers the rate by 0.9 1/s at 2.5 % and by 1.2 1/s at 10 %: the temporal error is a damping
+   of about the same size at both amplitudes, and the energy gain at small amplitude is a spatial error.
+   RESULT S5 (MEASURED 2026-12-18 ~09:45 UTC, 16 ranks, COMPLETED, 5253 steps): 0.56 1/s at a0 = 5 % on N_f = 104
+   (4.93 at 10 %), period -1.52 %, kinetic-energy peaks flat (8.88, 9.07, 9.02, 9.08, 8.96, 8.98e-10 J). The gap is
+   4.37 1/s against 4.0 at N_f = 80: S5 FALSIFIED. The amplitude dependence of the signed distance with the parallel
+   surface does not fall from N_f = 80 to 104; with S6 it is a spatial error that this refinement does not remove.
 39. **The quadratic-distance profile, a diagnostic: PRE-REGISTERED** (2026-12-18; read-out Q1, Q2 in the header of
    `config/slAmr/qvDropOscN80SDPSUniform.yaml`). psi0 = phi + phi^2/(2 R), phi the signed distance to the ellipsoid,
    R = 1 mm: parallel level sets (the parallel surface is exact on it) and equal to the quadratic sphere for a sphere.
@@ -11420,4 +11433,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    the motion (+0.0214 to -0.0050) and ends at -0.0019. |dP0_in| = 0.025 > 2 |dP0_out|: H-water SUPPORTED, H-air
    FALSIFIED on this arm. The part that does not return sits on the water side, where the flow is close to potential;
    its cause (second-order Lagrangian drift of the strain, or the semi-Lagrangian step) is open.
+41. **The kinematic potential-flow test of the drop oscillation: PRE-REGISTERED** (2026-12-18; supervisor: "yes, build
+   the kinematic potential-flow test"). New case `cases/oscillatingStrain3D` (a copy of 3Dtranslation: unit cube,
+   sphere R = 1/6 at the centre, the existing `linearFlow` model with oscillation on, so no new class): the water-side
+   flow of the l = 2 oscillation, u = A0 cos(pi t/tau) (2x, -y, -z), A0 = 0.115296, tau = 1 (shape amplitude 0.0734 as
+   the 10 % droplet), fixed time step (376, 576, 852 steps per tau at N = 60, 80, 104; dt ~ h^1.5 as the coupled runs;
+   144 in the control qvStrainOscN80Dt4), three periods, zeroGradient psi on the walls; profiles quadraticSphere and
+   signedDistance. Configs `config/slAmr/qvStrainOsc{N60,N80,N104,N80Dt4}.yaml` (read-out K1 to K4 in their header);
+   read-out script `workflow/scripts/strain_gradient_drift.py` (numerical minus the exact psi of the same instant, the
+   same measurement on both; checked on a synthetic exact case: num - exact 4e-12). New tokens OSC_STRAIN_A, _TAU, _DT,
+   _WRITE_STEPS in `cases/default.parameter`, rendered by this case only. DERIVED: the quadratic sphere stays a
+   quadratic under the linear map, and the foot and the time samples cancel over a whole period, so K1 expects the
+   quadratic arm back at psi0 to about 1e-12 at t = 2, 4, 6 tau. K2: if the semi-Lagrangian step made the water-side
+   drift of the coupled run (item 40, P1), the quadratic arm drifts by at least 0.005 in P0; below 0.0025 the drift
+   comes from the coupled velocity near the interface. FE host, tree leia-amr-zs, 8 ranks per config.
 
