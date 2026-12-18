@@ -11368,6 +11368,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    Two uniform N = 80 arms to 25 ms on 8 ranks each: the signed distance with the parallel surface (workflow) and the
    same case with psi0 transformed by f after leiaSetFields (`workflow/scripts/run_quadratic_distance_profile.sh`;
    a diagnostic outside the workflow, the proper form is a new class of the profile family).
+   RESULT Q1 (MEASURED 2026-12-18 05:40 UTC, COMPLETED, 3544 steps): the uniform reference 5.62 1/s, period -2.13 %
+   (adapted 5.6, -2.1 %): PASS. RESULT Q2 (MEASURED, COMPLETED, 3544 steps; the transform was applied, `q39.log`: 512000
+   values, min -4.95e-4): 2.38 1/s, period -2.12 % (equal to the reference within 0.01 %), kinetic-energy peaks nearly
+   flat (3.37, 3.39, 3.41, 3.36, 3.38, 3.32e-9 J), volume error 3.9e-3, |grad psi| band error 0.105. Q2 FALSIFIED: the
+   rate is below 2.5 1/s, close to the quadratic ellipsoid with the parallel surface (2.70). The hypothesis was that the
+   energy gain comes from the non-parallel level sets of the quadratic ellipsoid; a profile with parallel level sets and
+   the same |grad psi| growth in the normal direction (h_nn = 1/R) gains the same. What separates the signed distance
+   (5.6) from both quadratic profiles at a0 = 10 % is h_nn of the profile, not the parallelism of its level sets.
 40. **The damping rate per period and the memory of |grad psi| (MEASURED 2026-12-18, read-only diagnostic on the
    finished N_f = 80 runs; `workflow/scripts/osc_local_rate_and_gradient.py`, output
    `docs/sl-amr/sl-amr-technical-report/data/tables/osc_local_rate_and_gradient.txt`).** Not pre-registered: it reads
@@ -11404,4 +11412,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    of item 39 (every 2.5 ms to 25 ms), reconstructed on cores 80-95 when they end. HYPOTHESIS H-air: the part sits on
    the air side, where the Stokes layer (0.2 mm = 2.7 h) makes the flow near the interface rotational: |dP0_out| >
    2 |dP0_in| at 25 ms. H-water: the reverse. FALSIFIES the ratchet as a P0 effect if both |dP0| < 0.005 at 25 ms.
+   RESULT P1 (MEASURED 2026-12-18 05:45 UTC; output `docs/sl-amr/sl-amr-technical-report/data/tables/
+   gradient_jump_p0_qdps.txt`). DEVIATION from the pre-registration: the workflow's lean output removed the intermediate
+   states of the reference arm (only 0 and 25 ms are left, so its reconstruction found no times); only the quadratic-
+   distance arm (run outside the workflow) has the 11 states. On that arm the water-side P0 of ln|g| drifts down nearly
+   monotonically, -0.0003, ..., -0.0154 (15 ms), -0.0207, -0.0253 (25 ms); the air-side P0 oscillates with the phase of
+   the motion (+0.0214 to -0.0050) and ends at -0.0019. |dP0_in| = 0.025 > 2 |dP0_out|: H-water SUPPORTED, H-air
+   FALSIFIED on this arm. The part that does not return sits on the water side, where the flow is close to potential;
+   its cause (second-order Lagrangian drift of the strain, or the semi-Lagrangian step) is open.
 

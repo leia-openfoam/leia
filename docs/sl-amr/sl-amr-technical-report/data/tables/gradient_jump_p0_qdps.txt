@@ -1,0 +1,12 @@
+== qvDropOscN80QDPSUniform
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | J_mean=+0.0000 | lng_in P2=+0.0000 (pred -1*dm2/R=-0.0000) lng_out P2=+0.0000 (pred +4*dm2/R=+0.0000) | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.2454  pred 5*dm2/R=-0.4625  ratio=0.53 | J_mean=+0.0168 | lng_in P2=+0.1019 (pred -1*dm2/R=+0.0925) lng_out P2=-0.1435 (pred +4*dm2/R=-0.3700) | P0 in=-0.0003 out=+0.0165
+t=0.0050015909  J_P2=-0.2223  pred 5*dm2/R=-0.6322  ratio=0.35 | J_mean=+0.0018 | lng_in P2=+0.1007 (pred -1*dm2/R=+0.1264) lng_out P2=-0.1216 (pred +4*dm2/R=-0.5058) | P0 in=+0.0042 out=+0.0060
+t=0.0074988591  J_P2=+0.1387  pred 5*dm2/R=-0.0557  ratio=-2.49 | J_mean=+0.0067 | lng_in P2=-0.0547 (pred -1*dm2/R=+0.0111) lng_out P2=+0.0840 (pred +4*dm2/R=-0.0445) | P0 in=-0.0046 out=+0.0020
+t=0.010003182  J_P2=-0.1094  pred 5*dm2/R=-0.2747  ratio=0.40 | J_mean=+0.0124 | lng_in P2=+0.0117 (pred -1*dm2/R=+0.0549) lng_out P2=-0.0976 (pred +4*dm2/R=-0.2197) | P0 in=-0.0078 out=+0.0047
+t=0.01250045  J_P2=-0.2697  pred 5*dm2/R=-0.6967  ratio=0.39 | J_mean=+0.0232 | lng_in P2=+0.1256 (pred -1*dm2/R=+0.1393) lng_out P2=-0.1441 (pred +4*dm2/R=-0.5573) | P0 in=-0.0029 out=+0.0203
+t=0.014997718  J_P2=+0.1308  pred 5*dm2/R=-0.1748  ratio=-0.75 | J_mean=+0.0122 | lng_in P2=-0.0433 (pred -1*dm2/R=+0.0350) lng_out P2=+0.0875 (pred +4*dm2/R=-0.1398) | P0 in=-0.0154 out=-0.0032
+t=0.017502041  J_P2=+0.0110  pred 5*dm2/R=-0.1425  ratio=-0.08 | J_mean=+0.0161 | lng_in P2=-0.0113 (pred -1*dm2/R=+0.0285) lng_out P2=-0.0004 (pred +4*dm2/R=-0.1140) | P0 in=-0.0161 out=+0.0000
+t=0.019999309  J_P2=-0.3330  pred 5*dm2/R=-0.6842  ratio=0.49 | J_mean=+0.0325 | lng_in P2=+0.1720 (pred -1*dm2/R=+0.1368) lng_out P2=-0.1609 (pred +4*dm2/R=-0.5474) | P0 in=-0.0111 out=+0.0214
+t=0.022496577  J_P2=+0.0379  pred 5*dm2/R=-0.3097  ratio=-0.12 | J_mean=+0.0157 | lng_in P2=+0.0127 (pred -1*dm2/R=+0.0619) lng_out P2=+0.0506 (pred +4*dm2/R=-0.2478) | P0 in=-0.0207 out=-0.0050
+t=0.0250009  J_P2=+0.0725  pred 5*dm2/R=-0.0634  ratio=-1.14 | J_mean=+0.0233 | lng_in P2=-0.0202 (pred -1*dm2/R=+0.0127) lng_out P2=+0.0523 (pred +4*dm2/R=-0.0507) | P0 in=-0.0253 out=-0.0019
