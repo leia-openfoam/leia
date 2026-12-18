@@ -11307,3 +11307,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    `config/slAmr/qvDropOscAmrN{60,104,136}SDPS.yaml`, read-out S1 and S2 in their headers; N_f = 80 is qvDropOscN80SD,
    5.6 1/s). FE host, tree leia-amr-zs: N_f = 60 and 104 on cores 80-95, N_f = 136 on cores 4-19 after the N_f = 176
    parallel-surface run; the parallel-surface half-amplitude arm of item 35 moves to cores 0-3, 20-23 (8 ranks).
+   INCIDENT (2026-12-18, 01:05 UTC): the N_f = 60 rung did 33 steps in its first hour. Cause: when I stopped the
+   extension chain at 23:05 (item 36), its next study (the parallel surface with closestPoint) was still meshing; the
+   snakemake inside the image survived the session kill and started the 16-rank solver as an orphan on cores 80-95,
+   where it ran for 2 h. Stopped by its mpirun id; the study is `qvDropOscN80QuadPSFieldsExt_STOPPED_orphan_2026-12-18`
+   (not read), the steadyUpwind arm `qvDropOscN80CellFieldsExtSU_STOPPED_tooSlow_2026-12-18`. Shared cores change the
+   speed, not the result, of the N_f = 60 rung. Rule in `decisions/process-operating-rules`.
