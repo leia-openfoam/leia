@@ -11135,6 +11135,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    error -5.8 % (-6.3 % at 136), volume error 1.29e-3 (order 0.98). The parallel surface at N_f = 176 is running
    (13 ms of 25 at 20:30 UTC). `workflow/scripts/osc_ladder_vector.py` has the N_f = 176 rungs; the histories CSV
    and the figure `osc_ladder_vs_lamb.png` include N_f = 176.
+   RESULT N_f = 176, parallel surface (MEASURED 2026-12-18, COMPLETED): 3.91 1/s, period -2.50 %, volume error
+   1.34e-3, first-half-period loss 7.0 %. The parallel-surface ladder 4.27, 2.70, 3.06, 3.94, 3.91 1/s levels off about
+   1.1 1/s BELOW Lamb (differences -0.73, -2.30, -1.94, -1.06, -1.09); with the energy gain at half amplitude (item 35,
+   A2) this is a linear anti-damping defect of the parallel surface on the quadratic level set, not a converging rate.
 32. **The Hessian interpolated at the foot point: PRE-REGISTERED** (2026-12-17, supervisor: "Do the C++
    implementation change and test that", on the theory note "Interpolate the Hessian at the interface",
    `C:\workspace\SLLS-Curvature\slls-curvature.tex`). New geometry fit `cubicLatticeHessianTrilinear`: the
