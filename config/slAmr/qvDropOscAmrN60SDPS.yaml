@@ -1,0 +1,77 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# LADDER of the signed-distance level set with the parallel-surface delivery (2026-12-18, STATUS 11.49 item 38).
+# MEASURED before: at N_f = 80 (qvDropOscN80SD, the same tokens on the same mesh) 5.6 1/s, period -2.1 % (Lamb 5.0 1/s),
+# with half the time step 4.4 1/s; per cell on the same profile 29.4 1/s. The over-damping of the per-cell delivery is a
+# linear defect (item 35: excess 21.9, 27.1, 31.0 1/s at a0 = 10, 5, 2.5 %), and the transported level set develops a jump
+# of |grad psi| across the zero set that the parallel surface reads only at second order in the offset (items 34, 36).
+# The parallel surface is second order on the static signed-distance sphere and ellipsoid (METHOD 4.1).
+# PRE-REGISTERED READ-OUT (2026-12-18, before the runs), adapted N_f = 60, 104, 136 with N_f = 80 from qvDropOscN80SD:
+#   S1 the damping rate lies within 2.5 to 7.5 1/s on every rung (Lamb +-50 %); FALSIFIED as a converging delivery if
+#      |rate - 5.0| grows from N_f = 80 to 136 by more than 2 times.
+#   S2 the period error, the volume error and the first-half-period loss per rung, with observed orders, next to the
+#      quadratic level set with the parallel surface (4.27, 2.70, 3.06, 3.94 1/s at 60, 80, 104, 136).
+# ============================================================================
+study_name: qvDropOscAmrN60SDPS
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['model']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['3']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellCentreInverse']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['signedDistance']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  N_CELLS: ['60']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

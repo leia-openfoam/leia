@@ -11293,3 +11293,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 37. **Screens with the steadyUpwind extension in the trace: PRE-REGISTERED, conditional** (2026-12-17; configs
    `config/slAmr/qvDrop{Osc,Stat,Trans}N80CellExtSU.yaml`, read-out in their headers). They start only if the
    intervention arm qvDropOscN80CellFieldsExtSU supports E2 of item 36.
+   NOT RUN: the steadyUpwind arm did 13 steps in 54 min (about 110 s of CPU per step against about 1 s without the
+   extension; the Uext solve itself takes 34 iterations), so it could not give E1 and E2 in the night; I stopped it.
+   The conditional screens do not start. FAILED ROUTE (laptop, `curvature_linear_response.py --kinds os`): an own-side
+   weighted per-cell fit (weights 1/|xi|^2 times 0.05 + 0.95 (1 + tanh(s_c d_j/0.5))/2) keeps the quadric exact but
+   raises the rest on the smoothed jump (0.1 R: 0.31 against 0.25 at R/h = 13.3; sharp: S = 1.60 against 1.23); a
+   one-sided quadric extrapolated to the foot point amplifies the jump.
+   RESULT A1, part 2 (MEASURED, quarter amplitude, COMPLETED): per cell at a0 = 2.5 %: 36.0 1/s (excess 31.0), period
+   -3.62 %, kinetic-energy peaks fall monotonically. The excess is 21.9, 27.1, 31.0 1/s at a0 = 10, 5, 2.5 % (rho 1.00,
+   1.24, 1.41): the over-damping is a LINEAR defect whose small-amplitude limit is about 35 1/s at N_f = 80; a larger
+   amplitude saturates it. The per-cell period error falls with the amplitude (-5.35, -4.97, -3.62 %) but not as a0^2.
+38. **The signed-distance level set with the parallel surface: ladder PRE-REGISTERED** (2026-12-18; configs
+   `config/slAmr/qvDropOscAmrN{60,104,136}SDPS.yaml`, read-out S1 and S2 in their headers; N_f = 80 is qvDropOscN80SD,
+   5.6 1/s). FE host, tree leia-amr-zs: N_f = 60 and 104 on cores 80-95, N_f = 136 on cores 4-19 after the N_f = 176
+   parallel-surface run; the parallel-surface half-amplitude arm of item 35 moves to cores 0-3, 20-23 (8 ranks).

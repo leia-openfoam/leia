@@ -709,7 +709,7 @@ PRE-REGISTERED READ-OUT (2026-12-17, before the runs):
         if tag == "HalfAmp":
             _ax = dict(ns("cellCentreInverse", pa, adapted=True), FACE_CURVATURE_SOURCE="model")
             written.append(write(f"qvDropOscN80QuadPS{tag}", "oscillatingDroplet3D",
-                                 "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _AMP,
+                                 "leiaSemiLagrangianLevelSetTwoPhaseFoam", 8, "parallel", _ax, _AMP,
                                  setfields="-alphaName alpha.water", runtime=900))
     _FLD = """FIELD RUNS for the mechanism of the over-damping (2026-12-15, supervisor: "look at fields, do
 slices"). Oscillating droplet, quadratic level set, UNIFORM mesh N = 80, to 3 ms, fields written every
@@ -785,6 +785,24 @@ PRE-REGISTERED READ-OUT (2026-12-17, before the runs):
                    VELOCITY_EXTENSION="steadyUpwind", SL_TRACE_FLUX="extension")
         written.append(write(f"qvDrop{tag}N80CellExtSU", case, "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16 if case == "oscillatingDroplet3D" else 8, "parallel", _ax, _SU,
+                             setfields="-alphaName alpha.water", runtime=900))
+    _SDPS = """LADDER of the signed-distance level set with the parallel-surface delivery (2026-12-18, STATUS 11.49 item 38).
+MEASURED before: at N_f = 80 (qvDropOscN80SD, the same tokens on the same mesh) 5.6 1/s, period -2.1 % (Lamb 5.0 1/s),
+with half the time step 4.4 1/s; per cell on the same profile 29.4 1/s. The over-damping of the per-cell delivery is a
+linear defect (item 35: excess 21.9, 27.1, 31.0 1/s at a0 = 10, 5, 2.5 %), and the transported level set develops a jump
+of |grad psi| across the zero set that the parallel surface reads only at second order in the offset (items 34, 36).
+The parallel surface is second order on the static signed-distance sphere and ellipsoid (METHOD 4.1).
+PRE-REGISTERED READ-OUT (2026-12-18, before the runs), adapted N_f = 60, 104, 136 with N_f = 80 from qvDropOscN80SD:
+  S1 the damping rate lies within 2.5 to 7.5 1/s on every rung (Lamb +-50 %); FALSIFIED as a converging delivery if
+     |rate - 5.0| grows from N_f = 80 to 136 by more than 2 times.
+  S2 the period error, the volume error and the first-half-period loss per rung, with observed orders, next to the
+     quadratic level set with the parallel surface (4.27, 2.70, 3.06, 3.94 1/s at 60, 80, 104, 136)."""
+    for n in ("60", "104", "136"):
+        _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS=n,
+                                                PROFILE="signedDistance"), adapted=True),
+                   FACE_CURVATURE_SOURCE="model")
+        written.append(write(f"qvDropOscAmrN{n}SDPS", "oscillatingDroplet3D",
+                             "leiaSemiLagrangianLevelSetTwoPhaseFoam", 16, "parallel", _ax, _SDPS,
                              setfields="-alphaName alpha.water", runtime=900))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",

@@ -29,7 +29,7 @@ study_name: qvDropOscN80QuadPSHalfAmp
 case: oscillatingDroplet3D
 mesh: hex
 mode: parallel
-np: 16
+np: 8
 solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
 theme: sl-amr
 solve_runtime: 900

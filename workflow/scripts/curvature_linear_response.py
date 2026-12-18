@@ -104,6 +104,29 @@ def fit_jump(psi, idx, h):
     return pc, out_g, out_H
 
 
+OS_EPS = float(os.environ.get("OS_EPS", "0.05"))   # weight floor of the opposite side (one global constant)
+OS_TAU = float(os.environ.get("OS_TAU", "0.5"))    # width of the smooth side step, lattice units
+
+
+def fit_own_side(psi, idx, h):
+    """Own-side weighted quadric: weights 1/|xi|^2 times eps + (1 - eps) (1 + tanh(s_c d_j / tau))/2, with d_j the
+    distance of lattice point j to the cell's own linear interface plane (plain fit), s_c the sign of psi_c."""
+    pc, g, H = fit(psi, idx, h)
+    gl = g*h
+    gm = np.linalg.norm(gl, axis=1)
+    dpl = (pc[:, None] + gl @ OFFA.T)/gm[:, None]
+    sc = np.where(pc >= 0, 1.0, -1.0)[:, None]
+    wside = OS_EPS + (1 - OS_EPS)*.5*(1 + np.tanh(sc*dpl/OS_TAU))
+    r = np.stack([psi[idx[:, 0]+o[0], idx[:, 1]+o[1], idx[:, 2]+o[2]] for o in OFF], axis=1) - pc[:, None]
+    out_g = np.zeros_like(g); out_H = np.zeros_like(H)
+    for i in range(len(idx)):
+        w = WQ*wside[i]
+        q = np.linalg.solve((BQ.T*w) @ BQ, (BQ.T*w) @ r[i])
+        out_g[i] = q[:3]/h
+        out_H[i] = np.array([[q[3], q[6], q[7]], [q[6], q[4], q[8]], [q[7], q[8], q[5]]])/h**2
+    return pc, out_g, out_H
+
+
 def kappa_of(g, H):
     gg = np.einsum("ni,ni->n", g, g); gHg = np.einsum("ni,nij,nj->n", g, H, g)
     return (np.trace(H, axis1=1, axis2=2)*gg - gHg)/gg**1.5
@@ -191,8 +214,8 @@ class Case:
     def deliver(self, psi, kind):
         h = self.h
         idx = self.sup
-        pc, g, H = (fit_jump if kind == "jump" else fit)(psi, idx, h)
-        if kind == "jump":
+        pc, g, H = {"jump": fit_jump, "os": fit_own_side}.get(kind, fit)(psi, idx, h)
+        if kind in ("jump", "os"):
             kind = "cell"
         if kind == "ps":
             k = kappa_of(g, H); K = gauss_of(g, H)
