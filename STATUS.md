@@ -11527,4 +11527,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    before the passes 2 and 3; with nOuter 3 the wall points therefore advance three time steps per step. Its size
    is not measured; the arm `final` measures its effect on the interface of the oscillating droplet (walls 27 cells
    away). The translating droplet, with flow through its walls, is the case where it can matter; not yet tested.
+   BUILD AND GATES (2026-12-18, tree leia-amr-rp, Allwmake rc 0 at 15:44 UTC): the inertness gate PASSES (50 coupled
+   steps, recorder off, leia-amr-pf against leia-amr-rp: every CSV equal at tolerance 0). The first short test
+   (`test_sl_replay_short.sh`, 50 recorded steps) FAILED as a test of the instrument: regIOobject::writeObject puts a
+   field into the time directory of the call whatever instance it is given, so the recorder wrote into
+   processorN/<time>/ and not into slRec/<timeIndex>/, and the replay found nothing (FATAL, rc 1). Corrected: the
+   recorder documents the time directories, and the replay reads the recorded fields by absolute path from the
+   recorded case (-record), finding each time directory by its value, so it writes nothing into the recorded case.
 

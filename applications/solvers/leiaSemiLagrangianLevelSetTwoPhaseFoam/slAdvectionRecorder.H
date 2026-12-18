@@ -7,8 +7,10 @@
     It records every call slAdv->advect(psi, Unew, Uold) of the coupled step:
     per call the trace velocity in the new slot (slRecUnew<pass>), and the old
     slot once per step (slRecUold1) unless a later pass has a different old slot
-    (then slRecUold<pass> too, flag oldSame 0). The fields go in binary to
-    <case>[/processorN]/slRec/<timeIndex>/; the master appends one row per call
+    (then slRecUold<pass> too, flag oldSame 0). The fields go in binary to the
+    time directory of the call, <case>[/processorN]/<time>/ (regIOobject::
+    writeObject sets the instance to the current time; MEASURED 2026-12-18 in
+    the short test); the master appends one row per call
     to <case>/slRecord.csv: timeIndex, time, deltaT, pass, dtScale, oldSame.
     applications/utilities/leiaReplaySLAdvection replays the calls in the same
     order on the same mesh and decomposition (bit-identity gate), or with a
@@ -44,7 +46,7 @@ class slAdvectionRecorder
             IOobject
             (
                 name,
-                fileName("slRec")/Foam::name(runTime.timeIndex()),
+                runTime.timeName(),
                 mesh_,
                 IOobject::NO_READ,
                 IOobject::NO_WRITE,
@@ -71,7 +73,7 @@ public:
         if (active_)
         {
             Info<< "slAdvectionRecorder: ON -- every advect call is recorded"
-                << " in slRec/<timeIndex> and slRecord.csv (diagnostic)" << endl;
+                << " in the time directories and slRecord.csv (diagnostic)" << endl;
             if (Pstream::master())
             {
                 csv_.reset(new OFstream(mesh.time().globalPath()/"slRecord.csv"));

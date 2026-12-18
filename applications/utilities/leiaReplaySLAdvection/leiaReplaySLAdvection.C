@@ -13,8 +13,12 @@ Description
 
     The case is a copy of the recorded case: the same mesh, decomposition,
     fvSolution (levelSet.semiLagrangian and narrowBand) and psi at the start
-    time; slRecord.csv in the case root and slRec/<timeIndex>/ in every
-    processor directory (links are fine). For every recorded time index it sets
+    time. The recorded fields are read from the RECORDED case (-record <dir>,
+    an absolute path): <dir>/slRecord.csv and the time directories of
+    <dir>[/processorN], found by their time value (OpenFOAM writes the
+    recorder's fields into the time directory of the call, see
+    slAdvectionRecorder.H). Nothing is written into the recorded case.
+    For every recorded time index it sets
     the recorded deltaT, increments the time, and per -mode:
 
       exact  every recorded call in order: psi restored to psi^n before the
@@ -37,7 +41,7 @@ Description
     where the coupled flux on the walls is zero as well.
 
 Usage
-    leiaReplaySLAdvection -mode exact|final|clean [-parallel]
+    leiaReplaySLAdvection -record <recorded case> -mode exact|final|clean [-parallel]
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
@@ -46,6 +50,7 @@ Usage
 #include "slAdvection.H"
 #include "IFstream.H"
 #include "DynamicList.H"
+#include "OSspecific.H"
 
 using namespace Foam;
 
@@ -87,6 +92,7 @@ static List<recCall> readRecord(const fileName& path)
 int main(int argc, char *argv[])
 {
     argList::addOption("mode", "word", "exact | final | clean (default exact)");
+    argList::addOption("record", "dir", "the recorded case (absolute path)");
     #include "setRootCase.H"
     #include "createTime.H"
     #include "createDynamicFvMesh.H"
@@ -116,7 +122,40 @@ int main(int argc, char *argv[])
     band->calc();
     autoPtr<slAdvection> slAdv = slAdvection::New(mesh);
 
-    const List<recCall> calls = readRecord(runTime.globalPath()/"slRecord.csv");
+    const fileName recDir = args.get<fileName>("record");
+    if (!recDir.isAbsolute())
+    {
+        FatalErrorInFunction << "-record needs an absolute path" << exit(FatalError);
+    }
+    const fileName recProc =
+        Pstream::parRun()
+      ? recDir/("processor" + Foam::name(Pstream::myProcNo()))
+      : recDir;
+
+    // the time directories of the recorded case (this rank), by value
+    DynamicList<scalar> recTimes;
+    DynamicList<word> recNames;
+    for (const fileName& d : readDir(recProc, fileName::DIRECTORY))
+    {
+        scalar v;
+        if (readScalar(d, v)) { recTimes.append(v); recNames.append(d); }
+    }
+    auto recInstance = [&](const scalar t) -> fileName
+    {
+        label best = -1;
+        forAll(recTimes, k)
+        {
+            if (mag(recTimes[k] - t) <= 1e-10*max(mag(t), SMALL)) { best = k; break; }
+        }
+        if (best < 0)
+        {
+            FatalErrorInFunction << "no time directory for t = " << t
+                << " in " << recProc << exit(FatalError);
+        }
+        return recProc/recNames[best];
+    };
+
+    const List<recCall> calls = readRecord(recDir/"slRecord.csv");
     Info<< "leiaReplaySLAdvection: mode " << mode << ", " << calls.size()
         << " recorded advect calls" << nl << endl;
 
@@ -131,11 +170,11 @@ int main(int argc, char *argv[])
     }
     first.append(calls.size());
 
-    auto readU = [&](const label timeIndex, const word& name)
+    auto readU = [&](const scalar t, const word& name)
     {
         return volVectorField
         (
-            IOobject(name, fileName("slRec")/Foam::name(timeIndex), mesh,
+            IOobject(name, recInstance(t), mesh,
                      IOobject::MUST_READ, IOobject::NO_WRITE,
                      IOobject::NO_REGISTER),
             mesh
@@ -159,7 +198,7 @@ int main(int argc, char *argv[])
                 << c0.timeIndex << ", " << c0.time << ")" << exit(FatalError);
         }
 
-        const volVectorField Uold1(readU(c0.timeIndex, "slRecUold1"));
+        const volVectorField Uold1(readU(c0.time, "slRecUold1"));
 
         if (mode == "exact")
         {
@@ -170,7 +209,7 @@ int main(int argc, char *argv[])
                 if (c.pass > 1) { psi == psiN; }
                 const volVectorField Unew
                 (
-                    readU(c.timeIndex, "slRecUnew" + Foam::name(c.pass))
+                    readU(c.time, "slRecUnew" + Foam::name(c.pass))
                 );
                 slAdv->setDtScale(c.dtScale);
                 if (c.oldSame || c.pass == 1)
@@ -181,7 +220,7 @@ int main(int argc, char *argv[])
                 {
                     const volVectorField Uold
                     (
-                        readU(c.timeIndex, "slRecUold" + Foam::name(c.pass))
+                        readU(c.time, "slRecUold" + Foam::name(c.pass))
                     );
                     slAdv->advect(psi, Unew, Uold);
                 }
@@ -195,14 +234,14 @@ int main(int argc, char *argv[])
             const volVectorField Unew
             (
                 (mode == "clean" && g + 2 < first.size())
-              ? readU(calls[i1].timeIndex, "slRecUold1")
-              : readU(cl.timeIndex, "slRecUnew" + Foam::name(cl.pass))
+              ? readU(calls[i1].time, "slRecUold1")
+              : readU(cl.time, "slRecUnew" + Foam::name(cl.pass))
             );
             if (mode == "final" && !cl.oldSame && cl.pass > 1)
             {
                 const volVectorField Uold
                 (
-                    readU(cl.timeIndex, "slRecUold" + Foam::name(cl.pass))
+                    readU(cl.time, "slRecUold" + Foam::name(cl.pass))
                 );
                 slAdv->setDtScale(cl.dtScale);
                 slAdv->advect(psi, Unew, Uold);
