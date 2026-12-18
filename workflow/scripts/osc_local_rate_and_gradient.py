@@ -6,8 +6,10 @@ geometric mean amplitude of the two peaks. Question: is the rate a function of t
 amplitude (then the runs at 10, 5 and 2.5 % fall on one curve) or of the run (history)? Successive half
 periods alternate because the prolate and the oblate peaks differ at O(a0^2); average a PAIR of half
 periods for the rate of one full period.
-Part 2: the band error of |grad psi| (gradPsiL2ErrorBand) at 0, 4, ..., 24 ms. Its troughs show the
-part of the change of |grad psi| that does not return with the motion.
+Part 2: the band error of |grad psi| (gradPsiL2ErrorBand) at 0, 4, ..., 24 ms. CAUTION: fixed instants drift
+in phase against the period (8.06 ms), so they do not sample the troughs.
+Part 3: the true minimum of the band error within +-T/4 of each period k T, T = 8.06 ms: the part of the
+change of |grad psi| that does not return with the motion.
 Run inside the image on the FE host (the paths are the /leia bind of the image).
 """
 import csv, glob, math, sys
@@ -54,3 +56,19 @@ for name, d in runs:
         r = min(rows, key=lambda r: abs(float(r["TIME"]) - tt))
         out.append("%.0fms %.3f" % (1e3 * float(r["TIME"]), float(r["gradPsiL2ErrorBand"])))
     print("%-9s" % name, " ".join(out))
+
+print()
+runs = [("cell10", Q+"qvDropOscN80Cell"), ("cell5", Z+"qvDropOscN80CellHalfAmp"), ("cell2.5", Z+"qvDropOscN80CellQuarterAmp"),
+        ("quadPS10", Q+"qvDropOscN80QuadPS"), ("quadPS5", Z+"qvDropOscN80QuadPSHalfAmp"),
+        ("sdPS10", Q+"qvDropOscN80SD"), ("sdPS5", Z+"qvDropOscN80SDPSHalfAmp")]
+for name, d in runs:
+    f = [c for c in glob.glob(d + "/*_0*/*.csv") if "m2CosCoefficient" in open(c).readline()][0]
+    rows = [(float(r["TIME"]), float(r["gradPsiL2ErrorBand"]), float(r["m2CosCoefficient"])) for r in csv.DictReader(open(f))]
+    T = 8.06e-3
+    out = []
+    for k in range(4):
+        seg = [r for r in rows if k * T - 0.25 * T <= r[0] < k * T + 0.25 * T] if k else [r for r in rows if r[0] < 0.25 * T]
+        if not seg: continue
+        mn = min(seg, key=lambda r: r[1])
+        out.append("min near %d T: %.4f at %.2f ms (m2/R %.4f)" % (k, mn[1], 1e3 * mn[0], mn[2] / 1e-3))
+    print("%-9s" % name, " | ".join(out))

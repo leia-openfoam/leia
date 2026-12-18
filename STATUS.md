@@ -11378,9 +11378,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    function of the instantaneous amplitude alone: at |m2|/R = 0.043 (10 % run, period 2) it is 32.0, at 0.026 (5 % run,
    period 1) 30.7. So the per-cell over-damping grows with TIME in every run (HYPOTHESIS: with a property of the
    transported psi that accumulates). The band error of |grad psi| on the signed distance has such a part: it oscillates
-   with the motion (the strain mechanism of item 36), and its troughs at 8, 16, 24 ms grow linearly, 0.027, 0.042,
-   0.056 at 10 % and 0.015, 0.024, 0.033 at 5 % (about proportional to a0), although the amplitude falls by less than
-   5 % in these runs. Each period leaves a change of |grad psi| near the interface that does not return. HYPOTHESIS: this
+   with the motion (the strain mechanism of item 36), and its minimum within each period (part 3 of the script, within
+   +-T/4 of k T) grows linearly: 0.0013, 0.018, 0.031, 0.048 at k = 0 to 3 for a0 = 10 % and 0.0012, 0.011, 0.020, 0.030
+   for 5 %. (CORRECTED the same hour: my first numbers were samples at 8, 16, 24 ms, which drift in phase against the
+   period of 8.06 ms; the true minima grow too.) The decay of the amplitude explains part of it at 10 %: the jump of
+   item 36 at a prolate peak is 5 (eta - eta0)/R, about 5 a0 (1 - exp(-gamma t)) = 0.042 after three periods at 10 %,
+   but only 0.008 at 5 % (gamma = 1.85 1/s), where 0.030 is measured. Each period leaves a change of |grad psi| near the interface that does not return. HYPOTHESIS: this
    ratchet is the memory through which the deliveries change with time; its cause (the semi-Lagrangian interpolation
    off the interface, or a strain that is not reversible over a period because the flow near the interface is not
    potential) is open. The parallel-surface rates are steady within each run, but differ between amplitudes; with less

@@ -13,3 +13,11 @@ quadPS10  0ms 0.081 4ms 0.108 8ms 0.079 12ms 0.110 16ms 0.088 20ms 0.119 24ms 0.
 quadPS5   0ms 0.071 4ms 0.083 8ms 0.071 12ms 0.083 16ms 0.074 20ms 0.087 24ms 0.079
 sdPS10    0ms 0.001 4ms 0.057 8ms 0.027 12ms 0.060 16ms 0.042 20ms 0.072 24ms 0.056
 sdPS5     0ms 0.001 4ms 0.030 8ms 0.015 12ms 0.032 16ms 0.024 20ms 0.039 24ms 0.033
+
+cell10    min near 0 T: 0.0784 at 0.57 ms (m2/R 0.0672) | min near 1 T: 0.1039 at 8.58 ms (m2/R 0.0470) | min near 2 T: 0.1045 at 16.44 ms (m2/R 0.0398) | min near 3 T: 0.1147 at 23.79 ms (m2/R 0.0362)
+cell5     min near 0 T: 0.0701 at 0.50 ms (m2/R 0.0344) | min near 1 T: 0.0768 at 8.62 ms (m2/R 0.0226) | min near 2 T: 0.0765 at 16.35 ms (m2/R 0.0204) | min near 3 T: 0.0790 at 23.94 ms (m2/R 0.0178)
+cell2.5   min near 0 T: 0.0680 at 0.60 ms (m2/R 0.0168) | min near 1 T: 0.0698 at 9.50 ms (m2/R 0.0050) | min near 2 T: 0.0697 at 16.25 ms (m2/R 0.0098) | min near 3 T: 0.0701 at 25.00 ms (m2/R 0.0053)
+quadPS10  min near 0 T: 0.0770 at 0.85 ms (m2/R 0.0593) | min near 1 T: 0.0773 at 9.40 ms (m2/R 0.0457) | min near 2 T: 0.0838 at 14.97 ms (m2/R 0.0368) | min near 3 T: 0.0951 at 22.99 ms (m2/R 0.0366)
+quadPS5   min near 0 T: 0.0699 at 0.49 ms (m2/R 0.0345) | min near 1 T: 0.0703 at 8.78 ms (m2/R 0.0342) | min near 2 T: 0.0737 at 16.20 ms (m2/R 0.0380) | min near 3 T: 0.0786 at 24.17 ms (m2/R 0.0374)
+sdPS10    min near 0 T: 0.0013 at 0.01 ms (m2/R 0.0734) | min near 1 T: 0.0180 at 6.77 ms (m2/R 0.0335) | min near 2 T: 0.0313 at 14.64 ms (m2/R 0.0202) | min near 3 T: 0.0481 at 22.69 ms (m2/R 0.0199)
+sdPS5     min near 0 T: 0.0012 at 0.01 ms (m2/R 0.0369) | min near 1 T: 0.0111 at 6.89 ms (m2/R 0.0197) | min near 2 T: 0.0198 at 14.84 ms (m2/R 0.0143) | min near 3 T: 0.0299 at 22.93 ms (m2/R 0.0122)
