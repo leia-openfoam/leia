@@ -11349,6 +11349,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    does not. The period error falls from -2.1 to -0.95 % (factor 2.2; a pure a0^2 shift gives 4).
    PRE-REGISTERED S4 (header of `config/slAmr/qvDropOscN80SDPSQuarterAmp.yaml`, 03:35 UTC): the pair at a0 = 2.5 %,
    cores 0-3, 20-23. Model A (an error of fixed absolute size) predicts -6.5 1/s.
+   PRE-REGISTERED S5 (header of `config/slAmr/qvDropOscAmrN104SDPSHalfAmp.yaml`, 03:50 UTC): the pair at a0 = 5 % on
+   N_f = 104, 16 ranks on cores 80-95 after the two arms of item 39. At N_f = 80 the axis moves by 1.33, 0.67, 0.33 h_f
+   at a0 = 10, 5, 2.5 % (R/h = 13.3): the small amplitudes move the interface by less than one cell. S5 asks whether the
+   gap between the 5 % and the 10 % rate (4.0 1/s at N_f = 80) falls under refinement (below 2.4 1/s for second order).
 39. **The quadratic-distance profile, a diagnostic: PRE-REGISTERED** (2026-12-18; read-out Q1, Q2 in the header of
    `config/slAmr/qvDropOscN80SDPSUniform.yaml`). psi0 = phi + phi^2/(2 R), phi the signed distance to the ellipsoid,
    R = 1 mm: parallel level sets (the parallel surface is exact on it) and equal to the quadratic sphere for a sphere.
