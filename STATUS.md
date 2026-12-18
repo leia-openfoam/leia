@@ -11509,7 +11509,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    velocity that the coupled solver gives the foot (its viscous layers, the capillary force in the momentum and
    pressure solution, the time level of the trace velocity, the outer correctors that re-advect psi). HYPOTHESIS; the
    decisive test replays the velocity of the coupled run in the kinematic solver.
-43. **The recorded-velocity replay: PRE-REGISTERED** (2026-12-18; supervisor: "yes, build the recorded-velocity
+43. **The recorded-velocity replay: PRE-REGISTERED, MEASURED 2026-12-18 (G1, G2, R1 pass; H-lag falsified)** (2026-12-18; supervisor: "yes, build the recorded-velocity
    replay"). Code: (a) `slAdvectionRecorder.H` in the coupled solver, a diagnostic that is inert unless fvSolution
    levelSet.recordAdvection is true; it writes, per advect call, the trace velocity of the new slot and (once per
    step) of the old slot in binary to slRec/<timeIndex>/ and one row per call to slRecord.csv (timeIndex, time,
@@ -11539,4 +11539,28 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    replay reproduces the written psi of all 8 processors at the three write times as text (writePrecision 12). The
    recorded run started 2026-12-18 at about 16:00 UTC on cores 0-7 (1.6 s per step, about 190 GB); the three
    replays follow on cores 0-23.
+   RESULT (MEASURED 2026-12-18, FE host, tree leia-amr-rp; outputs
+   `docs/sl-amr/sl-amr-technical-report/data/tables/sl_replay_gradient_p0.txt` (gradient_jump_test.py) and
+   `sl_replay_psi_difference.txt` (`workflow/scripts/compare_replay_psi.py`)). The recorded run COMPLETED: 3542
+   steps to 25 ms, 10626 recorded calls, 190 GB. The first start of the three replays FAILED as an instrument: the
+   time directories carry timePrecision 8 digits (0.0010017291 for the recorded 0.00100172906), the replay matched
+   them with a relative tolerance of 1e-10, and all three stopped at step 142, the first rounded name (the 50-step
+   test had no rounded name). Corrected in leiaReplaySLAdvection.C: the nearest directory, within a quarter of the
+   smallest recorded time step; the utility alone rebuilt; the replays re-run 17:55 to 19:10 UTC.
+   - G1 PASSES: the `exact` replay reproduces the written psi of the coupled run identically at all 10 write times.
+   - G2 PASSES: the coupled dP0 is -0.0164 on the water side, +0.0023 on the air side at 25 ms.
+   - R1 PASSES as predicted: `final` differs from the coupled psi only outside the band |psi| < 4 h (L1 there 0
+     exactly at every write time; RMS over the domain 1.7e-7 h to 4.3e-7 h, in the wall cells); dP0 water equal in all
+     four printed digits. The triple advance of the wall states does not reach the interface of this case in 25 ms.
+   - R2: `clean` (the converged pair, one call per step) differs in the band by 1.1e-7 h to 3.6e-7 h (L1), while the
+     coupled psi moves 0.18 h to 0.69 h from its initial state in the same band; dP0 water -0.0164, equal to the
+     coupled value in all four digits (well within the 20 % of H-field). H-LAG FALSIFIED. H-FIELD SUPPORTED: the
+     recorded velocity field carries the drift; the use of the previous outer iterate does not contribute.
+   - Assessment (HYPOTHESIS): items 41 and 42 showed that the SL step on smooth exact fields does not make the
+     drift, so the source is a property of the discrete coupled velocity near the interface (a grid-scale normal
+     strain or divergence of the trace velocity), or of the viscous flow itself. Next discriminators proposed to the
+     supervisor: the strain budget from the recording (the P0 and P2 parts of -n.grad(u).n per side, integrated over
+     the steps) and a static gate psi = d exp(b P2) on the sphere for the per-cell error against 6 d b / R^2
+     (DERIVED order of magnitude of the curvature that a cell at distance d reads from a tangential variation of
+     ln|grad psi|). The recording is kept for the strain budget.
 

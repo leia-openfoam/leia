@@ -140,22 +140,32 @@ int main(int argc, char *argv[])
         scalar v;
         if (readScalar(d, v)) { recTimes.append(v); recNames.append(d); }
     }
+    const List<recCall> calls = readRecord(recDir/"slRecord.csv");
+
+    // The directory names carry timePrecision digits only, so a name can
+    // differ from the recorded value by up to half a unit of its last digit.
+    // Take the nearest directory and require it within a quarter of the
+    // smallest recorded time step, so that a neighbouring step cannot match.
+    scalar dtMin = GREAT;
+    for (const recCall& c : calls) { dtMin = min(dtMin, c.deltaT); }
+
     auto recInstance = [&](const scalar t) -> fileName
     {
         label best = -1;
+        scalar dBest = GREAT;
         forAll(recTimes, k)
         {
-            if (mag(recTimes[k] - t) <= 1e-10*max(mag(t), SMALL)) { best = k; break; }
+            const scalar d = mag(recTimes[k] - t);
+            if (d < dBest) { dBest = d; best = k; }
         }
-        if (best < 0)
+        if (best < 0 || dBest > 0.25*dtMin)
         {
             FatalErrorInFunction << "no time directory for t = " << t
-                << " in " << recProc << exit(FatalError);
+                << " in " << recProc << " (nearest distance " << dBest
+                << ", limit " << 0.25*dtMin << ")" << exit(FatalError);
         }
         return recProc/recNames[best];
     };
-
-    const List<recCall> calls = readRecord(recDir/"slRecord.csv");
     Info<< "leiaReplaySLAdvection: mode " << mode << ", " << calls.size()
         << " recorded advect calls" << nl << endl;
 

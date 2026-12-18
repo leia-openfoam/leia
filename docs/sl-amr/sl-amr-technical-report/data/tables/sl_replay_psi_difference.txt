@@ -1,0 +1,33 @@
+== qvDropOscN80CellReplay_exact
+t=0.0024972682 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=5.149e-01
+t=0.0050015909 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=6.765e-01
+t=0.0074988591 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=1.805e-01
+t=0.010003182 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=4.231e-01
+t=0.01250045 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=6.948e-01
+t=0.014997718 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=2.723e-01
+t=0.017502041 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=3.663e-01
+t=0.019999309 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=6.465e-01
+t=0.022496577 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=3.203e-01
+t=0.0250009 identical=True L2/h=0.000e+00 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=3.476e-01
+== qvDropOscN80CellReplay_final
+t=0.0024972682 identical=False L2/h=1.717e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=5.149e-01
+t=0.0050015909 identical=False L2/h=1.863e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=6.765e-01
+t=0.0074988591 identical=False L2/h=2.283e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=1.805e-01
+t=0.010003182 identical=False L2/h=2.615e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=4.231e-01
+t=0.01250045 identical=False L2/h=3.376e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=6.948e-01
+t=0.014997718 identical=False L2/h=2.778e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=2.723e-01
+t=0.017502041 identical=False L2/h=3.313e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=3.663e-01
+t=0.019999309 identical=False L2/h=4.257e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=6.465e-01
+t=0.022496577 identical=False L2/h=3.154e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=3.203e-01
+t=0.0250009 identical=False L2/h=3.708e-07 L1band/h=0.000e+00 L1(psi(t)-psi0)band/h=3.476e-01
+== qvDropOscN80CellReplay_clean
+t=0.0024972682 identical=False L2/h=2.022e-07 L1band/h=1.061e-07 L1(psi(t)-psi0)band/h=5.149e-01
+t=0.0050015909 identical=False L2/h=2.294e-07 L1band/h=1.515e-07 L1(psi(t)-psi0)band/h=6.765e-01
+t=0.0074988591 identical=False L2/h=2.681e-07 L1band/h=1.871e-07 L1(psi(t)-psi0)band/h=1.805e-01
+t=0.010003182 identical=False L2/h=3.096e-07 L1band/h=2.150e-07 L1(psi(t)-psi0)band/h=4.231e-01
+t=0.01250045 identical=False L2/h=3.829e-07 L1band/h=2.383e-07 L1(psi(t)-psi0)band/h=6.948e-01
+t=0.014997718 identical=False L2/h=3.349e-07 L1band/h=2.556e-07 L1(psi(t)-psi0)band/h=2.723e-01
+t=0.017502041 identical=False L2/h=4.087e-07 L1band/h=3.094e-07 L1(psi(t)-psi0)band/h=3.663e-01
+t=0.019999309 identical=False L2/h=4.921e-07 L1band/h=3.225e-07 L1(psi(t)-psi0)band/h=6.465e-01
+t=0.022496577 identical=False L2/h=4.024e-07 L1band/h=3.307e-07 L1(psi(t)-psi0)band/h=3.203e-01
+t=0.0250009 identical=False L2/h=4.598e-07 L1band/h=3.572e-07 L1(psi(t)-psi0)band/h=3.476e-01
