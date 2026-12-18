@@ -32,3 +32,4 @@ sources: [STATUS 11.49 item 34, STATUS 11.49 item 35, STATUS 11.49 item 36, STAT
 
 - 2026-12-17: derived, measured on the field runs (item 36), linear response about the sphere (item 34); intervention with the closest-point and the steadyUpwind extensions pre-registered (items 36, 37).
 - 2026-12-17: amplitude discriminator (STATUS 11.49 item 35): the per-cell excess damping is 27.1 1/s at a0 = 5 % against 21.9 at 10 % (rho 1.24); the over-damping is linear in the amplitude, as the jump is.
+- 2026-12-18: the h_nn channel (STATUS 11.49 item 36): per cell minus parallel surface correlates with kappa0 d delta(h_nn)/|g| at 0.98 to 1.00; the term that makes the per-cell delivery exact for a quadratic psi is the one that reads the jump.

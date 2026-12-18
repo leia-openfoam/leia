@@ -11313,3 +11313,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    where it ran for 2 h. Stopped by its mpirun id; the study is `qvDropOscN80QuadPSFieldsExt_STOPPED_orphan_2026-12-18`
    (not read), the steadyUpwind arm `qvDropOscN80CellFieldsExtSU_STOPPED_tooSlow_2026-12-18`. Shared cores change the
    speed, not the result, of the N_f = 60 rung. Rule in `decisions/process-operating-rules`.
+   THE h_nn CHANNEL (DERIVED and checked, 2026-12-18, `workflow/scripts/curvature_hnn_channel.py`): to first order in
+   the offset d, the per-cell foot-point curvature is kappa_level(x_c) (1 + d h_nn/|g|) plus tilt terms, and the
+   parallel surface is kappa_level(x_c) + d |A|^2 + O(d^2); h_nn = n.H.n of the cell's fit enters the parallel surface
+   only through d at second order. In the linear-response model the cell-level difference per cell minus parallel
+   surface correlates with kappa0 d delta(h_nn)/|g| at 0.984 to 1.000 (smoothed jumps 0.1 R and 0.2 R and the smooth
+   field, R/h = 13.3 and 22.7; slope 0.71 to 0.87 on the jumps, 1.49 on the smooth field). Consequence: the term that
+   makes the per-cell delivery exact for a quadratic psi (h_nn/|g| = 1/r on the quadratic sphere) is the term through
+   which the jump of |grad psi| across the zero set enters, because h_nn comes from a quadric fitted across that jump.
+   With a local fit the two cannot be separated; the parallel surface gives up the first and is robust to the second.
