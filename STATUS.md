@@ -11447,6 +11447,27 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    quadratic arm back at psi0 to about 1e-12 at t = 2, 4, 6 tau. K2: if the semi-Lagrangian step made the water-side
    drift of the coupled run (item 40, P1), the quadratic arm drifts by at least 0.005 in P0; below 0.0025 the drift
    comes from the coupled velocity near the interface. FE host, tree leia-amr-zs, 8 ranks per config.
+   RESULTS (MEASURED 2026-12-18, all eight cases COMPLETED; output
+   `docs/sl-amr/sl-amr-technical-report/data/tables/strain_gradient_drift_linear.txt`), at t = 6 tau:
+   | N | profile | L2(psi - exact)/h | dP0 water, num - exact | dP0 air, num - exact |
+   |---|---|---|---|---|
+   | 60 | quadraticSphere | 3.0e-8 | +1.9e-9 | +2.0e-9 |
+   | 80 | quadraticSphere | 9.7e-9 | +5.4e-10 | +5.4e-10 |
+   | 104 | quadraticSphere | 3.6e-9 | +1.6e-10 | +1.7e-10 |
+   | 80 (dt x 4) | quadraticSphere | 6.2e-7 | +3.5e-8 | +3.4e-8 |
+   | 60 | signedDistance | 1.2e-5 | -2.2e-8 | -4.6e-7 |
+   | 80 | signedDistance | 5.9e-6 | -1.8e-7 | -1.9e-7 |
+   | 104 | signedDistance | 3.1e-6 | -6.9e-8 | -8.4e-8 |
+   | 80 (dt x 4) | signedDistance | 2.4e-5 | -6.8e-7 | -7.4e-7 |
+   K1 PASSES (quadratic sphere at 2, 4, 6 tau: psi error at most 3.0e-8 h, P0 at most 2e-9). Not the 1e-12 that I
+   derived: the residual grows linearly in time, and it falls by 64 times when dt falls by 4 times, so it is an
+   O(dt^4) per-step (O(dt^3) per-period) error of the foot, as the derivation gives for the order, with a larger
+   constant. K2: the water-side drift of the quadratic arm at N = 80 is 5.4e-10, against 0.025 in the coupled run:
+   H-SL FALSIFIED. The semi-Lagrangian step does not make the drift on the exact water-side flow. K3: the signed
+   distance drifts by -2.2e-8, -1.8e-7, -6.9e-8 on the water side (N = 60, 80, 104), not monotone, so no order; its
+   psi error falls at order 2.4 in units of h (3.4 absolute). The drift is five orders below the coupled one, so K3 is
+   not decided at this size and does not matter for the question. K4 FAILS as worded: with 4 times fewer steps the
+   signed-distance drift is 3.8 times LARGER (-6.8e-7), so it is a time-integration error, not a loss per step.
 42. **The piecewise potential flow of the drop oscillation: PRE-REGISTERED** (2026-12-18; supervisor: "build the
    piecewise potential-flow velocity class next"). New velocityModel class `dropOscillationPotential` (libleiaCore,
    `src/leiaLevelSet/velocityModel/prescribedVelocityModels.{H,C}`, inert unless selected): inside the mean sphere
@@ -11461,4 +11482,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    header): P1 H-jump predicts a water-side drift of at least 0.005 at 6 tau (quadratic sphere, N = 80), falsified
    below 0.0025; P4 the linear arm on the new tree and template is bit-identical to qvStrainOscN60. FE host, new tree
    leia-amr-pf (leia-amr-zs stays untouched while its binaries run).
+   RESULTS (MEASURED 2026-12-18, tree leia-amr-pf at eadd4765, built 11:59 UTC with Allwmake rc 0; all eight cases
+   COMPLETED; output `docs/sl-amr/sl-amr-technical-report/data/tables/strain_gradient_drift_potential.txt`).
+   P4 PASSES: qvStrainOscN60PF equals qvStrainOscN60 at tolerance 0 in every CSV of both profiles (the new class, the
+   new template entries and the new tree change nothing for linearFlow). The prescribed face flux of the piecewise
+   flow is not solenoidal in the cells cut by the mean sphere: max |div(phi)| = 2.5 1/s (22 A0), max |sum phi_f| /
+   sum |phi_f| = 0.52 (log line of the solver), because the face-centre value of a field with a tangential jump is
+   taken on one side only. At t = 6 tau, water side (num - exact) and air side (change from t = 0, no exact form):
+   | N | profile | L2(psi - exact)/h, water half | dP0 water, num - exact | dP0 air |
+   |---|---|---|---|---|
+   | 60 | quadraticSphere | 4.0e-4 | +1.6e-4 | +3.1e-5 |
+   | 80 | quadraticSphere | 4.5e-4 | +1.1e-4 | +1.1e-4 |
+   | 104 | quadraticSphere | 4.2e-4 | +2.3e-5 | +1.1e-4 |
+   | 60 | signedDistance | 3.9e-4 | +1.8e-5 | +1.2e-4 |
+   | 80 | signedDistance | 4.5e-4 | +3.7e-5 | +1.5e-4 |
+   | 104 | signedDistance | 4.1e-4 | +4.5e-5 | +1.9e-4 |
+   P1: the water-side drift of the quadratic arm at N = 80 is +1.1e-4, five orders above the linear arm but 230 times
+   below the coupled -0.025 and of the opposite sign: H-jump FALSIFIED. The inviscid structure of the drop flow (the
+   outer flow and the tangential jump inside the stencils of the water band) does not make the coupled drift. P2: the
+   water-side drift of the quadratic arm falls (1.6e-4, 1.1e-4, 2.3e-5; order 1.5 from N = 60 to 80, and the N = 104
+   value changes sign during the run), the signed-distance arm grows (1.8e-5, 3.7e-5, 4.5e-5): no consistent order.
+   The water-half psi error is 4e-4 h at every rung and grows linearly in time: a first-order error from the jump next
+   to the band. At t = tau/2 the water-side P0 departs by 1e-3 to 8e-3 and returns at the whole periods. P3: the air
+   side drifts by 3e-5 to 2e-4 (no exact form). CONSEQUENCE: neither the transport (item 41) nor the inviscid flow
+   structure makes the water-side drift of the coupled run. The remaining candidates are in the coupled step: the
+   velocity that the coupled solver gives the foot (its viscous layers, the capillary force in the momentum and
+   pressure solution, the time level of the trace velocity, the outer correctors that re-advect psi). HYPOTHESIS; the
+   decisive test replays the velocity of the coupled run in the kinematic solver.
 
