@@ -11388,4 +11388,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    off the interface, or a strain that is not reversible over a period because the flow near the interface is not
    potential) is open. The parallel-surface rates are steady within each run, but differ between amplitudes; with less
    than 7 % amplitude change per run, these runs cannot separate amplitude from history.
+   PRE-REGISTERED P1 (2026-12-18 03:45 UTC, before the fields exist): which side carries the part that does not return.
+   `gradient_jump_test.py` now prints the P0 part of ln|g| per side (fit over 1.5 h < |d| < 4 h, extrapolated to the
+   zero set, change from t = 0); P0 has no first-order response to the l = 2 motion. Data: psi of the two uniform arms
+   of item 39 (every 2.5 ms to 25 ms), reconstructed on cores 80-95 when they end. HYPOTHESIS H-air: the part sits on
+   the air side, where the Stokes layer (0.2 mm = 2.7 h) makes the flow near the interface rotational: |dP0_out| >
+   2 |dP0_in| at 25 ms. H-water: the reverse. FALSIFIES the ratchet as a P0 effect if both |dP0| < 0.005 at 25 ms.
 

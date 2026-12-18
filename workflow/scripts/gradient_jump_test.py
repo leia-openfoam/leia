@@ -9,6 +9,8 @@ smoothed by viscosity (Stokes layers 0.051 mm water, 0.2 mm air) and by the disc
 Measurement per state: |g| by central differences on the uniform lattice; per side the linear fit of ln|g| against
 d = psi/|g| over 1.5 h < |d| < 4 h in bins of the polar angle about the drop axis (x); both fits extrapolated to d = 0;
 J(theta) projected on P2(cos theta); every value is the change from the t = 0 state. Also the mean of ln|g| per side and the P2 part of the side values.
+ADDED 2026-12-18 (item 40): the P0 part of each side value (no first-order response to the l = 2 motion, so it
+shows the part of the change of |grad psi| that does not return with the motion, per side).
 PRE-REGISTERED (before the run): the P2 coefficient of J follows 5 Delta m2/R within a factor 2 at 1, 2 and 3 ms in
 the per-cell arm (the jump exists at the predicted size); FALSIFIED if |J_P2| < 0.2 |5 Delta m2/R| at 2 ms.
 Usage: gradient_jump_test.py <case dir> [<case dir> ...]   (uniform N = 80, L = 6 mm, centre (3,3,3) mm)"""
@@ -78,5 +80,5 @@ for case in sys.argv[1:]:
         dm2 = np.interp(float(t), tm, m2) - m20
         pred = 5*dm2/R
         print("t=%s  J_P2=%+.4f  pred 5*dm2/R=%+.4f  ratio=%.2f | J_mean=%+.4f | lng_in P2=%+.4f (pred -1*dm2/R=%+.4f) "
-              "lng_out P2=%+.4f (pred +4*dm2/R=%+.4f)" % (t, cJ[1], pred, cJ[1]/pred if pred else float("nan"), cJ[0],
-              ci[1], -dm2/R, co[1], 4*dm2/R), flush=True)
+              "lng_out P2=%+.4f (pred +4*dm2/R=%+.4f) | P0 in=%+.4f out=%+.4f" % (t, cJ[1], pred, cJ[1]/pred if pred else
+              float("nan"), cJ[0], ci[1], -dm2/R, co[1], 4*dm2/R, ci[0], co[0]), flush=True)
