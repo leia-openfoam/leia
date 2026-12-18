@@ -11337,6 +11337,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    RESULT S1, N_f = 60 (MEASURED): the signed-distance pair 6.94 1/s, period -1.37 %, kinetic-energy peaks falling;
    with N_f = 80 (5.6 1/s) the excess over Lamb is 1.94 and 0.62 1/s.
    PRE-REGISTERED S3 (header of `config/slAmr/qvDropOscN80SDPSHalfAmp.yaml`): the signed-distance pair at a0 = 5 %.
+   RESULT S1, N_f = 104 (MEASURED 2026-12-18 03:20 UTC, 16 ranks, COMPLETED, 5253 steps): 4.93 1/s, period -2.55 %,
+   kinetic-energy peaks falling, volume error 2.6e-3. The excess over Lamb is 1.94, 0.62, -0.07 1/s at N_f = 60, 80, 104:
+   S1 passes on three rungs; N_f = 136 runs (4.8 ms at 03:30 UTC). The period error grows with refinement (-1.37, -2.1,
+   -2.55 %); HYPOTHESIS: it converges to the finite-amplitude shift of a0 = 10 %, not to zero (see S3).
+   RESULT S3 (MEASURED 2026-12-18 03:30 UTC, 8 ranks, COMPLETED, 3544 steps): 1.58 1/s, period -0.95 %, kinetic-energy
+   peaks 8.92, 8.97, 8.83, 8.92, 8.80, 8.82e-10 J (1 % lower after 2.5 periods; Lamb predicts 18 % lower). S3 FAILS: the
+   rate is below 2.5 1/s. The signed-distance pair is not robust at small amplitude either: it damps at 1.58 against
+   5.6 1/s at 10 %, in the same direction as the quadratic level set with the parallel surface (-2.05 against 2.70).
+   Every delivery measured so far has a damping rate that depends on the amplitude; a linear defect gives a rate that
+   does not. The period error falls from -2.1 to -0.95 % (factor 2.2; a pure a0^2 shift gives 4).
+   PRE-REGISTERED S4 (header of `config/slAmr/qvDropOscN80SDPSQuarterAmp.yaml`, 03:35 UTC): the pair at a0 = 2.5 %,
+   cores 0-3, 20-23. Model A (an error of fixed absolute size) predicts -6.5 1/s.
 39. **The quadratic-distance profile, a diagnostic: PRE-REGISTERED** (2026-12-18; read-out Q1, Q2 in the header of
    `config/slAmr/qvDropOscN80SDPSUniform.yaml`). psi0 = phi + phi^2/(2 R), phi the signed distance to the ellipsoid,
    R = 1 mm: parallel level sets (the parallel surface is exact on it) and equal to the quadratic sphere for a sphere.

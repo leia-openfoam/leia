@@ -809,6 +809,21 @@ peaks rising; 2.70 1/s at 10 %), the per-cell delivery over-damps more at 5 % (3
                   adapted=True), FACE_CURVATURE_SOURCE="model")
     written.append(write("qvDropOscN80SDPSHalfAmp", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                          8, "parallel", _ax, _SDH, setfields="-alphaName alpha.water", runtime=900))
+    _SDQ = _SDPS + """
+ADDED 2026-12-18 03:35 UTC (before the run): the same pair at a0 = 2.5 % (a = 1.025 mm, b = c = 0.9877296 mm), N_f = 80,
+8 ranks. MEASURED before: the pair gives 5.6 1/s at a0 = 10 % and 1.58 1/s at 5 % (qvDropOscN80SDPSHalfAmp, S3 FAILED:
+the rate is below 2.5 1/s, kinetic-energy peaks nearly flat). A rate that depends on the amplitude means an error whose
+size does not scale with the amplitude. HYPOTHESIS (model A): rate(a0) = 5.0 + D - c/a0, an amplitude-free excess D plus
+an energy input c/a0 from an error of fixed absolute size; fitted to the two points D = 4.62 1/s, c = 40.2 (1/s) %.
+The same model fitted to the per-cell series predicted 37.5 1/s at 2.5 % and measured 31.0, so model A is weak.
+  S4 model A predicts -6.5 1/s at a0 = 2.5 % (energy growth). SUPPORTED if the rate lies within -10 to -3 1/s;
+     FALSIFIED if the rate is above 0 (no growth). Any rate below 2.5 1/s confirms the S3 verdict (not robust)."""
+    _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80",
+                                            PROFILE="signedDistance", DROPLET_AXIS_X="1.025e-3",
+                                            DROPLET_AXIS_Y="0.9877296e-3", DROPLET_AXIS_Z="0.9877296e-3"),
+                  adapted=True), FACE_CURVATURE_SOURCE="model")
+    written.append(write("qvDropOscN80SDPSQuarterAmp", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                         8, "parallel", _ax, _SDQ, setfields="-alphaName alpha.water", runtime=900))
     _QD = """THE QUADRATIC-DISTANCE PROFILE, a diagnostic (2026-12-18, STATUS 11.49 item 39). HYPOTHESIS: the parallel surface on
 the quadratic-ellipsoid profile gains energy at small amplitude (item 35, A2) because that profile stores the initial
 shape in |grad psi| along the interface (its level sets are not parallel), and the parallel surface misreads this at
