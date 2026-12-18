@@ -797,6 +797,18 @@ PRE-REGISTERED READ-OUT (2026-12-18, before the runs), adapted N_f = 60, 104, 13
      |rate - 5.0| grows from N_f = 80 to 136 by more than 2 times.
   S2 the period error, the volume error and the first-half-period loss per rung, with observed orders, next to the
      quadratic level set with the parallel surface (4.27, 2.70, 3.06, 3.94 1/s at 60, 80, 104, 136)."""
+    _SDH = _SDPS + """
+ADDED 2026-12-18 (before the run): the same pair at a0 = 5 % (a = 1.05 mm, b = c = 0.9759001 mm), N_f = 80, 8 ranks.
+MEASURED before: the quadratic level set with the parallel surface GAINS energy at a0 = 5 % (-2.05 1/s, kinetic-energy
+peaks rising; 2.70 1/s at 10 %), the per-cell delivery over-damps more at 5 % (32.1 against 26.9 1/s).
+  S3 PASSES if the damping rate lies within 2.5 to 7.5 1/s and no kinetic-energy peak exceeds the one before it;
+     FALSIFIED (the pair is not robust at small amplitude) if the rate is below 2.5 1/s or the peaks rise."""
+    _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80",
+                                            PROFILE="signedDistance", DROPLET_AXIS_X="1.05e-3",
+                                            DROPLET_AXIS_Y="0.9759001e-3", DROPLET_AXIS_Z="0.9759001e-3"),
+                  adapted=True), FACE_CURVATURE_SOURCE="model")
+    written.append(write("qvDropOscN80SDPSHalfAmp", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                         8, "parallel", _ax, _SDH, setfields="-alphaName alpha.water", runtime=900))
     for n in ("60", "104", "136"):
         _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS=n,
                                                 PROFILE="signedDistance"), adapted=True),

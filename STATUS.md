@@ -11322,3 +11322,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    makes the per-cell delivery exact for a quadratic psi (h_nn/|g| = 1/r on the quadratic sphere) is the term through
    which the jump of |grad psi| across the zero set enters, because h_nn comes from a quadric fitted across that jump.
    With a local fit the two cannot be separated; the parallel surface gives up the first and is robust to the second.
+   RESULT A2 (MEASURED 2026-12-18, parallel surface at a0 = 5 %, 8 ranks, COMPLETED): damping -2.05 1/s, the kinetic-
+   energy peaks RISE (9.2e-10 to 1.05e-9 J): the quadratic level set with the parallel surface GAINS energy at half
+   amplitude (2.70 1/s at 10 %). Its excess over Lamb is -2.3 and -7.05 1/s at 10 and 5 %, the mirror of the per-cell
+   +21.9 and +27.1: both deliveries carry a linear defect on the quadratic level set, of opposite sign. Its period error
+   falls from -2.1 to -0.62 % (about a quarter): A2 supports L3 for the parallel surface (the period error at 10 % is the
+   a0^2 shift of the finite amplitude); the per-cell period error (-5.35, -4.97, -3.62 %) is a stiffness error of the
+   delivery. I retract my assessment of this night (01:20 UTC, chat) that the quadratic level set with the parallel
+   surface is the stronger candidate: it is not robust at small amplitude.
+   RESULT S1, N_f = 60 (MEASURED): the signed-distance pair 6.94 1/s, period -1.37 %, kinetic-energy peaks falling;
+   with N_f = 80 (5.6 1/s) the excess over Lamb is 1.94 and 0.62 1/s.
+   PRE-REGISTERED S3 (header of `config/slAmr/qvDropOscN80SDPSHalfAmp.yaml`): the signed-distance pair at a0 = 5 %.
