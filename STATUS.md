@@ -11359,3 +11359,30 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    Two uniform N = 80 arms to 25 ms on 8 ranks each: the signed distance with the parallel surface (workflow) and the
    same case with psi0 transformed by f after leiaSetFields (`workflow/scripts/run_quadratic_distance_profile.sh`;
    a diagnostic outside the workflow, the proper form is a new class of the profile family).
+40. **The damping rate per period and the memory of |grad psi| (MEASURED 2026-12-18, read-only diagnostic on the
+   finished N_f = 80 runs; `workflow/scripts/osc_local_rate_and_gradient.py`, output
+   `docs/sl-amr/sl-amr-technical-report/data/tables/osc_local_rate_and_gradient.txt`).** Not pre-registered: it reads
+   finished data only. The rate of each full period is the mean of two successive half-period rates of |m2| (the half
+   periods alternate because the prolate and the oblate peaks differ at O(a0^2): the alternation in ln|m2| is 0.08 at
+   10 % and 0.033 at 5 %, a factor 2.4 for a factor 2 in amplitude).
+   | delivery, profile | a0 | rate, period 1 (1/s) | rate, period 2 (1/s) |
+   |---|---|---|---|
+   | per cell, quadratic | 10 % | 24.9 | 32.0 |
+   | per cell, quadratic | 5 % | 30.7 | 39.3 |
+   | per cell, quadratic | 2.5 % | 34.6 | 41.5 |
+   | parallel surface, quadratic | 10 % | 3.6 | 2.2 |
+   | parallel surface, quadratic | 5 % | -1.2 | -2.0 |
+   | parallel surface, signed distance | 10 % | 5.3 | 5.8 |
+   | parallel surface, signed distance | 5 % | 2.1 | 1.6 |
+   (Lamb 5.0 1/s.) The per-cell rate rises by 7 to 9 1/s from period 1 to period 2 at every amplitude, and it is not a
+   function of the instantaneous amplitude alone: at |m2|/R = 0.043 (10 % run, period 2) it is 32.0, at 0.026 (5 % run,
+   period 1) 30.7. So the per-cell over-damping grows with TIME in every run (HYPOTHESIS: with a property of the
+   transported psi that accumulates). The band error of |grad psi| on the signed distance has such a part: it oscillates
+   with the motion (the strain mechanism of item 36), and its troughs at 8, 16, 24 ms grow linearly, 0.027, 0.042,
+   0.056 at 10 % and 0.015, 0.024, 0.033 at 5 % (about proportional to a0), although the amplitude falls by less than
+   5 % in these runs. Each period leaves a change of |grad psi| near the interface that does not return. HYPOTHESIS: this
+   ratchet is the memory through which the deliveries change with time; its cause (the semi-Lagrangian interpolation
+   off the interface, or a strain that is not reversible over a period because the flow near the interface is not
+   potential) is open. The parallel-surface rates are steady within each run, but differ between amplitudes; with less
+   than 7 % amplitude change per run, these runs cannot separate amplitude from history.
+
