@@ -11534,4 +11534,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    processorN/<time>/ and not into slRec/<timeIndex>/, and the replay found nothing (FATAL, rc 1). Corrected: the
    recorder documents the time directories, and the replay reads the recorded fields by absolute path from the
    recorded case (-record), finding each time directory by its value, so it writes nothing into the recorded case.
+   After the correction (commit a906bc1f, the two programs rebuilt in leia-amr-rp): the inertness gate PASSES again
+   (every CSV equal at tolerance 0), and the short test PASSES: 150 recorded calls (50 steps, 3 passes), the exact
+   replay reproduces the written psi of all 8 processors at the three write times as text (writePrecision 12). The
+   recorded run started 2026-12-18 at about 16:00 UTC on cores 0-7 (1.6 s per step, about 190 GB); the three
+   replays follow on cores 0-23.
 
