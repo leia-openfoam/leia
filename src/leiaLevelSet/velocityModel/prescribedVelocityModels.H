@@ -302,6 +302,42 @@ public:
 };
 
 
+//- The linearized potential flow of the l = 2 oscillation of a drop (Lamb,
+//  Hydrodynamics, art. 275), a kinematic instrument (2026-12-18, STATUS 11.49
+//  item 42). With s = e.(x - c), r = |x - c| and P2 r^2 = (3 s^2 - r^2)/2:
+//      inside  (r <= R): phi = A0 r^2 P2,          u = A0 (3 s e - (x - c)),
+//      outside (r >  R): phi = B r^-3 P2, B = -2 A0 R^5/3,
+//          u = (B/2) [ (6 s e - 2 (x - c)) r^-5 - 5 (3 s^2 - r^2) r^-7 (x - c) ].
+//  Both potentials are harmonic, so u is solenoidal on each side; the normal
+//  velocity is continuous at r = R (2 A0 R P2 on both sides) and the
+//  tangential velocity jumps by 5 A0 R sin(theta) cos(theta) there: the vortex
+//  sheet of the inviscid drop, which viscosity spreads into Stokes layers in
+//  the coupled runs. The switch is the MEAN sphere r = R (the linear theory),
+//  not the moving interface: the prescribed U is computed once and scaled by
+//  cos(pi t/tau) (velocityModel::oscillateVelocity), so a moving switch would
+//  need a per-step update of the base interface. Inside the sphere the flow is
+//  exactly linearFlow with gradient A0 (3 e e - I): an inner material point
+//  follows the closed-form map of cases/oscillatingStrain3D. Dictionary
+//  (fvSolution velocityModel): centre c, radius R, strainAmplitude A0 [1/s],
+//  axis e (default (1 0 0), normalised). Oscillation defaults to ON here, as
+//  in the base class (A(t) = A0 cos(pi t/tau)).
+class dropOscillationPotential
+:
+    public velocityModel
+{
+    vector centre_;
+    scalar radius_;
+    scalar strainAmplitude_;
+    vector axis_;
+
+public:
+    TypeName("dropOscillationPotential");
+    explicit dropOscillationPotential(const fvMesh& mesh);
+    virtual ~dropOscillationPotential() = default;
+    virtual vector velocity(const vector& p) const;
+};
+
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

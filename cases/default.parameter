@@ -374,6 +374,7 @@ OSC_STRAIN_A 0.115296;          // A0 [1/s]
 OSC_STRAIN_TAU 1;               // tau [s]: the velocity reverses at t = tau, 3 tau, ...
 OSC_STRAIN_DT 1.736111111111e-3; // deltaT = tau/576
 OSC_STRAIN_WRITE_STEPS 144;     // writeInterval in steps = tau/4
+OSC_STRAIN_MODEL linearFlow;    // linearFlow | dropOscillationPotential (inner strain + outer potential, item 42)
 DYNAMIC_MESH staticMesh; // constant/dynamicMeshDict of 3Dtranslation, 3Dshear, 3Ddeformation:
                         // staticMesh (default: the mesh does not change, as in every run
                         // before 2026-11-23) | blastAMR (adaptive refinement with load

@@ -50,9 +50,17 @@ velocityModel
     // eps = 2 S, S = A0 tau/pi sin(pi t/tau): it returns to the initial shape at t = k tau,
     // and the exact psi is psi0(F^-1 (x - c) + c), F = diag(e^{2S}, e^{-S}, e^{-S})
     // (cases/oscillatingStrain3D.parameter, STATUS 11.49 item 41).
-    type linearFlow;
+    // OSC_STRAIN_MODEL linearFlow (default): this strain in the whole domain.
+    // dropOscillationPotential (2026-12-18, item 42): the same strain inside the mean sphere
+    // r = R and the outer l = 2 potential outside it (tangential jump at r = R). Each model
+    // reads only its own entries below; the other entries are not read.
+    type @!OSC_STRAIN_MODEL!@;
     gradient (#eval{ 2*@!OSC_STRAIN_A!@ } 0 0  0 #eval{ -@!OSC_STRAIN_A!@ } 0  0 0 #eval{ -@!OSC_STRAIN_A!@ });
     origin (0.5 0.5 0.5);
+    centre (0.5 0.5 0.5);
+    radius 0.1666666666667;
+    strainAmplitude @!OSC_STRAIN_A!@;
+    axis (1 0 0);
     oscillation on;
     tau @!OSC_STRAIN_TAU!@;
     fluxProjection @!FLUX_PROJECTION!@;   // none | helmholtz (polyhedral meshes, STATUS 11.25)

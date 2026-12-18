@@ -11447,4 +11447,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    quadratic arm back at psi0 to about 1e-12 at t = 2, 4, 6 tau. K2: if the semi-Lagrangian step made the water-side
    drift of the coupled run (item 40, P1), the quadratic arm drifts by at least 0.005 in P0; below 0.0025 the drift
    comes from the coupled velocity near the interface. FE host, tree leia-amr-zs, 8 ranks per config.
+42. **The piecewise potential flow of the drop oscillation: PRE-REGISTERED** (2026-12-18; supervisor: "build the
+   piecewise potential-flow velocity class next"). New velocityModel class `dropOscillationPotential` (libleiaCore,
+   `src/leiaLevelSet/velocityModel/prescribedVelocityModels.{H,C}`, inert unless selected): inside the mean sphere
+   r = R the strain A0 (3 e e - I)(x - c) of item 41, outside the l = 2 potential B r^-3 P2, B = -2 A0 R^5/3 (Lamb,
+   art. 275). Checked in Python before the build: divergence 1e-12 on both sides, the normal velocity continuous at
+   r = R, the tangential jump 5 A0 R sin(theta) cos(theta) to round-off; compiled on the laptop without warnings.
+   The switch is the MEAN sphere: the solvers compute U once and scale it by cos(pi t/tau), so a switch that follows
+   the interface needs a per-step update of the base interface (not built). Case token OSC_STRAIN_MODEL (default
+   linearFlow) in `cases/oscillatingStrain3D`. The interface crosses the mean sphere by about 1 h at N = 80; the water
+   band of the read-out stays inside it, where the closed form of item 41 is exact. Configs
+   `config/slAmr/qvPotOsc{N60,N80,N104}.yaml` and the control `qvStrainOscN60PF.yaml` (read-out P1 to P4 in their
+   header): P1 H-jump predicts a water-side drift of at least 0.005 at 6 tau (quadratic sphere, N = 80), falsified
+   below 0.0025; P4 the linear arm on the new tree and template is bit-identical to qvStrainOscN60. FE host, new tree
+   leia-amr-pf (leia-amr-zs stays untouched while its binaries run).
 

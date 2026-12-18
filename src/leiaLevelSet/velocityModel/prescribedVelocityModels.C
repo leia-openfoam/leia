@@ -227,6 +227,56 @@ vector linearFlow::velocity(const vector& p) const
     return (gradient_ & (p - origin_)) + offset_;
 }
 
+// * * * * * * * * * * * * * * dropOscillationPotential  * * * * * * * * * * //
+
+defineTypeNameAndDebug(dropOscillationPotential, 0);
+addToRunTimeSelectionTable(velocityModel, dropOscillationPotential, Mesh);
+
+dropOscillationPotential::dropOscillationPotential(const fvMesh& mesh)
+:
+    velocityModel(mesh),
+    centre_(velocityDict_.get<vector>("centre")),
+    radius_(velocityDict_.get<scalar>("radius")),
+    strainAmplitude_(velocityDict_.get<scalar>("strainAmplitude")),
+    axis_(velocityDict_.getOrDefault<vector>("axis", vector(1, 0, 0)))
+{
+    if (radius_ <= 0 || mag(axis_) < SMALL)
+    {
+        FatalIOErrorInFunction(velocityDict_)
+            << "dropOscillationPotential needs radius > 0 and a non-zero axis"
+            << exit(FatalIOError);
+    }
+    axis_ /= mag(axis_);
+
+    Info<< "    dropOscillationPotential: centre " << centre_
+        << ", R = " << radius_ << ", A0 = " << strainAmplitude_
+        << " 1/s, axis " << axis_ << ", oscillation " << isOscillating_
+        << ", tau " << tau_ << endl;
+}
+
+vector dropOscillationPotential::velocity(const vector& p) const
+{
+    const vector x(p - centre_);
+    const scalar r2 = magSqr(x);
+    const scalar s = (axis_ & x);
+    const scalar A0 = strainAmplitude_;
+    const scalar R = radius_;
+
+    if (r2 <= R*R)
+    {
+        // Inside: the uniform strain A0 (3 e e - I) x.
+        return A0*(3*s*axis_ - x);
+    }
+
+    // Outside: grad of B r^-3 P2 with B = -2 A0 R^5/3.
+    const scalar r = Foam::sqrt(r2);
+    const scalar rm5 = 1.0/(r2*r2*r);
+    const scalar rm7 = rm5/r2;
+    const scalar B = -2.0*A0*pow5(R)/3.0;
+
+    return 0.5*B*((6*s*axis_ - 2*x)*rm5 - 5*(3*s*s - r2)*rm7*x);
+}
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

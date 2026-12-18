@@ -916,6 +916,40 @@ PRE-REGISTERED READ-OUT (2026-12-18, before the runs):
                                 "OSC_STRAIN_DT": "%.13g" % (1.0/steps), "OSC_STRAIN_WRITE_STEPS": str(steps//2),
                                 "PURGE_WRITE": "0", "REPORT_WRITE_ONLY": "true"}),
             _KS, keep="all", runtime=600))
+    _KP = _KS + """
+ADDED 2026-12-18 (item 42; supervisor: "build the piecewise potential-flow velocity class next"): the PIECEWISE potential
+flow, OSC_STRAIN_MODEL dropOscillationPotential (new velocityModel class, libleiaCore): the same strain inside the
+mean sphere r = R and the outer l = 2 potential B r^-3 P2, B = -2 A0 R^5/3, outside; the normal velocity is continuous
+at r = R and the tangential velocity jumps by 5 A0 R sin(theta) cos(theta) (checked in Python: divergence 1e-12 on
+both sides, normal continuity and jump to round-off). The interface crosses the mean sphere by eps R = 1.0 h at N = 80;
+the water-side measurement band (1.5 to 4 h inside the interface) stays inside r = R, where the closed-form map of the
+linear arm is still exact; the air side has no closed form (the script prints nan there).
+PRE-REGISTERED READ-OUT of qvPotOsc* (2026-12-18, before the runs):
+  P1 HYPOTHESIS H-jump (the outer flow and the tangential jump inside the stencils of the water band make the water-side
+     drift of the coupled run, -0.025 after 3.1 periods): |dP0_in num - exact| >= 0.005 at 6 tau in the quadraticSphere
+     arm at N = 80. FALSIFIED if below 0.0025: then the inviscid structure of the flow does not make the drift, and the
+     coupled velocity (viscous layers, the one-field momentum and pressure) is the remaining candidate.
+  P2 the observed order of the water-side drift over N = 60, 80, 104 (quadraticSphere and signedDistance): a
+     discretisation effect of the jump falls with h (order >= 1); an order below 0.5 means an effect that refinement
+     does not remove.
+  P3 the air side (no closed form): dP0_out per rung, reported, not scored.
+  P4 control qvStrainOscN60PF: the linear arm qvStrainOscN60 again, on the new tree with the new template (the added
+     dictionary entries that linearFlow does not read, and the library with the new class): bit-identical to
+     qvStrainOscN60 (compare_metrics_csv.py --tol 0 --skip ELAPSED_CPU_TIME,ELAPSED_CLOCK_TIME). FAIL voids the
+     potential arms until explained."""
+    for n, steps, tag, model in (("60", 376, "Pot", "dropOscillationPotential"),
+                                 ("80", 576, "Pot", "dropOscillationPotential"),
+                                 ("104", 852, "Pot", "dropOscillationPotential"),
+                                 ("60", 376, "StrainPF", "linearFlow")):
+        name = f"qv{tag}OscN{n}" if tag == "Pot" else "qvStrainOscN60PF"
+        written.append(write(
+            name, "oscillatingStrain3D", "leiaSemiLagrangeLevelSetFoam", 8, "parallel",
+            kin(METHOD_STATIC, {"N_CELLS": n, "END_TIME": "6", "BC": "zeroGradient", "END_REFERENCE": "none",
+                                "PROFILE": ["quadraticSphere", "signedDistance"],
+                                "OSC_STRAIN_DT": "%.13g" % (1.0/steps), "OSC_STRAIN_WRITE_STEPS": str(steps//2),
+                                "OSC_STRAIN_MODEL": model,
+                                "PURGE_WRITE": "0", "REPORT_WRITE_ONLY": "true"}),
+            _KP, keep="all", runtime=600))
     written.append(write(
         "qvAmrTranslationUniform", "3Dtranslation", "leiaSemiLagrangeLevelSetFoam", 16, "parallel",
         kin(METHOD_STATIC, {"BC": "characteristicProfile", "N_CELLS": ["64", "128"], "END_TIME": "1.9",

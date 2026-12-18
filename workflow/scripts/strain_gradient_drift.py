@@ -17,6 +17,10 @@ the x axis, extrapolated to d = 0; the side values projected on P0 and P2 (as
 gradient_jump_test.py). Printed: the P0 and P2 changes from t = 0 per side, numerical minus exact,
 and the L2 error of psi against the exact psi over |d| < 4 h, divided by h.
 
+For OSC_STRAIN_MODEL dropOscillationPotential (item 42) the closed form holds only for the water
+side (the band cells there stay inside the mean sphere r = R): the air-side exact columns are then
+printed as nan, and the psi error is taken over the water half of the band only.
+
 Usage: strain_gradient_drift.py <case dir> [<case dir> ...]   (reconstructed, ascii, uniform N^3
 unit cube; N, PROFILE, OSC_STRAIN_A, OSC_STRAIN_TAU from case_params.json)
 """
@@ -78,6 +82,7 @@ for case in sys.argv[1:]:
     tok = json.load(open(os.path.join(case, "case_params.json")))["tokens"]
     n = int(tok["N_CELLS"]); prof = tok["PROFILE"]
     A0 = float(tok["OSC_STRAIN_A"]); tau = float(tok["OSC_STRAIN_TAU"])
+    model = tok.get("OSC_STRAIN_MODEL", "linearFlow")
     h = 1.0/n
     ax = (np.arange(n) + .5)*h - C
     Z, Y, X = np.meshgrid(ax, ax, ax, indexing="ij")     # (k, j, i) = (z, y, x), x fastest
@@ -91,7 +96,7 @@ for case in sys.argv[1:]:
 
     times = sorted([x for x in os.listdir(case)
                     if x.replace(".", "").replace("e-", "").isdigit()], key=float)
-    print("== %s  N = %d  profile %s  A0 = %g  tau = %g" % (case, n, prof, A0, tau))
+    print("== %s  N = %d  profile %s  model %s  A0 = %g  tau = %g" % (case, n, prof, model, A0, tau))
     print("  t/tau |  dP0_in num   exact    num-ex  |  dP0_out num  exact    num-ex  |"
           "  dP2_in num-ex  dP2_out num-ex | L2(psi-ex)/h band")
     base_n = base_e = None
@@ -107,6 +112,9 @@ for case in sys.argv[1:]:
             base_n, base_e = vn.copy(), ve.copy()
         dn, de = vn - base_n, ve - base_e
         band = np.abs(d) < 4*h
+        if model != "linearFlow":
+            de[2] = de[3] = np.nan
+            band &= d < 0
         err = np.sqrt(np.mean((psi - pe)[band]**2))/h
         print("  %5.2f | %+.2e %+.2e %+.2e | %+.2e %+.2e %+.2e | %+.2e %+.2e | %.3e"
               % (float(t)/tau, dn[0], de[0], dn[0] - de[0], dn[2], de[2], dn[2] - de[2],
