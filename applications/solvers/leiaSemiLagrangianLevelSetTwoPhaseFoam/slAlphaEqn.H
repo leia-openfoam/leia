@@ -82,6 +82,7 @@
             {
                 slAdv->setDtScale(0.5);
                 slAdv->advect(psi, slVelExt->Uext(), UextOld);
+                slRecorder.record(slVelExt->Uext(), UextOld, 0.5);
                 slAdv->setDtScale(1.0);
             }
         }
@@ -124,6 +125,7 @@
                 // step, so this line is byte-identical with the switch off.
                 slAdv->setDtScale(midpointForceCentring ? 0.5 : 1.0);
                 slAdv->advect(psi, UextStar, UtrNew);
+                slRecorder.record(UextStar, UtrNew, midpointForceCentring ? 0.5 : 1.0);
                 slAdv->setDtScale(1.0);
             }
             // Preserve the pre-momentum extension as the old velocity level.
@@ -156,10 +158,12 @@
                     // iterate, so this is the divergence-free u^{n+1,(k-1)}.
                     UtracePtr() == slTraceField();
                     slAdv->advect(psi, UtracePtr(), UtraceOldPtr());
+                    slRecorder.record(UtracePtr(), UtraceOldPtr(), 1.0);
                 }
                 else
                 {
                     slAdv->advect(psi, slVelExt->Uext(), UextOld);
+                    slRecorder.record(slVelExt->Uext(), UextOld, 1.0);
                 }
             }
         }

@@ -11509,4 +11509,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    velocity that the coupled solver gives the foot (its viscous layers, the capillary force in the momentum and
    pressure solution, the time level of the trace velocity, the outer correctors that re-advect psi). HYPOTHESIS; the
    decisive test replays the velocity of the coupled run in the kinematic solver.
+43. **The recorded-velocity replay: PRE-REGISTERED** (2026-12-18; supervisor: "yes, build the recorded-velocity
+   replay"). Code: (a) `slAdvectionRecorder.H` in the coupled solver, a diagnostic that is inert unless fvSolution
+   levelSet.recordAdvection is true; it writes, per advect call, the trace velocity of the new slot and (once per
+   step) of the old slot in binary to slRec/<timeIndex>/ and one row per call to slRecord.csv (timeIndex, time,
+   deltaT, pass, dtScale, oldSame); (b) the new application `applications/utilities/leiaReplaySLAdvection`, which
+   replays the recorded calls with the same slAdvection object and no momentum equation, in three modes: `exact`
+   (all calls, psi restored between the passes, as the coupled step), `final` (one call per step with the last
+   pass's pair), `clean` (one call per step with the converged pair (u^{n+1}, u^n)). Both compile on the laptop.
+   Scripts: `workflow/scripts/run_recorded_oscillation.sh`, `run_sl_replay.sh`, and the inertness gate
+   `gate_recorder_inert.sh` (50 coupled steps with the recorder off, the tree before and after the change, CSVs at
+   tolerance 0). Config `config/slAmr/qvDropOscN80CellRec.yaml` (the per-cell field arm to 25 ms, uniform N = 80, 8
+   ranks; read-out G1, G2, R1, R2 in its header). Disk: about 49 MB per step, 175 GB for the run (deleted after the
+   analysis). DERIVED FROM THE CODE (2026-12-18), a defect of every coupled run with psiOuterCorrectors yes:
+   `cubicLatticeWallTensorReconstruction::advanceBoundary` writes the new wall unknowns into the registered fields
+   wallTensorState1..7 on every advect call, and `slAlphaEqn.H` restores psi (psi == psiN) but not these states
+   before the passes 2 and 3; with nOuter 3 the wall points therefore advance three time steps per step. Its size
+   is not measured; the arm `final` measures its effect on the interface of the oscillating droplet (walls 27 cells
+   away). The translating droplet, with flow through its walls, is the case where it can matter; not yet tested.
 

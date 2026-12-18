@@ -737,6 +737,36 @@ PRE-REGISTERED READ-OUT (2026-12-15, before the run):
         written.append(write(name, "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                              16, "parallel", _ax, _FLD, keep="all",
                              setfields="-alphaName alpha.water", runtime=900))
+    _REC = """THE RECORDED-VELOCITY REPLAY (2026-12-18, STATUS 11.49 item 43; supervisor: "yes, build the recorded-velocity
+replay"). Items 41 and 42 showed that neither the semi-Lagrangian step on the exact water-side flow nor the inviscid
+drop flow makes the water-side drift of ln|grad psi| of the coupled run (item 40, P1). This run is the per-cell arm of
+qvDropOscN80CellFields (the method: quadratic level set, per-cell foot-point curvature, uniform N = 80) to 25 ms,
+psi written every 2.5 ms, 8 ranks, with the advection recorder ON (fvSolution levelSet.recordAdvection true, set by
+workflow/scripts/run_recorded_oscillation.sh after the workflow renders the case; slAdvectionRecorder.H): every
+advect call of the coupled step (three per step: psiOuterCorrectors yes, nOuter 3) with its (Unew, Uold, dt). The
+replays (workflow/scripts/run_sl_replay.sh, application leiaReplaySLAdvection, no momentum equation) re-run the
+transport alone. DERIVED from the code (2026-12-18): cubicLatticeWallTensor advances its wall unknowns
+(wallTensorState1..7) in place on every advect call (advanceBoundary), and the coupled step restores psi but not
+these states before the passes 2 and 3; so every coupled run with psiOuterCorrectors yes advances the wall points
+three steps per step.
+PRE-REGISTERED READ-OUT (2026-12-18, before the runs); P0 = the mean over the polar angle of ln|grad psi| per side,
+extrapolated to the zero set (gradient_jump_test.py), change from t = 0, at 25 ms:
+  G1 (gate) the replay `exact` (three calls per step, psi restored between passes) reproduces the coupled psi at every
+     write time: the written psi (writePrecision of the case) is identical. FAIL = the replay is not exact; no other
+     arm is read until explained.
+  G2 the coupled run has the drift: |dP0_water| >= 0.005 at 25 ms (the parallel-surface arm of item 40 gave -0.025).
+     If below, this arm does not carry the drift and the replays answer nothing about it (reported as such).
+  R1 `final` (one call per step with the last pass's pair, the wall states advance once per step): PREDICTION, the walls
+     are 27 cells from the interface and the flow there is weak, so dP0_water changes by less than 5 % against the
+     coupled run; a change above 20 % means that the triple advance of the wall states reaches the interface.
+  R2 `clean` (one call per step with the converged pair (u^{n+1}, u^n)): HYPOTHESIS H-lag (the drift comes from the
+     coupled step's use of the velocity of the previous outer iterate) predicts |dP0_water| below half of the coupled
+     value; HYPOTHESIS H-field (the recorded velocity field carries it) predicts within 20 % of the coupled value.
+     Between the two: both contribute."""
+    _ax = dict(ns("cellFootPointEvaluatedFace", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80",
+                                                     END_TIME="0.025", WRITE_INTERVAL="0.0025"), adapted=False))
+    written.append(write("qvDropOscN80CellRec", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
+                         8, "parallel", _ax, _REC, keep="all", setfields="-alphaName alpha.water", runtime=900))
     _EXT = """INTERVENTION: the level set traced with a velocity that is constant along the interface normal (2026-12-17,
 STATUS 11.49 item 36). MEASURED (gradient_jump_test.py on qvDropOscN80{Cell,QuadPS}Fields): the two phases strain the
 band differently, and |grad psi| becomes discontinuous across the zero set; the P2 part of the jump of ln|grad psi|

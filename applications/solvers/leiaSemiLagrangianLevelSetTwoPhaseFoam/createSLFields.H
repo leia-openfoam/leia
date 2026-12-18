@@ -89,6 +89,10 @@ surfaceScalarField kappaStableFootFace
 // reconstruction/correction from fvSolution levelSet.semiLagrangian.
 autoPtr<slAdvection> slAdv = slAdvection::New(mesh);
 
+// Diagnostic recorder of every advect call (slAdvectionRecorder.H; inert unless
+// fvSolution levelSet.recordAdvection is true; STATUS 11.49 item 43).
+slAdvectionRecorder slRecorder(mesh);
+
 // Optional harmonic (Laplace) smoothing of the mean curvature (see
 // harmonicMeanCurvatureExtensionEqn.H): pin kappa at the interface cells and solve
 // laplacian(kappa)=0 to replace the run-time oscillating band curvature with a

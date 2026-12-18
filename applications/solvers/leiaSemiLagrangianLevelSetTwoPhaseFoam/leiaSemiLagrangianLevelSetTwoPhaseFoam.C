@@ -75,6 +75,7 @@ Description
 
 // Semi-Lagrangian level-set advection.
 #include "slAdvection.H"
+#include "slAdvectionRecorder.H"   // diagnostic, inert unless levelSet.recordAdvection (item 43)
 #include "velocityExtension.H"
 // Dynamic mesh (AMR): the band of finest cells, the transfer of psi, and the exact
 // start profile of the initial adaptation.
