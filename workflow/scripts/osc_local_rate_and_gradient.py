@@ -17,7 +17,7 @@ Q = "/leia/leia-amr-qv/studies/slAmr/"; Z = "/leia/leia-amr-zs/studies/slAmr/"
 runs = [("cell", 10, Q+"qvDropOscN80Cell"), ("cell", 5, Z+"qvDropOscN80CellHalfAmp"),
         ("cell", 2.5, Z+"qvDropOscN80CellQuarterAmp"),
         ("quadPS", 10, Q+"qvDropOscN80QuadPS"), ("quadPS", 5, Z+"qvDropOscN80QuadPSHalfAmp"),
-        ("sdPS", 10, Q+"qvDropOscN80SD"), ("sdPS", 5, Z+"qvDropOscN80SDPSHalfAmp")]
+        ("sdPS", 10, Q+"qvDropOscN80SD"), ("sdPS", 5, Z+"qvDropOscN80SDPSHalfAmp"), ("sdPS", 2.5, Z+"qvDropOscN80SDPSQuarterAmp")]
 R = 1e-3
 for kind, a0, d in runs:
     fs = glob.glob(d + "/*_0*/leiaSemiLagrangianLevelSetTwoPhaseFoam.csv") + glob.glob(d + "/*_0*/*Droplet*.csv")
@@ -47,7 +47,7 @@ for kind, a0, d in runs:
 print()
 runs = [("cell10", Q+"qvDropOscN80Cell"), ("cell5", Z+"qvDropOscN80CellHalfAmp"), ("cell2.5", Z+"qvDropOscN80CellQuarterAmp"),
         ("quadPS10", Q+"qvDropOscN80QuadPS"), ("quadPS5", Z+"qvDropOscN80QuadPSHalfAmp"),
-        ("sdPS10", Q+"qvDropOscN80SD"), ("sdPS5", Z+"qvDropOscN80SDPSHalfAmp")]
+        ("sdPS10", Q+"qvDropOscN80SD"), ("sdPS5", Z+"qvDropOscN80SDPSHalfAmp"), ("sdPS2.5", Z+"qvDropOscN80SDPSQuarterAmp")]
 for name, d in runs:
     f = [c for c in glob.glob(d + "/*_0*/*.csv") if "m2CosCoefficient" in open(c).readline()][0]
     rows = list(csv.DictReader(open(f)))
@@ -60,7 +60,7 @@ for name, d in runs:
 print()
 runs = [("cell10", Q+"qvDropOscN80Cell"), ("cell5", Z+"qvDropOscN80CellHalfAmp"), ("cell2.5", Z+"qvDropOscN80CellQuarterAmp"),
         ("quadPS10", Q+"qvDropOscN80QuadPS"), ("quadPS5", Z+"qvDropOscN80QuadPSHalfAmp"),
-        ("sdPS10", Q+"qvDropOscN80SD"), ("sdPS5", Z+"qvDropOscN80SDPSHalfAmp")]
+        ("sdPS10", Q+"qvDropOscN80SD"), ("sdPS5", Z+"qvDropOscN80SDPSHalfAmp"), ("sdPS2.5", Z+"qvDropOscN80SDPSQuarterAmp")]
 for name, d in runs:
     f = [c for c in glob.glob(d + "/*_0*/*.csv") if "m2CosCoefficient" in open(c).readline()][0]
     rows = [(float(r["TIME"]), float(r["gradPsiL2ErrorBand"]), float(r["m2CosCoefficient"])) for r in csv.DictReader(open(f))]

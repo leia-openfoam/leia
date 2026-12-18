@@ -11353,6 +11353,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    N_f = 104, 16 ranks on cores 80-95 after the two arms of item 39. At N_f = 80 the axis moves by 1.33, 0.67, 0.33 h_f
    at a0 = 10, 5, 2.5 % (R/h = 13.3): the small amplitudes move the interface by less than one cell. S5 asks whether the
    gap between the 5 % and the 10 % rate (4.0 1/s at N_f = 80) falls under refinement (below 2.4 1/s for second order).
+   RESULT S4 (MEASURED 2026-12-18 04:56 UTC, 8 ranks, COMPLETED, 3544 steps): -1.53 1/s, period -0.96 %, kinetic-
+   energy peaks RISE from 2.30e-10 to 2.52e-10 J (+9 %): the signed-distance pair GAINS energy at a0 = 2.5 %. Model A
+   predicted -6.5 1/s (supported within -10 to -3, falsified above 0): neither supported nor falsified; the rate falls
+   by 4.0 and 3.1 1/s per halving of a0 (5.6, 1.58, -1.53 at 10, 5, 2.5 %), nearly linear in ln a0. For comparison the
+   per-cell rate RISES by 5.2 and 3.9 1/s per halving (26.9, 32.1, 36.0), and the parallel surface on the quadratic
+   level set falls by 4.75 (2.70, -2.05). Volume error 3.1e-4.
+   PRE-REGISTERED S6 (header of `config/slAmr/qvDropOscN80SDPSQuarterAmpDtHalf.yaml`, 05:00 UTC): the a0 = 2.5 % pair
+   with half the capillary time step, cores 0-3, 20-23 (about 07:50 UTC). If the temporal part is a damping that does
+   not depend on the amplitude (5.6 -> 4.4 1/s at 10 %), the rate falls to -2.7 +- 0.6 1/s.
 39. **The quadratic-distance profile, a diagnostic: PRE-REGISTERED** (2026-12-18; read-out Q1, Q2 in the header of
    `config/slAmr/qvDropOscN80SDPSUniform.yaml`). psi0 = phi + phi^2/(2 R), phi the signed distance to the ellipsoid,
    R = 1 mm: parallel level sets (the parallel surface is exact on it) and equal to the quadratic sphere for a sphere.
@@ -11374,13 +11383,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    | parallel surface, quadratic | 5 % | -1.2 | -2.0 |
    | parallel surface, signed distance | 10 % | 5.3 | 5.8 |
    | parallel surface, signed distance | 5 % | 2.1 | 1.6 |
+   | parallel surface, signed distance | 2.5 % | -1.8 | -1.2 |
    (Lamb 5.0 1/s.) The per-cell rate rises by 7 to 9 1/s from period 1 to period 2 at every amplitude, and it is not a
    function of the instantaneous amplitude alone: at |m2|/R = 0.043 (10 % run, period 2) it is 32.0, at 0.026 (5 % run,
    period 1) 30.7. So the per-cell over-damping grows with TIME in every run (HYPOTHESIS: with a property of the
    transported psi that accumulates). The band error of |grad psi| on the signed distance has such a part: it oscillates
    with the motion (the strain mechanism of item 36), and its minimum within each period (part 3 of the script, within
    +-T/4 of k T) grows linearly: 0.0013, 0.018, 0.031, 0.048 at k = 0 to 3 for a0 = 10 % and 0.0012, 0.011, 0.020, 0.030
-   for 5 %. (CORRECTED the same hour: my first numbers were samples at 8, 16, 24 ms, which drift in phase against the
+   for 5 %, 0.0012, 0.0062, 0.0093, 0.0131 for 2.5 % (added 05:00 UTC). (CORRECTED the same hour: my first numbers were samples at 8, 16, 24 ms, which drift in phase against the
    period of 8.06 ms; the true minima grow too.) The decay of the amplitude explains part of it at 10 %: the jump of
    item 36 at a prolate peak is 5 (eta - eta0)/R, about 5 a0 (1 - exp(-gamma t)) = 0.042 after three periods at 10 %,
    but only 0.008 at 5 % (gamma = 1.85 1/s), where 0.030 is measured. Each period leaves a change of |grad psi| near the interface that does not return. HYPOTHESIS: this

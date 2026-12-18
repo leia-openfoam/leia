@@ -839,6 +839,22 @@ MEASURED before: 4.93 1/s at a0 = 10 % on this rung; at N_f = 80, 5.6 (10 %) and
                   adapted=True), FACE_CURVATURE_SOURCE="model")
     written.append(write("qvDropOscAmrN104SDPSHalfAmp", "oscillatingDroplet3D", "leiaSemiLagrangianLevelSetTwoPhaseFoam",
                          16, "parallel", _ax, _SDH104, setfields="-alphaName alpha.water", runtime=900))
+    _SDQDT = _SDQ + """
+ADDED 2026-12-18 05:00 UTC (before the run): the a0 = 2.5 % pair with CAPILLARY_DT_COEFF halved (0.010861 -> 0.0054305,
+twice the steps), 8 ranks. MEASURED before: S4 at the full time step -1.53 1/s, kinetic-energy peaks rising 9 % (model
+A predicted -6.5; neither supported nor falsified). At a0 = 10 % halving the time step moved the pair from 5.6 to
+4.4 1/s (qvDropOscN80SDDtHalf): the temporal error adds damping there.
+  S6 HYPOTHESIS (the temporal part is a damping that does not depend on the amplitude, the energy gain is spatial): the
+     rate falls by 1.2 +- 0.6 1/s, to -2.7 +- 0.6 1/s, kinetic-energy peaks rising. FALSIFIED if the rate rises above
+     -1.0 1/s (the energy gain shrinks with the time step, so it is at least in part temporal) or falls below -3.3."""
+    _ax = dict(ns("cellCentreInverse", dict(DROP_PROBLEM["oscillatingDroplet3D"][1], N_CELLS="80",
+                                            PROFILE="signedDistance", DROPLET_AXIS_X="1.025e-3",
+                                            DROPLET_AXIS_Y="0.9877296e-3", DROPLET_AXIS_Z="0.9877296e-3",
+                                            CAPILLARY_DT_COEFF="0.0054305"),
+                  adapted=True), FACE_CURVATURE_SOURCE="model")
+    written.append(write("qvDropOscN80SDPSQuarterAmpDtHalf", "oscillatingDroplet3D",
+                         "leiaSemiLagrangianLevelSetTwoPhaseFoam", 8, "parallel", _ax, _SDQDT,
+                         setfields="-alphaName alpha.water", runtime=900))
     _QD = """THE QUADRATIC-DISTANCE PROFILE, a diagnostic (2026-12-18, STATUS 11.49 item 39). HYPOTHESIS: the parallel surface on
 the quadratic-ellipsoid profile gains energy at small amplitude (item 35, A2) because that profile stores the initial
 shape in |grad psi| along the interface (its level sets are not parallel), and the parallel surface misreads this at
