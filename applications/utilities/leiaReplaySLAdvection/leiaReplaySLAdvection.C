@@ -227,18 +227,16 @@ int main(int argc, char *argv[])
         List<vector> delta(mesh.nCells(), Zero);
         inBand.setSize(mesh.nCells());
         inBand = false;
-        label nBand = 0, nFail = 0;
+        label nBand = 0, nFail = 0, nBeyond = 0;
         const volVectorField gPsi(fvc::grad(psiF));
         forAll(C, c)
         {
             const scalar mg = mag(gPsi[c]);
             if (mg < SMALL || mag(psiF[c])/mg > extLayers*hExt) { continue; }
             vector d;
-            if (footOffset(c, psiF[c], d) && mag(d) < extLayers*hExt)
-            {
-                delta[c] = d; inBand[c] = true; ++nBand;
-            }
-            else { ++nFail; }
+            if (!footOffset(c, psiF[c], d)) { ++nFail; continue; }
+            if (mag(d) >= extLayers*hExt) { ++nBeyond; continue; }    // converged, outside the band
+            delta[c] = d; inBand[c] = true; ++nBand;
         }
         volVectorField Ue
         (
@@ -261,8 +259,10 @@ int main(int argc, char *argv[])
         Ue.correctBoundaryConditions();
         reduce(nBand, sumOp<label>());
         reduce(nFail, sumOp<label>());
+        reduce(nBeyond, sumOp<label>());
         Info<< "extension " << nm << ": " << nBand << " band cells extended, "
-            << nFail << " band cells without a converged closest point" << endl;
+            << nFail << " candidate cells without a converged closest point, "
+            << nBeyond << " candidate cells with a converged closest point beyond the band" << endl;
         return Ue;
     };
 

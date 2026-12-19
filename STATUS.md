@@ -11697,4 +11697,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    both. A diagnostic of the replay utility only, no library change. Script and read-out (X0 exact-solution gate, X1
    jump and drift at most 0.2 of the plain replay, falsified above 0.5; X2 zero set within 2 % of |m2(0)|):
    `workflow/scripts/run_sl_extension_replay.sh`.
+   - X0 (MEASURED 2026-12-19, FE host, tree leia-amr-rp, replay utility of c28c3caf): the extended cells are exact,
+     relative L2 error 7.3e-15 serial and 7.2e-15 on 8 ranks (largest 5.8e-14), 27672 band cells in both. The log of
+     c28c3caf also reported 6536 "band cells without a converged closest point", which fails X0 as written. A
+     separately built copy that counts the cases apart (leiaReplaySLAdvectionCounts, the message split committed
+     after c28c3caf; the running replay binary was not rebuilt) gives 0 cells without convergence and 6536 cells with
+     a converged closest point beyond 6 h: the candidate filter psi/|grad psi| < 6 h admits, outside the quadratic
+     sphere, cells up to a true distance of 7.3 h (DERIVED: about 6400 cells in that shell). X0 passes in substance;
+     the wording of the criterion was mine.
 
