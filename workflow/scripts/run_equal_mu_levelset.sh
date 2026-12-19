@@ -36,8 +36,11 @@ echo "water nu: $(foamDictionary -entry water.nu -value constant/transportProper
 rm -rf 0; cp -r 0.org 0
 leiaSetFields -alphaName alpha.water > log.leiaSetFields 2>&1 || { echo "leiaSetFields failed"; exit 1; }
 decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }
+if [ "${KE_FIELDS:-0}" = 1 ]; then    # item 49: the fields of leiaKineticEnergyBudget every 20 steps
+    foamDictionary -entry functions.keFields -set "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.water phi rhoPhi rho kappaStableFootFace muf); writeOption anyWrite; writeControl timeStep; writeInterval 20; }" system/controlDict > /dev/null
+fi
 mpirun --bind-to none -np "$NP" leiaSemiLagrangianLevelSetTwoPhaseFoam -parallel \
     > log.leiaSemiLagrangianLevelSetTwoPhaseFoam 2>&1
 echo "solver rc=$?"
 bash "$ROOT/workflow/scripts/foam_log_state.sh" log.leiaSemiLagrangianLevelSetTwoPhaseFoam
-rm -rf processor*
+[ "${KE_FIELDS:-0}" = 1 ] || rm -rf processor*

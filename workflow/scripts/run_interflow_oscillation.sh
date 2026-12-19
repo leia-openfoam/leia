@@ -32,8 +32,11 @@
 # Run inside the image from the root of a leia tree with etc/leia-env.sh sourced (leiaSetFields, interFlow on PATH):
 #   bash workflow/scripts/run_interflow_oscillation.sh <N> <deltaT> <np> <out dir> [<water nu>]
 # The optional water nu is the equal-viscosity arm of item 47 (run_equal_mu_levelset.sh has its read-out).
+# Environment switches (item 49, 2026-12-19): STF_MODEL (interFlow curvature model, default RDF); KE_FIELDS=1 writes
+# U p_rgh alpha.water phi rhoPhi rho Kf_ every 20 steps for leiaKineticEnergyBudget.
 set -u
 N=$1; DT=$2; NP=$3; D=$4; NUW=${5:-}
+STF=${STF_MODEL:-RDF}; KEF=${KE_FIELDS:-0}
 ROOT=$(pwd)
 S=$ROOT/studies/slAmr/qvDropOscN80CellRec/oscillatingDroplet3D_00000
 rm -rf "$D"; mkdir -p "$D"
@@ -138,17 +141,21 @@ functions
     }
 }
 EOF
-cat >> constant/transportProperties <<'EOF'
+cat >> constant/transportProperties <<EOF
 
 // interFlow (TwoPhaseFlow): the RDF curvature with the alphaCSF delta function, as in cases/interFlowDroplet3D.
 surfaceForces
 {
     sigma                     0.07274;
-    surfaceTensionForceModel  RDF;
+    surfaceTensionForceModel  $STF;
     accelerationForceModel    gravity;
     deltaFunctionModel        alphaCSF;
 }
 EOF
+if [ "$KEF" = 1 ]; then
+    foamDictionary -entry functions.keFields -set "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.water phi rhoPhi rho Kf_); writeOption anyWrite; writeControl timeStep; writeInterval 20; }" system/controlDict > /dev/null
+fi
+echo "curvature model: $(foamDictionary -entry surfaceForces.surfaceTensionForceModel -value constant/transportProperties); KE fields: $KEF"
 decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }
 mpirun --bind-to none -np "$NP" interFlow -parallel > log.interFlow 2>&1
 echo "interFlow rc=$?"
@@ -158,4 +165,4 @@ echo "reconstruct rc=$?"
 python3 "$ROOT/workflow/scripts/alpha_m2_metric.py" . --centre 0.003 0.003 0.003 --radius 0.001 \
     --csv-out interFlow_m2.csv > interFlow_m2.txt 2>&1
 echo "metric rc=$?"; cat interFlow_m2.txt
-rm -rf processor*
+[ "$KEF" = 1 ] || rm -rf processor*

@@ -11746,4 +11746,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      side against the other. An extension must be single-valued: one velocity per interface point, shared by every cell
      whose closest point it is. The exact-solution gate X0 cannot see this (a smooth quadratic velocity has no kink).
      Falsified: this per-cell evaluation; not the velocity extension as such.
+49. **interFlow with the height function, and the kinetic-energy budget: PRE-REGISTERED** (2026-12-19; supervisor: "Run
+   interFlow with heighFunction, that is the most accurate model, at N=80" and "We are incompressible, can we not use
+   fvc:: operators and compute each term in the kinetic energy equation, and see which term grows? ... As
+   post-processing?" / "and do the kinetic energy post-processor").
+   Build: TwoPhaseFlowHF on the FE host = TwoPhaseFlow 865555a with heightFunction.C of upstream master ba10702 (the
+   upstream fix 8f499e1 "heightFunction implementation gives wrong results in parallel and with non-uniform mesh" is
+   not in the branch 865555a); RDF is the same code in both builds. Runs at uniform N = 80, real viscosities, 8 ranks
+   each, the budget fields written every 20 steps (KE_FIELDS=1): per cell and parallel surface
+   (`run_equal_mu_levelset.sh` with nu unchanged), interFlow RDF and interFlow heightFunction
+   (`run_interflow_oscillation.sh` with STF_MODEL). The post-processor `applications/utilities/leiaKineticEnergyBudget`
+   reads the decomposed fields and writes per write time, with the discrete operators of the solvers:
+     E_k = sum 1/2 rho |U|^2 V;  E_s = sigma sum |grad alpha| V;
+     P_conv  = -sum [U.div(rhoPhi,U) - 1/2 |U|^2 div(rhoPhi)] V   (the case's div(rhoPhi,U) scheme);
+     P_mass  = -sum 1/2 |U|^2 (drho/dt + div(rhoPhi)) V          (drho/dt by central differences of the writes);
+     P_press = -sum U.reconstruct(snGrad(p_rgh) |S_f|) V;
+     P_visc  = sum U.(viscous operator of the solver) V, and the dissipation -sum 2 mu D:D V;
+     P_sigma = sum U.reconstruct(sigma kappa_f snGrad(alpha) |S_f|) V  (kappa_f: kappaStableFootFace, or interFlow's Kf_);
+     R = dE_k/dt - (P_conv + P_mass + P_press + P_visc + P_sigma)  (dE_k/dt by central differences).
+   PRE-REGISTERED READ-OUT (2026-12-19, before the runs):
+   - HF1: interFlow heightFunction at N = 80 damps at 8 1/s or less: the accuracy of the curvature decides the damping
+     of interFlow. 15 1/s or more: it does not. Between: partial.
+   - B0 (instrument): for the level-set runs, E_k equals the solver's kineticEnergy within 1e-6 relative at the write
+     times, and P_sigma its capillaryPowerCell within 1 %.
+   - B1 (closure): the time integral of R over 25 ms is at most 20 % of the loss of E_k + E_s of the run; otherwise the
+     budget misses a term and B2 is read with that caveat.
+   - B2 (the carrier): the term whose time-integrated work differs most between the per-cell and the parallel-surface
+     run, and accounts for at least 50 % of the difference of their losses of E_k + E_s, is the carrier of the excess
+     damping; the same comparison for interFlow RDF and heightFunction against the parallel surface. Candidates:
+     the capillary mismatch (W_sigma + Delta E_s), the viscous work, the pressure work, the convective work, R.
+   - The level-set runs also re-run the real-viscosity cases on 8 ranks: per cell must give 26.93 1/s and the parallel
+     surface 2.70 1/s (items 43 and 47).
 
