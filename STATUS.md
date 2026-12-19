@@ -11541,8 +11541,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    replays follow on cores 0-23.
    RESULT (MEASURED 2026-12-18, FE host, tree leia-amr-rp; outputs
    `docs/sl-amr/sl-amr-technical-report/data/tables/sl_replay_gradient_p0.txt` (gradient_jump_test.py) and
-   `sl_replay_psi_difference.txt` (`workflow/scripts/compare_replay_psi.py`)). The recorded run COMPLETED: 3542
-   steps to 25 ms, 10626 recorded calls, 190 GB. The first start of the three replays FAILED as an instrument: the
+   `sl_replay_psi_difference.txt` (`workflow/scripts/compare_replay_psi.py`)). The recorded run COMPLETED: 3544
+   steps to 25 ms, 10632 recorded calls, 190 GB (corrected 2026-12-19: first written as 3542 and 10626). The first start of the three replays FAILED as an instrument: the
    time directories carry timePrecision 8 digits (0.0010017291 for the recorded 0.00100172906), the replay matched
    them with a relative tolerance of 1e-10, and all three stopped at step 142, the first rounded name (the 50-step
    test had no rounded name). Corrected in leiaReplaySLAdvection.C: the nearest directory, within a quarter of the
@@ -11610,7 +11610,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      to 0.6 of the inviscid prediction, item 43 table). HYPOTHESIS: the jump plus the 27-point fit across it is the
      curvature error behind the over-damping; open: its phase against the motion, and why the parallel surface
      does not damp with the same static error.
-45. **The strain budget of the recorded droplet: PRE-REGISTERED** (2026-12-19; supervisor: "yes, run the static gate
+45. **The strain budget of the recorded droplet: PRE-REGISTERED, MEASURED 2026-12-19 (B1 passes; B2: H-step)** (2026-12-19; supervisor: "yes, run the static gate
    first, then the strain budget"). Item 43 showed that the recorded velocity field carries the water-side drift of
    ln|grad psi|; items 41 and 42 showed that the SL step on smooth exact fields follows D ln|grad psi|/Dt = -n.grad(u).n.
    Question: is the drift the normal strain of the recorded velocity acting on the band (H-strain: the source is in
@@ -11631,4 +11631,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - How it could pass for the wrong reason: the band average at a fixed distance from the moving zero set is not
      the material derivative; the difference is second order in the amplitude (a0 = 10 %) and is the same for the
      measured ln|grad psi|, which uses the same bins and the same extrapolation.
+   RESULT (MEASURED 2026-12-19, FE host, tree leia-amr-rp, the replay utility rebuilt 08:06 UTC; output
+   `docs/sl-amr/sl-amr-technical-report/data/tables/sl_strain_budget.txt`, the 18 MB CSV stays on the FE host).
+   - B0 PASSES in substance: 3544 rows, one per recorded step, no empty bin in k = 2 ... 6. The criterion said 3542
+     rows; that number was my error (the record has 3544 steps, see item 43).
+   - B1 PASSES: RMS(budget - measured)/RMS(measured) of the P2 part is 0.073 on the water side and 0.164 on the air
+     side over the 10 write times. The first-order response of ln|grad psi| follows -n.grad(u).n of the velocity.
+   - B2: H-STEP by the pre-registered rule. At 25 ms the budget's P0 on the water side is -0.0044 against the
+     measured -0.0164 (|budget| below 0.005): the normal strain of the velocity explains about a quarter of the
+     water-side drift. On the air side the budget gives -0.0113 and the measurement +0.0023. The non-returning
+     (P0) part of the change of |grad psi| is not the strain of the velocity; the semi-Lagrangian step makes it on
+     this velocity, at second order in the amplitude. The integral of the P0 of div(u) is +0.0070 (water) and
+     +0.0016 (air) at 25 ms.
+   - Assessment (HYPOTHESIS): items 41 and 42 gave no drift on smooth velocities; here the velocity carries a
+     near-jump of the normal strain across the interface (item 44, Stokes layer about h), psi develops a kink of
+     |grad psi| at the zero set, and the 27-point fit of the SL step then interpolates across that kink, as the
+     curvature fit does in item 44. The same kink would then spoil the transport (the P0 drift) and the curvature
+     (the P2 error that grows with refinement).
 
