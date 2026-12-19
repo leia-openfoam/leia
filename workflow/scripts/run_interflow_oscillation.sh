@@ -108,6 +108,7 @@ runTimeModifiable false;
 adjustTimeStep  no;
 maxCo           1;
 maxAlphaCo      1;
+maxCapillaryNum 1;       // read by interFlow's alphaCourantNo.H; inert with adjustTimeStep no
 maxDeltaT       1;
 functions
 {
