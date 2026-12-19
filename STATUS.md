@@ -11669,6 +11669,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      inert in the level-set runs) is unknown to interFlow, and interFlow reads maxCapillaryNum from controlDict. Both
      fixed in the script (c785510f, e28dbc5d). The runs started 2026-12-19 about 09:20 UTC: N = 60 about 0.65 s per
      step, N = 80 about 2 s, N = 104 about 5 s on 8 cores each.
+   - INTERIM, N = 60 (MEASURED 2026-12-19, COMPLETED 2302 steps; `docs/sl-amr/sl-amr-technical-report/data/tables/
+     interflow_osc_m2_N60.csv`, 232 samples): interFlow damps at 27.6 1/s, period +5.8 % against Lamb; the liquid
+     volume is constant to 1e-10 relative. At the same finest resolution the level-set arms give 44.2 (per cell,
+     adaptive mesh), 4.27 (parallel surface, quadratic psi) and 6.94 1/s (parallel surface, signed distance); Lamb 5.0.
+     interFlow exits with signal 6 after `End` (a dictionary destructor at library unload); the fields and the volume
+     record were written before it. The pre-registered verdict is read at N = 80.
 47. **The equal-viscosity droplet: PRE-REGISTERED** (2026-12-19; supervisor: "Yes" to the equal-mu case at N = 80 with
    the per-cell delivery, the parallel surface and interFlow side by side). The water kinematic viscosity is set to
    1.8240e-8 m^2/s, so mu_water = 998.2 x 1.8240e-8 = 1.8207e-5 Pa s = mu_air: no viscosity jump, the density ratio
