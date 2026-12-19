@@ -11707,6 +11707,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - The level-set arms lose 5.1 and 4.4 1/s, close to the water part of Lamb's rate that the change removes (5.0 to
      0.09 1/s); interFlow loses 2.0 1/s. The parallel surface turns to an energy GAIN (-1.74 1/s): its near-Lamb rate
      with the real viscosities is the physical damping minus an anti-damping defect (item 31).
+   - CORRECTION (2026-12-19): the level-set arms of this item copied qvDropOscN80Cell and qvDropOscN80QuadPS, which are
+     adaptive meshes (finest level 80, base 20); interFlow ran on the static uniform 80^3 mesh. "The same mesh" was
+     wrong for this item (it holds for item 46, whose level-set reference is the static run). For the per-cell delivery
+     with the real viscosities the two meshes agree (26.9340 against 26.9337 1/s); for the other arms the mesh
+     difference is not measured.
    - Assessment (HYPOTHESIS): interFlow and the per-cell delivery share an excess damping of about 15 to 20 1/s at
      N = 80 that does not depend on the viscosity jump or on the memory of psi; the parallel surface carries an
      anti-damping of a few 1/s instead. What the two damping methods share is a curvature that is not constant along
@@ -11777,4 +11782,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the capillary mismatch (W_sigma + Delta E_s), the viscous work, the pressure work, the convective work, R.
    - The level-set runs also re-run the real-viscosity cases on 8 ranks: per cell must give 26.93 1/s and the parallel
      surface 2.70 1/s (items 43 and 47).
+   - CORRECTION AND LAUNCH RECORD (2026-12-19): the level-set source cases qvDropOscN80Cell and qvDropOscN80QuadPS are
+     ADAPTIVE meshes (blastAMRgraded, N_CELLS_BASE 20, REFINE_LEVELS 2: finest level 80, about 150000 cells, balanced
+     every step); only qvDropOscN80CellRec is the static uniform 80^3 mesh (512000 cells). Measured agreement of the two
+     per-cell runs: 26.9340 (adaptive, 16 ranks) and 26.9337 1/s (static, 8 ranks). The budget needs a static mesh
+     (cell-wise differences in time) and the interFlow mesh, so the two level-set arms run on copies of the static
+     qvDropOscN80CellRec (keOscN80CellStatic; keOscN80QuadPSStatic with curvatureExtension cellCentreInverse and
+     faceCurvatureSource model; the recorder off). Three earlier starts of these arms were stopped by their pids before
+     any result: no functions dictionary in the controlDict (no fields written), the adaptive mesh, and a script switch
+     that used foamDictionary -found, which v2606 does not have (nothing was set: recorder on, wrong face-curvature
+     source). The control is now: per cell on the static mesh reproduces 26.9337 1/s. The parallel surface on the static
+     mesh has no earlier value; its adaptive-mesh rate 2.70 1/s is a comparison, not a control.
+   - The post-processor runs (tested on the first 2 ms of the interFlow heightFunction run: 14 times, the identity of
+     the mechanical energy closes to 4e-23 J, |W_R|/|Delta M| = 0.07 on that window).
 

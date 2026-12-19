@@ -33,10 +33,26 @@ if [ "$NUW" != "-" ]; then
     foamDictionary -entry water.nu -set "$NUW" constant/transportProperties > /dev/null
 fi
 echo "water nu: $(foamDictionary -entry water.nu -value constant/transportProperties)"
+# item 49 (2026-12-19): optional switches for a static-mesh copy of qvDropOscN80CellRec. CURV_EXT sets the curvature
+# delivery, FACE_CURV_SRC the face-curvature source of the surface-tension force; the advection recorder is always off.
+if [ -n "${CURV_EXT:-}" ]; then
+    foamDictionary -entry levelSet.curvatureExtension.type -set "$CURV_EXT" system/fvSolution > /dev/null
+fi
+if [ -n "${FACE_CURV_SRC:-}" ]; then
+    for e in levelSet.surfaceTensionForce.faceCurvatureSource surfaceTensionForce.faceCurvatureSource; do
+        foamDictionary -entry $e -value system/fvSolution > /dev/null 2>&1 && \
+            foamDictionary -entry $e -set "$FACE_CURV_SRC" system/fvSolution > /dev/null
+    done
+fi
+foamDictionary -entry levelSet.recordAdvection -value system/fvSolution > /dev/null 2>&1 && \
+    foamDictionary -entry levelSet.recordAdvection -set false system/fvSolution > /dev/null
+echo "curvature extension: $(foamDictionary -entry levelSet.curvatureExtension.type -value system/fvSolution 2>/dev/null); face curvature source: $(foamDictionary -entry levelSet.surfaceTensionForce.faceCurvatureSource -value system/fvSolution 2>/dev/null); recordAdvection: $(foamDictionary -entry levelSet.recordAdvection -value system/fvSolution 2>/dev/null)"
 rm -rf 0; cp -r 0.org 0
 leiaSetFields -alphaName alpha.water > log.leiaSetFields 2>&1 || { echo "leiaSetFields failed"; exit 1; }
 decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }
 if [ "${KE_FIELDS:-0}" = 1 ]; then    # item 49: the fields of leiaKineticEnergyBudget every 20 steps
+    foamDictionary -entry functions -value system/controlDict > /dev/null 2>&1 || \
+        foamDictionary -entry functions -set "{}" system/controlDict > /dev/null
     foamDictionary -entry functions.keFields -set "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.water phi rhoPhi rho kappaStableFootFace muf); writeOption anyWrite; writeControl timeStep; writeInterval 20; }" system/controlDict > /dev/null
 fi
 mpirun --bind-to none -np "$NP" leiaSemiLagrangianLevelSetTwoPhaseFoam -parallel \
