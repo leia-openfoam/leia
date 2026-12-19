@@ -11653,4 +11653,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      |grad psi| at the zero set, and the 27-point fit of the SL step then interpolates across that kink, as the
      curvature fit does in item 44. The same kink would then spoil the transport (the P0 drift) and the curvature
      (the P2 error that grows with refinement).
+46. **interFlow on the same oscillating droplet: PRE-REGISTERED** (2026-12-19; supervisor: "Run interFlow on the same
+   case and cross-compare on the FE machine"). TwoPhaseFlow 865555a, built in the OpenFOAM v2606 image on the FE host
+   (plicRDF.C from upstream master; the contact-angle library not built). The case is built from qvDropOscN80CellRec:
+   the same mesh dictionary (n_cells = N), fluids, initial ellipsoid (leiaSetFields), fvSchemes (BDF2, Gauss upwind),
+   PIMPLE settings, linear solvers, fixed time step of the level-set ladder and end time; isoAdvector with plicRDF and
+   the RDF curvature (`workflow/scripts/run_interflow_oscillation.sh`, uniform N = 60, 80, 104, 8 ranks each). m2 from
+   alpha by `alpha_m2_metric.py`, checked against the solver's m2 by `alpha_m2_gate_I0.sh`. Read-out I0, I1 and
+   H-HISTORY (interFlow at N = 80 within 3 to 8 1/s; falsified at 15 1/s or more) in the header of the run script.
+   The level-set reference at uniform N = 80: 26.93 1/s (qvDropOscN80Cell and the recorded run agree to 1e-5).
 
