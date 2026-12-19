@@ -11574,4 +11574,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    (C0, M1, M2, M3, DERIVED estimate C = e2 R^2/(b h) about 3) in the header of
    `workflow/scripts/static_gradient_variation_gate.sh`; helpers `modify_psi_gradient_variation.py`,
    `static_gradient_variation_eval.py`. The strain budget from the recording follows after this gate.
+45. **The strain budget of the recorded droplet: PRE-REGISTERED** (2026-12-19; supervisor: "yes, run the static gate
+   first, then the strain budget"). Item 43 showed that the recorded velocity field carries the water-side drift of
+   ln|grad psi|; items 41 and 42 showed that the SL step on smooth exact fields follows D ln|grad psi|/Dt = -n.grad(u).n.
+   Question: is the drift the normal strain of the recorded velocity acting on the band (H-strain: the source is in
+   the velocity), or does the SL step on this velocity change |grad psi| differently from its strain (H-step: the
+   source is in the transport of a velocity that is rough on the grid scale)? Instrument: leiaReplaySLAdvection
+   -strainBudget (mode clean, 3542 steps; per step the binned s = n.grad(u).n and div(u) of the step's mean velocity,
+   side x distance x cos t, written to slStrainBudget.csv), evaluated by `workflow/scripts/strain_budget_eval.py`
+   (P0 and P2 per side, extrapolated to the zero set over 1.5 h to 4 h as for ln|grad psi|, integrated in time).
+   PRE-REGISTERED READ-OUT (2026-12-19, before the run):
+   - B0 (instrument): 3542 rows; no empty bin in the distance bins k = 2 ... 6 on either side. FAIL = not read.
+   - B1 (the first-order part): the budget's P2 per side follows the measured P2 of ln|grad psi| of the coupled run
+     at the 10 write times: RMS(budget - measured)/RMS(measured) at most 0.3 on each side. A failure says that the
+     SL step does not follow the strain law on this velocity even at first order (it favours H-step).
+   - B2 (the question): H-STRAIN if the budget's P0 on the water side at 25 ms lies within 30 % of the measured
+     -0.0164 (in [-0.0213, -0.0115]); H-STEP if its magnitude is below 0.005 or its sign is positive; between: both.
+   - Reported without a prediction: the air side, and the integral of the P0 of div(u) per side (a divergence of the
+     trace velocity at the interface enters the strain budget directly).
+   - How it could pass for the wrong reason: the band average at a fixed distance from the moving zero set is not
+     the material derivative; the difference is second order in the amplitude (a0 = 10 %) and is the same for the
+     measured ln|grad psi|, which uses the same bins and the same extrapolation.
 

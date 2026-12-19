@@ -40,8 +40,21 @@ Description
     into inflow and outflow) is ZERO: the replay is valid for a closed box,
     where the coupled flux on the walls is zero as well.
 
+    -strainBudget (2026-12-19, item 45): after every step, the normal strain
+    s = n.grad(u).n and div(u) of the step's mean velocity 0.5 (Unew + Uold) of
+    the pair that made psi^{n+1} (exact: the last pass), with n and the distance
+    d = psi/|grad psi| from the mean level set 0.5 (psi^n + psi^{n+1}), summed in
+    bins: side (d < 0 inside, d > 0 outside), distance |d| in 8 bins of h/2 from
+    h/2 to 4.5 h, cos(t) about (1 0 0) through -centre in 10 bins. The master
+    writes one row per step to slStrainBudget.csv (timeIndex, time, deltaT, h,
+    then sum_s, sum_div, count per bin). The sums are reduced on every rank.
+    D ln|grad psi|/Dt = -n.grad(u).n along the characteristics, so the time
+    integral of the binned strain is the change of ln|grad psi| that the
+    velocity field alone would make.
+
 Usage
-    leiaReplaySLAdvection -record <recorded case> -mode exact|final|clean [-parallel]
+    leiaReplaySLAdvection -record <recorded case> -mode exact|final|clean
+        [-strainBudget -centre "(x y z)"] [-parallel]
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
@@ -51,6 +64,7 @@ Usage
 #include "IFstream.H"
 #include "DynamicList.H"
 #include "OSspecific.H"
+#include "OFstream.H"
 
 using namespace Foam;
 
@@ -93,6 +107,8 @@ int main(int argc, char *argv[])
 {
     argList::addOption("mode", "word", "exact | final | clean (default exact)");
     argList::addOption("record", "dir", "the recorded case (absolute path)");
+    argList::addBoolOption("strainBudget", "write slStrainBudget.csv (item 45)");
+    argList::addOption("centre", "vector", "the drop centre for -strainBudget");
     #include "setRootCase.H"
     #include "createTime.H"
     #include "createDynamicFvMesh.H"
@@ -166,6 +182,63 @@ int main(int argc, char *argv[])
         }
         return recProc/recNames[best];
     };
+    // ---- the strain budget (item 45) ----
+    const bool doBudget = args.found("strainBudget");
+    const vector centre = args.getOrDefault<vector>("centre", Zero);
+    const label nDist = 8, nAng = 10, nBin = 2*nDist*nAng;
+    const scalar hMesh = 1.0/gMax(mesh.deltaCoeffs().primitiveField());
+    autoPtr<OFstream> budgetOs;
+    if (doBudget && Pstream::master())
+    {
+        budgetOs.reset(new OFstream(runTime.globalPath()/"slStrainBudget.csv"));
+        budgetOs() << "timeIndex,time,deltaT,h";
+        for (const word q : {"s", "div", "n"})
+        {
+            for (label b = 0; b < nBin; ++b) { budgetOs() << ',' << q << b; }
+        }
+        budgetOs() << nl;
+        budgetOs().precision(12);
+    }
+    // bin b = (side*nDist + k)*nAng + a; side 0 inside (d < 0), 1 outside
+    auto budget = [&](const volVectorField& Un, const volVectorField& Uo)
+    {
+        const volScalarField psiM(0.5*(psiN + psi));
+        const volVectorField gPsi(fvc::grad(psiM));
+        const volTensorField gU(fvc::grad(0.5*(Un + Uo)));
+        scalarField sS(nBin, Zero), sD(nBin, Zero), sN(nBin, Zero);
+        const vectorField& C = mesh.C().primitiveField();
+        forAll(C, c)
+        {
+            const scalar mg = mag(gPsi[c]);
+            if (mg < SMALL) { continue; }
+            const vector n = gPsi[c]/mg;
+            const scalar d = psiM[c]/mg;
+            const label k = label(std::floor((mag(d) - 0.5*hMesh)/(0.5*hMesh)));
+            if (k < 0 || k >= nDist) { continue; }
+            const vector r = C[c] - centre;
+            const scalar ct = r.x()/max(mag(r), VSMALL);
+            const label a = min(nAng - 1, max(label(0), label(std::floor(0.5*(ct + 1)*nAng))));
+            const label side = (d < 0) ? 0 : 1;
+            const label b = (side*nDist + k)*nAng + a;
+            sS[b] += n & (gU[c] & n);
+            sD[b] += tr(gU[c]);
+            sN[b] += 1;
+        }
+        reduce(sS, sumOp<scalarField>());     // collective: every rank calls it
+        reduce(sD, sumOp<scalarField>());
+        reduce(sN, sumOp<scalarField>());
+        if (budgetOs)
+        {
+            budgetOs() << runTime.timeIndex() << ',' << runTime.value() << ','
+                << runTime.deltaTValue() << ',' << hMesh;
+            for (const scalarField* f : {&sS, &sD, &sN})
+            {
+                for (const scalar v : *f) { budgetOs() << ',' << v; }
+            }
+            budgetOs() << nl;
+        }
+    };
+
     Info<< "leiaReplaySLAdvection: mode " << mode << ", " << calls.size()
         << " recorded advect calls" << nl << endl;
 
@@ -210,9 +283,9 @@ int main(int argc, char *argv[])
 
         const volVectorField Uold1(readU(c0.time, "slRecUold1"));
 
+        psiN == psi;
         if (mode == "exact")
         {
-            psiN == psi;
             for (label i = i0; i < i1; ++i)
             {
                 const recCall& c = calls[i];
@@ -225,6 +298,9 @@ int main(int argc, char *argv[])
                 if (c.oldSame || c.pass == 1)
                 {
                     slAdv->advect(psi, Unew, Uold1);
+                    slAdv->setDtScale(1.0);
+                    band->calc();
+                    if (doBudget && i == i1 - 1) { budget(Unew, Uold1); }
                 }
                 else
                 {
@@ -233,9 +309,10 @@ int main(int argc, char *argv[])
                         readU(c.time, "slRecUold" + Foam::name(c.pass))
                     );
                     slAdv->advect(psi, Unew, Uold);
+                    slAdv->setDtScale(1.0);
+                    band->calc();
+                    if (doBudget && i == i1 - 1) { budget(Unew, Uold); }
                 }
-                slAdv->setDtScale(1.0);
-                band->calc();
             }
         }
         else
@@ -255,14 +332,18 @@ int main(int argc, char *argv[])
                 );
                 slAdv->setDtScale(cl.dtScale);
                 slAdv->advect(psi, Unew, Uold);
+                slAdv->setDtScale(1.0);
+                band->calc();
+                if (doBudget) { budget(Unew, Uold); }
             }
             else
             {
                 slAdv->setDtScale(mode == "final" ? cl.dtScale : c0.dtScale);
                 slAdv->advect(psi, Unew, Uold1);
+                slAdv->setDtScale(1.0);
+                band->calc();
+                if (doBudget) { budget(Unew, Uold1); }
             }
-            slAdv->setDtScale(1.0);
-            band->calc();
         }
 
         runTime.write();
