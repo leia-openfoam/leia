@@ -11143,7 +11143,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    25 ms on 2026-12-18 20:02 UTC; screen_vector_eval.py): damping 11.92 1/s, excess over Lamb 6.92 1/s, period
    -4.79 % against Lamb, volume error 9.8e-4, |grad psi| band error 0.103. The per-cell ladder N_f = 60, 80, 104, 136,
    176, 224 is 44.2, 26.9, 20.0, 17.6, 14.83, 11.92 1/s; the observed order of the excess between 176 and 224 is 1.45.
-   The excess still falls at about first order; the period error grows with refinement.
+   The excess still falls, at about first order.
 32. **The Hessian interpolated at the foot point: PRE-REGISTERED** (2026-12-17, supervisor: "Do the C++
    implementation change and test that", on the theory note "Interpolate the Hessian at the interface",
    `C:\workspace\SLLS-Curvature\slls-curvature.tex`). New geometry fit `cubicLatticeHessianTrilinear`: the
