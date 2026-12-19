@@ -11685,7 +11685,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    falsified at 8 1/s or less) and Q3 (interFlow at most half of the per-cell rate) in the header of
    run_equal_mu_levelset.sh. No closed-form reference: the water part of Lamb's rate is 0.09 1/s, the air part is not
    derived.
-48. **The quadratic closest-point velocity extension on the recorded velocity: PRE-REGISTERED** (2026-12-19; supervisor:
+48. **The quadratic closest-point velocity extension on the recorded velocity: PRE-REGISTERED, MEASURED 2026-12-19 (X1 FALSIFIED)** (2026-12-19; supervisor:
    "yes, build the extension option into the replay / but the extension should also be higher order, not the PDE
    based extension ... we need consistency also between advection and navier stokes"). leiaReplaySLAdvection
    -extension: u_ext(c) = Q_c[u](x_c + delta_c), delta_c the closest point of the cell centre on the zero set of the
@@ -11705,4 +11705,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      a converged closest point beyond 6 h: the candidate filter psi/|grad psi| < 6 h admits, outside the quadratic
      sphere, cells up to a true distance of 7.3 h (DERIVED: about 6400 cells in that shell). X0 passes in substance;
      the wording of the criterion was mine.
+   - RESULT X1, X2 (MEASURED 2026-12-19, COMPLETED 11:50 UTC, 3544 steps, 8 ranks;
+     `docs/sl-amr/sl-amr-technical-report/data/tables/sl_extension_replay.txt`). X1 FALSIFIED: J_P2 at 2.5 ms +0.448
+     against -0.274 without the extension (ratio 1.63, opposite sign); water-side P0 at 25 ms +0.0376 against -0.0164
+     (ratio 2.3, opposite sign); air-side P0 -0.073 against +0.0023. X2 PASSES narrowly: m2 within 1.8 % of |m2(0)| of
+     the plain replay at the 10 write times. The extension makes the jump of ln|grad psi| larger, with the opposite sign,
+     as the closestPoint arm of item 36 did. Caveat: this replay ran the binary of c28c3caf, whose count of "band cells
+     without a converged closest point" (6640 per call) mixes non-converged cells with converged cells beyond the band.
+   - Assessment (HYPOTHESIS): every band cell evaluates ITS OWN velocity quadratic at its closest point; a cell inside
+     and a cell outside with the same interface point use two different fits, each across the interface, and the trace
+     velocity has a strong kink there (the tangential shear in the air is about mu_water/mu_air = 55 times the water's).
+     The extended velocity is then two-valued at the interface and jumps across the zero set, which shears psi on one
+     side against the other. An extension must be single-valued: one velocity per interface point, shared by every cell
+     whose closest point it is. The exact-solution gate X0 cannot see this (a smooth quadratic velocity has no kink).
+     Falsified: this per-cell evaluation; not the velocity extension as such.
 
