@@ -11563,4 +11563,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the steps) and a static gate psi = d exp(b P2) on the sphere for the per-cell error against 6 d b / R^2
      (DERIVED order of magnitude of the curvature that a cell at distance d reads from a tangential variation of
      ln|grad psi|). The recording is kept for the strain budget.
+44. **The static gate for the angular variation of |grad psi|: PRE-REGISTERED** (2026-12-19; supervisor: "yes, run
+   the static gate first, then the strain budget"). Question: the per-cell delivery evaluates each support cell's
+   own quadratic fit at its foot point, and every support cell lies within about 1.5 h of the zero set, so the value
+   that the force uses is computed from psi on both sides of the zero set; is it spoiled by the angular variation of
+   ln|grad psi| (the P2 part, up to 0.24 in the coupled run, item 43) or by its jump across the zero set, and by how
+   much? Gate: the rungs of qvCurvatureSphere (quadratic sphere, R/h = 4.8 to 19.2) with psi multiplied by
+   exp(b_in P2) inside and exp(c + b_out P2) outside, alpha unmodified (the zero set and the active faces do not
+   change); leiaTestMeanCurvature evaluates every delivery; the face error is projected on P2. Script and read-out
+   (C0, M1, M2, M3, DERIVED estimate C = e2 R^2/(b h) about 3) in the header of
+   `workflow/scripts/static_gradient_variation_gate.sh`; helpers `modify_psi_gradient_variation.py`,
+   `static_gradient_variation_eval.py`. The strain budget from the recording follows after this gate.
 
