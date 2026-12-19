@@ -11662,4 +11662,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    alpha by `alpha_m2_metric.py`, checked against the solver's m2 by `alpha_m2_gate_I0.sh`. Read-out I0, I1 and
    H-HISTORY (interFlow at N = 80 within 3 to 8 1/s; falsified at 15 1/s or more) in the header of the run script.
    The level-set reference at uniform N = 80: 26.93 1/s (qvDropOscN80Cell and the recorded run agree to 1e-5).
+   - I0 PASSES (MEASURED 2026-12-19, `docs/sl-amr/sl-amr-technical-report/data/tables/interflow_alpha_m2_gate_I0.txt`):
+     m2 from alpha agrees with the solver's m2 from psi within 1.4 % of |m2(0)| at the 10 write times.
+   - Two starts were LAUNCH FAILURES, not results: the level-set fvOption semiImplicitCapillaryForce (form off,
+     inert in the level-set runs) is unknown to interFlow, and interFlow reads maxCapillaryNum from controlDict. Both
+     fixed in the script (c785510f, e28dbc5d). The runs started 2026-12-19 about 09:20 UTC: N = 60 about 0.65 s per
+     step, N = 80 about 2 s, N = 104 about 5 s on 8 cores each.
 
