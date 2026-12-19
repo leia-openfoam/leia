@@ -40,6 +40,8 @@ cp -r "$S/constant" "$S/system" "$S/0.org" "$D/"
 rm -rf "$D/constant/polyMesh"
 cp "$D/constant/dynamicMeshDict.staticMesh" "$D/constant/dynamicMeshDict"
 cd "$D" || exit 1
+# the level-set fvOption semiImplicitCapillaryForce runs with form off (inert) and is unknown to interFlow
+[ -f system/fvOptions ] && mv system/fvOptions system/fvOptions.levelSet
 sed -i "s/^n_cells .*;/n_cells $N;/" system/blockMeshDict
 foamDictionary -entry numberOfSubdomains -set "$NP" system/decomposeParDict > /dev/null
 blockMesh > log.blockMesh 2>&1 || { echo "blockMesh failed"; exit 1; }
