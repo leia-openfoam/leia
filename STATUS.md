@@ -11653,7 +11653,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      |grad psi| at the zero set, and the 27-point fit of the SL step then interpolates across that kink, as the
      curvature fit does in item 44. The same kink would then spoil the transport (the P0 drift) and the curvature
      (the P2 error that grows with refinement).
-46. **interFlow on the same oscillating droplet: PRE-REGISTERED** (2026-12-19; supervisor: "Run interFlow on the same
+46. **interFlow on the same oscillating droplet: PRE-REGISTERED, MEASURED 2026-12-19 at N = 60 and 80 (H-HISTORY FALSIFIED)** (2026-12-19; supervisor: "Run interFlow on the same
    case and cross-compare on the FE machine"). TwoPhaseFlow 865555a, built in the OpenFOAM v2606 image on the FE host
    (plicRDF.C from upstream master; the contact-angle library not built). The case is built from qvDropOscN80CellRec:
    the same mesh dictionary (n_cells = N), fluids, initial ellipsoid (leiaSetFields), fvSchemes (BDF2, Gauss upwind),
@@ -11675,7 +11675,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      adaptive mesh), 4.27 (parallel surface, quadratic psi) and 6.94 1/s (parallel surface, signed distance); Lamb 5.0.
      interFlow exits with signal 6 after `End` (a dictionary destructor at library unload); the fields and the volume
      record were written before it. The pre-registered verdict is read at N = 80.
-47. **The equal-viscosity droplet: PRE-REGISTERED** (2026-12-19; supervisor: "Yes" to the equal-mu case at N = 80 with
+   - RESULT N = 80 (MEASURED 2026-12-19, COMPLETED 3544 steps, 356 samples; `docs/sl-amr/sl-amr-technical-report/data/
+     tables/interflow_osc_m2_ifOscN80.csv`): interFlow damps at 20.7 1/s, period +3.7 % against Lamb, liquid volume
+     constant to 1e-10. I1 PASSES (N = 60, 80 COMPLETED; N = 104 running). H-HISTORY FALSIFIED (20.7 >= 15): a
+     curvature from a distance field rebuilt from the interface at every step over-damps as well (Lamb 5.0; per cell
+     26.9 at the same mesh, time step and schemes). The excess over Lamb falls from 22.6 to 15.7 1/s between N = 60 and
+     80 (order 1.27). I was wrong that the memory of psi separates our per-cell delivery from RDF: both over-damp, and
+     the parallel surface (2.7 1/s, below Lamb) is the arm that differs. Upwind momentum convection is not the common
+     cause of the per-cell excess (item 13 of 2026-12-15: 26.9, 25.9, 27.5 1/s with upwind, limitedLinearV 1,
+     linearUpwind); for interFlow it was not varied.
+47. **The equal-viscosity droplet: PRE-REGISTERED, MEASURED 2026-12-19 (Q1, Q2 pass; Q3 fails)** (2026-12-19; supervisor: "Yes" to the equal-mu case at N = 80 with
    the per-cell delivery, the parallel surface and interFlow side by side). The water kinematic viscosity is set to
    1.8240e-8 m^2/s, so mu_water = 998.2 x 1.8240e-8 = 1.8207e-5 Pa s = mu_air: no viscosity jump, the density ratio
    unchanged. Arms on 8 ranks each, uniform N = 80, tree leia-amr-rp: per cell and parallel surface with equal
@@ -11685,6 +11694,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    falsified at 8 1/s or less) and Q3 (interFlow at most half of the per-cell rate) in the header of
    run_equal_mu_levelset.sh. No closed-form reference: the water part of Lamb's rate is 0.09 1/s, the air part is not
    derived.
+   RESULT (MEASURED 2026-12-19, all four COMPLETED 3544 steps, 8 ranks, tree leia-amr-rp; screen_vector_eval.py and
+   alpha_m2_metric.py; interFlow volume constant to 1e-10):
+   | arm | real viscosities | equal viscosities | change |
+   |---|---|---|---|
+   | per cell, quadratic psi | 26.93 | 21.79 (period -6.8 %) | -5.1 |
+   | parallel surface, quadratic psi | 2.70 (control) | -1.74 (period -3.2 %) | -4.4 |
+   | interFlow (RDF) | 20.68 | 18.65 (period +3.6 %) | -2.0 |
+   - Q1 PASSES: the control on 8 ranks gives 2.6966019 1/s, the 16-rank run 2.6966019 (equal to 1e-9).
+   - Q2 PASSES: the per-cell arm damps at 21.8 1/s without a viscosity jump; the over-damping does not need it.
+   - Q3 FAILS: interFlow damps at 18.65 1/s, not at most half of the per-cell rate (10.9).
+   - The level-set arms lose 5.1 and 4.4 1/s, close to the water part of Lamb's rate that the change removes (5.0 to
+     0.09 1/s); interFlow loses 2.0 1/s. The parallel surface turns to an energy GAIN (-1.74 1/s): its near-Lamb rate
+     with the real viscosities is the physical damping minus an anti-damping defect (item 31).
+   - Assessment (HYPOTHESIS): interFlow and the per-cell delivery share an excess damping of about 15 to 20 1/s at
+     N = 80 that does not depend on the viscosity jump or on the memory of psi; the parallel surface carries an
+     anti-damping of a few 1/s instead. What the two damping methods share is a curvature that is not constant along
+     the interface at the grid scale (RDF is first order and noisy; the per-cell value reads the jump); whether grid-scale
+     curvature noise drains energy from the mode is the next question.
 48. **The quadratic closest-point velocity extension on the recorded velocity: PRE-REGISTERED, MEASURED 2026-12-19 (X1 FALSIFIED)** (2026-12-19; supervisor:
    "yes, build the extension option into the replay / but the extension should also be higher order, not the PDE
    based extension ... we need consistency also between advection and navier stokes"). leiaReplaySLAdvection
