@@ -11669,4 +11669,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      inert in the level-set runs) is unknown to interFlow, and interFlow reads maxCapillaryNum from controlDict. Both
      fixed in the script (c785510f, e28dbc5d). The runs started 2026-12-19 about 09:20 UTC: N = 60 about 0.65 s per
      step, N = 80 about 2 s, N = 104 about 5 s on 8 cores each.
+47. **The equal-viscosity droplet: PRE-REGISTERED** (2026-12-19; supervisor: "Yes" to the equal-mu case at N = 80 with
+   the per-cell delivery, the parallel surface and interFlow side by side). The water kinematic viscosity is set to
+   1.8240e-8 m^2/s, so mu_water = 998.2 x 1.8240e-8 = 1.8207e-5 Pa s = mu_air: no viscosity jump, the density ratio
+   unchanged. Arms on 8 ranks each, uniform N = 80, tree leia-amr-rp: per cell and parallel surface with equal
+   viscosities (`workflow/scripts/run_equal_mu_levelset.sh` on copies of qvDropOscN80Cell and qvDropOscN80QuadPS), the
+   parallel surface with the real viscosities on 8 ranks (control), and interFlow with equal viscosities
+   (`run_interflow_oscillation.sh` with the water nu). Read-out Q1 (control within 1 %), Q2 (per cell at 15 1/s or more;
+   falsified at 8 1/s or less) and Q3 (interFlow at most half of the per-cell rate) in the header of
+   run_equal_mu_levelset.sh. No closed-form reference: the water part of Lamb's rate is 0.09 1/s, the air part is not
+   derived.
 

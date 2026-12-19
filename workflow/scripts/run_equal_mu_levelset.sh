@@ -1,0 +1,43 @@
+#!/bin/bash
+# THE EQUAL-VISCOSITY DROPLET, item 47 (2026-12-19, STATUS 11.49; supervisor: "Yes" to "pre-register and run this
+# equal-mu case at N = 80 (mu = mu_air in both phases, water nu set to 1.82e-8 m^2/s), with our per-cell delivery,
+# our parallel surface and interFlow side by side").
+#
+# A level-set arm: a copy of a rendered uniform N = 80 oscillating-droplet case (constant with the mesh, system,
+# 0.org, case_params.json), the water kinematic viscosity set to NU_WATER (unchanged if NU_WATER is "-"), 0 from 0.org
+# plus leiaSetFields -alphaName alpha.water (as the workflow does), decomposed on NP ranks, the coupled solver run to
+# 25 ms. With NU_WATER = 1.8240e-08 the water dynamic viscosity is 998.2 x 1.8240e-8 = 1.8207e-5 Pa s, equal to the
+# air (1.19 x 1.53e-5 = 1.8207e-5 Pa s): no viscosity jump at the interface, the density ratio unchanged.
+#
+# PRE-REGISTERED READ-OUT (2026-12-19, before the runs; the arms of item 47; the interFlow arm is
+# run_interflow_oscillation.sh with the same NU_WATER):
+#   Q1 (control) the parallel surface with the real viscosities on 8 ranks reproduces qvDropOscN80QuadPS (16 ranks)
+#      within 1 % in the damping rate (the per-cell pair 8 and 16 ranks agrees to 1e-5).
+#   Q2 the per-cell delivery with equal viscosities damps at 15 1/s or more (the over-damping does not need a
+#      viscosity jump). FALSIFIED if 8 1/s or less: the discretization of the viscosity jump is then implicated.
+#   Q3 interFlow with equal viscosities damps at most half of the per-cell rate with equal viscosities.
+#   Reported without a prediction: the parallel surface with equal viscosities, the periods, the volume errors. The
+#   physical damping is not known in closed form: the water part of Lamb's rate is 5 nu/R^2 = 0.09 1/s; the air part
+#   needs the two-fluid theory (Miller and Scriven 1968; Prosperetti 1980) and is not derived here.
+#
+# Run inside the image from the root of a leia tree with etc/leia-env.sh sourced:
+#   bash workflow/scripts/run_equal_mu_levelset.sh <source case dir> <out dir> <np> <nu water | ->
+set -u
+SRC=$1; D=$2; NP=$3; NUW=$4
+ROOT=$(pwd)
+rm -rf "$D"; mkdir -p "$D"
+cp -r "$SRC/constant" "$SRC/system" "$SRC/0.org" "$SRC/case_params.json" "$D/"
+cd "$D" || exit 1
+foamDictionary -entry numberOfSubdomains -set "$NP" system/decomposeParDict > /dev/null
+if [ "$NUW" != "-" ]; then
+    foamDictionary -entry water.nu -set "$NUW" constant/transportProperties > /dev/null
+fi
+echo "water nu: $(foamDictionary -entry water.nu -value constant/transportProperties)"
+rm -rf 0; cp -r 0.org 0
+leiaSetFields -alphaName alpha.water > log.leiaSetFields 2>&1 || { echo "leiaSetFields failed"; exit 1; }
+decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }
+mpirun --bind-to none -np "$NP" leiaSemiLagrangianLevelSetTwoPhaseFoam -parallel \
+    > log.leiaSemiLagrangianLevelSetTwoPhaseFoam 2>&1
+echo "solver rc=$?"
+bash "$ROOT/workflow/scripts/foam_log_state.sh" log.leiaSemiLagrangianLevelSetTwoPhaseFoam
+rm -rf processor*

@@ -30,9 +30,10 @@
 #   N_f; interFlow runs uniform), the period against Lamb, the volume error.
 #
 # Run inside the image from the root of a leia tree with etc/leia-env.sh sourced (leiaSetFields, interFlow on PATH):
-#   bash workflow/scripts/run_interflow_oscillation.sh <N> <deltaT> <np> <out dir>
+#   bash workflow/scripts/run_interflow_oscillation.sh <N> <deltaT> <np> <out dir> [<water nu>]
+# The optional water nu is the equal-viscosity arm of item 47 (run_equal_mu_levelset.sh has its read-out).
 set -u
-N=$1; DT=$2; NP=$3; D=$4
+N=$1; DT=$2; NP=$3; D=$4; NUW=${5:-}
 ROOT=$(pwd)
 S=$ROOT/studies/slAmr/qvDropOscN80CellRec/oscillatingDroplet3D_00000
 rm -rf "$D"; mkdir -p "$D"
@@ -43,6 +44,8 @@ cd "$D" || exit 1
 # the level-set fvOption semiImplicitCapillaryForce runs with form off (inert) and is unknown to interFlow
 [ -f system/fvOptions ] && mv system/fvOptions system/fvOptions.levelSet
 sed -i "s/^n_cells .*;/n_cells $N;/" system/blockMeshDict
+if [ -n "$NUW" ]; then foamDictionary -entry water.nu -set "$NUW" constant/transportProperties > /dev/null; fi
+echo "water nu: $(foamDictionary -entry water.nu -value constant/transportProperties)"
 foamDictionary -entry numberOfSubdomains -set "$NP" system/decomposeParDict > /dev/null
 blockMesh > log.blockMesh 2>&1 || { echo "blockMesh failed"; exit 1; }
 rm -rf 0; cp -r 0.org 0
