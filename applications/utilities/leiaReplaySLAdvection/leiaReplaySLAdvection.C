@@ -52,15 +52,29 @@ Description
     integral of the binned strain is the change of ln|grad psi| that the
     velocity field alone would make.
 
+    -extension (2026-12-19, item 48): every advect call uses the extended pair
+    u_ext(c) = Q_c[u](x_c + delta_c), with x_c + delta_c the closest point of
+    the cell centre on the zero set of the cell's own quadratic of psi^n (the
+    psi before the call) and Q_c the same 27-point quadratic fit
+    (cubicLatticeQuadraticWeightedLeastSquares) applied to each component of
+    the recorded trace velocity: constant along the normal by construction,
+    exact for a quadratic u (error O(h^3)), and equal to the trace velocity on
+    the zero set, so the interface moves as without the extension. Band:
+    |psi/|grad psi|| < extLayers h with a converged closest point; u elsewhere.
+    -extensionTest: the exact-solution gate of the same extension (a quadratic
+    psi of a sphere and a quadratic velocity), then exit.
+
 Usage
     leiaReplaySLAdvection -record <recorded case> -mode exact|final|clean
-        [-strainBudget -centre "(x y z)"] [-parallel]
+        [-strainBudget -centre "(x y z)"] [-extension [-extLayers 6]] [-parallel]
+    leiaReplaySLAdvection -extensionTest -centre "(x y z)" -radius R [-parallel]
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
 #include "dynamicFvMesh.H"
 #include "narrowBand.H"
 #include "slAdvection.H"
+#include "slReconstruction.H"
 #include "IFstream.H"
 #include "DynamicList.H"
 #include "OSspecific.H"
@@ -108,7 +122,11 @@ int main(int argc, char *argv[])
     argList::addOption("mode", "word", "exact | final | clean (default exact)");
     argList::addOption("record", "dir", "the recorded case (absolute path)");
     argList::addBoolOption("strainBudget", "write slStrainBudget.csv (item 45)");
-    argList::addOption("centre", "vector", "the drop centre for -strainBudget");
+    argList::addOption("centre", "vector", "the drop centre for -strainBudget and -extensionTest");
+    argList::addBoolOption("extension", "advect with the quadratic closest-point extension of the recorded pair (item 48)");
+    argList::addBoolOption("extensionTest", "exact-solution gate of the extension on the quadratic sphere, then exit");
+    argList::addOption("radius", "scalar", "sphere radius for -extensionTest");
+    argList::addOption("extLayers", "scalar", "extension band half-width in cells (default 6)");
     #include "setRootCase.H"
     #include "createTime.H"
     #include "createDynamicFvMesh.H"
@@ -137,6 +155,179 @@ int main(int argc, char *argv[])
     autoPtr<narrowBand> band = narrowBand::New(mesh, psi);
     band->calc();
     autoPtr<slAdvection> slAdv = slAdvection::New(mesh);
+
+    // ---- the quadratic closest-point velocity extension (item 48) ----
+    const bool doExt = args.found("extension") || args.found("extensionTest");
+    const scalar extLayers = args.getOrDefault<scalar>("extLayers", 6);
+    const scalar hExt = 1.0/gMax(mesh.deltaCoeffs().primitiveField());
+    if (args.found("extension") && args.found("strainBudget"))
+    {
+        FatalErrorInFunction << "-extension and -strainBudget are not combined"
+            << exit(FatalError);
+    }
+    autoPtr<slReconstruction> recPsi;
+    PtrList<slReconstruction> recU(3);
+    if (doExt)
+    {
+        const word fitType("cubicLatticeQuadraticWeightedLeastSquares");
+        recPsi = slReconstruction::New(mesh, fitType);
+        for (direction i = 0; i < 3; ++i)
+        {
+            recU.set(i, slReconstruction::New(mesh, fitType).ptr());
+        }
+    }
+    // The closest point x_c + delta on the zero set of cell c's own quadratic
+    // P(delta) = psi_c + g.delta + delta.H.delta/2 (recPsi updated on the same
+    // psi): alternate the projection onto P = 0 along grad P with the
+    // alignment of delta to grad P at the new point (the closest-point
+    // condition). Accepted if |P| < 1e-10 h |g|, the offset is parallel to the
+    // normal within 1e-8, and |delta| < (extLayers + 2) h.
+    auto footOffset = [&](const label c, const scalar psiC, vector& delta) -> bool
+    {
+        vector g; symmTensor H;
+        if (recPsi->fitDerivatives(c, g, H) < 2) { return false; }
+        const scalar mg2 = magSqr(g);
+        if (mg2 < VSMALL) { return false; }
+        delta = -psiC*g/mg2;
+        for (label it = 0; it < 200; ++it)
+        {
+            const vector gr = g + (H & delta);
+            const scalar P = psiC + (g & delta) + 0.5*(delta & (H & delta));
+            const scalar gr2 = magSqr(gr);
+            if (gr2 < VSMALL) { return false; }
+            vector dNew = delta - P*gr/gr2;
+            const vector grN = g + (H & dNew);
+            dNew = ((dNew & grN)/max(magSqr(grN), VSMALL))*grN;
+            const scalar step = mag(dNew - delta);
+            delta = dNew;
+            if (step < 1e-14*hExt) { break; }
+        }
+        const vector gr = g + (H & delta);
+        const scalar P = psiC + (g & delta) + 0.5*(delta & (H & delta));
+        const bool onSurface = mag(P) < 1e-10*hExt*mag(g);
+        const bool normal =
+            mag(delta) < 1e-12*hExt
+         || mag(delta ^ gr) < 1e-8*mag(delta)*mag(gr);
+        return onSurface && normal && mag(delta) < (extLayers + 2)*hExt;
+    };
+    // u_ext(c) = Q_c[u](x_c + delta_c) for the band cells |delta| < extLayers h
+    // with a converged closest point; u elsewhere. Q_c is the same quadratic
+    // fit, applied to each component of u. Exact for a quadratic u.
+    auto extend =
+        [&]
+        (
+            const volScalarField& psiF,
+            const volVectorField& U,
+            const word& nm,
+            boolList& inBand
+        )
+    {
+        recPsi->update(psiF);
+        const vectorField& C = mesh.C().primitiveField();
+        List<vector> delta(mesh.nCells(), Zero);
+        inBand.setSize(mesh.nCells());
+        inBand = false;
+        label nBand = 0, nFail = 0;
+        const volVectorField gPsi(fvc::grad(psiF));
+        forAll(C, c)
+        {
+            const scalar mg = mag(gPsi[c]);
+            if (mg < SMALL || mag(psiF[c])/mg > extLayers*hExt) { continue; }
+            vector d;
+            if (footOffset(c, psiF[c], d) && mag(d) < extLayers*hExt)
+            {
+                delta[c] = d; inBand[c] = true; ++nBand;
+            }
+            else { ++nFail; }
+        }
+        volVectorField Ue
+        (
+            IOobject(nm, runTime.timeName(), mesh,
+                     IOobject::NO_READ, IOobject::NO_WRITE,
+                     IOobject::NO_REGISTER),
+            U
+        );
+        for (direction i = 0; i < 3; ++i)
+        {
+            const volScalarField Ui(U.component(i));
+            recU[i].update(Ui);
+            vectorField& ue = Ue.primitiveFieldRef();
+            forAll(C, c)
+            {
+                if (!inBand[c]) { continue; }
+                ue[c][i] = recU[i].evaluateRaw(c, C[c] + delta[c]);
+            }
+        }
+        Ue.correctBoundaryConditions();
+        reduce(nBand, sumOp<label>());
+        reduce(nFail, sumOp<label>());
+        Info<< "extension " << nm << ": " << nBand << " band cells extended, "
+            << nFail << " band cells without a converged closest point" << endl;
+        return Ue;
+    };
+
+    if (args.found("extensionTest"))
+    {
+        // Exact-solution gate: psi = (|x - x0|^2 - R^2)/(2R) and a quadratic
+        // velocity; u_ext(c) must equal u(x0 + R (x_c - x0)/|x_c - x0|).
+        const vector x0 = args.get<vector>("centre");
+        const scalar R = args.get<scalar>("radius");
+        const vectorField& C = mesh.C().primitiveField();
+        volScalarField psiT("psiT", psi);
+        volVectorField UT
+        (
+            IOobject("UT", runTime.timeName(), mesh,
+                     IOobject::NO_READ, IOobject::NO_WRITE,
+                     IOobject::NO_REGISTER),
+            mesh, dimensionedVector(dimVelocity, Zero)
+        );
+        auto uExact = [&](const vector& x)
+        {
+            const vector r = (x - x0)/R;
+            return vector
+            (
+                0.1 + r.x()*r.x() + r.y()*r.z(),
+                -0.2 + r.y()*r.y() - r.x()*r.z() + 0.5*r.x(),
+                0.3 + r.x()*r.y() + r.z()*r.z() - 0.7*r.y()
+            );
+        };
+        forAll(C, c)
+        {
+            psiT[c] = (magSqr(C[c] - x0) - R*R)/(2*R);
+            UT[c] = uExact(C[c]);
+        }
+        forAll(psiT.boundaryField(), p)
+        {
+            const vectorField& Cf = mesh.C().boundaryField()[p];
+            forAll(Cf, f)
+            {
+                psiT.boundaryFieldRef()[p][f] = (magSqr(Cf[f] - x0) - R*R)/(2*R);
+                UT.boundaryFieldRef()[p][f] = uExact(Cf[f]);
+            }
+        }
+        psiT.correctBoundaryConditions();
+        UT.correctBoundaryConditions();
+        boolList inBandT;
+        const volVectorField Ue(extend(psiT, UT, "UText", inBandT));
+        scalar eMax = 0, e2 = 0, uMax = 0; label n = 0;
+        forAll(C, c)
+        {
+            if (!inBandT[c]) { continue; }
+            const vector r = C[c] - x0;
+            const vector ue = uExact(x0 + R*r/max(mag(r), VSMALL));
+            const scalar e = mag(Ue[c] - ue);
+            eMax = max(eMax, e); e2 += e*e; ++n;
+            uMax = max(uMax, mag(ue));
+        }
+        reduce(eMax, maxOp<scalar>());
+        reduce(e2, sumOp<scalar>());
+        reduce(n, sumOp<label>());
+        reduce(uMax, maxOp<scalar>());
+        Info<< "extensionTest: " << n << " band cells, relative error L2 "
+            << Foam::sqrt(e2/max(n, 1))/uMax << ", largest " << eMax/uMax << endl;
+        Info<< "End" << endl;
+        return 0;
+    }
 
     const fileName recDir = args.get<fileName>("record");
     if (!recDir.isAbsolute())
@@ -264,6 +455,19 @@ int main(int argc, char *argv[])
         );
     };
 
+    auto advectPair = [&](const volVectorField& Un, const volVectorField& Uo)
+    {
+        if (!doExt)
+        {
+            slAdv->advect(psi, Un, Uo);
+            return;
+        }
+        boolList inBandN, inBandO;
+        const volVectorField UnE(extend(psi, Un, "UnewExt", inBandN));
+        const volVectorField UoE(extend(psi, Uo, "UoldExt", inBandO));
+        slAdv->advect(psi, UnE, UoE);
+    };
+
     for (label g = 0; g + 1 < first.size(); ++g)
     {
         const label i0 = first[g];
@@ -297,7 +501,7 @@ int main(int argc, char *argv[])
                 slAdv->setDtScale(c.dtScale);
                 if (c.oldSame || c.pass == 1)
                 {
-                    slAdv->advect(psi, Unew, Uold1);
+                    advectPair(Unew, Uold1);
                     slAdv->setDtScale(1.0);
                     band->calc();
                     if (doBudget && i == i1 - 1) { budget(Unew, Uold1); }
@@ -308,7 +512,7 @@ int main(int argc, char *argv[])
                     (
                         readU(c.time, "slRecUold" + Foam::name(c.pass))
                     );
-                    slAdv->advect(psi, Unew, Uold);
+                    advectPair(Unew, Uold);
                     slAdv->setDtScale(1.0);
                     band->calc();
                     if (doBudget && i == i1 - 1) { budget(Unew, Uold); }
@@ -331,7 +535,7 @@ int main(int argc, char *argv[])
                     readU(cl.time, "slRecUold" + Foam::name(cl.pass))
                 );
                 slAdv->setDtScale(cl.dtScale);
-                slAdv->advect(psi, Unew, Uold);
+                advectPair(Unew, Uold);
                 slAdv->setDtScale(1.0);
                 band->calc();
                 if (doBudget) { budget(Unew, Uold); }
@@ -339,7 +543,7 @@ int main(int argc, char *argv[])
             else
             {
                 slAdv->setDtScale(mode == "final" ? cl.dtScale : c0.dtScale);
-                slAdv->advect(psi, Unew, Uold1);
+                advectPair(Unew, Uold1);
                 slAdv->setDtScale(1.0);
                 band->calc();
                 if (doBudget) { budget(Unew, Uold1); }

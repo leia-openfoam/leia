@@ -8,7 +8,7 @@ sin(theta) = y/|r|, r measured from the drop centre. This script does the same w
 psi, on a uniform hexahedral mesh (the neighbours along x, y and z are the internal faces). The period and the
 damping rate come from osc_period_damping of make_gate_summary.py, the function the level-set read-out uses.
 
-Usage: alpha_m2_metric.py <case> --centre x y z --radius R [--csv-out file] [--solver-csv file]
+Usage: alpha_m2_metric.py <case> --centre x y z --radius R [--csv-out file] [--solver-csv file] [--field psi]
   <case>: reconstructed case with <time>/alpha.water (ascii) and 0/C (postProcess -func writeCellCentres).
   --solver-csv: a level-set solver CSV (TIME, m2CosCoefficient) to compare at the common times (gate I0).
 """
@@ -43,6 +43,7 @@ ap.add_argument("--centre", nargs=3, type=float, required=True)
 ap.add_argument("--radius", type=float, required=True)
 ap.add_argument("--csv-out")
 ap.add_argument("--solver-csv")
+ap.add_argument("--field", default="alpha.water", help="alpha.water (f = 0.5 - alpha) or psi (f = psi)")
 a = ap.parse_args()
 c0, R = np.array(a.centre), a.radius
 
@@ -90,13 +91,13 @@ for d in os.listdir(a.case):
         t = float(d)
     except ValueError:
         continue
-    if os.path.exists(os.path.join(a.case, d, "alpha.water")):
+    if os.path.exists(os.path.join(a.case, d, a.field)):
         times.append((t, d))
 times.sort()
 rows = []
 for t, d in times:
-    alpha = read_internal(os.path.join(a.case, d, "alpha.water"))
-    m2, k = m2_of(0.5 - alpha)
+    v = read_internal(os.path.join(a.case, d, a.field))
+    m2, k = m2_of(v if a.field == "psi" else 0.5 - v)
     rows.append({"TIME": t, "m2CosCoefficient": m2, "crossings": k})
 if a.csv_out:
     with open(a.csv_out, "w") as fo:

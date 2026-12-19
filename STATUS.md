@@ -11685,4 +11685,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    falsified at 8 1/s or less) and Q3 (interFlow at most half of the per-cell rate) in the header of
    run_equal_mu_levelset.sh. No closed-form reference: the water part of Lamb's rate is 0.09 1/s, the air part is not
    derived.
+48. **The quadratic closest-point velocity extension on the recorded velocity: PRE-REGISTERED** (2026-12-19; supervisor:
+   "yes, build the extension option into the replay / but the extension should also be higher order, not the PDE
+   based extension ... we need consistency also between advection and navier stokes"). leiaReplaySLAdvection
+   -extension: u_ext(c) = Q_c[u](x_c + delta_c), delta_c the closest point of the cell centre on the zero set of the
+   cell's own quadratic of psi^n (alternating projection and normal alignment), Q_c the 27-point quadratic fit
+   (cubicLatticeQuadraticWeightedLeastSquares, the interior operator of the production fit) applied to each component
+   of the recorded trace velocity; exact for a quadratic u; band |psi/|grad psi|| < 6 h; equal to the trace velocity on
+   the zero set (consistency with the momentum equation). The earlier closestPoint class (2026-09-27, order 1.38)
+   located the foot point and sampled u by cell-point (linear) interpolation; this one uses the quadratic fits for
+   both. A diagnostic of the replay utility only, no library change. Script and read-out (X0 exact-solution gate, X1
+   jump and drift at most 0.2 of the plain replay, falsified above 0.5; X2 zero set within 2 % of |m2(0)|):
+   `workflow/scripts/run_sl_extension_replay.sh`.
 
