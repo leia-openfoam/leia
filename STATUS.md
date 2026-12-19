@@ -11563,7 +11563,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the steps) and a static gate psi = d exp(b P2) on the sphere for the per-cell error against 6 d b / R^2
      (DERIVED order of magnitude of the curvature that a cell at distance d reads from a tangential variation of
      ln|grad psi|). The recording is kept for the strain budget.
-44. **The static gate for the angular variation of |grad psi|: PRE-REGISTERED** (2026-12-19; supervisor: "yes, run
+44. **The static gate for the angular variation of |grad psi|: PRE-REGISTERED, MEASURED 2026-12-19 (the jump of |grad psi| across the zero set gives a curvature error that grows with refinement)** (2026-12-19; supervisor: "yes, run
    the static gate first, then the strain budget"). Question: the per-cell delivery evaluates each support cell's
    own quadratic fit at its foot point, and every support cell lies within about 1.5 h of the zero set, so the value
    that the force uses is computed from psi on both sides of the zero set; is it spoiled by the angular variation of
@@ -11574,6 +11574,42 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    (C0, M1, M2, M3, DERIVED estimate C = e2 R^2/(b h) about 3) in the header of
    `workflow/scripts/static_gradient_variation_gate.sh`; helpers `modify_psi_gradient_variation.py`,
    `static_gradient_variation_eval.py`. The strain budget from the recording follows after this gate.
+   RESULT (MEASURED 2026-12-19, FE host, tree leia-amr-rp, test binary of 2026-12-18; 40 serial jobs, all rc 0;
+   output `docs/sl-amr/sl-amr-technical-report/data/tables/static_gradient_variation.txt`; the active faces are the
+   same in all ten arms on every rung: 1608, 3852, 9984, 26751). Relative L2 with the force weight, e2 = the P2 part
+   of the face error, rel400 = e2 against the restoring curvature of a 10 % l = 2 mode; per cell (parallel surface
+   in brackets) at N = 32, 50, 80, 128 (R/h = 4.8, 7.5, 12.0, 19.2):
+   | arm | L2 | observed L2 order (50-80, 80-128) | rel400 at N = 80, 128 |
+   |---|---|---|---|
+   | ctrl | 3.6e-12 ... 8.2e-12 | round-off | 0 |
+   | s20 (exp(0.2 P2) both sides) | 1.85e-2, 1.23e-2, 7.69e-3, 4.78e-3 | +1.00, +1.01 | +0.003, +0.001 (-0.001, -0.001) |
+   | o20 (outside only) | 1.51e-2, 1.74e-2, 2.85e-2, 4.43e-2 | -1.05, -0.94 | +0.076, +0.195 (+0.080, +0.194) |
+   | i20 (inside only) | 2.62e-2, 2.49e-2, 3.16e-2, 4.57e-2 | -0.51, -0.78 | -0.070, -0.191 (-0.084, -0.198) |
+   | cpl (+0.08 in, -0.19 out) | 2.34e-2, 2.62e-2, 3.98e-2, 6.05e-2 | -0.89, -0.89 | -0.098, -0.258 (-0.118, -0.270) |
+   | k02 (jump J = 0.02) | 3.88e-3, 5.24e-3, 7.72e-3, 1.16e-2 | -0.83, -0.87 | 0 (uniform bias e0 0.054, 0.088 1/length) |
+   | k20 (jump J = 0.2) | 3.87e-2, 5.24e-2, 7.72e-2, 1.16e-1 | -0.82, -0.87 | 0 (e0 0.55, 0.90) |
+   - C0 PASSES (control at round-off).
+   - M1 PASSES: e2(o20)/e2(o10) = 2.003 at N = 80 and 2.003 at N = 128.
+   - M2 FAILS AS WRITTEN, in a direction that neither pre-registered mechanism predicted: the error of o20 does not
+     converge; |e2| grows by 2.55 from N = 80 to 128 (order -1.99) and changes sign between N = 50 and 80; the L2 grows
+     at order -1. I was wrong about the mechanism: I derived a first-order reading of non-parallel level sets at the
+     distance of the support cell. The symmetric arms (the same smooth variation on both sides, no jump) are the test
+     of that mechanism, and their error is small (rel400 at most 0.008) and converges at order 1.00. What gives the
+     large error is the JUMP of ln|grad psi| across the zero set: the 27-point fit of a support cell straddles the
+     zero set and fits a quadratic to a kinked psi. A uniform jump (k02, k20) gives a uniform bias proportional to
+     J/h (e0 grows at order -1, no P2 part); a jump that varies along the interface (o, i, cpl) gives a P2 error
+     that grows with refinement.
+   - M3 SUPPORTED: |C| = 1.84 and 7.48 for o20 at N = 80 and 128 (rel400 0.076 and 0.195). For the jump of the
+     coupled run at 2.5 ms (cpl) the P2 error is 9.8 % of the restoring curvature at N = 80 and 25.8 % at N = 128.
+   - The parallel surface has the same error within 20 % in every arm: the jump spoils both deliveries alike, so
+     this gate does not explain why the per-cell delivery damps and the parallel surface does not.
+   - Assessment (DERIVED, continuum): in the viscous flow the velocity is continuous across the interface, so its
+     tangential derivatives are continuous and, by div u = 0, so is n.grad(u).n; no jump of ln|grad psi| develops.
+     The inviscid limit has the jump (5 Delta m2/R, item 36). The Stokes layer of the water (0.051 mm) is about h at
+     N_f = 80 (0.075 mm), so the discrete velocity carries a large part of the inviscid jump (the measured P2 jump is 0.3
+     to 0.6 of the inviscid prediction, item 43 table). HYPOTHESIS: the jump plus the 27-point fit across it is the
+     curvature error behind the over-damping; open: its phase against the motion, and why the parallel surface
+     does not damp with the same static error.
 45. **The strain budget of the recorded droplet: PRE-REGISTERED** (2026-12-19; supervisor: "yes, run the static gate
    first, then the strain budget"). Item 43 showed that the recorded velocity field carries the water-side drift of
    ln|grad psi|; items 41 and 42 showed that the SL step on smooth exact fields follows D ln|grad psi|/Dt = -n.grad(u).n.

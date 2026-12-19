@@ -19,7 +19,8 @@ import numpy as np
 
 ND, NA = 8, 10
 rows = list(csv.reader(open(sys.argv[1])))
-head, data = rows[0], np.array(rows[1:], dtype=float)
+head = rows[0]
+data = np.array([r for r in rows[1:] if len(r) == len(head)], dtype=float)   # a row being written is incomplete
 nb = 2*ND*NA
 t, dt, h = data[:, 1], data[:, 2], data[:, 3]
 S = data[:, 4:4 + nb].reshape(-1, 2, ND, NA)
