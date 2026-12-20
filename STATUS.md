@@ -11922,4 +11922,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      9.6 mm box) damp at 4.3 1/s with a viscous work that matches the theory and a convective work near zero.
    - interFlow RDF at N = 104 (item 46, MEASURED, COMPLETED): 7.42 1/s, period +3.7 %, six zero crossings; the ladder
      27.6, 20.7, 7.4 1/s at N = 60, 80, 104 is not regular. Not examined further.
+51. **The face viscosity at the interface of the oscillating droplet: PRE-REGISTERED** (2026-12-20; follows the
+   regional split of item 50: the interface cells dissipate 5.1 1/s in the per-cell run).
+   - HYPOTHESIS H-MU: the excess is the shear between the two fluids carried across the interface cells with the
+     arithmetic face viscosity (`geo_lin`: 14 to 27 times the air viscosity on the faces of an interface cell). Across
+     a face whose normal is the interface normal the two fluids are in series, and the harmonic mean is the consistent
+     face viscosity for the tangential shear.
+   - Arms (tree leia-amr-rp, copies of the static uniform qvDropOscN80CellRec, per-cell delivery, the budget fields
+     written; one variable: `levelSet.massFlux.viscosityFaceModel`; baseline keOscN80CellStatic, geo_lin, 26.934 1/s):
+     M1 `muOscN80CellGeoBlend` geo_blend (harmonic along the interface normal, arithmetic along the tangent; 16 ranks),
+     M2 `muOscN80CellGeoHarm` geo_harm (8 ranks), M3 `muOscN80CellAlgLin` alg_lin (the 2D default; 8 ranks).
+   - PRE-REGISTERED READ-OUT: P1 with geo_blend the dissipation rate of the interface cells falls from 5.1 to below
+     2.0 1/s and the damping rate falls by at least 3 1/s (to 23.9 1/s or less). FALSIFIED if the damping rate changes
+     by less than 1 1/s or the interface-cell dissipation stays above 4 1/s: the excess is then not set by the face
+     viscosity. P2 geo_harm lowers the interface-cell dissipation at least as much as geo_blend. P3 (reported, no
+     prediction): alg_lin; the water dissipation (5.6 1/s), the capillary-pressure work and the convective work of
+     each arm; the spurious-current level is not available on this case. Wrong-reason check: a lower damping with a
+     HIGHER kinetic energy in the air or a growing parasitic velocity is no gain; the regional kinetic energy is read.
 
