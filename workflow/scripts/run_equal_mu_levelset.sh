@@ -47,6 +47,24 @@ fi
 foamDictionary -entry levelSet.recordAdvection -value system/fvSolution > /dev/null 2>&1 && \
     foamDictionary -entry levelSet.recordAdvection -set false system/fvSolution > /dev/null
 echo "curvature extension: $(foamDictionary -entry levelSet.curvatureExtension.type -value system/fvSolution 2>/dev/null); face curvature source: $(foamDictionary -entry levelSet.surfaceTensionForce.faceCurvatureSource -value system/fvSolution 2>/dev/null); recordAdvection: $(foamDictionary -entry levelSet.recordAdvection -value system/fvSolution 2>/dev/null)"
+# item 50 (2026-12-20): the wall arms. U_WALL sets the velocity condition of every wall patch (0.org/U, in place of
+# noSlip). BOX_CELLS = n rebuilds the base mesh as a cube of n base cells per edge with the SAME base cell size, and
+# shifts it so that the droplet centre and the base cells around the droplet stay where they are (the dictionaries
+# that name the centre are unchanged).
+if [ -n "${U_WALL:-}" ]; then
+    sed -i "s/^\(\s*type\s*\)noSlip;/\1${U_WALL};/" 0.org/U
+fi
+echo "U wall types: $(sed -n '/boundaryField/,$p' 0.org/U | grep -w type | tr -s ' ' | tr '\n' ' ')"
+if [ -n "${BOX_CELLS:-}" ]; then
+    n0=$(sed -n 's/^n_cells\s*\([0-9]*\);.*/\1/p' system/blockMeshDict)
+    L0=$(sed -n 's/^domain\s*\([0-9.eE+-]*\);.*/\1/p' system/blockMeshDict)
+    L=$(python3 -c "print(repr($L0*$BOX_CELLS/$n0))"); SH=$(python3 -c "print(repr(-($L0*$BOX_CELLS/$n0-$L0)/2))")
+    sed -i "s/^n_cells\s*[0-9]*;/n_cells $BOX_CELLS;/; s/^domain\s*[0-9.eE+-]*;/domain  $L;/" system/blockMeshDict
+    blockMesh > log.blockMesh 2>&1 || { echo "blockMesh failed"; exit 1; }
+    transformPoints -translate "($SH $SH $SH)" > log.transformPoints 2>&1 || { echo "transformPoints failed"; exit 1; }
+    checkMesh > log.checkMesh 2>&1
+    echo "box: base cells $n0 -> $BOX_CELLS, edge $L0 -> $L m, shift $SH m; $(grep -m1 'cells:' log.checkMesh | tr -s ' '); $(grep 'bounding box' log.checkMesh | tr -s ' ')"
+fi
 rm -rf 0; cp -r 0.org 0
 leiaSetFields -alphaName alpha.water > log.leiaSetFields 2>&1 || { echo "leiaSetFields failed"; exit 1; }
 decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }

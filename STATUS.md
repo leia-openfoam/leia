@@ -11829,4 +11829,42 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      and size set by the curvature delivery. A capillary force that is the variational derivative of the discrete
      surface energy (f = -sigma dA_h/dpsi, CLAUDE.md "No filtering in the production method") makes W_cap zero by
      construction; that is the route the budget points to. HYPOTHESIS until built and measured.
+50. **The walls of the oscillating-droplet case, and the split of the capillary-pressure work: PRE-REGISTERED**
+   (2026-12-20; supervisor: "If we have no-slip, are we not dissipating energy there? If the walls are not far enough
+   away, won't this impact droplet oscillation?", and "Yes, and gather data, then try to find the reason for the
+   dissipation and suggest solutions").
+   - Setup difference found (MEASURED from the case files and from arXiv 2212.02904, section 3.3.6): the benchmark of
+     Lippert, Tolle, Doerr and Maric uses slip walls and a box edge of 10 R; this case uses noSlip on all six walls and a
+     box edge of 6 R (the nearest wall is 2 R from the interface).
+   - Reference (DERIVED, the low-viscosity two-fluid formula of Miller and Scriven 1968 as used by Marston 1980 and
+     Prosperetti 1980, written from memory and NOT yet checked against the papers): for l = 2, water in air, R = 1 mm,
+     the decay rate is 0.38 1/s (boundary-layer term) + 5.01 1/s (bulk term) = 5.39 1/s; Lamb's rate with the water
+     alone is 4.99 1/s. The air adds 8 %.
+   - DERIVED estimates before the runs: the l = 2 velocity at the nearest wall is (1/3)^4 = 1.2 % of the interface
+     velocity; the dissipation in the air layer on a noSlip wall is about 3e-3 of the dissipation in the water; the
+     confinement changes the frequency by about (R/L)^5 = 0.4 %.
+   - Arms (tree leia-amr-rp, `run_equal_mu_levelset.sh` with the new switches U_WALL and BOX_CELLS; one variable each;
+     baseline: the adaptive per-cell run qvDropOscN80Cell, 26.9340 1/s):
+     W1 `wallOscN80CellSlip`: U `slip` on all walls.
+     W2 `wallOscN80CellBox12`: noSlip, a cube of 40 base cells (12 mm, edge 12 R) with the same base cell size 0.3 mm
+     and the same finest cell size 0.075 mm, shifted so that the droplet and the cells around it stay in place.
+   - PRE-REGISTERED READ-OUT:
+     W-a each arm changes the damping rate by less than 1 1/s and the period by less than 0.5 %. FALSIFIED if an arm
+     changes the damping rate by more than 3 1/s: the walls then carry a relevant part of the excess, the earlier
+     comparisons stay valid as comparisons (all arms shared the box), and the reference rate needs the wall term.
+     W-b (wrong-reason check) each arm's log shows the intended setup: the U wall type, the bounding box, the cell count.
+   - The split of W_cap + W_press (new columns of `leiaKineticEnergyBudget`, on the four runs of item 49, no new run):
+     P_sigma,face = sigma sum_f kappa_f phi_f (alpha_N - alpha_P) is the capillary power on the FACE FLUX; with
+     div(phi) = 0 the face pressure power sum_f phi_f (p_N - p_P) is zero. The cell-based W_cap + W_press then splits into
+     (i) W_sigma,face + Delta E_s: the curvature is not the derivative of the surface energy that the transport changes;
+     (ii) the rest: the cell velocity and the face flux are different fields in the collocated arrangement.
+     Also: the P2 moment of the delivered face curvature, k2(t), the quadrupole shape amplitude eps(t) from alpha and
+     the P2 moment of the normal face velocity; the regression k2 = c0 + ca eps + cv deps/dt. Linear theory: ca = 4/R
+     (per unit eps), and a velocity-proportional part cv adds the damping rate omega^2 R cv/8.
+     PRE-REGISTERED: S1 the face pressure power is below 1 % of |P_sigma,face| (the check of the identity).
+     S2 part (i) carries at least 2/3 of the difference of W_cap + W_press between per cell and the parallel surface
+     (HYPOTHESIS H-CURV: the delivery error has a part in phase with the normal velocity). FALSIFIED if part (ii)
+     carries more than 2/3: the carrier is then the collocated coupling of force and pressure, not the curvature value.
+     S3 the measured cv of each run gives a rate omega^2 R cv/8 within 30 % of that run's excess of W_cap + W_press
+     expressed as a rate. A failure of S3 with a pass of S2 means the error is not in the l = 2 moment.
 
