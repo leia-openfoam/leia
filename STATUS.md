@@ -11867,4 +11867,59 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      carries more than 2/3: the carrier is then the collocated coupling of force and pressure, not the curvature value.
      S3 the measured cv of each run gives a rate omega^2 R cv/8 within 30 % of that run's excess of W_cap + W_press
      expressed as a rate. A failure of S3 with a pass of S2 means the error is not in the l = 2 moment.
+   INTERIM RESULT of the split (MEASURED 2026-12-20, FE host, tree leia-amr-rp, the per-cell static run and the two
+   interFlow runs of item 49; the parallel-surface run did not write its curvature and runs again with the cell field
+   kappa written, `keOscN80QuadPSStaticK`; table `docs/sl-amr/sl-amr-technical-report/data/tables/ke_split_N80.txt`,
+   script `workflow/scripts/ke_split_eval.py`, the budget CSVs `ke_budget_N80_{cell,rdf,hf}.csv` with the new columns,
+   the old columns equal at tolerance 0):
+   - CORRECTION of item 49. The diffuse area sigma sum |grad alpha| V is not accurate enough for the change of the
+     surface energy: the area excess of the 10 % mode is 0.36 % of the area. On the heightFunction run it gives
+     dE_s = -1.16e-9 J where the l = 2 moment gives -1.5e-9 J or more. I was wrong to read W_cap + W_press of item 49 as
+     measured to the digits given: its values contain this error (several 1e-10 J). The split now uses a window between
+     two zero crossings of the shape amplitude eps (2.3 to 21.7 ms or 23.8 ms), where the surface-energy excess is zero
+     and no area measure enters: dE_k = W_visc + W_conv + W_mass + W_sigma + W_press, closed to 0.1 to 0.9 % of dE_k.
+     A Basilisk session of the supervisor found the same defect with the PLIC area (0.2 to 0.5 % of the area), relayed
+     2026-12-20. The order of item 49 holds (per cell a sink, heightFunction a source); the sizes change.
+   - Rates gamma_x = -W_x/(4 int E_k dt) in 1/s (their sum is the decay rate of E_k at the crossings; reference
+     5.39 1/s, the two-fluid formula above):
+     | run | sum | viscous | convection | capillary + pressure on the cell velocity | of it: face flux (i) | cell minus face (ii) |
+     |---|---|---|---|---|---|---|
+     | per cell | 27.2 | 11.9 | 4.7 | +10.7 | +6.9 | +3.8 |
+     | interFlow RDF | 14.9 | 10.1 | 2.8 | +1.9 | -3.1 | +5.0 |
+     | interFlow heightFunction | 13.6 | 12.0 | 3.4 | -2.0 | -7.2 | +5.2 |
+     (The decay rate of E_k at the crossings of the RDF run is 15.4 1/s; the rate 20.68 1/s of item 46 is the fit of the
+     amplitude of alpha's mode 2. The two measures differ for this run; open.)
+   - S1 PASSES: the face pressure power is 2e-8 to 7e-8 of the face capillary power; the interpolated sums equal the
+     cell sums to 4e-13.
+   - S2 against the heightFunction run (the pre-registered reference, the parallel surface, is not available yet):
+     part (i) carries 1.26 of the difference of the capillary-pressure work between per cell and heightFunction, and
+     1.16 between RDF and heightFunction; part (ii) is a sink of 3.8 to 5.2 1/s in all three runs. DERIVED: the flux has
+     the term rAU_f F_f of the face force F_f itself, so (i) holds a positive work of the force on its own flux and (ii)
+     removes it for the cell velocity; the two parts are not independent and their sum is the quantity to read.
+   - S3 FAILS: the velocity-proportional part of the l = 2 moment of the delivered curvature gives omega0^2 cv/8 =
+     -2.9 1/s (per cell), +4.2 (RDF), +1.1 (heightFunction); the per-cell sink of 10.7 1/s is not in the l = 2 moment.
+     The stiffness of the moment agrees with the period: ca = 4.74 (per cell, period -4.4 %), 3.61 (RDF, +6.3 %),
+     3.95 (heightFunction, +1.6 %), theory 4. The face-flux work of the smooth part of the curvature (the fit with
+     P0, P2, P4) is -3.7 1/s for per cell (a source); the rest of the curvature, its grid-scale part (rms 2.3 % of
+     kappa; RDF 1.5 %, heightFunction 0.8 %), is a sink of 10.6 1/s. Per half period this sink is irregular
+     (+17.3, +3.1, -0.4, +9.3, -0.9 1/s for part (i)); the source of the heightFunction run is regular (-5.7 to -9.1).
+   - NEW, not pre-registered (MEASURED): the viscous dissipation 2 mu D:D by region, as rates in 1/s:
+     | run | water (alpha >= 0.99) | interface cells | air within 1.3 R | air beyond |
+     |---|---|---|---|---|
+     | per cell | 5.6 | 5.1 | 0.26 | 0.09 |
+     | interFlow RDF | 4.7 | 2.8 | 0.38 | 0.20 |
+     | interFlow heightFunction | 4.7 | 3.7 | 0.48 | 0.21 |
+     The water carries Lamb's rate (5.0). The one layer of interface cells adds 2.8 to 5.1 1/s where the two-fluid theory
+     has 0.4 for the air boundary layer; per half period this part is proportional to the mode energy (3.4 to 4.0 for
+     heightFunction, 4.3 to 6.2 for per cell), so it belongs to the mode flow and is not a constant parasitic power.
+     HYPOTHESIS: the tangential velocities of the two fluids differ at the interface (potential flow: by 5/3 of the
+     water's tangential velocity); the one-field velocity carries this difference across the interface cells, where the
+     arithmetic viscosity is 14 to 27 times the air's. The convection term (Gauss upwind) is a sink of 2.8 to 4.7 1/s
+     in all three; in the continuum it is zero.
+   - DERIVED from the table: with a capillary force that does no net work, the three other sinks give 15 to 17 1/s at
+     N = 80 in this discretization; the heightFunction run reaches 13.6 1/s with a capillary source of 2 1/s. The
+     Basilisk runs of the supervisor's other session (relayed, not run here: uniform grid, R/h = 13.3, slip walls,
+     9.6 mm box) damp at 4.3 1/s with a viscous work that matches the theory and a convective work near zero.
+   - interFlow RDF at N = 104 (item 46, MEASURED, COMPLETED): 7.42 1/s, period +3.7 %, six zero crossings; the ladder
+     27.6, 20.7, 7.4 1/s at N = 60, 80, 104 is not regular. Not examined further.
 

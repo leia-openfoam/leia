@@ -68,10 +68,10 @@ fi
 rm -rf 0; cp -r 0.org 0
 leiaSetFields -alphaName alpha.water > log.leiaSetFields 2>&1 || { echo "leiaSetFields failed"; exit 1; }
 decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }
-if [ "${KE_FIELDS:-0}" = 1 ]; then    # item 49: the fields of leiaKineticEnergyBudget every 20 steps
+if [ "${KE_FIELDS:-0}" = 1 ]; then    # item 49: the fields of leiaKineticEnergyBudget every 20 steps (KE_EXTRA: more fields, item 50)
     foamDictionary -entry functions -value system/controlDict > /dev/null 2>&1 || \
         foamDictionary -entry functions -set "{}" system/controlDict > /dev/null
-    foamDictionary -entry functions.keFields -set "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.water phi rhoPhi rho kappaStableFootFace muf); writeOption anyWrite; writeControl timeStep; writeInterval 20; }" system/controlDict > /dev/null
+    foamDictionary -entry functions.keFields -set "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.water phi rhoPhi rho kappaStableFootFace muf ${KE_EXTRA:-}); writeOption anyWrite; writeControl timeStep; writeInterval 20; }" system/controlDict > /dev/null
 fi
 mpirun --bind-to none -np "$NP" leiaSemiLagrangianLevelSetTwoPhaseFoam -parallel \
     > log.leiaSemiLagrangianLevelSetTwoPhaseFoam 2>&1
