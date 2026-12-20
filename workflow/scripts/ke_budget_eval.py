@@ -12,7 +12,8 @@ B0 (level-set runs, --solver-csv): E_k against the solver's kineticEnergy and P_
 at the written times. Phi (2 mu D:D) is reported as W_Phi for comparison with -W_visc. W_capPress = W_cap + W_press: in the balanced-force
 formulation the discrete pressure gradient cancels most of the capillary force, so the two are read together as well.
 
-Usage: ke_budget_eval.py name=<keBudget.csv>[:<solver csv>] [name=... ...] --ref <name>
+Usage: ke_budget_eval.py name=<keBudget.csv>[:<solver csv>][,sol=<csv>][,vol=<csv|volFieldValue.dat>][,psigma=solver] ... --ref <name>
+vol: E_s is taken at constant volume, E_s (V0/V)^(2/3). psigma=solver: P_sigma from the solver CSV.
 """
 import argparse
 import csv
@@ -26,11 +27,36 @@ a = ap.parse_args()
 TERMS = ["Pconv", "Pmass", "Ppress", "Pvisc", "Psigma", "Phi"]
 res = {}
 for spec in a.runs:
-    name, files = spec.split("=", 1)
-    kef, _, sol = files.partition(":")
+    name, rest = spec.split("=", 1)
+    parts = rest.split(",")
+    kef = parts[0].split(":")[0]
+    sol = parts[0].split(":")[1] if ":" in parts[0] else ""
+    opts = dict(p.split("=", 1) for p in parts[1:])
+    sol = opts.get("sol", sol)
     rows = list(csv.DictReader(open(kef)))
     t = np.array([float(r["TIME"]) for r in rows])
     d = {k: np.array([float(r[k]) for r in rows]) for k in ["Ek", "Es"] + TERMS}
+    notes = []
+    if opts.get("psigma") == "solver":
+        # the face curvature of the force is not a written field (faceCurvatureSource model): take the solver's own
+        # capillaryPowerCell, the same definition (sum U.reconstruct(G) V; B0 of the per-cell arm: equal to 4e-8)
+        srows = list(csv.DictReader(open(sol)))
+        st = np.array([float(r["TIME"]) for r in srows])
+        sp = np.array([float(r["capillaryPowerCell"]) for r in srows])
+        d["Psigma"] = np.array([sp[int(np.argmin(abs(st - ti)))] for ti in t])
+        notes.append("P_sigma from the solver CSV (capillaryPowerCell)")
+    if "vol" in opts:
+        # surface energy at constant volume: E_s (V0/V)^(2/3); a volume error changes E_s without any force work
+        vf = opts["vol"]
+        if vf.endswith(".csv"):
+            vr = list(csv.DictReader(open(vf)))
+            vt = np.array([float(r["TIME"]) for r in vr]); vv = np.array([float(r["phaseVolume"]) for r in vr])
+        else:
+            arr = np.loadtxt(vf, comments="#"); vt, vv = arr[:, 0], arr[:, 1]
+        V = np.interp(t, vt, vv)
+        d["Es_raw"] = d["Es"].copy()
+        d["Es"] = d["Es"]*(V[0]/V)**(2.0/3.0)
+        notes.append(f"E_s at constant volume (V/V0 - 1 at the end {V[-1]/V[0] - 1:+.2e}; raw Delta E_s {d['Es_raw'][-1] - d['Es_raw'][0]:+.3e} J)")
     dEk = np.gradient(d["Ek"], t)
     dEs = np.gradient(d["Es"], t)
     R = dEk - (d["Pconv"] + d["Pmass"] + d["Ppress"] + d["Pvisc"] + d["Psigma"])
@@ -41,7 +67,7 @@ for spec in a.runs:
     dM = (d["Ek"][-1] + d["Es"][-1]) - (d["Ek"][0] + d["Es"][0])
     ident = W["Pconv"] + W["Pmass"] + W["Ppress"] + W["Pvisc"] + W["cap"] + W["R"]
     res[name] = dict(t=t, W=W, dM=dM, ident=ident, Ek0=d["Ek"][0], M0=d["Ek"][0] + d["Es"][0])
-    print(f"== {name}: {len(t)} times, t = {t[0]:.6g} ... {t[-1]:.6g} s")
+    print(f"== {name}: {len(t)} times, t = {t[0]:.6g} ... {t[-1]:.6g} s" + ("; " + "; ".join(notes) if notes else ""))
     print(f"   Delta M = {dM:+.4e} J (M0 = {res[name]['M0']:.6e} J; identity check {ident - dM:+.2e})")
     for k in ["Pconv", "Pmass", "Ppress", "Pvisc", "cap", "capPress", "R", "Psigma", "Phi"]:
         print(f"   W_{k:7s} = {W[k]:+.4e} J   ({W[k]/dM if dM else float('nan'):+.3f} of Delta M)")

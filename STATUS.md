@@ -11751,7 +11751,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      side against the other. An extension must be single-valued: one velocity per interface point, shared by every cell
      whose closest point it is. The exact-solution gate X0 cannot see this (a smooth quadratic velocity has no kink).
      Falsified: this per-cell evaluation; not the velocity extension as such.
-49. **interFlow with the height function, and the kinetic-energy budget: PRE-REGISTERED** (2026-12-19; supervisor: "Run
+49. **interFlow with the height function, and the kinetic-energy budget: PRE-REGISTERED, MEASURED 2026-12-20 (the capillary-pressure work carries the excess damping)** (2026-12-19; supervisor: "Run
    interFlow with heighFunction, that is the most accurate model, at N=80" and "We are incompressible, can we not use
    fvc:: operators and compute each term in the kinetic energy equation, and see which term grows? ... As
    post-processing?" / "and do the kinetic energy post-processor").
@@ -11795,4 +11795,38 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      mesh has no earlier value; its adaptive-mesh rate 2.70 1/s is a comparison, not a control.
    - The post-processor runs (tested on the first 2 ms of the interFlow heightFunction run: 14 times, the identity of
      the mechanical energy closes to 4e-23 J, |W_R|/|Delta M| = 0.07 on that window).
+   RESULT (MEASURED; runs COMPLETED 3544 steps each on 2026-12-19, tree leia-amr-rp, 8 ranks; budget
+   `docs/sl-amr/sl-amr-technical-report/data/tables/ke_budget_N80.txt` and `ke_budget_N80_{cell,ps,rdf,hf}.csv`):
+   - Damping rates: interFlow heightFunction 12.81 1/s (period +0.48 %); interFlow RDF 20.68 (reproduces item 46);
+     per cell on the static mesh 26.934 (control: the recorded run 26.9337, PASSES); parallel surface on the static mesh
+     2.6965 (adaptive mesh 2.6966). HF1: between 8 and 15 1/s, PARTIAL: the most accurate interFlow curvature halves the
+     excess over Lamb (15.7 to 7.8 1/s) and removes most of the period error (+3.7 to +0.5 %), but does not reach Lamb.
+   - The first post-processing of the level-set arms ran before those runs ended (the driver waited for a "KE49C DONE"
+     line that a stopped session had written); repeated after the runs ended. Two defects of the evaluation, fixed in
+     ke_budget_eval.py before any reading: (1) with faceCurvatureSource model the force's face curvature is not the
+     written kappaStableFootFace (zeros were read, P_sigma = 0 and W_R = 2.6 Delta M); P_sigma of the parallel surface
+     is taken from the solver's capillaryPowerCell (the same definition; B0 of the per-cell arm: 4e-8); (2) the level-set
+     volume errors (+2.45e-3 per cell, +3.56e-3 parallel surface at 25 ms) change E_s by 1.2e-9 to 1.5e-9 J without any
+     force work, as large as the differences read; E_s is taken at constant volume, E_s (V0/V)^(2/3) (interFlow's volume
+     is constant to 1e-10).
+   - B0 PASSES for the per-cell arm (E_k 2.6e-9, P_sigma 3.9e-8 against the solver); for the parallel surface P_sigma IS
+     the solver's (no independent check). B1 PASSES: |W_R|/|Delta M| = 0.016, 0.163, 0.006, 0.001.
+   - Works over 0.28 to 24.8 ms, 1e-9 J (Delta M = change of E_k + E_s at constant volume):
+     | run | rate (1/s) | Delta M | W_visc | W_conv | W_cap + W_press | W_R |
+     |---|---|---|---|---|---|---|
+     | parallel surface | 2.70 | -0.35 | -1.17 | -0.53 | +1.32 | +0.06 |
+     | interFlow heightFunction | 12.81 | -1.25 | -1.36 | -0.39 | +0.51 | -0.00 |
+     | interFlow RDF | 20.68 | -1.77 | -1.10 | -0.31 | -0.37 | +0.01 |
+     | per cell | 26.93 | -2.25 | -0.98 | -0.38 | -0.91 | +0.04 |
+   - B2: the capillary-pressure work W_cap + W_press (W_cap = W_sigma + Delta E_s) carries the difference: 1.18, 1.19 and
+     0.91 of the difference of Delta M for per cell, RDF and heightFunction against the parallel surface; the viscous
+     work 0.10, 0.05, -0.21; the convective work 0.08, 0.16, 0.17; the residual at most 0.07. Its sign follows the
+     damping rate monotonically: a source (+1.32) for the parallel surface, which nearly cancels the dissipation, a
+     sink (-0.91) for the per-cell delivery. The viscous and convective works are about the same in all four runs
+     (-1.4e-9 to -1.7e-9 J together; the upwind convection about a third of the viscous work in every run).
+   - Assessment (DERIVED from the identity): in the continuum the capillary force does exactly the work that the surface
+     energy releases and the pressure does no work, so W_cap + W_press = 0; every scheme here violates it, with a sign
+     and size set by the curvature delivery. A capillary force that is the variational derivative of the discrete
+     surface energy (f = -sigma dA_h/dpsi, CLAUDE.md "No filtering in the production method") makes W_cap zero by
+     construction; that is the route the budget points to. HYPOTHESIS until built and measured.
 
