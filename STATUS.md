@@ -11922,7 +11922,20 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      9.6 mm box) damp at 4.3 1/s with a viscous work that matches the theory and a convective work near zero.
    - interFlow RDF at N = 104 (item 46, MEASURED, COMPLETED): 7.42 1/s, period +3.7 %, six zero crossings; the ladder
      27.6, 20.7, 7.4 1/s at N = 60, 80, 104 is not regular. Not examined further.
-51. **The face viscosity at the interface of the oscillating droplet: PRE-REGISTERED** (2026-12-20; follows the
+   RESULT of the wall arms (MEASURED 2026-12-20, FE host, tree leia-amr-rp, both COMPLETED 3544 steps; screen_vector_eval.py):
+   - W1 slip walls: damping 26.975 1/s, period -5.352 % (baseline 26.934 1/s, -5.348 %). W2 12 mm box: 26.961 1/s,
+     -5.352 %. W-a PASSES: each arm changes the damping rate by 0.04 1/s or less and the period by 0.004 %-points.
+     W-b: the logs show U `slip` on both wall entries, and the bounding box (-3 mm, 9 mm)^3 with 64000 base cells.
+   - The walls of this case are not a cause of the over-damping, and the box of 6 R is wide enough. The Basilisk session
+     reports the same for its solver (6 mm against 12 mm box at equal h: equal to 0.01 um in the peaks; relayed, not
+     run here).
+   FINAL RESULT of the split with the parallel surface (MEASURED 2026-12-21; `keOscN80QuadPSStaticK` COMPLETED, control
+   2.6965 1/s PASSES; table `docs/sl-amr/sl-amr-technical-report/data/tables/ke_split_N80_item51.txt`): rates in 1/s
+   between zero crossings: sum 0.55 (decay of E_k at the crossings; the amplitude fit gives 2.70), viscous 7.2,
+   convection 3.3, capillary + pressure on the cell velocity -9.8 (face flux -12.9, cell minus face +3.2). S2 as
+   pre-registered (per cell against the parallel surface): part (i) carries 1.08 of the difference, part (ii) -0.08:
+   PASSES. The parallel surface damps at Lamb's rate only because a capillary source of 10 1/s cancels the other sinks.
+51. **The face viscosity at the interface of the oscillating droplet: PRE-REGISTERED, MEASURED 2026-12-21 (P1 FALSIFIED)** (2026-12-20; follows the
    regional split of item 50: the interface cells dissipate 5.1 1/s in the per-cell run).
    - HYPOTHESIS H-MU: the excess is the shear between the two fluids carried across the interface cells with the
      arithmetic face viscosity (`geo_lin`: 14 to 27 times the air viscosity on the faces of an interface cell). Across
@@ -11939,4 +11952,72 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      prediction): alg_lin; the water dissipation (5.6 1/s), the capillary-pressure work and the convective work of
      each arm; the spurious-current level is not available on this case. Wrong-reason check: a lower damping with a
      HIGHER kinetic energy in the air or a growing parasitic velocity is no gain; the regional kinetic energy is read.
+   RESULT (MEASURED 2026-12-21, FE host, tree leia-amr-rp, all three COMPLETED 3544 steps; table `ke_split_N80_item51.txt`).
+   Rates in 1/s between zero crossings; damping = the amplitude fit of screen_vector_eval.py:
+   | arm | damping | period | viscous work | 2 mu D:D, interface cells | convection | capillary + pressure |
+   |---|---|---|---|---|---|---|
+   | geo_lin (baseline) | 26.93 | -5.35 % | 11.9 | 5.1 | 4.7 | +10.7 |
+   | geo_blend | 25.22 | -5.88 % | 11.7 | 7.6 | 6.5 | +6.6 |
+   | geo_harm | 22.63 | -6.09 % | 9.7 | 10.5 | 8.9 | +3.4 |
+   | alg_lin | 26.35 | -4.76 % | 10.1 | 2.8 | 4.0 | +11.3 |
+   - P1 FALSIFIED: geo_blend lowers the damping by 1.7 1/s (3 was needed) and the dissipation of the interface cells
+     RISES from 5.1 to 7.6 1/s (below 2.0 was predicted). I was wrong about the mechanism: a lower face viscosity
+     raises the shear in the interface cells by more than it lowers the viscosity. P2 holds for the damping only
+     (geo_harm -4.3 1/s) and fails for the interface-cell dissipation (10.5 1/s).
+   - What changes with the face viscosity is the capillary-pressure work (10.7, 6.6, 3.4 1/s), while the convective
+     work rises (4.7, 6.5, 8.9 1/s) and the period error grows. The wrong-reason check applies: geo_harm is no clean
+     gain. alg_lin has the lowest interface-cell dissipation (2.8 1/s) with the same damping as geo_lin.
+   - The dissipation of the interface cells is not a fixed property of the one-field viscous term: it is 1.9 1/s with
+     the parallel surface, 2.8 with alg_lin and with interFlow RDF, 3.7 with interFlow heightFunction, 5.1 per cell with
+     geo_lin, and 0.49 in Basilisk (relayed). It follows the curvature delivery and the face viscosity. Open.
+52. **The delivered face curvature against the exact curvature of the fitted ellipsoid: MEASURED 2026-12-20/21** (supervisor:
+   "we know for Lamb exact curvature, which can be extended to a family of ellipsoids, and compared to our own values
+   we got at face centers so that we see what is happening"). A read-only diagnostic on finished runs, not
+   pre-registered. `leiaKineticEnergyBudget` writes `kappaError.csv` and, with -dumpEvery, the interface faces; scripts
+   `workflow/scripts/kappa_error_eval.py` and `kappa_faces_harmonics.py`; tables `kappa_error_N80.txt`,
+   `kappa_error_harmonics_N80_{cell,hf}.txt`. Reference: the ellipsoid with the second moments of alpha, its mean
+   curvature at the closest point of the face centre; dk = delivered - exact.
+   - The reference is validated by an independent method: the interFlow heightFunction curvature has an l = 2
+     stiffness error of -0.000 and a velocity-proportional part of +0.4 1/s against it.
+   - The exact curvature does almost no net work on the face flux of the level-set runs between zero crossings:
+     -0.8 (per cell), -0.7 (parallel surface), -0.4 1/s (geo_harm). The CSF force with the exact curvature is
+     energy-neutral on the solver's own fluxes; the face-flux capillary defect IS the curvature error. (interFlow:
+     -3.4 and -2.6 1/s.)
+   - Per cell, the error has three parts. (a) A uniform bias that grows in time, +0.2 % of kappa at 2.5 ms, +1.1 % at
+     22.5 ms; it does no work (the pressure absorbs it). (b) The l = 2 part: stiffness +17 % (the period error), its
+     velocity-proportional part +3.2 1/s. (c) A grid-scale part: rms 2.0 to 3.3 % of kappa from 2.5 ms on. Smooth
+     functions on the sphere up to degree 12 (non-axisymmetric included) remove 6 % of its rms: it is grid-scale, and
+     it carries the sink (+7.5 1/s on the dumped times, +10.6 1/s in the budget). Its correlation with the signed
+     distance of the face centre from the interface grows from 0.07 to 0.42: the delivered curvature rises by about
+     2 % of kappa per cell from the water side to the air side.
+   - Parallel surface: the l = 2 moment has a velocity-proportional part of -15 1/s (the curvature lags the shape) and
+     a stiffness error of +12 %; the smooth part of its error is a source of 17.6 1/s, its grid-scale part a sink of
+     5.3 1/s. Its good damping rate is the sum of a lagging curvature and the other sinks.
+   - The grid-scale part is a sink in every level-set run (5.3 to 12.2 1/s) and a source in both interFlow runs
+     (-4.3, -4.5 1/s).
+53. **The side-scaled fit and the wide fit: static tests, MEASURED 2026-12-20 (T1 FALSIFIED)**. Laptop linear response
+   (`curvature_linear_response.py --kinds sp1,sp2,w5,w5s`) and the transported fields of keOscN80CellStatic at 0 to
+   22.5 ms (`side_scaled_fit_test.py`, read-out T0 to T2 in its header, written before the run on transported data;
+   table `side_scaled_fit_N80.txt`).
+   - Side-scaled fit: the zero set is invariant under psi -> F(psi); the inverse map on the positive side is written
+     with the data, q = psi + gamma1 psi+ (+ gamma2 (psi+)^2), linear in the gammas, one least-squares problem on the
+     same 26 neighbours. Linear response on a SHARP kink at R/h = 13.3 and 22.7: per cell S = 1.23, 1.60 (rest 0.83,
+     1.38, growing); one term 0.77, 0.84 (rest 0.21, 0.17); two terms 0.92, 0.97 (rest 0.12, 0.10); equal to the
+     per-cell fit on a smooth field and exact on a quadric.
+   - On the transported fields: T0 PASSES (equal at t = 0). T1 FALSIFIED: the one-term fit removes the uniform bias
+     (+0.0039 to +0.0218 becomes -0.0010 to +0.0012 in dk R) and halves the gradient across the interface, but the
+     grid-scale rms does not fall (0.039 to 0.065 against 0.038 to 0.048), and the stiffness error is irregular. The
+     two-term fit is not robust (rms 0.037 to 0.071, no value at 17.5 and 22.5 ms). The bias is the kink of |grad psi|;
+     the grid-scale part is not.
+   - Wide fit (the anchored quadric on the 5 x 5 x 5 block, 124 neighbours; NOT pre-registered): grid-scale rms 0.033
+     to 0.048, as the 27-point fit. A fit with a much lower noise gain reads the same error, so the grid-scale part is
+     not noise of the estimator; it is in the transported field next to the zero set.
+   - DERIVED: a curvature error of 2 % of kappa at a wavelength of 4 h is a position error of the zero set of 1e-3 h
+     at R/h = 13.3. Assessment: another quadric fit of the same psi does not remove the capillary sink. Open, in this
+     order: (1) the coupled run with the exact ellipsoid curvature (an oracle switch): does the closed loop then lose
+     the 7 to 11 1/s; (2) psi written every 20 steps, so that any curvature can be scored by its face-flux work on the
+     recorded trajectory; (3) whether the zero set itself is corrugated (the zero-set paraboloid of item 28 against the
+     ellipsoid reference).
+   - NOT DONE: the session stopped at about 22:00 UTC on 2026-12-20 and resumed at 07:45 UTC; the oracle run and the
+     coupled tests planned for the night did not start.
 

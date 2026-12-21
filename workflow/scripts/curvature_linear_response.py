@@ -127,6 +127,78 @@ def fit_own_side(psi, idx, h):
     return pc, out_g, out_H
 
 
+SP_MIN = int(os.environ.get("SP_MIN", "3"))        # fewest lattice points on either side for the side scaling
+
+
+def fit_side(psi, idx, h, nterms):
+    """Side-scaled fit (2026-12-20, STATUS 11.49 item 53). The zero set of psi does not change under psi -> F(psi)
+    with F monotone and F(0) = 0. A transported level set has a kink of its gradient AT its zero set, psi = F(q)
+    with q smooth and F piecewise smooth. The inverse map on the positive side is written with the data themselves,
+    q = psi + gamma1 psi+ + gamma2 (psi+)^2/|g|, psi+ = max(psi, 0), which is LINEAR in (gamma1, gamma2): the anchored
+    quadric of q and the gammas are one weighted least-squares problem with 9 + nterms unknowns. The kink sits on
+    the sign change of the data, not on a plane of the fit. Returns the centre value, g and H of q."""
+    pc, g, H = fit(psi, idx, h)
+    gm = np.linalg.norm(g*h, axis=1)               # lattice-unit gradient of the plain fit
+    val = np.stack([psi[idx[:, 0]+o[0], idx[:, 1]+o[1], idx[:, 2]+o[2]] for o in OFF], axis=1)
+    out_pc = pc.copy(); out_g = g.copy(); out_H = H.copy()
+    for i in range(len(idx)):
+        npos = int(np.sum(val[i] > 0)) + int(pc[i] > 0)
+        if npos < SP_MIN or 27 - npos < SP_MIN:
+            continue
+        pp = np.maximum(val[i], 0); pcp = max(pc[i], 0)
+        cols = [-(pp - pcp)]
+        if nterms > 1:
+            cols.append(-(pp**2 - pcp**2)/gm[i])
+        Bj = np.concatenate([BQ, np.stack(cols, 1)], 1)
+        q = np.linalg.solve((Bj.T*WQ) @ Bj, (Bj.T*WQ) @ (val[i] - pc[i]))
+        gam = q[9:]
+        out_pc[i] = pc[i] + gam[0]*pcp + (gam[1]*pcp**2/gm[i] if nterms > 1 else 0.0)
+        out_g[i] = q[:3]/h
+        out_H[i] = np.array([[q[3], q[6], q[7]], [q[6], q[4], q[8]], [q[7], q[8], q[5]]])/h**2
+    return out_pc, out_g, out_H
+
+
+def wide_operator(m, wpow, side=False):
+    """offsets and basis of the anchored quadric on the (2m+1)^3 - 1 lattice neighbours, weights 1/|xi|^wpow."""
+    off = [(i, j, k) for i in range(-m, m+1) for j in range(-m, m+1) for k in range(-m, m+1) if (i, j, k) != (0, 0, 0)]
+    O = np.array(off, float)
+    B = np.stack([O[:, 0], O[:, 1], O[:, 2], .5*O[:, 0]**2, .5*O[:, 1]**2, .5*O[:, 2]**2,
+                  O[:, 0]*O[:, 1], O[:, 0]*O[:, 2], O[:, 1]*O[:, 2]], 1)
+    w = 1.0/np.einsum("ij,ij->i", O, O)**(wpow/2.0)
+    return off, B, w
+
+_WIDE = {}
+
+def fit_wide(psi, idx, h, m=2, wpow=2, side=False):
+    """Anchored weighted least-squares quadric on the (2m+1)^3 lattice block (2026-12-20, item 53): the same model as
+    the production fit on a wider block, so a lower noise gain of the second derivatives. side: with the side
+    scaling column -(psi+ - psi_c+) (fit_side with one term)."""
+    key = (m, wpow)
+    if key not in _WIDE:
+        _WIDE[key] = wide_operator(m, wpow)
+    off, B, w = _WIDE[key]
+    pc = psi[idx[:, 0], idx[:, 1], idx[:, 2]]
+    val = np.stack([psi[idx[:, 0]+o[0], idx[:, 1]+o[1], idx[:, 2]+o[2]] for o in off], axis=1)
+    n = len(idx)
+    out_pc = pc.copy(); g = np.zeros((n, 3)); H = np.zeros((n, 3, 3))
+    P = np.linalg.solve((B.T*w) @ B, B.T*w)
+    q = (val - pc[:, None]) @ P.T
+    if side:
+        Q = np.eye(len(off)) - B @ P                  # residual projector of the weighted fit
+        pp = np.maximum(val, 0) - np.maximum(pc, 0)[:, None]
+        rb = (val - pc[:, None]) @ Q.T; rp = pp @ Q.T
+        npos = np.sum(val > 0, axis=1) + (pc > 0)
+        ok = (npos >= SP_MIN) & (len(off) + 1 - npos >= SP_MIN)
+        den = np.einsum("ij,j,ij->i", rp, w, rp)
+        gam = np.where(ok & (den > 0), -np.einsum("ij,j,ij->i", rp, w, rb)/np.where(den > 0, den, 1), 0.0)
+        q = (val - pc[:, None] + gam[:, None]*pp) @ P.T
+        out_pc = pc + gam*np.maximum(pc, 0)
+    g = q[:, :3]/h
+    H[:, 0, 0], H[:, 1, 1], H[:, 2, 2] = q[:, 3], q[:, 4], q[:, 5]
+    H[:, 0, 1] = H[:, 1, 0] = q[:, 6]; H[:, 0, 2] = H[:, 2, 0] = q[:, 7]; H[:, 1, 2] = H[:, 2, 1] = q[:, 8]
+    return out_pc, g, H/h**2
+
+
 def kappa_of(g, H):
     gg = np.einsum("ni,ni->n", g, g); gHg = np.einsum("ni,nij,nj->n", g, H, g)
     return (np.trace(H, axis1=1, axis2=2)*gg - gHg)/gg**1.5
@@ -214,8 +286,12 @@ class Case:
     def deliver(self, psi, kind):
         h = self.h
         idx = self.sup
-        pc, g, H = {"jump": fit_jump, "os": fit_own_side}.get(kind, fit)(psi, idx, h)
-        if kind in ("jump", "os"):
+        pc, g, H = {"jump": fit_jump, "os": fit_own_side, "sp1": lambda a, b, c: fit_side(a, b, c, 1),
+                    "sp2": lambda a, b, c: fit_side(a, b, c, 2),
+                    "w5": lambda a, b, c: fit_wide(a, b, c, 2, 2), "w5s": lambda a, b, c: fit_wide(a, b, c, 2, 2, True),
+                    "w5u": lambda a, b, c: fit_wide(a, b, c, 2, 0),
+                    "w3s": lambda a, b, c: fit_wide(a, b, c, 1, 2, True)}.get(kind, fit)(psi, idx, h)
+        if kind in ("jump", "os", "sp1", "sp2", "w5", "w5s", "w5u", "w3s"):
             kind = "cell"
         if kind == "ps":
             k = kappa_of(g, H); K = gauss_of(g, H)
