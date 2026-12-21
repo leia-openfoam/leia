@@ -51,6 +51,10 @@ if [ -n "${VISC_FACE:-}" ]; then
     foamDictionary -entry levelSet.massFlux.viscosityFaceModel -set "$VISC_FACE" system/fvSolution > /dev/null
 fi
 echo "face viscosity model: $(foamDictionary -entry levelSet.massFlux.viscosityFaceModel -value system/fvSolution 2>/dev/null)"
+# item 54 (2026-12-21): END_TIME shortens the run (a control of a new tree against a finished run).
+if [ -n "${END_TIME:-}" ]; then
+    foamDictionary -entry endTime -set "$END_TIME" system/controlDict > /dev/null
+fi
 echo "curvature extension: $(foamDictionary -entry levelSet.curvatureExtension.type -value system/fvSolution 2>/dev/null); face curvature source: $(foamDictionary -entry levelSet.surfaceTensionForce.faceCurvatureSource -value system/fvSolution 2>/dev/null); recordAdvection: $(foamDictionary -entry levelSet.recordAdvection -value system/fvSolution 2>/dev/null)"
 # item 50 (2026-12-20): the wall arms. U_WALL sets the velocity condition of every wall patch (0.org/U, in place of
 # noSlip). BOX_CELLS = n rebuilds the base mesh as a cube of n base cells per edge with the SAME base cell size, and

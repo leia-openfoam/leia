@@ -444,6 +444,10 @@
                 kappaStableFootFace
             );
         }
+        else if (fittedEllipsoidFaceExtension)
+        {
+            computeFittedEllipsoidFaceCurvature(mesh, alpha1, kappa, kappaStableFootFace);
+        }
 
         // Diagnostic hook (default off): SL_SMOOTH_RHO=1 replaces the sharp
         // geometric indicator by the erf-smoothed Heaviside of the level set,

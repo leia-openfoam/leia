@@ -106,6 +106,7 @@ Description
 // Stabilized foot-point re-referencing of the FACE curvature (the balanced-CSF
 // delivery measured second-order on the face-centered curvature gate).
 #include "stabilizedFootPointFaceCurvature.H"
+#include "fittedEllipsoidCurvature.H"
 #include "cellCentreInverseCurvature.H"
 
 // Band renormalization: restore the parallel foliation of psi (psi <- psi/beta_Gamma)
@@ -312,6 +313,10 @@ int main(int argc, char *argv[])
             kappaStableFootFace
         );
     }
+    else if (fittedEllipsoidFaceExtension)
+    {
+        computeFittedEllipsoidFaceCurvature(mesh, alpha1, kappa, kappaStableFootFace);
+    }
 
     // GUARD (added after footPointEvaluatedFace shipped WITHOUT its branch in
     // the chain above while having one in slAlphaEqn.H): a selected face
@@ -326,7 +331,8 @@ int main(int argc, char *argv[])
     (
         (stabilizedFootPointFaceExtension || cutCellFootPointFaceExtension
       || cellMeanFootPointFaceExtension || symmetricFaceMeanExtension
-      || footPointEvaluatedFaceExtension || cellFootPointEvaluatedFaceExtension)
+      || footPointEvaluatedFaceExtension || cellFootPointEvaluatedFaceExtension
+      || fittedEllipsoidFaceExtension)
      && gMax(mag(kappaStableFootFace.primitiveField())) <= VSMALL
     )
     {

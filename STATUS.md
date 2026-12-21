@@ -12020,4 +12020,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      ellipsoid reference).
    - NOT DONE: the session stopped at about 22:00 UTC on 2026-12-20 and resumed at 07:45 UTC; the oracle run and the
      coupled tests planned for the night did not start.
+54. **The oracle run with the exact ellipsoid curvature, and psi every 20 steps: PRE-REGISTERED** (2026-12-21; supervisor:
+   "yes, start the oracle run and the psi re-run").
+   - Oracle: a diagnostic branch of the delivery switch, `curvatureExtension fittedEllipsoid`
+     (`fittedEllipsoidCurvature.H`): per support cell the mean curvature of the ellipsoid with the centroid and the
+     second moments of alpha (frame of the coordinate axes) at the closest point of the cell centre; the face value is
+     the linear interpolate, as the per-cell delivery. Not a method: it holds for this symmetric case only. It follows
+     the existing switch of the solver (an if-chain, a known break of the extension rule); inert unless selected.
+   - Tree `leia-amr-or` = the sources of leia-amr-rp plus the four solver files; leia-amr-rp is not rebuilt (its
+     binaries run `keOscN80CellStaticPsi`).
+   - Arms (static uniform N = 80, copies of qvDropOscN80CellRec, the budget fields written):
+     O0 control `orOscN80CellCtl`: per cell in the new tree, 8 ranks, to 1.5 ms; every column of the solver CSV equal
+     to keOscN80CellStatic at tolerance 0 (timing columns excluded).
+     O1 `orOscN80Oracle`: fittedEllipsoid, 16 ranks, to 25 ms.
+     P `keOscN80CellStaticPsi` (tree leia-amr-rp, 8 ranks): the per-cell run again with psi and kappa every 20 steps;
+     control: the solver CSV equal to keOscN80CellStatic at tolerance 0.
+   - PRE-REGISTERED READ-OUT of O1 (baseline per cell: damping 26.93 1/s, sum of the rates 27.2, face-flux capillary
+     work +6.9, capillary + pressure on the cell velocity +10.7, viscous 11.9, convection 4.7, period -5.35 %):
+     R1 the face-flux capillary work lies within +-2 1/s and the capillary-pressure work on the cell velocity between
+     +2 and +6 1/s (the cell-minus-face part alone).
+     R2 the damping rate lies between 17 and 22 1/s (27.2 minus the curvature-error work of 7.7; the three other sinks
+     stay). FALSIFIED above 24 1/s: the closed loop then makes the capillary sink by another path than the value of the
+     curvature at the faces. Below 14 1/s: the viscous work of the interface cells or the convective work was driven
+     by the curvature error too (read from the regions).
+     R3 the period lies within 1.5 % of Lamb (the l = 2 stiffness is exact).
+     Wrong-reason check: the oracle gives no restoring force to any shape but the fitted ellipsoid, so a corrugation
+     of the zero set can grow freely; the largest velocity, the volume error and the band error of |grad psi| are read
+     against the per-cell run, and a growth of the largest velocity by more than 10 times voids R1 to R3.
 

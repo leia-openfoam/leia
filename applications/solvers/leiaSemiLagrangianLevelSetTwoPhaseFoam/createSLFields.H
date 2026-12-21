@@ -291,6 +291,10 @@ const bool footPointEvaluatedFaceExtension =
 // (measured 112x apart at N=256 on the exact-SDF circle, WP8.1 driver split).
 const bool cellFootPointEvaluatedFaceExtension =
     (curvatureExtensionType == "cellFootPointEvaluatedFace");
+// ORACLE, a diagnostic (fittedEllipsoidCurvature.H, STATUS 11.49 item 54): the exact
+// curvature of the ellipsoid with the second moments of alpha, per support cell.
+const bool fittedEllipsoidFaceExtension =
+    (curvatureExtensionType == "fittedEllipsoid");
 // CELL-CENTRE parallel-surface inverse applied IN PLACE to the cell curvature,
 // then delivered by ordinary interpolation (faceCurvatureSource model). NOT the
 // cut-cell delivery: that computes the same inverse and then lumps one value
@@ -395,7 +399,8 @@ const scalar symmetricFaceMeanTheta =
     .getOrDefault<scalar>("faceSmoothing", 0.5);
 if (stabilizedFootPointFaceExtension || cutCellFootPointFaceExtension
  || cellMeanFootPointFaceExtension || symmetricFaceMeanExtension
- || footPointEvaluatedFaceExtension || cellFootPointEvaluatedFaceExtension)
+ || footPointEvaluatedFaceExtension || cellFootPointEvaluatedFaceExtension
+ || fittedEllipsoidFaceExtension)
 {
     // The parallel-curve inverse acts at the FACE: a cell-level
     // offsetCorrection would be applied twice -- silently wrong curvature.
@@ -425,6 +430,7 @@ Info<< "Curvature extension: " << curvatureExtensionType
     << (symmetricFaceMeanExtension ? " (SYMMETRIC face-mean smoothing ON)" : "")
     << (footPointEvaluatedFaceExtension ? " (FOOT-POINT-EVALUATED face delivery ON)" : "")
     << (cellFootPointEvaluatedFaceExtension ? " (CELL-foot-evaluated delivery ON)" : "")
+    << (fittedEllipsoidFaceExtension ? " (ORACLE: exact curvature of the fitted ellipsoid ON)" : "")
     << (cellCentreInverseExtension ? " (CELL-CENTRE parallel-surface inverse ON)" : "")
     << (fvmCurvature ? " (symbolic kappa fill OFF -- force model computes its own)" : "")
     << nl << endl;
