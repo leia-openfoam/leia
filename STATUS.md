@@ -12072,7 +12072,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      curvature needs. Test: the side-scaled fit of item 53 in the transport (exact for a quadric with a different
      scale on each side), first on the recorded velocity with `leiaReplaySLAdvection`, read-out the grid-scale rms of
      the curvature against the fitted ellipsoid.
-55. **The benchmark's own oscillating-droplet setup: examined 2026-12-22, and its case with our interFlow build PRE-REGISTERED**
+55. **The benchmark's own oscillating-droplet setup: examined 2026-12-22; its case with our interFlow build PRE-REGISTERED, MEASURED (V1 PASSES)**
    (supervisor: "if our version of interFlow overdamps similarly to the SLLS solver, then the semi-lagrange advection is
    not the reason. Pull the zip archive from the benchmark pre-print and examine the test case setup").
    - Archive: TUdatalib doi:10.48328/tudatalib-989, sepMultiphaseFoam.tgz (36.8 MB, fetched on the FE host); the
@@ -12107,6 +12107,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      archive's template rendered without change (water-air, resolution 100, RDF and fitParaboloid, 18 ranks, simple
      (2 3 3)) with our interFlow build; V1: the fitted rate within 15 % of the published curve (58.1 and 75.6 1/s),
      c/R within 0.005, the period within 1 %-point.
+   RESULT V1 (MEASURED 2026-12-22, FE host, tree leia-amr-rp, both runs COMPLETED 1210 steps; the template needed no
+   edit; `workflow/scripts/benchmark_osc_fit.py`): V1 PASSES.
+   | curve | rate (1/s) | c/R | A/R | period against Lamb |
+   |---|---|---|---|---|
+   | published interFlow-RDF | 58.1 | 0.9722 | 0.0750 | +2.26 % |
+   | ours, RDF | 58.1 | 0.9722 | 0.0750 | +2.26 % |
+   | published interFlow-fP | 75.6 | 0.9927 | 0.0510 | -4.92 % |
+   | ours, fitParaboloid | 77.7 | 0.9927 | 0.0509 | -4.83 % |
+   Our RDF run equals the published curve to 4e-10 R at every one of the 1210 steps; fitParaboloid differs by at most
+   3.2e-3 R (rms 8e-4 R). Our TwoPhaseFlow build is the benchmark's interFlow, so the over-damping of our interFlow
+   runs is not an error of the build or of the setup.
 56. **One semi-Lagrangian step across the jump of |grad psi|: static test, PRE-REGISTERED, MEASURED 2026-12-22 (D1 SUPPORTED)**
    (`workflow/scripts/sl_step_kink_defect.py`, read-out D1, D2 in its header, committed before the run; psi and U of
    keOscN80CellStaticPsi at six times; output on the FE host `logs/ke56_kink_defect.txt`, the numbers here).
