@@ -12072,4 +12072,39 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      curvature needs. Test: the side-scaled fit of item 53 in the transport (exact for a quadric with a different
      scale on each side), first on the recorded velocity with `leiaReplaySLAdvection`, read-out the grid-scale rms of
      the curvature against the fitted ellipsoid.
+55. **The benchmark's own oscillating-droplet setup: examined 2026-12-22, and its case with our interFlow build PRE-REGISTERED**
+   (supervisor: "if our version of interFlow overdamps similarly to the SLLS solver, then the semi-lagrange advection is
+   not the reason. Pull the zip archive from the benchmark pre-print and examine the test case setup").
+   - Archive: TUdatalib doi:10.48328/tudatalib-989, sepMultiphaseFoam.tgz (36.8 MB, fetched on the FE host); the
+     OpenFOAM/TwoPhaseFlow template `Setups/OpenFOAM-TwoPhaseFlow-setups/cases/hydrodynamic/oscillatingDroplet3D` and
+     the published curves `benchmark-vof-evaluation/data/hydrodynamic/oscillatingDroplet3D/*.csv`.
+   - MEASURED differences between the archive's setup and our interFlow and level-set runs (no error found in ours):
+     | | archive | ours |
+     |---|---|---|
+     | momentum time scheme | Euler | backward |
+     | div(rhoPhi,U) | Gauss limitedLinearV 1 | Gauss upwind |
+     | outer / pressure correctors | 1 / 3 | 3 / 2 |
+     | time step | the capillary limit sqrt((rho1 + rho2) h^3/(2 pi sigma)), scale 1 | 0.23 of that value |
+     | walls, box edge | slip, 10 R | noSlip, 6 R (item 50: no effect) |
+     | radius, initial amplitude | 0.5 mm, 5 % | 1 mm, 10 % |
+     | R/h | 5, 10, 20 | 10 to 37 |
+     | interFlow curvature | fitParaboloid, RDF | RDF, heightFunction |
+     | measure | interfaceHeight along x through the origin (a mesh edge) | mode 2 of the interface |
+     Two inconsistencies of the archive that do not touch water-air: sigma of gearoil-air is 32.9e-3 in the time-step
+     rule and 30.0e-3 in transportProperties; the paper's eq. 26 has no factor for the sum of the densities other than
+     the one of the script.
+   - MEASURED from the published curves (water-air; fit a = c + A exp(-g t) cos(w t + phi), t > 0.5 ms; Lamb 20.0 1/s,
+     two-fluid formula 21.3 1/s), the damping rate over Lamb's at R/h = 5, 10, 20:
+     Basilisk 0.17, 1.31, 0.98; interFlow-RDF 5.7, 2.9, 1.67; interFlow-fP 11.5, 3.8, 1.42; interIsoFoam 6.2, 3.0,
+     -0.7 (the amplitude grows at resolution 200); interFoam 6.6, 13.7, 5.1. The RDF curve of the paper's figure 14a
+     does decay (58 1/s); it has the largest amplitude (A/R = 0.075 for an initial 0.05) and a mean 2.8 % below R.
+     Ours, as rate over Lamb: interFlow RDF 4.1 (R/h = 13.3, amplitude fit) and 1.5 (17.3); interFlow heightFunction
+     2.6 (13.3); per cell 5.4, 3.5, 3.0, 2.4 at R/h = 13.3, 22.7, 29.3, 37.3; parallel surface 0.5 to 0.8.
+   - DERIVED: the over-damping of interFlow at R/h of 10 to 13 by a factor of 3 to 4 is in the published data too; our
+     interFlow runs agree with it in size and in the fall with resolution. The per-cell delivery is worse than interFlow
+     at equal R/h and converges more slowly (3.5 at R/h = 22.7 against 1.4 to 1.7 at R/h = 20).
+   - PRE-REGISTERED run (`workflow/scripts/run_benchmark_oscillating_droplet.sh`, read-out V1 in its header): the
+     archive's template rendered without change (water-air, resolution 100, RDF and fitParaboloid, 18 ranks, simple
+     (2 3 3)) with our interFlow build; V1: the fitted rate within 15 % of the published curve (58.1 and 75.6 1/s),
+     c/R within 0.005, the period within 1 %-point.
 
