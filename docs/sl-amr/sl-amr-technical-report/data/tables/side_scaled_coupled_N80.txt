@@ -1,0 +1,99 @@
+srOscN80CellSideScaled   t=0.025 kErrL2FF/kappa(T)=4.792e-02 l2U'(T)/l2U'(T/2)=0.60 state=COMPLETED steps=3544 oscDampingRate=38.2902773284234 periodVsLamb=-0.007222522593688718 volumeError=0.001127106201 gradientBandError=0.1020919319 KEpeaks=2.955e-09,2.190e-09,1.620e-09,1.349e-09,8.879e-10,7.389e-10
+keOscN80CellStatic       t=0.025 kErrL2FF/kappa(T)=5.016e-02 l2U'(T)/l2U'(T/2)=1.39 state=COMPLETED steps=3544 oscDampingRate=26.93392407017877 periodVsLamb=-0.05348336690526778 volumeError=0.002449478459 gradientBandError=0.122341848 KEpeaks=2.972e-09,2.192e-09,1.806e-09,1.557e-09,1.239e-09,1.049e-09
+== side: 145 times, t = 0.00225742 ... 0.0225742 s; R = 9.984341e-04 m, omega0 = 765.02 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 4.8e-09; max|P_sigma,interp - P_sigma|/max|P_sigma| = 0.0e+00; u2/(R deps/dt) = 1.008
+   mode: omega_m = 755.21 rad/s (period 8.320 ms, +1.30 % against omega0), gamma_m = 34.71 1/s; eps(first) = -0.0034
+   zero crossings of eps at t (ms): 2.257 6.067 10.441 14.250 19.188 22.574; E_k there (1e-9 J): 2.9078 2.1855 1.6063 1.3478 0.8510 0.7136
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 34.71 1/s; sum of the rates -dE_k/(4 int E_k dt) = 34.46 1/s
+   dM = -2.1942e-09 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = -9.2912e-10 J  (+0.423 of dM, rate  +14.59 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = -6.4206e-10 J  (+0.293 of dM, rate  +10.08 1/s)
+   (ii) cell velocity minus face flux     = -2.8706e-10 J  (+0.131 of dM, rate   +4.51 1/s)
+   (i) smooth curvature l <= 4            = -1.0284e-10 J  (+0.047 of dM, rate   +1.61 1/s)
+   (i) rest of the curvature              = -5.3922e-10 J  (+0.246 of dM, rate   +8.47 1/s)
+   W_visc                                 = -9.0566e-10 J  (+0.413 of dM, rate  +14.22 1/s)
+   W_conv                                 = -3.5492e-10 J  (+0.162 of dM, rate   +5.57 1/s)
+   W_mass                                 = -5.0135e-12 J  (+0.002 of dM, rate   +0.08 1/s)
+   residual dM - sum                      = +5.0567e-13 J  (-0.000 of dM, rate   -0.01 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W  +6.18  I  +6.18  A1  +0.29  A2  +0.09   all +12.73 1/s
+     -U.V_h(U) (viscous work)   W  +6.24  I  +7.23  A1  +0.72  A2  +0.03   all +14.22 1/s
+     kinetic energy share       W  0.820  I  0.179  A1  0.001  A2  0.001
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        1.281   +11.37  +5.60  +16.04  +4.09    +4.51  +5.68  +0.24
+        0.954   +14.69  +5.98   +9.92  +4.08    +6.86  +6.35  +0.33
+        0.743   +13.46  +4.65   +0.40  +4.32    +5.70  +5.70  +0.28
+        0.564   +15.47  +5.48  +18.65  +4.56    +6.76  +6.68  +0.31
+        0.370   +22.71  +6.42   -9.75  +7.86   +10.20  +7.50  +0.40
+   curvature response: k0 R = 1.9924 (2), ca = 4.2209 (4), caa = -6.76, cv = +7.605e-05 s, rms of the fit 2.01e-02; kRms R = 0.046
+   predicted from the curvature: period -2.65 % against omega0 (measured +1.30 %); damping omega0^2 cv/8 = +5.56 1/s; gamma_m - omega0^2 cv/8 = 29.15 1/s
+== cell: 139 times, t = 0.00225742 ... 0.0217276 s; R = 9.987673e-04 m, omega0 = 764.63 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 6.6e-08; max|P_sigma,interp - P_sigma|/max|P_sigma| = 4.4e-13; u2/(R deps/dt) = 1.015
+   mode: omega_m = 800.16 rad/s (period 7.852 ms, -4.44 % against omega0), gamma_m = 25.54 1/s; eps(first) = -0.0036
+   zero crossings of eps at t (ms): 2.257 6.067 10.017 13.968 17.918 21.728; E_k there (1e-9 J): 2.9241 2.1859 1.8022 1.5528 1.2376 1.0466
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 25.54 1/s; sum of the rates -dE_k/(4 int E_k dt) = 27.21 1/s
+   dM = -1.8774e-09 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = -7.3908e-10 J  (+0.394 of dM, rate  +10.71 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = -4.7494e-10 J  (+0.253 of dM, rate   +6.88 1/s)
+   (ii) cell velocity minus face flux     = -2.6414e-10 J  (+0.141 of dM, rate   +3.83 1/s)
+   (i) smooth curvature l <= 4            = +2.5795e-10 J  (-0.137 of dM, rate   -3.74 1/s)
+   (i) rest of the curvature              = -7.3289e-10 J  (+0.390 of dM, rate  +10.62 1/s)
+   W_visc                                 = -8.2226e-10 J  (+0.438 of dM, rate  +11.92 1/s)
+   W_conv                                 = -3.2299e-10 J  (+0.172 of dM, rate   +4.68 1/s)
+   W_mass                                 = -1.0743e-11 J  (+0.006 of dM, rate   +0.16 1/s)
+   residual dM - sum                      = +1.7642e-11 J  (-0.009 of dM, rate   -0.26 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W  +5.58  I  +5.08  A1  +0.26  A2  +0.09   all +11.00 1/s
+     -U.V_h(U) (viscous work)   W  +5.69  I  +5.63  A1  +0.57  A2  +0.03   all +11.92 1/s
+     kinetic energy share       W  0.825  I  0.173  A1  0.001  A2  0.001
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        1.286   +11.13  +5.36  +17.30  +4.03    +4.42  +5.60  +0.24
+        0.977   +12.88  +5.08   +3.11  +3.84    +6.00  +5.78  +0.30
+        0.884   +10.79  +3.99   -0.43  +3.61    +4.26  +5.20  +0.24
+        0.697   +11.77  +4.04   +9.26  +3.56    +5.09  +5.55  +0.25
+        0.589   +13.89  +4.37   -0.89  +4.03    +6.20  +5.81  +0.28
+   curvature response: k0 R = 2.0088 (2), ca = 4.7407 (4), caa = -3.22, cv = -3.895e-05 s, rms of the fit 8.39e-03; kRms R = 0.046
+   predicted from the curvature: period -8.14 % against omega0 (measured -4.44 %); damping omega0^2 cv/8 = -2.85 1/s; gamma_m - omega0^2 cv/8 = 28.38 1/s
+== side minus cell: difference of W_cap + W_press = -1.9004e-10 J; part (i) +0.879, part (ii) +0.121 of it
+== side: 175 times; check P_ex + P_err = P_sigma,face: max rel. difference 2.6e-07
+   t (ms)    eps    a1/R    dkMean R  dkRms R   dk2 R    dk4 R   k2 R(deliv)  distRms/h
+     0.28 +0.0980 1.0988  -0.0012  0.0140  +0.0079  -0.0040   +0.3457     0.356
+     1.98 +0.0156 1.0167  -0.0006  0.0347  -0.0081  +0.0033   +0.0527     0.352
+     3.67 -0.0706 0.9309  +0.0111  0.0555  -0.0413  -0.0489   -0.3452     0.355
+     5.36 -0.0407 0.9606  +0.0030  0.0425  -0.0247  +0.0186   -0.1948     0.356
+     7.05 +0.0486 1.0497  -0.0056  0.0587  +0.0202  -0.0550   +0.2014     0.354
+     8.75 +0.0662 1.0673  -0.0115  0.0510  +0.0046  +0.0389   +0.2448     0.355
+    10.44 -0.0029 0.9982  -0.0006  0.0440  +0.0006  -0.0397   -0.0111     0.352
+    12.13 -0.0567 0.9447  +0.0076  0.0492  -0.0410  -0.0078   -0.2821     0.356
+    13.83 -0.0185 0.9827  -0.0005  0.0342  -0.0230  +0.0133   -0.0985     0.353
+    15.52 +0.0496 1.0506  -0.0104  0.0516  -0.0168  -0.0809   +0.1676     0.353
+    17.21 +0.0584 1.0595  -0.0185  0.0543  -0.0552  +0.0723   +0.1593     0.356
+    18.91 +0.0085 1.0096  +0.0003  0.0578  -0.0231  -0.0667   +0.0104     0.352
+    20.60 -0.0349 0.9664  +0.0036  0.0647  -0.0620  +0.0040   -0.2069     0.356
+    22.29 -0.0105 0.9906  +0.0006  0.0536  -0.0487  +0.0354   -0.0912     0.353
+    23.99 +0.0410 1.0421  -0.0036  0.0484  -0.0183  -0.0677   +0.1361     0.353
+   dkRms R = 0.0292 + 0.074 |eps - eps0| + 0.092 |eps| + 0.72 t
+   dk2 R = -0.0239 +0.2785 eps -2.201e-05 deps/dt -0.232 eps^2   (exact stiffness 4 eps: relative stiffness error +0.070; damping omega0^2 cv/8 = -1.61 1/s)
+   between zero crossings 2.26 and 22.57 ms, rates in 1/s: face-flux work of the exact curvature -0.73, of the error +10.81 (its P0, P2, P4 part +2.35)
+   by nn = |n.n_f|: 0-.25: rate -1.40, weight 0.06, mean -0.0039, rms 0.0753; .25-.5: rate +2.28, weight 0.19, mean -0.0022, rms 0.0599; .5-.75: rate +5.55, weight 0.31, mean +0.0003, rms 0.0462; .75-1: rate +4.38, weight 0.44, mean -0.0024, rms 0.0443
+   by |mu|: 0-.2: rate +3.15, weight 0.20, mean +0.0062, rms 0.0434; .2-.4: rate +2.23, weight 0.18, mean +0.0068, rms 0.0531; .4-.6: rate -2.08, weight 0.22, mean +0.0036, rms 0.0387; .6-.8: rate +4.78, weight 0.22, mean -0.0041, rms 0.0408; .8-1: rate +2.74, weight 0.19, mean -0.0227, rms 0.0690
+   by motion: out: rate -0.10, weight 0.50, mean -0.0028, rms 0.0533; in: rate +10.90, weight 0.50, mean -0.0038, rms 0.0492
+   by |dAlpha|: 0-.25: rate +3.25, weight 0.18, mean -0.0023, rms 0.0762; .25-.5: rate +4.76, weight 0.29, mean -0.0012, rms 0.0564; .5-.75: rate +2.29, weight 0.34, mean -0.0001, rms 0.0366; .75-1: rate +0.51, weight 0.18, mean -0.0045, rms 0.0254
+   by distance/h: -1..-.5: rate -3.97, weight 0.09, mean -0.0191, rms 0.0717; -.5..0: rate -4.77, weight 0.42, mean -0.0095, rms 0.0430; 0...5: rate +11.55, weight 0.41, mean +0.0078, rms 0.0469; .5..1: rate +7.99, weight 0.08, mean +0.0105, rms 0.0697
+   per half period, rates: exact curvature, error, error smooth part; and mean dkRms R:
+       2.26-  6.07 ms:   -1.78  +17.82   +2.59   0.0488
+       6.07- 10.44 ms:   +0.47   +9.45   +1.72   0.0504
+      10.44- 14.25 ms:   -1.56   +1.96   -7.70   0.0443
+      14.25- 19.19 ms:   +0.07  +18.59  +15.63   0.0503
+      19.19- 22.57 ms:   -0.48   -9.27   -3.27   0.0608
+cubicLatticeSideScaled: update 1, cells with both signs 6752, side-scaled 5264, fewer than 3 points on a side 1488, gamma out of bounds 0, rms gamma 5.1734938e-08, max |gamma| 4.3564684e-07
+cubicLatticeSideScaled: update 2, cells with both signs 6752, side-scaled 5264, fewer than 3 points on a side 1488, gamma out of bounds 0, rms gamma 5.1734938e-08, max |gamma| 4.3564684e-07
+cubicLatticeSideScaled: update 600, cells with both signs 6752, side-scaled 5224, fewer than 3 points on a side 1528, gamma out of bounds 0, rms gamma 0.025177692, max |gamma| 0.083346477
+cubicLatticeSideScaled: update 3000, cells with both signs 6736, side-scaled 5288, fewer than 3 points on a side 1448, gamma out of bounds 0, rms gamma 0.065500781, max |gamma| 0.23618029
+cubicLatticeSideScaled: update 5400, cells with both signs 6656, side-scaled 5256, fewer than 3 points on a side 1392, gamma out of bounds 8, rms gamma 0.07838837, max |gamma| 0.79816352
+cubicLatticeSideScaled: update 7800, cells with both signs 6784, side-scaled 5160, fewer than 3 points on a side 1624, gamma out of bounds 0, rms gamma 0.094444143, max |gamma| 0.73060775
+cubicLatticeSideScaled: update 10200, cells with both signs 6800, side-scaled 5184, fewer than 3 points on a side 1616, gamma out of bounds 0, rms gamma 0.075929529, max |gamma| 0.31122738
+cubicLatticeSideScaled: update 12600, cells with both signs 6656, side-scaled 5280, fewer than 3 points on a side 1376, gamma out of bounds 0, rms gamma 0.10162527, max |gamma| 1.4281524
+cubicLatticeSideScaled: update 15000, cells with both signs 6784, side-scaled 5160, fewer than 3 points on a side 1624, gamma out of bounds 0, rms gamma 0.17903506, max |gamma| 2.5474634
+cubicLatticeSideScaled: update 17400, cells with both signs 6736, side-scaled 5208, fewer than 3 points on a side 1496, gamma out of bounds 32, rms gamma 0.14606205, max |gamma| 1.1514676
+cubicLatticeSideScaled: update 19800, cells with both signs 6656, side-scaled 5344, fewer than 3 points on a side 1296, gamma out of bounds 16, rms gamma 0.10355946, max |gamma| 0.79304188

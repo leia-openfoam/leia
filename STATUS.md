@@ -12167,7 +12167,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      diverged for the same reason). The second reading is a defect of the candidate: the scale gamma is fitted per
      cell and 1 in 5 cells with both signs keeps the production fit, so neighbouring cells copy values from different
      data models. The closed-loop run of item 58 separates the two readings.
-58. **The side-scaled fit in the transport of the coupled run: PRE-REGISTERED** (2026-12-22). One variable against
+58. **The side-scaled fit in the transport of the coupled run: PRE-REGISTERED, MEASURED 2026-12-22 (Z1 FALSIFIED; the period error falls to -0.7 %)** (2026-12-22). One variable against
    keOscN80CellStatic: `levelSet.semiLagrangian.reconstruction cubicLatticeSideScaled` (the curvature functions of
    the class are the production ones). Static uniform N = 80, 16 ranks, tree leia-amr-or (control O0 of item 54: the
    per-cell run of this tree equals keOscN80CellStatic over 213 steps), the budget fields written, `muf` and all
@@ -12179,4 +12179,30 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    curvature rms (kRms R of the budget post-processor) is above the baseline's: the side-scaled transport is then no
    fix, and H-TRANSPORT-KINK is closed for this candidate.
    Z2 (reported) the period, the volume error, the band error of |grad psi|, the rms of gamma, the cells out of bounds.
+   RESULT (MEASURED 2026-12-22, FE host, tree leia-amr-or, COMPLETED 3544 steps in 57 min; table
+   `docs/sl-amr/sl-amr-technical-report/data/tables/side_scaled_coupled_N80.txt`):
+   | | production fit | side-scaled fit in the transport |
+   |---|---|---|
+   | damping rate (amplitude fit), 1/s | 26.93 | 38.29 |
+   | decay of E_k at the crossings, 1/s | 25.5 | 34.7 |
+   | capillary + pressure work, 1/s | +10.7 | +14.6 |
+   | viscous work, 1/s | 11.9 | 14.2 |
+   | convective work, 1/s | 4.7 | 5.6 |
+   | period against Lamb | -5.35 % | -0.72 % |
+   | l = 2 stiffness of the delivered curvature (theory 4) | 4.74 | 4.22 |
+   | volume error at 25 ms | 2.45e-3 | 1.13e-3 |
+   | band error of |grad psi| | 0.122 | 0.102 |
+   | grid-scale curvature rms (kRms R) | 0.046 | 0.046 |
+   - Z1 FALSIFIED: the damping rate RISES by 11.4 1/s and the capillary-pressure sink rises. H-TRANSPORT-KINK is closed
+     for this candidate: the smooth quadric across the jump of |grad psi| in the transport is not the source of the
+     over-damping. I was wrong about the source of the capillary sink.
+   - Z2: the period error falls from -5.35 % to -0.72 % and the volume error halves. So the transport across the jump
+     IS the source of most of the period error and of half of the volume error: an error in phase with the shape, which
+     changes the stiffness and not the damping. gamma: rms 0.03 to 0.18, largest 2.5; out of bounds in at most 32 of
+     about 6700 cells; 1300 to 1620 cells with both signs keep the production fit.
+   - Assessment: the candidate as built is no method (the damping is worse), but it separates two defects that were
+     read as one. The period error is a transport error at the jump and can be removed there. The excess damping is
+     not; with item 55 (interFlow over-damps by the same factor in the published data) and item 50 (viscous,
+     convective and cell-to-face sinks of 14 to 20 1/s in every OpenFOAM-type run) the remaining candidates are in the
+     coupled step near the interface, which the level-set and the VOF runs share.
 
