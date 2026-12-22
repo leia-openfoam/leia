@@ -12020,7 +12020,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      ellipsoid reference).
    - NOT DONE: the session stopped at about 22:00 UTC on 2026-12-20 and resumed at 07:45 UTC; the oracle run and the
      coupled tests planned for the night did not start.
-54. **The oracle run with the exact ellipsoid curvature, and psi every 20 steps: PRE-REGISTERED** (2026-12-21; supervisor:
+54. **The oracle run with the exact ellipsoid curvature, and psi every 20 steps: PRE-REGISTERED, MEASURED 2026-12-21 (the oracle run DIVERGED; R1 to R3 void)** (2026-12-21; supervisor:
    "yes, start the oracle run and the psi re-run").
    - Oracle: a diagnostic branch of the delivery switch, `curvatureExtension fittedEllipsoid`
      (`fittedEllipsoidCurvature.H`): per support cell the mean curvature of the ellipsoid with the centroid and the
@@ -12047,4 +12047,28 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      Wrong-reason check: the oracle gives no restoring force to any shape but the fitted ellipsoid, so a corrugation
      of the zero set can grow freely; the largest velocity, the volume error and the band error of |grad psi| are read
      against the per-cell run, and a growth of the largest velocity by more than 10 times voids R1 to R3.
+   RESULT (MEASURED 2026-12-21, FE host; table `docs/sl-amr/sl-amr-technical-report/data/tables/oracle_fitted_ellipsoid_N80.txt`):
+   - Build: Allwmake rc 0, the binary holds the oracle strings. O0 PASSES: 213 rows, every column equal as text to
+     keOscN80CellStatic. P (psi every 20 steps): COMPLETED 3544 steps; control read below.
+   - O1 DIVERGED at step 2443 (17.2 ms, sigFpe). The wrong-reason check applies, so R1 to R3 are VOID: the interface is
+     not held. The phase volume rises by 1.1 % by 16.9 ms (per cell 0.2 %), the support cells rise from 6960 to 8384,
+     and the product of the fitted semi-axes ends 16 % above R^3 (1.103, 1.026, 1.026 mm): the second moments of alpha
+     grow because the zero set corrugates. The largest velocity is 1.2 to 2.5 times the per-cell run's from 1.4 ms on.
+   - Readable before that, between the crossings at 2.1 and 14.1 ms, with this caution: the kinetic-energy peaks are
+     3.02, 2.68, 2.70, 2.28e-9 J (decay rate 10.5 1/s, per cell 25.5); viscous 10.4, convection 4.2, capillary +
+     pressure -3.4 1/s (the grid-scale part of the curvature -0.2); period -1.8 % (per cell -4.4 %).
+   - DERIVED: the exact curvature of the fitted ellipsoid gives no restoring force to a grid-scale deformation of the
+     zero set, and such a deformation then grows until the run stops. So the transport (or the flow near the
+     interface) excites grid-scale deformations of the zero set all the time, and in the per-cell run the grid-scale
+     part of the curvature is at least partly the response to a real corrugation, not only an error of the estimator.
+     The capillary sink of the per-cell run is then the work that holds the zero set smooth. This agrees with item 53
+     (a fit with a lower noise gain reads the same grid-scale curvature).
+   - HYPOTHESIS H-TRANSPORT-KINK (not tested): the semi-Lagrangian step interpolates psi with a smooth quadric across
+     the jump of |grad psi| at the zero set (40 % at 3 ms, item 36). The fitted gradient is then a blend of the two
+     sides that depends on where the zero set lies in the stencil, so the zero set moves with a speed error that is
+     locked to the mesh. DERIVED size: over a displacement of one cell the position error is of the order J h times
+     the relative variation of the blend, about 0.4 x 0.05 h = 2e-2 h, against the 1e-3 h that the measured grid-scale
+     curvature needs. Test: the side-scaled fit of item 53 in the transport (exact for a quadric with a different
+     scale on each side), first on the recorded velocity with `leiaReplaySLAdvection`, read-out the grid-scale rms of
+     the curvature against the fitted ellipsoid.
 
