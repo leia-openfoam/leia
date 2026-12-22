@@ -12091,8 +12091,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | interFlow curvature | fitParaboloid, RDF | RDF, heightFunction |
      | measure | interfaceHeight along x through the origin (a mesh edge) | mode 2 of the interface |
      Two inconsistencies of the archive that do not touch water-air: sigma of gearoil-air is 32.9e-3 in the time-step
-     rule and 30.0e-3 in transportProperties; the paper's eq. 26 has no factor for the sum of the densities other than
-     the one of the script.
+     rule and 30.0e-3 in transportProperties; the header comment of setAlphaFieldDict notes that the origin of the
+     ellipsoid is not read (the droplet is at the origin of the mesh, so it has no effect).
    - MEASURED from the published curves (water-air; fit a = c + A exp(-g t) cos(w t + phi), t > 0.5 ms; Lamb 20.0 1/s,
      two-fluid formula 21.3 1/s), the damping rate over Lamb's at R/h = 5, 10, 20:
      Basilisk 0.17, 1.31, 0.98; interFlow-RDF 5.7, 2.9, 1.67; interFlow-fP 11.5, 3.8, 1.42; interIsoFoam 6.2, 3.0,
@@ -12107,4 +12107,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      archive's template rendered without change (water-air, resolution 100, RDF and fitParaboloid, 18 ranks, simple
      (2 3 3)) with our interFlow build; V1: the fitted rate within 15 % of the published curve (58.1 and 75.6 1/s),
      c/R within 0.005, the period within 1 %-point.
+56. **One semi-Lagrangian step across the jump of |grad psi|: static test, PRE-REGISTERED, MEASURED 2026-12-22 (D1 SUPPORTED)**
+   (`workflow/scripts/sl_step_kink_defect.py`, read-out D1, D2 in its header, committed before the run; psi and U of
+   keOscN80CellStaticPsi at six times; output on the FE host `logs/ke56_kink_defect.txt`, the numbers here).
+   - For the cells within one cell of the zero set: the new value at the departure point from the production quadric
+     and from the one-term side-scaled quadric of item 53; e = their difference over |grad psi| times the normal
+     displacement of the step.
+   - RESULT: rms of e over the cells with |d| < 0.5 h: 0.95, 1.07, 2.37, 2.50, 2.04 % at 1.0, 2.5, 5.2, 10.0, 14.7 ms
+     (4.5 % at 20.0 ms, where the displacement of the step is 6 times smaller); rms of gamma 0.027 to 0.112. D1
+     SUPPORTED (1 % or more after 2.5 ms). D2: the mean of e has opposite signs on the two sides of the zero set
+     (+0.0184 at -0.5 h to 0, -0.0189 at 0 to 0.5 h, at 5.2 ms) and changes sign with the phase of the motion.
+   - DERIVED: a speed error of +-e0 on the two sides gives the zero set a position error e0 (1 - 2 s) per unit
+     displacement, s the position of the zero set between the two cell centres; over the crossing of a cell this is a
+     ripple of amplitude e0 h/4 = 5e-3 h for e0 = 0.02, locked to the mesh. The measured grid-scale curvature needs
+     1e-3 h at a wavelength of 4 h. The test compares two fits; it does not show which one is right (item 53: the
+     side-scaled fit removes the uniform curvature bias, so it represents the jump).
+   - The kinematic piecewise potential flow of item 42 (qvPotOscN80, same harness, NOT pre-registered) is not a clean
+     discriminator: at the largest deformation the per-cell curvature has a grid-scale rms of 1.2 to 1.3 in dk R,
+     because the prescribed velocity has a tangential jump on the fixed mean sphere, which the zero set crosses; at the
+     whole periods the rms is 0.0018, 0.0026, 0.0052, 0.0078 (t = 1, 2, 4, 6 tau), a part that does not return and
+     grows by 0.0013 per tau.
+57. **The side-scaled fit in the transport on the recorded velocity: PRE-REGISTERED** (2026-12-22; supervisor: "Do this
+   with a separate answer"). New reconstruction class `cubicLatticeSideScaled` (libleiaSemiLagrangian, derived from
+   `cubicLatticeWallTensorKeptInflow`, selected by its word, inert otherwise): only evaluateRaw() changes, in the cubic
+   cells whose 27-point lattice holds both signs of psi (3 points or more on each side, 0.2 < 1 + gamma < 5, counted in
+   the log); walls, level changes and 2D keep the production fit. Tree leia-amr-or (Allwmake rc 0; the library holds
+   the class). Runs: `workflow/scripts/run_sl_side_scaled_replay.sh` (read-out Y0 to Y3 in its header), the control
+   `qvDropOscN80CellReplay_cleanOr` and the arm `qvDropOscN80CellReplay_sideScaled`, 8 ranks each.
 

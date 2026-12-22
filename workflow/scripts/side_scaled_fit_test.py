@@ -74,7 +74,15 @@ def main():
     print("time(ms)  kind   nSup  eps     dkMean R  stiffErr   roughRms R  gradAcross R/h  |gamma1| rms  nScaled")
     for tn in a.times:
         psi = read_internal(os.path.join(a.case, tn, "psi"), n**3).reshape(n, n, n).transpose(2, 1, 0)
-        al = read_internal(os.path.join(a.case, tn, a.alpha), n**3).reshape(n, n, n).transpose(2, 1, 0)
+        if a.alpha == "fromPsi":
+            # no stored alpha (a replay writes psi only): the fraction of a cube cut by the plane of the cell's
+            # central-difference gradient, 0.5 - d/(h sum |n_i|) clipped; used for the moments and the face weights
+            gx = np.gradient(psi, h)
+            gs = np.abs(gx[0]) + np.abs(gx[1]) + np.abs(gx[2])
+            sg0 = 1.0 if psi[n//2, n//2, n//2] < 0 else -1.0
+            al = 0.5 - sg0*psi/np.maximum(gs*h, 1e-300)
+        else:
+            al = read_internal(os.path.join(a.case, tn, a.alpha), n**3).reshape(n, n, n).transpose(2, 1, 0)
         al = np.clip(al, 0, 1)
         Vw = al.sum()*h**3
         xc = np.array([(al*X).sum(), (al*Y).sum(), (al*Z).sum()])*h**3/Vw
