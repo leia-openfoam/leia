@@ -158,6 +158,26 @@ def fit_side(psi, idx, h, nterms):
     return out_pc, out_g, out_H
 
 
+def side_gamma(psi, idx, h):
+    """gamma1 of the one-term side-scaled fit per cell (0 where the fit is the plain one)."""
+    pc, g, H = fit(psi, idx, h)
+    qc, gq, Hq = fit_side(psi, idx, h, 1)
+    pcp = np.maximum(pc, 0)
+    gam = np.where(pcp > 0, (qc - pc)/np.where(pcp > 0, pcp, 1), np.nan)
+    # cells with psi_c <= 0 do not show gamma in the centre value: recover it from the gradient ratio is not exact,
+    # so refit the positive-part column directly
+    val = np.stack([psi[idx[:, 0]+o[0], idx[:, 1]+o[1], idx[:, 2]+o[2]] for o in OFF], axis=1)
+    out = np.zeros(len(idx))
+    for i in range(len(idx)):
+        npos = int(np.sum(val[i] > 0)) + int(pc[i] > 0)
+        if npos < SP_MIN or 27 - npos < SP_MIN:
+            continue
+        pp = np.maximum(val[i], 0); p0 = max(pc[i], 0)
+        Bj = np.concatenate([BQ, (-(pp - p0))[:, None]], 1)
+        out[i] = np.linalg.solve((Bj.T*WQ) @ Bj, (Bj.T*WQ) @ (val[i] - pc[i]))[9]
+    return out
+
+
 def wide_operator(m, wpow, side=False):
     """offsets and basis of the anchored quadric on the (2m+1)^3 - 1 lattice neighbours, weights 1/|xi|^wpow."""
     off = [(i, j, k) for i in range(-m, m+1) for j in range(-m, m+1) for k in range(-m, m+1) if (i, j, k) != (0, 0, 0)]

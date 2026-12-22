@@ -60,6 +60,7 @@ def main():
     ap.add_argument("--case", required=True); ap.add_argument("--times", nargs="+", required=True)
     ap.add_argument("--n", type=int, default=80); ap.add_argument("--length", type=float, default=0.006)
     ap.add_argument("--kinds", default="cell,sp1,sp2")
+    ap.add_argument("--alpha", default="alpha.water")
     a = ap.parse_args()
     n, L = a.n, a.length; h = L/n
     ax = (np.arange(n) + .5)*h
@@ -73,7 +74,7 @@ def main():
     print("time(ms)  kind   nSup  eps     dkMean R  stiffErr   roughRms R  gradAcross R/h  |gamma1| rms  nScaled")
     for tn in a.times:
         psi = read_internal(os.path.join(a.case, tn, "psi"), n**3).reshape(n, n, n).transpose(2, 1, 0)
-        al = read_internal(os.path.join(a.case, tn, "alpha.water"), n**3).reshape(n, n, n).transpose(2, 1, 0)
+        al = read_internal(os.path.join(a.case, tn, a.alpha), n**3).reshape(n, n, n).transpose(2, 1, 0)
         al = np.clip(al, 0, 1)
         Vw = al.sum()*h**3
         xc = np.array([(al*X).sum(), (al*Y).sum(), (al*Z).sum()])*h**3/Vw
