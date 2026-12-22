@@ -12049,7 +12049,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      against the per-cell run, and a growth of the largest velocity by more than 10 times voids R1 to R3.
    RESULT (MEASURED 2026-12-21, FE host; table `docs/sl-amr/sl-amr-technical-report/data/tables/oracle_fitted_ellipsoid_N80.txt`):
    - Build: Allwmake rc 0, the binary holds the oracle strings. O0 PASSES: 213 rows, every column equal as text to
-     keOscN80CellStatic. P (psi every 20 steps): COMPLETED 3544 steps; control read below.
+     keOscN80CellStatic. P (psi every 20 steps): COMPLETED 3544 steps; control PASSES: 3544 rows, every column equal
+     as text to keOscN80CellStatic (the timing columns excluded); 21 GB on the FE host.
    - O1 DIVERGED at step 2443 (17.2 ms, sigFpe). The wrong-reason check applies, so R1 to R3 are VOID: the interface is
      not held. The phase volume rises by 1.1 % by 16.9 ms (per cell 0.2 %), the support cells rise from 6960 to 8384,
      and the product of the fitted semi-axes ends 16 % above R^3 (1.103, 1.026, 1.026 mm): the second moments of alpha
