@@ -51,6 +51,11 @@ if [ -n "${VISC_FACE:-}" ]; then
     foamDictionary -entry levelSet.massFlux.viscosityFaceModel -set "$VISC_FACE" system/fvSolution > /dev/null
 fi
 echo "face viscosity model: $(foamDictionary -entry levelSet.massFlux.viscosityFaceModel -value system/fvSolution 2>/dev/null)"
+# item 58 (2026-12-22): SL_RECON sets the reconstruction of the semi-Lagrangian transport.
+if [ -n "${SL_RECON:-}" ]; then
+    foamDictionary -entry levelSet.semiLagrangian.reconstruction -set "$SL_RECON" system/fvSolution > /dev/null
+fi
+echo "SL reconstruction: $(foamDictionary -entry levelSet.semiLagrangian.reconstruction -value system/fvSolution 2>/dev/null)"
 # item 54 (2026-12-21): END_TIME shortens the run (a control of a new tree against a finished run).
 if [ -n "${END_TIME:-}" ]; then
     foamDictionary -entry endTime -set "$END_TIME" system/controlDict > /dev/null

@@ -12138,11 +12138,45 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      because the prescribed velocity has a tangential jump on the fixed mean sphere, which the zero set crosses; at the
      whole periods the rms is 0.0018, 0.0026, 0.0052, 0.0078 (t = 1, 2, 4, 6 tau), a part that does not return and
      grows by 0.0013 per tau.
-57. **The side-scaled fit in the transport on the recorded velocity: PRE-REGISTERED** (2026-12-22; supervisor: "Do this
+57. **The side-scaled fit in the transport on the recorded velocity: PRE-REGISTERED, MEASURED 2026-12-22 (Y1 FALSIFIED, with the caution of the confound)** (2026-12-22; supervisor: "Do this
    with a separate answer"). New reconstruction class `cubicLatticeSideScaled` (libleiaSemiLagrangian, derived from
    `cubicLatticeWallTensorKeptInflow`, selected by its word, inert otherwise): only evaluateRaw() changes, in the cubic
    cells whose 27-point lattice holds both signs of psi (3 points or more on each side, 0.2 < 1 + gamma < 5, counted in
    the log); walls, level changes and 2D keep the production fit. Tree leia-amr-or (Allwmake rc 0; the library holds
    the class). Runs: `workflow/scripts/run_sl_side_scaled_replay.sh` (read-out Y0 to Y3 in its header), the control
    `qvDropOscN80CellReplay_cleanOr` and the arm `qvDropOscN80CellReplay_sideScaled`, 8 ranks each.
+   RESULT (MEASURED 2026-12-22, FE host, tree leia-amr-or, both replays COMPLETED in 15 min; table
+   `docs/sl-amr/sl-amr-technical-report/data/tables/side_scaled_replay_N80.txt`; the one-step table of item 56 is
+   `sl_step_kink_defect_N80.txt`):
+   - Y0 PASSES: the control equals the clean replay of item 43 in psi at all ten write times (difference 0).
+   - Y1 FALSIFIED as written: the grid-scale rms of the per-cell curvature of the side-scaled replay is HIGHER than the
+     control's at every write time, and the gap grows: 0.058, 0.062, 0.123, 0.101, 0.123, 0.182, 0.215, 0.302, 0.240,
+     0.251 against 0.050, 0.057, 0.062, 0.055, 0.069, 0.057, 0.071, 0.083, 0.071, 0.083 (dk R, at 2.5 to 25 ms). The
+     uniform bias falls (+0.005 against +0.026 at 25 ms). psi of the two replays differs in the band by an rms of
+     0.002 to 0.016 h.
+   - Y2 PASSES: the shape amplitude eps of the two replays agrees within 0.0008 (0.8 % of the initial 0.1).
+   - Y3 PASSES: gamma out of bounds in 0, 8 and 48 of about 6700 cells with both signs (at most 0.7 %); the rms of
+     gamma rises to 0.15, its largest value to 0.92. 1350 to 1520 cells with both signs keep the production fit
+     (fewer than 3 points on a side).
+   - Instrument note: with alpha from psi (a replay stores psi only) the measure reads 0.057 and 0.071 on the coupled
+     run where it reads 0.043 and 0.046 with the stored alpha; both replays use the same rule, so the comparison holds
+     and the absolute values are high by 30 to 50 %.
+   - Assessment. The replay does not support H-TRANSPORT-KINK. The caution written before the run applies and limits
+     the verdict: the recorded velocity holds the capillary response to the corrugation of the original run, and a
+     transport that makes a different corrugation gets no restoring force in a replay (the oracle run of item 54
+     diverged for the same reason). The second reading is a defect of the candidate: the scale gamma is fitted per
+     cell and 1 in 5 cells with both signs keeps the production fit, so neighbouring cells copy values from different
+     data models. The closed-loop run of item 58 separates the two readings.
+58. **The side-scaled fit in the transport of the coupled run: PRE-REGISTERED** (2026-12-22). One variable against
+   keOscN80CellStatic: `levelSet.semiLagrangian.reconstruction cubicLatticeSideScaled` (the curvature functions of
+   the class are the production ones). Static uniform N = 80, 16 ranks, tree leia-amr-or (control O0 of item 54: the
+   per-cell run of this tree equals keOscN80CellStatic over 213 steps), the budget fields written, `muf` and all
+   other settings as the baseline; run `srOscN80CellSideScaled` by `run_equal_mu_levelset.sh` with SL_RECON.
+   PRE-REGISTERED READ-OUT (baseline: damping 26.93 1/s, capillary + pressure +10.7 1/s, grid-scale curvature rms
+   0.046 in dk R, period -5.35 %, volume error 2.45e-3):
+   Z1 SUPPORTED if the damping rate falls to 22.9 1/s or less AND the capillary-pressure work falls to +6 1/s or
+   less. FALSIFIED if the run diverges, or the damping rate changes by less than 1 1/s or rises, or the grid-scale
+   curvature rms (kRms R of the budget post-processor) is above the baseline's: the side-scaled transport is then no
+   fix, and H-TRANSPORT-KINK is closed for this candidate.
+   Z2 (reported) the period, the volume error, the band error of |grad psi|, the rms of gamma, the cells out of bounds.
 
