@@ -12205,4 +12205,49 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      not; with item 55 (interFlow over-damps by the same factor in the published data) and item 50 (viscous,
      convective and cell-to-face sinks of 14 to 20 1/s in every OpenFOAM-type run) the remaining candidates are in the
      coupled step near the interface, which the level-set and the VOF runs share.
+59. **The benchmark's interFlow case with single changes: PRE-REGISTERED** (2026-12-24; supervisor: "yes, run the benchmark
+   interFlow case with single changes with a sub-agent").
+   - Baseline: the archive's case of item 55 (water-air, resolution 100, R/h = 10, RDF, 18 ranks, dt = 1.6533e-5 s,
+     Euler, limitedLinearV 1, nOuterCorrectors 1, nCorrectors 3), rate 58.1 1/s = 2.9 times Lamb's 20.0 1/s, c/R 0.9722,
+     period +2.26 %. `workflow/scripts/run_benchmark_oscillating_droplet.sh` with the new switches BM_DIV, BM_DDT,
+     BM_DT_DIV, BM_OUTER, BM_CORR, BM_STF, BM_KE_FIELDS; unset switches leave the archive's case unchanged.
+   - Arms, one variable each against the baseline (tree leia-amr-rp, the FE host, 18 ranks as the archive):
+     B0 the baseline with the budget fields written. B1 div(rhoPhi,U) Gauss upwind. B2 ddtSchemes default backward.
+     B3 the time step divided by 4 (3.3066e-5/8 = 4.1332e-6 s). B4 nOuterCorrectors 3 and nCorrectors 2. B5 B1 to B4
+     together (our settings on the archive's case). B6 the baseline with surfaceTensionForceModel heightFunction (the
+     TwoPhaseFlow build with that model). B7 (B6 with B1 to B4) only if time allows.
+   - DEVIATIONS from the request, decided before any run: (1) B3 divides the step by 4, not by 1/0.2323 = 4.30 (our
+     ratio), so that every arm writes its fields at exactly the same instants. (2) The budget fields are written
+     every 5 archive steps, not every 10: the powers oscillate at twice the mode frequency (period 1.46 ms), and 10
+     steps give 8.8 samples per cycle; 5 steps give 17.6, and the nearest sample to a zero crossing of the shape then
+     holds less than 1 % of the mode energy as surface energy.
+   - Measures: `benchmark_osc_fit.py` on the interfaceHeight output (rate, c/R, A/R, period); the budget of
+     `leiaKineticEnergyBudget -viscous interFlow -kappaf Kf_ -alpha alpha.dispersed` with `ke_split_eval.py` (rates
+     -W_x/(4 int E_k dt) between zero crossings) and `kappa_error_eval.py --h=5e-5 --omega0=2158.7`.
+   - DERIVED before the runs, the time coupling of interface and momentum as a linear oscillator (x the shape, v its
+     rate, theta = omega dt, omega = 2158.7 rad/s, theta = 0.0357 at the archive's step):
+     archive (Euler, one outer iteration): x_{n+1} = x_n + dt v_n, v_{n+1} = v_n - omega^2 dt x_{n+1}; the roots
+     have |z| = 1: no damping from the coupling at any step.
+     backward with one outer iteration: (3 z - 1)(z - 1)^2 = -2 theta^2 z^2, |z| = 1 + theta^2/4: GROWTH at the rate
+     omega^2 dt/4 = 19.3 1/s.
+     Euler with converged outer iterations (the interface moved with the new flux): |z| = 1 - theta^2/2: damping
+     omega^2 dt/2 = 38.5 1/s. backward with converged outer iterations: damping omega^2 dt/4 = 19.3 1/s, and 4.8 1/s at
+     a quarter of the step. HYPOTHESIS: three outer iterations are close to converged for this coupling.
+   - PRE-REGISTERED PREDICTIONS (a change of the rate below 5 % of the baseline rate, 2.9 1/s, counts as no effect):
+     P-B0 the major semi-axis equals the run of item 55 at every step (largest difference below 1e-9 R); the energy
+     identity between zero crossings closes to 3 % of dE_k. A failure of the first part voids all arms.
+     P-B1 upwind RAISES the rate by 5 to 20 1/s, and at least 60 % of the change is in the convective work (item 50:
+     the upwind convective sink is 0.6 Lamb at R/h = 13.3). FALSIFIED if the rate changes by less than 2.9 1/s or falls.
+     P-B2 backward LOWERS the rate by 10 to 25 1/s (the growth of 19.3 1/s of the oscillator model). FALSIFIED if the
+     rate changes by less than 2.9 1/s or rises.
+     P-B3 a quarter of the step with Euler: the oscillator model gives no change; the cell-minus-face part (ii) is
+     proportional to the step by the hypothesis of item 50, so the rate FALLS and part (ii) falls by 2 times or more.
+     FALSIFIED if part (ii) falls by less than 1.5 times.
+     P-B4 three outer iterations RAISE the rate by 20 to 40 1/s (the damping of 38.5 1/s of the converged Euler
+     coupling). FALSIFIED if the rate changes by less than 2.9 1/s or falls.
+     P-B5 the rate lies between 60 and 90 1/s (upwind 5 to 20, the converged backward coupling at a quarter step 4.8).
+     P-B6 heightFunction: the rate is at least 20 % below the baseline's, c/R at least 0.99, the period error below
+     1.5 % in size (item 49: 2.6 against 4.1 Lamb at R/h = 13.3).
+     The time-coupling changes of B2 and B4 do not appear in a budget term that is evaluated at one instant; they are
+     read in the residual of the energy identity between crossings (reported).
 

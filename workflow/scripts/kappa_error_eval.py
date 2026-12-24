@@ -2,7 +2,7 @@
 """The delivered face curvature against the exact curvature of the fitted ellipsoid (STATUS 11.49 item 52,
 2026-12-20). Input per run: the folder with keBudget.csv and kappaError.csv of leiaKineticEnergyBudget.
 
-  python3 kappa_error_eval.py name=folder [name2=folder2 ...]
+  python3 kappa_error_eval.py [--h=<cell size, default 0.006/80>] [--omega0=<rad/s, default 764.6>] name=folder [name2=folder2 ...]
 
 dk = sign(k0) kappa_f - kappa_ell at the interface faces (kappa_ell: mean curvature of the ellipsoid with the second
 moments of alpha, at the closest point of the face centre). Printed per run:
@@ -22,7 +22,13 @@ def load(f):
     rows = list(csv.DictReader(open(f)))
     return {k: np.array([float(r[k]) for r in rows]) for k in rows[0]}
 
+H_CELL = 0.006/80          # the cell size of the printed column distRms/h; --h=<value> for another mesh
+OMEGA0 = 764.6             # Lamb's angular frequency of the printed damping of cv; --omega0=<value> for another case
 for spec in sys.argv[1:]:
+    if spec.startswith("--h="):
+        H_CELL = float(spec[4:]); continue
+    if spec.startswith("--omega0="):
+        OMEGA0 = float(spec[9:]); continue
     name, folder = spec.split("=", 1)
     b = load(folder + "/keBudget.csv"); e = load(folder + "/kappaError.csv")
     assert np.allclose(b["TIME"], e["TIME"])
@@ -30,7 +36,7 @@ for spec in sys.argv[1:]:
     R = (3*b["Vw"]/(4*np.pi))**(1/3.0)
     eps = 5*b["Q20"]/(4*np.pi*R**5)
     de = np.gradient(eps, t)
-    h = 0.006/80
+    h = H_CELL
     print(f"== {name}: {len(t)} times; check P_ex + P_err = P_sigma,face: max rel. difference "
           f"{np.max(abs(e['PexFace']+e['PerrFace']-b['PsigmaFace']))/np.max(abs(b['PsigmaFace'])):.1e}")
     print("   t (ms)    eps    a1/R    dkMean R  dkRms R   dk2 R    dk4 R   k2 R(deliv)  distRms/h")
@@ -43,7 +49,7 @@ for spec in sys.argv[1:]:
     A = np.c_[np.ones_like(t), eps, eps-eps[0], de, eps**2]
     c, *_ = np.linalg.lstsq(A[:, [0, 1, 3, 4]], e["dk2"]*R, rcond=None)
     print(f"   dk2 R = {c[0]:+.4f} {c[1]:+.4f} eps {c[2]:+.3e} deps/dt {c[3]:+.3f} eps^2   (exact stiffness 4 eps: "
-          f"relative stiffness error {c[1]/4:+.3f}; damping omega0^2 cv/8 = {764.6**2*c[2]/8:+.2f} 1/s)")
+          f"relative stiffness error {c[1]/4:+.3f}; damping omega0^2 cv/8 = {OMEGA0**2*c[2]/8:+.2f} 1/s)")
     zc = np.where(eps[:-1]*eps[1:] < 0)[0]
     zc = [j if abs(eps[j]) < abs(eps[j+1]) else j+1 for j in zc]
     s = slice(zc[0], zc[-1]+1)

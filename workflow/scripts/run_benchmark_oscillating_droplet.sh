@@ -59,6 +59,33 @@ for f in ["system/fvSolution", "system/blockMeshDict", "system/controlDict", "sy
 print("rendered: solver", solver, "resolution", res, "deltaT", dt, "decomposition", dec)
 PY
 cat system/decomposeParDict | grep -v "^\s*$" | grep -i "method\|numberOf\|n  *(" | tr -s ' ' | tr '\n' ' '; echo
+# ITEM 59 (2026-12-24): single changes against the archive's case. Every switch unset = the archive's case unchanged
+# (arm B0 of item 59 proves it against the run of item 55).
+#   BM_DIV="Gauss upwind"   the scheme of div(rhoPhi,U)            (archive: Gauss limitedLinearV 1)
+#   BM_DDT=backward         ddtSchemes default                      (archive: Euler)
+#   BM_DT_DIV=4             the time step divided by this integer   (archive: the capillary step, scale 1)
+#   BM_OUTER=3 BM_CORR=2    PIMPLE nOuterCorrectors and nCorrectors (archive: 1 and 3)
+#   BM_STF=heightFunction   surfaceForces surfaceTensionForceModel  (needs the TwoPhaseFlow build with that model)
+#   BM_KE_FIELDS=5          write the fields of leiaKineticEnergyBudget every so many steps of the ARCHIVE's time
+#                           step (the same instants in every arm) and keep the processor directories
+if [ -n "${BM_DIV:-}" ]; then
+    sed -i "s|^\(\s*div(rhoPhi,U)\s*\).*;|\1${BM_DIV};|" system/fvSchemes
+fi
+if [ -n "${BM_DDT:-}" ]; then
+    sed -i "/^ddtSchemes/,/^}/ s|^\(\s*default\s*\).*;|\1${BM_DDT};|" system/fvSchemes
+fi
+DTDIV=${BM_DT_DIV:-1}
+if [ "$DTDIV" != 1 ]; then
+    DT0=$(foamDictionary -entry deltaT -value system/controlDict)
+    foamDictionary -entry deltaT -set "$(python3 -c "print(repr($DT0/$DTDIV))")" system/controlDict > /dev/null
+fi
+[ -n "${BM_OUTER:-}" ] && foamDictionary -entry PIMPLE.nOuterCorrectors -set "$BM_OUTER" system/fvSolution > /dev/null
+[ -n "${BM_CORR:-}" ] && foamDictionary -entry PIMPLE.nCorrectors -set "$BM_CORR" system/fvSolution > /dev/null
+[ -n "${BM_STF:-}" ] && foamDictionary -entry surfaceForces.surfaceTensionForceModel -set "$BM_STF" constant/transportProperties > /dev/null
+if [ -n "${BM_KE_FIELDS:-}" ]; then
+    foamDictionary -entry functions.keFields -set "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.dispersed phi rhoPhi rho Kf_); writeOption anyWrite; writeControl timeStep; writeInterval $((BM_KE_FIELDS*DTDIV)); }" system/controlDict > /dev/null
+fi
+echo "arm: div(rhoPhi,U) = $(grep 'div(rhoPhi,U)' system/fvSchemes | tr -s ' ' | sed 's/^ //'); ddt = $(sed -n '/^ddtSchemes/,/^}/p' system/fvSchemes | grep default | tr -s ' ' | sed 's/^ //'); deltaT = $(foamDictionary -entry deltaT -value system/controlDict); nOuter = $(foamDictionary -entry PIMPLE.nOuterCorrectors -value system/fvSolution); nCorr = $(foamDictionary -entry PIMPLE.nCorrectors -value system/fvSolution); model = $(foamDictionary -entry surfaceForces.surfaceTensionForceModel -value constant/transportProperties); budget fields every ${BM_KE_FIELDS:-none} archive steps"
 rm -rf 0; cp -r 0.org 0
 blockMesh > log.blockMesh 2>&1 || { echo "blockMesh failed"; exit 1; }
 setAlphaField > log.setAlphaField 2>&1 || { echo "setAlphaField failed: $(grep -m2 -A3 'FOAM FATAL' log.setAlphaField | tr '\n' ' ')"; exit 1; }
@@ -68,4 +95,4 @@ mpirun --bind-to none -np "$NP" interFlow -parallel > log.interFlow 2>&1
 echo "interFlow rc=$? (a signal 6 after End is the known abort at library unload)"
 grep -c "^Time = " log.interFlow; grep -m1 -A6 "FOAM FATAL" log.interFlow | cut -c1-200
 ls postProcessing/interfaceHeight1/0/ 2>/dev/null
-rm -rf processor*
+[ -n "${BM_KE_FIELDS:-}" ] || rm -rf processor*
