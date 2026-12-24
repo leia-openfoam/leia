@@ -113,6 +113,11 @@ def main():
         sgn = 1.0 if psi[n//2, n//2, n//2] < 0 else -1.0     # psi increases outwards -> kappa = div n > 0
         for kind in kinds:
             pc0, g0, H0 = clr.fit(sgn*psi, idx, h)
+            # item 66: "<kind>@<mode>" chooses which of the two cells of a face gives the face value:
+            #   cut  the cell that holds its own closest point (both or none: the mean);  near  the cell whose centre is
+            #   nearer to the zero set of its own quadric;  in / out  the cell with psi < 0 / psi > 0 (same side: the mean)
+            kind, _, fmode = kind.partition("@")
+            s0 = clr.foot(pc0, g0, H0); dist0 = np.linalg.norm(s0, axis=1); cut0 = np.max(np.abs(s0), axis=1) <= 0.5*h*(1 + 1e-9)
             if kind.startswith("rd"):                    # curvature from a reconstructed distance (item 64)
                 kc = clr.rd_kappa(sgn*psi, idx, h, kind); pc, g, H = pc0, g0, H0
             else:
@@ -122,7 +127,16 @@ def main():
             gam = np.zeros(len(idx)); scaled = np.abs(pc - pc0) + np.linalg.norm(g - g0, axis=1) > 0
             kf, wf, xf, pw = [], [], [], []
             for ii, jj, w, d in faces:
-                kf.append(.5*(kc[supmap[tuple(ii.T)]] + kc[supmap[tuple(jj.T)]])); wf.append(w)
+                ia = supmap[tuple(ii.T)]; ib = supmap[tuple(jj.T)]
+                wa = np.full(len(ia), .5)
+                if fmode == "cut":
+                    wa = np.where(cut0[ia] == cut0[ib], .5, cut0[ia].astype(float))
+                elif fmode == "near":
+                    wa = (dist0[ia] <= dist0[ib]).astype(float)
+                elif fmode in ("in", "out"):
+                    ina = pc0[ia] < 0; inb = pc0[ib] < 0
+                    wa = np.where(ina == inb, .5, (ina if fmode == "in" else ~ina).astype(float))
+                kf.append(wa*kc[ia] + (1 - wa)*kc[ib]); wf.append(w)
                 if a.phi:                                # lattice cell (i, j, k) is cell i + n (j + n k) of blockMesh
                     ci = ii[:, 0] + n*(ii[:, 1] + n*ii[:, 2]); cj = jj[:, 0] + n*(jj[:, 1] + n*jj[:, 2])
                     f = forder[np.searchsorted(fkey, ci*(n**3) + cj)]
@@ -143,7 +157,7 @@ def main():
             g1 = np.sqrt(np.mean((np.linalg.norm(g, axis=1)/np.linalg.norm(g0, axis=1) - 1)[scaled]**2)) if scaled.any() else 0.0
             if a.phi:
                 pw_ = np.concatenate(pw)
-                print(f"POWER {float(tn):.9g} {kind} Perr {np.sum(pw_*dk):+.6e} Pex {np.sum(pw_*kex):+.6e} PerrSmooth {np.sum(pw_*(B @ cd)):+.6e} "
+                print(f"POWER {float(tn):.9g} {kind + ('@' + fmode if fmode else '')} Perr {np.sum(pw_*dk):+.6e} Pex {np.sum(pw_*kex):+.6e} PerrSmooth {np.sum(pw_*(B @ cd)):+.6e} "
                       f"rough {np.sqrt(np.sum(wf*rough**2)/np.sum(wf))*R:.4f} mean {np.sum(wf*dk)/np.sum(wf)*R:+.4f} across {cg*R:+.4f}", flush=True)
                 continue
             print(f"{float(tn)*1e3:7.2f}  {kind:5s} {len(idx):5d} {eps:+.4f}  {np.sum(wf*dk)/np.sum(wf)*R:+.4f}   "

@@ -12677,3 +12677,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    198 steps) with the solver of tree leia-amr-or (before the change) and of tree leia-amr-rd (with it): every
    entry of the solver CSV is equal as text, the timing columns excluded. The new branch is inert unless selected.
 
+66. **Where the sink of the per-cell curvature sits, by face class: PRE-REGISTERED** (2026-12-24; supervisor: "proceed then
+   until 8 a.m. to figure out a way to keep the accuracy of the quadratic reconstruction that we have now, and stop
+   overdamping the oscillating droplet case"; cores: the FE host, Lichtenberg with up to 2000 CPUh if needed).
+   - Routes excluded by the record before any run: a re-profiling of psi (the algebraic rescaling destroyed the
+     field on this line, negative log 2026-11-23 and 2026-11-30); a curvature that is not exact on a sphere (item
+     65); a velocity extension from per-cell fits (item 48: two-valued at the interface).
+   - The per-cell delivery gives every support cell (a cut cell or its face neighbour) the curvature of its own
+     quadric at its own closest point, and a face the mean of its two cells. A neighbour that is not cut has its
+     27 data on one side of the interface and evaluates its quadric across the layer where the profile of psi
+     bends. HYPOTHESIS H-CUT: these values carry the gradient of the curvature error across the interface
+     (+0.03 to +0.05 per cell, item 64) and the sink.
+   - Read-out on the 30 stored states of item 64 (open loop, recorded flux, `side_scaled_fit_test.py --phi`, kinds
+     `cell`, `cell@cut`, `cell@near`, `cell@in`, `cell@out`: the face value from the cell that holds its own closest
+     point, from the cell nearer to the zero set, from the liquid-side cell, from the gas-side cell). Every variant
+     keeps the exactness on a quadric, because every value is a per-cell value.
+   - PRE-REGISTERED: H-CUT SUPPORTED if `cell@cut` or `cell@near` has an error power below half of the per-cell
+     19.1 1/s and a gradient across the interface below 0.01 per cell. FALSIFIED if both are above 0.75 times
+     19.1 1/s: the sink is then in the cut cells too, and the choice of the cell is no remedy.
+     `cell@in` and `cell@out` are reported: a sink in one of them and a source in the other would show that the
+     error is antisymmetric about the interface.
+
