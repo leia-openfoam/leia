@@ -64,6 +64,8 @@ def main():
     ap.add_argument("--phi", action="store_true", help="item 64: power of the curvature error on the stored face flux, "
                     "P_err = sigma sum_f dk_f phi_f (alpha_N - alpha_P) (needs <time>/phi and constant/polyMesh)")
     ap.add_argument("--sigma", type=float, default=0.07274)
+    ap.add_argument("--shape", action="store_true", help="item 67: the l = 2 amplitude of the zero set of each fit (the "
+                    "closest points of the cells that hold them), next to the amplitude from the moments of alpha")
     a = ap.parse_args()
     if a.phi:
         def read_labels(path):
@@ -76,7 +78,9 @@ def main():
     ax = (np.arange(n) + .5)*h
     X, Y, Z = np.meshgrid(ax, ax, ax, indexing="ij")
     kinds = a.kinds.split(",")
-    fits = {"cell": clr.fit, "sp1": lambda p, i, hh: clr.fit_side(p, i, hh, 1), "sp2": lambda p, i, hh: clr.fit_side(p, i, hh, 2),
+    fits = {"eq2": clr.fit_elemq2, "eq": clr.fit_elemq, "eq5": lambda p, i, hh: clr.fit_elemq(p, i, hh, None, 2),
+            "liq": clr.fit_liquid, "liqd": clr.fit_deep, "liqn": lambda p, i, hh: clr.fit_deep(p, i, hh, True, False),
+            "alld": lambda p, i, hh: clr.fit_deep(p, i, hh, False, True), "cell": clr.fit, "sp1": lambda p, i, hh: clr.fit_side(p, i, hh, 1), "sp2": lambda p, i, hh: clr.fit_side(p, i, hh, 2),
             "jump": clr.fit_jump, "os": clr.fit_own_side,
             "w5": lambda p, i, hh: clr.fit_wide(p, i, hh, 2, 2), "w5s": lambda p, i, hh: clr.fit_wide(p, i, hh, 2, 2, True),
             "w5u": lambda p, i, hh: clr.fit_wide(p, i, hh, 2, 0), "w5us": lambda p, i, hh: clr.fit_wide(p, i, hh, 2, 0, True),
@@ -111,6 +115,7 @@ def main():
         idx = np.argwhere(sup)
         supmap = -np.ones(al.shape, int); supmap[sup] = np.arange(len(idx))
         sgn = 1.0 if psi[n//2, n//2, n//2] < 0 else -1.0     # psi increases outwards -> kappa = div n > 0
+        clr.EXCL = sup                                        # the deep fits do not read the support cells (item 67)
         for kind in kinds:
             pc0, g0, H0 = clr.fit(sgn*psi, idx, h)
             # item 66: "<kind>@<mode>" chooses which of the two cells of a face gives the face value:
@@ -125,6 +130,16 @@ def main():
                 s = clr.foot(pc, g, H)
                 kc = clr.kappa_of(g + np.einsum("nij,nj->ni", H, s), H)
             gam = np.zeros(len(idx)); scaled = np.abs(pc - pc0) + np.linalg.norm(g - g0, axis=1) > 0
+            if a.shape:
+                sk = clr.foot(pc, g, H) if not kind.startswith("rd") else s0
+                hold = np.max(np.abs(sk), axis=1) <= 0.5*h*(1 + 1e-9)
+                xs = np.stack([X[tuple(idx.T)], Y[tuple(idx.T)], Z[tuple(idx.T)]], 1)[hold] + sk[hold] - xc[None, :]
+                rr = np.linalg.norm(xs, axis=1); mu_ = xs[:, 0]/rr
+                Bs = np.c_[np.ones_like(mu_), .5*(3*mu_**2 - 1), .125*(35*mu_**4 - 30*mu_**2 + 3)]
+                cs, *_ = np.linalg.lstsq(Bs, rr, rcond=None)
+                print(f"SHAPE {float(tn):.9g} {kind} epsAlpha {eps:+.6f} R0 {cs[0]:.6e} e2 {cs[1]/cs[0]:+.6f} e4 {cs[2]/cs[0]:+.6f} "
+                      f"n {int(hold.sum())} rms {np.sqrt(np.mean((rr - Bs @ cs)**2))/h:.4f}", flush=True)
+                continue
             kf, wf, xf, pw = [], [], [], []
             for ii, jj, w, d in faces:
                 ia = supmap[tuple(ii.T)]; ib = supmap[tuple(jj.T)]

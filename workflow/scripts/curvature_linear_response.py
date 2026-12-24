@@ -310,10 +310,226 @@ def rd_kappa(psi, idx, h, variant):
     dc = D[i, j, k]
     return kc/(1 - .5*dc*kc)
 
+OFF5 = [(i, j, k) for i in range(-2, 3) for j in range(-2, 3) for k in range(-2, 3) if (i, j, k) != (0, 0, 0)]
+OFF5A = np.array(OFF5, float)
+BQ5 = np.stack([OFF5A[:, 0], OFF5A[:, 1], OFF5A[:, 2], .5*OFF5A[:, 0]**2, .5*OFF5A[:, 1]**2, .5*OFF5A[:, 2]**2,
+                OFF5A[:, 0]*OFF5A[:, 1], OFF5A[:, 0]*OFF5A[:, 2], OFF5A[:, 1]*OFF5A[:, 2]], 1)
+WQ5 = 1.0/np.einsum("ij,ij->i", OFF5A, OFF5A)
+
+
+def fit_liquid(psi, idx, h, stats=None):
+    """LIQUID-SIDE fit (2026-12-24, STATUS 11.49 item 67). psi < 0 is the liquid (the phase with the smooth normal
+    strain). A cell with psi_c < 0: the anchored weighted quadric through the points of its 5 x 5 x 5 lattice block
+    with psi < 0 only, weights 1/|xi|^2. (The liquid half of the 3 x 3 x 3 block of a mesh-aligned interface has two
+    layers and does not determine a quadric: condition 1e17.) The plain fit if the normal matrix has a condition
+    above 1e6. A cell with psi_c >= 0: the quadric of its nearest lattice neighbour with psi < 0 (the smallest |xi|
+    in the 3 x 3 x 3 block, then the smallest |psi|), written about the centre of the cell; the plain fit if it has
+    no such neighbour. Every value is the quadric of ONE liquid-side cell, so the fit is exact for a quadric."""
+    pc, g, H = fit(psi, idx, h)
+    n = len(idx)
+    vals = np.stack([psi[idx[:, 0]+o[0], idx[:, 1]+o[1], idx[:, 2]+o[2]] for o in OFF], axis=1)
+    cnt = dict(fb=0, none=0)
+    def one_sided(cidx):
+        v = np.array([psi[cidx[0]+o[0], cidx[1]+o[1], cidx[2]+o[2]] for o in OFF5]); c0 = psi[cidx[0], cidx[1], cidx[2]]
+        m = v < 0
+        if m.sum() >= 12:
+            A = (BQ5[m].T*WQ5[m]) @ BQ5[m]
+            if np.linalg.cond(A) < 1e6:
+                q = np.linalg.solve(A, (BQ5[m].T*WQ5[m]) @ (v[m] - c0))
+                return c0, q[:3]/h, np.array([[q[3], q[6], q[7]], [q[6], q[4], q[8]], [q[7], q[8], q[5]]])/h**2
+        cnt["fb"] += 1
+        v3 = np.array([psi[cidx[0]+o[0], cidx[1]+o[1], cidx[2]+o[2]] for o in OFF])
+        q = P @ (v3 - c0)
+        return c0, q[:3]/h, np.array([[q[3], q[6], q[7]], [q[6], q[4], q[8]], [q[7], q[8], q[5]]])/h**2
+    cache = {}
+    order = np.argsort(np.einsum("ij,ij->i", OFFA, OFFA), kind="stable")
+    for i in range(n):
+        if pc[i] < 0:
+            key = tuple(idx[i])
+            if key not in cache: cache[key] = one_sided(idx[i])
+            pc[i], g[i], H[i] = cache[key]
+        else:
+            best = None
+            for j in order:
+                if vals[i, j] < 0:
+                    r2 = OFFA[j] @ OFFA[j]
+                    if best is None or (r2 == best[0] and abs(vals[i, j]) < best[1]): best = (r2, abs(vals[i, j]), j)
+                    elif r2 > best[0]: break
+            if best is None:
+                cnt["none"] += 1; continue
+            j = best[2]; key = tuple(idx[i] + np.array(OFF[j]))
+            if key not in cache: cache[key] = one_sided(np.array(key))
+            cL, gL, HL = cache[key]
+            dx = -OFFA[j]*h
+            pc[i] = cL + gL @ dx + .5*dx @ HL @ dx; g[i] = gL + HL @ dx; H[i] = HL
+    if stats is not None: stats.update(fallback=cnt["fb"], none=cnt["none"], n=n)
+    return pc, g, H
+
+OFF7 = [(i, j, k) for i in range(-3, 4) for j in range(-3, 4) for k in range(-3, 4)]
+OFF7A = np.array(OFF7, float)
+BQ7 = np.stack([np.ones(len(OFF7)), OFF7A[:, 0], OFF7A[:, 1], OFF7A[:, 2], .5*OFF7A[:, 0]**2, .5*OFF7A[:, 1]**2,
+                .5*OFF7A[:, 2]**2, OFF7A[:, 0]*OFF7A[:, 1], OFF7A[:, 0]*OFF7A[:, 2], OFF7A[:, 1]*OFF7A[:, 2]], 1)
+WQ7 = 1.0/(np.einsum("ij,ij->i", OFF7A, OFF7A) + 1.0)
+EXCL = None      # lattice mask of the cells whose data the deep fits do not read (set by the caller: the support cells)
+
+
+def fit_deep(psi, idx, h, liquid_only=True, skip=True, stats=None):
+    """DEEP fit (2026-12-24, STATUS 11.49 item 67): for EVERY cell the weighted quadric (10 coefficients, not
+    anchored) about its centre through the points of its 7 x 7 x 7 lattice block that have psi < 0 (the liquid) and,
+    with skip, are not cells of the force support (EXCL: the cells whose faces carry the jump of density and
+    viscosity, where the one-field velocity mixes the two phases). Weights 1/(|xi|^2 + 1). Exact for a quadric.
+    The plain fit where the normal matrix has a condition above 1e8 (counted)."""
+    pc, g, H = fit(psi, idx, h)
+    nfb = 0
+    for i in range(len(idx)):
+        c = idx[i]
+        blk = psi[c[0]-3:c[0]+4, c[1]-3:c[1]+4, c[2]-3:c[2]+4].reshape(-1)
+        m = (blk < 0) if liquid_only else np.ones(len(blk), bool)
+        if skip:
+            m &= ~EXCL[c[0]-3:c[0]+4, c[1]-3:c[1]+4, c[2]-3:c[2]+4].reshape(-1)
+        if m.sum() >= 20:
+            A = (BQ7[m].T*WQ7[m]) @ BQ7[m]
+            if np.linalg.cond(A) < 1e8:
+                q = np.linalg.solve(A, (BQ7[m].T*WQ7[m]) @ blk[m])
+                pc[i] = q[0]; g[i] = q[1:4]/h
+                H[i] = np.array([[q[4], q[7], q[8]], [q[7], q[5], q[9]], [q[8], q[9], q[6]]])/h**2
+                continue
+        nfb += 1
+    if stats is not None: stats.update(fallback=nfb, n=len(idx))
+    return pc, g, H
+
+OFF27 = [(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
+
+
+def fit_elemq(psi, idx, h, stats=None, block=1, wnorm=1.0):
+    """ELEMENT QUADRIC (2026-12-24, STATUS 11.49 item 67): the curvature of a cell from the INTERFACE ELEMENTS of its
+    lattice block only. An element of a cell: the closest point x_e of the cell centre on the zero set of the cell's
+    own quadric (the production fit), if that point lies in the cell, with the unit normal n_e of the quadric there.
+    Per cell c: the implicit quadric Q(y) = a + b.y + y.H.y/2, y about the cell centre in lattice units, fitted by
+    weighted least squares to the elements of the (2 block + 1)^3 block: Q(y_e) = 0 and (I - n_e n_e^T) grad Q(y_e) = 0
+    (weight wnorm), with the normalisation b.n_ref = 1 (n_ref the mean element normal), 9 unknowns. Weights
+    1/(|xi_e|^2 + 1), xi_e the lattice offset of the owner of the element. Returns the value, gradient and Hessian of
+    Q at the cell centre, so the foot-point evaluation of the per-cell delivery applies. Exact if every element lies
+    on one quadric. It reads NO value of psi off the interface beyond what fixes each element. The plain fit where
+    fewer than 6 elements exist (counted)."""
+    shp = psi.shape
+    need = np.zeros(shp, bool); need[tuple(idx.T)] = True
+    for _ in range(block):
+        b2 = need.copy()
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                for c in (-1, 0, 1):
+                    b2 |= np.roll(need, (a, b, c), (0, 1, 2))
+        need = b2
+    bidx = np.argwhere(need)
+    pcb, gb, Hb = fit(psi, bidx, h)
+    sb = foot(pcb, gb, Hb)
+    hold = np.max(np.abs(sb), axis=1) <= 0.5*h*(1 + 1e-9)
+    nb = gb + np.einsum("nij,nj->ni", Hb, sb); nb /= np.linalg.norm(nb, axis=1)[:, None]
+    EH = np.zeros(shp, bool); EX = np.zeros(shp + (3,)); EN = np.zeros(shp + (3,))
+    EH[tuple(bidx.T)] = hold; EX[tuple(bidx.T)] = sb/h; EN[tuple(bidx.T)] = nb
+    pc, g, H = fit(psi, idx, h)
+    offs = [(i, j, k) for i in range(-block, block+1) for j in range(-block, block+1) for k in range(-block, block+1)]
+    nfb = 0
+    for i in range(len(idx)):
+        c = idx[i]
+        ys, ns, ws = [], [], []
+        for o in offs:
+            q = (c[0]+o[0], c[1]+o[1], c[2]+o[2])
+            if EH[q]:
+                ys.append(np.array(o, float) + EX[q]); ns.append(EN[q]); ws.append(1.0/(o[0]*o[0] + o[1]*o[1] + o[2]*o[2] + 1.0))
+        if len(ys) < 6:
+            nfb += 1; continue
+        ys = np.array(ys); ns = np.array(ns); ws = np.sqrt(np.array(ws))
+        nref = ns.sum(0); nref /= np.linalg.norm(nref)
+        a0 = np.array([1.0, 0, 0]) if abs(nref[0]) < 0.9 else np.array([0, 1.0, 0])
+        t1 = np.cross(nref, a0); t1 /= np.linalg.norm(t1); t2 = np.cross(nref, t1)
+        rows, rhs = [], []
+        for y, n, w in zip(ys, ns, ws):
+            quad = [.5*y[0]**2, .5*y[1]**2, .5*y[2]**2, y[0]*y[1], y[0]*y[2], y[1]*y[2]]
+            rows.append(w*np.array([1.0, t1 @ y, t2 @ y] + quad)); rhs.append(-w*(nref @ y))
+            Pn = np.eye(3) - np.outer(n, n)
+            # grad Q = nref + t1 b1 + t2 b2 + H y ; H y columns for (xx, yy, zz, xy, xz, yz)
+            Hy = np.array([[y[0], 0, 0, y[1], y[2], 0], [0, y[1], 0, y[0], 0, y[2]], [0, 0, y[2], 0, y[0], y[1]]])
+            M = np.concatenate([np.zeros((3, 1)), (Pn @ t1)[:, None], (Pn @ t2)[:, None], Pn @ Hy], 1)
+            for r in range(3):
+                rows.append(w*wnorm*M[r]); rhs.append(-w*wnorm*(Pn @ nref)[r])
+        th, *_ = np.linalg.lstsq(np.array(rows), np.array(rhs), rcond=None)
+        bvec = nref + th[1]*t1 + th[2]*t2
+        Hq = np.array([[th[3], th[6], th[7]], [th[6], th[4], th[8]], [th[7], th[8], th[5]]])
+        pc[i] = th[0]*h; g[i] = bvec; H[i] = Hq/h
+    if stats is not None: stats.update(fallback=nfb, n=len(idx))
+    return pc, g, H
+
+def _eq_rows(y):
+    """rows of the value and of the gradient of Q(y) = a + b.y + y.H.y/2 in q = (a, b, Hxx, Hyy, Hzz, Hxy, Hxz, Hyz)."""
+    r0 = np.array([1.0, y[0], y[1], y[2], .5*y[0]**2, .5*y[1]**2, .5*y[2]**2, y[0]*y[1], y[0]*y[2], y[1]*y[2]])
+    G = np.array([[0, 1.0, 0, 0, y[0], 0, 0, y[1], y[2], 0], [0, 0, 1.0, 0, 0, y[1], 0, y[0], 0, y[2]],
+                  [0, 0, 0, 1.0, 0, 0, y[2], 0, y[0], y[1]]])
+    return r0, G
+
+
+def fit_elemq2(psi, idx, h, stats=None):
+    """The element quadric as the solver builds it (cubicLatticeElementQuadric, STATUS 11.49 item 67): two sums over
+    the 3 x 3 x 3 block. (1) Every cell j sums the normal equations of the elements of its block about its own centre,
+    M1_j = sum_e w(xi_e) (r0^T r0 + (P_e G)^T (P_e G)), w = 1/(|xi|^2 + 1). (2) Every cell c sums the M1 of its block,
+    moved to its own centre, M2_c = sum_j w(xi_j) T(xi_j)^T M1_j T(xi_j). The quadric is the minimiser of q^T M2 q with
+    b.n_ref = 1, n_ref the normal of the cell's own production fit at its closest point: q = M2^-1 c / (c^T M2^-1 c)
+    with a ridge of 1e-12 of the mean diagonal. Fewer than 12 elements in the sum: the plain fit."""
+    shp = psi.shape
+    need1 = np.zeros(shp, bool); need1[tuple(idx.T)] = True
+    def dil(m):
+        b2 = m.copy()
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                for c in (-1, 0, 1):
+                    b2 |= np.roll(m, (a, b, c), (0, 1, 2))
+        return b2
+    need1 = dil(need1); need2 = dil(need1)
+    b2idx = np.argwhere(need2)
+    pcb, gb, Hb = fit(psi, b2idx, h)
+    sb = foot(pcb, gb, Hb)
+    hold = np.max(np.abs(sb), axis=1) <= 0.5*h*(1 + 1e-9)
+    nb = gb + np.einsum("nij,nj->ni", Hb, sb); nb /= np.linalg.norm(nb, axis=1)[:, None]
+    EH = np.zeros(shp, bool); EX = np.zeros(shp + (3,)); EN = np.zeros(shp + (3,))
+    EH[tuple(b2idx.T)] = hold; EX[tuple(b2idx.T)] = sb/h; EN[tuple(b2idx.T)] = nb
+    b1idx = np.argwhere(need1)
+    M1 = {}; N1 = {}
+    for c in b1idx:
+        M = np.zeros((10, 10)); ne = 0
+        for o in OFF27:
+            q = (c[0]+o[0], c[1]+o[1], c[2]+o[2])
+            if not EH[q]: continue
+            y = np.array(o, float) + EX[q]; n = EN[q]
+            r0, G = _eq_rows(y); PG = G - np.outer(n, n @ G)
+            M += (np.outer(r0, r0) + PG.T @ PG)/(o[0]*o[0] + o[1]*o[1] + o[2]*o[2] + 1.0); ne += 1
+        M1[tuple(c)] = M; N1[tuple(c)] = ne
+    pc, g, H = fit(psi, idx, h)
+    s0 = foot(pc, g, H)
+    n0 = g + np.einsum("nij,nj->ni", H, s0); n0 /= np.linalg.norm(n0, axis=1)[:, None]
+    nfb = 0
+    for i in range(len(idx)):
+        c = idx[i]; M = np.zeros((10, 10)); ne = 0
+        for o in OFF27:
+            q = (c[0]+o[0], c[1]+o[1], c[2]+o[2])
+            if N1[q] == 0: continue
+            r0, G = _eq_rows(np.array(o, float))
+            T = np.zeros((10, 10)); T[0] = r0; T[1:4] = G; T[4:, 4:] = np.eye(6)
+            M += (T.T @ M1[q] @ T)/(o[0]*o[0] + o[1]*o[1] + o[2]*o[2] + 1.0); ne += N1[q]
+        if ne < 12:
+            nfb += 1; continue
+        cv = np.zeros(10); cv[1:4] = n0[i]
+        M += 1e-12*np.trace(M)/10*np.eye(10)
+        q = np.linalg.solve(M, cv); q /= (cv @ q)
+        pc[i] = q[0]*h; g[i] = q[1:4]
+        H[i] = np.array([[q[4], q[7], q[8]], [q[7], q[5], q[9]], [q[8], q[9], q[6]]])/h
+    if stats is not None: stats.update(fallback=nfb, n=len(idx))
+    return pc, g, H
+
 class Case:
     def __init__(self, rh, R=1.0, shift=(0.31, 0.17, 0.43)):
         self.h = h = R/rh; self.R = R
-        n = int(np.ceil((R + 6*h)/h))*2 + 1
+        n = int(np.ceil((R + 8*h)/h))*2 + 1
         self.n = n
         ax = (np.arange(n) - n//2)*h
         self.c0 = np.array(shift)*h
@@ -374,12 +590,18 @@ class Case:
         idx = self.sup
         if kind.startswith("rd"):
             return rd_kappa(psi, idx, h, kind)
-        pc, g, H = {"jump": fit_jump, "os": fit_own_side, "sp1": lambda a, b, c: fit_side(a, b, c, 1),
+        global EXCL
+        if kind in ("liqd", "liqn", "alld"):
+            EXCL = np.zeros(psi.shape, bool); EXCL[tuple(idx.T)] = True
+        pc, g, H = {"eq2": fit_elemq2, "eq": fit_elemq, "eq5": lambda a, b, c: fit_elemq(a, b, c, None, 2),
+                    "eqp": lambda a, b, c: fit_elemq(a, b, c, None, 1, 0.0),
+                    "liq": fit_liquid, "liqd": fit_deep, "liqn": lambda a, b, c: fit_deep(a, b, c, True, False),
+                    "alld": lambda a, b, c: fit_deep(a, b, c, False, True), "jump": fit_jump, "os": fit_own_side, "sp1": lambda a, b, c: fit_side(a, b, c, 1),
                     "sp2": lambda a, b, c: fit_side(a, b, c, 2),
                     "w5": lambda a, b, c: fit_wide(a, b, c, 2, 2), "w5s": lambda a, b, c: fit_wide(a, b, c, 2, 2, True),
                     "w5u": lambda a, b, c: fit_wide(a, b, c, 2, 0),
                     "w3s": lambda a, b, c: fit_wide(a, b, c, 1, 2, True)}.get(kind, fit)(psi, idx, h)
-        if kind in ("jump", "os", "sp1", "sp2", "w5", "w5s", "w5u", "w3s"):
+        if kind in ("eq2", "eq", "eq5", "eqp", "liq", "liqd", "liqn", "alld", "jump", "os", "sp1", "sp2", "w5", "w5s", "w5u", "w3s"):
             kind = "cell"
         if kind == "ps":
             k = kappa_of(g, H); K = gauss_of(g, H)
@@ -411,11 +633,27 @@ class Case:
                     Hi += wgt[:, None, None]*Hk
         return kappa_of(gs, Hi)
 
-    def faces_of(self, kc):
+    def faces_of(self, kc, fmode=""):
+        """fmode (item 66): which of the two cells of a face gives the face value: "" the mean; cut the cell that
+        holds its closest point; near the cell nearer to the zero set; in / out the cell with psi0 < 0 / > 0."""
         out_k, out_w, out_x = [], [], []
+        if fmode and not hasattr(self, "_s0"):
+            pc0, g0, H0 = fit(self.psi0, self.sup, self.h)
+            s0 = foot(pc0, g0, H0)
+            self._s0 = (pc0, np.linalg.norm(s0, axis=1), np.max(np.abs(s0), axis=1) <= 0.5*self.h*(1 + 1e-9))
         for ii, jj, w in self.faces:
             a = self.supmap[ii[:, 0], ii[:, 1], ii[:, 2]]; b = self.supmap[jj[:, 0], jj[:, 1], jj[:, 2]]
-            out_k.append(.5*(kc[a] + kc[b])); out_w.append(w)
+            wa = np.full(len(a), .5)
+            if fmode:
+                pc0, dist0, cut0 = self._s0
+                if fmode == "cut":
+                    wa = np.where(cut0[a] == cut0[b], .5, cut0[a].astype(float))
+                elif fmode == "near":
+                    wa = (dist0[a] <= dist0[b]).astype(float)
+                else:
+                    ina = pc0[a] < 0; inb = pc0[b] < 0
+                    wa = np.where(ina == inb, .5, (ina if fmode == "in" else ~ina).astype(float))
+            out_k.append(wa*kc[a] + (1 - wa)*kc[b]); out_w.append(w)
             xa = np.stack([self.X[tuple(ii.T)], self.Y[tuple(ii.T)], self.Z[tuple(ii.T)]], 1)
             xb = np.stack([self.X[tuple(jj.T)], self.Y[tuple(jj.T)], self.Z[tuple(jj.T)]], 1)
             out_x.append(.5*(xa + xb))
@@ -427,7 +665,7 @@ def run(rh, l, fields, kinds, eps=1e-7):
     R = C.R
     Pl = np.polynomial.legendre.legval(C.ct, [0]*l + [1])
     rows = []
-    base = {k: C.deliver(C.psi0, k) for k in kinds}
+    base = {k: C.deliver(C.psi0, k.partition("@")[0]) for k in kinds}
     _, wf, xf = C.faces_of(np.zeros(len(C.sup)))
     rf = np.linalg.norm(xf, axis=1); ctf = xf[:, 2]/rf
     Plf = np.polynomial.legendre.legval(ctf, [0]*l + [1])
@@ -436,9 +674,10 @@ def run(rh, l, fields, kinds, eps=1e-7):
         dpsi = C.psi0*Pl if field == "gauge" else -(C.r/R)*xr
         dkex = np.zeros_like(Plf) if field == "gauge" else (l - 1)*(l + 2)/R**2*Plf
         for kind in kinds:
-            kp = C.deliver(C.psi0 + eps*dpsi, kind); km = C.deliver(C.psi0 - eps*dpsi, kind)
+            bk, _, fm = kind.partition("@")
+            kp = C.deliver(C.psi0 + eps*dpsi, bk); km = C.deliver(C.psi0 - eps*dpsi, bk)
             dk = (kp - km)/(2*eps)
-            dkf, _, _ = C.faces_of(dk)
+            dkf, _, _ = C.faces_of(dk, fm)
             ref = (l - 1)*(l + 2)/R**2*Plf
             S = np.sum(wf*dkf*ref)/np.sum(wf*ref*ref)
             rest = dkf - S*ref

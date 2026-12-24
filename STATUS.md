@@ -12728,4 +12728,53 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      + pressure +10.7 1/s, period -5.35 %, volume error 2.45e-3). HYPOTHESIS: capillary + pressure falls below
      +5 1/s. The choice is NOT a remedy if the kinetic-energy peaks grow, or if the total rate is below 3 1/s
      (a source as in the first window), or if capillary + pressure stays above +8 1/s.
+   RESULT of the long window and of the cut-cell choice (MEASURED 2026-12-24, 149 stored states, 2.257 to 21.728 ms;
+   `workflow/scripts/curvature_error_power_eval.py`): per cell +7.7 1/s (smooth part -2.9, rest +10.6), `cell@cut`
+   -38.3 (smooth -40.0, rest +1.6), `cell@near` -46.3. H-CUT is closed: the choice turns the sink into a steady source
+   of 8 Lamb rates; the EXPECTED shrinking of the smooth part is FALSIFIED (-42 to -40). The stationary gate C1 of
+   the delivery `cutCellFootPointEvaluatedFace` completed 198 steps; the oscillating screen C2 runs and is read as a
+   control of the open-loop prediction (a source).
+
+67. **The phase of the level sets off the interface, and the element quadric: MEASURED and PRE-REGISTERED** (2026-12-24,
+   night run of item 66).
+   - Linear response (laptop, `curvature_linear_response.py`, R/h = 13.3, mode 2; S = stiffness ratio, rest over the
+     exact response): on a displacement field with a thin layer (0.051 R) every per-cell value is too stiff
+     (mean of two cells 1.24, cut 1.64, near 1.80, gas side 1.45, liquid side 1.02 with rest 0.75).
+   - Decomposition of the smooth part of the error power over the five half periods, dk2 R = c0 + ca eps + cv
+     deps/dt (`item 66` data; the exact curvature has dk2 = 0):
+     | curvature | stiffness error | cv (s) | rate of the velocity part (1/s) | rest (1/s) |
+     |---|---|---|---|---|
+     | per cell | +19 % | -3.4e-5 | -2.3 | +10.6 |
+     | `cell@cut` | +31 % | -5.8e-4 | -38.7 | +1.6 |
+     | liquid-side quadric, 5 x 5 x 5 liquid points (`liq`) | -1 % | +2.4e-4 | +16.2 | +3.3 |
+     | liquid-side quadric, 7 x 7 x 7 (`liqn`) | -3 % | +2.8e-4 | +18.9 | (first two half periods +2.0) |
+     The liquid-side quadrics have the right stiffness and a curvature that runs 8.5 time steps AHEAD of the shape of
+     alpha; the two-sided values of the cells at the interface lag 20 steps.
+   - HYPOTHESIS "the liquid-side zero set leads the zero set of alpha" FALSIFIED (MEASURED, `--shape`, 149 states):
+     the l = 2 amplitude of the closest points of the liquid-side fit and of the two-sided fit agree within 7e-4 rms
+     (1 % of the amplitude) with a shift of 0.8 time steps, and both agree with the moments of alpha. So every fit
+     has the same zero set, and the phase error of the curvature comes from the level sets OFF the interface,
+     which do not move in phase with it on either side.
+   - CANDIDATE, the element quadric: an implicit quadric fitted to the closest points and the normals of the cells
+     of the 5 x 5 x 5 block that hold their closest point (python `fit_elemq`, and `fit_elemq2`, the form with two
+     stencil exchanges of summed normal equations that the solver uses). Exact on a quadric (sphere at rest: 3e-15
+     and 4e-10). Linear response at R/h = 13.3: thin layer S = 0.97 and rest 0.17 (per cell 1.24 and 0.47); gauge
+     (a change of psi that keeps the zero set) rest 0.003 (per cell 0.039). The 3 x 3 x 3 block degenerates on the
+     transported states and is dropped. MEASURED on the stored states (`eq5`): stiffness error +1.6, +0.2, +3.7,
+     +0.1 % at 2.5, 5, 17.5, 22.5 ms (per cell +25, +14, +19, +18 %); rough rms 0.017 to 0.045 (per cell 0.041 to
+     0.048); error power over 2.257 to 10.017 ms: total +2.1 1/s (per cell +12.0), rest +0.07 (per cell +12.5),
+     cv = +2.2e-5 s (0.8 time steps).
+   - C++: geometry fit `cubicLatticeElementQuadric` (`src/leiaLevelSet/semiLagrangian`, run-time-selectable, in the
+     table of slReconstruction; selected with `geometryFit { type cubicLatticeElementQuadric; }`; the transport and
+     the default are untouched). The delivery stays the per-cell `cellFootPointEvaluatedFace`.
+   - PRE-REGISTERED closed loop (uniform N = 80, tree leia-amr-eq on the FE host):
+     E1 stationary droplet, 25 ms: l2|U'| stays below 1e-6 m/s and the face curvature error below 1e-3 of the
+     curvature; max|U| at 25 ms is below 10 times its value at 5 ms (the deliveries that read the fits of other
+     cells grew 10 times per 1.76 ms, items 23, 32, 33). A failure of E1 closes the candidate.
+     E2 oscillating droplet, 25 ms, with the budget: capillary + pressure between -3 and +3 1/s (per cell +10.7);
+     the total rate between 10 and 20 1/s (per cell 26.9; the viscous 11.9 and the convective 4.7 1/s are not
+     expected to change); the period error below 2 % in size (per cell -5.35 %); the volume error at or below
+     2.45e-3; the kinetic-energy peaks fall. FALSIFIED if the peaks grow or capillary + pressure is above +8 1/s.
+     The open-loop numbers were read on states of the per-cell loop; items 57 and 58 showed that such a gain can
+     vanish in the closed loop.
 

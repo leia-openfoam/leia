@@ -38,6 +38,10 @@ echo "water nu: $(foamDictionary -entry water.nu -value constant/transportProper
 if [ -n "${CURV_EXT:-}" ]; then
     foamDictionary -entry levelSet.curvatureExtension.type -set "$CURV_EXT" system/fvSolution > /dev/null
 fi
+if [ -n "${GEOM_FIT:-}" ]; then   # item 67: the geometry fit (a second reconstruction for the curvature queries)
+    foamDictionary -entry levelSet.geometryFit.type -set "$GEOM_FIT" system/fvSolution > /dev/null
+    echo "geometry fit: $(foamDictionary -entry levelSet.geometryFit.type -value system/fvSolution)"
+fi
 if [ -n "${FACE_CURV_SRC:-}" ]; then
     for e in levelSet.surfaceTensionForce.faceCurvatureSource surfaceTensionForce.faceCurvatureSource; do
         foamDictionary -entry $e -value system/fvSolution > /dev/null 2>&1 && \
