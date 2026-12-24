@@ -36,8 +36,9 @@ Description
       3. Every cell c sums the M1 of its block, moved to its own centre:
          M2_c = sum_j w(xi_j) T(xi_j)^T M1_j T(xi_j). The elements of the
          5 x 5 x 5 block enter.
-      4. Q minimises q^T M2 q with b.n_ref = 1, n_ref the normal of the cell's
-         own fit at the foot point: q = M2^-1 c/(c^T M2^-1 c), with a ridge of
+      4. Q minimises q^T M2 q with b.n_ref = 1, n_ref the weighted mean normal
+         of the elements in the sums (since 2026-12-25; before: the normal of
+         the cell's own fit): q = M2^-1 c/(c^T M2^-1 c), with a ridge of
          1e-12 of the mean diagonal (for an exact quadric M2 is singular and
          the solution is its null vector).
       5. kappa of the zero set of Q at the closest point of the query point.
@@ -70,8 +71,9 @@ class cubicLatticeElementQuadricReconstruction
     //- The element of every cell: (y_e, n_e, flag 0 0).
     volTensorField elem_;
 
-    //- The 55 entries of the symmetric M1 and the number of elements, slots
-    //  0..62 of seven tensors.
+    //- The 55 entries of the symmetric M1, the number of elements (slot 55)
+    //  and the weighted sum of the element normals (slots 56..58), in seven
+    //  tensors.
     PtrList<volTensorField> m1_;
 
     //- The same per stencil entry (raw stencil positions).
@@ -83,6 +85,30 @@ class cubicLatticeElementQuadricReconstruction
 
     //- The row of Q and the rows of grad Q at y.
     static void rows(const vector& y, scalar r0[10], scalar G[3][10]);
+
+protected:
+
+    //- The closest point y of yp on the zero set of a + b.y + y.H.y/2
+    //  (alternating projection); false if it does not converge.
+    static bool closestPoint
+    (
+        const scalar a0,
+        const vector& b0,
+        const symmTensor& Hq,
+        const vector& yp,
+        vector& y
+    );
+
+    //- psi on the 5 x 5 x 5 lattice of c, index (a+2)*25 + (b+2)*5 + (d+2),
+    //  from the exchanged 27 data of the stencil entries. False if a
+    //  position is not filled.
+    bool block125(const label c, FixedList<scalar, 125>& F) const;
+
+    //- The interface element of cell c: y_e = (x_e - x_c)/h and the unit
+    //  normal n_e (towards larger psi). False if the cell has none. Here:
+    //  the closest point of the cell centre on the zero set of the cell's
+    //  own fit, if it lies in the cell.
+    virtual bool cellElement(const label c, vector& y, vector& n) const;
 
 public:
 

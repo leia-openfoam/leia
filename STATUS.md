@@ -12804,4 +12804,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      cell that is not cut does not enter a face between it and a cut cell. HYPOTHESIS: the growing mode needs the
      values of those cells. E1b: the stationary criteria of E1. If E1b passes, E2 runs with this pair. Open loop
      for the pair (`eq5@cut`) is read in parallel.
+   E1b and E2 RESULT for the pair element quadric + cut-cell delivery (MEASURED 2026-12-24/25, tree leia-amr-eq):
+   E1b holds as far as it ran: the stationary droplet decays, max|U| 2.3e-8, 5.9e-9, 4.2e-9, 4.6e-9 m/s at steps 1,
+   200, 400, 496 (3.5 ms; stopped by me to rebuild the tree). So the growing mode at rest needs the values of the
+   gas-side support cells that are not cut. E2 FAILS: the oscillating droplet is destroyed within 0.6 ms (face
+   curvature error 57 % and max|U| 0.76 m/s at step 76; the same case with the plain delivery reached 4.6 m/s at
+   2.4 ms).
+   - Why (MEASURED, python replica on the states of a 63-step copy of that run with psi written): at step 40 the
+     PER-CELL values of the gas-side support cells already range from 1.03 to 2.89 in kappa R (the per-cell loop has
+     an rms of 0.04 there at 2.5 ms), at step 60 from -0.95 to 4.94, and by then the element quadric of cells that
+     hold their closest point is wrong too (0.72 against 2). The level set on the gas side is distorted within 40
+     steps; the two-sided fit of a cut cell reads those values, so the elements move with them. DERIVED: the gas
+     (density 1.19) answers every force imbalance with a large velocity, and through the two-sided fit that
+     velocity feeds back into the geometry.
+   - NEXT ARM, PRE-REGISTERED (2026-12-25): elements from the heavy-phase side only. New class
+     `cubicLatticeLiquidElementQuadric` (derived; the element of a heavy-side cell from the anchored quadric
+     through the same-side points of its 5 x 5 x 5 block; a light-side cell has no element; the reference normal of
+     the quadric is the mean element normal, so no value of psi of the light side enters the curvature). Python
+     replica `eql` (linear response at R/h = 13.3: sharp kink S = 1.001 and rest 0.025; thin layer 1.015 and 0.30;
+     profile change 0.026; sphere 4e-15).
+     L1 stationary droplet, plain per-cell delivery: the criteria of E1. L2 oscillating droplet, plain delivery:
+     the criteria of E2. L3 oscillating droplet with the cut-cell delivery (its flag still comes from the
+     two-sided fit), reported. FALSIFIED as before by growth at rest or growing kinetic-energy peaks.
 

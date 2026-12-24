@@ -105,28 +105,14 @@ void Foam::cubicLatticeElementQuadricReconstruction::update
 
     const bool threeD = (mesh_.nGeometricD() == 3);
 
-    // 1. The element of every cell whose 27 data change sign.
+    // 1. The element of every cell.
     tensorField& e = elem_.primitiveFieldRef();
-    FixedList<scalar, 27> v;
     label nElem = 0;
     forAll(e, c)
     {
         e[c] = Zero;
-        if (!threeD || !latticeValues(c, v)) { continue; }
-        scalar vMin = v[0], vMax = v[0];
-        for (label k = 1; k < 27; ++k) { vMin = min(vMin, v[k]); vMax = max(vMax, v[k]); }
-        if (vMin > 0 || vMax < 0) { continue; }
-        const tensor& L = cellLattice(c);
-        const scalar h = mag(L.x());
-        if (h < VSMALL) { continue; }
-        vector s(Zero), gF(Zero);
-        symmTensor Hf(Zero);
-        if (!footPoint(c, vector::zero, 0.0, s, gF, Hf)) { continue; }
-        const vector xi(s & inv(L));
-        if (max(mag(xi.x()), max(mag(xi.y()), mag(xi.z()))) > 0.5*(1 + 1e-9)) { continue; }
-        const scalar gm = mag(gF);
-        if (gm < VSMALL) { continue; }
-        const vector y(s/h), n(gF/gm);
+        vector y(Zero), n(Zero);
+        if (!threeD || !cellElement(c, y, n)) { continue; }
         e[c] = tensor(y.x(), y.y(), y.z(), n.x(), n.y(), n.z(), 1, 0, 0);
         ++nElem;
     }
@@ -172,6 +158,7 @@ void Foam::cubicLatticeElementQuadricReconstruction::update
                         m[q++] += w*(r0[a]*r0[b] + PG[0][a]*PG[0][b] + PG[1][a]*PG[1][b] + PG[2][a]*PG[2][b]);
                     }
                 }
+                m[56] += w*nn.x(); m[57] += w*nn.y(); m[58] += w*nn.z();
                 ++ne;
             }
         }
@@ -193,6 +180,108 @@ void Foam::cubicLatticeElementQuadricReconstruction::update
 }
 
 
+bool Foam::cubicLatticeElementQuadricReconstruction::closestPoint
+(
+    const scalar a0,
+    const vector& b0,
+    const symmTensor& Hq,
+    const vector& yp,
+    vector& y
+)
+{
+    y = yp;
+    for (label it = 0; it < 100; ++it)
+    {
+        const vector gr(b0 + (Hq & y));
+        const scalar P = a0 + (b0 & y) + 0.5*(y & (Hq & y));
+        const scalar gr2 = magSqr(gr);
+        if (gr2 < VSMALL) { return false; }
+        vector yN(y - P*gr/gr2);
+        const vector grN(b0 + (Hq & yN));
+        const scalar grN2 = magSqr(grN);
+        if (grN2 < VSMALL) { return false; }
+        yN = yp + (((yN - yp) & grN)/grN2)*grN;
+        const scalar step = mag(yN - y);
+        y = yN;
+        if (step < 1e-13)
+        {
+            const vector gf(b0 + (Hq & y));
+            const scalar Pf = a0 + (b0 & y) + 0.5*(y & (Hq & y));
+            return mag(Pf) <= 1e-9*mag(gf) && mag(gf) > VSMALL;
+        }
+    }
+    return false;
+}
+
+
+bool Foam::cubicLatticeElementQuadricReconstruction::block125
+(
+    const label c,
+    FixedList<scalar, 125>& F
+) const
+{
+    const tensor& L = cellLattice(c);
+    const label n = stencilSize(c);
+    if (mag(L.x()) < VSMALL || stPackOk_.size() != mesh_.nCells() || n < 1) { return false; }
+    const tensor invL(inv(L));
+    const label Lc = cellLevelOf(c);
+    const point xc = mesh_.C()[c];
+    FixedList<bool, 125> filled(false);
+    FixedList<scalar, 27> V;
+    for (label i = 0; i < n; ++i)
+    {
+        if (i > 0 && stencilIsBoundaryFace(c, i)) { continue; }
+        const label r = rawEntry(c, i);
+        if (stPackOk_[c][r] < 0.5) { continue; }
+        if (i > 0 && label(stencilLevel(c, i) + 0.5) != Lc) { continue; }
+        entryData(c, r, V);
+        const point xj = stencilC(c, i);
+        const tensor& Lj = stLattice_[c][r];
+        for (label k = 0; k < 27; ++k)
+        {
+            const vector xi(((xj + (latticeCoord(k) & Lj)) - xc) & invL);
+            const label a = label(std::round(xi.x()));
+            const label b = label(std::round(xi.y()));
+            const label d = label(std::round(xi.z()));
+            if (mag(a) > 2 || mag(b) > 2 || mag(d) > 2) { continue; }
+            const label m = (a + 2)*25 + (b + 2)*5 + (d + 2);
+            F[m] = V[k];
+            filled[m] = true;
+        }
+    }
+    for (label m = 0; m < 125; ++m) { if (!filled[m]) { return false; } }
+    return true;
+}
+
+
+bool Foam::cubicLatticeElementQuadricReconstruction::cellElement
+(
+    const label c,
+    vector& y,
+    vector& n
+) const
+{
+    FixedList<scalar, 27> v;
+    if (!latticeValues(c, v)) { return false; }
+    scalar vMin = v[0], vMax = v[0];
+    for (label k = 1; k < 27; ++k) { vMin = min(vMin, v[k]); vMax = max(vMax, v[k]); }
+    if (vMin > 0 || vMax < 0) { return false; }
+    const tensor& L = cellLattice(c);
+    const scalar h = mag(L.x());
+    if (h < VSMALL) { return false; }
+    vector s(Zero), gF(Zero);
+    symmTensor Hf(Zero);
+    if (!footPoint(c, vector::zero, 0.0, s, gF, Hf)) { return false; }
+    const vector xi(s & inv(L));
+    if (max(mag(xi.x()), max(mag(xi.y()), mag(xi.z()))) > 0.5*(1 + 1e-9)) { return false; }
+    const scalar gm = mag(gF);
+    if (gm < VSMALL) { return false; }
+    y = s/h;
+    n = gF/gm;
+    return true;
+}
+
+
 Foam::scalar
 Foam::cubicLatticeElementQuadricReconstruction::curvatureAtFootPoint
 (
@@ -201,14 +290,19 @@ Foam::cubicLatticeElementQuadricReconstruction::curvatureAtFootPoint
     bool& ok
 ) const
 {
-    const vector dp(p - mesh_.C()[c]);
-    vector s(Zero), gFoot(Zero);
-    symmTensor Hfoot(Zero);
-    ok = footPoint(c, dp, 0.0, s, gFoot, Hfoot);
-    if (!ok) { return 0; }
     ++nEqEval_;
+    const vector dp(p - mesh_.C()[c]);
 
-    const scalar kBase = kappaOf(gFoot, Hfoot);
+    // The base value, used where the element quadric is not available.
+    auto base = [&]() -> scalar
+    {
+        vector s(Zero), gFoot(Zero);
+        symmTensor Hfoot(Zero);
+        ok = footPoint(c, dp, 0.0, s, gFoot, Hfoot);
+        ++nEqFallback_;
+        return ok ? kappaOf(gFoot, Hfoot) : 0;
+    };
+
     const tensor& L = cellLattice(c);
     const scalar h = mag(L.x());
     const label n = stencilSize(c);
@@ -218,11 +312,9 @@ Foam::cubicLatticeElementQuadricReconstruction::curvatureAtFootPoint
      || h < VSMALL
      || stElem_.size() != mesh_.nCells()
      || n < 1
-     || mag(gFoot) < VSMALL
     )
     {
-        ++nEqFallback_;
-        return kBase;
+        return base();
     }
     const label Lc = cellLevelOf(c);
     const point xc = mesh_.C()[c];
@@ -232,12 +324,14 @@ Foam::cubicLatticeElementQuadricReconstruction::curvatureAtFootPoint
     for (label a = 0; a < 10; ++a) { for (label b = 0; b < 10; ++b) { M2[a][b] = 0; } }
     scalar r0[10], G[3][10], M1[10][10], T[10][10], MT[10][10];
     scalar neTot = 0;
+    vector nSum(Zero);
     for (label i = 0; i < n; ++i)
     {
         if (i > 0 && stencilIsBoundaryFace(c, i)) { continue; }
         if (i > 0 && label(stencilLevel(c, i) + 0.5) != Lc) { continue; }
         const label r = rawEntry(c, i);
-        const scalar cnt = stM1_[6][c][r][1];          // slot 55 = tensor 6, component 1
+        const tensor& t6 = stM1_[6][c][r];              // slots 54..62
+        const scalar cnt = t6[1];
         if (cnt < 0.5) { continue; }
         label q = 0;
         for (label a = 0; a < 10; ++a)
@@ -252,10 +346,7 @@ Foam::cubicLatticeElementQuadricReconstruction::curvatureAtFootPoint
         const vector D((stencilC(c, i) - xc)/h);
         const scalar w = 1.0/(magSqr(D) + 1.0);
         rows(D, r0, G);
-        for (label a = 0; a < 10; ++a)
-        {
-            for (label b = 0; b < 10; ++b) { T[a][b] = 0; }
-        }
+        for (label a = 0; a < 10; ++a) { for (label b = 0; b < 10; ++b) { T[a][b] = 0; } }
         for (label b = 0; b < 10; ++b)
         {
             T[0][b] = r0[b]; T[1][b] = G[0][b]; T[2][b] = G[1][b]; T[3][b] = G[2][b];
@@ -280,15 +371,12 @@ Foam::cubicLatticeElementQuadricReconstruction::curvatureAtFootPoint
             }
         }
         neTot += cnt;
+        nSum += w*vector(t6[2], t6[3], t6[4]);
     }
-    if (neTot < 11.5)
-    {
-        ++nEqFallback_;
-        return kBase;
-    }
+    if (neTot < 11.5 || mag(nSum) < VSMALL) { return base(); }
 
     // 4. q = M2^-1 c/(c^T M2^-1 c), c = (0, n_ref, 0).
-    const vector nRef(gFoot/mag(gFoot));
+    const vector nRef(nSum/mag(nSum));
     scalar trM = 0;
     for (label a = 0; a < 10; ++a) { trM += M2[a][a]; }
     scalarSquareMatrix A(10, Zero);
@@ -301,11 +389,7 @@ Foam::cubicLatticeElementQuadricReconstruction::curvatureAtFootPoint
     qv[1] = nRef.x(); qv[2] = nRef.y(); qv[3] = nRef.z();
     LUsolve(A, qv);
     const scalar den = nRef.x()*qv[1] + nRef.y()*qv[2] + nRef.z()*qv[3];
-    if (!(mag(den) > VSMALL))
-    {
-        ++nEqFallback_;
-        return kBase;
-    }
+    if (!(mag(den) > VSMALL)) { return base(); }
     for (label a = 0; a < 10; ++a) { qv[a] /= den; }
     const scalar a0 = qv[0];
     const vector b0(qv[1], qv[2], qv[3]);
@@ -314,31 +398,10 @@ Foam::cubicLatticeElementQuadricReconstruction::curvatureAtFootPoint
     // 5. The closest point of the query point on the zero set of Q (units of h).
     const vector yp(dp/h);
     vector y(yp);
-    bool conv = false;
-    for (label it = 0; it < 100; ++it)
-    {
-        const vector gr(b0 + (Hq & y));
-        const scalar P = a0 + (b0 & y) + 0.5*(y & (Hq & y));
-        const scalar gr2 = magSqr(gr);
-        if (gr2 < VSMALL) { break; }
-        vector yN(y - P*gr/gr2);
-        const vector grN(b0 + (Hq & yN));
-        const scalar grN2 = magSqr(grN);
-        if (grN2 < VSMALL) { break; }
-        yN = yp + (((yN - yp) & grN)/grN2)*grN;
-        const scalar step = mag(yN - y);
-        y = yN;
-        if (step < 1e-13) { conv = true; break; }
-    }
-    const vector gf(b0 + (Hq & y));
-    const scalar Pf = a0 + (b0 & y) + 0.5*(y & (Hq & y));
-    if (!conv || mag(Pf) > 1e-9*mag(gf) || mag(y - yp) > 3 || mag(gf) < VSMALL)
-    {
-        ++nEqFallback_;
-        return kBase;
-    }
+    if (!closestPoint(a0, b0, Hq, yp, y) || mag(y - yp) > 3) { return base(); }
     ++nEqFit_;
-    return kappaOf(gf, Hq)/h;
+    ok = true;
+    return kappaOf(b0 + (Hq & y), Hq)/h;
 }
 
 

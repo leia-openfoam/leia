@@ -78,7 +78,7 @@ def main():
     ax = (np.arange(n) + .5)*h
     X, Y, Z = np.meshgrid(ax, ax, ax, indexing="ij")
     kinds = a.kinds.split(",")
-    fits = {"eq5p2": lambda p, i, hh: clr.fit_elemq(p, i, hh, None, 2, 1.0, 2.0), "eq5p3": lambda p, i, hh: clr.fit_elemq(p, i, hh, None, 2, 1.0, 3.0),
+    fits = {"eql": lambda p, i, hh: clr.fit_elemq(p, i, hh, None, 2, 1.0, 1.0, True), "eq5p2": lambda p, i, hh: clr.fit_elemq(p, i, hh, None, 2, 1.0, 2.0), "eq5p3": lambda p, i, hh: clr.fit_elemq(p, i, hh, None, 2, 1.0, 3.0),
             "eq5p4": lambda p, i, hh: clr.fit_elemq(p, i, hh, None, 2, 1.0, 4.0), "eq5n3": lambda p, i, hh: clr.fit_elemq(p, i, hh, None, 2, 3.0, 1.0),
             "eq2": clr.fit_elemq2, "eq": clr.fit_elemq, "eq5": lambda p, i, hh: clr.fit_elemq(p, i, hh, None, 2),
             "liq": clr.fit_liquid, "liqd": clr.fit_deep, "liqn": lambda p, i, hh: clr.fit_deep(p, i, hh, True, False),

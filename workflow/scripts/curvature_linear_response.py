@@ -401,7 +401,7 @@ def fit_deep(psi, idx, h, liquid_only=True, skip=True, stats=None):
 OFF27 = [(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
 
 
-def fit_elemq(psi, idx, h, stats=None, block=1, wnorm=1.0, wpow=1.0):
+def fit_elemq(psi, idx, h, stats=None, block=1, wnorm=1.0, wpow=1.0, liquid=False):
     """ELEMENT QUADRIC (2026-12-24, STATUS 11.49 item 67): the curvature of a cell from the INTERFACE ELEMENTS of its
     lattice block only. An element of a cell: the closest point x_e of the cell centre on the zero set of the cell's
     own quadric (the production fit), if that point lies in the cell, with the unit normal n_e of the quadric there.
@@ -422,7 +422,22 @@ def fit_elemq(psi, idx, h, stats=None, block=1, wnorm=1.0, wpow=1.0):
                     b2 |= np.roll(need, (a, b, c), (0, 1, 2))
         need = b2
     bidx = np.argwhere(need)
-    pcb, gb, Hb = fit(psi, bidx, h)
+    if liquid:
+        # item 67: elements from the LIQUID side only: cells with psi < 0, the anchored quadric through the points of
+        # their 5 x 5 x 5 block with psi < 0 (weights 1/|xi|^2); gas-side values never enter
+        bidx = bidx[psi[tuple(bidx.T)] < 0]
+        pcb = psi[tuple(bidx.T)].copy(); gb = np.zeros((len(bidx), 3)); Hb = np.zeros((len(bidx), 3, 3)); okb = np.zeros(len(bidx), bool)
+        for i, c in enumerate(bidx):
+            v = psi[c[0]-2:c[0]+3, c[1]-2:c[1]+3, c[2]-2:c[2]+3].reshape(-1); v = np.delete(v, 62)
+            m = v < 0
+            if m.sum() < 12: continue
+            A = (BQ5[m].T*WQ5[m]) @ BQ5[m]
+            if np.linalg.cond(A) > 1e8: continue
+            q = np.linalg.solve(A, (BQ5[m].T*WQ5[m]) @ (v[m] - pcb[i]))
+            gb[i] = q[:3]/h; Hb[i] = np.array([[q[3], q[6], q[7]], [q[6], q[4], q[8]], [q[7], q[8], q[5]]])/h**2; okb[i] = True
+        bidx = bidx[okb]; pcb = pcb[okb]; gb = gb[okb]; Hb = Hb[okb]
+    else:
+        pcb, gb, Hb = fit(psi, bidx, h)
     sb = foot(pcb, gb, Hb)
     hold = np.max(np.abs(sb), axis=1) <= 0.5*h*(1 + 1e-9)
     nb = gb + np.einsum("nij,nj->ni", Hb, sb); nb /= np.linalg.norm(nb, axis=1)[:, None]
@@ -593,7 +608,7 @@ class Case:
         global EXCL
         if kind in ("liqd", "liqn", "alld"):
             EXCL = np.zeros(psi.shape, bool); EXCL[tuple(idx.T)] = True
-        pc, g, H = {"eq5p2": lambda a, b, c: fit_elemq(a, b, c, None, 2, 1.0, 2.0), "eq5p3": lambda a, b, c: fit_elemq(a, b, c, None, 2, 1.0, 3.0),
+        pc, g, H = {"eql": lambda a, b, c: fit_elemq(a, b, c, None, 2, 1.0, 1.0, True), "eq5p2": lambda a, b, c: fit_elemq(a, b, c, None, 2, 1.0, 2.0), "eq5p3": lambda a, b, c: fit_elemq(a, b, c, None, 2, 1.0, 3.0),
                     "eq5n3": lambda a, b, c: fit_elemq(a, b, c, None, 2, 3.0, 1.0), "eq5p2n3": lambda a, b, c: fit_elemq(a, b, c, None, 2, 3.0, 2.0),
                     "eq5p4": lambda a, b, c: fit_elemq(a, b, c, None, 2, 1.0, 4.0),
                     "eq2": fit_elemq2, "eq": fit_elemq, "eq5": lambda a, b, c: fit_elemq(a, b, c, None, 2),
@@ -604,7 +619,7 @@ class Case:
                     "w5": lambda a, b, c: fit_wide(a, b, c, 2, 2), "w5s": lambda a, b, c: fit_wide(a, b, c, 2, 2, True),
                     "w5u": lambda a, b, c: fit_wide(a, b, c, 2, 0),
                     "w3s": lambda a, b, c: fit_wide(a, b, c, 1, 2, True)}.get(kind, fit)(psi, idx, h)
-        if kind.startswith("eq5") or kind in ("eq2", "eq", "eqp", "liq", "liqd", "liqn", "alld", "jump", "os", "sp1", "sp2", "w5", "w5s", "w5u", "w3s"):
+        if kind.startswith("eq5") or kind in ("eql", "eq2", "eq", "eqp", "liq", "liqd", "liqn", "alld", "jump", "os", "sp1", "sp2", "w5", "w5s", "w5u", "w3s"):
             kind = "cell"
         if kind == "ps":
             k = kappa_of(g, H); K = gauss_of(g, H)
