@@ -108,6 +108,7 @@ Description
 #include "stabilizedFootPointFaceCurvature.H"
 #include "fittedEllipsoidCurvature.H"
 #include "reconstructedDistanceCurvature.H"
+#include "cutCellFootPointEvaluatedFaceCurvature.H"
 #include "cellCentreInverseCurvature.H"
 
 // Band renormalization: restore the parallel foliation of psi (psi <- psi/beta_Gamma)
@@ -327,6 +328,15 @@ int main(int argc, char *argv[])
             kappaStableFootFace
         );
     }
+    else if (cutCellFootPointEvaluatedFaceExtension)
+    {
+        computeCutCellFootPointEvaluatedFaceCurvature
+        (
+            mesh, psi, alpha1, kappa,
+            slAdv->reconstruction(),
+            kappaStableFootFace
+        );
+    }
 
     // GUARD (added after footPointEvaluatedFace shipped WITHOUT its branch in
     // the chain above while having one in slAlphaEqn.H): a selected face
@@ -342,7 +352,8 @@ int main(int argc, char *argv[])
         (stabilizedFootPointFaceExtension || cutCellFootPointFaceExtension
       || cellMeanFootPointFaceExtension || symmetricFaceMeanExtension
       || footPointEvaluatedFaceExtension || cellFootPointEvaluatedFaceExtension
-      || fittedEllipsoidFaceExtension || reconstructedDistanceFaceExtension)
+      || fittedEllipsoidFaceExtension || reconstructedDistanceFaceExtension
+      || cutCellFootPointEvaluatedFaceExtension)
      && gMax(mag(kappaStableFootFace.primitiveField())) <= VSMALL
     )
     {

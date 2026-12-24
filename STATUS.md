@@ -12697,4 +12697,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      19.1 1/s: the sink is then in the cut cells too, and the choice of the cell is no remedy.
      `cell@in` and `cell@out` are reported: a sink in one of them and a source in the other would show that the
      error is antisymmetric about the interface.
+   RESULT of the first window (MEASURED 2026-12-24, FE host, the 30 states between 2.257 and 6.067 ms; rates in 1/s,
+   positive = a sink):
+   | face value from | error power | smooth part (l <= 4) | the rest | gradient across (per cell) |
+   |---|---|---|---|---|
+   | both cells (per cell) | +19.1 | +3.5 | +15.6 | +0.027 |
+   | the cell that holds its closest point (`cell@cut`) | -40.9 | -42.1 | +1.2 | +0.014 |
+   | the cell nearer to the zero set (`cell@near`) | -47.9 | -56.8 | +8.9 | +0.007 |
+   | the liquid-side cell | -11.9 | -36.3 | +24.4 | +0.031 |
+   | the gas-side cell | +50.0 | +43.3 | +6.7 | +0.023 |
+   H-CUT is NOT SUPPORTED as written (the size of the error power of `cell@cut` is above half of 19.1 1/s) and is
+   not the falsified case either (that needed a sink above 14.3 1/s): the choice turns the sink into a SOURCE.
+   MEASURED: the error is antisymmetric about the interface (gas-side values a sink, liquid-side values a source;
+   their mean is the per-cell value, 19.07), and it depends on the distance of the evaluating cell from the
+   interface (near cells a source, far cells a sink). The grid-scale part of `cell@cut` is +1.2 1/s against +15.6.
+   DERIVED, a limit of this read-out: an error dk = S(t) k_exact with a stiffness error S that changes in time does
+   the work (k/2) int (dS/dt) eps^2 dt between two zero crossings of eps. The window is the first half period
+   after the start, where S of the per-cell delivery falls from +0.25 to +0.14. One early window therefore mixes
+   the steady sink with the transient of the profile. This also explains why the per-cell value of this window
+   (19.1 1/s) is above the 7.5 to 10.6 1/s of the long windows (item 52).
+   - NEXT, PRE-REGISTERED (2026-12-24): (a) the same read-out for `cell`, `cell@cut`, `cell@near` over the five half
+     periods 2.257 to 21.728 ms (all stored states, every 20 steps). EXPECTED: the smooth parts shrink in size by
+     more than 2 times against the first window; the verdict on H-CUT is read from this long window.
+     (b) The closed loop decides in any case. Delivery `curvatureExtension cutCellFootPointEvaluatedFace`
+     (`cutCellFootPointEvaluatedFaceCurvature.H`; the per-cell values, a face takes the value of the one cell that
+     holds its closest point, otherwise the interpolate). C1 stationary droplet, uniform N = 80, 198 steps: every
+     metric equal to the per-cell run within 1e-6 relative in max|U| scale (on a sphere every per-cell value is the
+     same number, so the choice changes nothing but round-off); max|U| below 1e-6 m/s. C2 oscillating droplet,
+     uniform N = 80, 25 ms, with the budget fields: reported against the per-cell run (damping 26.9 1/s, capillary
+     + pressure +10.7 1/s, period -5.35 %, volume error 2.45e-3). HYPOTHESIS: capillary + pressure falls below
+     +5 1/s. The choice is NOT a remedy if the kinetic-energy peaks grow, or if the total rate is below 3 1/s
+     (a source as in the first window), or if capillary + pressure stays above +8 1/s.
 
