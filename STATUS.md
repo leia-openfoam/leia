@@ -12255,7 +12255,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    committed; the chain driver and the evaluation script for the FE host are prepared outside the repository (they
    hold the core sets of the host). Plan: slot 0-17 runs B5; slot 24-41 runs B0, B1, B2, B4, B6, B3; each arm is
    post-processed on its slot and its field dumps are removed (B0 keeps them).
-60. **The two parts of the viscous work, Laplacian and transpose: PRE-REGISTERED** (2026-12-24; supervisor: "Basilisk
+60. **The two parts of the viscous work, Laplacian and transpose: PRE-REGISTERED, MEASURED 2026-12-24 (the transpose part is minor)** (2026-12-24; supervisor: "Basilisk
    does not have the term mu . (grad v)^T, does it? Is this where overdamping in OpenFOAM comes from").
    - MEASURED from the Basilisk source (basilisk.fr, viscosity.h and two-phase-generic.h, read 2026-12-24): Basilisk
      solves div(mu (grad u + grad u^T)) implicitly in the multigrid solve, with the factor 2 on the normal faces and the
@@ -12273,3 +12273,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      cells in both runs. FALSIFIED if it carries less than 20 % in both: the excess is then in the Laplacian part
      (the face viscosity and the velocity jump), and the form of the transpose part is not the cause.
      T0 (check) the two parts add up to the written total to round-off.
+   RESULT (MEASURED 2026-12-24, FE host; the post-processor built in tree leia-amr-or, the binaries of leia-amr-rp
+   untouched; `workflow/scripts/visc_split_eval.py`, table `docs/sl-amr/sl-amr-technical-report/data/tables/visc_split_N80.txt`).
+   T0 PASSES (1e-12). Viscous work in 1/s, total = Laplacian part + transpose part:
+   | region | per cell | interFlow heightFunction |
+   |---|---|---|
+   | water | 5.69 = 5.68 + 0.01 | 1.32 = 0.95 + 0.37 |
+   | interface cells | 5.63 = 4.82 + 0.82 | 5.93 = 4.28 + 1.66 |
+   | air within 1.3 R | 0.57 = 0.58 - 0.01 | 4.59 = 3.89 + 0.70 |
+   | all | 11.92 = 11.10 + 0.82 | 11.96 = 9.23 + 2.73 |
+   T1 NOT SUPPORTED: the transpose part carries 14 % (per cell) and 28 % (interFlow) of the viscous work of the
+   interface cells, below the half that was needed; it is not below 20 % in both, so the read-out is not "falsified"
+   as written. The reading is clear all the same: 72 to 86 % of the viscous work of the interface cells is in the
+   Laplacian part. The explicit transpose part is a minor contributor (0.8 and 2.7 1/s of 12), not the cause of the
+   excess. DERIVED: Basilisk has the same Laplacian part with the same arithmetic face viscosity and 0.49 1/s in the
+   interface cells (item 50, relayed), so the difference is the velocity field in the interface cells (a strain rate
+   squared 6 to 10 times larger here), not the form of the viscous operator. HYPOTHESIS, open: the cause of that
+   strain (the momentum formulation with the density jump, the collocated coupling, or grid-scale velocity from the
+   capillary force).
