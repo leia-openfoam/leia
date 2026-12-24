@@ -12293,6 +12293,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    run: the oscillator model gave 0 for the archive's coupling and 38.5 1/s for the converged Euler coupling; the
    measured 27.5 1/s lies between, so the three PISO correctors of the archive couple the interface and the momentum
    in part. All these arms carry the decomposition defect of item 61 (offset -0.027, amplitude 0.075).
+   RESULT OF THE RE-RUN (MEASURED 2026-12-24, FE host, tree leia-amr-rp, folders `bench59r<arm>`, the time step with
+   every digit; table `docs/sl-amr/sl-amr-technical-report/data/tables/benchmark_single_changes_res100.txt`). P-B0r
+   PASSES: the major semi-axis of B0r equals the run of item 55 with zero difference at all 1210 steps, so the
+   rounded step was the only cause of the failed control. The folders of the first runs carry the suffix
+   `_VOID_dtRounded_20261224`. The first-run numbers above are confirmed within 0.4 1/s. Rates in 1/s (Lamb 20.0):
+   | arm | change | fitted rate | rate/Lamb | period | viscous | convective | capillary + pressure | residual |
+   |---|---|---|---|---|---|---|---|---|
+   | B0r | none | 58.1 | 2.91 | +2.26 % | +50.3 | +4.7 | -28.6 | +27.8 |
+   | B1r | Gauss upwind | 59.9 | 2.99 | +2.31 % | +49.6 | +9.3 | -31.6 | +28.3 |
+   | B2r | backward | 33.6 | 1.68 | +2.68 % | +57.8 | +5.7 | -36.0 | +3.4 |
+   | B3r | step / 4 | 45.9 | 2.29 | +2.81 % | +48.5 | +4.7 | -17.7 | +6.4 |
+   | B4r | 3 outer, 2 pressure correctors | 76.2 | 3.81 | +2.20 % | +48.0 | +4.4 | -6.2 | +23.9 |
+   | B5r | B1 to B4 together | 45.3 | 2.26 | +2.92 % | +46.2 | +9.4 | -13.6 | +0.2 |
+   VERDICTS: P-B1 FALSIFIED (upwind: +1.8 1/s, below the 2.9 1/s of "no effect"; the convective work rises by
+   4.6 1/s and the other terms give 2.8 1/s back). P-B2 PASSES (-24.5 1/s). P-B3: the rate falls by 12.2 1/s and
+   part (ii) from 50.2 to 29.6 1/s, 1.69 times: between the "falsified" bound 1.5 and the predicted 2. P-B4 misses
+   its range by 1.9 1/s (+18.1; predicted +20 to +40). P-B5 FALSIFIED (45.3 1/s; predicted 60 to 90): our settings
+   damp LESS than the archive's on this case. P-B6 has no read-out (diverged at step 25). The residual of the energy
+   identity is the dissipation of the time scheme (27.8 Euler, 6.4 Euler at a quarter step, 3.4 backward, 0.2
+   backward at a quarter step). Every arm carries the decomposition defect of items 61 and 63.
 
 60. **The two parts of the viscous work, Laplacian and transpose: PRE-REGISTERED, MEASURED 2026-12-24 (the transpose part is minor)** (2026-12-24; supervisor: "Basilisk
    does not have the term mu . (grad v)^T, does it? Is this where overdamping in OpenFOAM comes from").
@@ -12648,4 +12668,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    VERDICT: the reconstructed distance is closed as a curvature for this method. The requirement that it misses is
    exactness on the sphere: the force balance of the stationary droplet needs a curvature that is constant on a
    sphere to round-off, and only a curvature evaluated ON each cell's own quadric has that.
+   INERTNESS (MEASURED 2026-12-24): the default configuration (per cell, the sphere at rest, uniform N = 80, 6 ranks,
+   198 steps) with the solver of tree leia-amr-or (before the change) and of tree leia-amr-rd (with it): every
+   entry of the solver CSV is equal as text, the timing columns excluded. The new branch is inert unless selected.
 

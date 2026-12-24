@@ -1,0 +1,225 @@
+# STATUS 11.49 item 59 (2026-12-24): the benchmark's interFlow-RDF case (arXiv 2212.02904, resolution 100, decomposition (2 3 3)) with single changes; the re-run with the exact time step.
+# Every arm carries the decomposition defect of items 61 and 63 (offset -0.027).
+
+## fit of the major semi-axis (function object interfaceHeight)
+Lamb: omega 2158.7 rad/s, period 2.911 ms, rate 20.0 1/s
+curve                      res  steps  a(first)/R  c/R     A/R     rate (1/s)  rate/Lamb  period vs Lamb  rms/R
+item55                        0  1210   1.0416    0.9722  0.0750       58.1      2.91      +2.26 %      1.6e-03
+B0                            0  1210   1.0416    0.9722  0.0750       58.1      2.91      +2.26 %      1.6e-03
+B1                            0  1210   1.0416    0.9721  0.0748       59.9      2.99      +2.31 %      1.6e-03
+B2                            0  1210   1.0416    0.9727  0.0746       33.6      1.68      +2.68 %      2.0e-03
+B3                            0  4839   1.0416    0.9724  0.0748       45.9      2.29      +2.81 %      1.7e-03
+B4                            0  1210   1.0415    0.9719  0.0749       76.2      3.81      +2.20 %      1.4e-03
+B5                            0  4839   1.0416    0.9724  0.0745       45.3      2.26      +2.92 %      1.7e-03
+
+## shape amplitude from the moments and the l = 2 curvature moment (benchmark_decomposition_eval.py)
+run         rows   eps(0)        c        A     rate    omega | k2 R = c0 + ca eps + cv deps/dt:      c0     ca   zero at | rms eps, rms k2
+B0           240  +0.0460  -0.0266   0.0752     57.8   2110.7 |                                        +0.1024  3.844   -0.0266 | 1.0e-03 5.5e-03
+B1           240  +0.0460  -0.0266   0.0749     59.5   2109.5 |                                        +0.1025  3.842   -0.0267 | 1.1e-03 5.5e-03
+B2           240  +0.0460  -0.0260   0.0748     33.3   2102.0 |                                        +0.0998  3.830   -0.0261 | 9.0e-04 6.3e-03
+B3           239  +0.0458  -0.0263   0.0750     45.6   2099.4 |                                        +0.1011  3.837   -0.0264 | 9.7e-04 5.8e-03
+B4           240  +0.0455  -0.0270   0.0750     75.8   2111.9 |                                        +0.1037  3.848   -0.0270 | 1.1e-03 5.2e-03
+B5           239  +0.0457  -0.0263   0.0747     45.0   2097.1 |                                        +0.1010  3.835   -0.0263 | 9.7e-04 5.7e-03
+
+### energy split between zero crossings (re-run with the exact time step; B0 last = the reference of the differences)
+== B1: 177 times, t = 0.000578647 ... 0.0151275 s; R = 4.989934e-04 m, omega0 = 2165.25 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 2.2e-06; max|P_sigma,interp - P_sigma|/max|P_sigma| = 9.1e-14; u2/(R deps/dt) = 0.971
+   mode: omega_m = 2099.03 rad/s (period 2.993 ms, +3.15 % against omega0), gamma_m = 108.49 1/s; eps(first) = +0.0034
+   zero crossings of eps at t (ms): 0.579 2.480 3.555 5.456 6.448 8.514 9.424 11.573 12.317 14.714 15.127; E_k there (1e-9 J): 0.3802 0.2746 0.2577 0.2015 0.1461 0.1169 0.1012 0.0608 0.0542 0.0148 0.0147
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 108.49 1/s; sum of the rates -dE_k/(4 int E_k dt) = 55.80 1/s
+   dM = -3.6548e-10 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = +2.0681e-10 J  (-0.566 of dM, rate  -31.58 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = +5.3663e-10 J  (-1.468 of dM, rate  -81.94 1/s)
+   (ii) cell velocity minus face flux     = -3.2982e-10 J  (+0.902 of dM, rate  +50.36 1/s)
+   (i) smooth curvature l <= 4            = +2.8590e-10 J  (-0.782 of dM, rate  -43.65 1/s)
+   (i) rest of the curvature              = +2.5073e-10 J  (-0.686 of dM, rate  -38.28 1/s)
+   W_visc                                 = -3.2481e-10 J  (+0.889 of dM, rate  +49.59 1/s)
+   W_conv                                 = -6.0705e-11 J  (+0.166 of dM, rate   +9.27 1/s)
+   W_mass                                 = -1.1747e-12 J  (+0.003 of dM, rate   +0.18 1/s)
+   residual dM - sum                      = -1.8561e-10 J  (+0.508 of dM, rate  +28.34 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W +18.38  I +15.82  A1  +1.80  A2  +0.88   all +36.88 1/s
+     -U.V_h(U) (viscous work)   W  +6.52  I +24.42  A1 +18.14  A2  +0.51   all +49.59 1/s
+     kinetic energy share       W  0.734  I  0.262  A1  0.002  A2  0.002
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        0.251   +39.53 +10.31  -56.75 +36.73   +11.16 +18.22  +1.34
+        0.107   +66.10 +13.09 -155.81 +86.18   +24.09 +19.06  +2.51
+        0.175   +40.03  +8.76  -74.82 +39.82   +11.39 +18.00  +1.37
+        0.070   +74.25 +12.13   -5.52 +91.14   +27.31 +19.47  +2.83
+        0.124   +47.41  +7.68  -90.71 +39.21   +15.01 +17.98  +1.68
+        0.043   +97.53 +12.86 -172.13 +121.53   +37.70 +20.31  +4.04
+        0.087   +49.27  +6.91  -79.76 +45.69   +15.71 +18.15  +1.80
+        0.022   +154.54 +14.20 -329.87 +200.82   +62.19 +22.41  +7.10
+        0.059   +49.17  +6.43  -65.79 +48.68   +15.29 +18.46  +1.74
+        0.006   +618.94 +34.00 -1651.76 +748.69   +265.34 +34.90 +33.21
+   curvature response: k0 R = 1.9471 (2), ca = 3.6150 (4), caa = -4.23, cv = -1.146e-05 s, rms of the fit 2.84e-03; kRms R = 0.014
+   predicted from the curvature: period +5.19 % against omega0 (measured +3.15 %); damping omega0^2 cv/8 = -6.71 1/s; gamma_m - omega0^2 cv/8 = 115.21 1/s
+== B2: 216 times, t = 0.000578647 ... 0.0183514 s; R = 4.989934e-04 m, omega0 = 2165.25 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 7.5e-07; max|P_sigma,interp - P_sigma|/max|P_sigma| = 7.0e-14; u2/(R deps/dt) = 0.974
+   mode: omega_m = 2093.23 rad/s (period 3.002 ms, +3.44 % against omega0), gamma_m = 46.55 1/s; eps(first) = +0.0033
+   zero crossings of eps at t (ms): 0.579 2.397 3.555 5.456 6.530 8.432 9.506 11.490 12.482 14.549 15.376 17.525 18.351; E_k there (1e-9 J): 0.3919 0.3734 0.3062 0.2701 0.2413 0.2318 0.1918 0.1624 0.1544 0.1078 0.0965 0.0901 0.0789
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 46.55 1/s; sum of the rates -dE_k/(4 int E_k dt) = 31.20 1/s
+   dM = -3.1300e-10 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = +3.6153e-10 J  (-1.155 of dM, rate  -36.04 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = +9.7091e-10 J  (-3.102 of dM, rate  -96.78 1/s)
+   (ii) cell velocity minus face flux     = -6.0938e-10 J  (+1.947 of dM, rate  +60.74 1/s)
+   (i) smooth curvature l <= 4            = +4.2954e-10 J  (-1.372 of dM, rate  -42.82 1/s)
+   (i) rest of the curvature              = +5.4138e-10 J  (-1.730 of dM, rate  -53.96 1/s)
+   W_visc                                 = -5.8004e-10 J  (+1.853 of dM, rate  +57.82 1/s)
+   W_conv                                 = -5.6991e-11 J  (+0.182 of dM, rate   +5.68 1/s)
+   W_mass                                 = -3.1796e-12 J  (+0.010 of dM, rate   +0.32 1/s)
+   residual dM - sum                      = -3.4317e-11 J  (+0.110 of dM, rate   +3.42 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W +19.01  I +19.43  A1  +2.22  A2  +0.95   all +41.61 1/s
+     -U.V_h(U) (viscous work)   W  +6.22  I +29.81  A1 +21.22  A2  +0.56   all +57.82 1/s
+     kinetic energy share       W  0.728  I  0.268  A1  0.002  A2  0.002
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        0.270   +50.62  +5.85  -99.22 +49.15   +16.19 +19.17  +1.92
+        0.141   +72.01  +7.93  -53.08 +81.53   +25.99 +19.77  +2.70
+        0.220   +48.69  +5.06  -86.65 +48.96   +15.38 +18.58  +1.79
+        0.103   +88.51  +8.65 -168.29 +116.59   +33.80 +20.06  +3.68
+        0.180   +49.80  +5.03  -96.76 +47.10   +15.83 +18.55  +1.87
+        0.086   +82.95  +7.83  -80.91 +98.78   +30.90 +19.90  +3.25
+        0.149   +49.83  +4.59  -82.44 +48.82   +15.71 +18.43  +1.85
+        0.063   +93.43  +8.58 -192.26 +114.06   +35.56 +20.44  +3.83
+        0.122   +50.94  +4.26  -66.61 +52.42   +16.19 +18.49  +1.88
+        0.040   +129.89 +10.58 -222.24 +160.13   +51.46 +22.23  +5.71
+        0.101   +53.97  +4.35 -103.06 +51.43   +17.61 +18.73  +2.04
+        0.033   +144.98 +10.50 -248.54 +178.92   +57.66 +22.62  +6.63
+   curvature response: k0 R = 1.9466 (2), ca = 3.6145 (4), caa = -4.08, cv = -1.126e-05 s, rms of the fit 3.66e-03; kRms R = 0.025
+   predicted from the curvature: period +5.20 % against omega0 (measured +3.44 %); damping omega0^2 cv/8 = -6.60 1/s; gamma_m - omega0^2 cv/8 = 53.15 1/s
+== B3: 215 times, t = 0.000578647 ... 0.0182687 s; R = 4.989934e-04 m, omega0 = 2165.25 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 4.1e-07; max|P_sigma,interp - P_sigma|/max|P_sigma| = 8.3e-14; u2/(R deps/dt) = 0.993
+   mode: omega_m = 2090.42 rad/s (period 3.006 ms, +3.58 % against omega0), gamma_m = 72.29 1/s; eps(first) = +0.0032
+   zero crossings of eps at t (ms): 0.579 2.480 3.555 5.456 6.530 8.514 9.506 11.573 12.400 14.632 15.376 17.690 18.269; E_k there (1e-9 J): 0.3860 0.3036 0.2772 0.2467 0.2024 0.1640 0.1480 0.1032 0.0838 0.0589 0.0629 0.0292 0.0313
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 72.29 1/s; sum of the rates -dE_k/(4 int E_k dt) = 41.95 1/s
+   dM = -3.5470e-10 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = +1.4971e-10 J  (-0.422 of dM, rate  -17.71 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = +4.0011e-10 J  (-1.128 of dM, rate  -47.32 1/s)
+   (ii) cell velocity minus face flux     = -2.5040e-10 J  (+0.706 of dM, rate  +29.62 1/s)
+   (i) smooth curvature l <= 4            = +2.4561e-10 J  (-0.692 of dM, rate  -29.05 1/s)
+   (i) rest of the curvature              = +1.5450e-10 J  (-0.436 of dM, rate  -18.27 1/s)
+   W_visc                                 = -4.1022e-10 J  (+1.157 of dM, rate  +48.52 1/s)
+   W_conv                                 = -3.9331e-11 J  (+0.111 of dM, rate   +4.65 1/s)
+   W_mass                                 = -5.3781e-13 J  (+0.002 of dM, rate   +0.06 1/s)
+   residual dM - sum                      = -5.4319e-11 J  (+0.153 of dM, rate   +6.42 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W +18.49  I +15.14  A1  +1.62  A2  +0.95   all +36.21 1/s
+     -U.V_h(U) (viscous work)   W  +5.76  I +27.47  A1 +14.71  A2  +0.59   all +48.52 1/s
+     kinetic energy share       W  0.728  I  0.267  A1  0.002  A2  0.002
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        0.263   +41.56  +4.70  -36.14 +23.84   +12.05 +18.42  +1.34
+        0.117   +67.77  +7.71  -83.38 +51.11   +24.39 +19.19  +2.37
+        0.199   +40.98  +4.28  -54.56 +23.13   +11.79 +18.13  +1.32
+        0.091   +68.01  +6.87  -11.75 +47.72   +24.18 +19.19  +2.38
+        0.153   +40.83  +3.82  -38.92 +21.36   +11.66 +18.10  +1.28
+        0.062   +78.48  +7.09  -84.69 +56.39   +28.78 +19.69  +2.91
+        0.117   +42.71  +3.60  -32.96 +25.59   +12.44 +18.15  +1.36
+        0.036   +103.09  +8.42  -29.91 +75.36   +39.45 +21.01  +3.91
+        0.089   +44.97  +3.52  -45.47 +24.20   +13.42 +18.30  +1.45
+        0.024   +132.92  +9.78 -302.29 +98.00   +52.66 +22.29  +5.53
+        0.066   +48.05  +3.44  -33.78 +29.09   +14.64 +18.44  +1.55
+        0.012   +275.71 +16.34 -627.74 +217.58   +113.24 +26.53 +13.34
+   curvature response: k0 R = 1.9470 (2), ca = 3.6133 (4), caa = -4.22, cv = -1.233e-05 s, rms of the fit 3.00e-03; kRms R = 0.013
+   predicted from the curvature: period +5.21 % against omega0 (measured +3.58 %); damping omega0^2 cv/8 = -7.23 1/s; gamma_m - omega0^2 cv/8 = 79.52 1/s
+== B4: 141 times, t = 0.000578647 ... 0.0121516 s; R = 4.989934e-04 m, omega0 = 2165.25 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 1.4e-06; max|P_sigma,interp - P_sigma|/max|P_sigma| = 1.0e-13; u2/(R deps/dt) = 0.972
+   mode: omega_m = 2100.91 rad/s (period 2.991 ms, +3.06 % against omega0), gamma_m = 143.03 1/s; eps(first) = +0.0024
+   zero crossings of eps at t (ms): 0.579 2.480 3.555 5.538 6.448 8.597 9.341 11.738 12.152; E_k there (1e-9 J): 0.3747 0.2544 0.2329 0.1355 0.1202 0.0637 0.0591 0.0133 0.0150
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 143.03 1/s; sum of the rates -dE_k/(4 int E_k dt) = 70.18 1/s
+   dM = -3.5974e-10 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = +3.1856e-11 J  (-0.089 of dM, rate   -6.21 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = +2.5437e-10 J  (-0.707 of dM, rate  -49.63 1/s)
+   (ii) cell velocity minus face flux     = -2.2252e-10 J  (+0.619 of dM, rate  +43.41 1/s)
+   (i) smooth curvature l <= 4            = +1.3107e-10 J  (-0.364 of dM, rate  -25.57 1/s)
+   (i) rest of the curvature              = +1.2330e-10 J  (-0.343 of dM, rate  -24.06 1/s)
+   W_visc                                 = -2.4576e-10 J  (+0.683 of dM, rate  +47.95 1/s)
+   W_conv                                 = -2.2489e-11 J  (+0.063 of dM, rate   +4.39 1/s)
+   W_mass                                 = -8.2866e-13 J  (+0.002 of dM, rate   +0.16 1/s)
+   residual dM - sum                      = -1.2251e-10 J  (+0.341 of dM, rate  +23.90 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W +18.33  I +14.99  A1  +1.68  A2  +0.96   all +35.96 1/s
+     -U.V_h(U) (viscous work)   W  +6.04  I +25.52  A1 +15.81  A2  +0.58   all +47.95 1/s
+     kinetic energy share       W  0.732  I  0.264  A1  0.002  A2  0.002
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        0.240   +39.29  +4.15  -30.65 +31.43   +11.11 +18.10  +1.30
+        0.098   +70.19  +7.31 -131.09 +79.70   +25.43 +19.19  +2.63
+        0.152   +40.52  +3.66  -19.22 +33.45   +11.63 +17.95  +1.33
+        0.050   +97.00  +9.07 -172.69 +113.78   +37.35 +20.29  +3.93
+        0.098   +42.36  +3.28  -36.61 +34.77   +12.30 +18.04  +1.43
+        0.024   +172.78 +14.99 -418.86 +217.65   +72.70 +22.25  +7.61
+        0.060   +46.72  +3.11  -30.80 +37.79   +14.11 +18.31  +1.60
+        0.006   +368.44 +18.88 -1119.88 +464.12   +158.57 +33.68 +17.58
+   curvature response: k0 R = 1.9472 (2), ca = 3.6145 (4), caa = -4.33, cv = -1.008e-05 s, rms of the fit 2.54e-03; kRms R = 0.011
+   predicted from the curvature: period +5.20 % against omega0 (measured +3.06 %); damping omega0^2 cv/8 = -5.91 1/s; gamma_m - omega0^2 cv/8 = 148.93 1/s
+== B5: 215 times, t = 0.000578647 ... 0.0182687 s; R = 4.989934e-04 m, omega0 = 2165.25 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 2.1e-07; max|P_sigma,interp - P_sigma|/max|P_sigma| = 9.0e-13; u2/(R deps/dt) = 0.998
+   mode: omega_m = 2088.08 rad/s (period 3.009 ms, +3.70 % against omega0), gamma_m = 71.92 1/s; eps(first) = +0.0032
+   zero crossings of eps at t (ms): 0.579 2.480 3.555 5.456 6.530 8.514 9.506 11.573 12.400 14.632 15.376 17.690 18.269; E_k there (1e-9 J): 0.3852 0.3050 0.2733 0.2495 0.1975 0.1683 0.1432 0.1084 0.0794 0.0641 0.0592 0.0335 0.0282
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 71.92 1/s; sum of the rates -dE_k/(4 int E_k dt) = 42.24 1/s
+   dM = -3.5700e-10 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = +1.1455e-10 J  (-0.321 of dM, rate  -13.55 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = +3.2662e-10 J  (-0.915 of dM, rate  -38.65 1/s)
+   (ii) cell velocity minus face flux     = -2.1207e-10 J  (+0.594 of dM, rate  +25.09 1/s)
+   (i) smooth curvature l <= 4            = +1.9634e-10 J  (-0.550 of dM, rate  -23.23 1/s)
+   (i) rest of the curvature              = +1.3027e-10 J  (-0.365 of dM, rate  -15.42 1/s)
+   W_visc                                 = -3.9000e-10 J  (+1.092 of dM, rate  +46.15 1/s)
+   W_conv                                 = -7.9248e-11 J  (+0.222 of dM, rate   +9.38 1/s)
+   W_mass                                 = -6.2538e-13 J  (+0.002 of dM, rate   +0.07 1/s)
+   residual dM - sum                      = -1.6733e-12 J  (+0.005 of dM, rate   +0.20 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W +18.37  I +14.11  A1  +1.51  A2  +0.93   all +34.92 1/s
+     -U.V_h(U) (viscous work)   W  +6.04  I +25.56  A1 +13.96  A2  +0.58   all +46.15 1/s
+     kinetic energy share       W  0.730  I  0.265  A1  0.002  A2  0.002
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        0.263   +39.16 +10.59  -30.47 +20.33   +10.88 +18.30  +1.23
+        0.116   +64.05 +13.14  -57.24 +42.57   +23.09 +18.98  +2.23
+        0.198   +39.10  +9.31  -50.95 +18.61   +10.87 +18.06  +1.23
+        0.091   +65.05 +11.92  +19.90 +40.40   +23.20 +18.94  +2.27
+        0.152   +39.34  +8.22  -41.06 +18.35   +10.97 +18.03  +1.21
+        0.062   +73.73 +11.96  -30.14 +46.67   +27.01 +19.37  +2.70
+        0.117   +40.92  +7.43  -33.60 +21.29   +11.59 +18.06  +1.27
+        0.037   +98.18 +13.32  +58.01 +65.55   +37.83 +20.59  +3.69
+        0.089   +44.25  +7.12  -57.24 +22.84   +13.11 +18.21  +1.42
+        0.024   +128.48 +14.76 -156.17 +84.81   +51.13 +21.92  +5.35
+        0.067   +45.60  +6.44  -36.58 +25.09   +13.54 +18.32  +1.43
+        0.012   +206.76 +17.55 -225.46 +160.32   +85.21 +25.61  +8.98
+   curvature response: k0 R = 1.9469 (2), ca = 3.6128 (4), caa = -4.20, cv = -1.214e-05 s, rms of the fit 3.02e-03; kRms R = 0.013
+   predicted from the curvature: period +5.22 % against omega0 (measured +3.70 %); damping omega0^2 cv/8 = -7.11 1/s; gamma_m - omega0^2 cv/8 = 79.03 1/s
+== B0: 177 times, t = 0.000578647 ... 0.0151275 s; R = 4.989934e-04 m, omega0 = 2165.25 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 2.3e-06; max|P_sigma,interp - P_sigma|/max|P_sigma| = 9.2e-13; u2/(R deps/dt) = 0.970
+   mode: omega_m = 2100.42 rad/s (period 2.991 ms, +3.09 % against omega0), gamma_m = 98.57 1/s; eps(first) = +0.0033
+   zero crossings of eps at t (ms): 0.579 2.480 3.555 5.456 6.448 8.514 9.424 11.573 12.317 14.632 15.127; E_k there (1e-9 J): 0.3818 0.2769 0.2643 0.2051 0.1535 0.1194 0.1078 0.0619 0.0591 0.0268 0.0167
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 98.57 1/s; sum of the rates -dE_k/(4 int E_k dt) = 54.26 1/s
+   dM = -3.6512e-10 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = +1.9256e-10 J  (-0.527 of dM, rate  -28.61 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = +5.3004e-10 J  (-1.452 of dM, rate  -78.76 1/s)
+   (ii) cell velocity minus face flux     = -3.3748e-10 J  (+0.924 of dM, rate  +50.15 1/s)
+   (i) smooth curvature l <= 4            = +2.8939e-10 J  (-0.793 of dM, rate  -43.00 1/s)
+   (i) rest of the curvature              = +2.4065e-10 J  (-0.659 of dM, rate  -35.76 1/s)
+   W_visc                                 = -3.3829e-10 J  (+0.927 of dM, rate  +50.27 1/s)
+   W_conv                                 = -3.1399e-11 J  (+0.086 of dM, rate   +4.67 1/s)
+   W_mass                                 = -1.1980e-12 J  (+0.003 of dM, rate   +0.18 1/s)
+   residual dM - sum                      = -1.8679e-10 J  (+0.512 of dM, rate  +27.76 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W +18.52  I +16.08  A1  +1.80  A2  +0.90   all +37.30 1/s
+     -U.V_h(U) (viscous work)   W  +6.18  I +26.61  A1 +16.96  A2  +0.53   all +50.27 1/s
+     kinetic energy share       W  0.731  I  0.265  A1  0.002  A2  0.002
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        0.254   +42.34  +4.65  -56.58 +38.36   +12.51 +18.37  +1.45
+        0.109   +70.45  +7.74 -168.16 +87.43   +25.76 +19.31  +2.63
+        0.179   +42.82  +4.18  -72.84 +40.66   +12.74 +18.15  +1.48
+        0.072   +78.89  +7.18  -30.15 +93.09   +29.15 +19.72  +2.97
+        0.129   +42.80  +3.75  -72.30 +35.57   +12.63 +18.06  +1.47
+        0.044   +94.59  +7.84 -178.94 +116.43   +35.98 +20.57  +3.77
+        0.091   +47.26  +3.63  -69.24 +45.34   +14.67 +18.24  +1.67
+        0.023   +143.78  +9.86 -354.16 +187.28   +58.06 +22.63  +6.21
+        0.063   +50.15  +3.46  -76.76 +47.83   +15.76 +18.49  +1.78
+        0.009   +307.89 +14.16 -255.61 +410.56   +129.02 +29.72 +14.48
+   curvature response: k0 R = 1.9471 (2), ca = 3.6188 (4), caa = -4.20, cv = -1.091e-05 s, rms of the fit 2.84e-03; kRms R = 0.015
+   predicted from the curvature: period +5.14 % against omega0 (measured +3.09 %); damping omega0^2 cv/8 = -6.39 1/s; gamma_m - omega0^2 cv/8 = 104.96 1/s
+== B1 minus B0: difference of W_cap + W_press = +1.4251e-11 J; part (i) +0.462, part (ii) +0.538 of it
+== B2 minus B0: difference of W_cap + W_press = +1.6896e-10 J; part (i) +2.609, part (ii) -1.609 of it
+== B3 minus B0: difference of W_cap + W_press = -4.2856e-11 J; part (i) +3.032, part (ii) -2.032 of it
+== B4 minus B0: difference of W_cap + W_press = -1.6071e-10 J; part (i) +1.715, part (ii) -0.715 of it
+== B5 minus B0: difference of W_cap + W_press = -7.8016e-11 J; part (i) +2.608, part (ii) -1.607 of it
