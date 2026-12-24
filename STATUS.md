@@ -12499,6 +12499,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      865555a, so `interFlow` with `RDF` of that branch has the defect in parallel.
    - NOT CHECKED: the height function and fitParaboloid under decomposition (item 62 measures the height function);
      the patched library on the archive's (2 3 3); the efficient scheme beyond one step and two ranks.
+   APPLIED (2026-12-24, supervisor: "apply the fix there and push upstream on the branch where efficientPlicRdf is
+   implemented"): commit 7564767 on the branch `performance-engineering` of the supervisor's TwoPhaseFlow fork,
+   pushed (45852a7..7564767). It is the patch above without change; the file of that branch was byte-identical to
+   the tested one. Not built on that branch by this session; the upstream repository of TwoPhaseFlow and the other
+   branches of the fork do not have the fix.
 
 64. **Curvature from a distance reconstructed from the quadratic level set: PRE-REGISTERED** (2026-12-24; supervisor: "do
    this yes" to "a curvature from a distance reconstructed from the zero level set of the quadratic; a static gate
