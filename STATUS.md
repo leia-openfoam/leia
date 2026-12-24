@@ -12450,6 +12450,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      Q3 (B7 against B7n) HYPOTHESIS: the decomposition defect is in the RDF curvature path only, so B7 has
      |c| < 0.005 too. If B7 has |c| > 0.01, both models share the defect, and it is in code that both read.
 
+   RESULT B7 (MEASURED 2026-12-24, FE host, heightFunction, our settings, decomposition (2 3 3), 18 ranks; COMPLETED
+   4839 steps): offset c = -0.0002 about x and +0.0001 about y and z, amplitude 0.0495, so the height function has
+   NO decomposition defect on the decomposition that displaces the RDF equilibrium by -0.026 (Q3 PASSES: the defect
+   is in the RDF path only, as item 63 found). Rate 74.0 1/s from the moments and 73.1 1/s from the function object,
+   3.7 times Lamb; period +0.39 %; stiffness of the curvature 3.967 (Lamb 4). The RDF arm with the same settings
+   and the defect (B5r of item 59) has 45.3 1/s. B7n and B5n run.
 
 63. **The place of the decomposition defect in the RDF curvature of TwoPhaseFlow: PRE-REGISTERED, MEASURED 2026-12-24 (one loop in RDF.C overwrites the processor patches; a one-line fix)** (2026-12-24; supervisor:
    "yes, also check efficientPlicRdf in my fork of TwoPhaseFlow"). A side task of a sub-agent; the record is written
