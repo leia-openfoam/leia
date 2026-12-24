@@ -75,6 +75,7 @@ int main(int argc, char *argv[])
     argList::addOption("tmax", "scalar", "use only the times up to tmax (a run that is still writing)");
     argList::addOption("kappaCell", "word", "cell curvature; the face curvature is its linear interpolate");
     argList::addOption("axis", "vector", "axis of the l = 2 mode (default (1 0 0))");
+    argList::addOption("out", "fileName", "name of the budget CSV (default keBudget.csv)");
     argList::addOption("dumpEvery", "label", "write the interface faces of every n-th time to kappaFaces/ (default 0: none)");
     #include "setRootCase.H"
     #include "createTime.H"
@@ -139,11 +140,12 @@ int main(int argc, char *argv[])
     autoPtr<OFstream> os;
     if (Pstream::master())
     {
-        os.reset(new OFstream(runTime.globalPath()/"keBudget.csv"));
+        os.reset(new OFstream(runTime.globalPath()/args.getOrDefault<fileName>("out", "keBudget.csv")));
         os() << "TIME,Ek,Es,Pconv,Pmass,Ppress,Pvisc,Phi,Psigma,"
              << "PsigmaFace,PsigmaInterp,PpressFace,PpressInterp,PsigmaSmooth,"
              << "Vw,xc,yc,zc,Q20,nFaces,k0,k2,k4,kRms,u0,u2,u4,"
-             << "PhiW,PhiI,PhiA1,PhiA2,EkW,EkI,EkA1,EkA2,PviscW,PviscI,PviscA1,PviscA2" << nl;
+             << "PhiW,PhiI,PhiA1,PhiA2,EkW,EkI,EkA1,EkA2,PviscW,PviscI,PviscA1,PviscA2,"
+             << "PviscLapW,PviscLapI,PviscLapA1,PviscLapA2,PviscTW,PviscTI,PviscTA1,PviscTA2" << nl;
         os().precision(12);
     }
     // THE EXACT CURVATURE OF THE FITTED ELLIPSOID (2026-12-20, STATUS 11.49 item 52; supervisor: "we know for Lamb exact
@@ -155,7 +157,7 @@ int main(int argc, char *argv[])
     autoPtr<OFstream> osE;
     if (Pstream::master())
     {
-        osE.reset(new OFstream(runTime.globalPath()/"kappaError.csv"));
+        osE.reset(new OFstream(runTime.globalPath()/(args.found("out") ? fileName("kappaError_" + args.get<fileName>("out")) : fileName("kappaError.csv"))));
         osE() << "TIME,a1,a2,a3,wSum,kEllMean,dkMean,dkRms,dk0,dk2,dk4,PexFace,PerrFace,PerrSmooth,distRms";
         for (label b = 0; b < 4; ++b) { osE() << ",wNN" << b << ",dkNN" << b << ",rmsNN" << b << ",PerrNN" << b; }
         for (label b = 0; b < 5; ++b) { osE() << ",wMU" << b << ",dkMU" << b << ",rmsMU" << b << ",PerrMU" << b; }
@@ -242,17 +244,22 @@ int main(int argc, char *argv[])
             IOobject("visc", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
             mesh, dimensionedVector(dimForce/dimVolume, Zero)
         );
+        // the two parts of the viscous operator (item 60): the Laplacian part and the transpose part
+        volVectorField viscLap("viscLap", visc);
+        volVectorField viscT("viscT", visc);
         if (viscous == "levelSet")
         {
             surfaceScalarField muf(readSurf("muf"));
             const surfaceTensorField gradUTf(dev2(T(fvc::interpolate(gradU))));
-            visc = fvc::laplacian(muf, U) + fvc::div(muf*(mesh.Sf() & gradUTf));
+            viscLap = fvc::laplacian(muf, U);
+            viscT = fvc::div(muf*(mesh.Sf() & gradUTf));
         }
         else
         {
-            visc = fvc::laplacian(fvc::interpolate(mu), U)
-                 + fvc::div(mesh.Sf() & fvc::interpolate(mu*dev2(T(gradU))));
+            viscLap = fvc::laplacian(fvc::interpolate(mu), U);
+            viscT = fvc::div(mesh.Sf() & fvc::interpolate(mu*dev2(T(gradU))));
         }
+        visc = viscLap + viscT;
         const volSymmTensorField D(symm(gradU));
 
         scalar Ek = 0, Es = 0, Pconv = 0, Pmass = 0, Ppress = 0, Pvisc = 0, Phi = 0, Psigma = 0;
@@ -296,7 +303,7 @@ int main(int argc, char *argv[])
 
         // regions: W water (alpha >= 0.99), I interface cells, A1 air within 1.3 R of the centroid, A2 air beyond
         const scalar Req = Foam::cbrt(3*Vw/(4*constant::mathematical::pi));
-        FixedList<scalar, 4> PhiR(Zero), EkR(Zero), PvR(Zero);
+        FixedList<scalar, 4> PhiR(Zero), EkR(Zero), PvR(Zero), PvLapR(Zero), PvTR(Zero);
         forAll(V, c)
         {
             label rg = 1;
@@ -305,10 +312,13 @@ int main(int argc, char *argv[])
             PhiR[rg] += 2*mu[c]*(D[c] && D[c])*V[c];
             EkR[rg] += 0.5*rho[c]*magSqrU[c]*V[c];
             PvR[rg] += (U[c] & visc[c])*V[c];
+            PvLapR[rg] += (U[c] & viscLap[c])*V[c];
+            PvTR[rg] += (U[c] & viscT[c])*V[c];
         }
         forAll(PhiR, i)
         {
             reduce(PhiR[i], sumOp<scalar>()); reduce(EkR[i], sumOp<scalar>()); reduce(PvR[i], sumOp<scalar>());
+            reduce(PvLapR[i], sumOp<scalar>()); reduce(PvTR[i], sumOp<scalar>());
         }
 
         scalar PsF = 0, PsI = 0, PpF = 0, PpI = 0;
@@ -522,6 +532,8 @@ int main(int argc, char *argv[])
             forAll(PhiR, i) { os() << ',' << PhiR[i]; }
             forAll(EkR, i) { os() << ',' << EkR[i]; }
             forAll(PvR, i) { os() << ',' << PvR[i]; }
+            forAll(PvLapR, i) { os() << ',' << PvLapR[i]; }
+            forAll(PvTR, i) { os() << ',' << PvTR[i]; }
             os() << nl;
         }
         Info<< "t = " << runTime.timeName() << "  Ek " << Ek << "  Psigma " << Psigma

@@ -12255,4 +12255,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    committed; the chain driver and the evaluation script for the FE host are prepared outside the repository (they
    hold the core sets of the host). Plan: slot 0-17 runs B5; slot 24-41 runs B0, B1, B2, B4, B6, B3; each arm is
    post-processed on its slot and its field dumps are removed (B0 keeps them).
-
+60. **The two parts of the viscous work, Laplacian and transpose: PRE-REGISTERED** (2026-12-24; supervisor: "Basilisk
+   does not have the term mu . (grad v)^T, does it? Is this where overdamping in OpenFOAM comes from").
+   - MEASURED from the Basilisk source (basilisk.fr, viscosity.h and two-phase-generic.h, read 2026-12-24): Basilisk
+     solves div(mu (grad u + grad u^T)) implicitly in the multigrid solve, with the factor 2 on the normal faces and the
+     cross terms mu (du/dy + dv/dx) on the transverse faces from the four values around the face, mu on the faces as
+     the arithmetic mean in f; no switch removes the cross terms. So the term exists in Basilisk. The difference to
+     OpenFOAM and to our solver is the form: here the transpose part is explicit and built from cell gradients that
+     are interpolated to the faces (`fvc::div(muf (S_f . dev2(T(interpolate(grad U)))))`; interFlow:
+     `fvc::div(S_f . interpolate(mu dev2(T(grad U))))`).
+   - HYPOTHESIS H-TRANSPOSE: this explicit wide form of the transpose part, at the jump of mu, makes the viscous
+     work of the interface cells (5.6 1/s per cell, 5.9 1/s interFlow heightFunction at N = 80, item 50).
+   - Diagnostic on stored fields, no new run: `leiaKineticEnergyBudget` writes the work of the two parts per region
+     (columns PviscLap*, PviscT*; option -out keeps the existing CSV). Runs keOscN80CellStatic and ifKeOscN80HF,
+     window between zero crossings, rates -W/(4 int E_k dt).
+   - PRE-REGISTERED: T1 SUPPORTED if the transpose part carries at least half of the viscous work of the interface
+     cells in both runs. FALSIFIED if it carries less than 20 % in both: the excess is then in the Laplacian part
+     (the face viscosity and the velocity jump), and the form of the transpose part is not the cause.
+     T0 (check) the two parts add up to the written total to round-off.
