@@ -12777,4 +12777,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      2.45e-3; the kinetic-energy peaks fall. FALSIFIED if the peaks grow or capillary + pressure is above +8 1/s.
      The open-loop numbers were read on states of the per-cell loop; items 57 and 58 showed that such a gain can
      vanish in the closed loop.
+   - MEASURED after the pre-registration, open loop, all 149 states (2.257 to 21.728 ms; table
+     `docs/sl-amr/sl-amr-technical-report/data/tables/curvature_error_power_N80.txt`, script
+     `workflow/scripts/curvature_error_power_decomposition.py`): the element quadric `eq5` has an error power of
+     +1.43 1/s (smooth +0.37, rest +1.05), a stiffness error of -0.7 % and cv = +3.6e-6 s (0.13 time steps); the
+     two-exchange form `eq2`, which the solver builds, +2.49 1/s (smooth +1.46, rest +1.03), -1.3 %, 1.9e-5 s.
+     Per cell: +7.69 1/s, +19.1 %, -3.4e-5 s.
 
