@@ -12549,3 +12549,27 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      met; the read-out is open-loop, and items 57 and 58 showed an open-loop gain that vanished in the closed loop.
      The decision is the supervisor's.
 
+
+65. **The plane curvature model in the solver, closed-loop screen: PRE-REGISTERED** (2026-12-24; supervisor: "yes, implement
+   the plane curvature model and run the closed-loop screen").
+   - A result of the record that the recommendation of item 64 did not weigh: the geometry fit
+     `cubicLatticeZeroSetParaboloid` (item 30), a curvature from the zero set only with the data of neighbour cells,
+     destroyed the stationary, the oscillating and the translating droplet within 5.6 to 7 ms (l2|U'| 0.23 m/s from
+     rest). The plane model is of the same class. It is re-opened with this reason: its curvature operator is the
+     wide finite-volume stencil, whose response to a displacement of the interface is sin^2(k h)/h^2 on a
+     mesh-aligned plane (DERIVED), never negative; a least-squares patch fit can change the sign of its response
+     below the patch size (HYPOTHESIS for the failure of item 30).
+   - STEP 0, sign test before any C++ (python, the linear response of `curvature_linear_response.py` with the new
+     field `flat`, a displacement P_l that does not depend on r, R/h = 10, l = 2 to 30; S = response over the exact
+     response (l - 1)(l + 2)/R^2): PREDICTION: the two deliveries that are stable in the coupled loop (`cell`, `ps`)
+     and the plane model (`rdCW`, `rdPW`) have S >= 0 at every l; the Hessian-interpolated deliveries that grew
+     (`ht`, `hc`, items 32 and 33) have S < 0 at some l. If `ht` and `hc` show no negative S, the sign of the
+     linear response does not explain the earlier failures and gives no assurance for the plane model. If the plane
+     model has S < 0 at some l, it is not built.
+   - STEP 1 (if step 0 does not stop it): a run-time-selectable model, inert unless selected; exact-solution gate
+     (sphere and ellipsoid at R/h = 10, 13.3, 20: error and order, L1 and L2); serial against 4 ranks; bit identity
+     of the default configuration against the commit before the change.
+   - STEP 2, screens at N = 80, in this order: the stationary droplet first (the cheapest stability test: P1 l2|U'|
+     stays below 1e-6 m/s over 25 ms; item 30 reached 2e-3 at step 200), then the oscillating droplet (P2 no
+     growth of the kinetic-energy peaks; P3 the damping rate below the per-cell 26.9 1/s; P4 the period error
+     below 2 % in size against -5.35 %).
