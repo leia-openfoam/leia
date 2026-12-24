@@ -12431,7 +12431,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      |c| < 0.005 too. If B7 has |c| > 0.01, both models share the defect, and it is in code that both read.
 
 
-63. **The place of the decomposition defect in the RDF curvature of TwoPhaseFlow: PRE-REGISTERED** (2026-12-24; supervisor:
+63. **The place of the decomposition defect in the RDF curvature of TwoPhaseFlow: PRE-REGISTERED, MEASURED 2026-12-24 (one loop in RDF.C overwrites the processor patches; a one-line fix)** (2026-12-24; supervisor:
    "yes, also check efficientPlicRdf in my fork of TwoPhaseFlow"). A side task of a sub-agent; the record is written
    by the main session.
    - Static test: the benchmark's case of item 61 (resolution 100, archive settings, the exact time step), ONE time
@@ -12449,6 +12449,36 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      test if the branch builds with OpenFOAM-v2606 in its own tree. Prediction: it shares the defect if it shares
      the faulty code path, and S2 decides that.
    - No change of TwoPhaseFlow is committed or pushed; a fix is delivered as a patch for the supervisor.
+   RESULT (MEASURED 2026-12-24 by the sub-agent, FE host, own trees; report and patch in
+   `docs/sl-amr/sl-amr-technical-report/data/mechanism/item63_rdf_decomposition_defect.md` and
+   `twoPhaseFlow_RDF_coupled_patch.patch`; nothing committed or pushed in any TwoPhaseFlow repository).
+   - THE FAULT: `RDF::correct()` in `src/surfaceForces/surfaceTensionForceModels/surfaceTensionForceModel/RDF/RDF.C`
+     (commit 865555a; the file of the FE host tree and of the fork branch are the same). With `curvFromTr` true,
+     the default, a loop over ALL patches writes the face normal into the patch field of the cell normal
+     (`gradRDF.boundaryFieldRef()[patchi] = normalVec.boundaryFieldRef()[patchi]`), the processor patches included.
+     DERIVED: a processor patch field holds the values of the neighbour cells; after the overwrite
+     `fvc::grad(gradRDF)` uses 0.75 own + 0.25 neighbour on a processor face, and the curvature -tr(grad n) of the
+     cells next to the boundary loses 0.25 (1 - n_s^2)/R, 12.5 % of 2/R where the interface crosses the boundary.
+     The relative size does not fall with refinement.
+   - S1 (static, one step): alpha, the distance, the PLIC normals and centres equal the serial run to round-off; the
+     cell curvature of the interface cells differs by -0.195/R (2 1 1) and -0.228/R (1 2 1) in the layer at the
+     boundary, -0.026 and -0.032 in the next layer, zero beyond. The pre-registered form (-0.06 to -0.12 over 4.5 h)
+     is FALSIFIED: the error is two layers wide and deeper; the band of 9 cells of item 61 is the response of the
+     shape and of the face interpolation. S2: the first differing field is `-tr(fvc::grad(gradRDF))`; everything
+     before it is equal to 7e-11. With `curvFromTr false` the decomposed run equals the serial one to 5e-4/R (a
+     workaround without a rebuild).
+   - THE FIX: `if (!boundary[patchi].coupled())` around the assignment. Static: (2 1 1) and (1 2 1) equal serial to
+     1.6e-10/R in the interface cells; inert in serial. Dynamic (the benchmark case, 1210 steps, decomposition
+     (2 1 3) with the boundary x = 0; prediction written before the run): with the fix c = +0.0007, A = 0.0484,
+     rate 63.6 1/s; without it c = -0.0266, A = 0.0753, rate 58.1 1/s. These equal arms D2 and B0 of item 61, so the
+     overwrite is the whole cause of the displaced equilibrium.
+   - S3 `efficientPlicRDF` (branch `performance-engineering`, 45852a7): a reconstruction scheme for `interIsoFoam`;
+     it has no curvature model and assigns no coupled patch of a cell field (DERIVED); built with v2606 in its own
+     tree, one step of `interIsoFoam`, (2 1 1) against serial: the distance is equal to 7.2e-11 h, and it equals
+     OpenFOAM's `plicRDF` in serial (MEASURED). The curvature model `RDF` of that branch is byte-identical to
+     865555a, so `interFlow` with `RDF` of that branch has the defect in parallel.
+   - NOT CHECKED: the height function and fitParaboloid under decomposition (item 62 measures the height function);
+     the patched library on the archive's (2 3 3); the efficient scheme beyond one step and two ranks.
 
 64. **Curvature from a distance reconstructed from the quadratic level set: PRE-REGISTERED** (2026-12-24; supervisor: "do
    this yes" to "a curvature from a distance reconstructed from the zero level set of the quadratic; a static gate
@@ -12573,3 +12603,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      stays below 1e-6 m/s over 25 ms; item 30 reached 2e-3 at step 200), then the oscillating droplet (P2 no
      growth of the kinetic-energy peaks; P3 the damping rate below the per-cell 26.9 1/s; P4 the period error
      below 2 % in size against -5.35 %).
+   STEP 0 RESULT (MEASURED 2026-12-24, laptop, R/h = 10, displacement P_l independent of r; S and, in brackets, the
+   rest over the exact response):
+   | l | wavelength/h | cell | ps | ht | hc | rdW | rdPW | rdCW |
+   |---|---|---|---|---|---|---|---|---|
+   | 2 | 31.4 | 0.993 | 0.992 | 0.989 | 0.989 | 0.989 | 0.993 | 0.995 |
+   | 10 | 6.3 | 0.842 | 0.842 | 0.795 | 0.795 | 0.752 | 0.762 | 0.758 |
+   | 18 | 3.5 | 0.581 | 0.583 | 0.499 | 0.499 | 0.397 | 0.403 | 0.398 |
+   | 22 | 2.9 | 0.450 | 0.452 | 0.362 | 0.362 | 0.247 | 0.242 | 0.247 |
+   | 30 | 2.1 | 0.190 | 0.191 | 0.119 | 0.119 | 0.075 | 0.071 | 0.077 |
+   The plane model has S > 0 at every l, so step 0 does not stop it. The prediction for `ht` and `hc` is FALSIFIED:
+   they have S > 0 at every l too, although they grew in the coupled loop. The sign of the response to a
+   displacement with a smooth profile does not explain the earlier failures, and it gives no assurance for the
+   plane model. Every delivery loses response toward the mesh limit; the plane model has about half of the
+   per-cell response at a wavelength of 3 h.
+

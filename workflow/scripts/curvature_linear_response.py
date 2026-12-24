@@ -355,6 +355,8 @@ class Case:
             return None
         xin = (r/R)**(l - 1)*Pl
         xout = (R/np.maximum(r, 1e-300))**(l + 2)*Pl
+        if field == "flat":                      # item 65: a displacement that does not depend on r
+            return Pl
         if field == "smoothIn":
             return xin
         if field == "smoothOut":
