@@ -12430,3 +12430,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      Q3 (B7 against B7n) HYPOTHESIS: the decomposition defect is in the RDF curvature path only, so B7 has
      |c| < 0.005 too. If B7 has |c| > 0.01, both models share the defect, and it is in code that both read.
 
+
+63. **The place of the decomposition defect in the RDF curvature of TwoPhaseFlow: PRE-REGISTERED** (2026-12-24; supervisor:
+   "yes, also check efficientPlicRdf in my fork of TwoPhaseFlow"). A side task of a sub-agent; the record is written
+   by the main session.
+   - Static test: the benchmark's case of item 61 (resolution 100, archive settings, the exact time step), ONE time
+     step, with the curvature fields written; serial, simple (2 1 1) and simple (1 2 1). The fields of the
+     decomposed runs are reconstructed and compared with the serial run cell by cell.
+   - PRE-REGISTERED: S1 the cell curvature of (2 1 1) differs from the serial one after one step by -0.06 to -0.12
+     over R in the interface cells within 4.5 h of x = 0 and by less than 0.01 over R beyond 6 h; (1 2 1) shows the
+     same about y = 0. If the difference after one step is below 0.01 over R everywhere, the defect builds up in
+     time (a feedback through the shape) and the static test cannot find its place; the test then runs 60 steps.
+     S2 the first field of the chain PLIC centres and normals -> exchanged lists -> RDF -> normalised gradient ->
+     -div -> value at the PLIC centre -> copy to the neighbour cells -> face interpolation that differs between
+     serial and (2 1 1) by more than round-off names the place. A diagnostic build writes these fields; it is built
+     in a NEW tree on the FE host, the trees that the running chains use stay untouched.
+     S3 `efficientPlicRDF` of the fork branch `performance-engineering`: the same code review, and the same static
+     test if the branch builds with OpenFOAM-v2606 in its own tree. Prediction: it shares the defect if it shares
+     the faulty code path, and S2 decides that.
+   - No change of TwoPhaseFlow is committed or pushed; a fix is delivered as a patch for the supervisor.
