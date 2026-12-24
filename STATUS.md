@@ -12408,3 +12408,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      published curve with fitParaboloid has no offset (c/R = 0.993), so the PLIC elements at the boundary are
      sound and the defect is in the RDF curvature path. HYPOTHESIS, not tested: a field of this path keeps its
      own-side values on the processor patch (the class of the defects in "Run it on 4 ranks").
+
+62. **The height function and the RDF model with our settings on the benchmark's case, with and without a processor boundary
+   through the drop: PRE-REGISTERED** (2026-12-24; supervisor: "run this" for arm B7 of item 59).
+   - Arms, all with our settings (div(rhoPhi,U) Gauss upwind, backward, the capillary step divided by 4 and written
+     with every digit, nOuterCorrectors 3, nCorrectors 2), resolution 100, budget fields every 5 archive steps:
+     B7 heightFunction (the TwoPhaseFlow build with that model), decomposition (2 3 3), 18 ranks: the arm of item 59.
+     B7n heightFunction, decomposition (3 3 1), 9 ranks: no processor boundary through the drop (item 61).
+     B5n RDF, decomposition (3 3 1), 9 ranks: the clean control of B7n and the clean value of arm B5.
+   - Read-outs: `benchmark_decomposition_eval.py` (offset c, amplitude A, rate, constant part of the curvature
+     moment), `ke_split_eval.py`, `kappa_error_eval.py`. The function object is reported and not used for a verdict
+     (item 61).
+   - Expected values of the fit, written before the run (rule of 2026-12-24): eps(0) = 0.046 to 0.050; c = 0 and
+     A = eps(0) for an arm without a defect; omega = 2158.7 rad/s (Lamb) within 3 %.
+   - PRE-REGISTERED: Q1 (B5n) |c| < 0.005, A = 0.045 to 0.055, rate 42 to 52 1/s (B5 with the defect: 45.2 1/s; the
+     clean decomposition raised the archive's rate by 9 %), period error below 2 % in size.
+     Q2 (B7n) the run completes; |c| < 0.005; the rate is 0.8 to 1.0 times the rate of B5n (item 50 at N = 80: 13.6
+     against 14.9 1/s); the period error is below 1.5 % in size. FALSIFIED if the run diverges (the height function at
+     R/h = 10 is then not stable with our coupling either; arm B6 diverged at step 25 with the archive's settings) or if
+     its rate is above 1.1 times the rate of B5n.
+     Q3 (B7 against B7n) HYPOTHESIS: the decomposition defect is in the RDF curvature path only, so B7 has
+     |c| < 0.005 too. If B7 has |c| > 0.01, both models share the defect, and it is in code that both read.
+
