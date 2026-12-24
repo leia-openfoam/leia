@@ -12255,6 +12255,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    committed; the chain driver and the evaluation script for the FE host are prepared outside the repository (they
    hold the core sets of the host). Plan: slot 0-17 runs B5; slot 24-41 runs B0, B1, B2, B4, B6, B3; each arm is
    post-processed on its slot and its field dumps are removed (B0 keeps them).
+   CONTROL P-B0 FAILED (MEASURED 2026-12-24, both chains finished 18:28 UTC): the major semi-axis of B0 differs from
+   the run of item 55 by 1.7e-4 R at the largest, not by less than 1e-9 R. Cause, found in the rendered files: the
+   switch BM_KE_FIELDS adds its function object with `foamDictionary`, which rewrites `system/controlDict` with 6
+   digits, so every arm ran with deltaT = 1.65328e-05 s instead of 1.6532781410816546e-05 s (relative difference
+   1.1e-6; B3 and B5: 4.1332e-06 s). The fitted values of B0 equal the ones of item 55 to the digits of the table
+   (rate 58.1 1/s, c/R 0.9722, A/R 0.0750, period +2.26 %). By the pre-registered clause the arms B0 to B5 are VOID
+   as they stand. Second failure: the energy identity of B0 does not close to 3 % of dE_k; the residual is 51 % of it
+   (see the result below: it is the dissipation of the Euler time scheme, which no instantaneous term holds).
+   B6 (heightFunction on the archive's settings) DIVERGED at step 25 (the Courant number reached 18 at step 22); it
+   has no read-out.
+   RE-RUN (pre-registered 2026-12-24, same predictions, same arms without B6): the run script now writes deltaT
+   last with every digit. Arms B0r, B1r, B2r, B4r, B3r, B5r in folders `bench59r<arm>`. P-B0r: B0r equals the run
+   of item 55 to 1e-9 R; if it does, the rounded step is proven as the only cause. The numbers of the first runs
+   are quoted below as provisional and are replaced when the re-run lands; the folders of the first runs get the
+   suffix `_VOID_dtRounded_20261224` then.
+
 60. **The two parts of the viscous work, Laplacian and transpose: PRE-REGISTERED, MEASURED 2026-12-24 (the transpose part is minor)** (2026-12-24; supervisor: "Basilisk
    does not have the term mu . (grad v)^T, does it? Is this where overdamping in OpenFOAM comes from").
    - MEASURED from the Basilisk source (basilisk.fr, viscosity.h and two-phase-generic.h, read 2026-12-24): Basilisk

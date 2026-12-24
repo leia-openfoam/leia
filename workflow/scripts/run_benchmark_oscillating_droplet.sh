@@ -56,6 +56,7 @@ def render(text):
 for f in ["system/fvSolution", "system/blockMeshDict", "system/controlDict", "system/decomposeParDict",
           "constant/transportProperties"]:
     open(f, "w").write(render(open(f + ".template").read()))
+open(".deltaT", "w").write(repr(dt))
 print("rendered: solver", solver, "resolution", res, "deltaT", dt, "decomposition", dec)
 PY
 cat system/decomposeParDict | grep -v "^\s*$" | grep -i "method\|numberOf\|n  *(" | tr -s ' ' | tr '\n' ' '; echo
@@ -69,9 +70,9 @@ cat system/decomposeParDict | grep -v "^\s*$" | grep -i "method\|numberOf\|n  *(
 #   BM_KE_FIELDS=5          write the fields of leiaKineticEnergyBudget every so many steps of the ARCHIVE's time
 #                           step (the same instants in every arm) and keep the processor directories.
 #                           NOTE (measured 2026-12-24): this edit rewrites system/controlDict, and foamDictionary
-#                           prints deltaT with 6 digits (1.65328e-05 for 1.6532781410816546e-05). An arm with
-#                           this switch differs from the run of item 55 by 1.7e-4 R in the major semi-axis; the
-#                           fitted rate, offset and period are equal to the digits of the table.
+#                           prints deltaT with 6 digits (1.65328e-05 for 1.6532781410816546e-05). The arms B0 to
+#                           B5 of item 59 and D1, D2 of item 61 ran with that rounded step. Since then the script
+#                           writes deltaT last with every digit, unless BM_DT_ROUNDED=1 asks for the rounded step.
 #   BM_DECOMP="3 3 1"       item 61: the numbers of the simple decomposition (archive: 2 3 3 at resolution 100)
 if [ -n "${BM_DIV:-}" ]; then
     sed -i "s|^\(\s*div(rhoPhi,U)\s*\).*;|\1${BM_DIV};|" system/fvSchemes
@@ -96,6 +97,12 @@ fi
 if [ -n "${BM_KE_FIELDS:-}" ]; then
     foamDictionary -entry functions.keFields -set "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.dispersed phi rhoPhi rho Kf_); writeOption anyWrite; writeControl timeStep; writeInterval $((BM_KE_FIELDS*DTDIV)); }" system/controlDict > /dev/null
 fi
+# foamDictionary rewrites the file with 6 digits (measured 2026-12-24: arm B0 of item 59 had deltaT 1.65328e-05 and
+# differed from the run of item 55 by 1.7e-4 R). The time step is written last, with every digit.
+DTFULL=$(python3 -c "print(repr($(cat .deltaT)/$DTDIV))")
+[ "${BM_DT_ROUNDED:-0}" = 1 ] && DTFULL=$(foamDictionary -entry deltaT -value system/controlDict)
+sed -i "s|^\(deltaT\s*\).*;|\1$DTFULL;|" system/controlDict
+grep -q "^deltaT\s*$DTFULL;" system/controlDict || { echo "deltaT was not written"; exit 1; }
 echo "arm: div(rhoPhi,U) = $(grep 'div(rhoPhi,U)' system/fvSchemes | tr -s ' ' | sed 's/^ //'); ddt = $(sed -n '/^ddtSchemes/,/^}/p' system/fvSchemes | grep default | tr -s ' ' | sed 's/^ //'); deltaT = $(foamDictionary -entry deltaT -value system/controlDict); nOuter = $(foamDictionary -entry PIMPLE.nOuterCorrectors -value system/fvSolution); nCorr = $(foamDictionary -entry PIMPLE.nCorrectors -value system/fvSolution); model = $(foamDictionary -entry surfaceForces.surfaceTensionForceModel -value constant/transportProperties); budget fields every ${BM_KE_FIELDS:-none} archive steps; decomposition = $(foamDictionary -entry coeffs.n -value system/decomposeParDict) ($(foamDictionary -entry numberOfSubdomains -value system/decomposeParDict) ranks)"
 rm -rf 0; cp -r 0.org 0
 blockMesh > log.blockMesh 2>&1 || { echo "blockMesh failed"; exit 1; }
