@@ -259,7 +259,9 @@ def rd_kappa(psi, idx, h, variant):
          direction, zero response at the two-cell wavelength).
     It is carried to the interface with the parallel-surface relation of a sphere, kappa/(1 - d kappa/2).
     variant = rd[s][P](L|W): s = the side-scaled fit (two terms) in place of the production fit, P = plane."""
-    side = variant.startswith("rds"); plane = "P" in variant; wide = variant.endswith("W")
+    cut = "C" in variant or "A" in variant      # elements: every cell that the tangent plane at its closest point cuts
+    avg = "A" in variant                          # distance: mean over the elements within 2.5 h, weights (n.dx)^2/|dx|^2
+    side = variant.startswith("rds"); plane = "P" in variant or cut; wide = variant.endswith("W")
     shp = psi.shape
     band = np.zeros(shp, bool); band[tuple(idx.T)] = True
     for _ in range(2):
@@ -274,15 +276,26 @@ def rd_kappa(psi, idx, h, variant):
     sft = foot(pc, g, H)
     dist = np.sign(pc)*np.linalg.norm(sft, axis=1)
     if plane:
-        el = np.max(np.abs(sft), axis=1) <= 0.5*h*(1 + 1e-9)
-        xe = (bidx[el]*h + sft[el]); ne = g[el] + np.einsum("nij,nj->ni", H[el], sft[el])
-        ne /= np.linalg.norm(ne, axis=1)[:, None]
+        nall = g + np.einsum("nij,nj->ni", H, sft)
+        nall /= np.linalg.norm(nall, axis=1)[:, None]
+        if cut:
+            el = np.abs(dist) <= 0.5*h*np.abs(nall).sum(1)*(1 + 1e-9)
+        else:
+            el = np.max(np.abs(sft), axis=1) <= 0.5*h*(1 + 1e-9)
+        xe = (bidx[el]*h + sft[el]); ne = nall[el]
         xb = bidx*h
         dist = np.empty(len(bidx))
-        for a in range(0, len(bidx), 2000):
-            d2 = ((xb[a:a+2000, None, :] - xe[None, :, :])**2).sum(-1)
+        for a in range(0, len(bidx), 1000):
+            dx = xb[a:a+1000, None, :] - xe[None, :, :]
+            d2 = (dx**2).sum(-1)
             j = np.argmin(d2, axis=1)
-            dist[a:a+2000] = np.einsum("ni,ni->n", xb[a:a+2000] - xe[j], ne[j])
+            dn = np.einsum("nmi,mi->nm", dx, ne)
+            near = dn[np.arange(len(j)), j]
+            if avg:
+                w = np.where(d2 < (2.5*h)**2, dn**2/np.maximum(d2, 1e-300), 0.0)
+                sw = w.sum(1)
+                near = np.where(sw > 0, (w*dn).sum(1)/np.maximum(sw, 1e-300), near)
+            dist[a:a+1000] = near
     D = np.full(shp, np.nan); D[tuple(bidx.T)] = dist
     i, j, k = idx.T
     if wide:

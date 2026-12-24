@@ -12495,3 +12495,37 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      layer where the profile of psi bends, and no curvature operator on the same data removes it. The candidates
      are then the profile itself (no kink forms: the normal strain of the transport velocity is continuous across
      the zero set) and the patch fit of zero crossings of item 28.
+   RESULT of the static test (MEASURED 2026-12-24, FE host, the stored states of run keOscN80CellStatic; rough rms in
+   dk R, stiffness error in brackets):
+   | t (ms) | per cell | rdL | rdW | rdsW | rdPW |
+   |---|---|---|---|---|---|
+   | 2.5 | 0.041 (+0.25) | 0.128 | 0.026 (+0.15) | 0.027 (+0.12) | 0.056 (+0.04) |
+   | 5.0 | 0.043 (+0.14) | 0.208 | 0.055 (+0.11) | 0.054 (+0.07) | 0.057 (+0.03) |
+   | 10.0 | 0.038 | 0.171 | 0.088 | 0.75 | 0.057 |
+   | 17.5 | 0.046 (+0.19) | 0.243 | 0.141 (-0.05) | fails | 0.069 (-0.02) |
+   | 22.5 | 0.048 (+0.18) | 0.296 | 0.173 (-0.03) | fails | 0.076 (-0.01) |
+   TARGET FAILS: no variant has a rough rms of 0.02 or less at any time after 2.5 ms. The EXPECTATION was wrong in
+   one part: the rough rms of rdW is not 0.8 to 1.2 times the per-cell value, it grows from 0.64 to 3.6 times, so
+   the zero sets of the cell fits drift apart with time; the side-scaled fit fails after 10 ms (the Newton iteration
+   of the closest point overflows). It holds in the other parts (rdL above per cell; the stiffness error falls).
+   The plane variant rdPW (distance to the tangent plane of the nearest interface element, wide stencil) keeps a
+   rough rms of 0.056 to 0.076 (1.2 to 1.6 times per cell), and it removes the three systematic parts of the
+   per-cell error: the stiffness error is +0.04 to -0.02 (per cell +0.14 to +0.25), the mean error stays at -0.005
+   (per cell grows to +0.022), and the gradient of the error across the interface is below 0.002 per cell (per
+   cell +0.03 to +0.05). On the sphere at rest its own error is 1.7 % at R/h = 10 (1.1 % with every cut cell as an
+   element); a mean over the elements within 2.5 h is worse (7.5 %).
+   - NEXT READ-OUT, PRE-REGISTERED (2026-12-24): the power of the curvature error on the RECORDED face flux,
+     P_err = sigma sum_f dk_f phi_f (alpha_N - alpha_P), on the stored states of run keOscN80CellStaticPsi (every 20
+     steps) between the zero crossings 2.257 and 6.067 ms, for per cell, rdW, rdPW and rdCW
+     (`side_scaled_fit_test.py --phi`); rate = -int P_err dt/(4 int E_k dt) with E_k of the stored budget.
+     Open-loop only: the run was made with the per-cell curvature (items 57 and 58 showed that an open-loop gain
+     can vanish in the closed loop).
+     W0 (check) the python per-cell replica gives the error power of the post-processor (kappaError.csv, PerrFace)
+     within 15 % of the window integral; the sign of the python sum is set by this check.
+     W1 HYPOTHESIS: the sink of the per-cell curvature is carried by its systematic parts (the gradient across the
+     interface and the stiffness), which the plane variant removes; the error power of rdPW gives a rate below
+     2 1/s in size (per cell: +7.5 to +10.6 1/s, item 52). FALSIFIED if the rate of rdPW is above half of the
+     per-cell rate: the rough part then carries the sink, and the reconstructed distance is closed as a route.
+     A pass of W1 sends the plane variant to the solver as a run-time-selectable model, although the static target
+     on the rough rms failed; that deviation from the first read-out is stated here before the power is read.
+

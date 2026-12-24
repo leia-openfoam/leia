@@ -61,7 +61,17 @@ def main():
     ap.add_argument("--n", type=int, default=80); ap.add_argument("--length", type=float, default=0.006)
     ap.add_argument("--kinds", default="cell,sp1,sp2")
     ap.add_argument("--alpha", default="alpha.water")
+    ap.add_argument("--phi", action="store_true", help="item 64: power of the curvature error on the stored face flux, "
+                    "P_err = sigma sum_f dk_f phi_f (alpha_N - alpha_P) (needs <time>/phi and constant/polyMesh)")
+    ap.add_argument("--sigma", type=float, default=0.07274)
     a = ap.parse_args()
+    if a.phi:
+        def read_labels(path):
+            txt = open(path).read(); j = txt.index("(", txt.index("}")); k = txt.index(")", j)
+            return np.array(txt[j+1:k].split(), np.int64)
+        own = read_labels(os.path.join(a.case, "constant/polyMesh/owner")); nei = read_labels(os.path.join(a.case, "constant/polyMesh/neighbour"))
+        fkey = own[:len(nei)]*(a.n**3) + nei          # internal faces: sorted by owner, then neighbour
+        forder = np.argsort(fkey); fkey = fkey[forder]
     n, L = a.n, a.length; h = L/n
     ax = (np.arange(n) + .5)*h
     X, Y, Z = np.meshgrid(ax, ax, ax, indexing="ij")
@@ -84,6 +94,8 @@ def main():
         else:
             al = read_internal(os.path.join(a.case, tn, a.alpha), n**3).reshape(n, n, n).transpose(2, 1, 0)
         al = np.clip(al, 0, 1)
+        if a.phi:
+            phi = read_internal(os.path.join(a.case, tn, "phi"), len(nei))
         Vw = al.sum()*h**3
         xc = np.array([(al*X).sum(), (al*Y).sum(), (al*Z).sum()])*h**3/Vw
         a2 = 5*np.array([(al*(X-xc[0])**2).sum(), (al*(Y-xc[1])**2).sum(), (al*(Z-xc[2])**2).sum()])*h**3/Vw
@@ -108,9 +120,13 @@ def main():
                 s = clr.foot(pc, g, H)
                 kc = clr.kappa_of(g + np.einsum("nij,nj->ni", H, s), H)
             gam = np.zeros(len(idx)); scaled = np.abs(pc - pc0) + np.linalg.norm(g - g0, axis=1) > 0
-            kf, wf, xf = [], [], []
+            kf, wf, xf, pw = [], [], [], []
             for ii, jj, w, d in faces:
                 kf.append(.5*(kc[supmap[tuple(ii.T)]] + kc[supmap[tuple(jj.T)]])); wf.append(w)
+                if a.phi:                                # lattice cell (i, j, k) is cell i + n (j + n k) of blockMesh
+                    ci = ii[:, 0] + n*(ii[:, 1] + n*ii[:, 2]); cj = jj[:, 0] + n*(jj[:, 1] + n*jj[:, 2])
+                    f = forder[np.searchsorted(fkey, ci*(n**3) + cj)]
+                    pw.append(a.sigma*phi[f]*(al[tuple(jj.T)] - al[tuple(ii.T)]))
                 x = np.stack([X[tuple(ii.T)], Y[tuple(ii.T)], Z[tuple(ii.T)]], 1); x[:, d] += .5*h
                 xf.append(x)
             kf = np.concatenate(kf); wf = np.concatenate(wf); xf = np.concatenate(xf) - xc[None, :]
@@ -125,6 +141,11 @@ def main():
             # the gradient of the rough part across the interface (per cell of distance)
             cg = np.sum(wf*rough*dist)/np.sum(wf*dist**2)*h
             g1 = np.sqrt(np.mean((np.linalg.norm(g, axis=1)/np.linalg.norm(g0, axis=1) - 1)[scaled]**2)) if scaled.any() else 0.0
+            if a.phi:
+                pw_ = np.concatenate(pw)
+                print(f"POWER {float(tn):.9g} {kind} Perr {np.sum(pw_*dk):+.6e} Pex {np.sum(pw_*kex):+.6e} PerrSmooth {np.sum(pw_*(B @ cd)):+.6e} "
+                      f"rough {np.sqrt(np.sum(wf*rough**2)/np.sum(wf))*R:.4f} mean {np.sum(wf*dk)/np.sum(wf)*R:+.4f} across {cg*R:+.4f}", flush=True)
+                continue
             print(f"{float(tn)*1e3:7.2f}  {kind:5s} {len(idx):5d} {eps:+.4f}  {np.sum(wf*dk)/np.sum(wf)*R:+.4f}   "
                   f"{(cd[1]/ce[1] if abs(ce[1])*R > 0.02 else float('nan')):+.3f}     {np.sqrt(np.sum(wf*rough**2)/np.sum(wf))*R:.4f}     "
                   f"{cg*R:+.4f}        {g1:.3f}       {int(scaled.sum())}", flush=True)
