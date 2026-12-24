@@ -107,6 +107,7 @@ Description
 // delivery measured second-order on the face-centered curvature gate).
 #include "stabilizedFootPointFaceCurvature.H"
 #include "fittedEllipsoidCurvature.H"
+#include "reconstructedDistanceCurvature.H"
 #include "cellCentreInverseCurvature.H"
 
 // Band renormalization: restore the parallel foliation of psi (psi <- psi/beta_Gamma)
@@ -317,6 +318,15 @@ int main(int argc, char *argv[])
     {
         computeFittedEllipsoidFaceCurvature(mesh, alpha1, kappa, kappaStableFootFace);
     }
+    else if (reconstructedDistanceFaceExtension)
+    {
+        computeReconstructedDistanceFaceCurvature
+        (
+            mesh, psi, alpha1, kappa,
+            slAdv->reconstruction(),
+            kappaStableFootFace
+        );
+    }
 
     // GUARD (added after footPointEvaluatedFace shipped WITHOUT its branch in
     // the chain above while having one in slAlphaEqn.H): a selected face
@@ -332,7 +342,7 @@ int main(int argc, char *argv[])
         (stabilizedFootPointFaceExtension || cutCellFootPointFaceExtension
       || cellMeanFootPointFaceExtension || symmetricFaceMeanExtension
       || footPointEvaluatedFaceExtension || cellFootPointEvaluatedFaceExtension
-      || fittedEllipsoidFaceExtension)
+      || fittedEllipsoidFaceExtension || reconstructedDistanceFaceExtension)
      && gMax(mag(kappaStableFootFace.primitiveField())) <= VSMALL
     )
     {

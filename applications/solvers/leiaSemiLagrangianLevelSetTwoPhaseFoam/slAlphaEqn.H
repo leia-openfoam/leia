@@ -448,6 +448,15 @@
         {
             computeFittedEllipsoidFaceCurvature(mesh, alpha1, kappa, kappaStableFootFace);
         }
+        else if (reconstructedDistanceFaceExtension)
+        {
+            computeReconstructedDistanceFaceCurvature
+            (
+                mesh, psi, alpha1, kappa,
+                slAdv->reconstruction(),
+                kappaStableFootFace
+            );
+        }
 
         // Diagnostic hook (default off): SL_SMOOTH_RHO=1 replaces the sharp
         // geometric indicator by the erf-smoothed Heaviside of the level set,

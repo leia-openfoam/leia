@@ -57,6 +57,10 @@ if [ -n "${SL_RECON:-}" ]; then
 fi
 echo "SL reconstruction: $(foamDictionary -entry levelSet.semiLagrangian.reconstruction -value system/fvSolution 2>/dev/null)"
 # item 54 (2026-12-21): END_TIME shortens the run (a control of a new tree against a finished run).
+if [ -n "${AXES:-}" ]; then      # item 65: the semi-axes of the initial ellipsoid, "(0.001 0.001 0.001)" = the sphere at rest
+    sed -i "s/^\(\s*axes\s*\).*;/\1${AXES};/" system/fvSolution
+    echo "axes: $(grep -m1 -E '^\s*axes\s' system/fvSolution | tr -s ' ')"
+fi
 if [ -n "${END_TIME:-}" ]; then
     foamDictionary -entry endTime -set "$END_TIME" system/controlDict > /dev/null
 fi

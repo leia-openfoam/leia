@@ -12617,4 +12617,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    displacement with a smooth profile does not explain the earlier failures, and it gives no assurance for the
    plane model. Every delivery loses response toward the mesh limit; the plane model has about half of the
    per-cell response at a wavelength of 3 h.
+   STEP 1 (2026-12-24): the delivery `curvatureExtension reconstructedDistance`
+   (`applications/solvers/leiaSemiLagrangianLevelSetTwoPhaseFoam/reconstructedDistanceCurvature.H`), built as a
+   screen switch of the solver in the new tree leia-amr-rd on the FE host (not a class of a run-time selection
+   table; a pass would have given it one). Field-based: elements from `footPointDistance` of the reconstruction,
+   the nearest element by five sweeps over face neighbours and coupled patches, Gauss linear gradient and
+   divergence. 2D and 3D from one path; no lattice.
+   STEP 2 RESULT, the stationary droplet (MEASURED 2026-12-24, FE host, uniform N = 80, R/h = 13.3, sphere of 1 mm
+   at rest, 6 ranks, `run_equal_mu_levelset.sh` with AXES and CURV_EXT): P1 FAILS at the first step.
+   | step | delivery | max abs U (m/s) | l2 of U' (m/s) | face curvature error L2 (1/m), kappa = 2000 |
+   |---|---|---|---|---|
+   | 1 | per cell | 1.5e-7 | 2.4e-9 | 2.5e-4 |
+   | 30 | per cell | 1.3e-7 | 2.7e-9 | 1.7e-4 |
+   | 1 | reconstructed distance | 0.047 | 7.7e-4 | 42.7 |
+   | 30 | reconstructed distance | 0.19 | 3.3e-3 | 45.3 |
+   | 38 | reconstructed distance | 0.21 | 2.9e-3 | 99.4 |
+   The run was stopped at step 44 (my own run, by its process ids). At rest the delivery has 3368 elements, every
+   support cell set, and a cell curvature between 1705 and 2306 1/m: a grid-scale error of 2.1 % of the curvature.
+   DERIVED: a curvature error dk on the faces gives an unbalanced pressure jump sigma dk, and one time step moves
+   the air by dt sigma dk/(rho_air h) = 7.05e-6 x 0.07274 x 42.7/(1.19 x 7.5e-5) = 0.25 m/s at the largest;
+   the measured 0.047 m/s is of that size. The per-cell delivery is exact on a sphere of a quadratic level set, so
+   its currents stay at 1e-7 m/s. A curvature from a reconstructed distance has a truncation error on the sphere at
+   every finite h (0.1 to 1.7 % in the replica, 2.1 % here); the RDF model of interFlow has 0.25 to 0.7 % at
+   R/h = 10 and lives with parasitic currents of that origin. The oscillating screen (P2 to P4) was NOT run: the
+   surface velocity of the 10 % mode is 0.08 m/s, below the currents of this delivery.
+   The C++ delivery is 2 to 2.6 times less accurate on the sphere than the python replica (1.1 % at R/h = 10 with
+   every cut cell an element); the cause is not located (candidates: the propagation over face neighbours does
+   not always find the nearest element). It does not change the verdict: the replica's own 1 % gives currents of
+   0.02 m/s.
+   VERDICT: the reconstructed distance is closed as a curvature for this method. The requirement that it misses is
+   exactness on the sphere: the force balance of the stationary droplet needs a curvature that is constant on a
+   sphere to round-off, and only a curvature evaluated ON each cell's own quadric has that.
 

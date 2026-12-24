@@ -295,6 +295,10 @@ const bool cellFootPointEvaluatedFaceExtension =
 // curvature of the ellipsoid with the second moments of alpha, per support cell.
 const bool fittedEllipsoidFaceExtension =
     (curvatureExtensionType == "fittedEllipsoid");
+// SCREEN (reconstructedDistanceCurvature.H, STATUS 11.49 items 64 and 65): the
+// curvature from the distance to the tangent plane of the nearest interface element.
+const bool reconstructedDistanceFaceExtension =
+    (curvatureExtensionType == "reconstructedDistance");
 // CELL-CENTRE parallel-surface inverse applied IN PLACE to the cell curvature,
 // then delivered by ordinary interpolation (faceCurvatureSource model). NOT the
 // cut-cell delivery: that computes the same inverse and then lumps one value
@@ -400,7 +404,7 @@ const scalar symmetricFaceMeanTheta =
 if (stabilizedFootPointFaceExtension || cutCellFootPointFaceExtension
  || cellMeanFootPointFaceExtension || symmetricFaceMeanExtension
  || footPointEvaluatedFaceExtension || cellFootPointEvaluatedFaceExtension
- || fittedEllipsoidFaceExtension)
+ || fittedEllipsoidFaceExtension || reconstructedDistanceFaceExtension)
 {
     // The parallel-curve inverse acts at the FACE: a cell-level
     // offsetCorrection would be applied twice -- silently wrong curvature.
@@ -431,6 +435,7 @@ Info<< "Curvature extension: " << curvatureExtensionType
     << (footPointEvaluatedFaceExtension ? " (FOOT-POINT-EVALUATED face delivery ON)" : "")
     << (cellFootPointEvaluatedFaceExtension ? " (CELL-foot-evaluated delivery ON)" : "")
     << (fittedEllipsoidFaceExtension ? " (ORACLE: exact curvature of the fitted ellipsoid ON)" : "")
+    << (reconstructedDistanceFaceExtension ? " (SCREEN: reconstructed-distance curvature ON)" : "")
     << (cellCentreInverseExtension ? " (CELL-CENTRE parallel-surface inverse ON)" : "")
     << (fvmCurvature ? " (symbolic kappa fill OFF -- force model computes its own)" : "")
     << nl << endl;
