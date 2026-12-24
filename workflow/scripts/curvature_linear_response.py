@@ -401,7 +401,7 @@ def fit_deep(psi, idx, h, liquid_only=True, skip=True, stats=None):
 OFF27 = [(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
 
 
-def fit_elemq(psi, idx, h, stats=None, block=1, wnorm=1.0):
+def fit_elemq(psi, idx, h, stats=None, block=1, wnorm=1.0, wpow=1.0):
     """ELEMENT QUADRIC (2026-12-24, STATUS 11.49 item 67): the curvature of a cell from the INTERFACE ELEMENTS of its
     lattice block only. An element of a cell: the closest point x_e of the cell centre on the zero set of the cell's
     own quadric (the production fit), if that point lies in the cell, with the unit normal n_e of the quadric there.
@@ -437,7 +437,7 @@ def fit_elemq(psi, idx, h, stats=None, block=1, wnorm=1.0):
         for o in offs:
             q = (c[0]+o[0], c[1]+o[1], c[2]+o[2])
             if EH[q]:
-                ys.append(np.array(o, float) + EX[q]); ns.append(EN[q]); ws.append(1.0/(o[0]*o[0] + o[1]*o[1] + o[2]*o[2] + 1.0))
+                ys.append(np.array(o, float) + EX[q]); ns.append(EN[q]); ws.append((o[0]*o[0] + o[1]*o[1] + o[2]*o[2] + 1.0)**(-wpow))
         if len(ys) < 6:
             nfb += 1; continue
         ys = np.array(ys); ns = np.array(ns); ws = np.sqrt(np.array(ws))
@@ -593,7 +593,10 @@ class Case:
         global EXCL
         if kind in ("liqd", "liqn", "alld"):
             EXCL = np.zeros(psi.shape, bool); EXCL[tuple(idx.T)] = True
-        pc, g, H = {"eq2": fit_elemq2, "eq": fit_elemq, "eq5": lambda a, b, c: fit_elemq(a, b, c, None, 2),
+        pc, g, H = {"eq5p2": lambda a, b, c: fit_elemq(a, b, c, None, 2, 1.0, 2.0), "eq5p3": lambda a, b, c: fit_elemq(a, b, c, None, 2, 1.0, 3.0),
+                    "eq5n3": lambda a, b, c: fit_elemq(a, b, c, None, 2, 3.0, 1.0), "eq5p2n3": lambda a, b, c: fit_elemq(a, b, c, None, 2, 3.0, 2.0),
+                    "eq5p4": lambda a, b, c: fit_elemq(a, b, c, None, 2, 1.0, 4.0),
+                    "eq2": fit_elemq2, "eq": fit_elemq, "eq5": lambda a, b, c: fit_elemq(a, b, c, None, 2),
                     "eqp": lambda a, b, c: fit_elemq(a, b, c, None, 1, 0.0),
                     "liq": fit_liquid, "liqd": fit_deep, "liqn": lambda a, b, c: fit_deep(a, b, c, True, False),
                     "alld": lambda a, b, c: fit_deep(a, b, c, False, True), "jump": fit_jump, "os": fit_own_side, "sp1": lambda a, b, c: fit_side(a, b, c, 1),
@@ -601,7 +604,7 @@ class Case:
                     "w5": lambda a, b, c: fit_wide(a, b, c, 2, 2), "w5s": lambda a, b, c: fit_wide(a, b, c, 2, 2, True),
                     "w5u": lambda a, b, c: fit_wide(a, b, c, 2, 0),
                     "w3s": lambda a, b, c: fit_wide(a, b, c, 1, 2, True)}.get(kind, fit)(psi, idx, h)
-        if kind in ("eq2", "eq", "eq5", "eqp", "liq", "liqd", "liqn", "alld", "jump", "os", "sp1", "sp2", "w5", "w5s", "w5u", "w3s"):
+        if kind.startswith("eq5") or kind in ("eq2", "eq", "eqp", "liq", "liqd", "liqn", "alld", "jump", "os", "sp1", "sp2", "w5", "w5s", "w5u", "w3s"):
             kind = "cell"
         if kind == "ps":
             k = kappa_of(g, H); K = gauss_of(g, H)

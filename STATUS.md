@@ -12783,4 +12783,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      +1.43 1/s (smooth +0.37, rest +1.05), a stiffness error of -0.7 % and cv = +3.6e-6 s (0.13 time steps); the
      two-exchange form `eq2`, which the solver builds, +2.49 1/s (smooth +1.46, rest +1.03), -1.3 %, 1.9e-5 s.
      Per cell: +7.69 1/s, +19.1 %, -3.4e-5 s.
+   E1 RESULT (MEASURED 2026-12-24/25, FE host, tree leia-amr-eq, uniform N = 80, 6 ranks): FAILS. At rest the element
+   quadric starts BELOW the per-cell run (max|U| 2.3e-8 against 1.5e-7 m/s; face curvature error 1.3e-5 against
+   2.5e-4 1/m; every one of the 6920 support cells from the element quadric, no fallback), and then grows
+   exponentially: max|U| 3.0e-8, 6.2e-8, 1.6e-7, 4.0e-7, 6.5e-7 m/s at steps 41, 121, 201, 281, 323, a factor of 1.58
+   per 40 steps, 10 times per 1.4 ms; the per-cell run falls from 1.5e-7 to 5.5e-8 over the same steps. The run and
+   the oscillating screen E2 were stopped by me (my own runs, by their process ids).
+   - The mode (MEASURED at 2.5 ms, `mode67` and `umax67` read-outs, kept outside the repository): the zero set is
+     NOT deformed (radius deviation 3e-8 h rms, flat spectrum, no cubic harmonic). The rms velocity by distance
+     from the interface peaks in the gas one cell outside (7.0e-8 m/s in [1, 2) h; 5.0e-9 in [-1, 0) h), and the
+     twelve largest values are pairs of neighbouring gas cells at d = +1.05 h with opposite radial velocity
+     (+8.7e-7 and -8.4e-7 m/s), at symmetry-equivalent places. These are support cells that the interface does not
+     cut.
+   - The response-sign test does not explain it (MEASURED, laptop, R/h = 10, displacement P_l): the element quadric
+     has a positive response at every wavelength (0.51, 0.09, 0.02, 0.005 at 4.5, 2.9, 2.4, 2.1 h; per cell 0.72,
+     0.45, 0.34, 0.19) and a response to a pure profile change of 0.003 (per cell 0.03). Steeper weights raise the
+     short-wave response (0.24 at 2.9 h with the fourth power); `ht` and `hc`, which grew too, have 0.36.
+   - NEXT ARM, PRE-REGISTERED: the element quadric with the delivery `cutCellFootPointEvaluatedFace` of item 66 (a
+     face takes the value of the one cell that holds its closest point), so the curvature of a gas-side support
+     cell that is not cut does not enter a face between it and a cut cell. HYPOTHESIS: the growing mode needs the
+     values of those cells. E1b: the stationary criteria of E1. If E1b passes, E2 runs with this pair. Open loop
+     for the pair (`eq5@cut`) is read in parallel.
 
