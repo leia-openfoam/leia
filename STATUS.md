@@ -12380,7 +12380,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    about y is +0.112 (predicted 0.10 +- 0.03). The oblate axis follows the processor boundary; the rank count does
    not explain it (D1 has 18 ranks as B0).
    - Where the error is (bins of the face curvature against the fitted ellipsoid, three or four times per arm): D2 has
-     a mean error of -0.001/R and no bin beyond 0.005/R. B0 and D1 have -0.10 to -0.12 over R (5 to 6 % of the
+     a mean error of -0.001/R and no bin beyond 0.005/R. B0 and D1 have -0.06 to -0.12 over R (3 to 6 % of the
      curvature) on the faces within 2.5 h of the processor boundary, -0.07 within 4.5 h, and zero to +0.03 beyond.
      The band of low curvature is about 9 cells wide. CORRECTION of the pre-registration text above: the pattern is
      a band around the processor boundary and not a pattern of the polar angle; the first read-out compared the bins
