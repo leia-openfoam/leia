@@ -12213,7 +12213,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      BM_DT_DIV, BM_OUTER, BM_CORR, BM_STF, BM_KE_FIELDS; unset switches leave the archive's case unchanged.
    - Arms, one variable each against the baseline (tree leia-amr-rp, the FE host, 18 ranks as the archive):
      B0 the baseline with the budget fields written. B1 div(rhoPhi,U) Gauss upwind. B2 ddtSchemes default backward.
-     B3 the time step divided by 4 (3.3066e-5/8 = 4.1332e-6 s). B4 nOuterCorrectors 3 and nCorrectors 2. B5 B1 to B4
+     B3 the time step divided by 4 (1.6533e-5/4 = 4.1332e-6 s). B4 nOuterCorrectors 3 and nCorrectors 2. B5 B1 to B4
      together (our settings on the archive's case). B6 the baseline with surfaceTensionForceModel heightFunction (the
      TwoPhaseFlow build with that model). B7 (B6 with B1 to B4) only if time allows.
    - DEVIATIONS from the request, decided before any run: (1) B3 divides the step by 4, not by 1/0.2323 = 4.30 (our
@@ -12250,4 +12250,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      1.5 % in size (item 49: 2.6 against 4.1 Lamb at R/h = 13.3).
      The time-coupling changes of B2 and B4 do not appear in a budget term that is evaluated at one instant; they are
      read in the residual of the energy identity between crossings (reported).
+   LAUNCH RECORD (2026-12-24): NOT STARTED. The FE host did not answer from 16:35 to 17:10 CET (connection timed out,
+   eight attempts); no arm ran and no number exists. The run script with the switches and the pre-registration are
+   committed; the chain driver and the evaluation script for the FE host are prepared outside the repository (they
+   hold the core sets of the host). Plan: slot 0-17 runs B5; slot 24-41 runs B0, B1, B2, B4, B6, B3; each arm is
+   post-processed on its slot and its field dumps are removed (B0 keeps them).
 
