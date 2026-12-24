@@ -246,6 +246,57 @@ def foot(pc, g, H):
         lam = lam - q/dq
     return s
 
+def rd_kappa(psi, idx, h, variant):
+    """Curvature from a RECONSTRUCTED DISTANCE (2026-12-24, STATUS 11.49 item 64). psi > 0 outside.
+    Every band cell (the support cells idx and two lattice layers around them) gets a signed distance d:
+      own   the distance of its centre to the zero set of ITS OWN quadric (closest point, Newton);
+      plane the distance to the tangent plane of the NEAREST interface element; an element is the closest point of a
+            cell whose closest point lies in the cell, with the unit normal of the quadric there (the RDF of
+            TwoPhaseFlow built from the level set and not from PLIC elements).
+    The curvature of the level set of d through the cell centre is taken with finite-volume operators on d:
+      L  the 7-point Laplacian of d (compact; d is a distance, so its Laplacian is the mean curvature);
+      W  -div of the normalised central gradient (the stencil of interFoam and of the RDF model: 5 points per
+         direction, zero response at the two-cell wavelength).
+    It is carried to the interface with the parallel-surface relation of a sphere, kappa/(1 - d kappa/2).
+    variant = rd[s][P](L|W): s = the side-scaled fit (two terms) in place of the production fit, P = plane."""
+    side = variant.startswith("rds"); plane = "P" in variant; wide = variant.endswith("W")
+    shp = psi.shape
+    band = np.zeros(shp, bool); band[tuple(idx.T)] = True
+    for _ in range(2):
+        b2 = band.copy()
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                for c in (-1, 0, 1):
+                    b2 |= np.roll(band, (a, b, c), (0, 1, 2))
+        band = b2
+    bidx = np.argwhere(band)
+    pc, g, H = (fit_side(psi, bidx, h, 2) if side else fit(psi, bidx, h))
+    sft = foot(pc, g, H)
+    dist = np.sign(pc)*np.linalg.norm(sft, axis=1)
+    if plane:
+        el = np.max(np.abs(sft), axis=1) <= 0.5*h*(1 + 1e-9)
+        xe = (bidx[el]*h + sft[el]); ne = g[el] + np.einsum("nij,nj->ni", H[el], sft[el])
+        ne /= np.linalg.norm(ne, axis=1)[:, None]
+        xb = bidx*h
+        dist = np.empty(len(bidx))
+        for a in range(0, len(bidx), 2000):
+            d2 = ((xb[a:a+2000, None, :] - xe[None, :, :])**2).sum(-1)
+            j = np.argmin(d2, axis=1)
+            dist[a:a+2000] = np.einsum("ni,ni->n", xb[a:a+2000] - xe[j], ne[j])
+    D = np.full(shp, np.nan); D[tuple(bidx.T)] = dist
+    i, j, k = idx.T
+    if wide:
+        def nrm(ii, jj, kk):
+            gx = np.stack([D[ii+1, jj, kk] - D[ii-1, jj, kk], D[ii, jj+1, kk] - D[ii, jj-1, kk],
+                           D[ii, jj, kk+1] - D[ii, jj, kk-1]], 1)/(2*h)
+            return gx/np.linalg.norm(gx, axis=1)[:, None]
+        kc = ((nrm(i+1, j, k)[:, 0] - nrm(i-1, j, k)[:, 0]) + (nrm(i, j+1, k)[:, 1] - nrm(i, j-1, k)[:, 1])
+              + (nrm(i, j, k+1)[:, 2] - nrm(i, j, k-1)[:, 2]))/(2*h)
+    else:
+        kc = (D[i+1, j, k] + D[i-1, j, k] + D[i, j+1, k] + D[i, j-1, k] + D[i, j, k+1] + D[i, j, k-1] - 6*D[i, j, k])/h**2
+    dc = D[i, j, k]
+    return kc/(1 - .5*dc*kc)
+
 class Case:
     def __init__(self, rh, R=1.0, shift=(0.31, 0.17, 0.43)):
         self.h = h = R/rh; self.R = R
@@ -306,6 +357,8 @@ class Case:
     def deliver(self, psi, kind):
         h = self.h
         idx = self.sup
+        if kind.startswith("rd"):
+            return rd_kappa(psi, idx, h, kind)
         pc, g, H = {"jump": fit_jump, "os": fit_own_side, "sp1": lambda a, b, c: fit_side(a, b, c, 1),
                     "sp2": lambda a, b, c: fit_side(a, b, c, 2),
                     "w5": lambda a, b, c: fit_wide(a, b, c, 2, 2), "w5s": lambda a, b, c: fit_wide(a, b, c, 2, 2, True),

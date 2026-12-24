@@ -12449,3 +12449,49 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      test if the branch builds with OpenFOAM-v2606 in its own tree. Prediction: it shares the defect if it shares
      the faulty code path, and S2 decides that.
    - No change of TwoPhaseFlow is committed or pushed; a fix is delivered as a patch for the supervisor.
+
+64. **Curvature from a distance reconstructed from the quadratic level set: PRE-REGISTERED** (2026-12-24; supervisor: "do
+   this yes" to "a curvature from a distance reconstructed from the zero level set of the quadratic; a static gate
+   comes first").
+   - Knowledge base before the proposal: the zero-set paraboloid of the crossings has the lowest rough error after
+     transport and no coupled screen (item 28); the implicit quadric of the crossings failed (item 29); another
+     quadric fit of the same transported psi does not lower the rough error (item 53); every delivery that takes the
+     curvature of a cell from the fits of other cells was unstable in the coupled loop (items 23, 32, 33); the exact
+     curvature of the fitted ellipsoid diverged (item 54). MEASURED (item 61): the RDF model of interFlow has a rough
+     error of 0.25 to 0.7 % of the curvature at R/h = 10; it takes the curvature with the wide stencil
+     -div(interpolate(grad d/|grad d|)) of a distance d to the nearest PLIC plane.
+   - Construction (`workflow/scripts/curvature_linear_response.py`, function `rd_kappa`; python replica, no solver).
+     Every band cell (support cells and two layers) gets a signed distance d. `own`: the distance of the cell centre
+     to the zero set of its OWN quadric (closest point). `plane` (P): the distance to the tangent plane of the
+     nearest interface element, an element being the closest point of a cell whose closest point lies in the cell.
+     The curvature of the level set of d through the cell centre: `L` the 7-point Laplacian of d, `W` -div of the
+     normalised central gradient (the stencil of the RDF model). The parallel-surface relation of a sphere carries
+     it to the interface. `s`: the side-scaled fit (item 53) in place of the production fit. No free parameter;
+     compact per cell and per face; the two layers follow from the stencil (CLAUDE.md "No free parameters", item 1).
+   - MEASURED before this text, on synthetic fields only (linear response of mode 2 on a sphere, laptop; S = the
+     stiffness ratio, 1 is exact; rest = the rest of the response over the exact response):
+     | field | R/h | per cell S, rest | rdL | rdW | rdsW | rdPW |
+     |---|---|---|---|---|---|---|
+     | sphere at rest, rms error | 10 | 0 | 1.0e-3 | 4.1e-3 | 4.1e-3 | 1.7e-2 |
+     | smooth displacement | 10 | 0.998, 0.002 | 0.996, 0.009 | 0.989, 0.037 | 0.989, 0.037 | 0.993, 0.12 |
+     | kink at the zero set | 10 | 1.069, 0.65 | 0.738, 2.35 | 1.012, 0.63 | 0.985, 0.13 | 0.949, 0.75 |
+     | kink at the zero set | 13.3 | 1.234, 0.83 | not run | 1.064, 0.83 | 0.994, 0.15 | not run |
+     | kink spread over 0.051 R | 10 | 1.107, 0.48 | not run | 1.045, 0.48 | 1.013, 0.34 | not run |
+     | kink spread over 0.051 R | 13.3 | 1.237, 0.47 | not run | 1.098, 0.44 | 1.022, 0.48 | not run |
+     The static target of 1 % at R/h = 10 holds on the sphere for the `own` distance (0.1 and 0.4 %) and fails for
+     the plane distance with the compact Laplacian (10 %, not in the table) and with the wide stencil (1.7 %).
+     DERIVED: the wide variants remove most of the stiffness error of a kinked level set (1.24 to 1.02 with the side
+     scaling), and they do NOT lower the rest when the kink is spread over the viscous layer.
+   - Static test on the transported states (run keOscN80CellStatic, N = 80, R/h = 13.3, 2.5 to 22.5 ms; reference the
+     fitted ellipsoid; `side_scaled_fit_test.py --kinds cell,rdL,rdW,rdsW,rdPW`). Per cell (item 53): rough rms
+     0.038 to 0.048 in dk R, stiffness error +0.14 to +0.25.
+   - PRE-REGISTERED: TARGET a variant with rough rms at or below 0.02 (1 % of the curvature), stiffness error at or
+     below 0.05 in size and mean error at or below 0.02 at every time is a candidate for the solver.
+     EXPECTED from the linear response (HYPOTHESIS): rdW and rdsW lower the stiffness error below 0.10; their rough
+     rms stays between 0.8 and 1.2 times the per-cell value, so the target FAILS on the rough part; rdL is above the
+     per-cell rough rms; rdPW is above rdW. This expectation is FALSIFIED if rdW or rdsW reaches a rough rms of
+     0.02: the route then goes to the solver as a run-time-selectable curvature model.
+     If the expectation holds: the rough error is in the positions of the zero sets of the cell fits inside the
+     layer where the profile of psi bends, and no curvature operator on the same data removes it. The candidates
+     are then the profile itself (no kink forms: the normal strain of the transport velocity is continuous across
+     the zero set) and the patch fit of zero crossings of item 28.

@@ -100,10 +100,13 @@ def main():
         supmap = -np.ones(al.shape, int); supmap[sup] = np.arange(len(idx))
         sgn = 1.0 if psi[n//2, n//2, n//2] < 0 else -1.0     # psi increases outwards -> kappa = div n > 0
         for kind in kinds:
-            pc, g, H = fits[kind](sgn*psi, idx, h)
-            s = clr.foot(pc, g, H)
-            kc = clr.kappa_of(g + np.einsum("nij,nj->ni", H, s), H)
             pc0, g0, H0 = clr.fit(sgn*psi, idx, h)
+            if kind.startswith("rd"):                    # curvature from a reconstructed distance (item 64)
+                kc = clr.rd_kappa(sgn*psi, idx, h, kind); pc, g, H = pc0, g0, H0
+            else:
+                pc, g, H = fits[kind](sgn*psi, idx, h)
+                s = clr.foot(pc, g, H)
+                kc = clr.kappa_of(g + np.einsum("nij,nj->ni", H, s), H)
             gam = np.zeros(len(idx)); scaled = np.abs(pc - pc0) + np.linalg.norm(g - g0, axis=1) > 0
             kf, wf, xf = [], [], []
             for ii, jj, w, d in faces:
