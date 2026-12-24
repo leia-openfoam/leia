@@ -12291,3 +12291,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    squared 6 to 10 times larger here), not the form of the viscous operator. HYPOTHESIS, open: the cause of that
    strain (the momentum formulation with the density jump, the collocated coupling, or grid-scale velocity from the
    capillary force).
+
+61. **The benchmark drop oscillates about an oblate shape; test of the decomposition: PRE-REGISTERED** (2026-12-24, found
+   in the read-out of item 59, before its record).
+   - MEASURED (arms B0 to B5 of item 59, `keBudget.csv`, shape amplitude eps = 5 Q20/(4 pi R^5) about the x axis,
+     fit eps = c + A exp(-g t) cos(w t + phi)): every arm has c = -0.026 to -0.027 and A = 0.075, with eps(0) = 0.046.
+     The drop starts 5 % prolate along x and oscillates about a shape that is 2.7 % oblate along x. The fit of the
+     major semi-axis of the function object gives the same (c/R = 0.972, A/R = 0.075), and so does the published
+     interFlow-RDF curve of the benchmark (item 55). The published interFlow curve with fitParaboloid does not
+     (c/R = 0.993, A/R = 0.051). The level-set runs and the interFlow runs at N = 80 (scotch, 8 ranks) have evenly
+     spaced zero crossings (item 50).
+   - MEASURED: the l = 2 moment of the face curvature `Kf_` has a constant part, k2 R = 0.102 + 3.84 eps (rms
+     5.5e-3; Lamb: 4 eps). It is zero at eps = -0.0266, which is the centre of the oscillation. Gravity is zero, the
+     centroid stays within 2e-12 m, the cells are cubes.
+   - MEASURED (faces of B0 at t = 0.33 and 0.58 ms against the fitted ellipsoid, `workflow/scripts/benchmark_seam_bins.py`): the error of
+     the curvature is a smooth pattern in the polar angle about x, -0.07 to -0.09 over R for |cos theta| < 0.6 and
+     +0.03 to +0.04 for |cos theta| > 0.8, at the instant when the shape is a sphere too. It is NOT a step at the
+     plane x = 0: the prediction written in the read-out script (bins |x| <= 1.5 h lower by more than 0.05 than
+     the next bins) is falsified.
+   - The only property of the case that singles out the x axis at the instant of the sphere is the decomposition
+     simple (2 3 3): the plane x = 0 is the one processor boundary through the drop.
+   - HYPOTHESIS H-DECOMP: the constant l = 2 part of the curvature of the RDF model comes from the decomposition.
+   - Arms, each equal to B0 (budget fields every 5 steps, the same rounded time step) but for `BM_DECOMP`:
+     D1 simple (3 2 3), 18 ranks, the processor boundary through the drop is y = 0;
+     D2 simple (3 3 1), 9 ranks, no processor boundary through the drop.
+   - PRE-REGISTERED: H1 (D2) |c| < 0.005, A = 0.045 to 0.055, constant part of k2 R below 0.02 in magnitude.
+     H2 (D1) c = +0.013 +- 0.005 about x (oblate about y), and the l = 2 moment of the curvature about y
+     (`-axis "(0 1 0)"`) has the constant part 0.10 +- 0.03. FALSIFIED if D2 has c < -0.02: the decomposition is then
+     not the cause, and the next test is the same case with the ellipsoid turned to the y axis. A pass of H1 with a
+     failure of H2 would point to the rank count (D2 has 9 ranks), which D1 controls.
+   - If H-DECOMP holds: the published interFlow-RDF curve of the benchmark at resolution 100 carries this defect,
+     and its fitted rate (58.1 1/s) is the rate of an oscillation of amplitude 0.075 about a displaced equilibrium.
+     The single-change differences of item 59 stand in any case, because every arm has the same offset.
