@@ -82,3 +82,12 @@ A coupled seam tolerance has a floor. The pressure solve converges to a relative
 
 ### 2026-09-28
 Created.
+
+### 2026-12-24
+The interFlow solver of TwoPhaseFlow with the RDF curvature model is decomposition-dependent (STATUS 11.49 item 61,
+MEASURED on the oscillating droplet of the benchmark arXiv 2212.02904, resolution 100). A processor boundary
+through the drop lowers the curvature by 5 to 6 % in a band of about 9 cells and displaces the equilibrium shape
+by 2.7 % (oblate about the normal of the boundary). The check that found it: fit the shape amplitude with an
+offset, and regress the l = 2 moment of the curvature on the amplitude with a constant term. A reference run of
+interFlow needs a decomposition without a processor boundary through the interface, or the check of this entry.
+The function object `interfaceHeight` is decomposition-dependent too. See [[concepts/face-curvature-deliveries]].

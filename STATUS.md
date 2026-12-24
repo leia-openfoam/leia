@@ -12271,6 +12271,29 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    are quoted below as provisional and are replaced when the re-run lands; the folders of the first runs get the
    suffix `_VOID_dtRounded_20261224` then.
 
+   PROVISIONAL NUMBERS OF THE FIRST RUNS (rounded step; they are replaced when the re-run lands). MEASURED
+   2026-12-24: the re-run control B0r, with the step written with every digit, equals the run of item 55 with zero
+   difference over its first 826 steps, so the rounded step is the only cause of the failed control.
+   Fit of the major semi-axis (rate in 1/s, Lamb 20.0), and rates between zero crossings from the budget:
+   | arm | change | rate | rate/Lamb | period | viscous | convective | capillary + pressure | residual |
+   |---|---|---|---|---|---|---|---|---|
+   | B0 | none | 58.1 | 2.90 | +2.26 % | +50.3 | +4.7 | -28.4 | +27.5 |
+   | B1 | Gauss upwind | 59.5 | 2.98 | +2.32 % | +48.3 | +9.3 | -30.1 | +28.0 |
+   | B2 | backward | 33.7 | 1.68 | +2.68 % | +57.9 | +5.7 | -36.2 | +3.6 |
+   | B3 | step / 4 | 45.9 | 2.29 | +2.81 % | +48.5 | +4.7 | -17.9 | +6.6 |
+   | B4 | 3 outer, 2 pressure correctors | 76.2 | 3.81 | +2.21 % | +47.9 | +4.4 | -5.9 | +23.7 |
+   | B5 | B1 to B4 together | 45.2 | 2.26 | +2.93 % | +46.2 | +9.4 | -13.4 | -0.0 |
+   Provisional reading against the predictions: P-B1 FALSIFIED (upwind raises the rate by 1.4 1/s, below the 2.9 1/s
+   of "no effect"; the convective work doubles, 4.7 to 9.3 1/s, and the other terms give 3.3 1/s back). P-B2 PASSES
+   (-24.4 1/s). P-B3: the rate falls by 12.2 1/s; part (ii) falls from 49.8 to 29.6 1/s, 1.68 times, between the
+   "falsified" bound of 1.5 and the predicted 2. P-B4: +18.1 1/s, just below the predicted 20 to 40. P-B5 FALSIFIED
+   (45.2 1/s, not 60 to 90): our settings on the archive's case damp LESS than the archive's settings. The residual
+   of the energy identity is the dissipation of the time scheme: 27.5 1/s with Euler at the capillary step, 6.6 1/s at
+   a quarter of the step (27.5/4 = 6.9), 3.6 1/s with backward, 0.0 with backward at a quarter step. DERIVED before the
+   run: the oscillator model gave 0 for the archive's coupling and 38.5 1/s for the converged Euler coupling; the
+   measured 27.5 1/s lies between, so the three PISO correctors of the archive couple the interface and the momentum
+   in part. All these arms carry the decomposition defect of item 61 (offset -0.027, amplitude 0.075).
+
 60. **The two parts of the viscous work, Laplacian and transpose: PRE-REGISTERED, MEASURED 2026-12-24 (the transpose part is minor)** (2026-12-24; supervisor: "Basilisk
    does not have the term mu . (grad v)^T, does it? Is this where overdamping in OpenFOAM comes from").
    - MEASURED from the Basilisk source (basilisk.fr, viscosity.h and two-phase-generic.h, read 2026-12-24): Basilisk
@@ -12308,7 +12331,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    strain (the momentum formulation with the density jump, the collocated coupling, or grid-scale velocity from the
    capillary force).
 
-61. **The benchmark drop oscillates about an oblate shape; test of the decomposition: PRE-REGISTERED** (2026-12-24, found
+61. **The benchmark drop oscillates about an oblate shape; test of the decomposition: PRE-REGISTERED, MEASURED 2026-12-24 (the processor boundary through the drop displaces the equilibrium)** (2026-12-24, found
    in the read-out of item 59, before its record).
    - MEASURED (arms B0 to B5 of item 59, `keBudget.csv`, shape amplitude eps = 5 Q20/(4 pi R^5) about the x axis,
      fit eps = c + A exp(-g t) cos(w t + phi)): every arm has c = -0.026 to -0.027 and A = 0.075, with eps(0) = 0.046.
@@ -12339,3 +12362,49 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - If H-DECOMP holds: the published interFlow-RDF curve of the benchmark at resolution 100 carries this defect,
      and its fitted rate (58.1 1/s) is the rate of an oscillation of amplitude 0.075 about a displaced equilibrium.
      The single-change differences of item 59 stand in any case, because every arm has the same offset.
+   RESULT (MEASURED 2026-12-24, FE host, tree leia-amr-rp for the solver, the budget utility of tree leia-amr-or;
+   table `docs/sl-amr/sl-amr-technical-report/data/tables/benchmark_decomposition_res100.txt`, scripts
+   `workflow/scripts/benchmark_decomposition_eval.py`, `benchmark_seam_bins.py`). Both arms completed 1210 steps.
+   | arm | processor boundary through the drop | axis | offset c | amplitude A | rate (1/s) | k2 = 0 at eps |
+   |---|---|---|---|---|---|---|
+   | B0 (2 3 3) | x = 0 | x | -0.0266 | 0.0752 | 57.8 | -0.0266 |
+   | | | y, z | +0.0133 | 0.0376 | 57.8 | +0.0139 |
+   | D1 (3 2 3) | y = 0 | x | +0.0142 | 0.0358 | 60.4 | +0.0142 |
+   | | | y | -0.0286 | 0.0047 | | -0.0284 |
+   | | | z | +0.0144 | 0.0406 | 58.8 | +0.0145 |
+   | D2 (3 3 1) | none | x | +0.0006 | 0.0483 | 63.3 | +0.0006 |
+   | | | y, z | -0.0003 | 0.0241 | 63.3 | -0.0001 |
+   H1 PASSES: without a processor boundary through the drop the offset is 0.0006, the amplitude is 0.048, and the
+   constant part of the curvature moment is -0.002. H2 PASSES: with the boundary at y = 0 the equilibrium is oblate
+   about y (c = -0.029 about y, +0.014 about x, predicted +0.013), and the constant part of the curvature moment
+   about y is +0.112 (predicted 0.10 +- 0.03). The oblate axis follows the processor boundary; the rank count does
+   not explain it (D1 has 18 ranks as B0).
+   - Where the error is (bins of the face curvature against the fitted ellipsoid, three or four times per arm): D2 has
+     a mean error of -0.001/R and no bin beyond 0.005/R. B0 and D1 have -0.10 to -0.12 over R (5 to 6 % of the
+     curvature) on the faces within 2.5 h of the processor boundary, -0.07 within 4.5 h, and zero to +0.03 beyond.
+     The band of low curvature is about 9 cells wide. CORRECTION of the pre-registration text above: the pattern is
+     a band around the processor boundary and not a pattern of the polar angle; the first read-out compared the bins
+     inside the band with each other.
+   - The clean case (D2): curvature of the RDF model k0 R = 1.995, stiffness 3.92 (Lamb 4), rms error 0.005 to 0.014
+     over R; period +1.0 % (function object) and +1.7 % (moments) against Lamb; rate 62.2 and 63.3 1/s, 3.1 times
+     Lamb. Rates between zero crossings: viscous work +58.4, convective +3.5, capillary + pressure -31.0, residual
+     (Euler) +31.3, sum 62.3 1/s; dissipation 2 mu D:D: water 18.3, interface cells 19.6, air within 1.3 R 2.3 1/s;
+     viscous work -U.V_h(U): water 7.1, interface cells 28.2, air within 1.3 R 22.5 1/s.
+   - The function object `interfaceHeight` depends on the decomposition too: at the first step it gives a/R = 1.0416
+     (B0), 1.0371 (D2) and 1.7398 (D1, the sampling line lies in the processor boundary); the ellipsoid has 1.05.
+   - CONSEQUENCES. (1) The published interFlow-RDF curve of the benchmark at resolution 100 (item 55) is the
+     oscillation of amplitude 0.075 about a shape displaced by -0.027; its rate (58.1 1/s) and period (+2.26 %)
+     change to 62 to 63 1/s and +1.0 to +1.7 % without the processor boundary. The statement of item 55 "no error
+     found" holds for OUR setup; the archive's case has this defect. (2) DERIVED from the archive's decompositions:
+     resolution 50 uses (3 1 1), no boundary through the drop; resolution 200 uses (4 5 5), boundaries at x = 0
+     through the drop and at y, z = +-0.5 mm tangent to it. The published ladder mixes clean and affected rungs.
+     (3) Our interFlow runs at N = 80 (scotch, 8 ranks, items 46 to 50) have processor boundaries through the
+     drop; their zero crossings are nearly even (RDF: intervals 4.1 and 4.5 ms), so the defect is smaller there,
+     but its size is not measured. (4) The level-set runs have even crossings (item 50).
+   - OPEN: the place of the defect in the TwoPhaseFlow code. MEASURED from the source (`RDF::correct`,
+     `reconstructedDistanceFunction::constructRDFOctree`): each rank builds the distance from its own PLIC
+     elements and the ones received from neighbour ranks, takes the curvature as -div of the normalised gradient,
+     interpolates it to the PLIC centres and copies it to the neighbour cells from the nearest element. The
+     published curve with fitParaboloid has no offset (c/R = 0.993), so the PLIC elements at the boundary are
+     sound and the defect is in the RDF curvature path. HYPOTHESIS, not tested: a field of this path keeps its
+     own-side values on the processor patch (the class of the defects in "Run it on 4 ranks").
