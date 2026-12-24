@@ -1,0 +1,172 @@
+# STATUS 11.49 item 64 (2026-12-24): curvature from a reconstructed distance, static python replica on stored states (N = 80, R/h = 13.3).
+# Scripts: workflow/scripts/curvature_linear_response.py (rd_kappa), side_scaled_fit_test.py, curvature_error_power_eval.py.
+
+## static test on the states of run keOscN80CellStatic (reference: the fitted ellipsoid)
+times: 0.0024972682 0.0050015909 0.010003182 0.017502041 0.022496577
+time(ms)  kind   nSup  eps     dkMean R  stiffErr   roughRms R  gradAcross R/h  |gamma1| rms  nScaled
+   2.50  cell   6960 -0.0191  +0.0039   +0.252     0.0409     +0.0297        0.000       0
+   2.50  rdL    6960 -0.0191  -0.0086   -1.960     0.1275     +0.0307        0.000       0
+   2.50  rdW    6960 -0.0191  -0.0008   +0.154     0.0262     +0.0020        0.000       0
+   2.50  rdsW   6960 -0.0191  -0.0020   +0.117     0.0272     +0.0009        0.000       0
+   2.50  rdPW   6960 -0.0191  -0.0056   +0.044     0.0555     -0.0004        0.000       0
+   5.00  cell   7008 -0.0564  +0.0099   +0.137     0.0433     +0.0203        0.000       0
+   5.00  rdL    7008 -0.0564  +0.0064   -0.438     0.2083     -0.0108        0.000       0
+   5.00  rdW    7008 -0.0564  -0.0001   +0.109     0.0545     -0.0056        0.000       0
+   5.00  rdsW   7008 -0.0564  -0.0021   +0.072     0.0543     -0.0031        0.000       0
+   5.00  rdPW   7008 -0.0564  -0.0050   +0.025     0.0569     -0.0027        0.000       0
+  10.00  cell   6936 +0.0040  +0.0124   +nan     0.0381     +0.0480        0.000       0
+  10.00  rdL    6936 +0.0040  -0.0172   +nan     0.1707     +0.0135        0.000       0
+  10.00  rdW    6936 +0.0040  +0.0020   +nan     0.0879     -0.0030        0.000       0
+  10.00  rdsW   6936 +0.0040  -0.0763   +nan     0.7545     +0.1219        0.000       0
+  10.00  rdPW   6936 +0.0040  -0.0045   +nan     0.0568     +0.0015        0.000       0
+  17.50  cell   6928 +0.0194  +0.0191   +0.190     0.0460     +0.0511        0.000       0
+  17.50  rdL    6928 +0.0194  -0.0060   +1.018     0.2431     +0.0324        0.000       0
+  17.50  rdW    6928 +0.0194  +0.0018   -0.048     0.1413     -0.0109        0.000       0
+  17.50  rdsW   6928 +0.0194  +nan   +nan     nan     +nan        0.000       0
+  17.50  rdPW   6928 +0.0194  -0.0055   -0.015     0.0685     +0.0015        0.000       0
+  22.50  cell   6904 +0.0303  +0.0218   +0.182     0.0477     +0.0501        0.000       0
+  22.50  rdL    6904 +0.0303  -0.0092   +0.229     0.2962     +0.0215        0.000       0
+  22.50  rdW    6904 +0.0303  +0.0022   -0.032     0.1731     -0.0208        0.000       0
+  22.50  rdsW   6904 +0.0303  +nan   +nan     nan     +nan        0.000       0
+  22.50  rdPW   6904 +0.0303  -0.0055   -0.011     0.0757     -0.0009        0.000       0
+
+## power of the curvature error on the recorded face flux, run keOscN80CellStaticPsi, between the zero crossings 2.257 and 6.067 ms
+window 2.2574 to 6.0668 ms, 28 budget rows, int E_k dt = 4.8983e-12 J s
+post-processor (solver's face curvature): int PerrFace dt = -3.7373e-10 J, rate +19.07 1/s
+sign of the python sum against the post-processor: +1; python per cell over post-processor: 1.000
+kind    rows  int Perr dt   rate 1/s  smooth part   rate 1/s  rest rate  rough rms
+cell      30  -3.7383e-10     +19.08  -6.8797e-11      +3.51     +15.57     0.0440
+rdW       30  -1.2205e-10      +6.23  +2.3255e-11      -1.19      +7.42     0.0446
+rdPW      30  -9.8819e-11      +5.04  -2.8264e-11      +1.44      +3.60     0.0573
+rdCW      30  -8.8262e-11      +4.50  -9.5699e-12      +0.49      +4.02     0.0494
+exact curvature (fitted ellipsoid) on the recorded flux: int Pex dt = +3.5195e-11 J, rate -1.80 1/s
+
+## the power lines
+POWER 0.002116329 cell Perr -2.690027e-07 Pex +2.861556e-07 PerrSmooth -1.534707e-07 rough 0.0357 mean +0.0024 across +0.0216
+POWER 0.002116329 rdW Perr -1.330669e-07 Pex +2.861556e-07 PerrSmooth -1.034199e-07 rough 0.0233 mean -0.0002 across +0.0028
+POWER 0.002116329 rdPW Perr -6.369723e-08 Pex +2.861556e-07 PerrSmooth -4.043281e-08 rough 0.0476 mean -0.0046 across -0.0001
+POWER 0.002116329 rdCW Perr -5.354359e-08 Pex +2.861556e-07 PerrSmooth -3.987249e-08 rough 0.0365 mean -0.0028 across +0.0006
+POWER 0.0022574176 cell Perr -3.065199e-07 Pex -1.748992e-07 PerrSmooth -1.953517e-07 rough 0.0372 mean +0.0028 across +0.0247
+POWER 0.0022574176 rdW Perr -1.547968e-07 Pex -1.748992e-07 PerrSmooth -1.287299e-07 rough 0.0239 mean -0.0005 across +0.0027
+POWER 0.0022574176 rdPW Perr -5.884424e-08 Pex -1.748992e-07 PerrSmooth -5.225850e-08 rough 0.0511 mean -0.0052 across +0.0006
+POWER 0.0022574176 rdCW Perr -6.062348e-08 Pex -1.748992e-07 PerrSmooth -5.378098e-08 rough 0.0379 mean -0.0032 across -0.0000
+POWER 0.0023985062 cell Perr -3.369917e-07 Pex -6.189553e-07 PerrSmooth -2.297698e-07 rough 0.0393 mean +0.0033 across +0.0279
+POWER 0.0023985062 rdW Perr -1.710901e-07 Pex -6.189553e-07 PerrSmooth -1.471857e-07 rough 0.0251 mean -0.0007 across +0.0024
+POWER 0.0023985062 rdPW Perr -6.557616e-08 Pex -6.189553e-07 PerrSmooth -5.756867e-08 rough 0.0546 mean -0.0056 across -0.0001
+POWER 0.0023985062 rdCW Perr -6.054156e-08 Pex -6.189553e-07 PerrSmooth -4.485095e-08 rough 0.0377 mean -0.0032 across +0.0005
+POWER 0.0024972682 cell Perr -3.501577e-07 Pex -9.069546e-07 PerrSmooth -2.499062e-07 rough 0.0409 mean +0.0039 across +0.0297
+POWER 0.0024972682 rdW Perr -1.786389e-07 Pex -9.069546e-07 PerrSmooth -1.552683e-07 rough 0.0262 mean -0.0008 across +0.0020
+POWER 0.0024972682 rdPW Perr -5.928363e-08 Pex -9.069546e-07 PerrSmooth -5.627833e-08 rough 0.0555 mean -0.0056 across -0.0004
+POWER 0.0024972682 rdCW Perr -5.500840e-08 Pex -9.069546e-07 PerrSmooth -4.580761e-08 rough 0.0414 mean -0.0036 across +0.0004
+POWER 0.0025395948 cell Perr -3.527054e-07 Pex -1.022288e-06 PerrSmooth -2.575831e-07 rough 0.0415 mean +0.0042 across +0.0304
+POWER 0.0025395948 rdW Perr -1.804856e-07 Pex -1.022288e-06 PerrSmooth -1.580274e-07 rough 0.0267 mean -0.0008 across +0.0019
+POWER 0.0025395948 rdPW Perr -5.175300e-08 Pex -1.022288e-06 PerrSmooth -5.023405e-08 rough 0.0531 mean -0.0055 across -0.0005
+POWER 0.0025395948 rdCW Perr -4.928064e-08 Pex -1.022288e-06 PerrSmooth -3.964775e-08 rough 0.0419 mean -0.0036 across +0.0006
+POWER 0.0026806834 cell Perr -3.474943e-07 Pex -1.363103e-06 PerrSmooth -2.777290e-07 rough 0.0429 mean +0.0052 across +0.0322
+POWER 0.0026806834 rdW Perr -1.822415e-07 Pex -1.363103e-06 PerrSmooth -1.662122e-07 rough 0.0280 mean -0.0008 across +0.0012
+POWER 0.0026806834 rdPW Perr -5.442418e-08 Pex -1.363103e-06 PerrSmooth -4.225246e-08 rough 0.0533 mean -0.0058 across +0.0001
+POWER 0.0026806834 rdCW Perr -4.893411e-08 Pex -1.363103e-06 PerrSmooth -4.168249e-08 rough 0.0426 mean -0.0035 across +0.0016
+POWER 0.002821772 cell Perr -3.295479e-07 Pex -1.625118e-06 PerrSmooth -2.843907e-07 rough 0.0441 mean +0.0063 across +0.0336
+POWER 0.002821772 rdW Perr -1.795759e-07 Pex -1.625118e-06 PerrSmooth -1.695769e-07 rough 0.0298 mean -0.0008 across +0.0006
+POWER 0.002821772 rdPW Perr -5.422729e-08 Pex -1.625118e-06 PerrSmooth -4.240609e-08 rough 0.0522 mean -0.0056 across -0.0001
+POWER 0.002821772 rdCW Perr -4.637763e-08 Pex -1.625118e-06 PerrSmooth -4.678011e-08 rough 0.0448 mean -0.0035 across +0.0021
+POWER 0.0029628606 cell Perr -3.035326e-07 Pex -1.795152e-06 PerrSmooth -2.807474e-07 rough 0.0453 mean +0.0074 across +0.0345
+POWER 0.0029628606 rdW Perr -1.723037e-07 Pex -1.795152e-06 PerrSmooth -1.699452e-07 rough 0.0320 mean -0.0007 across +0.0001
+POWER 0.0029628606 rdPW Perr -5.171820e-08 Pex -1.795152e-06 PerrSmooth -3.560673e-08 rough 0.0530 mean -0.0056 across +0.0001
+POWER 0.0029628606 rdCW Perr -4.784356e-08 Pex -1.795152e-06 PerrSmooth -3.705288e-08 rough 0.0462 mean -0.0035 across +0.0014
+POWER 0.0031039492 cell Perr -2.742393e-07 Pex -1.864968e-06 PerrSmooth -2.700157e-07 rough 0.0465 mean +0.0087 across +0.0356
+POWER 0.0031039492 rdW Perr -1.634652e-07 Pex -1.864968e-06 PerrSmooth -1.692069e-07 rough 0.0343 mean -0.0005 across -0.0003
+POWER 0.0031039492 rdPW Perr -5.173442e-08 Pex -1.864968e-06 PerrSmooth -3.629101e-08 rough 0.0542 mean -0.0054 across -0.0009
+POWER 0.0031039492 rdCW Perr -5.199764e-08 Pex -1.864968e-06 PerrSmooth -4.011871e-08 rough 0.0464 mean -0.0030 across +0.0002
+POWER 0.0032450378 cell Perr -2.421078e-07 Pex -1.832941e-06 PerrSmooth -2.530794e-07 rough 0.0476 mean +0.0099 across +0.0364
+POWER 0.0032450378 rdW Perr -1.557296e-07 Pex -1.832941e-06 PerrSmooth -1.675262e-07 rough 0.0366 mean -0.0003 across -0.0008
+POWER 0.0032450378 rdPW Perr -5.352112e-08 Pex -1.832941e-06 PerrSmooth -3.793377e-08 rough 0.0574 mean -0.0051 across -0.0004
+POWER 0.0032450378 rdCW Perr -5.236973e-08 Pex -1.832941e-06 PerrSmooth -4.368402e-08 rough 0.0479 mean -0.0029 across -0.0007
+POWER 0.0033861264 cell Perr -2.084061e-07 Pex -1.700580e-06 PerrSmooth -2.311363e-07 rough 0.0480 mean +0.0109 across +0.0369
+POWER 0.0033861264 rdW Perr -1.477190e-07 Pex -1.700580e-06 PerrSmooth -1.629293e-07 rough 0.0383 mean -0.0001 across -0.0012
+POWER 0.0033861264 rdPW Perr -5.993396e-08 Pex -1.700580e-06 PerrSmooth -4.071998e-08 rough 0.0586 mean -0.0047 across -0.0005
+POWER 0.0033861264 rdCW Perr -5.679530e-08 Pex -1.700580e-06 PerrSmooth -4.407777e-08 rough 0.0485 mean -0.0024 across -0.0010
+POWER 0.003527215 cell Perr -1.740381e-07 Pex -1.476506e-06 PerrSmooth -2.026047e-07 rough 0.0481 mean +0.0117 across +0.0370
+POWER 0.003527215 rdW Perr -1.393623e-07 Pex -1.476506e-06 PerrSmooth -1.524476e-07 rough 0.0405 mean +0.0002 across -0.0015
+POWER 0.003527215 rdPW Perr -6.720852e-08 Pex -1.476506e-06 PerrSmooth -4.549847e-08 rough 0.0564 mean -0.0042 across -0.0011
+POWER 0.003527215 rdCW Perr -6.776877e-08 Pex -1.476506e-06 PerrSmooth -4.862947e-08 rough 0.0496 mean -0.0021 across -0.0018
+POWER 0.0036683036 cell Perr -1.373922e-07 Pex -1.174603e-06 PerrSmooth -1.654898e-07 rough 0.0483 mean +0.0123 across +0.0368
+POWER 0.0036683036 rdW Perr -1.232139e-07 Pex -1.174603e-06 PerrSmooth -1.332755e-07 rough 0.0429 mean +0.0004 across -0.0018
+POWER 0.0036683036 rdPW Perr -6.607770e-08 Pex -1.174603e-06 PerrSmooth -4.517782e-08 rough 0.0582 mean -0.0041 across -0.0016
+POWER 0.0036683036 rdCW Perr -6.642888e-08 Pex -1.174603e-06 PerrSmooth -5.083910e-08 rough 0.0523 mean -0.0016 across -0.0022
+POWER 0.0038093922 cell Perr -9.620809e-08 Pex -8.121617e-07 PerrSmooth -1.200764e-07 rough 0.0483 mean +0.0128 across +0.0359
+POWER 0.0038093922 rdW Perr -9.720129e-08 Pex -8.121617e-07 PerrSmooth -1.032961e-07 rough 0.0451 mean +0.0006 across -0.0020
+POWER 0.0038093922 rdPW Perr -6.455745e-08 Pex -8.121617e-07 PerrSmooth -4.065482e-08 rough 0.0596 mean -0.0040 across -0.0011
+POWER 0.0038093922 rdCW Perr -6.079058e-08 Pex -8.121617e-07 PerrSmooth -4.407621e-08 rough 0.0542 mean -0.0014 across -0.0026
+POWER 0.0039504808 cell Perr -5.148097e-08 Pex -4.090833e-07 PerrSmooth -6.700713e-08 rough 0.0479 mean +0.0132 across +0.0343
+POWER 0.0039504808 rdW Perr -6.172486e-08 Pex -4.090833e-07 PerrSmooth -6.220041e-08 rough 0.0468 mean +0.0007 across -0.0024
+POWER 0.0039504808 rdPW Perr -5.399300e-08 Pex -4.090833e-07 PerrSmooth -2.909032e-08 rough 0.0580 mean -0.0038 across -0.0011
+POWER 0.0039504808 rdCW Perr -4.741473e-08 Pex -4.090833e-07 PerrSmooth -3.106418e-08 rough 0.0537 mean -0.0012 across -0.0030
+POWER 0.0040915694 cell Perr -9.022563e-09 Pex +1.193526e-08 PerrSmooth -8.636032e-09 rough 0.0474 mean +0.0133 across +0.0320
+POWER 0.0040915694 rdW Perr -1.959605e-08 Pex +1.193526e-08 PerrSmooth -1.262726e-08 rough 0.0480 mean +0.0007 across -0.0029
+POWER 0.0040915694 rdPW Perr -3.883417e-08 Pex +1.193526e-08 PerrSmooth -1.251056e-08 rough 0.0579 mean -0.0036 across -0.0015
+POWER 0.0040915694 rdCW Perr -2.910809e-08 Pex +1.193526e-08 PerrSmooth -1.243299e-08 rough 0.0540 mean -0.0010 across -0.0035
+POWER 0.004232658 cell Perr +2.962380e-08 Pex +4.334750e-07 PerrSmooth +5.292661e-08 rough 0.0470 mean +0.0132 across +0.0294
+POWER 0.004232658 rdW Perr +2.406907e-08 Pex +4.334750e-07 PerrSmooth +4.135723e-08 rough 0.0489 mean +0.0007 across -0.0032
+POWER 0.004232658 rdPW Perr -2.112143e-08 Pex +4.334750e-07 PerrSmooth +6.532891e-09 rough 0.0566 mean -0.0035 across -0.0014
+POWER 0.004232658 rdCW Perr -9.071251e-09 Pex +4.334750e-07 PerrSmooth +9.098578e-09 rough 0.0542 mean -0.0009 across -0.0038
+POWER 0.0043737466 cell Perr +6.100537e-08 Pex +8.283804e-07 PerrSmooth +1.126029e-07 rough 0.0466 mean +0.0129 across +0.0266
+POWER 0.0043737466 rdW Perr +6.113569e-08 Pex +8.283804e-07 PerrSmooth +9.308527e-08 rough 0.0502 mean +0.0005 across -0.0037
+POWER 0.0043737466 rdPW Perr -2.508733e-09 Pex +8.283804e-07 PerrSmooth +2.475231e-08 rough 0.0569 mean -0.0037 across -0.0019
+POWER 0.0043737466 rdCW Perr +1.284439e-08 Pex +8.283804e-07 PerrSmooth +3.032157e-08 rough 0.0549 mean -0.0011 across -0.0044
+POWER 0.0045148352 cell Perr +8.109083e-08 Pex +1.173819e-06 PerrSmooth +1.633820e-07 rough 0.0459 mean +0.0124 across +0.0242
+POWER 0.0045148352 rdW Perr +9.078990e-08 Pex +1.173819e-06 PerrSmooth +1.354825e-07 rough 0.0515 mean +0.0003 across -0.0041
+POWER 0.0045148352 rdPW Perr +1.440636e-08 Pex +1.173819e-06 PerrSmooth +3.835830e-08 rough 0.0557 mean -0.0036 across -0.0029
+POWER 0.0045148352 rdCW Perr +2.154777e-08 Pex +1.173819e-06 PerrSmooth +4.461842e-08 rough 0.0540 mean -0.0012 across -0.0047
+POWER 0.0046559238 cell Perr +8.812137e-08 Pex +1.452844e-06 PerrSmooth +2.016633e-07 rough 0.0451 mean +0.0118 across +0.0225
+POWER 0.0046559238 rdW Perr +1.071291e-07 Pex +1.452844e-06 PerrSmooth +1.648383e-07 rough 0.0526 mean +0.0001 across -0.0046
+POWER 0.0046559238 rdPW Perr +2.042465e-08 Pex +1.452844e-06 PerrSmooth +4.534803e-08 rough 0.0553 mean -0.0038 across -0.0035
+POWER 0.0046559238 rdCW Perr +3.100794e-08 Pex +1.452844e-06 PerrSmooth +5.288380e-08 rough 0.0530 mean -0.0015 across -0.0049
+POWER 0.0047970124 cell Perr +8.829461e-08 Pex +1.653139e-06 PerrSmooth +2.269224e-07 rough 0.0443 mean +0.0110 across +0.0211
+POWER 0.0047970124 rdW Perr +1.107188e-07 Pex +1.653139e-06 PerrSmooth +1.811345e-07 rough 0.0533 mean +0.0000 across -0.0050
+POWER 0.0047970124 rdPW Perr +2.440259e-08 Pex +1.653139e-06 PerrSmooth +4.233043e-08 rough 0.0575 mean -0.0045 across -0.0035
+POWER 0.0047970124 rdCW Perr +2.386364e-08 Pex +1.653139e-06 PerrSmooth +5.410639e-08 rough 0.0519 mean -0.0021 across -0.0044
+POWER 0.004938101 cell Perr +8.281089e-08 Pex +1.766528e-06 PerrSmooth +2.404350e-07 rough 0.0435 mean +0.0102 across +0.0204
+POWER 0.004938101 rdW Perr +1.053809e-07 Pex +1.766528e-06 PerrSmooth +1.871925e-07 rough 0.0541 mean -0.0001 across -0.0054
+POWER 0.004938101 rdPW Perr +1.956339e-08 Pex +1.766528e-06 PerrSmooth +3.946510e-08 rough 0.0569 mean -0.0048 across -0.0028
+POWER 0.004938101 rdCW Perr +1.794740e-08 Pex +1.766528e-06 PerrSmooth +5.137612e-08 rough 0.0518 mean -0.0026 across -0.0036
+POWER 0.0050015909 cell Perr +7.779635e-08 Pex +1.787777e-06 PerrSmooth +2.436946e-07 rough 0.0433 mean +0.0099 across +0.0203
+POWER 0.0050015909 rdW Perr +1.014606e-07 Pex +1.787777e-06 PerrSmooth +1.878604e-07 rough 0.0545 mean -0.0001 across -0.0056
+POWER 0.0050015909 rdPW Perr +1.587044e-08 Pex +1.787777e-06 PerrSmooth +3.766763e-08 rough 0.0569 mean -0.0050 across -0.0027
+POWER 0.0050015909 rdCW Perr +1.608244e-08 Pex +1.787777e-06 PerrSmooth +5.063023e-08 rough 0.0517 mean -0.0027 across -0.0037
+POWER 0.0050791896 cell Perr +6.990198e-08 Pex +1.788504e-06 PerrSmooth +2.451801e-07 rough 0.0429 mean +0.0094 across +0.0203
+POWER 0.0050791896 rdW Perr +9.466183e-08 Pex +1.788504e-06 PerrSmooth +1.869999e-07 rough 0.0550 mean -0.0001 across -0.0059
+POWER 0.0050791896 rdPW Perr +1.405954e-08 Pex +1.788504e-06 PerrSmooth +3.472370e-08 rough 0.0565 mean -0.0050 across -0.0029
+POWER 0.0050791896 rdCW Perr +8.047556e-09 Pex +1.788504e-06 PerrSmooth +4.578713e-08 rough 0.0523 mean -0.0028 across -0.0029
+POWER 0.0052202782 cell Perr +5.398730e-08 Pex +1.721459e-06 PerrSmooth +2.397714e-07 rough 0.0423 mean +0.0086 across +0.0200
+POWER 0.0052202782 rdW Perr +8.155750e-08 Pex +1.721459e-06 PerrSmooth +1.820045e-07 rough 0.0556 mean +0.0000 across -0.0064
+POWER 0.0052202782 rdPW Perr +6.816348e-10 Pex +1.721459e-06 PerrSmooth +2.362852e-08 rough 0.0598 mean -0.0054 across -0.0027
+POWER 0.0052202782 rdCW Perr +2.119233e-09 Pex +1.721459e-06 PerrSmooth +4.249286e-08 rough 0.0522 mean -0.0029 across -0.0024
+POWER 0.0053613668 cell Perr +3.467808e-08 Pex +1.572072e-06 PerrSmooth +2.246975e-07 rough 0.0417 mean +0.0079 across +0.0198
+POWER 0.0053613668 rdW Perr +7.118175e-08 Pex +1.572072e-06 PerrSmooth +1.758794e-07 rough 0.0564 mean +0.0001 across -0.0069
+POWER 0.0053613668 rdPW Perr -1.308402e-10 Pex +1.572072e-06 PerrSmooth +1.786514e-08 rough 0.0626 mean -0.0054 across -0.0025
+POWER 0.0053613668 rdCW Perr -3.122070e-09 Pex +1.572072e-06 PerrSmooth +3.532973e-08 rough 0.0522 mean -0.0032 across -0.0028
+POWER 0.0055024554 cell Perr +9.347801e-09 Pex +1.350986e-06 PerrSmooth +2.008672e-07 rough 0.0411 mean +0.0073 across +0.0196
+POWER 0.0055024554 rdW Perr +6.201094e-08 Pex +1.350986e-06 PerrSmooth +1.676691e-07 rough 0.0569 mean +0.0003 across -0.0074
+POWER 0.0055024554 rdPW Perr +2.860108e-09 Pex +1.350986e-06 PerrSmooth +1.435829e-08 rough 0.0663 mean -0.0054 across -0.0018
+POWER 0.0055024554 rdCW Perr -1.077014e-09 Pex +1.350986e-06 PerrSmooth +2.856087e-08 rough 0.0504 mean -0.0030 across -0.0019
+POWER 0.005643544 cell Perr -2.197210e-08 Pex +1.073382e-06 PerrSmooth +1.667303e-07 rough 0.0408 mean +0.0069 across +0.0197
+POWER 0.005643544 rdW Perr +5.658038e-08 Pex +1.073382e-06 PerrSmooth +1.579123e-07 rough 0.0571 mean +0.0005 across -0.0076
+POWER 0.005643544 rdPW Perr +4.064936e-09 Pex +1.073382e-06 PerrSmooth +1.455793e-08 rough 0.0639 mean -0.0049 across -0.0022
+POWER 0.005643544 rdCW Perr -3.480886e-09 Pex +1.073382e-06 PerrSmooth +2.998168e-08 rough 0.0533 mean -0.0032 across -0.0011
+POWER 0.0057846326 cell Perr -5.340620e-08 Pex +7.551975e-07 PerrSmooth +1.189390e-07 rough 0.0405 mean +0.0068 across +0.0200
+POWER 0.0057846326 rdW Perr +5.480479e-08 Pex +7.551975e-07 PerrSmooth +1.441970e-07 rough 0.0566 mean +0.0008 across -0.0074
+POWER 0.0057846326 rdPW Perr +2.367908e-09 Pex +7.551975e-07 PerrSmooth +1.909322e-08 rough 0.0601 mean -0.0047 across -0.0019
+POWER 0.0057846326 rdCW Perr -7.871066e-09 Pex +7.551975e-07 PerrSmooth +2.777088e-08 rough 0.0527 mean -0.0031 across -0.0029
+POWER 0.0059257212 cell Perr -9.089856e-08 Pex +4.137515e-07 PerrSmooth +6.173598e-08 rough 0.0403 mean +0.0069 across +0.0203
+POWER 0.0059257212 rdW Perr +5.628530e-08 Pex +4.137515e-07 PerrSmooth +1.287814e-07 rough 0.0562 mean +0.0011 across -0.0069
+POWER 0.0059257212 rdPW Perr -8.718124e-09 Pex +4.137515e-07 PerrSmooth +1.734655e-08 rough 0.0568 mean -0.0049 across +0.0000
+POWER 0.0059257212 rdCW Perr -4.502122e-09 Pex +4.137515e-07 PerrSmooth +2.268443e-08 rough 0.0506 mean -0.0030 across -0.0018
+POWER 0.0060668098 cell Perr -1.301732e-07 Pex +6.808088e-08 PerrSmooth +4.491711e-09 rough 0.0401 mean +0.0069 across +0.0201
+POWER 0.0060668098 rdW Perr +5.952176e-08 Pex +6.808088e-08 PerrSmooth +1.139666e-07 rough 0.0560 mean +0.0013 across -0.0063
+POWER 0.0060668098 rdPW Perr -1.095290e-08 Pex +6.808088e-08 PerrSmooth +1.027669e-08 rough 0.0634 mean -0.0051 across -0.0004
+POWER 0.0060668098 rdCW Perr +4.022600e-09 Pex +6.808088e-08 PerrSmooth +2.080062e-08 rough 0.0480 mean -0.0028 across -0.0031
+POWER 0.0062078984 cell Perr -1.676916e-07 Pex -2.637104e-07 PerrSmooth -5.105352e-08 rough 0.0405 mean +0.0067 across +0.0197
+POWER 0.0062078984 rdW Perr +6.061036e-08 Pex -2.637104e-07 PerrSmooth +9.782196e-08 rough 0.0565 mean +0.0014 across -0.0053
+POWER 0.0062078984 rdPW Perr -1.117822e-08 Pex -2.637104e-07 PerrSmooth -4.403770e-10 rough 0.0677 mean -0.0050 across -0.0003
+POWER 0.0062078984 rdCW Perr -1.337114e-08 Pex -2.637104e-07 PerrSmooth +1.540882e-08 rough 0.0475 mean -0.0026 across -0.0033

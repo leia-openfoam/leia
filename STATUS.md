@@ -12528,4 +12528,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      per-cell rate: the rough part then carries the sink, and the reconstructed distance is closed as a route.
      A pass of W1 sends the plane variant to the solver as a run-time-selectable model, although the static target
      on the rough rms failed; that deviation from the first read-out is stated here before the power is read.
+   RESULT of the power read-out (MEASURED 2026-12-24, FE host, 30 stored states of run keOscN80CellStaticPsi between
+   the zero crossings 2.257 and 6.067 ms; `workflow/scripts/curvature_error_power_eval.py`, table
+   `docs/sl-amr/sl-amr-technical-report/data/tables/reconstructed_distance_curvature_N80.txt`). W0 PASSES: the
+   python per-cell replica gives 1.000 times the error power of the post-processor. Rates in 1/s, positive = a sink:
+   | curvature | error power | its smooth part (l <= 4) | the rest | mean rough rms |
+   |---|---|---|---|---|
+   | per cell | +19.1 | +3.5 | +15.6 | 0.044 |
+   | rdW (own distance, wide stencil) | +6.2 | -1.2 | +7.4 | 0.045 |
+   | rdPW (plane of the nearest element, wide) | +5.0 | +1.4 | +3.6 | 0.057 |
+   | rdCW (the same, every cut cell an element) | +4.5 | +0.5 | +4.0 | 0.049 |
+   The exact curvature of the fitted ellipsoid does -1.8 1/s on the same flux. W1 is NOT MET at its size (below
+   2 1/s) and NOT FALSIFIED (above 9.5 1/s): the plane variants lower the open-loop sink of the curvature error 3.8
+   to 4.2 times, to about one Lamb rate. The rough rms does not order the variants: rdPW has the largest rough rms
+   and nearly the smallest sink. DERIVED: the sink follows the part of the error that is correlated with the flux,
+   and the rms of the grid-scale error is not its measure; the static target on the rough rms was the wrong
+   criterion for the sink. The per-cell error power of this first half period (19.1 1/s) is larger than the 7.5 to
+   10.6 1/s of item 52 over the longer windows.
+   - Not decided here: the plane variant in the solver. The pre-registered condition for it (W1 below 2 1/s) is not
+     met; the read-out is open-loop, and items 57 and 58 showed an open-loop gain that vanished in the closed loop.
+     The decision is the supervisor's.
 
