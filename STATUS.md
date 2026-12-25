@@ -13136,4 +13136,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      budget, and the stationary run. Read-out: the criteria above over the five half periods (per cell 27.2 1/s,
      capillary + pressure +10.7, period -4.4 %, largest volume error 2.5e-3), falling kinetic-energy peaks, and
      the stationary criteria over 25 ms.
+   - ARM H7, PRE-REGISTERED (2026-12-25, 05:27 UTC; no code change, tree leia-amr-eq3, 16 ranks, to 6.6 ms, and a
+     stationary run): H6 with the per-cell curvature in place of the element quadric (`geometryFit { type
+     cubicLatticeLiquidElementQuadric; perCellCurvature yes; }`, source `heavySideBlendedExtension`, delivery
+     `cutCellFootPointEvaluatedFace`). It asks whether the element quadric is needed, or whether the blended
+     continuation and the cut-cell delivery carry the gain. Every curvature value is then a per-cell value of the
+     production fit. MEASURED before the run: in the replay K2 the per-cell values of the cells that hold their
+     closest point have a residual rms of 0.035 to 0.060 (the element quadric in H4: 0.010 to 0.017; kRms R of H6
+     0.009). PREDICTION: H7 passes 4.5 ms with max|U| below 0.15 m/s (the nearest-cell arm H5 had 0.45 m/s at
+     1.7 ms); the grid-scale part of the capillary work is above 3 1/s (H6 0.26, per cell 15.6), so H7 is worse
+     than H6. If that part is below 3 1/s and the criteria of H6 hold, the element quadric is not needed for the
+     remedy. FALSIFIED as an arm by growth at rest, by max|U| above 0.3 m/s before 6.2 ms, or by capillary +
+     pressure outside -10 to +10 1/s.
 
