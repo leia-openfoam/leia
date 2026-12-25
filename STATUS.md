@@ -13426,9 +13426,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      needs the continuation AND a part of the velocity that the face delivery sets, by (2) to (4). HYPOTHESIS (not
      tested): the face delivery puts an error into the force that is fixed to the lattice (the cut-cell
      delivery has a location error of first order, item 69; the cells of the drift are in mirror-image
-     groups), the flow that this error drives in the liquid next to the interface does not change its sign
-     over the run, and the transport with the continuation integrates it in time. The test is the time mean of
-     the velocity of H6 minus the velocity of R3 at the cells of the drift, with the stored states. ROUTES:
+     groups), and the flow that this error drives next to the interface has a part that does not change its
+     sign over the run. The path into layer L1 is not the first-order source at the cell (its time integral
+     returns to zero in every period, read-out above); it is the gas-side neighbours that the continuation
+     builds from the liquid-side quadrics and that the transport fit of the L1 cell reads. The test is the
+     time mean of the velocity of H6 minus the velocity of R3 at the cells of the drift and at their
+     interface neighbours, with the stored states. It was not run. ROUTES:
      the plain delivery of the element-quadric values is closed (negative log). The cut-cell delivery is the
      better of the two deliveries for the element quadric, with its location error. No new arm was built
      (supervisor: measure first; a 25 ms run is the first gate of any new arm).
