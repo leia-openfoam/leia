@@ -13072,4 +13072,68 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      interface moves through a cell layer) and the value returns to 0.17. So K2 is neither SUPPORTED as written
      (0.46 is above 0.40) nor FALSIFIED (below 0.50). The donor choice carries about half of the roughness of the
      continuation. K2 and a longer control (`replayK0L`) run on to 11 ms for the comparison with K1 at late times.
+   - Late times of the replays (MEASURED, every fifth stored state from 5.2 to 10.9 ms; residual rms, and the
+     range of the largest size): K0 (control, `replayK0L`) 0.074 to 0.098, 0.24 to 0.33; K2 (blended) 0.084 to
+     0.120, 0.28 to 0.61; K1 (nearest cell) 0.144 to 0.225, 0.65 to 1.19. The blended continuation stays within
+     10 to 30 % of the plain transport; the nearest-cell continuation is 2 to 2.5 times above it and rising. All
+     three replays were stopped by me after these times (my runs, by their process ids).
+   - The stationary runs of H4 and H5 at later times (MEASURED; both stopped by me after this read-out). H5
+     (per-cell values, nearest-cell continuation, cut-cell delivery) GROWS: l2|U'| 2.3e-8, 5.0e-8, 1.9e-7, 8.4e-7,
+     3.8e-6, 1.7e-5 m/s at 1.42, 2.12, 2.83, 3.53, 4.24, 4.95 ms (10 times per 1.1 ms). H4 (two-sided element
+     quadric, nearest-cell continuation, cut-cell delivery) is flat until 2.1 ms (2.3e-9 to 2.5e-9 m/s) and then
+     grows slowly: 3.3e-9, 5.1e-9, 7.9e-9, 1.4e-8, 2.6e-8 m/s at 2.83, 3.53, 4.24, 4.95, 5.36 ms (10 times per
+     3.4 ms; max|U| 2.1e-7 to 3.6e-6 m/s). So the nearest-cell continuation fails the stationary criterion too,
+     later than the horizon of my first read (1.4 ms). A stationary gate of a model with a source needs the full
+     25 ms.
+   H6 RESULT, first window (MEASURED 2026-12-25, FE host, tree leia-amr-eq3, uniform N = 80, 16 ranks,
+   `oscN80CEQBXcut6`, 936 steps COMPLETED to 6.6 ms; budget between the zero crossings of eps at 2.116 and
+   6.067 ms; per-cell run on 2.257 to 6.067 ms in brackets; table
+   `docs/sl-amr/sl-amr-technical-report/data/tables/element_quadric_closed_loop_N80.txt`; rates in 1/s, Lamb 5.0):
+   H6 = geometry fit `cubicLatticeContinuedElementQuadric` (two-sided element quadric) + source
+   `heavySideBlendedExtension` + delivery `cutCellFootPointEvaluatedFace`. It is the first arm with a curvature
+   other than the per-cell one that passes the first turning point, and a CANDIDATE.
+   | quantity | H6 | per cell |
+   |---|---|---|
+   | decay rate of E_k between the crossings | 17.5 | 38.2 |
+   | capillary + pressure (cell velocity) | +5.67 | +21.33 |
+   | face-flux part (i) | +1.67 | +17.30 |
+   | of (i): smooth curvature l <= 4 | +1.41 | +1.70 |
+   | of (i): rest of the curvature (grid scale) | +0.26 | +15.60 |
+   | cell velocity minus face flux (ii) | +4.00 | +4.03 |
+   | viscous work | +8.15 | +11.13 |
+   | convective work | +3.13 | +5.36 |
+   | dissipation in the interface cells | 2.76 | 4.42 |
+   | stiffness ca (4) | 3.75 | 4.42 |
+   | cv (s) | -3.1e-6 | +3.2e-5 |
+   | grid-scale curvature kRms R | 0.009 | 0.044 |
+   | period against Lamb | -2.54 % | -1.37 % |
+   | kinetic-energy peaks (1e-9 J) | 3.058, 2.664 | 2.972, 2.192 |
+   | largest volume error to 6.6 ms | 7.3e-4 | 9.3e-4 |
+   | largest max|U| to 6.6 ms (m/s) | 0.115 | 0.066 |
+   | curvature error on the force faces at the spherical instants 2.0, 6.0 ms (1/m) | 22, 25 | 53, 69 |
+   - Against the pre-registered criteria: max|U| below 0.15 m/s HOLDS (0.115). Total rate between 10 and 25 HOLDS
+     (17.5). Volume error at 6 ms at or below 1.2e-3 HOLDS (4.4e-4). Capillary + pressure between -5 and +5 is
+     MISSED (+5.67; not in the falsified range beyond +10). Period error below 2 % is MISSED (-2.54 %). The check
+     against a pass through cancellation: the viscous and the convective work are OUTSIDE their bands on the LOW
+     side (8.15 against 9 to 14, 3.13 against 4 to 7), and the dissipation in the interface cells is 2.76 (bound
+     8): there is no added dissipation, the gain is not a cancellation. So H6 does not pass every criterion as
+     written and is not falsified.
+   - What it shows (MEASURED): the grid-scale part of the capillary work, which carries the per-cell sink, is
+     removed (15.6 to 0.26 1/s), and the dissipation that the grid-scale force drives falls with it (viscous and
+     convective together 16.5 to 11.3). What remains of the capillary + pressure sink is part (ii), 4.0 1/s, the
+     same as per cell: it belongs to the reconstruction of the cell velocity from the face flux, not to the
+     curvature. The rate is 3.5 Lamb on this window against 7.6 Lamb per cell.
+   - LIMITS of this reading. One resolution (R/h = 13.3), one half period, a uniform static mesh. The first
+     window of the per-cell run has a higher rate (38.2) than its five half periods (27.2), so the H6 rate of the
+     long run is not known. The stationary run `statN80CEQBXcut` falls (l2|U'| 1.8e-9, 1.4e-9, 1.2e-9 m/s at 0.7,
+     1.4, 2.1 ms), but the nearest-cell arm H4 started to grow only after 2.1 ms, so the stationary verdict needs
+     the full 25 ms. The continuation replaces the transported light-side values in every step: no coefficient
+     (3 layers from the stencils, weights 1/|xi|^2), but CLAUDE.md "No filtering in the production method" names
+     reinitialisation, so the supervisor decides whether it may be a method. No mesh convergence study and no
+     advection regression set were run. The class reads the heavy phase from `transportProperties` and does not
+     find the object in the solver (it then takes psi < 0, right for a droplet only): a defect to remove.
+   - RUNNING: the full 25 ms oscillating run of H6 (`oscN80CEQBXcut`, 18 ranks, started 05:01 UTC) with the
+     budget, and the stationary run. Read-out: the criteria above over the five half periods (per cell 27.2 1/s,
+     capillary + pressure +10.7, period -4.4 %, largest volume error 2.5e-3), falling kinetic-energy peaks, and
+     the stationary criteria over 25 ms.
 
