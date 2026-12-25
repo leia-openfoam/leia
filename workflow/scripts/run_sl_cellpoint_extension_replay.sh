@@ -43,6 +43,28 @@
 #      set that leaves the level set of the recorded run. C1 can therefore fail in the replay for a reason that the
 #      coupled run does not have; a failed C1 with a passed X1 and X2 is reported as such and decides nothing.
 #
+# ITEM 71 (2026-12-25, supervisor: "yes, repair the closest-point search and repeat the two arms"). RESULT of the
+# arms above (STATUS item 70): X1 and C1 falsified, X2 passes, and up to a third of the band cells had no converged
+# closest point on their own quadratic, so the arms gave no verdict on the idea. REPAIR: -extFoot interface. The
+# closest point of every band cell is on the quadratic of an INTERFACE cell (the one whose centre is nearest to that
+# closest point), found by sweeps over the face neighbours. ARMS: P (control, the new binary), A2 = A with -extFoot
+# interface, B2 = B with -extFoot interface. One change against A and B: the closest-point search.
+# PRE-REGISTERED READ-OUT (2026-12-25, before the runs):
+#   G0 as above with GATEFLAGS="-extFoot interface" (1e-10 for the linear velocity, serial and 8 ranks, the same
+#      count of band cells, no cell without a closest point).
+#   N0 (the instrument): the count of band cells without a closest point (not converged, or outside the trust
+#      radius of 1.5 h) is ZERO at every extend call. If it is not zero but at most 0.1 % of the band at every
+#      call, the arm is read and the share is stated. Above 0.1 %: the arm is not read.
+#   X1, X2, C1 in the form above, against arm P.
+#   L  (what made the band rough in item 70): the roughness of the layers L3 and L2 of B2 at 2.5 to 10 ms against
+#      B (L3: 6.6, 22.7, 25.6, 33.7 e-3 cells; L2: 2.9, 7.8, 17.5, 20.3) and against P (L3: 0.7, 1.7, 2.6, 3.1).
+#      If B2 has at most one third of B at three of the four times, the missing closest points made the roughness
+#      of B. If B2 has more than two thirds of B at three of the four times, the variation of the interface
+#      velocity along the interface makes it (the extension copies it into the band).
+#   PREDICTION: N0 holds. A2 and B2 pass X1 and X2. I make no prediction for C1; L decides how its result is read.
+#   What falsifies the idea in this replay: N0 holds and X1 has a ratio above 0.5 in B2. A velocity that is
+#   constant along the normal, applied to the whole band, then does not remove the jump on the recorded velocity.
+#
 # Run inside the image from the root of a leia tree with etc/leia-env.sh sourced:
 #   REC=<recorded case, absolute> PLAIN=<plain replay case, absolute> [REPLAY=<binary>] \
 #       bash workflow/scripts/run_sl_cellpoint_extension_replay.sh gate
@@ -58,7 +80,7 @@ WHAT=$1; shift
 CEN="(0.003 0.003 0.003)"
 
 if [ "$WHAT" = gate ]; then
-    G=$ROOT/studies/slAmr/cpExtGate/oscillatingDroplet3D_00000
+    G=$ROOT/studies/slAmr/${GATENAME:-cpExtGate}/oscillatingDroplet3D_00000
     rm -rf "$G"; mkdir -p "$G/0"
     cp -r "$S/constant" "$S/system" "$G/"; cp "$S/0/psi" "$G/0/psi"
     foamDictionary -entry functions -set "{}" "$G/system/controlDict" > /dev/null
@@ -68,10 +90,10 @@ if [ "$WHAT" = gate ]; then
     for V in linear quadratic; do
         for ARM in "A:" "B:-extNormalOnly"; do
             A=${ARM%%:*}; F=${ARM#*:}
-            $BIN -extensionTest -centre "$CEN" -radius 0.001 -extSampling cellPoint $F -testVelocity $V \
-                > log.gate.$A.$V.serial 2>&1
+            $BIN -extensionTest -centre "$CEN" -radius 0.001 -extSampling cellPoint $F ${GATEFLAGS:-} \
+                -testVelocity $V > log.gate.$A.$V.serial 2>&1
             mpirun --bind-to none -np 8 $BIN -parallel -extensionTest -centre "$CEN" -radius 0.001 \
-                -extSampling cellPoint $F -testVelocity $V > log.gate.$A.$V.parallel 2>&1
+                -extSampling cellPoint $F ${GATEFLAGS:-} -testVelocity $V > log.gate.$A.$V.parallel 2>&1
             for m in serial parallel; do
                 echo "G0 $A $V $m: $(grep -h 'extension UText\|extensionTest' log.gate.$A.$V.$m | tr '\n' ' ')"
             done
@@ -157,6 +179,10 @@ if [ "$WHAT" = stats ]; then
          END {printf "calls %d mean band cells %.0f mean not converged %.0f max %d lost %d\n", k, nb/k, nf/k, mf, lost;
               for (q = 0; q < 5; ++q) if (N[q]) printf "  quarter %d: rms |du_ext| %.3e  rms |du| %.3e  rms |u| %.3e  ratio ext/raw %.3f  ext/|u| %.3f\n", q, J[q]/N[q], Rw[q]/N[q], U[q]/N[q], J[q]/Rw[q], J[q]/U[q];
               printf "  step: extended / not converged\n%s", h}' "$L"
+    awk '/UnewExt: foot interface/ {k++; for (i = 1; i <= NF; ++i) { if ($i == "sweeps,") {sw += $(i-1); if ($(i-1) > swm) swm = $(i-1)}
+              if ($i == "converged,") {nc = $(i-2); if (nc > ncm) ncm = nc; ncs += nc; tr = $(i+1); if (tr > trm) trm = tr; trs += tr}
+              if ($i == "mean") {mm += $(i+1)} if ($i == "largest") {if ($(i+1) > mx) mx = $(i+1)} }}
+         END {if (k) printf "  foot interface: calls %d, sweeps mean %.1f max %d; not converged: sum %d max %d; outside the trust radius: sum %d max %d; foot to interface-cell centre: mean %.3f h, largest %.3f h\n", k, sw/k, swm, ncs, ncm, trs, trm, mm/k, mx}' "$L"
     exit 0
 fi
 echo "unknown command $WHAT"; exit 1

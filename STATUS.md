@@ -13665,3 +13665,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      along the interface, which the extension copies into the band. (2) is a property of the recorded run and
      may differ in a coupled run where the band is smooth; the replay cannot decide that (item 68, RB).
      No coupled run was started (the pre-registered order: only on a pass).
+
+71. **The cell-point extension with the closest point from the interface cells: PRE-REGISTERED** (2026-12-25;
+   supervisor: "yes, repair the closest-point search and repeat the two arms"). Read-out in the header of
+   `workflow/scripts/run_sl_cellpoint_extension_replay.sh` (block "ITEM 71"). Utility: `leiaReplaySLAdvection
+   -extension -extSampling cellPoint -extFoot interface [-extNormalOnly]`.
+   - THE REPAIR. The interface cells are the cells with a sign change of psi against a face neighbour. Every
+     band cell takes its closest point on the quadratic of ONE interface cell: the one whose centre is nearest
+     to that closest point. The search goes in sweeps over the face neighbours: a cell tests the quadratics
+     that its neighbours use, and keeps the one with the smallest distance between its closest point and the
+     centre of the interface cell. The data of the quadratic travel as cell fields, so the patch exchange
+     carries them over processor boundaries. The sweeps are Jacobi and end when no cell changes. A closest
+     point is accepted within 6 h of the cell and within 1.5 h of the centre of the interface cell. All cells
+     on one normal use one quadratic, so the closest point and the normal of arm B are single-valued too.
+     Compact stencil per sweep, no global search, the same on a polyhedral mesh.
+   - THE ARMS: P (control with the new binary), A2 (full vector), B2 (normal speed only). One change against A
+     and B of item 70: the closest-point search.
+   - THE READ-OUT (written before the run): G0 as in item 70; N0 the count of band cells without a closest
+     point is zero at every call (read with the share stated up to 0.1 %; not read above); X1, X2, C1 as in
+     item 70; L the roughness of the layers L3 and L2 of B2 against B and P, which separates the two causes
+     that item 70 could not separate. PREDICTION: N0 holds, A2 and B2 pass X1 and X2; no prediction for C1.
+     Falsification of the idea in this replay: N0 holds and X1 of B2 has a ratio above 0.5.
+   - FE host: a new binary `leiaReplaySLAdvectionCP2` in tree `leia-amr-eq3`; the binaries of items 68 and 70
+     stay as they are.

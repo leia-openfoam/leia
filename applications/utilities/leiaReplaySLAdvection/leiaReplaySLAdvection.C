@@ -79,6 +79,18 @@ Description
     the cell's quadratic of psi at its closest point x_p (the normal speed
     only, as isoAdvector uses it).
     -testVelocity linear: the gate with the linear part of the test velocity.
+    -extFoot interface (2026-12-25, item 71): the closest point of a band cell
+    is taken on the quadratic of an INTERFACE cell (a cell with a sign change
+    of psi against a face neighbour), not on the cell's own quadratic. Every
+    cell uses the interface cell whose centre is nearest to the cell's closest
+    point on that cell's quadratic. The choice is found by sweeps over the face
+    neighbours (a cell tests the interface cells that its neighbours use; the
+    data of the quadratic travel as cell fields, so processor boundaries are
+    crossed by the patch exchange), Jacobi, until no cell changes. Accepted:
+    the closest point within extLayers h of the cell and within 1.5 h of the
+    centre of the interface cell. All cells on one normal use one quadratic,
+    so the closest point and its normal are single-valued. -extFoot own
+    (default) is the search of items 48 and 70 on the cell's own quadratic.
     Every extend call prints the rms difference of the extended velocity
     between the two cells of the faces that the zero set crosses (processor
     faces with half weight), next to the same difference of the velocity
@@ -87,9 +99,11 @@ Description
 Usage
     leiaReplaySLAdvection -record <recorded case> -mode exact|final|clean
         [-strainBudget -centre "(x y z)"]
-        [-extension [-extLayers 6] [-extSampling fit|cellPoint] [-extNormalOnly]] [-parallel]
+        [-extension [-extLayers 6] [-extSampling fit|cellPoint] [-extNormalOnly]
+         [-extFoot own|interface]] [-parallel]
     leiaReplaySLAdvection -extensionTest -centre "(x y z)" -radius R
-        [-extSampling fit|cellPoint] [-extNormalOnly] [-testVelocity quadratic|linear] [-parallel]
+        [-extSampling fit|cellPoint] [-extNormalOnly] [-extFoot own|interface]
+        [-testVelocity quadratic|linear] [-parallel]
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
@@ -154,6 +168,7 @@ int main(int argc, char *argv[])
     argList::addOption("extSampling", "word", "fit (default, item 48) | cellPoint (item 70)");
     argList::addBoolOption("extNormalOnly", "extend the normal speed only: (u . n) n at the closest point (item 70)");
     argList::addOption("testVelocity", "word", "quadratic (default) | linear, for -extensionTest");
+    argList::addOption("extFoot", "word", "own (default, items 48 and 70) | interface (item 71)");
     #include "setRootCase.H"
     #include "createTime.H"
     #include "createDynamicFvMesh.H"
@@ -194,6 +209,17 @@ int main(int argc, char *argv[])
     }
     const bool extCellPoint = (extSampling == "cellPoint");
     const bool extNormalOnly = args.found("extNormalOnly");
+    const word extFoot = args.getOrDefault<word>("extFoot", "own");
+    if (extFoot != "own" && extFoot != "interface")
+    {
+        FatalErrorInFunction << "unknown -extFoot " << extFoot << exit(FatalError);
+    }
+    const bool extFootInterface = (extFoot == "interface");
+    if (extFootInterface && !extCellPoint)
+    {
+        FatalErrorInFunction << "-extFoot interface needs -extSampling cellPoint"
+            << exit(FatalError);
+    }
     if (args.found("extension") && args.found("strainBudget"))
     {
         FatalErrorInFunction << "-extension and -strainBudget are not combined"
@@ -247,6 +273,198 @@ int main(int argc, char *argv[])
     // u_ext(c) = Q_c[u](x_c + delta_c) for the band cells |delta| < extLayers h
     // with a converged closest point; u elsewhere. Q_c is the same quadratic
     // fit, applied to each component of u. Exact for a quadratic u.
+    // ---- the closest point on the quadratic of an interface cell (item 71) ----
+    // The closest point of the point a (relative to the centre of the fit) on
+    // P(d) = ps + g.d + d.H.d/2 = 0: the projection onto P = 0 along grad P,
+    // then the alignment of d - a with grad P at the new point.
+    auto footOn =
+        [&]
+        (
+            const vector& a, const scalar ps, const vector& g,
+            const symmTensor& H, vector& d
+        ) -> bool
+    {
+        d = a;
+        for (label it = 0; it < 200; ++it)
+        {
+            const vector gr = g + (H & d);
+            const scalar P = ps + (g & d) + 0.5*(d & (H & d));
+            const scalar gr2 = magSqr(gr);
+            if (gr2 < VSMALL) { return false; }
+            vector dNew = d - P*gr/gr2;
+            const vector grN = g + (H & dNew);
+            dNew = a + (((dNew - a) & grN)/max(magSqr(grN), VSMALL))*grN;
+            const scalar step = mag(dNew - d);
+            d = dNew;
+            if (step < 1e-14*hExt) { break; }
+        }
+        const vector gr = g + (H & d);
+        const scalar P = ps + (g & d) + 0.5*(d & (H & d));
+        const bool onSurface = mag(P) < 1e-10*hExt*mag(g);
+        const bool normal =
+            mag(d - a) < 1e-12*hExt
+         || mag((d - a) ^ gr) < 1e-8*mag(d - a)*mag(gr);
+        return onSurface && normal;
+    };
+    // The result of the last search: valid for both slots of one step (the
+    // same psi); advectPair resets locValid.
+    bool locValid = false;
+    List<vector> locDelta, locN;
+    boolList locBand;
+    label locNBand = 0, locNoConv = 0, locTrust = 0, locSrc = 0, locSrcBad = 0, locSweeps = 0;
+    scalar locMMean = 0, locMMax = 0;
+    const scalar footTrust = 1.5;
+    auto locateInterface = [&](const volScalarField& psiF)
+    {
+        recPsi->update(psiF);
+        const vectorField& C = mesh.C().primitiveField();
+        const label nC = mesh.nCells();
+        const labelUList& own = mesh.owner();
+        const labelUList& nei = mesh.neighbour();
+        auto mk = [&](const word& nm)
+        {
+            return IOobject(nm, runTime.timeName(), mesh, IOobject::NO_READ,
+                            IOobject::NO_WRITE, IOobject::NO_REGISTER);
+        };
+        // the quadratic that a cell uses, as cell fields (the patch exchange
+        // carries them over processor boundaries)
+        volScalarField has(mk("extHas"), mesh, dimensionedScalar(dimless, Zero));
+        volScalarField sP(mk("extSP"), mesh, dimensionedScalar(dimless, Zero));
+        volVectorField sX(mk("extSX"), mesh, dimensionedVector(dimless, Zero));
+        volVectorField sG(mk("extSG"), mesh, dimensionedVector(dimless, Zero));
+        volSymmTensorField sH(mk("extSH"), mesh, dimensionedSymmTensor(dimless, Zero));
+        List<point> xP(nC, Zero);          // the accepted closest point
+        scalarField curM(nC, GREAT);       // its distance to the centre of the interface cell
+        labelList status(nC, Zero);        // 1 accepted, 2 converged and rejected, 3 not converged only
+        List<DynamicList<point>> tested(nC);
+
+        // 1. the interface cells and their own quadratics
+        boolList isSrc(nC, false);
+        forAll(nei, f)
+        {
+            if (psiF[own[f]]*psiF[nei[f]] <= 0) { isSrc[own[f]] = true; isSrc[nei[f]] = true; }
+        }
+        forAll(psiF.boundaryField(), p)
+        {
+            if (!psiF.boundaryField()[p].coupled()) { continue; }
+            const scalarField pn(psiF.boundaryField()[p].patchNeighbourField());
+            const labelUList& fc = mesh.boundary()[p].faceCells();
+            forAll(fc, i) { if (psiF[fc[i]]*pn[i] <= 0) { isSrc[fc[i]] = true; } }
+        }
+        locSrc = 0; locSrcBad = 0;
+        auto tryCand =
+            [&]
+            (
+                const label c, const point& xs, const scalar ps,
+                const vector& g, const symmTensor& H
+            ) -> bool
+        {
+            for (const point& t : tested[c]) { if (mag(t - xs) < 1e-9*hExt) { return false; } }
+            tested[c].append(xs);
+            const vector a(C[c] - xs);
+            vector d;
+            if (!footOn(a, ps, g, H, d))
+            {
+                if (status[c] == 0) { status[c] = 3; }
+                return false;
+            }
+            const scalar m = mag(d);
+            if (mag(d - a) >= extLayers*hExt) { if (status[c] != 1) { status[c] = 2; } return false; }
+            if (m >= footTrust*hExt)
+            {
+                if (status[c] == 0 || status[c] == 3) { status[c] = 4; }
+                return false;
+            }
+            if (m < curM[c] - 1e-12*hExt)
+            {
+                curM[c] = m; xP[c] = xs + d; status[c] = 1;
+                has[c] = 1; sX[c] = xs; sP[c] = ps; sG[c] = g; sH[c] = H;
+                locN[c] = (g + (H & d))/max(mag(g + (H & d)), VSMALL);
+                return true;
+            }
+            return false;
+        };
+        locN.setSize(nC); locN = Zero;
+        // the own quadratic of an interface cell is its first candidate
+        List<vector> srcG(nC, Zero);
+        List<symmTensor> srcH(nC, Zero);
+        forAll(C, c)
+        {
+            if (!isSrc[c]) { continue; }
+            vector g; symmTensor H;
+            if (recPsi->fitDerivatives(c, g, H) < 2 || magSqr(g) < VSMALL) { ++locSrcBad; isSrc[c] = false; continue; }
+            srcG[c] = g; srcH[c] = H; ++locSrc;
+        }
+        // 2. sweeps: a cell tests the quadratics that its face neighbours use
+        //    (first sweep: the interface cells themselves offer their own)
+        locSweeps = 0;
+        for (label sweep = 0; sweep < 100; ++sweep)
+        {
+            has.correctBoundaryConditions(); sP.correctBoundaryConditions();
+            sX.correctBoundaryConditions(); sG.correctBoundaryConditions();
+            sH.correctBoundaryConditions();
+            const scalarField hasO(has.primitiveField());
+            const scalarField sPO(sP.primitiveField());
+            const vectorField sXO(sX.primitiveField());
+            const vectorField sGO(sG.primitiveField());
+            const symmTensorField sHO(sH.primitiveField());
+            label nChanged = 0;
+            if (sweep == 0)
+            {
+                forAll(C, c)
+                {
+                    if (isSrc[c] && tryCand(c, C[c], psiF[c], srcG[c], srcH[c])) { ++nChanged; }
+                }
+            }
+            else
+            {
+                forAll(nei, f)
+                {
+                    const label o = own[f], n = nei[f];
+                    if (hasO[n] > 0.5 && tryCand(o, sXO[n], sPO[n], sGO[n], sHO[n])) { ++nChanged; }
+                    if (hasO[o] > 0.5 && tryCand(n, sXO[o], sPO[o], sGO[o], sHO[o])) { ++nChanged; }
+                }
+                forAll(has.boundaryField(), p)
+                {
+                    if (!has.boundaryField()[p].coupled()) { continue; }
+                    const scalarField hN(has.boundaryField()[p].patchNeighbourField());
+                    const scalarField pN(sP.boundaryField()[p].patchNeighbourField());
+                    const vectorField xN(sX.boundaryField()[p].patchNeighbourField());
+                    const vectorField gN(sG.boundaryField()[p].patchNeighbourField());
+                    const symmTensorField HN(sH.boundaryField()[p].patchNeighbourField());
+                    const labelUList& fc = mesh.boundary()[p].faceCells();
+                    forAll(fc, i)
+                    {
+                        if (hN[i] > 0.5 && tryCand(fc[i], xN[i], pN[i], gN[i], HN[i])) { ++nChanged; }
+                    }
+                }
+            }
+            reduce(nChanged, sumOp<label>());
+            ++locSweeps;
+            if (nChanged == 0 && sweep > 0) { break; }
+        }
+        // 3. the result
+        locDelta.setSize(nC); locDelta = Zero;
+        locBand.setSize(nC); locBand = false;
+        locNBand = 0; locNoConv = 0; locTrust = 0;
+        scalar mSum = 0, mMax = 0;
+        forAll(C, c)
+        {
+            if (status[c] == 1)
+            {
+                locDelta[c] = xP[c] - C[c]; locBand[c] = true; ++locNBand;
+                mSum += curM[c]; mMax = max(mMax, curM[c]);
+            }
+            else if (status[c] == 3) { ++locNoConv; }
+            else if (status[c] == 4) { ++locTrust; }
+        }
+        reduce(locNBand, sumOp<label>()); reduce(locNoConv, sumOp<label>());
+        reduce(locTrust, sumOp<label>()); reduce(locSrc, sumOp<label>());
+        reduce(locSrcBad, sumOp<label>());
+        reduce(mSum, sumOp<scalar>()); reduce(mMax, maxOp<scalar>());
+        locMMean = mSum/max(locNBand, 1)/hExt; locMMax = mMax/hExt;
+    };
+
     auto extend =
         [&]
         (
@@ -256,13 +474,27 @@ int main(int argc, char *argv[])
             boolList& inBand
         )
     {
-        recPsi->update(psiF);
         const vectorField& C = mesh.C().primitiveField();
         List<vector> delta(mesh.nCells(), Zero);
         List<vector> nFoot(mesh.nCells(), Zero);
         inBand.setSize(mesh.nCells());
         inBand = false;
         label nBand = 0, nFail = 0, nBeyond = 0;
+        if (extFootInterface)
+        {
+            if (!locValid) { locateInterface(psiF); locValid = true; }
+            delta = locDelta; nFoot = locN; inBand = locBand;
+            // the counts are global already; the reduce below must not add them again
+            nBand = Pstream::master() ? locNBand : 0;
+            nFail = Pstream::master() ? (locNoConv + locTrust) : 0;
+            Info<< "extension " << nm << ": foot interface: " << locSrc << " interface cells ("
+                << locSrcBad << " without a quadratic), " << locSweeps << " sweeps, band cells without a closest point: "
+                << locNoConv << " not converged, " << locTrust << " outside the trust radius; distance of the closest point"
+                << " to the centre of its interface cell: mean " << locMMean << " h, largest " << locMMax << " h" << endl;
+        }
+        else
+        {
+        recPsi->update(psiF);
         const volVectorField gPsi(fvc::grad(psiF));
         forAll(C, c)
         {
@@ -280,6 +512,7 @@ int main(int argc, char *argv[])
                 const vector gr(g + (H & d));
                 nFoot[c] = gr/max(mag(gr), VSMALL);
             }
+        }
         }
         volVectorField Ue
         (
@@ -629,6 +862,7 @@ int main(int argc, char *argv[])
             return;
         }
         boolList inBandN, inBandO;
+        locValid = false;
         const volVectorField UnE(extend(psi, Un, "UnewExt", inBandN));
         const volVectorField UoE(extend(psi, Uo, "UoldExt", inBandO));
         slAdv->advect(psi, UnE, UoE);
