@@ -88,3 +88,9 @@ RULE (from a failed control, STATUS 11.49 item 59): `foamDictionary -set` rewrit
 ### 2026-12-25 (a mesh query with a hidden parallel exchange)
 RULE (from a hang, STATUS 11.49 item 67): `polyMesh::pointInCell` (and every query that needs `tetBasePtIs`) runs a parallel exchange on its FIRST call. Called inside a loop over interface cells, a rank without interface cells never makes the call and the others wait: an 18-rank run hung at the first curvature delivery, while the 6- and 8-rank runs of the same code passed because every rank held interface cells. Use a local geometric test, or make the demand-driven call on every rank before the loop. The 4-rank gate needs a decomposition with at least one rank WITHOUT interface cells.
 
+### 2026-12-25 (a nearest-cell choice with ties breaks the symmetry of the mesh)
+RULE (from a failed arm, STATUS 11.49 item 67, H4 and K1): a rule that takes a value from "the nearest cell" has ties wherever the interface is oblique to a cubic mesh (two or three cells at the same distance), and the stencil order then decides. The result is rough at exactly those places and is not symmetric under the mirror images of the mesh. Check before the run whether the choice can tie, and replace it by a weighted mean over all candidates. Check after the run: on a symmetric case the worst cells of a symmetric operator come in mirror-image groups with equal values; single worst cells show a broken symmetry.
+
+### 2026-12-25 (the horizon of a stationary verdict)
+RULE (from a late growth, STATUS 11.49 item 67, H4): the stationary run of the nearest-cell continuation was flat for 2.1 ms and then grew 10 times per 3.4 ms; a read-out at 1.4 ms had called it flat. A stationary verdict on a model that changes psi in every step (a source model, a continuation, a rescaling) is read over the full horizon of the oscillating case, 25 ms here; an earlier read-out is written as "flat until t", not as a pass.
+

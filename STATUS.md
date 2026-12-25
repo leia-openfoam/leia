@@ -13136,7 +13136,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      budget, and the stationary run. Read-out: the criteria above over the five half periods (per cell 27.2 1/s,
      capillary + pressure +10.7, period -4.4 %, largest volume error 2.5e-3), falling kinetic-energy peaks, and
      the stationary criteria over 25 ms.
-   - ARM H7, PRE-REGISTERED (2026-12-25, 05:27 UTC; no code change, tree leia-amr-eq3, 16 ranks, to 6.6 ms, and a
+   - ARM H7, PRE-REGISTERED (2026-12-25, 05:20 UTC; no code change, tree leia-amr-eq3, 16 ranks, to 6.6 ms, and a
      stationary run): H6 with the per-cell curvature in place of the element quadric (`geometryFit { type
      cubicLatticeLiquidElementQuadric; perCellCurvature yes; }`, source `heavySideBlendedExtension`, delivery
      `cutCellFootPointEvaluatedFace`). It asks whether the element quadric is needed, or whether the blended
