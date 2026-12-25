@@ -13449,3 +13449,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (the integral force of the closed line of 2026-09-29), not a curvature for the CSF force. Not a
      candidate for a solver class as built. Re-open with normals that do not read across the jump of
      |grad psi| and with a rule for small patches that is derived, not tuned.
+   - LIQUID-SIDE VARIANT, PRE-REGISTERED (2026-12-25, before the run; the re-open condition above, tested in
+     the same replica). Variants `ownliq` and `sharedliq`: the quadric of a liquid-side cell is the anchored
+     weighted quadric through the liquid-side points of its 5 x 5 x 5 block, the quadric of a gas-side cell is
+     the one of its nearest liquid-side neighbour (`fit_liquid` of `curvature_linear_response.py`); the rest as
+     `own` and `shared`. Read-out as CI-B, with `+union`. CI-C: `sharedliq+union` QUALIFIES for a closed-loop
+     question if (2) S of 0.45 or more at l = 24 and 0.20 or more at l = 32, (3) the rest of the kinked mode 2
+     at most 0.6, and (4) the area-weighted residual on the state of the per-cell run at 10 ms at most 0.04.
+     EXPECTATION (DERIVED): (3) holds (no datum across the jump); (2) falls, because the one-sided 5 x 5 x 5 fit
+     is wider than the 27-point fit; (4) is open. Caution written before the run: arm H7 (the per-cell
+     curvature on the continued field, the same information) failed in the closed loop within 2 ms, so a pass
+     here is a statement on the estimator and not on a coupled run.
