@@ -87,7 +87,7 @@ Description
     neighbours (a cell tests the interface cells that its neighbours use; the
     data of the quadratic travel as cell fields, so processor boundaries are
     crossed by the patch exchange), Jacobi, until no cell changes. Accepted:
-    the closest point within extLayers h of the cell and within 1.5 h of the
+    the closest point within extLayers h of the cell and within 2 h of the
     centre of the interface cell. All cells on one normal use one quadratic,
     so the closest point and its normal are single-valued. -extFoot own
     (default) is the search of items 48 and 70 on the cell's own quadratic.
@@ -313,7 +313,11 @@ int main(int argc, char *argv[])
     boolList locBand;
     label locNBand = 0, locNoConv = 0, locTrust = 0, locSrc = 0, locSrcBad = 0, locSweeps = 0;
     scalar locMMean = 0, locMMax = 0;
-    const scalar footTrust = 1.5;
+    // 2 h: the cell that holds the closest point need not be an interface cell
+    // by the face-neighbour definition (the zero set can cut a corner); the
+    // nearest interface cell is then a point neighbour. The gate on the sphere
+    // has 32 of 28640 cells beyond 1.5 h and a largest distance below 2 h.
+    const scalar footTrust = 2.0;
     auto locateInterface = [&](const volScalarField& psiF)
     {
         recPsi->update(psiF);
@@ -375,7 +379,18 @@ int main(int argc, char *argv[])
                 if (status[c] == 0 || status[c] == 3) { status[c] = 4; }
                 return false;
             }
-            if (m < curM[c] - 1e-12*hExt)
+            // equal distances (cells on a symmetry plane of the mesh): the
+            // centre that is first in (x, y, z) wins, on every decomposition
+            const bool tie = mag(m - curM[c]) <= 1e-12*hExt && status[c] == 1;
+            const bool first =
+                tie
+             && (
+                    xs.x() < sX[c].x() - 1e-9*hExt
+                 || (mag(xs.x() - sX[c].x()) <= 1e-9*hExt && xs.y() < sX[c].y() - 1e-9*hExt)
+                 || (mag(xs.x() - sX[c].x()) <= 1e-9*hExt && mag(xs.y() - sX[c].y()) <= 1e-9*hExt
+                     && xs.z() < sX[c].z() - 1e-9*hExt)
+                );
+            if (m < curM[c] - 1e-12*hExt || first)
             {
                 curM[c] = m; xP[c] = xs + d; status[c] = 1;
                 has[c] = 1; sX[c] = xs; sP[c] = ps; sG[c] = g; sH[c] = H;

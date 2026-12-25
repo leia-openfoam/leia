@@ -13688,3 +13688,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      Falsification of the idea in this replay: N0 holds and X1 of B2 has a ratio above 0.5.
    - FE host: a new binary `leiaReplaySLAdvectionCP2` in tree `leia-amr-eq3`; the binaries of items 68 and 70
      stay as they are.
+   - G0, FIRST RUN, AND A CHANGE BEFORE ANY ARM (MEASURED 2026-12-25, FE host). The linear velocity is exact
+     (8.5e-16 for A, 2.9e-15 for B), serial and on 8 ranks, with 28608 band cells in both. But 32 cells are
+     "outside the trust radius" of 1.5 h, so G0 FAILS as written (no cell without a closest point), and the
+     mean distance between the closest point and the centre of its interface cell differs between serial and
+     8 ranks in the fifth digit (0.55440 against 0.55437 h). Causes (DERIVED): (1) the cell that holds the
+     closest point need not be an interface cell by the face-neighbour definition, because the zero set can cut
+     a corner of it; the nearest interface cell is then a point neighbour, farther than 1.5 h in the worst
+     cells (largest accepted distance 1.47 h). (2) Cells on a symmetry plane of the mesh have two interface
+     cells at exactly the same distance, and the order of the tests chose one. CHANGES, before any arm ran: the
+     trust radius is 2 h, and at equal distance the interface cell whose centre is first in (x, y, z) wins. G0
+     is repeated with the changed binary.

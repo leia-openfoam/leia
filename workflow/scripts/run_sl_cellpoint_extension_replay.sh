@@ -53,7 +53,8 @@
 #   G0 as above with GATEFLAGS="-extFoot interface" (1e-10 for the linear velocity, serial and 8 ranks, the same
 #      count of band cells, no cell without a closest point).
 #   N0 (the instrument): the count of band cells without a closest point (not converged, or outside the trust
-#      radius of 1.5 h) is ZERO at every extend call. If it is not zero but at most 0.1 % of the band at every
+#      radius; 1.5 h as first written, 2 h after the gate and before any arm, see STATUS item 71) is ZERO at every
+#      extend call. If it is not zero but at most 0.1 % of the band at every
 #      call, the arm is read and the share is stated. Above 0.1 %: the arm is not read.
 #   X1, X2, C1 in the form above, against arm P.
 #   L  (what made the band rough in item 70): the roughness of the layers L3 and L2 of B2 at 2.5 to 10 ms against
