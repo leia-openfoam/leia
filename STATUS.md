@@ -13148,4 +13148,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      than H6. If that part is below 3 1/s and the criteria of H6 hold, the element quadric is not needed for the
      remedy. FALSIFIED as an arm by growth at rest, by max|U| above 0.3 m/s before 6.2 ms, or by capillary +
      pressure outside -10 to +10 1/s.
+   H7 RESULT (MEASURED 2026-12-25, tree leia-amr-eq3, 16 ranks, `oscN80CellBXcut6`, 936 steps COMPLETED): FALSIFIED
+   as an arm by the velocity criterion. max|U| is 0.13, 0.16, 0.22, 0.25, 0.31, 0.37, 0.39 m/s at 1.14, 3.68, 3.96,
+   4.24, 4.52, 4.80, 5.09 ms and 0.89 m/s at 6.55 ms (H6 0.05 to 0.115). First window 2.116 to 6.067 ms: decay
+   rate 14.4 1/s, but through a grid-scale capillary SOURCE: face-flux part -11.6 (smooth -0.4, rest -11.2),
+   cell velocity minus face flux +6.2, viscous +13.1, convective +6.4, dissipation in the interface cells 7.1;
+   kRms R 0.018; stiffness ca 3.50; period -4.63 %; largest volume error 1.4e-3. The prediction "passes 4.5 ms
+   below 0.15 m/s" FAILED; the prediction "worse than H6" holds, with the sign of the grid-scale part not
+   predicted. At rest l2|U'| is 8.7e-9, 1.1e-8, 1.4e-8 m/s at 0.29, 0.85, 1.70 ms (rising; H6 1.2e-9 to 1.4e-9).
+   So the blended continuation and the cut-cell delivery are not enough with the per-cell curvature: the element
+   quadric is a needed part of H6. Decomposition check of H6: the 16-rank and the 18-rank run agree to 9 digits in
+   the kinetic energy and in max|U| at step 300 (3.057896359e-9 against 3.057896358e-9 J).
+   - The stationary run of H6 at later times: l2|U'| 1.19e-9, 1.25e-9, 1.31e-9, 1.37e-9, 1.41e-9 m/s at 4.52, 4.80,
+     5.65, 6.22, 6.50 ms (max|U| 9.7e-8 to 1.30e-7): a slow rise of about 3 % per 0.3 ms after a minimum near
+     3.7 ms. The nearest-cell arm H4 had 1.4e-8 at 4.95 ms. The verdict needs the 25 ms.
 
