@@ -350,7 +350,7 @@ leia that replaces it, and whether it is reported upstream is Tomislav's
 decision. No change of leia follows from this addendum.
 
 
-## Addendum B: the correction of the triangle path without a clip (pre-registered 2026-12-15, before the jobs with WC_TRIFIX 8 and 11)
+## Addendum B: the correction of the triangle path without a clip (written 2026-12-15, committed and pushed 2026-12-25 before the jobs with WC_TRIFIX 8 and 11)
 
 State after the first runs of job 58651253 (M2_S3_pert_N32, KCXL, 1 rank).
 MEASURED: the whole-face path returns no face volume above phi dt in 666871
@@ -566,3 +566,141 @@ phi_tri = phi abs(S_tri) / abs(S_f): the magnitudes of the triangles about x_f a
 to more than abs(S_f) on a non-planar face. This remaining excess, not D1 or D2,
 carries the overshoot. A full cell has no capacity on its outflow faces, so
 `boundFlux` cannot remove it. Addendum B tests the correction of line 287.
+
+### R5. Addendum B: the correction of the triangle path without a clip (MEASURED, T7)
+
+Instrument md5 00e825f3 (job 59771886), runs 59771949 (wc_g1, 1 rank) and 59771951
+(wc_g2, 8 ranks). The gate with WC_TRIFIX 0 is again bit-identical to the stored KCXL
+on M2_S3_pert_N32. The addendum was written on 2026-12-15 and committed and pushed on
+2026-12-25 (6139b631), before the build and the runs.
+
+- PB1 HELD in the evaluations, missed in max(alpha) - 1 for two of twelve runs. With
+  WC_TRIFIX 11 no evaluation of `timeIntegratedFaceFlux` returns more than phi dt in any
+  run (largest 1.000000 on both paths, 2665 to 31415 triangle-path evaluations per
+  run). max(alpha) - 1 over the run is 4.4e-16 for KCXL, fan and PLIC6 on
+  M2_S3_pert_N32 and M2_D_pert_N32, 6.7e-16, 8.3e-14 and 8.9e-16 on M2_D_pert_N64, and
+  on M2_S3_pert_N64 (8 ranks) 3.1e-6 (KCXL), 4.9e-7 (fan) and 9.2e-6 (PLIC6), against
+  5.50e-3, 5.26e-3 and 4.86e-3 without the instrument (predicted below 1e-6, falsifier
+  1e-4). On this case 1, 2 and 6 cell-steps of 576 steps rise above 1 + 1e-9, and 3, 6
+  and 18 face-steps carry more than abs(phi_f) dt after the step, by at most 1.5e-5
+  relative. The clip (WC_TRIFIX 7) leaves the same residue (R4). Its source is outside
+  the replaced function and is not identified.
+- PB2 FALSIFIED in its second clause. With the statement of line 287 alone (WC_TRIFIX 8)
+  15 triangle-path evaluations still return more than phi dt (largest 1.147, statement
+  D1), but max(alpha) - 1 over the run is 4.4e-16 and no cell-step lies above 1 + 1e-9.
+  The statement of line 287 alone carries the overshoot on M2_S3_pert_N32. The faces
+  that D1 and D2 change are faces that the interface crosses during the step, whose
+  downwind cells have capacity.
+- PB3 HELD for E_shape, NOT HELD for E_mass on the deformation case. E_shape with
+  WC_TRIFIX 11 over the same row without the instrument: 0.990 to 1.013 in the twelve
+  runs. E_mass: 0.989 to 1.001 on the shear case, 0.89 to 1.27 on the deformation case.
+  The clause repeats the badly posed PA5.
+
+With WC_TRIFIX 11 the comparison of the rows stays as it is: E_shape of KCXL over PLIC6
+0.654 (M2_S3_pert_N32), 0.851 (M2_D_pert_N32), 0.671 (M2_S3_pert_N64), 0.697
+(M2_D_pert_N64), and of the fan row over PLIC6 0.652, 0.860, 0.670, 0.696.
+
+### R6. Answers
+
+Q1 (MEASURED). On non-planar faces the volume of OpenFOAM's cut as a function of the
+plane position jumps at the vertex levels (up to 0.139 V_k, at the wet end 1.5e-4 to
+1.0e-3 V_k in the printed cells) and is not monotone between them. The positioning
+ends at maxIter either because the target lies in a jump (at most 45 % of the exits at
+N 32 and 62.5 % at N 64) or because it converges linearly against a bracket end whose
+assumed value V_k the cut does not have (55 % and 37.5 %).
+
+Q2 (DERIVED, items 1 to 8 of the derivation, and A.1). V_k of OpenFOAM is the volume of
+the polyhedron whose faces are the triangle fans about the face centres. Its cut by a
+plane is continuous and monotone with dV/dp = -A. OpenFOAM's cut takes the centre of a
+sub-face from the fan about the average of the sub-face's own points and is therefore
+the cut of another body for every plane position. The mass balance of isoAdvection
+does not contain the planes. `cutFaceAdvect` assumes on its triangle path that the
+magnitudes of the triangles about x_f add up to abs(S_f).
+
+Q3 (MEASURED). The mass error on the perturbed meshes is the accumulated discrete
+divergence of phi_f = U(x_f) . S_f (balance closed to 5.6e-17 per step, E_mass 1e-12
+with a solenoidal phi). The overshoot is the triangle path of
+`cutFaceAdvect::timeIntegratedFaceFlux`, line 287 of cutFaceAdvect.C: with this one
+statement corrected max(alpha) - 1 falls from 2.6e-3 to 4.4e-16 at N 32, and with the
+three statements corrected it falls in twelve runs of KCXL, the fan row and PLIC6 from
+values between 1.7e-3 and 9.1e-3 to values between 4.4e-16 and 9.2e-6. Neither is
+caused by the cell cut.
+
+Q4 (MEASURED). `cellCut fan` removes every maxIter exit on the six perturbed and the two
+polyhedral cases, brings the cuts per positioning from 8.46 to 8.80 down to 3.24 to
+3.56, keeps E_shape at 0.982 to 1.005 of KCXL and 0.652 to 0.846 of PLIC6, and runs in
+0.708 of KCXL's time on M2_S3_pert_N64 (0.328 of PLIC6's) and 0.967 on D_N64. Its end
+normal error (mean abs(n - n_exact)) is 0.93 to 1.03 of KCXL's and 0.73 to 0.97 of
+PLIC6's on the six perturbed cases. It does
+not change the mass error or the overshoot, it ends with 4 to 9 % fewer planes, and its
+E_bound on M2_D_pert is 1.9 to 3.0 times KCXL's as long as the flux integration is not
+corrected.
+
+### R7. Recommendation (the decisions are Tomislav's)
+
+1. `cellCut fan` is a candidate for the row on meshes with non-planar faces. Against the
+   goal "same or lower errors, lower CPU hours": E_shape equal within 2 %, time 0.71 of
+   KCXL on the perturbed mesh and 0.97 on the planar mesh at 8 ranks, positioning exact
+   to 1e-14 V_k. Open before a default: the rank dependence of the row (1, 2, 4, 8 ranks
+   on one case was not run), the cause of the 4 to 9 % fewer planes at the end, and
+   E_bound on M2_D_pert together with the corrected flux integration (with WC_TRIFIX 7
+   and 11 it is 2.2e-16).
+2. The verification cases on meshes with non-planar faces should take phi from the
+   vector potential (`davofInitShearFlow3D -solenoidal` of this branch for the shear
+   flow, a twin for the deformation flow is not written). Until then E_mass of the M2
+   cases measures the initialisation of phi for every row.
+3. The three statements of `cutFaceAdvect.C` (lines 287, 452, 464) are defects of
+   OpenFOAM v2606 that act on plicRDF and on DAVOF alike. max(alpha) - 1 and E_bound of
+   every M2 row measured so far are line 287. Whether this is reported upstream, and
+   whether leia carries a corrected class until then, needs Tomislav. The test
+   instrument of this branch is not a remedy: it is loaded with LD_PRELOAD and evaluates
+   every triangle twice.
+
+### R8. Unclosed points
+
+1. The source of the 3 to 18 face-steps above abs(phi_f) dt and of max(alpha) - 1 of
+   4.9e-7 to 9.2e-6 that remain on M2_S3_pert_N64 at 8 ranks with WC_TRIFIX 7 and 11.
+   HYPOTHESIS: `isoAdvection::boundFlux` at a processor patch, or the overload
+   `timeIntegratedFaceFlux(faceI, times, ...)` (cutFaceAdvect.C 334 to 378), which the
+   instrument does not replace. The case was not run on 1 rank.
+2. Why the fan row ends with 4 to 9 % fewer planes than KCXL.
+3. min(alpha) over the run: -3.5e-7 to -1.3e-6 for the fan row at N 32 (KCXL -7e-17),
+   -4.9e-6 to -5.7e-6 for all three rows on M2_S3_pert_N64, down to -2.0e-5 for PLIC6
+   with WC_TRIFIX 11. Not examined.
+4. The rank dependence of `cellCut fan` (not run).
+5. E_bound of the fan row on M2_D_pert without the correction of the flux integration
+   (1.9 to 3.0 times KCXL's). Not examined.
+6. With the corrected flux integration KCXL has more maxIter exits (113831 against
+   102232 on M2_S3_pert_N64). Not examined.
+7. The warp of the faces of the polyhedral meshes was not measured. On them the triangle
+   path is never taken and the exits are 16 to 10000 times rarer.
+8. The class endFull counts some cells that have a position farther inside (cell 6956).
+   The share of the exits without any position is therefore bounded from above only.
+9. The scalar face fraction abs(A_sub) / abs(S_f) of the predictor on warped faces
+   (item 4 of the derivation) was not changed and not measured.
+10. A plane-translation case on a perturbed mesh under isoAdvector does not exist in the
+    clone and was not run.
+11. A solenoidal phi for the deformation flow is not written, so the rows S exist for
+    the shear flow only.
+12. Whether the current OpenFOAM development line still has the three statements was not
+    checked.
+13. The positioning on OpenFOAM's cut was not made robust (bracket end from the value
+    just inside the wet end), because the fan cut removes the cause.
+
+### R9. Errors of my own
+
+1. The library md5 65374b39 was built from the working tree before the commit b906bd22.
+   Its version stamp reads d23536e4-dirty. The sources are those of the commit.
+2. The first build (58650305) was superseded before any scored run.
+3. P1 was wrong at N 32 (falsifier fired). Two clauses of P5 (attribution, size of the
+   excess) and the planes clause of P6 did not hold. PA5 and the E_mass clause of PB3
+   were badly posed for the deformation case. H-A, which I held more likely, was
+   falsified, and PB2 was falsified in its second clause.
+4. The header of Addendum B first carried the date of writing (2026-12-15) as the date
+   of pre-registration. It was committed on 2026-12-25, before its runs. The header is
+   corrected.
+5. The timing job 58650848 ran on the node of my jobs 58650841 and 58650842 during its
+   first minutes, on a node with a load of 190 to 276 on 192 cores. The three repeats of
+   each row differ by at most 7.3 %.
+6. The first table header named 1e-9 V_k for the residual threshold of `advectDiag`. The
+   code uses 1e-10.

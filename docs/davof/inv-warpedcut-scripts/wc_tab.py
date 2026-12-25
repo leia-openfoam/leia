@@ -269,7 +269,7 @@ for n in order:
 table(['run', 'case', 'row', 'ranks', 'job', 'steps', 'sum of dM', 'sum of dt sum_k min(alpha_k,1) sum_f phi_f', 'boundary flux out',
        'max abs(dM - source + boundary) per step', 'max abs(sum_f phi_f)/V_k over liquid cells', 'face-steps with abs(alphaPhi_f) above abs(phi_f) max(alpha_upwind,1)',
        'largest relative excess', 'excess volume', 'cell-steps above 1 + 1e-9', 'largest alpha - 1', 'cell-steps that rise above 1',
-       'of these with an inflow face above abs(phi_f) dt', 'with a positioning residual above 1e-9 V_k in the cell', 'in an upwind neighbour'], rows)
+       'of these with an inflow face above abs(phi_f) dt', 'with a positioning residual above 1e-10 V_k in the cell', 'in an upwind neighbour'], rows)
 print('dM is the change of sum_k alpha_k V_k in one step (domain volume 1).')
 print()
 
@@ -360,7 +360,9 @@ if ('D', 'O') in med and ('D', 'F') in med:
 print()
 
 # ---------------------------------------------------------------- instrument
-print('## 7. Addendum A: runs with the test instrument (LD_PRELOAD, WC_TRIFIX)')
+print('## 7. Addenda A and B: runs with the test instrument (LD_PRELOAD, WC_TRIFIX)')
+print()
+print('WC_TRIFIX: 0 original statements, 1 D2 corrected (line 464), 2 D1 corrected (line 452), 3 both, 4 clip of the face volume to the interval between 0 and phi dt, 7 = 3 and the clip, 8 triangle flux phi abs(S_tri) / sum_t abs(S_t) (line 287), 11 = 3 and 8 without the clip. Runs with 0 to 7 used the instrument md5 db1beb02 (job 58651243), runs named _g0, _m8 and _m11 the instrument md5 00e825f3 (job 59771886).')
 print()
 rows, rows2, rows3 = [], [], []
 ref = {'KCXL': {'M2_S3_pert_N32': 'S3p32_Kd', 'M2_S3_pert_N64': 'S3p64_Kd', 'M2_D_pert_N32': 'Dp32_Kd', 'M2_D_pert_N64': 'Dp64_Kd',
