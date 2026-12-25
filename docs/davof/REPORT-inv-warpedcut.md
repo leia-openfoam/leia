@@ -782,3 +782,35 @@ cg.sbatch (from wcf.sbatch, without the preload, with the reference directory as
 ### C.7 Binaries of this addendum
 
 Job 59774872 (COMPLETED, 30 s) built from the committed tree 1bc8a266 (stamp davof-iso-2026-12-12-14-g1bc8a266, no -dirty, no compiler warning): libleiaDavof.so md5 ef9ede00 (main dbf0bdea), davofInitDeformationFlow3D 69e0bc49, davofAdvectorFoam ff0180aa (the copy of the main binary, unchanged), davofInitShearFlow3D b8477c3b (unchanged).
+
+### C.8 Two further jobs, pre-registered 2026-12-25 after the jobs h1, h2, h3, s1, s2 and d1 were read
+
+What was read before this section was written (MEASURED, the numbers are in the results below): the residue of
+`corrected` on M2_S3_pert_N64 is present on 1, 2, 4 and 8 ranks in the row KCXL (max(alpha) - 1 between 3.11e-06
+and 3.14e-06, one cell step, 3 faces). In the row PLIC6 it is 2.78e-03 on 1 rank, 9.3e-14 on 2 ranks, 2.99e-04 on
+4 ranks and 9.16e-06 on 8 ranks. H-C1 is refuted. The counters of the test instrument in the stored runs of mode 11
+(8 ranks) show no face whose volume returned by `cutFaceAdvect::timeIntegratedFaceFlux` lies outside the interval
+between 0 and phi_f dt by more than 1e-10 relative (5.6e6 faces on the path of the whole face, 31415 on the
+triangle path). The first cell above 1 of PLIC6 on 1 rank (step 57) has a negative sum of phi_f and no face
+above phi_f dt. All these runs use the point-wise phi of the case (max |sum_f phi_f|/V_k = 0.23).
+
+**Job s3 (third and last job of the side question).** M2_S3_pert_N64 with `davofInitShearFlow3D -solenoidal` and
+`isoFluxIntegration corrected`: KCXL on 1 and 8 ranks, KCXL with `cellCut fan` on 8 ranks, PLIC6 on 1, 4 and 8
+ranks. This is the configuration of the paper after Tomislav's decisions (2) and (3).
+
+HYPOTHESIS H-C2: the residue needs the divergence of phi. Prediction: max(alpha) - 1 below 1e-12, no face above
+phi_f dt and no cell step above 1 in all six runs. Basis: the three rows on M2_D_pert_N64 with the solenoidal phi
+and `corrected` (job d1, 8 ranks) have max(alpha) - 1 at most 6.7e-16. If a run of s3 shows the residue, H-C2 is
+refuted and the residue is a property of the bounding of bounded face fluxes that this investigation does not
+locate. In both cases the answer to the brief's question is the one measured in s1 and s2: the residue is not an
+effect of the processor patches.
+
+**Job p1 (check of the upstream patch).** The patched `cutFaceAdvect.C` of `pbuild.sbatch` (OpenFOAM v2606 source
+with the four hunks, compiled alone into `libwcPatchedCutFaceAdvect.so`, md5 53ceeba3) is loaded with LD_PRELOAD,
+key `isoFluxIntegration` absent. Runs: PLIC6 and KCXL on M2_S3_pert_N32 (1 rank), PLIC6 on M2_D_pert_N32 (1 rank),
+PLIC6 on M2_S3_pert_N64 (8 ranks), PLIC6 on S3_N32 hexahedral (1 rank).
+
+Prediction PC7 (DERIVED: the patch changes the same three statements as `corrected`): the four runs on the
+perturbed meshes are equal to the runs of `corrected` (job h3) in every printed digit of E_shape, E_mass, E_bound
+and in all bounding lines. The hexahedral run is equal to the stored run. If a run is not equal, the patch file is
+not handed over before the cause is known.

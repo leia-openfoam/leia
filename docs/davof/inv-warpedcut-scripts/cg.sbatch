@@ -19,6 +19,8 @@
 #          ref:  '-' the stored source directory, or a directory relative to $W whose E line and bounding
 #                lines the run is compared with
 #   GROUP  run directory inv-warpedcut/$GROUP/name
+#   PRELOAD (optional) a shared library loaded with LD_PRELOAD in every run of the job (the check of the
+#          upstream patch: libwcPatchedCutFaceAdvect.so of pbuild.sbatch)
 # Submit from $W with -n <largest np>. The runs of SPECS run one after the other on one node.
 W=${SLURM_SUBMIT_DIR:?}
 P=$W/inv-warpedcut
@@ -36,6 +38,8 @@ for spec in $SPECS; do
   L5=$(md5sum $FOAM_USER_LIBBIN/libleiaDavof.so | cut -c1-8); S5=$(md5sum $(command -v davofAdvectorFoam) | cut -c1-8)
   LDD=$(ldd $(command -v davofAdvectorFoam) | grep leiaDavof.so | awk '{print $3}')
   if [ "$L5" != "$WL" ] || [ "$S5" != ff0180aa ]; then echo "MD5 DIFFERENT ($bin lib $L5 solver $S5), STOP"; exit 3; fi
+  PRE=""; PL5=-
+  if [ -n "$PRELOAD" ]; then PRE="env LD_PRELOAD=$PRELOAD"; PL5=$(md5sum $PRELOAD | cut -c1-8); fi
   S=$W/$src
   R=$S; [ "$ref" != "-" ] && R=$W/$ref
   C=$P/$GROUP/$name
@@ -52,7 +56,7 @@ for spec in $SPECS; do
     sed -i "/^isoAdvector\$/,/^}\$/ s/^\( *\)abortEnabled .*/&\n\1spirallingFlow $DPERIOD;/" system/fvSolution
   fi
   sed -i '/^profiling/,/^}/ s/active *[a-z]*;/active false;/' system/controlDict
-  echo "RUN $name from $src np $np keys $keys bin $bin init $init ref $ref lib $L5 ($LDD) solver $S5; diff of fvSolution and controlDict against the source:"
+  echo "RUN $name from $src np $np keys $keys bin $bin init $init ref $ref preload $PL5 lib $L5 ($LDD) solver $S5; diff of fvSolution and controlDict against the source:"
   diff $S/system/fvSolution system/fvSolution; diff $S/system/controlDict system/controlDict
   rm -rf 0; cp -r 0.org 0
   test -d constant/polyMesh || blockMesh > log.blockMesh 2>&1
@@ -63,15 +67,15 @@ for spec in $SPECS; do
   fi
   if [ "$init" = dstd ] || [ "$init" = dsol ]; then
     if [ "$init" = dsol ]; then davofInitDeformationFlow3D -solenoidal > log.initDeformation 2>&1; else davofInitDeformationFlow3D > log.initDeformation 2>&1; fi
-    echo "INIT $name $(grep -a 'max |sum_f phi_f|' log.initDeformation | sed 's/.*max |sum_f phi_f| \/ V \([^,]*\),.*/divMax \1/') $(grep -a 'solenoidal' log.initDeformation | sed 's/.*max |phi_f - U(x_f) . S_f| /maxDiff /; s/[(),]//g')"
+    echo "INIT $name $(grep -a 'max |sum_f phi_f|' log.initDeformation | sed 's/.*max |sum_f phi_f| \/ V \([^,]*\),.*/divMax \1/') $(grep -a 'phi_f from the' log.initDeformation | sed 's/.*max |phi_f - U(x_f) . S_f| /maxDiff /; s/[(),]//g')"
   fi
   if [ -f $S/log.initVortex ]; then davofInitVortex2D > log.initVortex 2>&1; fi
   if [ $np -gt 1 ]; then
     sed -i "s/^numberOfSubdomains .*/numberOfSubdomains $np;/" system/decomposeParDict
     decomposePar -force > log.decomposePar 2>&1
-    mpirun -np $np davofAdvectorFoam -parallel > log.davofAdvectorFoam 2>&1; rc=$?
+    mpirun -np $np $PRE davofAdvectorFoam -parallel > log.davofAdvectorFoam 2>&1; rc=$?
   else
-    davofAdvectorFoam > log.davofAdvectorFoam 2>&1; rc=$?
+    $PRE davofAdvectorFoam > log.davofAdvectorFoam 2>&1; rc=$?
   fi
   f=$(ls postProcessing/volumeFractionError/*/volumeFractionError.dat 2>/dev/null | head -1)
   e=$(ls postProcessing/reconstructionError/*/error.dat 2>/dev/null | head -1)
