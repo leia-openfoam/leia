@@ -13734,7 +13734,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      2.4 times P in L3, 0.8 to 1.3 times in L2).
    - WHAT THE READ-OUT X1 MEASURES ON THESE FIELDS (MEASURED after the run, NOT pre-registered: the gradient
      of psi along the normal, per cell, on the +x axis (pole) and the +y axis (equator), script
-     `item71/prof71.py` of the session, numbers in the table). Without the extension (P2) at 2.5 ms the
+     `workflow/scripts/sl_psi_axis_profile.py`, numbers in the table). Without the extension (P2) at 2.5 ms the
      profile has the kink at the interface: on the pole axis 0.82, 0.88, 0.90 | 0.89, 0.87, 0.87, 0.90 from
      two cells inside to four cells outside (at t = 0: 0.78, 0.84, 0.90 | 0.96, 1.02, 1.09, 1.15, a straight
      line with 0.062 per cell). With the extension (A2 and B2, equal in three digits) the profile at 2.5 ms
@@ -13756,3 +13756,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      if either ratio exceeds 0.5. If X1' is falsified, the kink is at the interface and the idea fails in this
      replay. If X1' passes, the extension removes the kink within 2.5 cells, and the open defect is the edge
      of the band.
+   - RESULT OF THE RE-READ (MEASURED 2026-12-25, the stored fields of P2, A2, B2, window 0.5 h to 2.5 h; in
+     the table). X1' PASSES for A2 and for B2. J_P2 at 2.5 ms: -0.0849 (P2), -0.0046 (A2, ratio 0.05),
+     -0.0035 (B2, ratio 0.04). Water-side dP0 at 25 ms: -0.0189 (P2), -0.0028 (A2, 0.15), +0.0006 (B2, 0.03).
+     Over the 10 write times |J_P2| is at most 0.017 in A2 and in B2 and reaches 0.160 in P2. The air-side P0
+     of P2 rises to +0.0215 at 25 ms without return; A2 ends at -0.0007 and B2 at +0.0003. The water-side P0
+     of B2 stays within 0.002, of A2 within 0.005.
+   - ASSESSMENT OF ITEM 71 (2026-12-25).
+     MEASURED: a velocity that is constant along the normal, sampled with the cell-point interpolation at the
+     closest point on the quadratic of the interface cell, keeps the profile of |grad psi| across the
+     interface: no kink within 2.5 cells (5 % of the plain size and less), no drift of the mean gradient on
+     either side over 25 ms, the motion of the interface unchanged within 1.0 %. The full vector and the
+     normal speed give the same result; the normal speed has the smaller drift on the water side.
+     MEASURED: the read-out X1 with the window of item 36 (1.5 h to 4 h) fails on these fields because the
+     window reaches the cells that the edge of the band disturbs. The verdict "X1 falsified" of items 48 and
+     70 used the same window on fields with the same band, so it is not a verdict on the kink either. The
+     negative-log lines of the two items get this note.
+     MEASURED AND NOT EXPLAINED: the per-cell curvature residual is NOT lower without the kink (0.94, 1.4,
+     1.0, 1.9 times the plain replay at 2.5, 5, 7.5, 10 ms), and the roughness of the interface layers is as
+     large as in the plain replay. On these fields the kink is not what makes the curvature residual. Two
+     readings, not separated: (1) the recorded velocity has the grid-scale part that the per-cell run made,
+     and it roughens the interface cells of any level set that it moves (item 68, RB); (2) the kink is not
+     the main source of the grid-scale curvature error of the per-cell run, against what I wrote in items 36,
+     53 and 69 from the static response (rest 0.83) and from arm H7 (a coupled run, where a smooth field and
+     a smooth force go together). Only a coupled run separates the two.
+     OPEN DEFECT: the edge of the band. The band cells move with the interface and the cells beyond move with
+     their own velocity; psi gets a step there, and the fit carries the disturbance three to five cells
+     inwards within 2.5 ms. In the solver the extension has to cover every cell whose psi a fit of the
+     transport or of the curvature reads, or the far field has to be defined by the extension too.
+     NEXT (needs the supervisor's decision): the solver class of the velocity-extension family with the trace
+     velocity through the family interface (agreed 2026-12-25), the closest point from the interface cells,
+     the normal speed, a rule for the band edge, and the coupled oscillating droplet with a 25 ms run as its
+     first gate.

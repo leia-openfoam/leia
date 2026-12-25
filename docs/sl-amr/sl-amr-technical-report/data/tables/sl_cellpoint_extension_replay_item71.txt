@@ -213,3 +213,41 @@ t=0.0050015909 axis x interface at 0.9392 mm |dpsi/dn| by cell offset from the l
 t=0.0050015909 axis y interface at 1.0290 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.580 -4:0.691 -3:0.779 -2:0.863 -1:0.945 +0:1.028 +1:1.111 +2:1.191 +3:1.296 +4:1.253 +5:1.699 +6:2.142 +7:1.932 +8:1.861
 t=0.0074988591 axis x interface at 1.0583 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.589 -4:0.623 -3:0.681 -2:0.746 -1:0.808 +0:0.871 +1:0.930 +2:1.001 +3:1.048 +4:1.095 +5:1.200 +6:1.184 +7:1.176 +8:1.291
 t=0.0074988591 axis y interface at 0.9657 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.605 -4:0.694 -3:0.763 -2:0.852 -1:0.933 +0:1.016 +1:1.098 +2:1.180 +3:1.263 +4:1.344 +5:1.417 +6:1.577 +7:1.631 +8:1.663
+
+==================== re-read of the stored fields with GJ_WINDOW=0.5,2.5 (gradient_jump_test.py P2 A2 B2)
+== cpExtReplay_P2
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | J_mean=+0.0000 | lng_in P2=+0.0000 (pred -1*dm2/R=-0.0000) lng_out P2=+0.0000 (pred +4*dm2/R=+0.0000) | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.0849  pred 5*dm2/R=-0.4408  ratio=0.19 | J_mean=+0.0145 | lng_in P2=+0.0395 (pred -1*dm2/R=+0.0882) lng_out P2=-0.0453 (pred +4*dm2/R=-0.3526) | P0 in=-0.0103 out=+0.0043
+t=0.0050015909  J_P2=-0.1601  pred 5*dm2/R=-0.5831  ratio=0.27 | J_mean=+0.0187 | lng_in P2=-0.0776 (pred -1*dm2/R=+0.1166) lng_out P2=-0.2377 (pred +4*dm2/R=-0.4665) | P0 in=-0.0140 out=+0.0047
+t=0.0074988591  J_P2=+0.0847  pred 5*dm2/R=-0.1339  ratio=-0.63 | J_mean=+0.0118 | lng_in P2=-0.1570 (pred -1*dm2/R=+0.0268) lng_out P2=-0.0724 (pred +4*dm2/R=-0.1071) | P0 in=-0.0037 out=+0.0080
+t=0.010003182  J_P2=-0.0098  pred 5*dm2/R=-0.3520  ratio=0.03 | J_mean=+0.0270 | lng_in P2=-0.0792 (pred -1*dm2/R=+0.0704) lng_out P2=-0.0890 (pred +4*dm2/R=-0.2816) | P0 in=-0.0150 out=+0.0120
+t=0.01250045  J_P2=-0.1235  pred 5*dm2/R=-0.5861  ratio=0.21 | J_mean=+0.0380 | lng_in P2=-0.0875 (pred -1*dm2/R=+0.1172) lng_out P2=-0.2110 (pred +4*dm2/R=-0.4689) | P0 in=-0.0248 out=+0.0132
+t=0.014997718  J_P2=+0.0725  pred 5*dm2/R=-0.2059  ratio=-0.35 | J_mean=+0.0244 | lng_in P2=-0.1399 (pred -1*dm2/R=+0.0412) lng_out P2=-0.0673 (pred +4*dm2/R=-0.1647) | P0 in=-0.0107 out=+0.0137
+t=0.017502041  J_P2=+0.0114  pred 5*dm2/R=-0.2938  ratio=-0.04 | J_mean=+0.0341 | lng_in P2=-0.0689 (pred -1*dm2/R=+0.0588) lng_out P2=-0.0575 (pred +4*dm2/R=-0.2350) | P0 in=-0.0164 out=+0.0176
+t=0.019999309  J_P2=-0.1303  pred 5*dm2/R=-0.5481  ratio=0.24 | J_mean=+0.0474 | lng_in P2=-0.0648 (pred -1*dm2/R=+0.1096) lng_out P2=-0.1951 (pred +4*dm2/R=-0.4385) | P0 in=-0.0290 out=+0.0184
+t=0.022496577  J_P2=+0.0212  pred 5*dm2/R=-0.2538  ratio=-0.08 | J_mean=+0.0355 | lng_in P2=-0.1228 (pred -1*dm2/R=+0.0508) lng_out P2=-0.1016 (pred +4*dm2/R=-0.2031) | P0 in=-0.0166 out=+0.0189
+t=0.0250009  J_P2=+0.0052  pred 5*dm2/R=-0.2788  ratio=-0.02 | J_mean=+0.0404 | lng_in P2=-0.0810 (pred -1*dm2/R=+0.0558) lng_out P2=-0.0758 (pred +4*dm2/R=-0.2231) | P0 in=-0.0189 out=+0.0215
+== cpExtReplay_A2
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | J_mean=+0.0000 | lng_in P2=+0.0000 (pred -1*dm2/R=-0.0000) lng_out P2=+0.0000 (pred +4*dm2/R=+0.0000) | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.0046  pred 5*dm2/R=-0.4408  ratio=0.01 | J_mean=-0.0000 | lng_in P2=-0.0001 (pred -1*dm2/R=+0.0882) lng_out P2=-0.0046 (pred +4*dm2/R=-0.3526) | P0 in=-0.0042 out=-0.0042
+t=0.0050015909  J_P2=-0.0132  pred 5*dm2/R=-0.5831  ratio=0.02 | J_mean=-0.0018 | lng_in P2=+0.0048 (pred -1*dm2/R=+0.1166) lng_out P2=-0.0084 (pred +4*dm2/R=-0.4665) | P0 in=-0.0043 out=-0.0061
+t=0.0074988591  J_P2=+0.0092  pred 5*dm2/R=-0.1339  ratio=-0.07 | J_mean=+0.0019 | lng_in P2=-0.0051 (pred -1*dm2/R=+0.0268) lng_out P2=+0.0041 (pred +4*dm2/R=-0.1071) | P0 in=+0.0002 out=+0.0021
+t=0.010003182  J_P2=-0.0037  pred 5*dm2/R=-0.3520  ratio=0.01 | J_mean=+0.0010 | lng_in P2=-0.0022 (pred -1*dm2/R=+0.0704) lng_out P2=-0.0058 (pred +4*dm2/R=-0.2816) | P0 in=-0.0024 out=-0.0014
+t=0.01250045  J_P2=-0.0117  pred 5*dm2/R=-0.5861  ratio=0.02 | J_mean=-0.0009 | lng_in P2=+0.0060 (pred -1*dm2/R=+0.1172) lng_out P2=-0.0057 (pred +4*dm2/R=-0.4689) | P0 in=-0.0049 out=-0.0058
+t=0.014997718  J_P2=-0.0050  pred 5*dm2/R=-0.2059  ratio=0.02 | J_mean=+0.0001 | lng_in P2=-0.0002 (pred -1*dm2/R=+0.0412) lng_out P2=-0.0053 (pred +4*dm2/R=-0.1647) | P0 in=+0.0003 out=+0.0004
+t=0.017502041  J_P2=-0.0021  pred 5*dm2/R=-0.2938  ratio=0.01 | J_mean=+0.0013 | lng_in P2=-0.0044 (pred -1*dm2/R=+0.0588) lng_out P2=-0.0065 (pred +4*dm2/R=-0.2350) | P0 in=-0.0026 out=-0.0013
+t=0.019999309  J_P2=-0.0169  pred 5*dm2/R=-0.5481  ratio=0.03 | J_mean=+0.0002 | lng_in P2=+0.0100 (pred -1*dm2/R=+0.1096) lng_out P2=-0.0070 (pred +4*dm2/R=-0.4385) | P0 in=-0.0044 out=-0.0043
+t=0.022496577  J_P2=-0.0098  pred 5*dm2/R=-0.2538  ratio=0.04 | J_mean=+0.0013 | lng_in P2=+0.0014 (pred -1*dm2/R=+0.0508) lng_out P2=-0.0085 (pred +4*dm2/R=-0.2031) | P0 in=-0.0015 out=-0.0003
+t=0.0250009  J_P2=-0.0050  pred 5*dm2/R=-0.2788  ratio=0.02 | J_mean=+0.0021 | lng_in P2=-0.0029 (pred -1*dm2/R=+0.0558) lng_out P2=-0.0078 (pred +4*dm2/R=-0.2231) | P0 in=-0.0028 out=-0.0007
+== cpExtReplay_B2
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | J_mean=+0.0000 | lng_in P2=+0.0000 (pred -1*dm2/R=-0.0000) lng_out P2=+0.0000 (pred +4*dm2/R=+0.0000) | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.0035  pred 5*dm2/R=-0.4408  ratio=0.01 | J_mean=+0.0003 | lng_in P2=+0.0035 (pred -1*dm2/R=+0.0882) lng_out P2=+0.0001 (pred +4*dm2/R=-0.3526) | P0 in=-0.0002 out=+0.0001
+t=0.0050015909  J_P2=-0.0127  pred 5*dm2/R=-0.5831  ratio=0.02 | J_mean=-0.0018 | lng_in P2=+0.0079 (pred -1*dm2/R=+0.1166) lng_out P2=-0.0048 (pred +4*dm2/R=-0.4665) | P0 in=-0.0012 out=-0.0029
+t=0.0074988591  J_P2=+0.0073  pred 5*dm2/R=-0.1339  ratio=-0.05 | J_mean=+0.0006 | lng_in P2=-0.0043 (pred -1*dm2/R=+0.0268) lng_out P2=+0.0030 (pred +4*dm2/R=-0.1071) | P0 in=+0.0004 out=+0.0010
+t=0.010003182  J_P2=-0.0038  pred 5*dm2/R=-0.3520  ratio=0.01 | J_mean=+0.0000 | lng_in P2=+0.0003 (pred -1*dm2/R=+0.0704) lng_out P2=-0.0035 (pred +4*dm2/R=-0.2816) | P0 in=+0.0003 out=+0.0003
+t=0.01250045  J_P2=-0.0109  pred 5*dm2/R=-0.5861  ratio=0.02 | J_mean=-0.0015 | lng_in P2=+0.0091 (pred -1*dm2/R=+0.1172) lng_out P2=-0.0018 (pred +4*dm2/R=-0.4689) | P0 in=-0.0014 out=-0.0028
+t=0.014997718  J_P2=-0.0067  pred 5*dm2/R=-0.2059  ratio=0.03 | J_mean=-0.0019 | lng_in P2=+0.0019 (pred -1*dm2/R=+0.0412) lng_out P2=-0.0048 (pred +4*dm2/R=-0.1647) | P0 in=+0.0020 out=+0.0001
+t=0.017502041  J_P2=-0.0033  pred 5*dm2/R=-0.2938  ratio=0.01 | J_mean=-0.0004 | lng_in P2=-0.0011 (pred -1*dm2/R=+0.0588) lng_out P2=-0.0045 (pred +4*dm2/R=-0.2350) | P0 in=+0.0006 out=+0.0002
+t=0.019999309  J_P2=-0.0171  pred 5*dm2/R=-0.5481  ratio=0.03 | J_mean=-0.0015 | lng_in P2=+0.0133 (pred -1*dm2/R=+0.1096) lng_out P2=-0.0038 (pred +4*dm2/R=-0.4385) | P0 in=-0.0002 out=-0.0017
+t=0.022496577  J_P2=-0.0113  pred 5*dm2/R=-0.2538  ratio=0.04 | J_mean=-0.0013 | lng_in P2=+0.0042 (pred -1*dm2/R=+0.0508) lng_out P2=-0.0071 (pred +4*dm2/R=-0.2031) | P0 in=+0.0011 out=-0.0002
+t=0.0250009  J_P2=-0.0059  pred 5*dm2/R=-0.2788  ratio=0.02 | J_mean=-0.0003 | lng_in P2=+0.0003 (pred -1*dm2/R=+0.0558) lng_out P2=-0.0057 (pred +4*dm2/R=-0.2231) | P0 in=+0.0006 out=+0.0003
