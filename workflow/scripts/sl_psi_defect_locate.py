@@ -25,6 +25,8 @@ DEFINITIONS (fixed before the read-out).
 
 Printed per time, one line per key (numbers only, for a table):
   ROUGH   t  rms rho x 1e3 of L3 L2 L1 Im Ip G1 G2 G3
+  GPROF   t  the mean of ln|g| (production fit gradient) of the cells of the position bins 2 and 3 per layer
+             L3 ... G3, minus the mean of L3; then the standard deviation of ln|g| per layer
   RSHARE  t  side(liq = Im + L1 | gas = Ip + G1)  share of sum(rho^2) in the five position bins | face edge corner
   CELLS   t  side  share of the cells in the same eight classes
   KRES    t  kind  rms (1,P2,P4)  rms (seven functions)  share of the squared residual in the five position bins
@@ -147,6 +149,10 @@ for tn in times:
     oc = np.where(m > 0.9, 0, np.where(m >= 0.65, 1, 2))
     lay = {nm: (d >= lo) & (d < hi) for nm, lo, hi in LAY}
     print("ROUGH %.4f " % t + " ".join("%.3f" % (1e3*np.sqrt(np.mean(rr[lay[nm]]**2))) for nm, _, _ in LAY))
+    band = (cb == 2) | (cb == 3)
+    lg = np.log(np.maximum(gm, 1e-300))
+    print("GPROF %.4f " % t + " ".join("%.4f" % (lg[lay[nm] & band].mean() - lg[lay["L3"] & band].mean()) for nm, _, _ in LAY)
+          + "  rms " + " ".join("%.4f" % lg[lay[nm] & band].std() for nm, _, _ in LAY))
     for side, sel in (("liq", lay["Im"] | lay["L1"]), ("gas", lay["Ip"] | lay["G1"])):
         print("RSHARE %.4f %s " % (t, side) + fmt(shares(rr[sel]**2, cb[sel], oc[sel])))
         print("CELLS %.4f %s " % (t, side) + fmt(shares(np.ones(sel.sum()), cb[sel], oc[sel])))

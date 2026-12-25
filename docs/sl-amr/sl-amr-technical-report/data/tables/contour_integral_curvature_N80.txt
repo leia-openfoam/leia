@@ -290,3 +290,27 @@ STORED 10.0032 ci-ownliq              fit 2.0019 +0.0813 +0.0001 rms 0.0615 larg
 STORED 10.0032 ci-ownliq+union        fit 2.0020 +0.0829 -0.0002 rms 0.0558 largest 0.452 n 12852 area-weighted rms 0.0440
 STORED 10.0032 ci-sharedliq           fit 2.1203 -0.3058 +0.4792 rms 2.4733 largest 34.460 n 3368
 STORED 10.0032 ci-sharedliq+union     fit 2.0608 -0.1155 +0.2838 rms 1.8217 largest 34.665 n 12860 area-weighted rms 0.1538
+DELIVERY STATIC sphere    R/h= 10.0 cell       L2rel=3.110e-15 faces 6058 without a value 0 
+DELIVERY STATIC sphere    R/h= 10.0 cell@cut   L2rel=3.290e-15 faces 6058 without a value 0 
+DELIVERY STATIC sphere    R/h= 10.0 cell@face  L2rel=3.310e-15 faces 6058 without a value 0 
+DELIVERY STATIC sphere    R/h= 13.3 cell       L2rel=5.099e-15 faces 10659 without a value 0 order -1.73
+DELIVERY STATIC sphere    R/h= 13.3 cell@cut   L2rel=5.570e-15 faces 10659 without a value 0 order -1.85
+DELIVERY STATIC sphere    R/h= 13.3 cell@face  L2rel=5.583e-15 faces 10659 without a value 0 order -1.83
+DELIVERY STATIC sphere    R/h= 20.0 cell       L2rel=1.138e-14 faces 24075 without a value 0 order -1.97
+DELIVERY STATIC sphere    R/h= 20.0 cell@cut   L2rel=1.259e-14 faces 24075 without a value 0 order -2.00
+DELIVERY STATIC sphere    R/h= 20.0 cell@face  L2rel=1.261e-14 faces 24075 without a value 0 order -2.00
+DELIVERY STATIC sphere    R/h= 26.6 cell       L2rel=1.918e-14 faces 42746 without a value 0 order -1.83
+DELIVERY STATIC sphere    R/h= 26.6 cell@cut   L2rel=2.166e-14 faces 42746 without a value 0 order -1.90
+DELIVERY STATIC sphere    R/h= 26.6 cell@face  L2rel=2.169e-14 faces 42746 without a value 0 order -1.90
+DELIVERY STATIC ellipsoid R/h= 10.0 cell       L2rel=4.751e-04 faces 5945 without a value 0 
+DELIVERY STATIC ellipsoid R/h= 10.0 cell@cut   L2rel=6.684e-03 faces 5945 without a value 0 
+DELIVERY STATIC ellipsoid R/h= 10.0 cell@face  L2rel=3.325e-15 faces 5945 without a value 0 
+DELIVERY STATIC ellipsoid R/h= 13.3 cell       L2rel=2.682e-04 faces 10538 without a value 0 order 2.00
+DELIVERY STATIC ellipsoid R/h= 13.3 cell@cut   L2rel=5.024e-03 faces 10538 without a value 0 order 1.00
+DELIVERY STATIC ellipsoid R/h= 13.3 cell@face  L2rel=5.305e-15 faces 10538 without a value 0 order -1.64
+DELIVERY STATIC ellipsoid R/h= 20.0 cell       L2rel=1.186e-04 faces 23919 without a value 0 order 2.00
+DELIVERY STATIC ellipsoid R/h= 20.0 cell@cut   L2rel=3.352e-03 faces 23919 without a value 0 order 0.99
+DELIVERY STATIC ellipsoid R/h= 20.0 cell@face  L2rel=1.308e-14 faces 23919 without a value 0 order -2.21
+DELIVERY STATIC ellipsoid R/h= 26.6 cell       L2rel=6.689e-05 faces 42213 without a value 0 order 2.01
+DELIVERY STATIC ellipsoid R/h= 26.6 cell@cut   L2rel=2.526e-03 faces 42213 without a value 0 order 0.99
+DELIVERY STATIC ellipsoid R/h= 26.6 cell@face  L2rel=2.201e-14 faces 42213 without a value 0 order -1.82

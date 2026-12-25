@@ -18,6 +18,9 @@ edge midpoint value), one straight segment per face with two crossings, the norm
 Face value for the force: the mean of the two cells of a face where both hold a patch, else the cell that holds one.
 
 Modes:
+Kinds cell@cut and cell@face (added 2026-12-25): the per-cell quadric with the cut-cell choice of the solver (the
+value of the cell that holds its closest point, taken at the closest point of the CELL), and with the quadric of
+that cell evaluated at the closest point of the FACE centre.
 A kind that ends with +union (ci-own+union, ci-shared+union) gives the face the contour-integral curvature of the
 two patches of its cells taken as one patch: -(M_o + M_n) . (a_o + a_n)/|a_o + a_n|^2 (added 2026-12-25 after the
 first run: the cell value of a small patch is ill-conditioned, its conormal sum is not).
@@ -163,9 +166,14 @@ def cell_kappa(psi, idx, h):
 
 
 def deliver(psi, idx, h, kind):
-    """cell values of a kind; for a kind that ends with +union the tuple (conormal sums, area vectors, h)."""
+    """cell values of a kind; for a kind that ends with +union the tuple (conormal sums, area vectors, h); for
+    cell@cut and cell@face the tuple ("cut" or "face", cell values, holds-its-closest-point flags, pc, g, H)."""
     if kind == "cell":
         return cell_kappa(psi, idx, h)
+    if kind in ("cell@cut", "cell@face"):
+        pc, g, H = clr.fit(psi, idx, h); s = clr.foot(pc, g, H)
+        hold = np.max(np.abs(s), axis=1) <= 0.5*h*(1 + 1e-9)
+        return (kind[5:], clr.kappa_of(g + np.einsum("nij,nj->ni", H, s), H), hold, pc, g, H, h)
     if kind.endswith("+union"):
         _, _, M, a = ci_kappa(psi, idx, h, kind[3:-6], True)
         return (M, a, h)
@@ -175,6 +183,29 @@ def deliver(psi, idx, h, kind):
 def face_values(faces, supmap, kc):
     """mean of the finite cell values of each active face; value, weight, mask."""
     out, wts = [], []
+    if isinstance(kc, tuple) and isinstance(kc[0], str):
+        # cell@cut: the cut-cell choice of the solver (cutCellFootPointEvaluatedFace): where exactly one cell holds
+        # its closest point the face takes that cell's value, else the mean. cell@face: where exactly one cell
+        # holds, the quadric of that cell is evaluated at the closest point of the FACE centre; else the mean of
+        # the two quadrics evaluated there.
+        mode, kk, hold, pc, g, H, h = kc
+        for d, (ii, jj, w) in enumerate(faces):
+            a = supmap[tuple(ii.T)]; b = supmap[tuple(jj.T)]
+            wa = np.where(hold[a] == hold[b], .5, hold[a].astype(float))
+            if mode == "cut":
+                k = wa*kk[a] + (1 - wa)*kk[b]
+            else:
+                ks = []
+                for c, sg in ((a, +.5), (b, -.5)):
+                    o = np.zeros(3); o[d] = sg*h           # the face centre from the cell centre
+                    gf = g[c] + np.einsum("nij,j->ni", H[c], o)
+                    pf = pc[c] + np.einsum("ni,i->n", g[c], o) + .5*np.einsum("i,nij,j->n", o, H[c], o)
+                    sf = clr.foot(pf, gf, H[c])
+                    ks.append(clr.kappa_of(gf + np.einsum("nij,nj->ni", H[c], sf), H[c]))
+                k = wa*ks[0] + (1 - wa)*ks[1]
+            out.append(k); wts.append(w)
+        k = np.concatenate(out); w = np.concatenate(wts)
+        return k, w, np.isfinite(k)
     if isinstance(kc, tuple):           # +union: the contour-integral curvature of the two patches of the face as one
         M, av, h = kc
         for ii, jj, w in faces:
@@ -256,7 +287,7 @@ def static(rhs, axes, kinds):
                 prev[kind] = (rh, e)
                 print("STATIC %-9s R/h=%5.1f %-10s L2rel=%.3e faces %d without a value %d %s" %
                       (name, rh, kind, e, len(w), (~ok).sum(), o), flush=True)
-                if kind != "cell" and not kind.endswith("+union"):      # the estimator alone: the cell value against the exact curvature at the patch centre
+                if kind.startswith("ci-") and not kind.endswith("+union"):      # the estimator alone: the cell value against the exact curvature at the patch centre
                     kc, cen = ci_kappa(Q.psi0, Q.sup, Q.h, kind[3:])
                     xo = Q.X[tuple(Q.sup.T)] + cen*Q.h
                     g = np.einsum("ij,nj->ni", Q.Hq, xo); H = np.broadcast_to(Q.Hq, (len(xo), 3, 3))
