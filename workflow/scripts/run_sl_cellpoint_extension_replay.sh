@@ -48,6 +48,7 @@
 #       bash workflow/scripts/run_sl_cellpoint_extension_replay.sh gate
 #   ... bash workflow/scripts/run_sl_cellpoint_extension_replay.sh arm <name> <stop time in s or 0> [extension flags]
 #   ... bash workflow/scripts/run_sl_cellpoint_extension_replay.sh read <name>
+#   ... bash workflow/scripts/run_sl_cellpoint_extension_replay.sh stats <name>
 set -u
 ROOT=$(pwd)
 BIN=${REPLAY:-leiaReplaySLAdvection}
@@ -142,6 +143,20 @@ PY
     echo "== $NAME"; cat arm.txt cmp_plain.txt ext_jump.txt m2_plain_vs_arm.txt 2>/dev/null
     sed -E "s/J_mean.*\| P0/| P0/" gradient_jump_plain_vs_arm.txt
     grep -E "^KRES|^ROUGH" psi_defect_locate.txt
+    exit 0
+fi
+if [ "$WHAT" = stats ]; then
+    # statistics of the extend calls of the new slot (added with the result, 2026-12-25): the band counts, the
+    # count of candidate cells without a converged closest point, and the rms differences per quarter of 886 calls
+    L=$D/log.leiaReplaySLAdvection
+    echo "== $NAME"
+    awk '/UnewExt: [0-9]+ band cells/ {nb += $3; nf += $7; k++; if ($7 > mf) mf = $7;
+             if (k==1||k==50||k==100||k==200||k==354||k==708||k==1417||k==2126||k==2835||k==3544) h = h sprintf("  %d: %d / %d\n", k, $3, $7)}
+         /UnewExt: sampling/ {for (i = 1; i <= NF; ++i) { if ($i == "found") {lost += $(i+1)} if ($i == "|du_ext|") {j = $(i+1); r = $(i+4); u = $(i+7)} }
+              q = int(c/886); J[q] += j; Rw[q] += r; U[q] += u; N[q]++; c++}
+         END {printf "calls %d mean band cells %.0f mean not converged %.0f max %d lost %d\n", k, nb/k, nf/k, mf, lost;
+              for (q = 0; q < 5; ++q) if (N[q]) printf "  quarter %d: rms |du_ext| %.3e  rms |du| %.3e  rms |u| %.3e  ratio ext/raw %.3f  ext/|u| %.3f\n", q, J[q]/N[q], Rw[q]/N[q], U[q]/N[q], J[q]/Rw[q], J[q]/U[q];
+              printf "  step: extended / not converged\n%s", h}' "$L"
     exit 0
 fi
 echo "unknown command $WHAT"; exit 1

@@ -1,0 +1,219 @@
+# The cell-point closest-point velocity extension on the recorded velocity (STATUS 11.49 item 70, 2026-12-25, FE host,
+# tree leia-amr-eq3, binary leiaReplaySLAdvectionCP). Output of workflow/scripts/run_sl_cellpoint_extension_replay.sh
+# (gate, then read <arm>), and the statistics of the extend calls from the logs of the arms.
+
+== G0, the exact-solution gate
+log.gate.A.linear.parallel: extensionTest (cellPoint, fullVector, linear velocity): 27672 band cells, relative error L2 4.6060568e-15, largest 4.750703e-14
+log.gate.A.linear.serial: extensionTest (cellPoint, fullVector, linear velocity): 27672 band cells, relative error L2 4.5933413e-15, largest 4.750703e-14
+log.gate.A.quadratic.parallel: extensionTest (cellPoint, fullVector, quadratic velocity): 27672 band cells, relative error L2 0.0018035589, largest 0.0028328667
+log.gate.A.quadratic.serial: extensionTest (cellPoint, fullVector, quadratic velocity): 27672 band cells, relative error L2 0.0018035589, largest 0.0028328667
+log.gate.B.linear.parallel: extensionTest (cellPoint, normalOnly, linear velocity): 27672 band cells, relative error L2 9.7733971e-15, largest 6.916528e-14
+log.gate.B.linear.serial: extensionTest (cellPoint, normalOnly, linear velocity): 27672 band cells, relative error L2 9.8022145e-15, largest 6.911544e-14
+log.gate.B.quadratic.parallel: extensionTest (cellPoint, normalOnly, quadratic velocity): 27672 band cells, relative error L2 0.0012183686, largest 0.0032971831
+log.gate.B.quadratic.serial: extensionTest (cellPoint, normalOnly, quadratic velocity): 27672 band cells, relative error L2 0.0012183686, largest 0.0032971831
+
+==================== arm P
+== P
+arm P: leiaReplaySLAdvectionCP -mode clean  ; record /leia/leia-amr-rp/studies/slAmr/qvDropOscN80CellRec/oscillatingDroplet3D_00000
+psi at 0.0024972682: byte-identical to the plain replay
+0 plain +7.341635e-05 arm +7.341635e-05 diff/|m2(0)| +0.0000
+0.00249727 plain -1.473796e-05 arm -1.473796e-05 diff/|m2(0)| +0.0000
+0.00500159 plain -4.320729e-05 arm -4.320729e-05 diff/|m2(0)| +0.0000
+0.00749886 plain +4.663218e-05 arm +4.663218e-05 diff/|m2(0)| +0.0000
+0.0100032 plain +3.010930e-06 arm +3.010930e-06 diff/|m2(0)| +0.0000
+0.0125004 plain -4.379905e-05 arm -4.379905e-05 diff/|m2(0)| +0.0000
+0.0149977 plain +3.223849e-05 arm +3.223849e-05 diff/|m2(0)| +0.0000
+0.017502 plain +1.466239e-05 arm +1.466239e-05 diff/|m2(0)| +0.0000
+0.0199993 plain -3.620935e-05 arm -3.620935e-05 diff/|m2(0)| +0.0000
+0.0224966 plain +2.265197e-05 arm +2.265197e-05 diff/|m2(0)| +0.0000
+0.0250009 plain +1.764565e-05 arm +1.764565e-05 diff/|m2(0)| +0.0000
+# X2 worst |diff|/|m2(0)| = 0.0000 over 11 write times
+== qvDropOscN80CellReplay_clean
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.2744  pred 5*dm2/R=-0.4408  ratio=0.62 | | P0 in=-0.0092 out=+0.0136
+t=0.0050015909  J_P2=-0.2703  pred 5*dm2/R=-0.5831  ratio=0.46 | | P0 in=-0.0162 out=-0.0007
+t=0.0074988591  J_P2=+0.0973  pred 5*dm2/R=-0.1339  ratio=-0.73 | | P0 in=-0.0119 out=-0.0028
+t=0.010003182  J_P2=-0.0788  pred 5*dm2/R=-0.3520  ratio=0.22 | | P0 in=-0.0126 out=+0.0064
+t=0.01250045  J_P2=-0.1928  pred 5*dm2/R=-0.5861  ratio=0.33 | | P0 in=-0.0179 out=+0.0027
+t=0.014997718  J_P2=+0.0985  pred 5*dm2/R=-0.2059  ratio=-0.48 | | P0 in=-0.0135 out=-0.0035
+t=0.017502041  J_P2=-0.0260  pred 5*dm2/R=-0.2938  ratio=0.09 | | P0 in=-0.0148 out=+0.0009
+t=0.019999309  J_P2=-0.1938  pred 5*dm2/R=-0.5481  ratio=0.35 | | P0 in=-0.0200 out=+0.0043
+t=0.022496577  J_P2=+0.0474  pred 5*dm2/R=-0.2538  ratio=-0.19 | | P0 in=-0.0160 out=-0.0018
+t=0.0250009  J_P2=-0.0208  pred 5*dm2/R=-0.2788  ratio=0.07 | | P0 in=-0.0164 out=+0.0023
+== cpExtReplay_P
+ROUGH 2.4973 0.658 1.115 1.710 2.246 3.074 2.343 2.646 0.696
+KRES 2.4973 percell 0.0702 0.0701 0.153 0.269 0.193 0.179 0.207 n 2736
+ROUGH 5.0016 1.732 3.079 3.831 4.972 4.186 3.864 5.229 0.992
+KRES 5.0016 percell 0.0762 0.0757 0.343 0.295 0.127 0.112 0.123 n 2760
+ROUGH 7.4989 2.640 3.551 4.064 4.448 5.234 4.377 6.311 1.395
+KRES 7.4989 percell 0.0998 0.0989 0.062 0.123 0.162 0.269 0.385 n 2704
+ROUGH 10.0032 3.054 4.278 3.655 4.208 3.531 5.664 7.032 1.423
+KRES 10.0032 percell 0.0747 0.0744 0.036 0.279 0.444 0.124 0.117 n 2768
+
+==================== arm Q
+== Q
+arm Q: leiaReplaySLAdvectionCP -mode clean -extension ; record /leia/leia-amr-rp/studies/slAmr/qvDropOscN80CellRec/oscillatingDroplet3D_00000
+psi at 0.0024972682: differs from the plain replay
+J mean rms |du_ext| 3.901024e-03, mean rms |du| 9.118414e-03, over 708 extend calls
+0 plain +7.341635e-05 arm +7.341635e-05 diff/|m2(0)| +0.0000
+0.00249727 plain -1.473796e-05 arm -1.505509e-05 diff/|m2(0)| -0.0043
+# X2 worst |diff|/|m2(0)| = 0.0043 over 2 write times
+== qvDropOscN80CellReplay_clean
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.2744  pred 5*dm2/R=-0.4408  ratio=0.62 | | P0 in=-0.0092 out=+0.0136
+t=0.0050015909  J_P2=-0.2703  pred 5*dm2/R=-0.5831  ratio=0.46 | | P0 in=-0.0162 out=-0.0007
+t=0.0074988591  J_P2=+0.0973  pred 5*dm2/R=-0.1339  ratio=-0.73 | | P0 in=-0.0119 out=-0.0028
+t=0.010003182  J_P2=-0.0788  pred 5*dm2/R=-0.3520  ratio=0.22 | | P0 in=-0.0126 out=+0.0064
+t=0.01250045  J_P2=-0.1928  pred 5*dm2/R=-0.5861  ratio=0.33 | | P0 in=-0.0179 out=+0.0027
+t=0.014997718  J_P2=+0.0985  pred 5*dm2/R=-0.2059  ratio=-0.48 | | P0 in=-0.0135 out=-0.0035
+t=0.017502041  J_P2=-0.0260  pred 5*dm2/R=-0.2938  ratio=0.09 | | P0 in=-0.0148 out=+0.0009
+t=0.019999309  J_P2=-0.1938  pred 5*dm2/R=-0.5481  ratio=0.35 | | P0 in=-0.0200 out=+0.0043
+t=0.022496577  J_P2=+0.0474  pred 5*dm2/R=-0.2538  ratio=-0.19 | | P0 in=-0.0160 out=-0.0018
+t=0.0250009  J_P2=-0.0208  pred 5*dm2/R=-0.2788  ratio=0.07 | | P0 in=-0.0164 out=+0.0023
+== cpExtReplay_Q
+t=0.0024972682  J_P2=+0.4476  pred 5*dm2/R=-0.4408  ratio=-1.02 | | P0 in=+0.0019 out=-0.0712
+ROUGH 2.4973 8.292 2.779 1.763 2.189 3.694 3.695 6.217 6.923
+KRES 2.4973 percell 0.0626 0.0622 0.063 0.177 0.384 0.196 0.180 n 2776
+
+==================== arm A
+== A
+arm A: leiaReplaySLAdvectionCP -mode clean -extension -extSampling cellPoint ; record /leia/leia-amr-rp/studies/slAmr/qvDropOscN80CellRec/oscillatingDroplet3D_00000
+psi at 0.0024972682: differs from the plain replay
+J mean rms |du_ext| 2.823527e-03, mean rms |du| 9.119301e-03, over 708 extend calls
+0 plain +7.341635e-05 arm +7.341635e-05 diff/|m2(0)| +0.0000
+0.00249727 plain -1.473796e-05 arm -1.431962e-05 diff/|m2(0)| +0.0057
+0.00500159 plain -4.320729e-05 arm -4.246664e-05 diff/|m2(0)| +0.0101
+0.00749886 plain +4.663218e-05 arm +4.602506e-05 diff/|m2(0)| -0.0083
+0.0100032 plain +3.010930e-06 arm +2.927238e-06 diff/|m2(0)| -0.0011
+0.0125004 plain -4.379905e-05 arm -4.342091e-05 diff/|m2(0)| +0.0052
+0.0149977 plain +3.223849e-05 arm +3.185098e-05 diff/|m2(0)| -0.0053
+0.017502 plain +1.466239e-05 arm +1.425909e-05 diff/|m2(0)| -0.0055
+0.0199993 plain -3.620935e-05 arm -3.593572e-05 diff/|m2(0)| +0.0037
+0.0224966 plain +2.265197e-05 arm +2.238358e-05 diff/|m2(0)| -0.0037
+0.0250009 plain +1.764565e-05 arm +1.733570e-05 diff/|m2(0)| -0.0042
+# X2 worst |diff|/|m2(0)| = 0.0101 over 11 write times
+== qvDropOscN80CellReplay_clean
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.2744  pred 5*dm2/R=-0.4408  ratio=0.62 | | P0 in=-0.0092 out=+0.0136
+t=0.0050015909  J_P2=-0.2703  pred 5*dm2/R=-0.5831  ratio=0.46 | | P0 in=-0.0162 out=-0.0007
+t=0.0074988591  J_P2=+0.0973  pred 5*dm2/R=-0.1339  ratio=-0.73 | | P0 in=-0.0119 out=-0.0028
+t=0.010003182  J_P2=-0.0788  pred 5*dm2/R=-0.3520  ratio=0.22 | | P0 in=-0.0126 out=+0.0064
+t=0.01250045  J_P2=-0.1928  pred 5*dm2/R=-0.5861  ratio=0.33 | | P0 in=-0.0179 out=+0.0027
+t=0.014997718  J_P2=+0.0985  pred 5*dm2/R=-0.2059  ratio=-0.48 | | P0 in=-0.0135 out=-0.0035
+t=0.017502041  J_P2=-0.0260  pred 5*dm2/R=-0.2938  ratio=0.09 | | P0 in=-0.0148 out=+0.0009
+t=0.019999309  J_P2=-0.1938  pred 5*dm2/R=-0.5481  ratio=0.35 | | P0 in=-0.0200 out=+0.0043
+t=0.022496577  J_P2=+0.0474  pred 5*dm2/R=-0.2538  ratio=-0.19 | | P0 in=-0.0160 out=-0.0018
+t=0.0250009  J_P2=-0.0208  pred 5*dm2/R=-0.2788  ratio=0.07 | | P0 in=-0.0164 out=+0.0023
+== cpExtReplay_A
+t=0.0024972682  J_P2=+0.1493  pred 5*dm2/R=-0.4408  ratio=-0.34 | | P0 in=-0.0013 out=-0.0400
+t=0.0050015909  J_P2=+0.2578  pred 5*dm2/R=-0.5831  ratio=-0.44 | | P0 in=-0.0046 out=-0.0458
+t=0.0074988591  J_P2=+0.0909  pred 5*dm2/R=-0.1339  ratio=-0.68 | | P0 in=-0.0011 out=-0.0481
+t=0.010003182  J_P2=+0.1340  pred 5*dm2/R=-0.3520  ratio=-0.38 | | P0 in=-0.0056 out=-0.0331
+t=0.01250045  J_P2=+0.1823  pred 5*dm2/R=-0.5861  ratio=-0.31 | | P0 in=-0.0089 out=-0.0923
+t=0.014997718  J_P2=+0.0606  pred 5*dm2/R=-0.2059  ratio=-0.29 | | P0 in=-0.0043 out=-0.0819
+t=0.017502041  J_P2=+0.1287  pred 5*dm2/R=-0.2938  ratio=-0.44 | | P0 in=-0.0060 out=-0.0941
+t=0.019999309  J_P2=+0.2818  pred 5*dm2/R=-0.5481  ratio=-0.51 | | P0 in=-0.0103 out=-0.0894
+t=0.022496577  J_P2=+0.0980  pred 5*dm2/R=-0.2538  ratio=-0.39 | | P0 in=-0.0018 out=-0.1145
+t=0.0250009  J_P2=+0.1293  pred 5*dm2/R=-0.2788  ratio=-0.46 | | P0 in=-0.0044 out=-0.1218
+ROUGH 2.4973 2.327 1.537 1.704 2.714 2.556 1.712 1.968 3.680
+KRES 2.4973 percell 0.0664 0.0662 0.060 0.216 0.325 0.231 0.169 n 2716
+ROUGH 5.0016 5.251 2.676 2.907 4.886 3.618 3.305 4.323 11.369
+KRES 5.0016 percell 0.1063 0.1046 0.189 0.345 0.262 0.066 0.139 n 2760
+ROUGH 7.4989 4.450 3.060 3.744 3.658 3.007 2.979 5.185 21.671
+KRES 7.4989 percell 0.0970 0.0959 0.087 0.193 0.209 0.395 0.116 n 2712
+ROUGH 10.0032 3.973 3.325 4.883 5.569 5.593 3.451 5.751 25.475
+KRES 10.0032 percell 0.1427 0.1403 0.153 0.164 0.260 0.256 0.167 n 2768
+
+==================== arm B
+== B
+arm B: leiaReplaySLAdvectionCP -mode clean -extension -extSampling cellPoint -extNormalOnly ; record /leia/leia-amr-rp/studies/slAmr/qvDropOscN80CellRec/oscillatingDroplet3D_00000
+psi at 0.0024972682: differs from the plain replay
+J mean rms |du_ext| 2.528926e-03, mean rms |du| 9.119301e-03, over 708 extend calls
+0 plain +7.341635e-05 arm +7.341635e-05 diff/|m2(0)| +0.0000
+0.00249727 plain -1.473796e-05 arm -1.431671e-05 diff/|m2(0)| +0.0057
+0.00500159 plain -4.320729e-05 arm -4.245959e-05 diff/|m2(0)| +0.0102
+0.00749886 plain +4.663218e-05 arm +4.604937e-05 diff/|m2(0)| -0.0079
+0.0100032 plain +3.010930e-06 arm +2.936731e-06 diff/|m2(0)| -0.0010
+0.0125004 plain -4.379905e-05 arm -4.341122e-05 diff/|m2(0)| +0.0053
+0.0149977 plain +3.223849e-05 arm +3.186860e-05 diff/|m2(0)| -0.0050
+0.017502 plain +1.466239e-05 arm +1.426824e-05 diff/|m2(0)| -0.0054
+0.0199993 plain -3.620935e-05 arm -3.592364e-05 diff/|m2(0)| +0.0039
+0.0224966 plain +2.265197e-05 arm +2.240422e-05 diff/|m2(0)| -0.0034
+0.0250009 plain +1.764565e-05 arm +1.733911e-05 diff/|m2(0)| -0.0042
+# X2 worst |diff|/|m2(0)| = 0.0102 over 11 write times
+== qvDropOscN80CellReplay_clean
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.2744  pred 5*dm2/R=-0.4408  ratio=0.62 | | P0 in=-0.0092 out=+0.0136
+t=0.0050015909  J_P2=-0.2703  pred 5*dm2/R=-0.5831  ratio=0.46 | | P0 in=-0.0162 out=-0.0007
+t=0.0074988591  J_P2=+0.0973  pred 5*dm2/R=-0.1339  ratio=-0.73 | | P0 in=-0.0119 out=-0.0028
+t=0.010003182  J_P2=-0.0788  pred 5*dm2/R=-0.3520  ratio=0.22 | | P0 in=-0.0126 out=+0.0064
+t=0.01250045  J_P2=-0.1928  pred 5*dm2/R=-0.5861  ratio=0.33 | | P0 in=-0.0179 out=+0.0027
+t=0.014997718  J_P2=+0.0985  pred 5*dm2/R=-0.2059  ratio=-0.48 | | P0 in=-0.0135 out=-0.0035
+t=0.017502041  J_P2=-0.0260  pred 5*dm2/R=-0.2938  ratio=0.09 | | P0 in=-0.0148 out=+0.0009
+t=0.019999309  J_P2=-0.1938  pred 5*dm2/R=-0.5481  ratio=0.35 | | P0 in=-0.0200 out=+0.0043
+t=0.022496577  J_P2=+0.0474  pred 5*dm2/R=-0.2538  ratio=-0.19 | | P0 in=-0.0160 out=-0.0018
+t=0.0250009  J_P2=-0.0208  pred 5*dm2/R=-0.2788  ratio=0.07 | | P0 in=-0.0164 out=+0.0023
+== cpExtReplay_B
+t=0.0024972682  J_P2=+0.1446  pred 5*dm2/R=-0.4408  ratio=-0.33 | | P0 in=+0.0044 out=-0.0368
+t=0.0050015909  J_P2=+0.2822  pred 5*dm2/R=-0.5831  ratio=-0.48 | | P0 in=-0.0081 out=-0.0422
+t=0.0074988591  J_P2=+0.0015  pred 5*dm2/R=-0.1339  ratio=-0.01 | | P0 in=+0.0045 out=-0.0239
+t=0.010003182  J_P2=+0.0290  pred 5*dm2/R=-0.3520  ratio=-0.08 | | P0 in=+0.0132 out=-0.0400
+t=0.01250045  J_P2=+0.1721  pred 5*dm2/R=-0.5861  ratio=-0.29 | | P0 in=+0.0009 out=-0.0847
+t=0.014997718  J_P2=-0.0139  pred 5*dm2/R=-0.2059  ratio=0.07 | | P0 in=+0.0001 out=-0.0833
+t=0.017502041  J_P2=+0.0344  pred 5*dm2/R=-0.2938  ratio=-0.12 | | P0 in=-0.0051 out=-0.0749
+t=0.019999309  J_P2=+0.0393  pred 5*dm2/R=-0.5481  ratio=-0.07 | | P0 in=+0.0054 out=-0.1167
+t=0.022496577  J_P2=+0.0192  pred 5*dm2/R=-0.2538  ratio=-0.08 | | P0 in=-0.0067 out=-0.1183
+t=0.0250009  J_P2=+0.0132  pred 5*dm2/R=-0.2788  ratio=-0.05 | | P0 in=-0.0110 out=-0.0986
+ROUGH 2.4973 6.580 2.945 1.713 2.711 2.544 1.708 1.764 2.465
+KRES 2.4973 percell 0.0675 0.0673 0.056 0.209 0.319 0.230 0.186 n 2716
+ROUGH 5.0016 22.688 7.848 3.366 4.903 3.619 3.370 4.658 9.867
+KRES 5.0016 percell 0.1045 0.1030 0.193 0.356 0.265 0.071 0.115 n 2760
+ROUGH 7.4989 25.612 17.473 10.481 6.015 4.385 5.849 10.439 18.998
+KRES 7.4989 percell 0.1210 0.1201 0.051 0.138 0.213 0.475 0.124 n 2712
+ROUGH 10.0032 33.734 20.267 8.407 5.912 6.052 4.670 11.105 24.903
+KRES 10.0032 percell 0.1450 0.1419 0.154 0.174 0.260 0.269 0.143 n 2768
+
+==================== statistics of the extend calls (rms over the faces that the zero set crosses; quarters of 886 calls)
+== Q
+calls 457 mean band cells 27063 mean not converged 2253 max 3870 lost 0
+  quarter 0: rms |du_ext| 4.130e-03  rms |du| 9.758e-03  rms |u| 2.795e-02  ratio ext/raw 0.423  ext/|u| 0.148
+== A
+calls 3544 mean band cells 23924 mean not converged 8607 max 11017 lost 0
+  quarter 0: rms |du_ext| 3.330e-03  rms |du| 1.035e-02  rms |u| 2.661e-02  ratio ext/raw 0.322  ext/|u| 0.125
+  quarter 1: rms |du_ext| 3.478e-03  rms |du| 1.008e-02  rms |u| 1.998e-02  ratio ext/raw 0.345  ext/|u| 0.174
+  quarter 2: rms |du_ext| 3.098e-03  rms |du| 9.175e-03  rms |u| 1.991e-02  ratio ext/raw 0.338  ext/|u| 0.156
+  quarter 3: rms |du_ext| 2.863e-03  rms |du| 7.727e-03  rms |u| 1.478e-02  ratio ext/raw 0.371  ext/|u| 0.194
+== B
+calls 3544 mean band cells 23401 mean not converged 8876 max 12080 lost 0
+  quarter 0: rms |du_ext| 2.279e-03  rms |du| 1.035e-02  rms |u| 2.661e-02  ratio ext/raw 0.220  ext/|u| 0.086
+  quarter 1: rms |du_ext| 1.722e-03  rms |du| 1.008e-02  rms |u| 1.997e-02  ratio ext/raw 0.171  ext/|u| 0.086
+  quarter 2: rms |du_ext| 1.770e-03  rms |du| 9.173e-03  rms |u| 1.991e-02  ratio ext/raw 0.193  ext/|u| 0.089
+  quarter 3: rms |du_ext| 1.241e-03  rms |du| 7.730e-03  rms |u| 1.478e-02  ratio ext/raw 0.161  ext/|u| 0.084
+== Q   step: extended / not converged
+  1: 27552 / 0
+  50: 28352 / 1256
+  100: 28584 / 1424
+  200: 27625 / 1769
+  354: 25883 / 3635
+== A   step: extended / not converged
+  1: 27552 / 0
+  50: 27588 / 240
+  100: 27848 / 928
+  200: 28068 / 840
+  354: 27409 / 1590
+  708: 24821 / 7572
+  1417: 23347 / 9966
+  2126: 22958 / 10371
+  2835: 22739 / 10664
+  3544: 22190 / 10890
+== B   step: extended / not converged
+  1: 27552 / 0
+  50: 27628 / 240
+  100: 27832 / 1148
+  200: 28386 / 984
+  354: 28132 / 1143
+  708: 24164 / 7570
+  1417: 23034 / 10062
+  2126: 22344 / 10664
+  2835: 21690 / 11190
+  3544: 20986 / 12064

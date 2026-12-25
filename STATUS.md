@@ -13613,3 +13613,55 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - FE host: the changed utility is built as a separate binary (`leiaReplaySLAdvectionCP`) in tree
      `leia-amr-eq3`; the binaries of that tree stay as they are. The source of the utility is equal in the
      trees `leia-amr-rp` and `leia-amr-eq3` before the change.
+   - RESULT (MEASURED 2026-12-25, FE host, tree `leia-amr-eq3`, binary `leiaReplaySLAdvectionCP` built from
+     6cd7d0f2, 8 ranks per arm, all arms COMPLETED (Q stopped by its process id after 2.5 ms as planned); table
+     `docs/sl-amr/sl-amr-technical-report/data/tables/sl_cellpoint_extension_replay.txt`).
+     G0 PASSES: linear velocity, relative L2 error 4.6e-15 (A) and 9.8e-15 (B), serial and on 8 ranks, 27672
+       band cells in both, no closest point lost; on 8 ranks 1031 closest points are on another rank. The
+       quadratic velocity has 1.8e-3 (A) and 1.2e-3 (B).
+     Controls HOLD: psi of arm P at 2.5 ms is byte-identical to the plain replay of item 43. Arm Q has J_P2 =
+       +0.4476 at 2.5 ms (item 48: +0.448).
+     X1 FALSIFIED for A and for B, as written. J_P2 at 2.5 ms is +0.1493 (A) and +0.1446 (B) against -0.2744
+       of the plain replay: ratios 0.54 and 0.53, with the opposite sign. The water-side dP0 at 25 ms is
+       -0.0044 (A, ratio 0.27) and -0.0110 (B, ratio 0.67) against -0.0164. The air-side P0 falls in both arms
+       without return: -0.040, -0.033, -0.092, -0.122 (A) and -0.037, -0.040, -0.085, -0.099 (B) at 2.5, 10,
+       12.5, 25 ms (plain: +0.014, +0.006, +0.003, +0.002). J_P2 of A stays between +0.06 and +0.28 to 25 ms;
+       J_P2 of B is below 0.04 from 7.5 ms on, except +0.17 at 12.5 ms.
+     X2 PASSES: m2 within 1.01 % (A) and 1.02 % (B) of |m2(0)| of the plain replay at the 10 write times.
+     C1 FALSIFIED for A and for B: the per-cell curvature residual at 2.5, 5, 7.5, 10 ms is 0.066, 0.106,
+       0.097, 0.143 (A) and 0.068, 0.105, 0.121, 0.145 (B) against 0.070, 0.076, 0.100, 0.075 (P): ratios 0.95,
+       1.39, 0.97, 1.91 and 0.96, 1.37, 1.21, 1.94.
+     J: the mean rms difference of the extended velocity across the zero set until 2.5 ms is 3.90e-3 m/s (Q),
+       2.82e-3 (A), 2.53e-3 (B); the same difference of the velocity before the extension is 9.12e-3. Q has
+       1.38 times A: MY HYPOTHESIS OF ITEM 48 IS FALSIFIED as written (1.5 or less). The per-cell quadratic is
+       not much more two-valued at the interface than an interpolant that is single-valued by construction.
+     MY PREDICTION (A and B pass X1 and X2) IS FALSIFIED in X1.
+   - A DEFECT OF THE INSTRUMENT, FOUND AFTER THE RUN (MEASURED from the logs, command `stats` of the script).
+     The count of candidate band cells WITHOUT a converged closest point on their own quadratic is 0 at step 1
+     and grows: 1590 of 29000 at 2.5 ms (A; 1143 in B; 3635 in Q), 7570 at 5 ms, 10890 (A) and 12064 (B) of
+     33000 at 25 ms. These cells keep their own velocity. From 5 ms on, a quarter to a third of the band is not
+     extended, in a pattern that the read-out does not resolve. The pre-registration did not have this count
+     as a criterion; G0 has zero such cells because its psi is a quadric. Consequences: (1) the read-outs
+     after 2.5 ms (the water-side dP0 at 25 ms, C1 at 5 to 10 ms, the fall of the air-side P0) are properties
+     of a band that is extended in part, and they give NO verdict on a velocity that is constant along the
+     normal. (2) X1 at 2.5 ms was read with 4 to 5.5 % of the band not extended; I cannot show that this
+     share explains a jump of half the plain size with the opposite sign, and I cannot exclude it. (3) The
+     replay of item 48 had the same defect (12 % at 2.5 ms in arm Q); its negative-log line gets this note.
+   - WHAT STANDS (MEASURED). The interface velocity of the recorded run is rough along the interface at the
+     scale of one cell: between the closest points of two face neighbours across the zero set, the sampled
+     velocity differs by 12 to 19 % of the rms velocity of these cells (full vector, quarters of the run) and
+     by 8.4 to 8.9 % for the normal speed only. A velocity that is constant along the normal carries this
+     variation through the whole band. Layer L3 (three cells inside the liquid) has a roughness of 6.6, 22.7,
+     25.6, 33.7 e-3 cells in arm B and 2.3, 5.3, 4.5, 4.0 in arm A at 2.5, 5, 7.5, 10 ms, against 0.7, 1.7,
+     2.6, 3.1 without the extension. HYPOTHESIS: the far band cells find their closest point with an
+     extrapolation of their own quadratic over 3 to 6 cells; neighbours land at different interface cells and
+     take velocities that differ by the grid-scale part, and the cells without a closest point add a second
+     pattern. Not separated here.
+   - ASSESSMENT (2026-12-25). The two arms do not pass, and they do not decide the idea. The construction
+     "every band cell finds its closest point on its own quadratic" is closed (negative log). The extension
+     with ONE interface velocity per interface point needs: (1) the closest point of a far cell from the
+     quadrics of the interface cells, not from its own extrapolated quadratic, with a counter of cells without
+     a closest point that stays at zero; (2) a statement on the grid-scale variation of the interface velocity
+     along the interface, which the extension copies into the band. (2) is a property of the recorded run and
+     may differ in a coupled run where the band is smooth; the replay cannot decide that (item 68, RB).
+     No coupled run was started (the pre-registered order: only on a pass).
