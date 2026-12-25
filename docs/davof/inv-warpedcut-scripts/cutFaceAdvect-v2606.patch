@@ -1,0 +1,54 @@
+--- a/src/transportModels/geometricVoF/cellCuts/cutFace/cutFaceAdvect.C
++++ b/src/transportModels/geometricVoF/cellCuts/cutFace/cutFaceAdvect.C
+@@ -270,6 +270,21 @@
+             scalarField pTimes_tri(3);
+             fPts_tri[0] = mesh_.faceCentres()[faceI];
+             pTimes_tri[0] = ((fPts_tri[0] - x0) & n0)/Un0;
++
++            // Sum of the triangle area magnitudes (larger than magSf on a
++            // non-planar face)
++            scalar magSfSum = 0;
++            for (label pi = 0; pi < nPoints; ++pi)
++            {
++                magSfSum +=
++                    mag
++                    (
++                        0.5
++                       *(fPts[(pi + 1) % nPoints] - fPts_tri[0])
++                       ^(fPts[pi] - fPts_tri[0])
++                    );
++            }
++
+             for (label pi = 0; pi < nPoints; ++pi)
+             {
+                 fPts_tri[1] = fPts[pi];
+@@ -284,7 +299,7 @@
+                        ^(fPts_tri[1] - fPts_tri[0])
+                     );
+ 
+-                const scalar phi_tri = phi*magSf_tri/magSf;
++                const scalar phi_tri = phi*magSf_tri/magSfSum;
+                 dVf +=
+                     phi_tri/magSf_tri
+                    *timeIntegratedArea
+@@ -449,7 +464,8 @@
+         // Note: calcSubFace assumes well-defined 2-point FIIL!!!!
+         // calcSubFace(fPts, -sign(Un0)*pTimes, time);
+         // calcSubFace(fPts, -sign(Un0)*pTimes, time)
+-        calcSubFace(face(identity(pTimes.size())), fPts, pTimes, time);
++        const scalarField signedTimes(-sign(Un0)*pTimes);
++        calcSubFace(face(identity(pTimes.size())), fPts, signedTimes, time);
+         initialArea = mag(subFaceArea());
+         cutPoints(fPts, pTimes, time, FIIL);
+     }
+@@ -461,8 +477,9 @@
+         scalar prevTime = time;
+         const scalar tSmall = max(1e-6*dt, 10*SMALL);
+ 
+-        for (const scalar timeI : order)
++        for (const label oI : order)
+         {
++            const scalar timeI = pTimes[oI];
+             if (timeI > prevTime + tSmall && timeI <= dt)
+             {
+                 sortedTimes.append(timeI);

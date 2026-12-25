@@ -63,11 +63,11 @@ for spec in $SPECS; do
   davofInitFields > log.initFields 2>&1
   if [ -f $S/log.initShear ]; then
     if [ "$init" = sol ]; then davofInitShearFlow3D -solenoidal > log.initShear 2>&1; else davofInitShearFlow3D > log.initShear 2>&1; fi
-    echo "INIT $name $(grep -a 'max |sum_f phi_f|' log.initShear | sed 's/.*max |sum_f phi_f| \/ V \([^,]*\),.*/divMax \1/') $(grep -a 'solenoidal' log.initShear | sed 's/.*max |phi_f - U(x_f) . S_f| //')"
+    echo "INIT $name $(grep -a 'max |sum_f phi_f|' log.initShear | sed 's/.*max |sum_f phi_f| \/ V \([^,]*\),.*/divMax \1/') $(grep -a 'max |phi_f - U' log.initShear | sed 's/.*max |phi_f - U(x_f) . S_f| /maxDiff /; s/[(),]//g')"
   fi
   if [ "$init" = dstd ] || [ "$init" = dsol ]; then
     if [ "$init" = dsol ]; then davofInitDeformationFlow3D -solenoidal > log.initDeformation 2>&1; else davofInitDeformationFlow3D > log.initDeformation 2>&1; fi
-    echo "INIT $name $(grep -a 'max |sum_f phi_f|' log.initDeformation | sed 's/.*max |sum_f phi_f| \/ V \([^,]*\),.*/divMax \1/') $(grep -a 'phi_f from the' log.initDeformation | sed 's/.*max |phi_f - U(x_f) . S_f| /maxDiff /; s/[(),]//g')"
+    echo "INIT $name $(grep -a 'max |sum_f phi_f|' log.initDeformation | sed 's/.*max |sum_f phi_f| \/ V \([^,]*\),.*/divMax \1/') $(grep -a 'max |phi_f - U' log.initDeformation | sed 's/.*max |phi_f - U(x_f) . S_f| /maxDiff /; s/[(),]//g')"
   fi
   if [ -f $S/log.initVortex ]; then davofInitVortex2D > log.initVortex 2>&1; fi
   if [ $np -gt 1 ]; then

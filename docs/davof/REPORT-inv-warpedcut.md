@@ -814,3 +814,210 @@ Prediction PC7 (DERIVED: the patch changes the same three statements as `correct
 perturbed meshes are equal to the runs of `corrected` (job h3) in every printed digit of E_shape, E_mass, E_bound
 and in all bounding lines. The hexahedral run is equal to the stored run. If a run is not equal, the patch file is
 not handed over before the cause is known.
+
+## Results of Addendum C (2026-12-25)
+
+All numbers are in section 8 of `REPORT-inv-warpedcut-tables.md` (generated). Jobs: 59774872 (build), 59775064,
+59775065, 59775066 (h1, h2, h3: gates GA, GB, GC), 59775481 (patch build), 59775537, 59775538, 59776742 (s1, s2,
+s3: side question), 59775539 (d1: gate GD), 59776743 (p1: patch check). All COMPLETED. No timing claim is made in
+this addendum.
+
+### R10. The code
+
+Three commits hold the code. They apply in this order with `git cherry-pick -x` on `origin/davof-iso-locate`
+(d23536e4) without a conflict, and the tree that results is equal to this branch in `src`,
+`applications/utilities` and `applications/solvers` (MEASURED in a temporary worktree of this clone, which was
+removed afterwards).
+
+1. b906bd22: keys `cellCut openfoam|fan`, `positioningExitDiag`, `positioningScanCells`, `advectDiag`, option
+   `davofInitShearFlow3D -solenoidal`.
+2. 16f42b16: key `isoFluxIntegration openfoam|corrected`.
+3. 1bc8a266: utility `davofInitDeformationFlow3D` with the option `-solenoidal`.
+
+The library of this clone, md5 ef9ede00, was built from the committed tree 1bc8a266 (job 59774872, no warning).
+
+**`isoFluxIntegration openfoam|corrected`** is read from the solver dictionary of the volume fraction
+(`system/fvSolution`, `solvers."alpha.water.*"`) where `isoAdvectorScheme` is constructed. Default `openfoam`.
+It acts on every reconstruction that is advected by `isoAdvectorScheme` (plicRDF and every DAVOF row). The name
+differs from the one the brief suggests because `fluxIntegration prism|sweptFaceCells` is already read from the
+same dictionary by `davofSweptAdvection` and every case of the matrix carries it.
+
+Route (DERIVED from the headers of OpenFOAM v2606): `isoAdvection` holds a private `cutFaceAdvect advectFace_`
+and calls `advectFace_.timeIntegratedFaceFlux` from the private, non-virtual `timeIntegratedFlux()`. Neither can
+be replaced by a derived class. `isoAdvection::advect<SpType, SuType>` is a public member template. leia defines
+the explicit specialisation `isoAdvection::advect<davofCorrectedFlux, davofCorrectedFlux>`, which is a member of
+`isoAdvection` and reaches its private data. Its body is a copy of `advect` (isoAdvectionTemplates.C lines 429 to
+515) and of `timeIntegratedFlux` (isoAdvection.C lines 241 to 421) in which `advectFace_` is replaced by a
+`davofCutFaceAdvect`. `davofCutFaceAdvect` is derived from `cutFaceAdvect`. Its `timeIntegratedFaceFlux` computes
+the arrival times and the number of direction changes as OpenFOAM does (cutFaceAdvect.C lines 227 to 260). A face
+with more than two changes goes to the triangle path with the three corrected statements (copy of lines 266 to
+299 and 381 to 517). Every other face is handed to `cutFaceAdvect::timeIntegratedFaceFlux` unchanged. About 270
+lines of OpenFOAM are copied in place of the 1670 lines of the two classes. With `advectDiag true` the line
+`FLUXINT triangleFaces <n>` prints the number of faces on the triangle path since the start of the run.
+
+### R11. Gates GA, GB, GC (MEASURED, tables 8.1 to 8.3)
+
+- GA: key absent and `isoFluxIntegration openfoam` are equal to the main binaries (library dbf0bdea) in E_shape,
+  E_mass, E_bound (17 digits) and in min(alpha) and max(alpha) - 1 of every step, in 20 of 20 runs (S3_N32
+  hexahedral, M2_S3_pert_N32, M3_S3_poly_N32 on 1 rank, D_N64 and M1_2D_N64 on 8 ranks, KCXL and PLIC6). The 10
+  runs with the main binaries are equal to the stored runs.
+- GB: `corrected` on the planar-faced cases (S3_N32 hexahedral, M3_S3_poly_N32, D_N64, M1_2D_N64, both rows) is
+  equal to the main run in 8 of 8 runs. The count of triangle faces is 0 in all 8.
+- GC: `corrected` is equal to the test instrument with WC_TRIFIX=11 in 9 of 9 runs (M2_S3_pert_N32 and
+  M2_D_pert_N32 on 1 rank, M2_S3_pert_N64 on 8 ranks, KCXL, KCXL with `cellCut fan`, PLIC6), in E_shape, E_mass,
+  E_bound and in every bounding line.
+
+### R12. Side question: the residue on M2_S3_pert_N64 (MEASURED, table 8.4)
+
+The residue is not an effect of the processor patches.
+
+- KCXL with `corrected` and the point-wise phi: max(alpha) - 1 over the run is 3.1194e-06 on 1 rank, 3.11372e-06
+  on 2, 3.14463e-06 on 4 and 3.14441e-06 on 8 ranks. In each run it is one cell step and 3 faces.
+- PLIC6 with `corrected` and the point-wise phi: 2.78142e-03 on 1 rank (32404 cell steps above 1 in 115 steps),
+  9.34808e-14 on 2 ranks, 2.98583e-04 on 4 ranks, 9.15798e-06 on 8 ranks. The value on 1 rank is the largest.
+  The first cell above 1 on 1 rank appears at step 57: one cell that was not full before, with a negative sum
+  of phi_f, 2.7814e-03 above 1 after the six bounding passes, and no face above phi_f dt in that step. The faces
+  above phi_f dt of the later steps follow it (redistribution by the bounding).
+- The function `cutFaceAdvect::timeIntegratedFaceFlux` does not produce it: in the stored runs of the test
+  instrument with WC_TRIFIX=11 (8 ranks) no face of 5.6e6 on the path of the whole face and of 31415 on the
+  triangle path returns a volume outside the interval between 0 and phi_f dt by more than 1e-10 relative, in all
+  three rows.
+- The overload `timeIntegratedFaceFlux(faceI, times, ...)` (cutFaceAdvect.C lines 334 to 378) has no caller in
+  `src` of OpenFOAM v2606.
+- The divergence of phi is not needed (job s3, `davofInitShearFlow3D -solenoidal`, max |sum_f phi_f|/V_k =
+  6.2e-13, with `corrected`): PLIC6 has 1.29125e-06 on 1 rank (34 cell steps), 1.3664e-05 on 4 ranks (666 cell
+  steps), 9.51292e-05 on 8 ranks (3 cell steps). KCXL with `cellCut fan` has 5.07943e-07 on 8 ranks (one cell
+  step). KCXL has 8.88178e-16 on 1 and on 8 ranks. H-C2 is refuted for PLIC6 and for the fan row. For KCXL two
+  runs without an event do not show that the event cannot occur, since the runs with the point-wise phi had one
+  event each.
+- min(alpha) lies between -3.5e-06 and -2.1e-05 in all these runs. The stored runs on the hexahedral mesh of the
+  same resolution and Courant number show the same size: S3_N64 at Co 0.5, PLIC6 -1.43464e-05 (2, 4 and 8
+  ranks), KCXL -1.75069e-05 with max(alpha) - 1 = 6.68771e-06 (8 ranks). The undershoot and the overshoot of
+  KCXL are therefore not a property of the non-planar faces. The overshoot of PLIC6 on the perturbed mesh has no
+  counterpart on the hexahedral mesh (1.11e-15).
+
+What is excluded: the processor patches (`syncProcPatches`, `boundFlux` at a processor patch), the face flux
+function and its unused overload, the divergence of phi. What is left (HYPOTHESIS, not tested): face volumes that
+are each inside their interval overfill a cell, and the bounding of `limitFluxes` and `boundFlux` with
+`nAlphaBounds 6` does not remove the excess of that cell. The three jobs of this question are spent.
+
+Consequence for the round of the main session (DERIVED from the above): on M2_S3_pert_N64 the value max(alpha) - 1
+of PLIC6 with `corrected` changes by ten orders of magnitude with the rank count (9.3e-14 to 2.8e-03 with the
+point-wise phi, 1.3e-06 to 9.5e-05 with the solenoidal phi). One run per row does not characterise it. E_bound at
+the end is at most 2.5e-09 in all of them.
+
+### R13. Gate GD: `davofInitDeformationFlow3D` (MEASURED, table 8.5)
+
+- Hexahedral mesh, `-solenoidal` against U(x_f) . S_f: max |phi_f - U(x_f) . S_f| / max |phi_f| is 3.21896e-03
+  at N32 and 8.03578e-04 at N64 (factor 4.006). PC3 holds (pi^2 h^2/3 = 3.213e-03 at N32). On the perturbed mesh
+  the ratio is 4.81216e-03 at N32 and 2.50820e-03 at N64 (factor 1.92, not predicted).
+- max |sum_f phi_f|/V_k with `-solenoidal`: 9.9e-14 (D_N32), 4.5e-13 (D_N64), 1.5e-13 (M2_D_pert_N32), 6.9e-13
+  (M2_D_pert_N64). Without the option it is 3.9e-14 on D_N32 and 0.496 on M2_D_pert_N32.
+- E_mass with `-solenoidal` is between 1.4e-16 and 5.4e-16 in all 14 runs (two hexahedral, twelve perturbed). PC5
+  holds. The stored runs with the point-wise phi have 7.58e-06 (KCXL) and 9.03e-06 (PLIC6) at N32, 1.55e-06 and
+  2.09e-06 at N64.
+- With `-solenoidal` and `isoFluxIntegration openfoam` the overshoot stays: max(alpha) - 1 is 1.67651e-03 (KCXL
+  and fan) and 9.28117e-03 (PLIC6) at N32, 9.21298e-03, 5.26354e-03 and 7.45201e-03 at N64, and E_bound at N64 is
+  4.31e-03, 3.36e-03 and 1.78e-03. With `corrected` max(alpha) - 1 is at most 6.7e-16 in all six runs (N32 on 1
+  rank, N64 on 8 ranks), no face is above phi_f dt and no cell step is above 1. PC6 holds. The solenoidal phi
+  removes the mass error and the corrected flux integration removes the overshoot. Neither does the work of the
+  other.
+- E_shape with both corrections against the stored run of the same row: M2_D_pert_N32 KCXL 6.75074e-03 (ratio
+  1.0037), PLIC6 7.96050e-03 (0.9964), fan 6.74181e-03. M2_D_pert_N64 KCXL 2.18815e-03 (0.9853), PLIC6
+  3.11607e-03 (0.9928), fan 2.14659e-03.
+
+The two criteria on D_N32 failed as posed.
+
+- Criterion (i), the utility without the option against the stored run with `setFlow`, equal in 8 digits: not
+  met. E_shape is 6.67974e-03 against 6.61999e-03 (ratio 1.0090). The lines "t = ..., sum(alpha*V) = ..." of the
+  two solver logs are equal in every printed digit for the first 32 of 480 steps and differ in the last digit at
+  step 33. The numbers of interface cells are equal for the first 341 reconstructions. E_shape at the write times
+  0.75, 1.5 and 2.25 agrees in 11 or more digits. The same holds on M2_D_pert_N32 (first difference at step 33,
+  E_shape 6.75964e-03 against 6.72608e-03, E_mass 8.92e-06 against 7.58e-06). The two routes therefore apply the
+  same flux up to round-off, and the end value of this case amplifies a difference of round-off size to 0.5 to
+  0.9 % of E_shape (MEASURED). The cause of the round-off difference is the time factor, which `setFlow` takes
+  from a `Function1` and the solver computes as cos(pi (t + dt/2)/T) (HYPOTHESIS, not checked statement by
+  statement). The criterion was badly posed: a case with this sensitivity cannot be equal in 8 digits after 480
+  steps.
+- PC4, `-solenoidal` inside the rank band of the stored KCXL runs (6.56623e-03 to 6.62669e-03): not met. E_shape
+  is 6.47891e-03, which is 1.33 % below the lower end. The run without the option lies 0.80 % above the upper
+  end, with a flux that is equal to the stored one up to round-off. The band of the rank counts (0.9 % wide)
+  therefore understates the sensitivity of this case, and a distance of 1.33 % cannot be told from it with one
+  run. On D_N64 (8 ranks) E_shape is 2.10274e-03 against the stored 2.05579e-03 (ratio 1.0228). A rank band at
+  N64 is not known to me. The decision is the main session's.
+
+Recipe for a case of `isoDeformation3D` (the template is not changed by this branch): remove the dictionary
+`setFlow` from `system/fvSolution`, add `spirallingFlow 3;` to the dictionary `isoAdvector`, run
+`davofInitDeformationFlow3D -solenoidal` after `davofInitFields` and before `decomposePar`. The solver then
+multiplies the phi and U of the utility by cos(pi (t + dt/2)/T), as it does for the shear cases.
+
+`davofInitVortex2D` has no such option and needs none (DERIVED from its source, lines 93 to 103): its phi_f is
+already the difference of the stream function around the face, which is divergence-free on every mesh that is
+extruded along y.
+
+### R14. The patch for the upstream report (MEASURED, table 8.6)
+
+`docs/davof/inv-warpedcut-scripts/cutFaceAdvect-v2606.patch` is a unified diff of
+`src/transportModels/geometricVoF/cellCuts/cutFace/cutFaceAdvect.C` against OpenFOAM-v2606 (md5 of the installed
+file 6a10303db2f92ecc0186d857f986ebdf, 999 lines), to be applied with `patch -p1` in the OpenFOAM directory. It
+has four hunks, 18 added and 3 removed lines. The three statements are lines 287, 452 and 464. The fourth hunk
+(after line 272) computes the sum of the triangle magnitudes that the corrected line 287 divides by. Applied to
+the installed file with patch(1) it gives the file that was compiled (round trip equal). The patched file,
+compiled alone and loaded with LD_PRELOAD (md5 53ceeba3), gives the results of `isoFluxIntegration corrected` in
+every printed digit in 4 of 4 runs on the perturbed meshes and the stored result on the hexahedral mesh. PC7
+holds.
+
+Smallest reproduction: plicRDF of OpenFOAM v2606 with `nAlphaBounds 6`, 3D shear flow, M2_S3_pert_N32 (32768
+cells), 1 rank, 288 steps, Co 0.5. As it is: max(alpha) - 1 = 2.46065e-03, E_bound 6.78837e-04, E_mass
+2.20905e-06, E_shape 4.55336e-03. With the patch: max(alpha) - 1 = 4.44089e-16, E_bound 6.62408e-14, E_mass
+2.20838e-06, E_shape 4.54867e-03, min(alpha) -5.41619e-07.
+
+### R15. Verdicts on the predictions of Addendum C
+
+| prediction | verdict |
+|---|---|
+| PC1 (triangle faces 0 on planar-faced cases) | holds, 8 of 8 |
+| PC2 (`corrected` equals instrument mode 11) | holds, 9 of 9 |
+| H-C1 (residue absent on 1 rank) | refuted |
+| PC3 (ratio 1e-3 to 4e-3 at N32, factor 4.0 +- 0.2 to N64) | holds (3.219e-03, factor 4.006) |
+| GD criterion (i) (utility without option equal to `setFlow` in 8 digits) | not met, badly posed |
+| PC4 (`-solenoidal` inside the rank band on D_N32) | not met (1.33 % below the band) |
+| PC5 (E_mass below 1e-10 with `-solenoidal`) | holds, at most 5.4e-16 in 14 runs |
+| PC6 (overshoot stays with `openfoam`, below 1e-12 with `corrected`) | holds |
+| H-C2 (the residue needs the divergence of phi) | refuted for PLIC6 and the fan row, not contradicted in two KCXL runs |
+| PC7 (the patch equals `corrected`) | holds, 5 of 5 |
+
+### R16. Unclosed points after Addendum C
+
+1. The overshoot of PLIC6 on M2_S3_pert_N64 with the corrected flux integration (1.3e-06 to 2.8e-03 depending on
+   the rank count and on phi) is not located. Excluded: processor patches, the face flux function, the divergence
+   of phi. Not tested: which cell `boundFlux` leaves above 1 and why.
+2. The undershoots at N64 and Co 0.5 (min(alpha) -3.5e-06 to -2.1e-05 in all rows) have the size of the stored
+   hexahedral runs. They are not examined.
+3. KCXL with `cellCut fan`: one cell step 5.1e-07 above 1 on M2_S3_pert_N64 with both corrections. The points of
+   R8 on the fan row stay (4 to 9 % fewer planes, rank dependence not measured).
+4. D_N32 amplifies round-off to 0.5 to 0.9 % of E_shape at the end. Comparisons of rows on this case below 1 %
+   are not resolved by one run. The value with `-solenoidal` lies 1.33 % below the rank band of the stored runs.
+5. E_mass with the point-wise phi on M2_D_pert_N32 differs by 18 % between two runs whose fluxes are equal up to
+   round-off (7.58e-06 and 8.92e-06).
+6. The case template `isoDeformation3D` and the workflow are not changed. The recipe is in R13.
+7. The corrected path is a copy of `advect` and `timeIntegratedFlux` of OpenFOAM v2606. After a change of the
+   OpenFOAM version the copy has to be compared with the new source. It is copied whole and is tested on static
+   meshes only.
+8. The count of triangle faces is 0 on M3_S3_poly_N32 in both rows. Polyhedral meshes at other resolutions are
+   not run.
+9. Carried from R8 without change: the class endFull is an upper bound, the predictor's scalar face fraction on
+   non-planar faces, no plane-translation case on a perturbed mesh, the development line of OpenFOAM is not
+   checked for the three statements, the positioning on OpenFOAM's cut is not made robust, more exits at maxIter
+   of KCXL with the corrected flux.
+
+### R17. Errors of my own in the code task
+
+- The key is `isoFluxIntegration`, not `fluxIntegration` as the brief suggests (collision, see R10).
+- Criterion (i) of GD was badly posed, PC4 was wrong, H-C1 and H-C2 were refuted (R13, R12).
+- Section C.8 was pre-registered after the jobs s1 and s2 had been read. It says so.
+- The line INIT of `cg.sbatch` printed the header line of the utility in place of the difference of the fluxes in
+  the runs with `-solenoidal` of the jobs d1 and s3. The tables read the logs of the utility. The script is
+  corrected.
+- The copy of `cg.sbatch` committed with the pre-registration (9f032831) had no variable PRELOAD. It was added
+  before job p1 (5f6be368).
