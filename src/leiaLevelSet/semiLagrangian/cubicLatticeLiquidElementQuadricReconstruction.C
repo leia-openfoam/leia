@@ -7,6 +7,8 @@ License
 #include "addToRunTimeSelectionTable.H"
 #include "IOdictionary.H"
 #include "scalarMatrices.H"
+#include "zeroGradientFvPatchFields.H"
+#include "DynamicList.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -52,11 +54,12 @@ cubicLatticeLiquidElementQuadricReconstruction(const fvMesh& mesh)
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-bool Foam::cubicLatticeLiquidElementQuadricReconstruction::cellElement
+bool Foam::cubicLatticeLiquidElementQuadricReconstruction::heavyQuadric
 (
     const label c,
-    vector& y,
-    vector& n
+    scalar& Fc,
+    vector& b0,
+    symmTensor& Hq
 ) const
 {
     FixedList<scalar, 27> v;
@@ -67,7 +70,7 @@ bool Foam::cubicLatticeLiquidElementQuadricReconstruction::cellElement
 
     FixedList<scalar, 125> F;
     if (!block125(c, F)) { return false; }
-    const scalar Fc = F[62];
+    Fc = F[62];
     if (heavySign_*Fc <= 0) { return false; }
 
     const tensor& L = cellLattice(c);
@@ -113,10 +116,25 @@ bool Foam::cubicLatticeLiquidElementQuadricReconstruction::cellElement
         M(a, a) += 1e-12*trA/9;
     }
     LUsolve(M, q);
-    const vector b0(q[0], q[1], q[2]);
-    const symmTensor Hq(q[3], q[6], q[7], q[4], q[8], q[5]);
-    if (!(mag(b0) > VSMALL)) { return false; }
+    b0 = vector(q[0], q[1], q[2]);
+    Hq = symmTensor(q[3], q[6], q[7], q[4], q[8], q[5]);
+    return mag(b0) > VSMALL;
+}
 
+
+bool Foam::cubicLatticeLiquidElementQuadricReconstruction::cellElement
+(
+    const label c,
+    vector& y,
+    vector& n
+) const
+{
+    scalar Fc = 0;
+    vector b0(Zero);
+    symmTensor Hq(Zero);
+    if (!heavyQuadric(c, Fc, b0, Hq)) { return false; }
+    const tensor& L = cellLattice(c);
+    const tensor Lh(L/mag(L.x()));
     vector yf(Zero);
     if (!closestPoint(Fc, b0, Hq, vector::zero, yf)) { return false; }
     const vector xi(yf & inv(Lh));
@@ -126,6 +144,101 @@ bool Foam::cubicLatticeLiquidElementQuadricReconstruction::cellElement
     y = yf;
     n = gf/mag(gf);
     return true;
+}
+
+
+Foam::label
+Foam::cubicLatticeLiquidElementQuadricReconstruction::extendLightSide
+(
+    volScalarField& psi,
+    const label nLayers
+) const
+{
+    auto makeT = [&](const word& name)
+    {
+        return volTensorField
+        (
+            IOobject
+            (
+                name, mesh_.time().timeName(), mesh_,
+                IOobject::NO_READ, IOobject::NO_WRITE, false
+            ),
+            mesh_,
+            dimensionedTensor(dimless, Zero),
+            zeroGradientFvPatchTensorField::typeName
+        );
+    };
+    // q0 = (a, bx, by, bz, Hxx, Hyy, Hzz, Hxy, Hxz), q1 = (Hyz, set, 0 ...)
+    volTensorField q0(makeT("slHeavySideQ0")), q1(makeT("slHeavySideQ1"));
+    tensorField& p0 = q0.primitiveFieldRef();
+    tensorField& p1 = q1.primitiveFieldRef();
+    scalarField& psiIn = psi.primitiveFieldRef();
+    if (mesh_.nGeometricD() != 3) { return 0; }
+
+    forAll(psiIn, c)
+    {
+        scalar Fc = 0;
+        vector b0(Zero);
+        symmTensor Hq(Zero);
+        if (!heavyQuadric(c, Fc, b0, Hq)) { continue; }
+        p0[c] = tensor(Fc, b0.x(), b0.y(), b0.z(), Hq.xx(), Hq.yy(), Hq.zz(), Hq.xy(), Hq.xz());
+        p1[c] = tensor(Hq.yz(), 1, 0, 0, 0, 0, 0, 0, 0);
+    }
+
+    label nSet = 0;
+    List<List<tensor>> st0, st1;
+    for (label layer = 0; layer < nLayers; ++layer)
+    {
+        q0.correctBoundaryConditions();
+        q1.correctBoundaryConditions();
+        stencil_.collectData(q0, st0);
+        stencil_.collectData(q1, st1);
+        DynamicList<label> cells;
+        DynamicList<tensor> n0, n1;
+        forAll(psiIn, g)
+        {
+            if (heavySign_*psiIn[g] > 0 || p1[g].xy() > 0.5) { continue; }
+            const tensor& L = cellLattice(g);
+            const scalar h = mag(L.x());
+            const label n = stencilSize(g);
+            if (h < VSMALL || n < 2) { continue; }
+            const label Lg = cellLevelOf(g);
+            const point xg = mesh_.C()[g];
+            scalar best = GREAT;
+            label rBest = -1;
+            vector DBest(Zero);
+            for (label i = 1; i < n; ++i)
+            {
+                if (stencilIsBoundaryFace(g, i)) { continue; }
+                if (label(stencilLevel(g, i) + 0.5) != Lg) { continue; }
+                const label r = rawEntry(g, i);
+                if (st1[g][r].xy() < 0.5) { continue; }
+                const vector D((stencilC(g, i) - xg)/h);
+                const scalar d2 = magSqr(D);
+                if (d2 < best*(1 - 1e-9)) { best = d2; rBest = r; DBest = D; }
+            }
+            if (rBest < 0) { continue; }
+            const tensor& a0t = st0[g][rBest];
+            const tensor& a1t = st1[g][rBest];
+            const vector b0(a0t.xy(), a0t.xz(), a0t.yx());
+            const symmTensor Hq(a0t.yy(), a0t.zy(), a0t.zz(), a0t.yz(), a1t.xx(), a0t.zx());
+            const vector y(-DBest);                 // the centre of g about the donor
+            const scalar aNew = a0t.xx() + (b0 & y) + 0.5*(y & (Hq & y));
+            const vector bNew(b0 + (Hq & y));
+            cells.append(g);
+            n0.append(tensor(aNew, bNew.x(), bNew.y(), bNew.z(), Hq.xx(), Hq.yy(), Hq.zz(), Hq.xy(), Hq.xz()));
+            n1.append(tensor(Hq.yz(), 1, 0, 0, 0, 0, 0, 0, 0));
+        }
+        forAll(cells, k)
+        {
+            const label g = cells[k];
+            p0[g] = n0[k]; p1[g] = n1[k];
+            psiIn[g] = n0[k].xx();
+        }
+        nSet += cells.size();
+    }
+    psi.correctBoundaryConditions();
+    return nSet;
 }
 
 

@@ -42,6 +42,10 @@ if [ -n "${GEOM_FIT:-}" ]; then   # item 67: the geometry fit (a second reconstr
     foamDictionary -entry levelSet.geometryFit.type -set "$GEOM_FIT" system/fvSolution > /dev/null
     echo "geometry fit: $(foamDictionary -entry levelSet.geometryFit.type -value system/fvSolution)"
 fi
+if [ -n "${SL_SOURCE:-}" ]; then  # item 67: the source model of the semi-Lagrangian step
+    foamDictionary -entry levelSet.semiLagrangian.source -set "{ type $SL_SOURCE; }" system/fvSolution > /dev/null
+    echo "SL source: $(foamDictionary -entry levelSet.semiLagrangian.source.type -value system/fvSolution)"
+fi
 if [ -n "${FACE_CURV_SRC:-}" ]; then
     for e in levelSet.surfaceTensionForce.faceCurvatureSource surfaceTensionForce.faceCurvatureSource; do
         foamDictionary -entry $e -value system/fvSolution > /dev/null 2>&1 && \

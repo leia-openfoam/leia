@@ -12832,4 +12832,29 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      L1 stationary droplet, plain per-cell delivery: the criteria of E1. L2 oscillating droplet, plain delivery:
      the criteria of E2. L3 oscillating droplet with the cut-cell delivery (its flag still comes from the
      two-sided fit), reported. FALSIFIED as before by growth at rest or growing kinetic-energy peaks.
+   L1, L2, L3 RESULT (MEASURED 2026-12-25, tree leia-amr-eq): L2 FAILS. With heavy-side elements and the plain
+   delivery the oscillating droplet tracks the per-cell run to 0.85 ms (kinetic energy 1.028e-9 against 1.041e-9 J
+   at step 121) and is destroyed after 1.0 ms (max|U| 3.9 m/s at step 161). L1: at rest max|U| stays between
+   4e-7 and 1.3e-6 m/s over 2.0 ms (l2 4.8e-9 to 1.3e-8, slowly rising; stopped by me). L3 ran at 55 s per step on
+   shared cores and was stopped; no read-out. Decomposition check: 18 ranks against 5 ranks, 64 steps, the kinetic
+   energy equal to 9 digits.
+   - Why L2 fails (MEASURED, replica on its states with psi): the curvature from the heavy-side elements stays
+     sane until 0.85 ms (kappa R between 1.82 and 2.38), but the level set on the gas side is destroyed long
+     before: the two-sided per-cell values of the gas-side support cells range from -5.0 to 18.1 at 0.71 ms and
+     from -7.3 to 25.0 at 0.99 ms (1 %, 50 %, 99 %: -2.0, 1.92, 6.7 at 0.71 ms; heavy side 1.58, 1.96, 2.44). The
+     gas-side level set still enters the phase indicator and the transport fit. HYPOTHESIS: in the per-cell loop
+     the sensitivity of the curvature to the gas-side profile is what holds that profile, and the capillary sink
+     is its price; a curvature that does not read the gas side leaves the loop gas velocity -> gas-side psi ->
+     phase indicator -> force without a restoring part.
+   - NEXT ARM, PRE-REGISTERED (2026-12-25): the continuation of psi from the heavy side. Source model
+     `heavySideExtension` (`slHeavySideExtensionSource`; after the characteristic step psi of the light-side cells
+     within 3 stencil layers becomes the value of the heavy-side quadric of the nearest heavy-side cell; the heavy
+     side keeps its transported values; needs geometryFit `cubicLatticeLiquidElementQuadric`). The gas side then
+     carries no information of its own, so no kink can form and nothing of the gas side feeds the phase indicator.
+     It replaces transported values, so it is a decision for the supervisor before it can be a method (CLAUDE.md
+     "No filtering in the production method" names reinitialisation; this model does not move the zero set seen
+     from the heavy side and has no coefficient, layers = 3 from the stencils).
+     H1 stationary droplet: the criteria of E1. H2 oscillating droplet with the budget: the criteria of E2, and the
+     volume error at or below the per-cell 2.45e-3 (the continuation must not move the interface). FALSIFIED by
+     growth at rest, by growing kinetic-energy peaks, or by a volume error above 1e-2.
 

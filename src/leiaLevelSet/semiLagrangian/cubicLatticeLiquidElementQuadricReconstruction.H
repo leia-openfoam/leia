@@ -51,6 +51,11 @@ class cubicLatticeLiquidElementQuadricReconstruction
 
 protected:
 
+    //- The heavy-side quadric of cell c about its centre, in the global axes
+    //  and in units of h: Q(y) = Fc + b0.y + y.Hq.y/2. False if c is not a
+    //  heavy-side cell whose 27 data change sign, or the fit fails.
+    bool heavyQuadric(const label c, scalar& Fc, vector& b0, symmTensor& Hq) const;
+
     virtual bool cellElement(const label c, vector& y, vector& n) const override;
 
 public:
@@ -60,6 +65,14 @@ public:
     explicit cubicLatticeLiquidElementQuadricReconstruction(const fvMesh& mesh);
 
     virtual ~cubicLatticeLiquidElementQuadricReconstruction() = default;
+
+    //- CONTINUATION of the heavy side (slHeavySideExtensionSource): psi of the
+    //  light-side cells within nLayers stencil layers of a heavy-side cell
+    //  with a quadric is replaced by the value of the heavy-side quadric of
+    //  the nearest such cell (layer by layer; a cell of layer k takes the
+    //  quadric that its nearest set neighbour carries). update(psi) must have
+    //  run on the same psi. Returns the number of cells set (this rank).
+    label extendLightSide(volScalarField& psi, const label nLayers) const;
 };
 
 } // End namespace Foam
