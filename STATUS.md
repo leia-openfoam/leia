@@ -12754,6 +12754,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    of 8 Lamb rates; the EXPECTED shrinking of the smooth part is FALSIFIED (-42 to -40). The stationary gate C1 of
    the delivery `cutCellFootPointEvaluatedFace` completed 198 steps; the oscillating screen C2 runs and is read as a
    control of the open-loop prediction (a source).
+   C2 RESULT, the cut-cell choice in the closed loop (MEASURED 2026-12-25, FE host, tree leia-amr-rd, uniform N = 80,
+   6 ranks, 3544 steps COMPLETED, budget from the stored states; `ke_split_eval.py`, six half periods 1.975 to
+   23.562 ms; per-cell values in brackets, 2.257 to 21.728 ms): NOT a remedy, as pre-registered (the peaks grow).
+   - The oscillation GROWS: kinetic energy at the zero crossings of eps 4.19, 7.44, 12.10, 14.76, 14.02, 16.56,
+     10.41 e-9 J (2.92, 2.19, 1.80, 1.55, 1.24, 1.05); total rate -11.5 1/s (+27.2).
+   - Capillary + pressure -74.7 1/s (+10.7): the face-flux part -125.2 (+6.9), of it the smooth part l <= 4 -28.8
+     (-3.7) and the rest -96.4 (+10.6); cell velocity minus face flux +50.5 (+3.8). Viscous +27.3 (+11.9),
+     convective +31.6 (+4.7).
+   - Curvature response: stiffness ca = 5.32, +33 % (4.74, +19 %); cv = -3.8e-4 s (-3.9e-5); grid-scale rms
+     kRms R = 0.289 (0.046). Period -12.9 % (-4.4 %). Largest volume error 9.5e-3 (2.5e-3). max|U| 0.1 to 1.2 m/s
+     (0.03 to 0.08).
+   - What the open loop predicted and what it did not: the sign, the stiffness error (+31 % predicted, +33 %
+     measured) and the lag (cv -5.8e-4 s predicted, -3.8e-4 measured; smooth part -40.0 predicted, -28.8 measured)
+     hold in the closed loop. The grid-scale part does not (+1.6 predicted, -96.4 measured): it forms only when the
+     delivery acts on its own states.
 
 67. **The phase of the level sets off the interface, and the element quadric: MEASURED and PRE-REGISTERED** (2026-12-24,
    night run of item 66).
@@ -12912,4 +12927,51 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      error is below 2 % in size; P3 capillary + pressure is ABOVE the per-cell +10.7 1/s and the total rate above
      26.9 1/s. If capillary + pressure falls below +5 1/s instead, the open-loop decomposition does not predict the
      closed loop and this pair is a candidate. Volume error reported (limit 1e-2).
-
+   LAST ARM RESULT (MEASURED 2026-12-25, tree leia-amr-eq, uniform N = 80; oscillating 18 ranks `oscN80CellHX`,
+   stationary 6 ranks `statN80CellHX`; per-cell values in brackets): FAILS.
+   - P1 FAILS. The oscillating run DIVERGED at step 1830 (12.86 ms). Kinetic-energy peaks 3.04, 2.66, 2.87 e-9 J at
+     2.14, 6.12, 10.50 ms (2.97, 2.19, 1.81 at 2.10, 6.00, 10.07 ms): the third peak rises. max|U| is 0.2 to 0.9 m/s
+     until 8 ms (0.05 to 0.08), then 1.2, 4.3 and 124 m/s at 8.5, 9.5 and 12.5 ms. Volume error 1.1e-3, 2.0e-3,
+     6.2e-3, 1.35e-2 at 2, 6, 8, 10 ms (3.3e-4, 5.9e-4, 1.4e-3, 1.35e-3); the limit 1e-2 is passed at 9.3 ms.
+   - The budget of the first half period between zero crossings of eps, before the run is lost (2.116 to 6.208 ms;
+     per cell 2.257 to 6.067 ms; rates in 1/s): total 16.7 (38.2). Capillary + pressure -31.9 (+21.3): face-flux
+     part -46.6 (+17.3), of it the smooth part -4.2 (+1.7) and the rest -42.4 (+15.6); cell velocity minus face flux
+     +14.8 (+4.0). Viscous +33.3 (+11.1), convective +15.2 (+5.4). Dissipation in the interface cells 36.5 (4.4);
+     viscous work in the air within 1.3 R 20.4 (0.4). Curvature response: ca = 3.65, -9 % (4.42, +11 %); cv =
+     +1.8e-5 s (+3.2e-5); kRms R = 0.025 (0.044). Period -1.0 % (-1.4 % on this window).
+   - P2 holds on that window. P3 is FALSIFIED: capillary + pressure is a SOURCE, and the lead of the liquid-side
+     quadrics that the open loop gave (cv = +2.4e-4 s) is not there in the closed loop (+1.8e-5 s). The clause
+     "below +5 1/s, so a candidate" does not apply: the lower total rate is the difference of a grid-scale
+     capillary source (-42.4) and the dissipation of the velocity that this source drives next to the interface
+     (viscous + convective 48.5 against 16.5), and that velocity grows until the run is lost.
+   - Stationary droplet: grows from the start. max|U| 7.6e-6, 3.6e-5, 2.1e-4, 1.3e-3, 6.0e-3, 1.6e-2 m/s and l2|U'|
+     6.4e-8, 1.6e-7, 7.1e-7, 3.8e-6, 2.5e-5, 6.1e-5 m/s at 0.5, 2, 4, 6, 8, 8.39 ms: 10 times per 2.6 ms. Stopped by
+     me at step 1197 (my run, its tmux session).
+   - What the arm shows (MEASURED): (a) the smooth part of the per-cell error depends on the gas-side profile. With
+     the continuation the stiffness error goes from +11 % to -9 % and the smooth work from +1.7 to -4.2 1/s, so the
+     gas-side profile carries the stiffness excess of the per-cell curvature. (b) With the PLAIN delivery every arm
+     with a changed gas side has a growing velocity in the gas next to the interface, also at rest (L1, H1, this
+     arm). The cut-cell delivery removed that mode at rest (E1b, the stationary run of H3). (c) The cut-cell
+     delivery without the continuation is a source through the lag of the two-sided values of the cut cells
+     (item 66, C2).
+   - TWO MORE ARMS, PRE-REGISTERED (2026-12-25, 03:40 UTC; both with the source `heavySideExtension` and the
+     delivery `cutCellFootPointEvaluatedFace`, uniform N = 80, oscillating 18 ranks, stationary 6 ranks). The
+     continuation replaces transported values: both arms are research instruments until the supervisor decides
+     (CLAUDE.md "No filtering in the production method").
+     H5, no code change, tree leia-amr-eq: the per-cell curvature (`geometryFit { type
+     cubicLatticeLiquidElementQuadric; perCellCurvature yes; }`). Every value is a per-cell value of the production
+     fit, so the exactness on a quadric stays. HYPOTHESIS: the lag of the cut-cell values (cv = -3.8e-4 s) comes
+     from the gas-side profile that the two-sided fit of a cut cell reads; with the continuation it is gone
+     (|cv| below 1e-4 s), and the cut-cell delivery removes the gas mode of (b).
+     H4, new class `cubicLatticeContinuedElementQuadric` (the liquid-side class with the two-sided element function
+     of `cubicLatticeElementQuadric`; new tree leia-amr-eq2): the element quadric with two-sided elements.
+     HYPOTHESIS: H3 failed through fits with 27 to 31 heavy-side elements per block; two-sided elements give about
+     twice the count, and with the continuation the gas side cannot distort them (the failure of E2).
+     CRITERIA for both. Stationary, at least 4 ms: l2|U'| below 1e-6 m/s, and max|U| does not grow 10 times over
+     any 2.6 ms. Oscillating, read on the first window between zero crossings of eps (about 2.1 to 6.2 ms), run on
+     if it holds: max|U| below 0.15 m/s; capillary + pressure between -5 and +5 1/s (per cell +21.3 on this
+     window); total rate between 10 and 25 1/s (38.2); period error below 2 % in size; volume error at 6 ms at or
+     below 1.2e-3 (twice the per-cell 5.9e-4). The check against a pass through cancellation, as in the last arm:
+     viscous between 9 and 14 and convective between 4 and 7 1/s (per cell 11.1 and 5.4), dissipation in the
+     interface cells below 8 (4.4). FALSIFIED by growth at rest, by max|U| above 0.3 m/s before 6.2 ms, or by
+     capillary + pressure outside -10 to +10 1/s.
