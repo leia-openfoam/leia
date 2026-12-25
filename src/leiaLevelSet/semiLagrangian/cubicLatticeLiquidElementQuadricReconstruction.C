@@ -6,6 +6,7 @@ License
 #include "cubicLatticeLiquidElementQuadricReconstruction.H"
 #include "addToRunTimeSelectionTable.H"
 #include "IOdictionary.H"
+#include "fvSolution.H"
 #include "scalarMatrices.H"
 #include "zeroGradientFvPatchFields.H"
 #include "DynamicList.H"
@@ -30,8 +31,18 @@ Foam::cubicLatticeLiquidElementQuadricReconstruction::
 cubicLatticeLiquidElementQuadricReconstruction(const fvMesh& mesh)
 :
     cubicLatticeElementQuadricReconstruction(mesh),
-    heavySign_(-1)
+    heavySign_(-1),
+    perCellCurvature_
+    (
+        static_cast<const fvSolution&>(mesh).subOrEmptyDict("levelSet")
+       .subOrEmptyDict("geometryFit").getOrDefault<bool>("perCellCurvature", false)
+    )
 {
+    if (perCellCurvature_)
+    {
+        Info<< "cubicLatticeLiquidElementQuadric: perCellCurvature yes, the curvature "
+            << "is the per-cell value of the production fit" << endl;
+    }
     const IOdictionary* tp = mesh.findObject<IOdictionary>("transportProperties");
     if (tp && tp->found("phases"))
     {
@@ -144,6 +155,22 @@ bool Foam::cubicLatticeLiquidElementQuadricReconstruction::cellElement
     y = yf;
     n = gf/mag(gf);
     return true;
+}
+
+
+Foam::scalar
+Foam::cubicLatticeLiquidElementQuadricReconstruction::curvatureAtFootPoint
+(
+    const label c,
+    const point& p,
+    bool& ok
+) const
+{
+    if (perCellCurvature_)
+    {
+        return cubicLatticeQuadraticWeightedLeastSquaresReconstruction::curvatureAtFootPoint(c, p, ok);
+    }
+    return cubicLatticeElementQuadricReconstruction::curvatureAtFootPoint(c, p, ok);
 }
 
 

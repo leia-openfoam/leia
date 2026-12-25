@@ -12877,4 +12877,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      call, and the 18-rank run hung at the first delivery (the 6- and 8-rank runs had support cells on every
      rank). Replaced by a local test against the face planes; the number of cells that hold their closest point is
      the same (2760). The runs E1b, C1 and C2 of item 66 used the first form on 6 and 8 ranks.
+   H3 RESULT (MEASURED 2026-12-25, 18 ranks, the fixed delivery): FAILS at 1.3 to 1.5 ms. Until 0.89 ms the largest
+   velocity is flat at 0.08 m/s (plain delivery 0.17 and rising; per cell 0.05) and the volume error is 9.8e-5
+   (plain 3.8e-4; per cell 2.7e-5); then max|U| is 0.10, 0.57 and 24 m/s at steps 151, 181, 211. The stationary run
+   with the same three ingredients is flat (l2 2.4e-9 to 3.7e-9 m/s over 1.2 ms; stopped by me). Why (MEASURED,
+   replica): the element quadric itself gives isolated wrong values from 0.99 ms on (one cell at -148 in kappa R
+   with 98 % of the cells between 1.83 and 2.56; 0.29 to 4.7 at 1.13 ms). With heavy-side elements a 5 x 5 x 5 block
+   holds 27 to 31 elements and 6 to 8 in its 3 x 3 x 3 core, and some fits degenerate; the class has no guard for
+   that.
+   - VERDICT on the element quadric in the closed loop (E, L, H arms): every variant is destroyed on the
+     oscillating droplet, at 0.6 ms (two-sided elements, cut-cell delivery), 1.0 ms (heavy-side elements), 2.3 ms
+     (with the continuation), 1.4 ms (all three); the stationary droplet is stable with the cut-cell delivery. The
+     open-loop gain (+1.4 against +7.7 1/s) is not reached in any closed loop.
+   - LAST ARM, PRE-REGISTERED (2026-12-25): the per-cell curvature UNCHANGED, plus the continuation of the gas side
+     (`geometryFit { type cubicLatticeLiquidElementQuadric; perCellCurvature yes; }`, source `heavySideExtension`,
+     plain delivery). It tests whether the gas-side profile carries the sink. PREDICTION FROM THE OPEN LOOP: the
+     two-sided fits then read liquid-side level sets and their continuation only, and the liquid-side quadrics run
+     8.5 steps ahead of the interface (+16 1/s in the open loop; the side-scaled transport of item 58 had
+     capillary + pressure +14.6 and a total of 38 1/s). So: P1 the run completes with falling peaks; P2 the period
+     error is below 2 % in size; P3 capillary + pressure is ABOVE the per-cell +10.7 1/s and the total rate above
+     26.9 1/s. If capillary + pressure falls below +5 1/s instead, the open-loop decomposition does not predict the
+     closed loop and this pair is a candidate. Volume error reported (limit 1e-2).
 

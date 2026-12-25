@@ -49,6 +49,11 @@ class cubicLatticeLiquidElementQuadricReconstruction
     //- -1: the heavy phase is where psi < 0; +1: where psi > 0.
     scalar heavySign_;
 
+    //- geometryFit { perCellCurvature yes; }: curvatureAtFootPoint is the
+    //  per-cell value of the production fit (the class then only serves the
+    //  source heavySideExtension). Default no.
+    bool perCellCurvature_;
+
 protected:
 
     //- The heavy-side quadric of cell c about its centre, in the global axes
@@ -73,6 +78,13 @@ public:
     //  quadric that its nearest set neighbour carries). update(psi) must have
     //  run on the same psi. Returns the number of cells set (this rank).
     label extendLightSide(volScalarField& psi, const label nLayers) const;
+
+    virtual scalar curvatureAtFootPoint
+    (
+        const label c,
+        const point& p,
+        bool& ok
+    ) const override;
 };
 
 } // End namespace Foam

@@ -40,7 +40,8 @@ if [ -n "${CURV_EXT:-}" ]; then
 fi
 if [ -n "${GEOM_FIT:-}" ]; then   # item 67: the geometry fit (a second reconstruction for the curvature queries)
     foamDictionary -entry levelSet.geometryFit.type -set "$GEOM_FIT" system/fvSolution > /dev/null
-    echo "geometry fit: $(foamDictionary -entry levelSet.geometryFit.type -value system/fvSolution)"
+    [ "${GEOM_FIT_PERCELL:-0}" = 1 ] && foamDictionary -entry levelSet.geometryFit.perCellCurvature -set true system/fvSolution > /dev/null
+    echo "geometry fit: $(foamDictionary -entry levelSet.geometryFit.type -value system/fvSolution) $(foamDictionary -entry levelSet.geometryFit.perCellCurvature -value system/fvSolution 2>/dev/null | sed 's/^/perCellCurvature /')"
 fi
 if [ -n "${SL_SOURCE:-}" ]; then  # item 67: the source model of the semi-Lagrangian step
     foamDictionary -entry levelSet.semiLagrangian.source -set "{ type $SL_SOURCE; }" system/fvSolution > /dev/null
