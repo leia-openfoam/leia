@@ -13055,4 +13055,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      H6, coupled: two-sided element quadric + blended continuation + cut-cell delivery, oscillating to 6.6 ms and
      stationary; the criteria of H4 (max|U| below 0.15 m/s to 6.2 ms and the budget of the first window). It
      starts with K2 because cores are free; its verdict stands on its own criteria.
+   K2 RESULT and a CORRECTION of the K1 reading above (MEASURED 2026-12-25, tree leia-amr-eq3 for K2):
+   - I was wrong that K1 saturates. Its residual has a plateau between 3.5 and 4.5 ms and then rises again: rms
+     0.144, 0.156, 0.173, 0.162, 0.166, 0.176, 0.179, 0.211, 0.225 and largest size 0.65, 0.77, 1.19, 0.76, 1.04,
+     1.15, 0.86, 0.92, 0.94 at 5.2, 5.9, 6.6, 7.3, 8.0, 8.7, 9.5, 10.2, 10.9 ms (every fifth stored state; stopped
+     by me at 11.1 ms). So the nearest-cell continuation and the transport do form a slowly growing loop without
+     any force (the rms doubles in about 6 ms). The coupled arm H4 fails much earlier (4.2 to 4.45 ms), so the force
+     still shortens the time to failure.
+   - K2, the blended continuation, residual rms and largest size: 0.008, 0.04 at 0.14 ms; 0.036, 0.18 at 1.27 ms;
+     0.034, 0.13 at 2.12 ms; 0.046, 0.16 at 3.10 ms; 0.060, 0.46 at 3.81 ms; 0.054, 0.17 at 4.37 ms; 0.057, 0.18
+     at 4.51 ms. Against K1 the rms is about half (0.046 to 0.060 against 0.083 to 0.104 between 3.1 and 4.4 ms),
+     and it is 30 to 40 % below the control K0 (0.077 to 0.087). The worst cells come in mirror-image groups of
+     four with equal values: the blended continuation keeps the symmetry of the mesh, the nearest-cell one did
+     not. The pre-registered bound of 0.40 for the largest size is passed at three stored times (0.38, 0.46, 0.43
+     at 3.67, 3.81, 3.95 ms; the four light-side cells around each pole, d = +0.3 h, while the pole of the
+     interface moves through a cell layer) and the value returns to 0.17. So K2 is neither SUPPORTED as written
+     (0.46 is above 0.40) nor FALSIFIED (below 0.50). The donor choice carries about half of the roughness of the
+     continuation. K2 and a longer control (`replayK0L`) run on to 11 ms for the comparison with K1 at late times.
 
