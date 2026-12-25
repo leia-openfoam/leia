@@ -13162,4 +13162,36 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - The stationary run of H6 at later times: l2|U'| 1.19e-9, 1.25e-9, 1.31e-9, 1.37e-9, 1.41e-9 m/s at 4.52, 4.80,
      5.65, 6.22, 6.50 ms (max|U| 9.7e-8 to 1.30e-7): a slow rise of about 3 % per 0.3 ms after a minimum near
      3.7 ms. The nearest-cell arm H4 had 1.4e-8 at 4.95 ms. The verdict needs the 25 ms.
+   H6, TWO HALF PERIODS (MEASURED 2026-12-25, the 25 ms run `oscN80CEQBXcut` on 18 ranks while it computes; budget
+   of the stored states to 10.72 ms with the utility option `-tmax`; zero crossings of eps at 2.116, 6.067,
+   10.441 ms; per-cell run on 2.257 to 10.017 ms in brackets; second block of the table file):
+   | quantity | H6 | per cell |
+   |---|---|---|
+   | decay rate of E_k between the crossings | 16.4 | 31.1 |
+   | capillary + pressure | +4.98 | +14.99 |
+   | face-flux part (i): smooth, rest | +2.01, -0.91 | -1.45, +12.49 |
+   | cell velocity minus face flux (ii) | +3.88 | +3.95 |
+   | viscous, convective | +8.10, +2.98 | +11.90, +5.24 |
+   | dissipation in the interface cells | 2.81 | 5.12 |
+   | stiffness ca (4), cv (s) | 4.006, -1.8e-6 | 4.656, -1.2e-5 |
+   | kRms R | 0.012 | 0.044 |
+   | period against Lamb | +0.44 % | -4.03 % |
+   | kinetic-energy peaks (1e-9 J) | 3.058, 2.664, 2.333 | 2.972, 2.192, 1.806 |
+   | largest volume error to 10.9 ms | 1.84e-3 | 1.47e-3 |
+   | largest max|U| to 10.9 ms (m/s) | 0.141 | 0.090 |
+   Per half period of H6: viscous 8.15, 8.05; convective 3.13, 2.82; part (i) 1.67, 0.51; part (ii) 4.00, 3.76.
+   - Over the two half periods every pre-registered bound holds: capillary + pressure +4.98 (bound 5), period
+     +0.44 % (bound 2 %), total rate 16.4 (10 to 25), max|U| 0.141 (0.15). The margins of the first and the last
+     are small. The rate is 3.3 Lamb against 6.2 Lamb per cell on the same two half periods.
+   - Three points against (MEASURED). (a) The largest volume error is now ABOVE the per-cell one (1.84e-3 against
+     1.47e-3 at 10.9 ms; it was below until 6.6 ms). (b) The two half periods of H6 differ in length (3.95 and
+     4.37 ms; per cell 3.81 and 3.95), so the frequency is not steady. (c) The stationary run of H6 rises slowly:
+     l2|U'| 1.19e-9 (4.5 ms), 1.41e-9 (6.5 ms), 1.58e-9 (7.3 ms), 1.82e-9 (8.5 ms), 2.00e-9 m/s (9.0 ms), about 10
+     times per 17 ms if the trend holds; max|U| 2.0e-7 m/s. The criterion (no growth of 10 times over 2.6 ms,
+     l2 below 1e-6) holds so far; the E1 form (max|U| at 25 ms below 10 times its value at 5 ms) is at risk.
+   - The decision that this result needs is the supervisor's: whether the continuation of the light side may be
+     pursued as a part of the method. If yes, the next gates are the 25 ms read-out, the stationary read-out over
+     25 ms, the ladder N_f = 60, 80, 104 with the full vector, the advection regression set with the source on,
+     the lookup of the heavy phase, and a 2D form (the element quadric and the continuation return without action
+     in 2D).
 
