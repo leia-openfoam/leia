@@ -13575,3 +13575,41 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      closest point of the face) was not run in the solver. In the linear response on the sphere it is equal
      to the cut-cell delivery (two-phase mode 1.79, 1.24; flat 0.59, 0.38 at l = 24, 32), so it removes the
      location error and keeps the response to the jump of |grad psi|.
+
+70. **The cell-point closest-point velocity extension on the recorded velocity: PRE-REGISTERED** (2026-12-25;
+   supervisor: "isoAdvector uses IDW simply on PLIC centroids to move the interface forward ... Why don't we use
+   that as well?", "would we this way be stepping away from [fvc::reconstruct]?" and "yes, pre-register and run
+   the two replay arms"). Script with the read-out in its header:
+   `workflow/scripts/run_sl_cellpoint_extension_replay.sh`. Utility: `leiaReplaySLAdvection -extension
+   -extSampling cellPoint [-extNormalOnly]`, a diagnostic of the replay only, no library change.
+   - WHAT WAS FOUND BEFORE THE RUN (read from the code, 2026-12-25). The class `closestPoint` of the library
+     already samples the velocity at the foot point with `interpolationCellPoint`, the interpolation of
+     isoAdvector. The coupled arm of item 36 (2026-12-17) used it and was destabilized on the air side within
+     1 ms. That arm differs from the use in isoAdvector in four ways: (1) it extended the full vector, with the
+     tangential part whose normal derivative jumps (the shear of the air is about 55 times the shear of the
+     water); (2) it located the foot point with the linear interpolate of psi and the Gauss gradient
+     (`footPointSource fieldInterpolation`); (3) it sampled up to three layers away and rebuilt a flux from the
+     extended field; (4) it sampled the registered cell-centre `U`, not `fvc::reconstruct(phi)`, the trace
+     velocity that the semi-Lagrangian step uses since the `cellCentred` trace diverged on the stationary 2D
+     ladder. The last reconstruct of `SL_TRACE_FLUX extension` does not repair (4).
+   - DERIVED: the normal velocity has no kink at the interface. On each side div(u) = 0 gives d(u_n)/dn =
+     -(surface divergence of u) - kappa u_n, and u is continuous across the interface, so the right-hand side
+     is the same on both sides. Only the tangential velocity has a normal derivative that jumps. isoAdvector
+     uses the normal speed only. The jump of |grad psi| that item 36 measured is the fast change of the normal
+     strain over the Stokes layers (0.2 mm in the air, about 0.05 mm in the water by sqrt(2 nu/omega)), not a
+     jump at the interface.
+   - THE ARMS (mode clean, 8 ranks, the record `qvDropOscN80CellRec` of the per-cell coupled run, whose stored
+     velocity is the trace velocity): P no extension (control against the plain replay of item 43); Q the
+     per-cell quadratic of item 48 (control of the falsification of 2026-12-19, to 2.5 ms); A cell-point, full
+     vector; B cell-point, normal speed only. The closest point is the one of the cell's own quadratic of psi
+     in all three extension arms, and the band is 6 h as in item 48.
+   - THE READ-OUT (in the script header, written before the run): G0 exact for a linear velocity (1e-10,
+     serial and 8 ranks); X1 and X2 in the form of item 48 (|J_P2| at 2.5 ms and the water-side |dP0| at 25 ms
+     at most 0.2 of the plain replay, falsified above 0.5; m2 within 2 % of |m2(0)| at the 10 write times); C1
+     the per-cell curvature residual at 2.5, 5, 7.5, 10 ms at most 0.5 of arm P (falsified above 1.0 at two or
+     more times); J the rms difference of the extended velocity across the zero set, Q against A (my
+     hypothesis of item 48 is supported at 3 times or more, falsified at 1.5 times or less). PREDICTION: A and
+     B pass X1 and X2, and |J_P2| of B is not larger than that of A.
+   - FE host: the changed utility is built as a separate binary (`leiaReplaySLAdvectionCP`) in tree
+     `leia-amr-eq3`; the binaries of that tree stay as they are. The source of the utility is equal in the
+     trees `leia-amr-rp` and `leia-amr-eq3` before the change.

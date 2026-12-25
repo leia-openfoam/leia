@@ -64,10 +64,32 @@ Description
     -extensionTest: the exact-solution gate of the same extension (a quadratic
     psi of a sphere and a quadratic velocity), then exit.
 
+    -extSampling cellPoint (2026-12-25, item 70): the velocity at the closest
+    point is OpenFOAM's cell-point interpolate of the recorded trace velocity
+    (interpolationCellPoint: inverse-distance weights from the cell centres to
+    the mesh points, linear in the tetrahedra; the interpolation of
+    isoAdvector), in the cell that holds the closest point. It is a function
+    of the point only, so every cell with the same closest point gets the same
+    velocity. Exact for a linear velocity on a uniform cubic mesh. The cell is
+    found by a walk from the band cell over the cell-cell neighbours, then by
+    polyMesh::findCell, then on the other ranks (the points are broadcast and
+    the rank that holds a point returns the value). -extSampling fit (default)
+    is the per-cell quadratic of item 48.
+    -extNormalOnly: u_ext(c) = (u(x_p) . n_p) n_p with n_p the unit gradient of
+    the cell's quadratic of psi at its closest point x_p (the normal speed
+    only, as isoAdvector uses it).
+    -testVelocity linear: the gate with the linear part of the test velocity.
+    Every extend call prints the rms difference of the extended velocity
+    between the two cells of the faces that the zero set crosses (processor
+    faces with half weight), next to the same difference of the velocity
+    before the extension.
+
 Usage
     leiaReplaySLAdvection -record <recorded case> -mode exact|final|clean
-        [-strainBudget -centre "(x y z)"] [-extension [-extLayers 6]] [-parallel]
-    leiaReplaySLAdvection -extensionTest -centre "(x y z)" -radius R [-parallel]
+        [-strainBudget -centre "(x y z)"]
+        [-extension [-extLayers 6] [-extSampling fit|cellPoint] [-extNormalOnly]] [-parallel]
+    leiaReplaySLAdvection -extensionTest -centre "(x y z)" -radius R
+        [-extSampling fit|cellPoint] [-extNormalOnly] [-testVelocity quadratic|linear] [-parallel]
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
@@ -79,6 +101,8 @@ Usage
 #include "DynamicList.H"
 #include "OSspecific.H"
 #include "OFstream.H"
+#include "interpolationCellPoint.H"
+#include "globalIndex.H"
 
 using namespace Foam;
 
@@ -127,6 +151,9 @@ int main(int argc, char *argv[])
     argList::addBoolOption("extensionTest", "exact-solution gate of the extension on the quadratic sphere, then exit");
     argList::addOption("radius", "scalar", "sphere radius for -extensionTest");
     argList::addOption("extLayers", "scalar", "extension band half-width in cells (default 6)");
+    argList::addOption("extSampling", "word", "fit (default, item 48) | cellPoint (item 70)");
+    argList::addBoolOption("extNormalOnly", "extend the normal speed only: (u . n) n at the closest point (item 70)");
+    argList::addOption("testVelocity", "word", "quadratic (default) | linear, for -extensionTest");
     #include "setRootCase.H"
     #include "createTime.H"
     #include "createDynamicFvMesh.H"
@@ -160,6 +187,13 @@ int main(int argc, char *argv[])
     const bool doExt = args.found("extension") || args.found("extensionTest");
     const scalar extLayers = args.getOrDefault<scalar>("extLayers", 6);
     const scalar hExt = 1.0/gMax(mesh.deltaCoeffs().primitiveField());
+    const word extSampling = args.getOrDefault<word>("extSampling", "fit");
+    if (extSampling != "fit" && extSampling != "cellPoint")
+    {
+        FatalErrorInFunction << "unknown -extSampling " << extSampling << exit(FatalError);
+    }
+    const bool extCellPoint = (extSampling == "cellPoint");
+    const bool extNormalOnly = args.found("extNormalOnly");
     if (args.found("extension") && args.found("strainBudget"))
     {
         FatalErrorInFunction << "-extension and -strainBudget are not combined"
@@ -225,6 +259,7 @@ int main(int argc, char *argv[])
         recPsi->update(psiF);
         const vectorField& C = mesh.C().primitiveField();
         List<vector> delta(mesh.nCells(), Zero);
+        List<vector> nFoot(mesh.nCells(), Zero);
         inBand.setSize(mesh.nCells());
         inBand = false;
         label nBand = 0, nFail = 0, nBeyond = 0;
@@ -237,6 +272,14 @@ int main(int argc, char *argv[])
             if (!footOffset(c, psiF[c], d)) { ++nFail; continue; }
             if (mag(d) >= extLayers*hExt) { ++nBeyond; continue; }    // converged, outside the band
             delta[c] = d; inBand[c] = true; ++nBand;
+            if (extNormalOnly)
+            {
+                // the unit gradient of the cell's quadratic at its closest point
+                vector g; symmTensor H;
+                recPsi->fitDerivatives(c, g, H);
+                const vector gr(g + (H & d));
+                nFoot[c] = gr/max(mag(gr), VSMALL);
+            }
         }
         volVectorField Ue
         (
@@ -245,24 +288,133 @@ int main(int argc, char *argv[])
                      IOobject::NO_REGISTER),
             U
         );
-        for (direction i = 0; i < 3; ++i)
+        label nLost = 0, nRemote = 0;
+        if (!extCellPoint)
         {
-            const volScalarField Ui(U.component(i));
-            recU[i].update(Ui);
+            for (direction i = 0; i < 3; ++i)
+            {
+                const volScalarField Ui(U.component(i));
+                recU[i].update(Ui);
+                vectorField& ue = Ue.primitiveFieldRef();
+                forAll(C, c)
+                {
+                    if (!inBand[c]) { continue; }
+                    ue[c][i] = recU[i].evaluateRaw(c, C[c] + delta[c]);
+                }
+            }
+        }
+        else
+        {
+            // One value per POINT: the cell-point interpolate of U in the cell
+            // that holds the closest point.
+            const interpolationCellPoint<vector> Uint(U);
             vectorField& ue = Ue.primitiveFieldRef();
+            const labelListList& cc = mesh.cellCells();
+            DynamicList<label> missCell;
+            DynamicList<point> missPt;
             forAll(C, c)
             {
                 if (!inBand[c]) { continue; }
-                ue[c][i] = recU[i].evaluateRaw(c, C[c] + delta[c]);
+                const point x(C[c] + delta[c]);
+                label cur = c;
+                bool found = false;
+                for (label it = 0; it < 64; ++it)
+                {
+                    if (mesh.pointInCell(x, cur, polyMesh::CELL_TETS)) { found = true; break; }
+                    label best = -1;
+                    scalar dBest = magSqr(x - C[cur]);
+                    for (const label nb : cc[cur])
+                    {
+                        const scalar dn = magSqr(x - C[nb]);
+                        if (dn < dBest) { dBest = dn; best = nb; }
+                    }
+                    if (best < 0) { break; }
+                    cur = best;
+                }
+                if (!found)
+                {
+                    cur = mesh.findCell(x, polyMesh::CELL_TETS);
+                    found = (cur >= 0);
+                }
+                if (found) { ue[c] = Uint.interpolate(x, cur); }
+                else { missCell.append(c); missPt.append(x); }
+            }
+            // the points that this rank does not hold: every rank looks them up
+            const globalIndex gi(missPt.size());
+            List<point> allP;
+            gi.gather(missPt, allP);
+            Pstream::broadcast(allP);
+            List<vector> allV(allP.size(), Zero);
+            labelList allN(allP.size(), Zero);
+            forAll(allP, i)
+            {
+                const label hc = mesh.findCell(allP[i], polyMesh::CELL_TETS);
+                if (hc >= 0) { allV[i] = Uint.interpolate(allP[i], hc); allN[i] = 1; }
+            }
+            Pstream::listCombineReduce(allV, plusEqOp<vector>());
+            Pstream::listCombineReduce(allN, plusEqOp<label>());
+            forAll(missCell, k)
+            {
+                const label i = gi.localStart() + k;
+                if (allN[i] > 0) { ue[missCell[k]] = allV[i]/scalar(allN[i]); ++nRemote; }
+                else { ue[missCell[k]] = U[missCell[k]]; inBand[missCell[k]] = false; ++nLost; --nBand; }
+            }
+        }
+        if (extNormalOnly)
+        {
+            vectorField& ue = Ue.primitiveFieldRef();
+            forAll(C, c)
+            {
+                if (inBand[c]) { ue[c] = (ue[c] & nFoot[c])*nFoot[c]; }
             }
         }
         Ue.correctBoundaryConditions();
+        // the difference of the extended velocity between the two cells of the
+        // faces that the zero set crosses (a single-valued extension leaves
+        // the variation along the interface only)
+        scalar j2 = 0, r2 = 0, u2 = 0, wF = 0;
+        {
+            const labelUList& own = mesh.owner();
+            const labelUList& nei = mesh.neighbour();
+            forAll(nei, f)
+            {
+                const label o = own[f], n = nei[f];
+                if (psiF[o]*psiF[n] >= 0 || !inBand[o] || !inBand[n]) { continue; }
+                j2 += magSqr(Ue[o] - Ue[n]); r2 += magSqr(U[o] - U[n]);
+                u2 += 0.5*(magSqr(U[o]) + magSqr(U[n])); wF += 1;
+            }
+            forAll(psiF.boundaryField(), p)
+            {
+                if (!psiF.boundaryField()[p].coupled()) { continue; }
+                const scalarField pn(psiF.boundaryField()[p].patchNeighbourField());
+                const vectorField uen(Ue.boundaryField()[p].patchNeighbourField());
+                const vectorField un(U.boundaryField()[p].patchNeighbourField());
+                const labelUList& fc = mesh.boundary()[p].faceCells();
+                forAll(fc, i)
+                {
+                    const label o = fc[i];
+                    if (psiF[o]*pn[i] >= 0 || !inBand[o]) { continue; }
+                    j2 += 0.5*magSqr(Ue[o] - uen[i]); r2 += 0.5*magSqr(U[o] - un[i]);
+                    u2 += 0.5*magSqr(U[o]); wF += 0.5;
+                }
+            }
+        }
+        reduce(j2, sumOp<scalar>()); reduce(r2, sumOp<scalar>());
+        reduce(u2, sumOp<scalar>()); reduce(wF, sumOp<scalar>());
+        reduce(nLost, sumOp<label>()); reduce(nRemote, sumOp<label>());
         reduce(nBand, sumOp<label>());
         reduce(nFail, sumOp<label>());
         reduce(nBeyond, sumOp<label>());
         Info<< "extension " << nm << ": " << nBand << " band cells extended, "
             << nFail << " candidate cells without a converged closest point, "
             << nBeyond << " candidate cells with a converged closest point beyond the band" << endl;
+        Info<< "extension " << nm << ": sampling " << extSampling
+            << (extNormalOnly ? " normalOnly" : " fullVector")
+            << ", closest points on another rank " << nRemote << ", not found " << nLost
+            << "; zero-set faces " << wF
+            << " rms |du_ext| " << Foam::sqrt(j2/max(wF, SMALL))
+            << " rms |du| " << Foam::sqrt(r2/max(wF, SMALL))
+            << " rms |u| " << Foam::sqrt(u2/max(wF, SMALL)) << endl;
         return Ue;
     };
 
@@ -281,9 +433,20 @@ int main(int argc, char *argv[])
                      IOobject::NO_REGISTER),
             mesh, dimensionedVector(dimVelocity, Zero)
         );
+        const word testVelocity = args.getOrDefault<word>("testVelocity", "quadratic");
+        const bool linearU = (testVelocity == "linear");
         auto uExact = [&](const vector& x)
         {
             const vector r = (x - x0)/R;
+            if (linearU)
+            {
+                return vector
+                (
+                    0.1 + r.x() - 0.3*r.z(),
+                    -0.2 + 0.5*r.x() + r.y(),
+                    0.3 - 0.7*r.y() + 0.2*r.z()
+                );
+            }
             return vector
             (
                 0.1 + r.x()*r.x() + r.y()*r.z(),
@@ -314,7 +477,9 @@ int main(int argc, char *argv[])
         {
             if (!inBandT[c]) { continue; }
             const vector r = C[c] - x0;
-            const vector ue = uExact(x0 + R*r/max(mag(r), VSMALL));
+            const vector nr(r/max(mag(r), VSMALL));
+            vector ue = uExact(x0 + R*nr);
+            if (extNormalOnly) { ue = (ue & nr)*nr; }
             const scalar e = mag(Ue[c] - ue);
             eMax = max(eMax, e); e2 += e*e; ++n;
             uMax = max(uMax, mag(ue));
@@ -323,7 +488,8 @@ int main(int argc, char *argv[])
         reduce(e2, sumOp<scalar>());
         reduce(n, sumOp<label>());
         reduce(uMax, maxOp<scalar>());
-        Info<< "extensionTest: " << n << " band cells, relative error L2 "
+        Info<< "extensionTest (" << extSampling << (extNormalOnly ? ", normalOnly, " : ", fullVector, ")
+            << testVelocity << " velocity): " << n << " band cells, relative error L2 "
             << Foam::sqrt(e2/max(n, 1))/uMax << ", largest " << eMax/uMax << endl;
         Info<< "End" << endl;
         return 0;
