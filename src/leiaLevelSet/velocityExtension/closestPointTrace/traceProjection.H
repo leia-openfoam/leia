@@ -27,7 +27,7 @@ Description
     Strategy family of the velocity extension closestPointTrace (STATUS 11.49
     item 72, 2026-12-25): which part of the velocity at the interface point a
     band cell takes. Selected by
-    `levelSet.velocityExtension.projection { type ...; }`.
+    `levelSet.velocityExtension.traceProjection { type ...; }`.
 
         fullVector   the velocity vector at the point
         normalSpeed  (u . n) n with the unit normal n of the interface at the

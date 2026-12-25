@@ -13849,3 +13849,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      How EXT could pass for the wrong reason: the cell-point sample averages the velocity over about one
        cell and could damp the interface motion or the force response. Check: the period of EXT within 2 %
        of BASE, and the kinetic-energy budget of both arms if E4 differs.
+   - BUILD AND A LAUNCH FAILURE (2026-12-25, FE host). Both trees built with Allwmake rc = 0. The solver of
+     tree ve0 is byte-identical (md5) to the solver of tree `leia-amr-eq3` of items 67 to 71; the solver and
+     the library of tree ve differ from it. First start of the arms: EXT stopped at start-up with "Unknown
+     tracePointSampler type stencilFit". The dictionary `levelSet.velocityExtension` is shared by all models
+     of the family, and `haloLimited` owns the key `sampler`. A LAUNCH FAILURE, not a result (0 steps; folder
+     `veEXT_LAUNCHFAILURE_keyClash_2026-12-25`). The keys of the three strategies are now `traceLocator`,
+     `traceSampler`, `traceProjection`. BASE of tree ve was stopped by me at step 91 (its mpirun, by id)
+     because the library of its tree had to be rebuilt (folder `veBASE_STOPPED_rebuild_2026-12-25`, not read);
+     both arms start again on the rebuilt tree. The run of tree ve0 was not touched.

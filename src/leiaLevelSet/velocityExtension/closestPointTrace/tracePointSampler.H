@@ -28,7 +28,7 @@ Description
     Strategy family of the velocity extension closestPointTrace (STATUS 11.49
     item 72, 2026-12-25): the value of a cell velocity field at given points
     (one point per band cell). Selected by
-    `levelSet.velocityExtension.sampler { type ...; }`.
+    `levelSet.velocityExtension.traceSampler { type ...; }`.
 
     The value must be a function of the point and of the field only, so that
     all cells with the same point get the same velocity.

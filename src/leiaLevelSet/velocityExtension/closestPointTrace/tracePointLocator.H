@@ -30,7 +30,7 @@ Description
     the point of the interface that every band cell takes its velocity from,
     and the unit normal of the interface at that point.
 
-    Selected by `levelSet.velocityExtension.locator { type ...; }`. A new way
+    Selected by `levelSet.velocityExtension.traceLocator { type ...; }`. A new way
     to find the points (another fit, another band rule) is a new class of this
     family; closestPointTrace and the solvers do not change.
 

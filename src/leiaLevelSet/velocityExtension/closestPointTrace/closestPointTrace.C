@@ -94,7 +94,7 @@ Foam::closestPointTrace::closestPointTrace(const fvMesh& mesh)
         tracePointLocator::New
         (
             mesh,
-            strategyDict(velExtDict_, "locator", "interfaceCellQuadric")
+            strategyDict(velExtDict_, "traceLocator", "interfaceCellQuadric")
         )
     ),
     sampler_
@@ -102,14 +102,14 @@ Foam::closestPointTrace::closestPointTrace(const fvMesh& mesh)
         tracePointSampler::New
         (
             mesh,
-            strategyDict(velExtDict_, "sampler", "cellPoint")
+            strategyDict(velExtDict_, "traceSampler", "cellPoint")
         )
     ),
     projection_
     (
         traceProjection::New
         (
-            strategyDict(velExtDict_, "projection", "normalSpeed")
+            strategyDict(velExtDict_, "traceProjection", "normalSpeed")
         )
     )
 {

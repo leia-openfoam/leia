@@ -40,22 +40,26 @@ Description
     Three strategy families compose it; each is selected by a dictionary word
     and can be exchanged without a change of this class or of a solver:
 
-        locator     where the point of a band cell is, and the band
-                    (tracePointLocator; default interfaceCellQuadric)
-        sampler     the velocity at a point
-                    (tracePointSampler; default cellPoint)
-        projection  which part of that velocity the cell takes
-                    (traceProjection; default normalSpeed)
+        traceLocator     where the point of a band cell is, and the band
+                         (tracePointLocator; default interfaceCellQuadric)
+        traceSampler     the velocity at a point
+                         (tracePointSampler; default cellPoint)
+        traceProjection  which part of that velocity the cell takes
+                         (traceProjection; default normalSpeed)
+
+    The keys carry the prefix "trace" because all velocity-extension models
+    share the dictionary levelSet.velocityExtension, and haloLimited owns the
+    key "sampler" (launch failure of 2026-12-25, STATUS 11.49 item 72).
 
     fvSolution:
         levelSet
         {
             velocityExtension
             {
-                type        closestPointTrace;
-                locator     { type interfaceCellQuadric; }
-                sampler     { type cellPoint; }
-                projection  { type normalSpeed; }
+                type             closestPointTrace;
+                traceLocator     { type interfaceCellQuadric; }
+                traceSampler     { type cellPoint; }
+                traceProjection  { type normalSpeed; }
             }
         }
     with levelSet.semiLagrangian.traceFlux physical (the default): the trace
