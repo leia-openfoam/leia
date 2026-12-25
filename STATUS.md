@@ -13297,3 +13297,70 @@ it stops improving; 9000 CPUh on Lichtenberg available.
        of the cut-cell delivery, to 11.9 ms. If the cut-cell choice amplifies the last phase: max|U| stays below
        0.2 m/s to 11.9 ms. If not: the run is lost between 11.4 and 12.4 ms as H6. The tracked cell at 10 ms is
        read in both cases.
+   - RESULT OF THE READ-OUT (MEASURED 2026-12-25, FE host, stored states; tables
+     `docs/sl-amr/sl-amr-technical-report/data/tables/psi_defect_locate_N80_{H6,H4,K0,K1,K2,percell}.txt`,
+     `psi_defect_tracked_cells_N80.txt`). Roughness in 1e-3 cells, curvature residual in kappa R.
+     | arm, time | L3 | L2 | L1 | Im | Ip | G1 | curvature residual (per cell) | position residual |
+     |---|---|---|---|---|---|---|---|---|
+     | H6, 3.2 ms | 0.7 | 1.3 | 1.4 | 1.3 | 0.5 | 1.5 | 0.027 | 1.2 |
+     | H6, 6.3 ms | 2.1 | 3.9 | 4.3 | 3.2 | 1.7 | 3.9 | 0.060 | 3.0 |
+     | H6, 10.0 ms | 3.3 | 5.7 | 9.7 | 6.2 | 2.6 | 6.4 | 0.089 | 3.4 |
+     | H6, 11.4 ms | 3.3 | 7.8 | 9.2 | 7.3 | 3.5 | 9.2 | 0.160 | 5.7 |
+     | K2 (replay), 3.1 ms | 0.9 | 1.3 | 1.6 | 1.7 | 1.1 | 2.7 | 0.046 | 2.3 |
+     | K2, 6.2 ms | 1.9 | 4.2 | 2.8 | 3.3 | 1.8 | 3.1 | 0.094 | 6.2 |
+     | K2, 9.9 ms | 3.2 | 4.1 | 3.4 | 3.9 | 2.5 | 5.3 | 0.111 | 7.1 |
+     | K2, 11.6 ms | 3.1 | 4.0 | 3.4 | 3.1 | 2.0 | 4.8 | 0.101 | 5.8 |
+     | per-cell coupled run, 10.0 ms | 3.1 | 4.3 | 3.7 | 4.2 | 3.5 | 5.7 | 0.075 | 4.4 |
+     The layers G2 and G3 hold the outer edge of the continuation (27 to 54); no liquid cell reads them.
+     - P1 NOT FALSIFIED, and the pass band is missed on the low side: at the 13 common times between 3 and
+       10 ms the curvature residual of H6 is 0.63 to 0.88 times that of K2 (mean 0.77). H6 leaves K2 after
+       11.0 ms: 1.01, 1.02, 1.29, 1.92, 5.34 at 10.72, 11.00, 11.29, 11.57, 11.85 ms.
+     - P2 HOLDS at 23 of 27 times (the bins 2 and 3 hold 0.51 to 0.82 of the liquid-side sum, mean 0.65).
+     - P3 HOLDS at 27 of 27 times: the gas layers Ip and G1 are below the liquid layers Im and L1.
+     - P4 FALSIFIED: the position residual grows 2.7 times (1.22 at 3 to 4 ms, 3.27 at 9 to 10 ms). It stays
+       below the replay K2 (3.56 and 5.68).
+     - P5 HOLDS: the cells with a small cut hold 0.81 to 1.53 times their share (mean 1.16), never 2 times.
+     - P6 NOT FALSIFIED: H4 is 0.53 to 1.18 times K1 until 3.67 ms and 1.52 times at 3.95 ms.
+     - P7 FALSIFIED: the class "face" holds 1.18 times its cell share of the gas-side roughness of K1 (mean; H4
+       0.79). The roughness of the nearest-cell continuation does not sit at the oblique normals.
+     - What is specific to H6 before 11 ms is the layer L1 (one cell inside the liquid): 9.7 against 3.4 (K2)
+       and 3.7 (per-cell coupled run) at 10 ms. It grows without a plateau; K2 and the per-cell run reach
+       their plateau by 5 ms. The first-order source of the roughness has the same size in H6 and in K2 (rms
+       of L1 3 to 19 cells/s in H6 before 11 ms, 6 to 17 in K2), so the transport does not roughen H6 more per step.
+     - The 1 % of the liquid-side cells with the largest roughness hold 8 to 22 % of the sum of squares in
+       H6 (41 to 66 % in H4 after 3.7 ms). The cells are single cells in mirror-image groups in H6 (the mesh
+       symmetry holds); in H4 the members of a group differ (-34, -30, -27 at 3.67 ms).
+     - The cells where H6 is lost: liquid-side cells next to the interface at x/R = (0.7875, 0.4125, 0.3375)
+       and its images. Roughness +8.6, +16.1, +28.9, +46.7 at 11.15, 11.29, 11.43, 11.57 ms (1.8 times per 20
+       steps), while the interface comes to the cell centre (distance -0.37 to -0.16 cells) before the third
+       turning point; their two-sided per-cell curvature residual is -1.29 at 11.57 ms. At the first turning
+       point (4.1 ms) the interface also stood at this cell centre and the roughness was +1.7.
+     - H4, the same read-out: the cells x/R = (0.6375, -0.4875, -0.4875) and its images, half a cell inside the
+       liquid: roughness +0.5, +3.2, +8.5, +33.0 at 1.3, 2.5, 3.0, 3.7 ms (the same cell of K1: within 4);
+       the element quadric residual 0.015, 0.022, 0.061, 0.187 at 3.67, 3.81, 3.95, 4.09 ms. The gas layer Ip
+       of the nearest-cell continuation is 3 to 4 times rougher than that of the blended one from the first
+       stored state (0.98 against 0.29 at 0.56 ms; 2.29 against 0.55 at 3.53 ms). H4 fails as H6 does, earlier,
+       because its continuation starts rougher; the first turning point is enough.
+   - RESULT OF THE RESPONSE SPECTRUM (MEASURED 2026-12-25, laptop; table
+     `docs/sl-amr/sl-amr-technical-report/data/tables/curvature_response_spectrum_rh13.csv`). S at R/h = 13.3,
+     flat displacement, cut-cell delivery:
+     | l (wavelength in cells) | 8 (10.4) | 16 (5.2) | 24 (3.5) | 32 (2.6) | 40 (2.1) |
+     |---|---|---|---|---|---|
+     | per cell | 0.94 | 0.78 | 0.59 | 0.38 | 0.18 |
+     | element quadric, 5 x 5 x 5 (the solver's, `eq2`) | 0.92 | 0.65 | 0.31 | 0.075 | 0.010 |
+     | element quadric, 3 x 3 x 3 (`eq`, python only) | 0.93 | 0.73 | 0.49 | 0.24 | 0.089 |
+     PS1 FAILS AS WRITTEN by 0.006 at l = 24 (0.306 against the bound 0.3) and holds from l = 26 (0.23, 0.16,
+     0.12, 0.075, 0.034, 0.010 at l = 26 to 40); the per-cell part holds (0.38 at l = 32). PS2 FALSIFIED: no
+     negative S; the force of the element quadric does not amplify a wrinkle, it does not answer to it. For
+     the kinked mode-2 displacement (the two-phase potential flows) S is 1.78 per cell (rest 1.23), 0.95 for
+     the 5 x 5 x 5 element quadric (rest 0.39) and 0.94 for the 3 x 3 x 3 one (rest 0.94).
+   - ASSESSMENT (2026-12-25). MEASURED: (1) until 11 ms H6 has no more curvature residual and no more
+     interface roughness than the transport alone makes (K2); my reading of item 67, that the doubling of the
+     per-cell residual between 3 and 10 ms is a growth in the coupled loop, was wrong. (2) The defect that is
+     specific to H6 sits in single liquid cells one cell inside the interface, in the band of the largest
+     tangential velocity; it grows while the drop moves. (3) The force of H6 answers to a wrinkle of 3.5 cells
+     with 0.31 of the exact stiffness and to one of 2.6 cells with 0.075; the per-cell force with 0.59 and
+     0.38. HYPOTHESIS (not tested): the semi-Lagrangian step at Courant numbers of 0.01 to 0.03 does not damp
+     grid-scale content of psi (the anchored fit interpolates the cell value); in the per-cell run the capillary
+     force holds that content at its plateau, and the work of that force is the measured sink; a curvature
+     without an answer at grid scale lets it grow. The three diagnostic runs test the path of the growth.
