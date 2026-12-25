@@ -43,6 +43,14 @@ if [ -n "${GEOM_FIT:-}" ]; then   # item 67: the geometry fit (a second reconstr
     [ "${GEOM_FIT_PERCELL:-0}" = 1 ] && foamDictionary -entry levelSet.geometryFit.perCellCurvature -set true system/fvSolution > /dev/null
     echo "geometry fit: $(foamDictionary -entry levelSet.geometryFit.type -value system/fvSolution) $(foamDictionary -entry levelSet.geometryFit.perCellCurvature -value system/fvSolution 2>/dev/null | sed 's/^/perCellCurvature /')"
 fi
+if [ -n "${VEL_EXT:-}" ]; then    # item 72: the velocity extension of the trace, and its strategies
+    foamDictionary -entry levelSet.velocityExtension.type -set "$VEL_EXT" system/fvSolution > /dev/null
+    for k in LOCATOR SAMPLER PROJECTION; do
+        v=$(eval echo "\${VEL_EXT_$k:-}"); key=$(echo $k | tr 'A-Z' 'a-z')
+        [ -n "$v" ] && foamDictionary -entry levelSet.velocityExtension.$key -set "{ type $v; }" system/fvSolution > /dev/null
+    done
+    echo "velocity extension: $(foamDictionary -entry levelSet.velocityExtension -value system/fvSolution | tr -s ' \n' ' ')"
+fi
 if [ -n "${SL_SOURCE:-}" ]; then  # item 67: the source model of the semi-Lagrangian step
     foamDictionary -entry levelSet.semiLagrangian.source -set "{ type $SL_SOURCE; }" system/fvSolution > /dev/null
     echo "SL source: $(foamDictionary -entry levelSet.semiLagrangian.source.type -value system/fvSolution)"
@@ -53,6 +61,9 @@ if [ -n "${FACE_CURV_SRC:-}" ]; then
             foamDictionary -entry $e -set "$FACE_CURV_SRC" system/fvSolution > /dev/null
     done
 fi
+# item 72 (2026-12-25): VEL_EXT sets levelSet.velocityExtension.type (closestPointTrace: the trace velocity of every
+# advect call at the interface point of each band cell); VEL_EXT_LOCATOR, VEL_EXT_SAMPLER, VEL_EXT_PROJECTION set
+# the types of its three strategy families (defaults interfaceCellQuadric, cellPoint, normalSpeed).
 # item 68 (2026-12-25): RECORD=1 keeps the advection recorder on (the trace velocities of every step, for
 # leiaReplaySLAdvection); the default switches it off.
 foamDictionary -entry levelSet.recordAdvection -value system/fvSolution > /dev/null 2>&1 && \

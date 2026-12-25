@@ -13788,3 +13788,64 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      velocity through the family interface (agreed 2026-12-25), the closest point from the interface cells,
      the normal speed, a rule for the band edge, and the coupled oscillating droplet with a 25 ms run as its
      first gate.
+
+72. **The velocity extension of the trace as a solver class, and the coupled oscillating droplet: PRE-REGISTERED**
+   (2026-12-25; supervisor: "solver class: agreed" and "Yes, whatever you do, make things modular and
+   interchangeable").
+   - THE CODE. (1) One-time interface change, its own commit afaf333c: `velocityExtension::extendTrace(psi,
+     Unew, Uold, tUnew, tUold)`. The semi-Lagrangian two-phase solver passes the pair of trace velocities of
+     EVERY advect call through the family; the base model `none` returns the two fields themselves.
+     `actsOnTrace()` replaces a test of the model name in the warning of the solver. (2) The model
+     `closestPointTrace` (libleiaVelocityExtension, folder `closestPointTrace/`) composes three strategy
+     families, each run-time selectable by a dictionary word of `levelSet.velocityExtension`:
+     `locator` (family `tracePointLocator`; `interfaceCellQuadric`, the search of item 71), `sampler` (family
+     `tracePointSampler`; `cellPoint`), `projection` (family `traceProjection`; `fullVector`, `normalSpeed`,
+     the default). The model takes the trace velocity from the solver (`fvc::reconstruct(phi)` with the
+     default `traceFlux physical`) and does not look up a velocity by name. (3) `leiaReplaySLAdvection
+     -extFoot interface` calls the same library strategies; its own copy of the search is removed.
+   - NOT DONE, OWED BEFORE ANY PROMOTION: the same hook in the kinematic solver
+     `leiaSemiLagrangeLevelSetFoam` with the advection regression set (extension rules, item 7; its source is
+     not changed here); the tokens of the three strategies in the case templates (the runs below set the
+     dictionary with the driver `run_equal_mu_levelset.sh`, switch VEL_EXT); a rule for the band (the reach
+     `layers 6` is the value of the replay, not derived); a local cell size for meshes with refinement
+     levels; a polyhedral mesh.
+   - GATES, in this order (FE host; tree `leia-amr-ve0` = commit 1daac8ad, the commit before the hook; tree
+     `leia-amr-ve` = the commit of this pre-registration).
+     V1 (the library is the code of item 71): `-extensionTest` with `-extFoot interface` in tree ve is exact
+       for the linear velocity (1e-10), serial and on 8 ranks, with 28640 band cells; the replay arm B2 of
+       item 71 repeated in tree ve gives psi BYTE-IDENTICAL to B2 at 2.5 ms and at 25 ms (reconstructed
+       fields). If not identical: the read-out of item 71 (J_P2 with the window 0.5 to 2.5 h, m2) must be
+       equal in all printed digits, and the difference is reported.
+     V2 (the hook is inert): the per-cell oscillating droplet (uniform N = 80, 16 ranks, the settings of
+       `keOscN80CellStatic`, no extension) in tree ve0 to 1.0 ms and in tree ve: the solver CSV is equal at
+       tolerance 0 over the common steps (`compare_metrics_csv.py --tol 0`, the two timing columns skipped).
+       If V2 fails, no arm of tree ve is read.
+     V3 (parallel): the extension arm runs on 16 ranks, of which several hold no interface cell; the log has
+       the step count of the baseline at the same wall time order, and the counters of every step.
+   - THE COUPLED ARMS (tree ve, 16 ranks each, 25 ms = 3544 steps, psi and the budget fields every 20 steps):
+     BASE the per-cell run (no extension); EXT the same with `velocityExtension closestPointTrace` (defaults:
+     interfaceCellQuadric, cellPoint, normalSpeed). One change. The 25 ms run is the first gate.
+   - THE READ-OUT (written before the runs).
+     E0 (the instrument): at every step, the band cells without a point are at most 0.1 % of the band, and no
+       point is "not found" by the sampler. Above that the arm is not read.
+     E1 (the first gate): EXT is COMPLETED at 3544 steps; its largest max|U| is at most 2 times the largest
+       max|U| of BASE; its kinetic-energy peaks fall monotonically; its largest volume error is at most 2
+       times that of BASE. A failure of E1 closes this configuration.
+     E2 (the kink, coupled): |J_P2| with the window 0.5 to 2.5 h at 2.5 ms in EXT is at most 0.2 of BASE;
+       falsified above 0.5.
+     E3 (the curvature): the per-cell curvature residual (`sl_psi_defect_locate.py`, KRES) at 2.5, 5.0, 7.5,
+       10.0 ms, EXT against BASE.
+     E4 (the damping): `ke_peaks_rate.py`, rate(1,3) (two half periods) and rate(1,last), EXT against BASE;
+       the period.
+     THE HYPOTHESIS UNDER TEST (H-kink): the difference of |grad psi| across the interface is the main
+       source of the grid-scale curvature error and of the over-damping of the per-cell run. SUPPORTED if E2
+       passes, E3 is at most 0.5 of BASE at all four times, and rate(1,3) of EXT is at most 0.7 of BASE.
+       FALSIFIED if E2 passes and (E3 is 0.8 of BASE or more at three of the four times, or rate(1,3) of EXT
+       is 0.9 of BASE or more). Between: no verdict. If E2 fails, the extension does not do in the coupled
+       run what it does in the replay, and H-kink is not tested.
+     MY EXPECTATION, stated so that it can be wrong: E0, E1 and E2 pass. For E3 and E4 I do not have a
+       derivation; the replay (item 71) has E3 at 0.94 to 1.9 with a foreign velocity, and arm H7 (item 68)
+       has 0.004 to 0.017 on a level set without the kink in a coupled run. I put H-kink at one half.
+     How EXT could pass for the wrong reason: the cell-point sample averages the velocity over about one
+       cell and could damp the interface motion or the force response. Check: the period of EXT within 2 %
+       of BASE, and the kinetic-energy budget of both arms if E4 differs.

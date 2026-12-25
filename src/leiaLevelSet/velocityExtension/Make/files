@@ -14,6 +14,12 @@ projectionBlend.C
 meshWaveExt.C
 haloLimited/haloLimitedStrategies.C
 haloLimited/haloLimited.C
+closestPointTrace/tracePointLocator.C
+closestPointTrace/interfaceCellQuadricLocator.C
+closestPointTrace/tracePointSampler.C
+closestPointTrace/cellPointTraceSampler.C
+closestPointTrace/traceProjection.C
+closestPointTrace/closestPointTrace.C
 
 leiaStamp_leiaVelocityExtension.C
 
