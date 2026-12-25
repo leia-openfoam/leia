@@ -13228,3 +13228,38 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the interface (the continuation is a function of them), and a remedy has to act on what the transport does
      there under a force that no longer reads the level-set spacing.
 
+
+68. **Where the defect of psi starts in H6, and why H4 fails: PRE-REGISTERED** (2026-12-25; supervisor: "first
+   measure where the psi defect starts in H6 between 3 and 10 ms (which cells, liquid or gas side, and whether it
+   tracks the transport fit or the phase indicator), and only then build another arm", "investigate why H4 fails").
+   - Data (all stored, no new run): the states every 20 steps of H6 (`oscN80CEQBXcut`, to 11.85 ms), of H4
+     (`oscN80CEQHXcut`, 16 ranks, to 4.37 ms), of the replays with the velocity of the per-cell run K0 (no
+     continuation), K1 (nearest-cell continuation) and K2 (blended continuation), and the four states of the
+     per-cell run up to 10 ms.
+   - Read-out: `workflow/scripts/sl_psi_defect_locate.py` (definitions in its header): the roughness of psi per
+     layer (27-point stencil that is zero for a cubic polynomial, in cells of distance), its share per position
+     bin and per orientation class, the curvature residual, the position residual of the closest points, the
+     share of the cells with a small cut, the roughness of U.
+   - P1 (the slow growth is kinematic). The rms curvature residual (per cell) of H6 is within a factor 1.3 of K2
+     at every common time between 3 and 10 ms. FALSIFIED if H6 is above 1.5 times K2 at two or more times: the
+     coupled loop then adds a defect before 10 ms.
+   - P2 (place). Between 3 and 10 ms the position bins 2 and 3 (|cos| 0.4 to 0.8: the normal motion of the mode
+     is smallest, the tangential velocity largest; 40 % of the cells) hold more than 55 % of the liquid-side sum
+     of squares of the roughness of H6. FALSIFIED below 45 %.
+   - P3 (side). The roughness of the gas layers Ip and G1 of H6 is below the roughness of the liquid layers Im
+     and L1 at every time between 3 and 10 ms. FALSIFIED if the gas layers are above the liquid layers at more
+     than half of the times: the continuation then makes the defect.
+   - P4 (spacing, not position). The position residual of H6 grows by less than a factor 1.5 between 3 and 10 ms,
+     while the per-cell curvature residual doubles. FALSIFIED if it grows by more than a factor 2: the interface
+     itself then wrinkles at grid scale before 10 ms.
+   - P5 (phase indicator). The cells with min(alpha, 1 - alpha) < 0.1 hold less than 1.5 times their share of the
+     squared curvature residual of H6. FALSIFIED above 2 times their share at more than half of the times.
+   - P6 (H4 follows K1). The rms curvature residual (per cell) of H4 is within a factor 1.3 of K1 up to 3.5 ms.
+     FALSIFIED if H4 is above 1.5 times K1 at two or more times before 3.5 ms.
+   - P7 (ties). In K1 and in H4 the orientation class "face" holds less than half of its cell share of the
+     gas-side sum of squares of the roughness (a tie of the nearest donor needs an oblique normal). FALSIFIED if
+     the class holds its cell share or more.
+   - Read without a threshold (not pre-registered): the time and the cells of the first departure of H6 from K2
+     after 10 ms, and the roughness of U of H6 against the per-cell run.
+   - How a pass can be wrong: K2 and H6 have different velocities (period +0.44 % against -4.03 %), so equal
+     rms values do not prove equal fields; the comparison is of statistics per time, not cell by cell.
