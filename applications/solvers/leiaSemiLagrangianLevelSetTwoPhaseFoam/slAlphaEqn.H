@@ -81,8 +81,12 @@
             if (Foam::getEnv("SL_FREEZE_INTERFACE").empty())
             {
                 slAdv->setDtScale(0.5);
-                slAdv->advect(psi, slVelExt->Uext(), UextOld);
-                slRecorder.record(slVelExt->Uext(), UextOld, 0.5);
+                // every advect call goes through the velocity-extension
+                // family (item 72); "none" returns the pair unchanged
+                tmp<volVectorField> tTrN, tTrO;
+                slVelExt->extendTrace(psi, slVelExt->Uext(), UextOld, tTrN, tTrO);
+                slAdv->advect(psi, tTrN(), tTrO());
+                slRecorder.record(tTrN(), tTrO(), 0.5);
                 slAdv->setDtScale(1.0);
             }
         }
@@ -124,8 +128,12 @@
                 // half runs after the pressure solve. endStep keeps the full
                 // step, so this line is byte-identical with the switch off.
                 slAdv->setDtScale(midpointForceCentring ? 0.5 : 1.0);
-                slAdv->advect(psi, UextStar, UtrNew);
-                slRecorder.record(UextStar, UtrNew, midpointForceCentring ? 0.5 : 1.0);
+                {
+                    tmp<volVectorField> tTrN, tTrO;
+                    slVelExt->extendTrace(psi, UextStar, UtrNew, tTrN, tTrO);
+                    slAdv->advect(psi, tTrN(), tTrO());
+                    slRecorder.record(tTrN(), tTrO(), midpointForceCentring ? 0.5 : 1.0);
+                }
                 slAdv->setDtScale(1.0);
             }
             // Preserve the pre-momentum extension as the old velocity level.
@@ -157,13 +165,17 @@
                     // phi now carries the PROJECTED flux of the previous outer
                     // iterate, so this is the divergence-free u^{n+1,(k-1)}.
                     UtracePtr() == slTraceField();
-                    slAdv->advect(psi, UtracePtr(), UtraceOldPtr());
-                    slRecorder.record(UtracePtr(), UtraceOldPtr(), 1.0);
+                    tmp<volVectorField> tTrN, tTrO;
+                    slVelExt->extendTrace(psi, UtracePtr(), UtraceOldPtr(), tTrN, tTrO);
+                    slAdv->advect(psi, tTrN(), tTrO());
+                    slRecorder.record(tTrN(), tTrO(), 1.0);
                 }
                 else
                 {
-                    slAdv->advect(psi, slVelExt->Uext(), UextOld);
-                    slRecorder.record(slVelExt->Uext(), UextOld, 1.0);
+                    tmp<volVectorField> tTrN, tTrO;
+                    slVelExt->extendTrace(psi, slVelExt->Uext(), UextOld, tTrN, tTrO);
+                    slAdv->advect(psi, tTrN(), tTrO());
+                    slRecorder.record(tTrN(), tTrO(), 1.0);
                 }
             }
         }

@@ -147,6 +147,7 @@ if
  && static_cast<const fvSolution&>(mesh).subDict("levelSet")
         .subOrEmptyDict("velocityExtension")
         .getOrDefault<word>("type", "none") != "none"
+ && !slVelExt->actsOnTrace()
 )
 {
     WarningInFunction

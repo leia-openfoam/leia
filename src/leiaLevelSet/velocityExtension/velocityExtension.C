@@ -165,4 +165,19 @@ void Foam::velocityExtension::correct()
     phiExt_ == phi_;
 }
 
+
+void Foam::velocityExtension::extendTrace
+(
+    const volScalarField&,
+    const volVectorField& Unew,
+    const volVectorField& Uold,
+    tmp<volVectorField>& tUnew,
+    tmp<volVectorField>& tUold
+)
+{
+    // "none": the fields themselves.
+    tUnew.cref(Unew);
+    tUold.cref(Uold);
+}
+
 // ************************************************************************* //

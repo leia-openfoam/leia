@@ -138,6 +138,29 @@ public:
 
         //- Update Uext/phiExt. Base "none": identity (Uext=U, phiExt=phi).
         virtual void correct();
+
+        //- The pair of trace velocities of ONE semi-Lagrangian advect call
+        //  (2026-12-25, STATUS 11.49 item 72). The solver passes the level set
+        //  before the call and the two cell velocities that the call would
+        //  use (new slot, old slot); the model returns the pair that the call
+        //  uses. Base "none": the two fields themselves (const references, no
+        //  copy), so the call is unchanged bit for bit. A model that changes
+        //  the pair does it here and nowhere else: it gets the trace velocity
+        //  of the solver through this interface and does not look up a field
+        //  by name.
+        virtual void extendTrace
+        (
+            const volScalarField& psi,
+            const volVectorField& Unew,
+            const volVectorField& Uold,
+            tmp<volVectorField>& tUnew,
+            tmp<volVectorField>& tUold
+        );
+
+        //- True if the model changes the pair in extendTrace. A solver asks
+        //  this to report where the extension enters the transport; it does
+        //  not test the name of the model. Base "none": false.
+        virtual bool actsOnTrace() const { return false; }
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
