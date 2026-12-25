@@ -12975,3 +12975,42 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      viscous between 9 and 14 and convective between 4 and 7 1/s (per cell 11.1 and 5.4), dissipation in the
      interface cells below 8 (4.4). FALSIFIED by growth at rest, by max|U| above 0.3 m/s before 6.2 ms, or by
      capillary + pressure outside -10 to +10 1/s.
+   H4 and H5 RESULT (MEASURED 2026-12-25, FE host; H5 `oscN80CellHXcut6`, `statN80CellHXcut`, tree leia-amr-eq; H4
+   `oscN80CEQHXcut6`, `statN80CEQHXcut`, tree leia-amr-eq2): BOTH FAIL on the oscillating droplet.
+   - H5 (per-cell values, continuation, cut-cell delivery): FALSIFIED by the velocity criterion. max|U| is 0.13,
+     0.18, 0.22, 0.45 m/s at 0.57, 1.14, 1.42, 1.70 ms (per cell 0.05 to 0.06), 0.75 m/s at 3.4 ms and above 1 m/s
+     from 4.45 ms. Volume error 6.0e-4, 1.0e-3, 1.45e-3 at 2.0, 3.1, 4.6 ms (per cell 3.3e-4, 8.0e-4 at 2 and 3 ms).
+     At rest l2|U'| rises slowly, 8e-9, 1.6e-8, 1.9e-8, 2.3e-8 m/s at 0.15, 0.57, 1.14, 1.42 ms.
+   - H4 (two-sided element quadric, continuation, cut-cell delivery): the longest run of an element arm, and clean
+     until 3.7 ms: max|U| 0.06 to 0.10 m/s (the velocity of the mode), kinetic-energy peak 3.047e-9 J at 2.12 ms
+     (per cell 2.972e-9), volume error 3.3e-4 and 6.4e-4 at 2.0 and 3.1 ms (per cell 3.3e-4 and 8.0e-4), curvature
+     error on the force faces at the spherical instant 16.8 1/m (per cell 53.4). Then max|U| is 0.16, 0.44, 1.3,
+     9.8 m/s at 3.82, 3.92, 4.35, 4.45 ms and the run is lost (volume error 1.7 at 4.45 ms; solver stopped by me).
+     FALSIFIED by the velocity criterion at 3.92 ms. At rest l2|U'| is flat or falling, 2.4e-9 to 2.1e-9 m/s over
+     1.4 ms (max|U| 1.4e-7 to 2.3e-7).
+   - Where H4 fails (MEASURED, python replica on the ten stored states 3.10 to 4.37 ms; `dbg67c.py`, kept outside
+     the repository, its read-out is `workflow/scripts/sl_replay_curvature_residual.py`; kappa R of the cells that
+     hold their closest point, residual about the fit 1, P2, P4):
+     | t (ms) | element quadric: rms, max | two-sided per cell: rms, max |
+     |---|---|---|
+     | 3.10 | 0.011, 0.05 | 0.046, 0.35 |
+     | 3.39 | 0.010, 0.04 | 0.060, 0.59 |
+     | 3.67 | 0.012, 0.10 | 0.079, 1.02 |
+     | 3.81 | 0.015, 0.28 | 0.087, 1.46 |
+     | 3.95 | 0.035, 1.33 | 0.112, 2.88 |
+     | 4.23 | 3.3, 169 | 0.208, 3.65 |
+     The level set is in good shape everywhere else (|grad psi| 0.86 to 1.05 on the heavy side and 0.98 to 1.20 on
+     the light side at every time). The largest residuals of the per-cell values sit at FIXED places where the
+     interface is oblique to the mesh, x/R = (0.64, -0.49, 0.49) and its mirror images: a heavy-side cell at
+     d = -0.6 h (residual -0.35, -0.47, -0.59, -0.78, -1.02, -1.25 at 3.10 to 3.81 ms, 1.3 times per 20 steps)
+     and the light-side cell next to it at d = +0.6 h (+0.26 to +1.46, then +2.9 and +3.2). The element quadric at
+     that pair leaves the smooth shape from 3.67 ms on (-0.10, -0.28, -1.33, -1.74) and degenerates at 4.23 ms.
+     So the element quadric holds the accuracy (four times lower grid-scale residual than per cell) until a local
+     defect of psi, which grows from early on, reaches its elements.
+   - HYPOTHESIS, and its test, PRE-REGISTERED (2026-12-25): the loop between the continuation (an extrapolation of
+     the heavy-side quadric) and the transport fit (which reads the continued values at the foot points of the
+     heavy-side cells) is unstable for a grid-scale mode without any force. Arms K0 and K1: the replay of the
+     recorded velocities of the per-cell run (`leiaReplaySLAdvection -mode clean`, no momentum equation, no
+     force), without and with the source `heavySideExtension`; script and read-out criteria in
+     `workflow/scripts/run_sl_replay_source.sh`.
+
