@@ -13364,3 +13364,42 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      grid-scale content of psi (the anchored fit interpolates the cell value); in the per-cell run the capillary
      force holds that content at its plateau, and the work of that force is the measured sink; a curvature
      without an answer at grid scale lets it grow. The three diagnostic runs test the path of the growth.
+
+69. **The contour-integral curvature, python replica: PRE-REGISTERED** (2026-12-25; supervisor: "look at the
+   integral surface tension force formulation again, that does not require more than a curve integral of the
+   normal field ... Compute curvature cell centered this way as a smooth field, and then interpolate curvature at
+   face centers", and "yes, run the python replica of the contour-integral curvature").
+   - Construction (`workflow/scripts/contour_integral_curvature.py`, numpy, cubic lattice; no solver code).
+     For the interface patch S_c of a cut cell, with the unit normal n and the outward conormal m on its
+     boundary curve: the integral of m along the curve is minus the integral of kappa n over S_c, and the
+     integral of n over S_c is the area vector a_c = (1/2) times the integral of x cross dl along the curve.
+     Both need the boundary curve only. kappa_c = -(sum of m dl) . a_c / |a_c|^2. The curve is the zero set
+     of psi on the six faces of the cell: the zero crossings on the cell edges (quadratic root through the two
+     vertex values and the edge midpoint value), one straight segment per face, the normal at the segment
+     midpoint. No Hessian is evaluated as a curvature; the Hessian of the fit enters only where a quadric is
+     evaluated away from its cell centre.
+     Variant `own`: every value and normal from the quadric of the cell itself (CONTROL: by the same identity
+     this is the mean curvature of that quadric over the patch, the per-cell value).
+     Variant `shared`: the value at a vertex is the mean of the quadrics of the 8 cells around it, at an edge
+     midpoint of the 4 cells, and the normal at a point of a face is the mean gradient of the 2 cells of the
+     face. The curve of a face is then the same for both cells, and the conormal sums of two neighbours cancel
+     on the shared face.
+     Face value for the force: the mean of the two cells of a face where both hold a patch, else the value of
+     the cell that holds one.
+   - Read-out: (1) static error on the quadratic sphere and on the quadratic ellipsoid (semi-axes 1.2, 0.9,
+     0.9 R), relative L2 over the faces with the weight |alpha_o - alpha_n|, at R/h = 10, 13.3, 20, 26.6, with
+     the order; (2) the stiffness S(l) for the flat displacement at R/h = 13.3, l = 8 to 40; (3) S and the
+     rest for the kinked mode-2 displacement; (4) the rest for the gauge field; (5) on the stored states of
+     the per-cell coupled run (2.5 to 10 ms) and of H6 and K2 at 10 ms: the rms of kappa R of the cut cells
+     about its fit with 1, P2, P4.
+   - CI-A (control): the variant `own` has a relative L2 below 2e-3 on the sphere at R/h = 13.3 and an order
+     of 1.7 or more on the ellipsoid.
+   - CI-B: the variant `shared` QUALIFIES for a solver class if all four hold: (1) the ellipsoid L2 at most 3
+     times the per-cell delivery at R/h = 13.3, order 1.7 or more; (2) S of 0.45 or more at l = 24 and 0.20 or
+     more at l = 32 (per cell 0.59 and 0.38; the 5 x 5 x 5 element quadric 0.31 and 0.075); (3) the rest of the
+     kinked mode-2 response at most 0.6 (per cell 1.23, element quadric 0.39); (4) the residual on the state of
+     the per-cell run at 10 ms at most 0.04 (per cell 0.075).
+   - MY EXPECTATION (DERIVED, written before the run): the difference of shared normals across a cell is a
+     second difference of psi over two 27-point fits, so (2) lands between the element quadric and the
+     per-cell value and (3) stays near the per-cell value, because the normals come from fits that straddle
+     the jump of |grad psi|. The expectation is FALSIFIED if all four criteria hold.
