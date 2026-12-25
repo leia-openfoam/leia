@@ -1,0 +1,217 @@
+# contour_integral_curvature.py (STATUS 11.49 item 69, 2026-12-25): --static, --smooth, --response (R/h = 13.3), --case
+STATIC sphere    R/h= 10.0 cell       L2rel=3.110e-15 faces 6058 without a value 0 
+STATIC sphere    R/h= 10.0 ci-own     L2rel=1.127e-03 faces 6058 without a value 0 
+STATICC sphere    R/h= 10.0 ci-own     cells: L2rel=1.051e-03 (1878 cells) ; faces with two patches: L2rel=1.052e-03 (3560 of 6058, weight share 0.72)
+STATIC sphere    R/h= 10.0 ci-shared  L2rel=1.127e-03 faces 6058 without a value 0 
+STATICC sphere    R/h= 10.0 ci-shared  cells: L2rel=1.051e-03 (1878 cells) ; faces with two patches: L2rel=1.052e-03 (3560 of 6058, weight share 0.72)
+STATIC sphere    R/h= 13.3 cell       L2rel=5.099e-15 faces 10659 without a value 0 order -1.73
+STATIC sphere    R/h= 13.3 ci-own     L2rel=6.357e-04 faces 10659 without a value 0 order 2.01
+STATICC sphere    R/h= 13.3 ci-own     cells: L2rel=5.915e-04 (3343 cells) order 2.02; faces with two patches: L2rel=5.930e-04 (6327 of 10659, weight share 0.73)
+STATIC sphere    R/h= 13.3 ci-shared  L2rel=6.357e-04 faces 10659 without a value 0 order 2.01
+STATICC sphere    R/h= 13.3 ci-shared  cells: L2rel=5.915e-04 (3343 cells) order 2.02; faces with two patches: L2rel=5.930e-04 (6327 of 10659, weight share 0.73)
+STATIC sphere    R/h= 20.0 cell       L2rel=1.138e-14 faces 24075 without a value 0 order -1.97
+STATIC sphere    R/h= 20.0 ci-own     L2rel=2.832e-04 faces 24075 without a value 0 order 1.98
+STATICC sphere    R/h= 20.0 ci-own     cells: L2rel=2.638e-04 (7530 cells) order 1.98; faces with two patches: L2rel=2.648e-04 (14245 of 24075, weight share 0.73)
+STATIC sphere    R/h= 20.0 ci-shared  L2rel=2.832e-04 faces 24075 without a value 0 order 1.98
+STATICC sphere    R/h= 20.0 ci-shared  cells: L2rel=2.638e-04 (7530 cells) order 1.98; faces with two patches: L2rel=2.648e-04 (14245 of 24075, weight share 0.73)
+STATIC sphere    R/h= 26.6 cell       L2rel=1.918e-14 faces 42746 without a value 0 order -1.83
+STATIC sphere    R/h= 26.6 ci-own     L2rel=1.595e-04 faces 42746 without a value 0 order 2.01
+STATICC sphere    R/h= 26.6 ci-own     cells: L2rel=1.486e-04 (13327 cells) order 2.01; faces with two patches: L2rel=1.488e-04 (25243 of 42746, weight share 0.73)
+STATIC sphere    R/h= 26.6 ci-shared  L2rel=1.595e-04 faces 42746 without a value 0 order 2.01
+STATICC sphere    R/h= 26.6 ci-shared  cells: L2rel=1.486e-04 (13327 cells) order 2.01; faces with two patches: L2rel=1.488e-04 (25243 of 42746, weight share 0.73)
+STATIC ellipsoid R/h= 10.0 cell       L2rel=4.751e-04 faces 5945 without a value 0 
+STATIC ellipsoid R/h= 10.0 ci-own     L2rel=5.470e-03 faces 5945 without a value 0 
+STATICC ellipsoid R/h= 10.0 ci-own     cells: L2rel=2.334e-03 (1866 cells) ; faces with two patches: L2rel=2.373e-03 (3508 of 5945, weight share 0.72)
+STATIC ellipsoid R/h= 10.0 ci-shared  L2rel=5.470e-03 faces 5945 without a value 0 
+STATICC ellipsoid R/h= 10.0 ci-shared  cells: L2rel=2.334e-03 (1866 cells) ; faces with two patches: L2rel=2.373e-03 (3508 of 5945, weight share 0.72)
+STATIC ellipsoid R/h= 13.3 cell       L2rel=2.682e-04 faces 10538 without a value 0 order 2.00
+STATIC ellipsoid R/h= 13.3 ci-own     L2rel=4.042e-03 faces 10538 without a value 0 order 1.06
+STATICC ellipsoid R/h= 13.3 ci-own     cells: L2rel=1.666e-03 (3301 cells) order 1.18; faces with two patches: L2rel=1.657e-03 (6223 of 10538, weight share 0.72)
+STATIC ellipsoid R/h= 13.3 ci-shared  L2rel=4.042e-03 faces 10538 without a value 0 order 1.06
+STATICC ellipsoid R/h= 13.3 ci-shared  cells: L2rel=1.666e-03 (3301 cells) order 1.18; faces with two patches: L2rel=1.657e-03 (6223 of 10538, weight share 0.72)
+STATIC ellipsoid R/h= 20.0 cell       L2rel=1.186e-04 faces 23919 without a value 0 order 2.00
+STATIC ellipsoid R/h= 20.0 ci-own     L2rel=2.671e-03 faces 23919 without a value 0 order 1.02
+STATICC ellipsoid R/h= 20.0 ci-own     cells: L2rel=1.035e-03 (7446 cells) order 1.17; faces with two patches: L2rel=1.036e-03 (14070 of 23919, weight share 0.72)
+STATIC ellipsoid R/h= 20.0 ci-shared  L2rel=2.671e-03 faces 23919 without a value 0 order 1.02
+STATICC ellipsoid R/h= 20.0 ci-shared  cells: L2rel=1.035e-03 (7446 cells) order 1.17; faces with two patches: L2rel=1.036e-03 (14070 of 23919, weight share 0.72)
+STATIC ellipsoid R/h= 26.6 cell       L2rel=6.689e-05 faces 42213 without a value 0 order 2.01
+STATIC ellipsoid R/h= 26.6 ci-own     L2rel=2.001e-03 faces 42213 without a value 0 order 1.01
+STATICC ellipsoid R/h= 26.6 ci-own     cells: L2rel=7.812e-04 (13194 cells) order 0.99; faces with two patches: L2rel=7.662e-04 (24861 of 42213, weight share 0.72)
+STATIC ellipsoid R/h= 26.6 ci-shared  L2rel=2.001e-03 faces 42213 without a value 0 order 1.01
+STATICC ellipsoid R/h= 26.6 ci-shared  cells: L2rel=7.812e-04 (13194 cells) order 0.99; faces with two patches: L2rel=7.662e-04 (24861 of 42213, weight share 0.72)
+STATIC sphere    R/h= 10.0 cell       L2rel=3.110e-15 faces 6058 without a value 0 
+STATIC sphere    R/h= 10.0 ci-own+union L2rel=1.209e-03 faces 6058 without a value 0 
+STATIC sphere    R/h= 10.0 ci-shared+union L2rel=1.209e-03 faces 6058 without a value 0 
+STATIC sphere    R/h= 13.3 cell       L2rel=5.099e-15 faces 10659 without a value 0 order -1.73
+STATIC sphere    R/h= 13.3 ci-own+union L2rel=6.842e-04 faces 10659 without a value 0 order 2.00
+STATIC sphere    R/h= 13.3 ci-shared+union L2rel=6.842e-04 faces 10659 without a value 0 order 2.00
+STATIC sphere    R/h= 20.0 cell       L2rel=1.138e-14 faces 24075 without a value 0 order -1.97
+STATIC sphere    R/h= 20.0 ci-own+union L2rel=3.043e-04 faces 24075 without a value 0 order 1.99
+STATIC sphere    R/h= 20.0 ci-shared+union L2rel=3.043e-04 faces 24075 without a value 0 order 1.99
+STATIC sphere    R/h= 26.6 cell       L2rel=1.918e-14 faces 42746 without a value 0 order -1.83
+STATIC sphere    R/h= 26.6 ci-own+union L2rel=1.714e-04 faces 42746 without a value 0 order 2.01
+STATIC sphere    R/h= 26.6 ci-shared+union L2rel=1.714e-04 faces 42746 without a value 0 order 2.01
+STATIC ellipsoid R/h= 10.0 cell       L2rel=4.751e-04 faces 5945 without a value 0 
+STATIC ellipsoid R/h= 10.0 ci-own+union L2rel=7.709e-03 faces 5945 without a value 0 
+STATIC ellipsoid R/h= 10.0 ci-shared+union L2rel=7.709e-03 faces 5945 without a value 0 
+STATIC ellipsoid R/h= 13.3 cell       L2rel=2.682e-04 faces 10538 without a value 0 order 2.00
+STATIC ellipsoid R/h= 13.3 ci-own+union L2rel=5.755e-03 faces 10538 without a value 0 order 1.02
+STATIC ellipsoid R/h= 13.3 ci-shared+union L2rel=5.755e-03 faces 10538 without a value 0 order 1.02
+STATIC ellipsoid R/h= 20.0 cell       L2rel=1.186e-04 faces 23919 without a value 0 order 2.00
+STATIC ellipsoid R/h= 20.0 ci-own+union L2rel=3.800e-03 faces 23919 without a value 0 order 1.02
+STATIC ellipsoid R/h= 20.0 ci-shared+union L2rel=3.800e-03 faces 23919 without a value 0 order 1.02
+STATIC ellipsoid R/h= 26.6 cell       L2rel=6.689e-05 faces 42213 without a value 0 order 2.01
+STATIC ellipsoid R/h= 26.6 ci-own+union L2rel=2.854e-03 faces 42213 without a value 0 order 1.00
+STATIC ellipsoid R/h= 26.6 ci-shared+union L2rel=2.854e-03 faces 42213 without a value 0 order 1.00
+SMOOTH distance-sphere R/h= 10.0 cell             L2rel=3.474e-02 faces 6058 without a value 0
+SMOOTH distance-sphere R/h= 10.0 ci-own           L2rel=2.378e-02 faces 6058 without a value 0
+SMOOTH distance-sphere R/h= 10.0 ci-shared        L2rel=7.143e-02 faces 6058 without a value 0
+SMOOTH distance-sphere R/h= 10.0 ci-own+union     L2rel=1.750e-02 faces 6058 without a value 0
+SMOOTH distance-sphere R/h= 10.0 ci-shared+union  L2rel=7.996e-03 faces 6058 without a value 0
+SMOOTH distance-sphere R/h= 13.3 cell             L2rel=2.599e-02 faces 10659 without a value 0
+SMOOTH distance-sphere R/h= 13.3 ci-own           L2rel=1.796e-02 faces 10659 without a value 0
+SMOOTH distance-sphere R/h= 13.3 ci-shared        L2rel=1.231e-01 faces 10659 without a value 0
+SMOOTH distance-sphere R/h= 13.3 ci-own+union     L2rel=1.323e-02 faces 10659 without a value 0
+SMOOTH distance-sphere R/h= 13.3 ci-shared+union  L2rel=5.883e-03 faces 10659 without a value 0
+SMOOTH distance-sphere R/h= 20.0 cell             L2rel=1.732e-02 faces 24075 without a value 0
+SMOOTH distance-sphere R/h= 20.0 ci-own           L2rel=1.189e-02 faces 24075 without a value 0
+SMOOTH distance-sphere R/h= 20.0 ci-shared        L2rel=7.687e-02 faces 24075 without a value 0
+SMOOTH distance-sphere R/h= 20.0 ci-own+union     L2rel=8.745e-03 faces 24075 without a value 0
+SMOOTH distance-sphere R/h= 20.0 ci-shared+union  L2rel=3.885e-03 faces 24075 without a value 0
+SMOOTH distance-sphere R/h= 26.6 cell             L2rel=1.303e-02 faces 42746 without a value 0
+SMOOTH distance-sphere R/h= 26.6 ci-own           L2rel=8.917e-03 faces 42746 without a value 0
+SMOOTH distance-sphere R/h= 26.6 ci-shared        L2rel=5.554e-02 faces 42746 without a value 0
+SMOOTH distance-sphere R/h= 26.6 ci-own+union     L2rel=6.530e-03 faces 42746 without a value 0
+SMOOTH distance-sphere R/h= 26.6 ci-shared+union  L2rel=2.891e-03 faces 42746 without a value 0
+RESPONSE R/h= 13.3 l= 8 flat     cell       S=+0.9389 rest/ref=2.952e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 8 flat     ci-own     S=+0.9382 rest/ref=7.001e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 8 flat     ci-shared  S=+0.9516 rest/ref=9.615e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=16 flat     cell       S=+0.7859 rest/ref=5.994e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=16 flat     ci-own     S=+0.7835 rest/ref=1.246e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=16 flat     ci-shared  S=+0.8753 rest/ref=1.333e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=24 flat     cell       S=+0.5850 rest/ref=9.918e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=24 flat     ci-own     S=+0.5865 rest/ref=1.544e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=24 flat     ci-shared  S=+0.6141 rest/ref=1.351e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=32 flat     cell       S=+0.3886 rest/ref=1.216e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=32 flat     ci-own     S=+0.3873 rest/ref=1.645e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=32 flat     ci-shared  S=+0.4106 rest/ref=1.746e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=40 flat     cell       S=+0.1932 rest/ref=1.052e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=40 flat     ci-own     S=+0.1859 rest/ref=1.355e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=40 flat     ci-shared  S=+0.2455 rest/ref=1.291e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 8 flat     ci-own+union S=+0.9376 rest/ref=1.032e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 8 flat     ci-shared+union S=+0.9300 rest/ref=9.772e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=12 flat     ci-own+union S=+0.8784 rest/ref=1.441e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=12 flat     ci-shared+union S=+0.8528 rest/ref=1.340e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=16 flat     ci-own+union S=+0.7767 rest/ref=1.748e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=16 flat     ci-shared+union S=+0.7572 rest/ref=1.637e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=20 flat     ci-own+union S=+0.7026 rest/ref=1.921e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=20 flat     ci-shared+union S=+0.6555 rest/ref=1.761e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=24 flat     ci-own+union S=+0.5914 rest/ref=2.068e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=24 flat     ci-shared+union S=+0.5456 rest/ref=1.886e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=28 flat     ci-own+union S=+0.4706 rest/ref=2.175e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=28 flat     ci-shared+union S=+0.4366 rest/ref=1.964e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=32 flat     ci-own+union S=+0.3816 rest/ref=2.080e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=32 flat     ci-shared+union S=+0.3460 rest/ref=1.852e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=36 flat     ci-own+union S=+0.3385 rest/ref=1.692e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=36 flat     ci-shared+union S=+0.2968 rest/ref=1.485e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=40 flat     ci-own+union S=+0.1809 rest/ref=1.673e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=40 flat     ci-shared+union S=+0.1517 rest/ref=1.358e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   cell       S=+1.2335 rest/ref=8.311e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   ci-own     S=+1.6126 rest/ref=1.190e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   ci-shared  S=-0.5413 rest/ref=1.059e+01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    cell       S=+0.0000 rest/ref=3.929e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    ci-own     S=+0.0000 rest/ref=2.948e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    ci-shared  S=+0.0000 rest/ref=2.075e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 smoothIn cell       S=+0.9991 rest/ref=1.384e-03 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 smoothIn ci-own     S=+0.9994 rest/ref=2.911e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 smoothIn ci-shared  S=+0.9994 rest/ref=2.911e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   cell       S=+0.9926 rest/ref=3.127e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   ci-own     S=+1.1245 rest/ref=4.017e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   ci-shared  S=+0.1424 rest/ref=4.270e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    cell       S=+0.0000 rest/ref=2.833e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    ci-own     S=+0.0000 rest/ref=2.022e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    ci-shared  S=+0.0000 rest/ref=1.525e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 smoothIn cell       S=+0.9970 rest/ref=3.469e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 smoothIn ci-own     S=+0.9964 rest/ref=4.947e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 smoothIn ci-shared  S=+0.9998 rest/ref=2.968e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   cell       S=+1.2335 rest/ref=8.311e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   ci-own+union S=+1.9172 rest/ref=1.295e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   ci-shared+union S=+0.9988 rest/ref=9.806e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    cell       S=+0.0000 rest/ref=3.929e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    ci-own+union S=+0.0000 rest/ref=2.068e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    ci-shared+union S=+0.0000 rest/ref=1.194e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 smoothIn cell       S=+0.9991 rest/ref=1.384e-03 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 smoothIn ci-own+union S=+0.9995 rest/ref=4.033e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 smoothIn ci-shared+union S=+0.9995 rest/ref=4.033e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   cell       S=+0.9926 rest/ref=3.127e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   ci-own+union S=+1.2965 rest/ref=5.073e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   ci-shared+union S=+0.9011 rest/ref=3.816e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    cell       S=+0.0000 rest/ref=2.833e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    ci-own+union S=+0.0000 rest/ref=1.571e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    ci-shared+union S=+0.0000 rest/ref=8.879e-03 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 smoothIn cell       S=+0.9970 rest/ref=3.469e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 smoothIn ci-own+union S=+0.9960 rest/ref=6.049e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 smoothIn ci-shared+union S=+0.9936 rest/ref=5.526e-02 faces 10659 of 10659
+# stored states of keOscN80CellStatic
+STORED 0.0000 cell                   fit 1.9865 +0.3456 +0.0720 rms 0.0037 largest 0.015 n 2760
+STORED 0.0000 cell+face              fit 1.9866 +0.3448 +0.0715 rms 0.0036 largest 0.017 n 12892
+STORED 0.0000 ci-own                 fit 1.9877 +0.3455 +0.0718 rms 0.0039 largest 0.016 n 3352
+STORED 0.0000 ci-shared              fit 1.9877 +0.3455 +0.0718 rms 0.0039 largest 0.016 n 3352
+STORED 0.0000 ci-own+union           fit 1.9877 +0.3451 +0.0716 rms 0.0038 largest 0.016 n 12892 area-weighted rms 0.0040
+STORED 0.0000 ci-shared+union        fit 1.9877 +0.3451 +0.0716 rms 0.0038 largest 0.016 n 12892 area-weighted rms 0.0040
+STORED 2.4973 cell                   fit 2.0056 -0.0879 +0.0476 rms 0.0702 largest 0.184 n 2736
+STORED 2.4973 cell+face              fit 2.0056 -0.1043 +0.0581 rms 0.0581 largest 0.189 n 12828
+STORED 2.4973 ci-own                 fit 2.0068 -0.0989 +0.0598 rms 0.0741 largest 0.182 n 3352
+STORED 2.4973 ci-shared              fit 1.9355 -0.0903 +0.0975 rms 0.6062 largest 5.806 n 3368
+STORED 2.4973 ci-own+union           fit 2.0077 -0.0952 +0.0578 rms 0.0659 largest 0.182 n 12828 area-weighted rms 0.0528
+STORED 2.4973 ci-shared+union        fit 1.9711 -0.0170 +0.0712 rms 0.4008 largest 4.983 n 12828 area-weighted rms 0.0582
+STORED 5.0016 cell                   fit 2.0042 -0.3174 +0.0246 rms 0.0762 largest 0.265 n 2760
+STORED 5.0016 cell+face              fit 1.9963 -0.2346 +0.0059 rms 0.0748 largest 0.560 n 12916
+STORED 5.0016 ci-own                 fit 2.0042 -0.2884 +0.0186 rms 0.0867 largest 0.248 n 3376
+STORED 5.0016 ci-shared              fit 1.7042 +0.2076 +0.4441 rms 3.0296 largest 42.264 n 3376
+STORED 5.0016 ci-own+union           fit 2.0058 -0.3021 +0.0224 rms 0.0769 largest 0.257 n 12916 area-weighted rms 0.0600
+STORED 5.0016 ci-shared+union        fit 1.9318 -0.0200 -0.1138 rms 0.6104 largest 8.830 n 12892 area-weighted rms 0.1400
+STORED 7.4989 cell                   fit 1.9935 +0.2817 -0.0097 rms 0.0998 largest 0.251 n 2704
+STORED 7.4989 cell+face              fit 1.9935 +0.2719 +0.0031 rms 0.0778 largest 0.329 n 12844
+STORED 7.4989 ci-own                 fit 1.9987 +0.2858 -0.0008 rms 0.1059 largest 0.302 n 3344
+STORED 7.4989 ci-shared              fit 2.0336 +0.2193 -0.1123 rms 0.7947 largest 9.463 n 3360
+STORED 7.4989 ci-own+union           fit 2.0008 +0.2866 -0.0014 rms 0.0941 largest 0.305 n 12844 area-weighted rms 0.0744
+STORED 7.4989 ci-shared+union        fit 2.0131 +0.2001 -0.0449 rms 0.6495 largest 9.516 n 12844 area-weighted rms 0.0821
+STORED 10.0032 cell                   fit 2.0127 +0.0328 -0.0123 rms 0.0747 largest 0.236 n 2768
+STORED 10.0032 cell+face              fit 2.0074 +0.0153 +0.0314 rms 0.0701 largest 0.785 n 12852
+STORED 10.0032 ci-own                 fit 2.0086 +0.0259 +0.0080 rms 0.0798 largest 0.241 n 3336
+STORED 10.0032 ci-shared              fit 1.8645 -0.1803 +0.4089 rms 1.1144 largest 15.112 n 3336
+STORED 10.0032 ci-own+union           fit 2.0128 +0.0303 -0.0014 rms 0.0709 largest 0.249 n 12852 area-weighted rms 0.0556
+STORED 10.0032 ci-shared+union        fit 1.9022 -0.1161 +0.3427 rms 0.9846 largest 15.190 n 12852 area-weighted rms 0.1671
+# stored states of oscN80CEQBXcut
+STORED 5.0016 cell                   fit 1.9918 -0.2804 +0.0526 rms 0.0533 largest 0.303 n 2832
+STORED 5.0016 cell+face              fit 1.9922 -0.2725 +0.0391 rms 0.0624 largest 0.465 n 12836
+STORED 5.0016 ci-own                 fit 1.9934 -0.2747 +0.0526 rms 0.0607 largest 0.304 n 3360
+STORED 5.0016 ci-shared              fit 1.9921 -0.2057 -0.0292 rms 0.3255 largest 3.286 n 3360
+STORED 5.0016 ci-own+union           fit 1.9935 -0.2771 +0.0509 rms 0.0541 largest 0.305 n 12836 area-weighted rms 0.0407
+STORED 5.0016 ci-shared+union        fit 1.9917 -0.2355 +0.0042 rms 0.2558 largest 3.308 n 12836 area-weighted rms 0.0426
+STORED 10.0032 cell                   fit 1.9904 +0.0997 +0.0130 rms 0.0889 largest 0.287 n 2720
+STORED 10.0032 cell+face              fit 1.9971 +0.0866 -0.0051 rms 0.1398 largest 1.304 n 12884
+STORED 10.0032 ci-own                 fit 1.9952 +0.0808 -0.0001 rms 0.1160 largest 0.837 n 3376
+STORED 10.0032 ci-shared              fit 1.9416 +0.1558 -0.1959 rms 0.7845 largest 10.757 n 3368
+STORED 10.0032 ci-own+union           fit 1.9949 +0.0855 +0.0070 rms 0.1021 largest 0.834 n 12884 area-weighted rms 0.0688
+STORED 10.0032 ci-shared+union        fit 1.9661 +0.1227 -0.1109 rms 0.5797 largest 10.822 n 12860 area-weighted rms 0.0805
+STORED 11.2871 cell                   fit 1.9869 -0.1988 +0.0254 rms 0.1342 largest 0.689 n 2696
+STORED 11.2871 cell+face              fit 1.9934 -0.1934 -0.0052 rms 0.1703 largest 1.844 n 12996
+STORED 11.2871 ci-own                 fit 1.9913 -0.1860 +0.0186 rms 0.1414 largest 0.696 n 3376
+STORED 11.2871 ci-shared              fit 2.0592 -0.1961 -0.2529 rms 0.7066 largest 7.852 n 3360
+STORED 11.2871 ci-own+union           fit 1.9924 -0.1874 +0.0154 rms 0.1310 largest 0.694 n 12996 area-weighted rms 0.1072
+STORED 11.2871 ci-shared+union        fit 2.0445 -0.1901 -0.1840 rms 0.6202 largest 7.894 n 12948 area-weighted rms 0.1141
+# stored states of replayK2
+STORED 5.0792 cell                   fit 1.9920 -0.2445 -0.0361 rms 0.0788 largest 0.301 n 2744
+STORED 5.0792 cell+face              fit 1.9932 -0.2239 -0.0270 rms 0.0776 largest 0.382 n 12900
+STORED 5.0792 ci-own                 fit 1.9918 -0.2412 -0.0340 rms 0.0759 largest 0.304 n 3376
+STORED 5.0792 ci-shared              fit 1.9787 -0.2680 +0.0900 rms 0.9029 largest 10.614 n 3360
+STORED 5.0792 ci-own+union           fit 1.9935 -0.2381 -0.0241 rms 0.0732 largest 0.318 n 12900 area-weighted rms 0.0780
+STORED 5.0792 ci-shared+union        fit 1.9832 -0.2504 +0.0673 rms 0.7983 largest 10.624 n 12860 area-weighted rms 0.0729
+STORED 9.8762 cell                   fit 2.0000 +0.0456 -0.0378 rms 0.1107 largest 0.375 n 2720
+STORED 9.8762 cell+face              fit 2.0031 +0.0467 -0.0558 rms 0.1127 largest 0.778 n 12812
+STORED 9.8762 ci-own                 fit 2.0033 +0.0414 -0.0497 rms 0.1107 largest 0.381 n 3352
+STORED 9.8762 ci-shared              fit 2.0174 +0.0192 -0.1803 rms 0.2575 largest 3.094 n 3352
+STORED 9.8762 ci-own+union           fit 2.0036 +0.0450 -0.0328 rms 0.1060 largest 0.368 n 12812 area-weighted rms 0.1069
+STORED 9.8762 ci-shared+union        fit 2.0146 +0.0382 -0.1270 rms 0.2228 largest 3.116 n 12812 area-weighted rms 0.0959

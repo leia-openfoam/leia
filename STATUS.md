@@ -13403,3 +13403,49 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      second difference of psi over two 27-point fits, so (2) lands between the element quadric and the
      per-cell value and (3) stays near the per-cell value, because the normals come from fits that straddle
      the jump of |grad psi|. The expectation is FALSIFIED if all four criteria hold.
+   - RESULT (MEASURED 2026-12-25, laptop and FE host; table
+     `docs/sl-amr/sl-amr-technical-report/data/tables/contour_integral_curvature_N80.txt`). ADDED AFTER THE FIRST
+     RUN, not pre-registered: the face value `+union` (the two patches of a face as one patch,
+     -(M_o + M_n) . (a_o + a_n)/|a_o + a_n|^2), because the cell value of the variant `shared` is
+     ill-conditioned on a small patch, and the test `--smooth` (the signed distance of a sphere).
+     | read-out at R/h = 13.3 | per cell (mean of 2 cells) | `own` | `shared` | `own+union` | `shared+union` |
+     |---|---|---|---|---|---|
+     | quadratic sphere, L2 | 5e-15 | 6.4e-4 | 6.4e-4 | (equal to `own`) | (equal to `own`) |
+     | quadratic ellipsoid, L2 (order) | 2.7e-4 (2.0) | 4.0e-3 (1.1) | 4.0e-3 (1.1) | 5.8e-3 (1.0) | 5.8e-3 (1.0) |
+     | distance sphere, L2 | 2.6e-2 | 1.8e-2 | 1.2e-1 | 1.3e-2 | 5.9e-3 |
+     | S flat, l = 24 / 32 | 0.59 / 0.39 | 0.59 / 0.39 | 0.61 / 0.41 | 0.59 / 0.38 | 0.55 / 0.35 |
+     | rest of the flat response, l = 24 | 0.10 | 0.15 | 1.35 | 0.21 | 0.19 |
+     | kinked mode 2: S, rest | 1.23, 0.83 | 1.61, 1.19 | -0.54, 10.6 | 1.92, 1.30 | 1.00, 0.98 |
+     | gauge mode 2: rest | 0.039 | 0.029 | 0.21 | 0.021 | 0.012 |
+     | per-cell run at 10 ms: residual of kappa R | 0.075 (cells), 0.070 (faces) | 0.080 | 1.11 | 0.071 | 0.98 (area-weighted 0.167) |
+     On every quadric `shared` equals `own` (all cells hold the same quadric). The orders on the distance sphere
+     are 1.0 for every kind (3.5e-2, 2.6e-2, 1.7e-2, 1.3e-2 per cell; 8.0e-3, 5.9e-3, 3.9e-3, 2.9e-3 for
+     `shared+union` at R/h = 10, 13.3, 20, 26.6).
+     - CI-A: the sphere bound HOLDS (6.4e-4 below 2e-3, order 2.0); the ellipsoid order FAILS AS WRITTEN (1.1 on
+       the faces): the value of a patch belongs to the patch centre, and the mean of two patch values does
+       not belong to the face centre. The stiffness of `own` equals the per-cell delivery to three digits
+       (0.938, 0.784, 0.587, 0.387, 0.186 against 0.939, 0.786, 0.585, 0.389, 0.193 at l = 8 to 40), as the
+       identity says.
+     - CI-B: the variant `shared` DOES NOT QUALIFY. (1) FAILS (the ellipsoid error is 15 to 21 times the
+       per-cell one, order 1.0). (2) HOLDS (0.61 and 0.41; with `+union` 0.55 and 0.35). (3) FAILS (rest 10.6;
+       with `+union` 0.98; bound 0.6). (4) FAILS (1.11; with `+union` 0.98, area-weighted 0.167; bound 0.04).
+       My expectation is NOT falsified: the stiffness is at the per-cell value, and the grid-scale answer to
+       the jump of |grad psi| stays.
+     - What the variant `shared+union` gains: on a smooth level set that is not a quadric its error is 4.4
+       times below the per-cell delivery at every rung, and the stiffness of the kinked mode 2 is 1.00 (per
+       cell 1.23 with the mean of two cells, 1.78 with the cut-cell delivery). What it loses: on the
+       transported states it is worse than the per-cell delivery at every time (area-weighted residual
+       0.058, 0.140, 0.082, 0.167 at 2.5, 5, 7.5, 10 ms against 0.053, 0.060, 0.074, 0.056 for `own+union`),
+       with single faces up to 15. The curvature is the conormal sum divided by the patch area; the
+       mismatch of two neighbouring fits enters the conormal sum with the perimeter, so the quotient grows
+       as 1/(patch size) (the cells of `shared` with a patch above 0.3 h^2 have half the error of `own` on
+       the distance sphere, 1.2e-2 against 2.3e-2; all cells 0.35 against 0.033).
+   - ASSESSMENT (2026-12-25). MEASURED: the contour integral with the normals of the cell's own fit is the
+     per-cell curvature (same stiffness, same residual on the transported states: 0.071 to 0.080 against
+     0.070 to 0.075). With normals shared between cells it is more accurate on smooth fields and removes the
+     stiffness error of the two-phase mode, and it is less accurate on the transported states of this
+     method, whose roughness (3e-3 to 6e-3 cells) it amplifies on small patches. DERIVED: the well-conditioned
+     quantity of the integral form is the conormal sum of a patch, which is the capillary force on that patch
+     (the integral force of the closed line of 2026-09-29), not a curvature for the CSF force. Not a
+     candidate for a solver class as built. Re-open with normals that do not read across the jump of
+     |grad psi| and with a rule for small patches that is derived, not tuned.
