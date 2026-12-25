@@ -103,10 +103,16 @@ def parse_run(folder, logs=None):
         logs = sorted(glob.glob(folder + '/log.solver.[0-9]'))
     win = []
     for lg in logs:
-        n0 = len(steps)
+        n0 = len(steps); pend = {}
         for line in open(lg, errors='replace'):
-            if line.startswith('Time = '):
+            if line.startswith('Courant Number mean') or line.startswith('Interface Courant Number mean'):
+                try:    # printed before the step, with the time step of the step before
+                    pend['aco' if line[0] == 'I' else 'co'] = float(line.split()[-1])
+                except ValueError:
+                    pass
+            elif line.startswith('Time = '):
                 steps.append({'t': float(line.split()[2]), 'pit': [], 'pres': []})
+                steps[-1].update(pend); pend = {}
             elif not steps:
                 continue
             elif 'Solving for p_rgh' in line:
@@ -214,11 +220,20 @@ P('|---|---|---|---|---|---|---|')
 allr = dict(runs); allr.update(ext)
 for a, b, keys in (('C_Xw26', 'tw_X_w', ('TPH', 'TPW')), ('C_Pw26', 'tw_P_e0', ('TPHa',)),
                    ('C_P', 'C_P2', ('TPH', 'TPW', 'TLA')), ('C_X', 'C_X2', ('TPH', 'TPW', 'TLA')),
+                   ('C_P', 'C_P3', ('TPH', 'TPW', 'TLA')), ('C_X', 'C_X3', ('TPH', 'TPW', 'TLA')),
                    ('F_X', 'F_X2', ('TPW', 'TLA')), ('F_P', 'F_P2', ('TPW', 'TLA')),
                    ('C_X', 'C_Xw26', ('TPH', 'TPW', 'TLA')), ('C_P', 'C_Pw26', ('TPH', 'TPW', 'TLA'))):
-    if a in allr and b in allr:
-        tend = min(0.3, allr[a][0][-1]['t'], allr[b][0][-1]['t'])
-        na, nb, cnt, first = same_lines(allr[a][0], allr[b][0], keys, tend)
+    if a in allr and b in allr and allr[a][0] and allr[b][0]:
+        def whole(tag):     # a run whose last window did not end: its last step is cut and is left out
+            lg = sorted(glob.glob(I + '/runs/' + tag + '/log.solver.[0-9]'))
+            if lg and not any(l.startswith('End') for l in open(lg[-1], errors='replace')):
+                return allr[tag][0][:-1]
+            return allr[tag][0]
+        sa_, sb_ = whole(a), whole(b)
+        if not sa_ or not sb_:
+            continue
+        tend = min(0.3, sa_[-1]['t'], sb_[-1]['t'])
+        na, nb, cnt, first = same_lines(sa_, sb_, keys, tend)
         l1 = []; rel = []
         for tt in ('0.24', '0.28', '0.3'):
             if a in npz and b in npz and 'a_' + tt in npz[a] and 'a_' + tt in npz[b]:
@@ -235,6 +250,8 @@ for pl in sorted(glob.glob(I + '/runs/*/log.partial.*')):
         continue
     sa = parse_run(None, [pl])[0]; sb = parse_run(None, [full])[0]
     sa = sa[:-1]                                # the last step of the unfinished log is incomplete
+    if not any(l.startswith('End') for l in open(full, errors='replace')):
+        sb = sb[:-1]
     n = min(len(sa), len(sb)); cnt = 0; first = None
     keys = ('TPW', 'TLA', 'pit', 'pres')
     for i in range(n):
@@ -388,7 +405,7 @@ if q2rows:
     P()
 
 # ---------------------------------------------------------------- tongue: thickness profile and a map
-prof = [r for r in ('C_P', 'C_X', 'F_P', 'F_X', 'C_K', 'C_Xpc', 'C_Xw10', 'C_Xga') if r in npz]
+prof = [r for r in ('C_P', 'C_X', 'F_P', 'F_X') if r in npz]
 if len(prof) >= 2:
     yv = np.unique(np.round(Y[tong], 6)); ny = yv.size
     yrow = np.searchsorted(yv, np.round(Y, 6)); yrow[~tong] = 0
@@ -462,6 +479,71 @@ if len(prof) >= 2:
             P('%.4f  ' % yv[j] + ' | '.join(''.join(ch(v) for v in grids[r][j]) for r in rows))
         P('```')
         P()
+    # which Courant number limits the time step
+    P('## T5b. Time step: which Courant number limits it (the files set `maxCo 0.5` and `maxAlphaCo 0.5`)')
+    P()
+    P('Per window: steps, p_rgh iterations, final-corrector iterations per step, mean over the steps of the largest Courant number (Co) and of the largest interface Courant number (aCo) as the solver prints them before the step, and the share of steps in which Co exceeds aCo (then a cell outside the interface band limits the time step).')
+    P()
+    P('| row | window | steps | p_rgh iterations | final corrector per step | mean max Co | mean max aCo | share of steps with Co > aCo |')
+    P('|---|---|---|---|---|---|---|---|')
+    for tag in ('C_P', 'C_X', 'C_Xw10', 'C_Xpc', 'C_K', 'F_P', 'F_X'):
+        if tag not in runs:
+            continue
+        for (t0, t1) in ((0.0, 0.1), (0.1, 0.2), (0.2, 0.26), (0.26, 0.3), (0.2, 0.3), (0.0, 0.3)):
+            ss = [s for s in sel(runs[tag][0], t0, t1) if s['pit'] and 'co' in s and 'aco' in s]
+            if not ss:
+                continue
+            co = np.array([s['co'] for s in ss]); aco = np.array([s['aco'] for s in ss])
+            P('| %s | %g to %g s | %d | %d | %.3f | %.3f | %.3f | %.3f |' % (tag, t0, t1, len(ss), sum(sum(s['pit']) for s in ss),
+              np.mean([s['pit'][-1] for s in ss]), co.mean(), aco.mean(), float((co > aco).mean())))
+    P()
+    # where the largest velocity is
+    P('## T5c. Where the largest Courant rate is (stored fields on the cells of h)')
+    P()
+    P('Courant rate of a cell = |Ux|/dx + |Uy|/dy + |Uz|/dz (1/s) with the spacing of mesh h at the cell, the time step follows from 0.5 over its largest value. '
+      'For a restricted h/2 field U is the volume mean over the eight children, so its rate is a lower bound and the spacing is that of h. '
+      'Speed = sqrt(2 ke / V) with the stored kinetic energy per unit density.')
+    P()
+    P('| t (s) | field | largest rate (1/s) | 0.5 / rate (1e-4 s) | at x | y | z | alpha there | speed there (m/s) | largest rate over the cells with alpha > 0.5 | largest speed with alpha <= 1e-6 | largest speed with alpha > 0.5 | cells with a rate above half the largest: alpha <= 1e-6 / 1e-6 to 0.5 / above 0.5 |')
+    P('|' + '---|'*13)
+    dxc = np.where(X < 0.292, 0.146*2/46, np.where(X < 0.316, 0.146*0.16438/8, 0.146*(4 - 2.16438)/38))
+    dyc = np.where(Y < 0.048, 0.146*0.32876/16, 0.146*(4 - 0.32876)/84)
+    for t in ('0.2', '0.24', '0.28'):
+        for r in ('C_P', 'C_X', 'C_Xw10', 'C_K', 'F_P', 'F_X'):
+            if r not in npz or 'U_' + t not in npz[r]:
+                continue
+            a = npz[r]['a_' + t]; U = npz[r]['U_' + t]; sp = np.sqrt(2*npz[r]['ke_' + t]/V)
+            rate = np.abs(U[:, 0])/dxc + np.abs(U[:, 1])/dyc + np.abs(U[:, 2])/dzT
+            k = int(rate.argmax()); hi = rate > 0.5*rate[k]
+            P('| %s | %s | %.1f | %.2f | %.4f | %.4f | %.4f | %.3g | %.2f | %.1f | %.2f | %.2f | %d / %d / %d |' % (
+                t, nm(r), rate[k], 1e4*0.5/rate[k], X[k], Y[k], Z[k], a[k], sp[k], rate[a > 0.5].max(),
+                sp[a <= 1e-6].max(), sp[a > 0.5].max(), int((hi & (a <= 1e-6)).sum()), int((hi & (a > 1e-6) & (a <= 0.5)).sum()),
+                int((hi & (a > 0.5)).sum())))
+    P()
+    # every stored row: the shape of the upper tongue and the thickness difference to the references
+    P('## T6c. The upper tongue of every stored row (definitions of T6b; L1T in 1e-6 m^3)')
+    P()
+    refs6 = [r for r in ('F_P', 'F_X') if r in npz]
+    hdr = ['t (s)', 'field', 'vThin2 of the field', 'upper tongue mean T (mm)', 'CV', 'gap rows', 'largest z-mean T (mm)', 'liquid volume where T < one cell width']
+    hdr += ['L1T to R %s' % r for r in refs6] + ['L1T to C_P', 'L1T to C_X']
+    P('| ' + ' | '.join(hdr) + ' |'); P('|' + '---|'*len(hdr))
+    def thick(r, t):
+        a = npz[r]['a_' + t]
+        return np.bincount(yrow[tong]*16 + klay[tong], weights=a[tong]*dxT, minlength=ny*16).reshape(ny, 16)
+    for t in ('0.24', '0.28', '0.3'):
+        ylo, yhi = {'0.24': (0.20, 0.33), '0.28': (0.25, 0.42), '0.3': (0.25, 0.45)}[t]
+        band = (yv > ylo) & (yv < yhi)
+        TT = {r: thick(r, t) for r in tags if 'a_' + t in npz[r]}
+        for r in tags:
+            if r not in TT:
+                continue
+            T = TT[r]; Tb = T.mean(axis=1)[band]
+            row = [t, nm(r), g(1e6*readout(npz[r], t)['vThin2']), '%.2f' % (1e3*Tb.mean()), '%.3f' % (Tb.std()/max(Tb.mean(), 1e-30)),
+                   str(int((Tb < 0.5*dxT).sum())), '%.2f' % (1e3*Tb.max()), g(1e6*float(T[T < dxT].sum()*dyT*dzT))]
+            for q in refs6 + ['C_P', 'C_X']:
+                row.append(g(1e6*float(np.abs(T - TT[q]).sum()*dyT*dzT)) if q in TT else 'nan')
+            P('| ' + ' | '.join(row) + ' |')
+    P()
 
 # ---------------------------------------------------------------- per-step regions (TLR lines)
 def tlr(folder):
@@ -470,7 +552,10 @@ def tlr(folder):
         for line in open(lg, errors='replace'):
             if line.startswith('TLR '):
                 tok = line.split()
-                rows.append({k: float(v) for k, v in zip(tok[1::2], tok[2::2])})
+                try:
+                    rows.append({k: float(v) for k, v in zip(tok[1::2], tok[2::2])})
+                except ValueError:      # a line that the output of another rank cut (a run that is still writing)
+                    pass
     return rows
 TLRK = ['T2', 'O2', 'L2', 'z1_2', 'z2_2', 'B2', 'Lw2', 'T1', 'O1', 'L1', 'z1_1', 'z2_1', 'B1', 'Lw1']
 anyt = False

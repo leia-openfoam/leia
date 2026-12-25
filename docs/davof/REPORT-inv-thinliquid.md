@@ -261,3 +261,30 @@ Read-outs added, with predictions written before the h/2 fields are read:
 - **Q1-9** (L1 of the thickness): L1T(C_X, R F) / L1T(C_P, R F) is read as Q1-2, same
   rule (a ranking counts only with the same sign against both references and above the error
   bar L1T(C_P, C_Pw26)).
+
+## Addendum 2 (2026-12-25, 17:25): one more row on h/2
+
+Written after F_P and F_X and all rows on h were read, before the row F_Xw10 was submitted.
+
+MEASURED so far: before the impact the difference in cost between the two rows is small on h
+(steps 487 against 486, p_rgh iterations 8008 against 7626, final-corrector iterations per
+step over 0.2 to 0.3 s 14.717 against 13.682) and larger on h/2 (steps 1848 against 1602,
+p_rgh iterations 48108 against 35645, final corrector 25.334 against 20.801). After 0.1 s the
+largest Courant number exceeds the largest interface Courant number in 95 to 100 % of the
+steps of every row, so a cell outside the interface band limits the time step. On h the key
+that moves the thin liquid most is `ringLinearKernelWidth`: with 1.0 instead of 0.75 the
+two-ring thin liquid is 0.44 of KCXL's and the final corrector needs 14.104 iterations.
+
+Row **F_Xw10**: KCXL with `ringLinearKernelWidth 1.0` on h/2, windows as F_X, 8 ranks.
+
+- **W1** (the kernel width carries the cost difference on h/2): steps to 0.3 s at most 1725
+  and final-corrector iterations per step over 0.2 to 0.3 s at most 23.07 (the midpoints
+  between F_P and F_X). Weight 0.4. Falsifier: both above the midpoints. Then the cost
+  difference on h/2 does not come from what the kernel width changes.
+- **W2**: the two-ring thin liquid on its own mesh (per-step mean over 0.2 to 0.3 s) is at
+  most 0.6 of F_X's 19.91e-6 m^3. Weight 0.7. Falsifier: above 0.8.
+- Reading: `vThin2`, CV and gap rows of the restricted field, L1 and L1T against R F_P and
+  R F_X, the largest gas speed.
+
+No variant follows from this row. It says whether an existing key trades the connected sheet
+against solver cost, which is a decision for Tomislav.
