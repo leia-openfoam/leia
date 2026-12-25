@@ -13364,6 +13364,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      grid-scale content of psi (the anchored fit interpolates the cell value); in the per-cell run the capillary
      force holds that content at its plateau, and the work of that force is the measured sink; a curvature
      without an answer at grid scale lets it grow. The three diagnostic runs test the path of the growth.
+   - ARM H7 WITH THE SAME READ-OUT (MEASURED 2026-12-25, not pre-registered; the 6.6 ms run `oscN80CellBXcut6`:
+     the per-cell curvature on the field with the blended continuation; table `psi_defect_locate_N80_H7.txt`).
+     The curvature residual of H7 is 0.004 to 0.017 until 4.5 ms and 0.05 at 6.5 ms (per-cell run 0.07 to 0.10;
+     H6 0.027 to 0.060), and the roughness of the interface cells is below H6 until 3.5 ms (Im 0.13 to 1.0,
+     Ip 0.04 to 0.6, in 1e-3 cells): the per-cell curvature on a field without the jump holds the interface
+     smooth. The layer L1 grows as in H6 and faster (1.5, 2.5, 5.2, 9.4 at 3.4, 4.1, 5.0, 6.5 ms; H6 4.3 at
+     6.6 ms), and max|U| rises from 0.08 m/s at 3.1 ms to 0.44 m/s at 5.9 ms (H6 0.05 to 0.09). From 4.1 ms the
+     cells with the largest position residual are gas-side cut cells at x/R = (-0.64, -0.56, -0.56) (-5.6e-3 to
+     -22e-3 cells at 4.1 to 6.5 ms). The growth of L1 does not depend on the curvature (element quadric in
+     H6, per cell in H7); with the per-cell curvature it reaches the force.
+   - FIRST STATES OF THE DIAGNOSTIC RUNS (MEASURED 2026-12-25 while they run; the pre-registered times follow).
+     R2 (half time step): the tracked cell has -0.51, -1.15, -1.85, -2.63 at 0.56, 0.85, 1.13, 1.41 ms (H6
+     -0.45, -1.03, -1.68, -2.42): 1.08 to 1.13 times H6 with twice the steps. R3 (plain delivery): the tracked
+     cell has +0.67, +1.41, +2.22, +2.63 at 0.56, 1.13, 1.98, 2.50 ms (H6 -0.45, -1.68, -3.45, -3.97): the
+     same size with the OPPOSITE sign. The drift of this cell follows the face delivery of the curvature.
 
 69. **The contour-integral curvature, python replica: PRE-REGISTERED** (2026-12-25; supervisor: "look at the
    integral surface tension force formulation again, that does not require more than a curve integral of the
