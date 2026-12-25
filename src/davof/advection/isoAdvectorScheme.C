@@ -66,6 +66,23 @@ Foam::isoAdvectorScheme::isoAdvectorScheme
     {
         Info<< "isoAdvector: advectDiag on" << endl;
     }
+    const word fluxIntegration
+    (
+        modelDict().getOrDefault<word>("isoFluxIntegration", "openfoam")
+    );
+    if (fluxIntegration == "corrected")
+    {
+        correctedFace_.reset(new davofCutFaceAdvect(alpha1.mesh(), alpha1));
+        Info<< "isoAdvector: isoFluxIntegration corrected (lines 287, 452"
+            << " and 464 of OpenFOAM v2606's cutFaceAdvect.C, the triangle"
+            << " path of non-planar faces)" << endl;
+    }
+    else if (fluxIntegration != "openfoam")
+    {
+        FatalErrorInFunction
+            << "isoFluxIntegration " << fluxIntegration
+            << ": openfoam | corrected" << exit(FatalError);
+    }
     if (isA<reconstruction::davof>(iso_.surf()))
     {
         davofPtr_ = &refCast<reconstruction::davof>(iso_.surf());
@@ -389,6 +406,14 @@ void Foam::isoAdvectorScheme::advectDiagnostics()
         << " sumPhiNegative " << nRiseConv << " ownPositioningResidual "
         << nRiseRes << " neighbourResidual " << nRiseNbrRes << endl;
     Info.stream().precision(prec0);
+    if (correctedFace_)
+    {
+        // the faces integrated on the triangle path since the start of the
+        // run (zero on a mesh with planar faces)
+        Info<< "FLUXINT triangleFaces "
+            << returnReduce(correctedFace_->nTriangleFaces(), sumOp<label>())
+            << endl;
+    }
 }
 
 

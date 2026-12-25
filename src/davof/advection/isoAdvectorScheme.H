@@ -53,6 +53,17 @@ Description
     Nothing of isoAdvection's own flux or bounding changes.
     faceFractionPredictor interpolate (default planes): after the advection every face takes (alpha_o + alpha_n)/2 of the new alpha (a boundary face the owner's alpha, a coupled face the mean of the two sides); with faceFractionCorrector mean the planes and face fractions carried to the next step are then functions of alpha alone.
 
+    isoFluxIntegration openfoam | corrected (default openfoam, 2026-12-25):
+    the time-integrated flux of a face. openfoam is cutFaceAdvect of
+    OpenFOAM v2606 as it is. corrected changes three statements of its
+    triangle path, which is taken on non-planar faces only (lines 287, 452
+    and 464 of cutFaceAdvect.C, see davofCutFaceAdvect.H), and nothing else:
+    the same isoAdvection object, the same bounding. It acts on every
+    reconstruction scheme behind this class (plicRDF, isoAlpha, gradAlpha,
+    davof). The key is not named fluxIntegration because davofSwept reads
+    that name from the same dictionary (prism | sweptFaceCells) and the case
+    dictionaries of the standing matrix carry it.
+
 SourceFiles
     isoAdvectorScheme.C
 
@@ -63,6 +74,7 @@ SourceFiles
 
 #include "davofAdvectionScheme.H"
 #include "isoAdvection.H"
+#include "davofIsoAdvectionCorrected.H"
 #include "zeroField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -109,6 +121,10 @@ class isoAdvectorScheme
         bool advectDiag_ = false;
         void advectDiagnostics();
 
+        //- isoFluxIntegration corrected: the corrected face integration
+        //  (not set with the default openfoam, see the Description)
+        autoPtr<davofCutFaceAdvect> correctedFace_;
+
         //- The face update and the corrector after isoAdvection's step
         void afterAdvect();
 
@@ -139,9 +155,17 @@ public:
         //- Advection of the interface
         virtual void advect()
         {
-            zeroField Sp;
-            zeroField Su;
-            iso_.advect<zeroField, zeroField>(Sp, Su);
+            if (correctedFace_)
+            {
+                const davofCorrectedFlux c{correctedFace_(), nullptr, nullptr};
+                iso_.advect<davofCorrectedFlux, davofCorrectedFlux>(c, c);
+            }
+            else
+            {
+                zeroField Sp;
+                zeroField Su;
+                iso_.advect<zeroField, zeroField>(Sp, Su);
+            }
             alphaPhi_ = iso_.alphaPhi();
             afterAdvect();
         }
@@ -153,11 +177,19 @@ public:
             const volScalarField::Internal& Su
         )
         {
-            iso_.advect<volScalarField::Internal, volScalarField::Internal>
-            (
-                Sp,
-                Su
-            );
+            if (correctedFace_)
+            {
+                const davofCorrectedFlux c{correctedFace_(), &Sp, &Su};
+                iso_.advect<davofCorrectedFlux, davofCorrectedFlux>(c, c);
+            }
+            else
+            {
+                iso_.advect<volScalarField::Internal, volScalarField::Internal>
+                (
+                    Sp,
+                    Su
+                );
+            }
             alphaPhi_ = iso_.alphaPhi();
             afterAdvect();
         }
