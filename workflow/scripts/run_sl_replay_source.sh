@@ -19,6 +19,9 @@
 #   K1 source heavySideExtension: SUPPORTED if the largest residual grows by more than 2 times between 3.1 and
 #      3.8 ms at the places of H4 (or reaches 1). FALSIFIED if it stays within 1.5 times of K0: the growth then
 #      needs the force, and the loop continuation-transport is cleared.
+#   K2 (pre-registered 2026-12-25, after K1) source heavySideBlendedExtension (the mean of the quadrics of all set
+#      cells of the stencil): SUPPORTED if the largest residual between 3.1 and 4.4 ms stays below 0.40 (K1 0.37 to
+#      0.58, K0 0.21 to 0.25); FALSIFIED if it is 0.50 or more.
 # Read-out: workflow/scripts/sl_replay_curvature_residual.py.
 #
 # Run inside the image from the clone root, with the core set given by the caller:

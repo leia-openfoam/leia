@@ -178,7 +178,8 @@ Foam::label
 Foam::cubicLatticeLiquidElementQuadricReconstruction::extendLightSide
 (
     volScalarField& psi,
-    const label nLayers
+    const label nLayers,
+    const bool blend
 ) const
 {
     auto makeT = [&](const word& name)
@@ -234,6 +235,8 @@ Foam::cubicLatticeLiquidElementQuadricReconstruction::extendLightSide
             scalar best = GREAT;
             label rBest = -1;
             vector DBest(Zero);
+            scalar wSum = 0, hyzSum = 0;
+            tensor cSum(Zero);
             for (label i = 1; i < n; ++i)
             {
                 if (stencilIsBoundaryFace(g, i)) { continue; }
@@ -243,8 +246,29 @@ Foam::cubicLatticeLiquidElementQuadricReconstruction::extendLightSide
                 const vector D((stencilC(g, i) - xg)/h);
                 const scalar d2 = magSqr(D);
                 if (d2 < best*(1 - 1e-9)) { best = d2; rBest = r; DBest = D; }
+                if (blend && d2 > VSMALL)
+                {
+                    // the quadric of this cell, shifted to the centre of g
+                    const tensor& c0 = st0[g][r];
+                    const vector bD(c0.xy(), c0.xz(), c0.yx());
+                    const symmTensor HD(c0.yy(), c0.zy(), c0.zz(), c0.yz(), st1[g][r].xx(), c0.zx());
+                    const vector yD(-D);
+                    const scalar aS = c0.xx() + (bD & yD) + 0.5*(yD & (HD & yD));
+                    const vector bS(bD + (HD & yD));
+                    const scalar w = 1.0/d2;
+                    cSum += w*tensor(aS, bS.x(), bS.y(), bS.z(), HD.xx(), HD.yy(), HD.zz(), HD.xy(), HD.xz());
+                    hyzSum += w*HD.yz();
+                    wSum += w;
+                }
             }
             if (rBest < 0) { continue; }
+            if (blend && wSum > VSMALL)
+            {
+                cells.append(g);
+                n0.append(cSum/wSum);
+                n1.append(tensor(hyzSum/wSum, 1, 0, 0, 0, 0, 0, 0, 0));
+                continue;
+            }
             const tensor& a0t = st0[g][rBest];
             const tensor& a1t = st1[g][rBest];
             const vector b0(a0t.xy(), a0t.xz(), a0t.yx());

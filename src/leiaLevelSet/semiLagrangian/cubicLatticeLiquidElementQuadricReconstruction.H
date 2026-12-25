@@ -77,7 +77,15 @@ public:
     //  the nearest such cell (layer by layer; a cell of layer k takes the
     //  quadric that its nearest set neighbour carries). update(psi) must have
     //  run on the same psi. Returns the number of cells set (this rank).
-    label extendLightSide(volScalarField& psi, const label nLayers) const;
+    //  blend (default no, the nearest cell): the cell takes the mean of the
+    //  quadrics of ALL set cells of its stencil, weights 1/|xi|^2, so that
+    //  the choice between equally near cells does not enter (item 67, K2).
+    label extendLightSide
+    (
+        volScalarField& psi,
+        const label nLayers,
+        const bool blend = false
+    ) const;
 
     virtual scalar curvatureAtFootPoint
     (

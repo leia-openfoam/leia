@@ -13013,4 +13013,46 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      recorded velocities of the per-cell run (`leiaReplaySLAdvection -mode clean`, no momentum equation, no
      force), without and with the source `heavySideExtension`; script and read-out criteria in
      `workflow/scripts/run_sl_replay_source.sh`.
+   K0 and K1 RESULT (MEASURED 2026-12-25, tree leia-amr-eq2, 8 ranks, replay of the recorded per-cell velocities;
+   `sl_replay_curvature_residual.py`; residual of kappa R of the cells that hold their closest point, rms and
+   largest size):
+   | t (ms) | K0, no source | K1, `heavySideExtension` | H4 coupled, per cell | H4 coupled, element quadric |
+   |---|---|---|---|---|
+   | 0.14 | 0.017, 0.06 | 0.012, 0.06 | 0.010, 0.05 | |
+   | 1.41 | 0.049, 0.24 | 0.054, 0.22 | 0.053, 0.46 | |
+   | 2.12 | 0.060, 0.19 | 0.056, 0.21 | 0.048, 0.52 | 0.014, 0.09 |
+   | 3.10 | 0.083, 0.21 | 0.083, 0.37 | 0.046, 0.35 | 0.011, 0.05 |
+   | 3.81 | 0.084, 0.25 | 0.099, 0.56 | 0.087, 1.46 | 0.015, 0.28 |
+   | 4.37 | 0.077, 0.25 | 0.104, 0.57 | 0.73, 18 | 81, 2939 |
+   - K0 holds its criteria (largest residual below 0.3, growth 1.16 times between 3.1 and 4.4 ms).
+   - K1 is between the two pre-registered outcomes: the largest residual grows 1.5 times between 3.1 and 3.8 ms
+     (SUPPORTED needed more than 2) and then stays at 0.54 to 0.58 until 4.5 ms; it is 2.3 times the K0 value
+     (FALSIFIED needed 1.5 or less). So the continuation alone makes the per-cell values rougher at oblique places
+     (worst cells at x/R = (0.64, 0.41, 0.71) and mirror images, light side, d = +0.63 h), and it SATURATES. The
+     growth to destruction of H4 needs the force in the loop. In H4 the per-cell values have single outliers of 0.3
+     to 0.8 that come and go from 1.1 ms on; the element quadric stays at 0.010 to 0.017 rms until 3.7 ms, four to
+     seven times below the per-cell values of K0.
+   - The 16-rank repeat of H4 (`oscN80CEQHXcut`) is lost at 4.24 ms (18 ranks: 4.45 ms): the same event within 5 %
+     of the time; solver stopped by me.
+   - The clean phase of H4 against the per-cell run (MEASURED, budgets from the stored states, 0.28 to 2.26 ms, the
+     first quarter period; rates = work over 4 int E_k dt): viscous 6.3 against 5.8 1/s, convective 2.4 against
+     2.7, dissipation in the interface cells 1.9 against 1.7. Capillary + pressure work is 9.9e-11 J larger, which
+     is 7.0 1/s less sink, and the kinetic energy at 2.26 ms is 3.018e-9 against 2.924e-9 J (+3.2 %). The arm with
+     the continuation and the plain delivery has the same kinetic energy there (3.017e-9 J) through a capillary
+     source (-16.4 1/s against per cell) and more dissipation (viscous +7.7, convective +2.4). So H4 removes part
+     of the capillary sink without added dissipation while it is stable: the first closed-loop reading that agrees
+     with the open-loop gain of the element quadric. It covers one quarter period only.
+   - NEXT, PRE-REGISTERED (2026-12-25, 04:20 UTC). MEASURED in the code: the continuation gives a light-side cell
+     the heavy-side quadric of its NEAREST set cell; where the interface is oblique to the mesh two or three cells
+     are equally near and the stencil order decides. The defect of H4 and the largest residuals of K1 sit at such
+     places. HYPOTHESIS: this choice makes the continued values rough there. New source model
+     `heavySideBlendedExtension` (`slHeavySideBlendedExtensionSource`): the mean of the quadrics of all set cells
+     of the 27-point stencil, weights 1/|xi|^2 (no parameter); `extendLightSide` has the new argument `blend` with
+     the default no. New tree leia-amr-eq3.
+     K2, the replay with the blended continuation: SUPPORTED if the largest residual between 3.1 and 4.4 ms stays
+     below 0.40 (K1 0.37 to 0.58, K0 0.21 to 0.25). FALSIFIED if it is 0.50 or more: the donor choice is then not
+     the cause of the roughness.
+     H6, coupled: two-sided element quadric + blended continuation + cut-cell delivery, oscillating to 6.6 ms and
+     stationary; the criteria of H4 (max|U| below 0.15 m/s to 6.2 ms and the budget of the first window). It
+     starts with K2 because cores are free; its verdict stands on its own criteria.
 

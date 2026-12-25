@@ -67,6 +67,7 @@ source/slScheduledRescalingSource.C
 source/slFootPointRescalingSource.C
 source/slConstantRescalingSource.C
 source/slHeavySideExtensionSource.C
+source/slHeavySideBlendedExtensionSource.C
 
 leiaStamp_leiaSemiLagrangian.C
 
