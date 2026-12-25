@@ -13460,3 +13460,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      is wider than the 27-point fit; (4) is open. Caution written before the run: arm H7 (the per-cell
      curvature on the continued field, the same information) failed in the closed loop within 2 ms, so a pass
      here is a statement on the estimator and not on a coupled run.
+   - RESULT OF THE LIQUID-SIDE VARIANT (MEASURED 2026-12-25; the same table file). On the exact quadrics the
+     liquid-side variants equal `own` (control). At R/h = 13.3:
+     | read-out | `ownliq+union` | `sharedliq+union` | per cell | `shared+union` | element quadric 5 x 5 x 5 |
+     |---|---|---|---|---|---|
+     | S flat, l = 16 / 24 / 32 | 0.43 / 0.155 / 0.046 | 0.43 / 0.140 / 0.034 | 0.79 / 0.59 / 0.39 | 0.76 / 0.55 / 0.35 | 0.65 / 0.31 / 0.075 |
+     | kinked mode 2: S, rest | 1.00, 0.040 | 1.00, 0.040 | 1.23, 0.83 | 1.00, 0.98 | 0.95, 0.39 |
+     | gauge mode 2: rest | 0.124 | 0.056 | 0.039 | 0.012 | 0.0035 |
+     | distance sphere, L2 | 6.1e-2 | 1.7e-2 | 2.6e-2 | 5.9e-3 | (not run) |
+     | per-cell run at 2.5 / 5 / 7.5 / 10 ms, residual (area-weighted) | 0.013 / 0.031 / 0.036 / 0.036 | 0.033 / 0.074 / 0.097 / 0.058 | 0.058 / 0.075 / 0.078 / 0.070 (faces) | 0.058 / 0.140 / 0.082 / 0.167 | (not run) |
+     CI-C: `sharedliq+union` DOES NOT QUALIFY: (2) FAILS (0.140 and 0.034), (3) HOLDS (0.040), (4) FAILS (0.058
+     against 0.04). The variant `ownliq+union` holds (3) and (4) (0.036) and fails (2). The expectation holds:
+     without a datum across the jump the answer to the jump is gone, and the stiffness at grid scale is gone
+     with it (below the element quadric).
+   - THE CHART OF TODAY (MEASURED, R/h = 13.3): every estimator with a stiffness of 0.45 or more at a
+     wavelength of 3.5 cells (per cell 0.59, the contour integral with shared normals 0.55, the 3 x 3 x 3
+     element quadric 0.49) has a rest of 0.8 or more for the kinked mode 2; every estimator with a rest below
+     0.4 (the 5 x 5 x 5 element quadric 0.39, the liquid-side contour integral 0.04) has a stiffness of 0.31 or
+     less. DERIVED: the place of the zero set in a cut cell follows from values on both sides; with a jump
+     of |grad psi| a compact two-sided fit puts it wrong by a part of the jump times h in a pattern of the
+     lattice, and a one-sided fit needs two to three liquid layers (the liquid half of the 27 points does not
+     determine a quadric), which is the wider stencil. An estimator does not remove this; the jump of
+     |grad psi| of the transported field does.

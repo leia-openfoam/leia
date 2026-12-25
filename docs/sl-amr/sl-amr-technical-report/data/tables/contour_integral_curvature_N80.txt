@@ -215,3 +215,78 @@ STORED 9.8762 ci-own                 fit 2.0033 +0.0414 -0.0497 rms 0.1107 large
 STORED 9.8762 ci-shared              fit 2.0174 +0.0192 -0.1803 rms 0.2575 largest 3.094 n 3352
 STORED 9.8762 ci-own+union           fit 2.0036 +0.0450 -0.0328 rms 0.1060 largest 0.368 n 12812 area-weighted rms 0.1069
 STORED 9.8762 ci-shared+union        fit 2.0146 +0.0382 -0.1270 rms 0.2228 largest 3.116 n 12812 area-weighted rms 0.0959
+# liquid-side variants (pre-registered CI-C)
+SMOOTH distance-sphere R/h= 10.0 ci-ownliq        L2rel=8.195e-02 faces 6058 without a value 0
+SMOOTH distance-sphere R/h= 10.0 ci-ownliq+union  L2rel=8.009e-02 faces 6058 without a value 0
+SMOOTH distance-sphere R/h= 10.0 ci-sharedliq     L2rel=6.661e-01 faces 6058 without a value 0
+SMOOTH distance-sphere R/h= 10.0 ci-sharedliq+union L2rel=2.263e-02 faces 6058 without a value 0
+SMOOTH distance-sphere R/h= 13.3 ci-ownliq        L2rel=6.239e-02 faces 10659 without a value 0
+SMOOTH distance-sphere R/h= 13.3 ci-ownliq+union  L2rel=6.108e-02 faces 10659 without a value 0
+SMOOTH distance-sphere R/h= 13.3 ci-sharedliq     L2rel=3.867e-01 faces 10659 without a value 0
+SMOOTH distance-sphere R/h= 13.3 ci-sharedliq+union L2rel=1.675e-02 faces 10659 without a value 0
+SMOOTH distance-sphere R/h= 20.0 ci-ownliq        L2rel=4.011e-02 faces 24075 without a value 0
+SMOOTH distance-sphere R/h= 20.0 ci-ownliq+union  L2rel=3.929e-02 faces 24075 without a value 0
+SMOOTH distance-sphere R/h= 20.0 ci-sharedliq     L2rel=3.656e-01 faces 24075 without a value 0
+SMOOTH distance-sphere R/h= 20.0 ci-sharedliq+union L2rel=1.046e-02 faces 24075 without a value 0
+RESPONSE R/h= 13.3 l= 8 flat     ci-ownliq  S=+0.8468 rest/ref=1.845e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 8 flat     ci-ownliq+union S=+0.8481 rest/ref=2.189e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 8 flat     ci-sharedliq S=+0.7712 rest/ref=2.444e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 8 flat     ci-sharedliq+union S=+0.8225 rest/ref=1.649e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=16 flat     ci-ownliq  S=+0.4441 rest/ref=2.143e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=16 flat     ci-ownliq+union S=+0.4339 rest/ref=2.520e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=16 flat     ci-sharedliq S=+0.5696 rest/ref=2.274e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=16 flat     ci-sharedliq+union S=+0.4341 rest/ref=1.972e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=24 flat     ci-ownliq  S=+0.1593 rest/ref=1.237e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=24 flat     ci-ownliq+union S=+0.1554 rest/ref=1.371e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=24 flat     ci-sharedliq S=+0.1692 rest/ref=6.837e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=24 flat     ci-sharedliq+union S=+0.1399 rest/ref=1.117e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=32 flat     ci-ownliq  S=+0.0486 rest/ref=6.081e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=32 flat     ci-ownliq+union S=+0.0459 rest/ref=6.565e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=32 flat     ci-sharedliq S=+0.0271 rest/ref=4.803e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=32 flat     ci-sharedliq+union S=+0.0341 rest/ref=5.123e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=40 flat     ci-ownliq  S=+0.0233 rest/ref=4.204e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=40 flat     ci-ownliq+union S=+0.0216 rest/ref=4.419e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=40 flat     ci-sharedliq S=+0.0235 rest/ref=2.262e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l=40 flat     ci-sharedliq+union S=+0.0179 rest/ref=3.442e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   ci-ownliq  S=+0.9994 rest/ref=2.911e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   ci-ownliq+union S=+0.9995 rest/ref=4.033e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   ci-sharedliq S=+0.9986 rest/ref=2.906e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 kinked   ci-sharedliq+union S=+0.9987 rest/ref=4.029e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    ci-ownliq  S=+0.0000 rest/ref=1.188e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    ci-ownliq+union S=+0.0000 rest/ref=1.236e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    ci-sharedliq S=+0.0000 rest/ref=1.215e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 2 gauge    ci-sharedliq+union S=+0.0000 rest/ref=5.584e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   ci-ownliq  S=+0.9082 rest/ref=6.172e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   ci-ownliq+union S=+0.9098 rest/ref=8.045e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   ci-sharedliq S=+1.0505 rest/ref=1.126e+00 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 kinked   ci-sharedliq+union S=+0.9588 rest/ref=6.751e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    ci-ownliq  S=+0.0000 rest/ref=6.503e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    ci-ownliq+union S=+0.0000 rest/ref=6.625e-02 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    ci-sharedliq S=+0.0000 rest/ref=4.832e-01 faces 10659 of 10659
+RESPONSE R/h= 13.3 l= 4 gauge    ci-sharedliq+union S=+0.0000 rest/ref=3.660e-02 faces 10659 of 10659
+# stored states of keOscN80CellStatic, liquid-side variants
+STORED 0.0000 ci-ownliq              fit 1.9877 +0.3455 +0.0718 rms 0.0039 largest 0.016 n 3352
+STORED 0.0000 ci-ownliq+union        fit 1.9877 +0.3451 +0.0716 rms 0.0038 largest 0.016 n 12892 area-weighted rms 0.0040
+STORED 0.0000 ci-sharedliq           fit 1.9877 +0.3455 +0.0718 rms 0.0039 largest 0.016 n 3352
+STORED 0.0000 ci-sharedliq+union     fit 1.9877 +0.3451 +0.0716 rms 0.0038 largest 0.016 n 12892 area-weighted rms 0.0040
+STORED 2.4973 ci-ownliq              fit 2.0002 -0.0490 +0.0426 rms 0.0147 largest 0.103 n 3368
+STORED 2.4973 ci-ownliq+union        fit 2.0008 -0.0484 +0.0447 rms 0.0136 largest 0.107 n 12828 area-weighted rms 0.0131
+STORED 2.4973 ci-sharedliq           fit 1.9769 -0.1983 +0.0904 rms 0.2709 largest 2.306 n 3368
+STORED 2.4973 ci-sharedliq+union     fit 1.9934 -0.1350 +0.0796 rms 0.1843 largest 2.312 n 12828 area-weighted rms 0.0327
+STORED 5.0016 ci-ownliq              fit 1.9939 -0.1677 +0.0004 rms 0.0336 largest 0.095 n 3344
+STORED 5.0016 ci-ownliq+union        fit 1.9939 -0.1682 +0.0034 rms 0.0321 largest 0.094 n 12804 area-weighted rms 0.0311
+STORED 5.0016 ci-sharedliq           fit 2.0626 -0.3597 -0.1304 rms 0.6264 largest 7.844 n 3360
+STORED 5.0016 ci-sharedliq+union     fit 2.0375 -0.3307 -0.0681 rms 0.5195 largest 7.888 n 12852 area-weighted rms 0.0735
+STORED 7.4989 ci-ownliq              fit 1.9934 +0.2831 +0.0261 rms 0.0414 largest 0.174 n 3344
+STORED 7.4989 ci-ownliq+union        fit 1.9930 +0.2773 +0.0205 rms 0.0381 largest 0.186 n 12804 area-weighted rms 0.0356
+STORED 7.4989 ci-sharedliq           fit 1.9491 +0.1164 +0.3213 rms 0.8905 largest 12.519 n 3360
+STORED 7.4989 ci-sharedliq+union     fit 1.9658 +0.1535 +0.2276 rms 0.7218 largest 12.582 n 12844 area-weighted rms 0.0970
+STORED 10.0032 ci-ownliq              fit 1.9961 +0.0388 -0.0077 rms 0.0384 largest 0.177 n 3336
+STORED 10.0032 ci-ownliq+union        fit 1.9978 +0.0401 +0.0004 rms 0.0360 largest 0.188 n 12772 area-weighted rms 0.0358
+STORED 10.0032 ci-sharedliq           fit 1.9657 -0.0534 +0.1833 rms 0.4497 largest 4.740 n 3336
+STORED 10.0032 ci-sharedliq+union     fit 1.9893 -0.0149 +0.0746 rms 0.2619 largest 3.253 n 12772 area-weighted rms 0.0584
+# stored states of oscN80CEQBXcut, liquid-side variants
+STORED 10.0032 ci-ownliq              fit 2.0019 +0.0813 +0.0001 rms 0.0615 largest 0.451 n 3360
+STORED 10.0032 ci-ownliq+union        fit 2.0020 +0.0829 -0.0002 rms 0.0558 largest 0.452 n 12852 area-weighted rms 0.0440
+STORED 10.0032 ci-sharedliq           fit 2.1203 -0.3058 +0.4792 rms 2.4733 largest 34.460 n 3368
+STORED 10.0032 ci-sharedliq+union     fit 2.0608 -0.1155 +0.2838 rms 1.8217 largest 34.665 n 12860 area-weighted rms 0.1538

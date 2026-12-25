@@ -14,6 +14,7 @@ edge midpoint value), one straight segment per face with two crossings, the norm
   shared  vertex value = mean of the quadrics of the 8 cells around the vertex; edge midpoint value = mean of the 4
           cells around the edge; gradient at a point of a face = mean of the 2 cells of the face. The curve of a
           face is the same for both of its cells.
+  ownliq, sharedliq  the same with the liquid-side quadric of every cell (clr.fit_liquid; psi < 0 is the liquid).
 Face value for the force: the mean of the two cells of a face where both hold a patch, else the cell that holds one.
 
 Modes:
@@ -39,26 +40,31 @@ import curvature_linear_response as clr
 AX = np.eye(3, dtype=int)
 
 
-def dense_fit(psi, idx, h):
-    """The production quadric of every cell in the 3 x 3 x 3 blocks around idx, as dense arrays G, H (nan elsewhere)."""
+def dense_fit(psi, idx, h, liquid=False):
+    """The quadric of every cell in the 3 x 3 x 3 blocks around idx, as dense arrays PC, G, H (nan elsewhere): the
+    production fit, or with liquid the liquid-side fit (clr.fit_liquid: a gas-side cell takes the quadric of its
+    nearest liquid-side neighbour)."""
     off = np.array([(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)])
     key = np.unique((idx[:, None, :] + off[None]).reshape(-1, 3), axis=0)
-    _, g, H = clr.fit(psi, key, h)
-    G = np.full(psi.shape + (3,), np.nan); HH = np.full(psi.shape + (3, 3), np.nan)
-    G[tuple(key.T)] = g; HH[tuple(key.T)] = H
-    return G, HH
+    pc, g, H = (clr.fit_liquid if liquid else clr.fit)(psi, key, h)
+    PC = np.full(psi.shape, np.nan); G = np.full(psi.shape + (3,), np.nan); HH = np.full(psi.shape + (3, 3), np.nan)
+    PC[tuple(key.T)] = pc; G[tuple(key.T)] = g; HH[tuple(key.T)] = H
+    return PC, G, HH
 
 
 def ci_kappa(psi, idx, h, variant="shared", full=False):
     """kappa of the cells idx (nan where the cell holds no valid patch) and the patch centre relative to the cell
     centre, in units of h."""
-    G, HH = dense_fit(psi, idx, h)
+    liquid = variant.endswith("liq")
+    if liquid:
+        variant = variant[:-3]
+    PC, G, HH = dense_fit(psi, idx, h, liquid)
     N = len(idx)
 
     def val(J, s):                      # the quadric of the cells J (N,3) at the offsets s (3,) or (N,3), units h
         s = np.broadcast_to(np.asarray(s, float)*h, (N, 3))
         t = tuple(J.T)
-        return psi[t] + np.einsum("ni,ni->n", G[t], s) + .5*np.einsum("ni,nij,nj->n", s, HH[t], s)
+        return PC[t] + np.einsum("ni,ni->n", G[t], s) + .5*np.einsum("ni,nij,nj->n", s, HH[t], s)
 
     def grad(J, s):
         s = np.asarray(s, float)*h
