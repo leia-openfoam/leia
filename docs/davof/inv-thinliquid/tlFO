@@ -1,0 +1,35 @@
+    // inv-thinliquid: per-step line TLA. Read-only on the fields. asymZ as in inv-twophase/tpFO
+    // (odd moment of alpha about the mid plane z = 0.0511 m over liquid volume times the width).
+    thinliquidA
+    {
+        type            coded;
+        libs            (utilityFunctionObjects);
+        name            thinliquidTLA;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;
+        codeExecute
+        #{
+            const fvMesh& m = mesh();
+            const volScalarField& a = m.lookupObject<volScalarField>("alpha.water");
+            const scalarField& ai = a.primitiveField();
+            const scalarField& V = m.V();
+            const vectorField& C = m.C();
+            scalar vAll = 0, mZ = 0, aMin = GREAT, aMax = -GREAT;
+            forAll(ai, i)
+            {
+                vAll += ai[i]*V[i];
+                mZ += ai[i]*(C[i].z() - 0.0511)*V[i];
+                aMin = min(aMin, ai[i]);
+                aMax = max(aMax, ai[i]);
+            }
+            reduce(vAll, sumOp<scalar>());
+            reduce(mZ, sumOp<scalar>());
+            reduce(aMin, minOp<scalar>());
+            reduce(aMax, maxOp<scalar>());
+            Info<< "TLA t " << m.time().value() << " vAll " << vAll
+                << " asymZ " << mZ/(vAll*0.1022)
+                << " aMin " << aMin << " aMaxM1 " << aMax - 1 << endl;
+        #};
+    }
