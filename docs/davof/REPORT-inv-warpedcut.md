@@ -704,3 +704,81 @@ corrected.
    each row differ by at most 7.3 %.
 6. The first table header named 1e-9 V_k for the residual threshold of `advectDiag`. The
    code uses 1e-10.
+
+
+## Addendum C: the corrected flux integration as library code, the solenoidal phi of the deformation flow (code task, brief_code_fluxfix.md)
+
+Written 2026-12-25 after Tomislav's decisions on the report above (all four points of the recommendation approved), committed and pushed before the first scored job of this addendum. The task is code, not a new investigation. The gates below decide whether the code may be cherry-picked. The test instrument applications/test/wcCutFaceAdvectFix stays on this branch as it is.
+
+### C.0 What is gated
+
+Two code commits on d23536e4 + b906bd22 (branch davof-inv-warpedcut, on top of the documentation commits).
+
+1. 16f42b16, key `isoFluxIntegration openfoam|corrected` of the alpha solver dictionary (system/fvSolution, solvers."alpha.water.*"), default `openfoam`, read in the constructor of `isoAdvectorScheme`. `corrected` changes lines 287, 452 and 464 of OpenFOAM v2606 `src/transportModels/geometricVoF/cellCuts/cutFace/cutFaceAdvect.C` and nothing else. New files `src/davof/advection/davofCutFaceAdvect.{H,C}` and `davofIsoAdvectionCorrected.{H,C}`.
+   - The name is not `fluxIntegration`, as the brief suggested, because `davofSweptAdvection.C` (lines 162 and 476) reads `fluxIntegration prism|sweptFaceCells` from the same dictionary and every case dictionary of the standing matrix carries `fluxIntegration sweptFaceCells` (MEASURED by grep and in the stored system/fvSolution).
+   - Route (DERIVED from isoAdvection.H of v2606): `isoAdvection` holds `cutFaceAdvect advectFace_` as a private member object and calls it from the private, non-virtual `timeIntegratedFlux()`. A corrected class can therefore neither be passed in nor reached by derivation. The public member template `isoAdvection::advect<SpType, SuType>` is specialised for the argument type `davofCorrectedFlux`. The specialisation is a member of `isoAdvection`, it works on the same object and calls the same bounding functions of libgeometricVoF. Copied from OpenFOAM-v2606: `isoAdvection::timeIntegratedFlux()` (isoAdvection.C 241-421), `isoAdvection::advect` (isoAdvectionTemplates.C 429-515), `cutFaceAdvect::timeIntegratedArea(fPts, pTimes, dt, magSf, Un0)` (cutFaceAdvect.C 381-517) and the arrival times and the triangle path of `cutFaceAdvect::timeIntegratedFaceFlux` (cutFaceAdvect.C 227-260 and 266-299). The alternative is a copy of the whole class (1670 lines) with a second object in the registry.
+   - With `advectDiag true` and `isoFluxIntegration corrected` the line `FLUXINT triangleFaces <n>` per step gives the number of faces integrated on the triangle path since the start of the run.
+2. 1bc8a266, application `davofInitDeformationFlow3D [-solenoidal]`, the twin of `davofInitShearFlow3D -solenoidal` for the case isoDeformation3D. The library and the solver are not changed by it.
+   - How the case sets the flow today (MEASURED in the stored dictionaries and in davofAdvectorFoam.C): system/fvSolution has the dictionary `setFlow` (mode vortex3D, scale cosine, period 2 T). The solver executes OpenFOAM's `functionObjects::setFlow` in every step at the half-step time, which sets U at the cell centres and phi_f = U(x_f) . S_f times the factor.
+   - The solenoidal route uses the mechanism of the shear cases, which exists in the solver: without the dictionary `setFlow` and with `spirallingFlow T` in the dictionary `isoAdvector`, davofAdvectorFoam applies cos(pi (t + dt/2) / T) to the U and phi read at t = 0. The run script removes the dictionary `setFlow` and adds `spirallingFlow 3` (init modes dstd and dsol of cg.sbatch).
+   - Vector potential (DERIVED, in the file header with the check): A = (1/pi) sin^2(pi x) (0, -sin(2 pi y) sin^2(pi z), sin^2(pi y) sin(2 pi z)).
+   - 2D shear flow: `davofInitVortex2D` has no such option and needs none. It sets phi_f from the stream function at the face's points (line integral of (0, psi, 0) around the face), which sums to zero in every cell of any mesh extruded along y (DERIVED from its source, lines 93 to 103).
+
+Binaries: the library is built from the committed tree by job 59774872. Its md5 is recorded in section C.7 and pinned in every run (OWNMD5). Main library dbf0bdea, solver ff0180aa as before.
+
+### C.1 Gate GA: key absent or `openfoam` is bit-identical to the main binaries
+
+Cases and ranks: S3_N32 hex (1), D_N64 (8), M1_2D_N64 Co 0.5 (8), M2_S3_pert_N32 (1), M3_S3_poly_N32 (1). Rows KCXL and PLIC6. Three runs per case and row in the same job: main binaries (dbf0bdea), own library without the key, own library with `isoFluxIntegration openfoam`.
+
+PASS if in all 20 own runs the printed E_shape, E_mass, E_bound (17 significant digits) and the md5 of all lines "After conservative bounding" of the log (min(alpha) and max(alpha) - 1 of every step) are equal to those of the main run of the same job. The main run is also compared with the stored run (information: the stored PLIC6 runs come from older libraries).
+
+### C.2 Gate GB: `corrected` on planar-faced cases
+
+Cases S3_N32 hex (1), D_N64 (8), M1_2D_N64 (8), M3_S3_poly_N32 (1), rows KCXL and PLIC6, keys `isoFluxIntegration corrected` and `advectDiag true`.
+
+PASS if the last line FLUXINT gives triangleFaces 0 and E and the bounding lines are equal to the main run of GA.
+
+Prediction PC1 (DERIVED for the hexahedral cases: on a planar convex face the arrival times are a linear function, which changes direction at most twice around the face. MEASURED with the instrument: triangleCalls 0 on S3_N32 hex, D_N32, D_N64 and on M3_S3_poly_N32 with mode 7): triangleFaces 0 in all 8 runs. If the polyhedral case shows a count above zero its faces are not planar, the run is then not expected to be identical, and the count and the differences are reported.
+
+### C.3 Gate GC: `corrected` equals the instrument's mode 11
+
+Cases M2_S3_pert_N32 (1 rank), M2_D_pert_N32 (1), M2_S3_pert_N64 (8). Rows KCXL, KCXL + `cellCut fan`, PLIC6. Keys `isoFluxIntegration corrected`, `advectDiag true`. Reference: the runs of jobs 59771949 and 59771951 with LD_PRELOAD and WC_TRIFIX=11 (directories g1/S3p32_{K,F,P}_m11, g1/Dp32_{K,F,P}_m11, g2/S3p64_{K,F,P}_m11).
+
+PASS if E_shape, E_mass, E_bound are equal in every printed digit and the md5 of all lines "After conservative bounding" is equal (this contains min(alpha) and max(alpha) - 1 of every step, which is stronger than the extremes over the run).
+
+Prediction PC2 (DERIVED: the copied functions carry the statements of OpenFOAM in the same order, the three corrected statements are those of the instrument): equal in all 9 runs. If a run is not equal the cause is found before anything else. A different operation order is a reason, a different result of the three statements is a defect.
+
+### C.4 Side question SQ: is the residue on M2_S3_pert_N64 at 8 ranks a processor-patch effect
+
+Known (R9 above, MEASURED): with mode 11 at 8 ranks max(alpha) - 1 over the run is 3.14e-6 (KCXL), 4.88e-7 (fan), 9.16e-6 (PLIC6) with 1 to 6 cell-steps above 1 + 1e-9 and 3 to 18 face-steps above |phi_f| dt, although no evaluation of the face integration returns above phi dt.
+
+Runs: M2_S3_pert_N64 with `isoFluxIntegration corrected` and `advectDiag true`, KCXL and PLIC6, on 1 rank (job s1) and on 2 and 4 ranks (job s2). At most three jobs for this question.
+
+Decision rule: if on 1 rank max(alpha) - 1 over the run is below 1e-12 and cellStepsAbove1 and facesAbovePhi are 0 in both rows, while they are not at 2, 4 or 8 ranks, the residue is a processor-patch effect and the function is to be named. If the residue is present on 1 rank it is not a processor-patch effect.
+
+HYPOTHESIS H-C1: absent on 1 rank.
+
+Excluded before any run (MEASURED by grep over OpenFOAM-v2606/src): the overload `cutFaceAdvect::timeIntegratedFaceFlux(faceI, times, Un0, dt, phi, magSf)` (cutFaceAdvect.C 334-378) has no caller. The only callers of `timeIntegratedFaceFlux` are isoAdvection.C lines 337 and 387, both the overload with (x0, n0). The second hypothesis of R9 is therefore void.
+
+### C.5 Gate GD: solenoidal phi of the deformation flow
+
+GD1, hexahedral mesh (D_N32, D_N64): `davofInitDeformationFlow3D -solenoidal` prints max |phi_sol - U(x_f) . S_f| / max |phi_sol|.
+Prediction PC3 (DERIVED: U(x_f) . S_f is the midpoint rule of the face flux, relative error h^2 (u_yy + u_zz)/(24 u) = pi^2 h^2/3 for this field): between 1e-3 and 4e-3 at N32 (pi^2 h^2/3 = 3.2e-3), smaller by a factor 4.0 +- 0.2 at N64. Without the option max |sum_f phi_f| / V_k on the hexahedral mesh is at round-off (DERIVED: sin^2(pi x+) - sin^2(pi x-) = sin(2 pi x_c) sin(pi h) for each direction, the three contributions are (2 - 1 - 1) times the same product).
+
+GD2, D_N32 KCXL on 1 rank, three runs: (i) the utility without the option and `spirallingFlow 3` (init dstd), (ii) with -solenoidal (init dsol), reference the stored run roundKCXL/a4/D_N32_KCXL_np1 (setFlow).
+PASS (i): E_shape equal to the stored run in at least 8 significant digits (the time factor is evaluated by a different expression, cos(pi (t + dt/2)/T) instead of setFlow's cosine function of period 2 T, so bit-identity is not required). This shows that the route without setFlow reproduces the case.
+PASS (ii): E_shape of KCXL inside the rank band of D_N32, 6.56623e-3 to 6.62669e-3 (stored np 1, 2, 4, 8).
+Prediction PC4 (HYPOTHESIS, the solenoidal flux differs from the present one by 3e-3 relative, which is a real change of the transported field): inside the band. If outside, the relative distance to the band is reported and the main session decides.
+
+GD3, M2_D_pert_N32 (1 rank) and M2_D_pert_N64 (8 ranks), rows KCXL, KCXL + `cellCut fan`, PLIC6, init dsol, each with `isoFluxIntegration openfoam` and `corrected`, plus one run KCXL N32 with init dstd (the present flux through the new route).
+PASS: max over cells of |sum_f phi_f| / V_k printed by the utility below 1e-11 with -solenoidal (the value without the option is printed for comparison).
+Prediction PC5 (DERIVED from R3 above: E_mass is the accumulated divergence source dt sum_k min(alpha_k, 1) sum_f phi_f): |E_mass| below 1e-10 in all 12 runs with -solenoidal (the shear case gave 1.44e-12). For comparison E_mass with the present flux: KCXL 6.77e-6 (N32), 1.72e-6 (N64).
+Prediction PC6 (DERIVED from R8 and R9): with `openfoam` the overshoot max(alpha) - 1 stays (triangle path). With `corrected` it is below 1e-12 on 1 rank.
+
+### C.6 Jobs
+
+cg.sbatch (from wcf.sbatch, without the preload, with the reference directory as a field and the init modes dstd and dsol). At most 3 jobs at a time: h1 (GA and GB, the 1-rank cases), h2 (GA and GB, the 8-rank cases), h3 (GC), then s1, s2 (SQ) and d1 (GD). No timing claim is made in this addendum.
+
+### C.7 Binaries of this addendum
+
+Job 59774872 (COMPLETED, 30 s) built from the committed tree 1bc8a266 (stamp davof-iso-2026-12-12-14-g1bc8a266, no -dirty, no compiler warning): libleiaDavof.so md5 ef9ede00 (main dbf0bdea), davofInitDeformationFlow3D 69e0bc49, davofAdvectorFoam ff0180aa (the copy of the main binary, unchanged), davofInitShearFlow3D b8477c3b (unchanged).
