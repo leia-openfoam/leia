@@ -1,0 +1,14 @@
+59771706 tl_FP RES=2 ROWS=[F_P:P:-:-] prereg=77631b92 2026-12-25_16:24:36
+59771707 tl_FX RES=2 ROWS=[F_X:KCXL:-:-] prereg=77631b92 2026-12-25_16:24:36
+59771708 tl_CA RES=1 ROWS=[C_P:P:-:- C_X:KCXL:-:- C_Pw26:P:-:w26 C_Xw26:KCXL:-:w26 C_K:K:-:- C_KCX:KCX:-:- C_Xga:KCXL:ringLinearGradAlpha=false:-] prereg=77631b92 2026-12-25_16:24:36
+59771708 CANCELLED by me 2026-12-25_16:40:50: rows C_K (window 2), C_KCX, C_Xga not run, steps of 46 s on the shared node
+59771706 CANCELLED by me 2026-12-25_16:43:18: F_P at t = 0.186 in window 2, steps of 50 s (one rank unbound, shares a hyperthread)
+59773103 tl_FP RES=2 TLR=0 ROWS=[F_P:P:-:-] head=77631b92 2026-12-25_16:43:49
+59773116 tl_CA2 RES=1 TLR=0 ROWS=[C_K:K:-:- C_KCX:KCX:-:- C_Xga:KCXL:ringLinearGradAlpha=false:-] head=77631b92 2026-12-25_16:43:55
+59773511 tl_B1 RES=1 TLR=1 ROWS=[C_P2:P:-:- C_X2:KCXL:-:- C_Xw10:KCXL:ringLinearKernelWidth=1.0:- C_Xpc:KCXL:ringLinearExplicitCentroids=false:- C_Pslip:P:-:slip C_Xslip:KCXL:-:slip] head=8fbf8827 2026-12-25_16:49:50
+59774219 tl_B2 RES=1 TLR=1 ROWS=[C_Xb6:KCXL:nAlphaBounds=6:- C_Xb12:KCXL:nAlphaBounds=12:- C_Xs8:KCXL:surfCellTol=1e-8:- C_Pb6:P:nAlphaBounds=6:- C_Pb12:P:nAlphaBounds=12:- C_Ps8:P:surfCellTol=1e-8:-] head=8fbf8827 2026-12-25_16:59:11
+# 59773103 cancelled by me after its window 3 (to 0.26 s) finished: window 4 could not finish before the time limit, a new job runs it 2026-12-25_17:06:20
+59774662 tl_FP3 RES=2 TLR=0 ROWS=[F_P:P:-:-] head=8fbf8827 2026-12-25_17:06:28
+59774828 tl_D RES=1 TLR=1 WINS=[0.1 0.2 0.26 0.3] ROWS=[C_P3:P:-:- C_X3:KCXL:-:-] extra=[--exclude=mpse0001] head=8fbf8827 2026-12-25_17:09:23
+59775136 tl_FX2 RES=2 TLR=0 WINS=[0.1 0.2] ROWS=[F_X2:KCXL:-:-] extra=[--exclude=mpse0001] head=8fbf8827 2026-12-25_17:13:59
+59775695 tl_FW RES=2 TLR=0 WINS=[0.1 0.2 0.26 0.3] ROWS=[F_Xw10:KCXL:ringLinearKernelWidth=1.0:-] extra=[] head=8b0cad60 2026-12-25_17:21:49

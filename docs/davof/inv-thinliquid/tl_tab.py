@@ -486,7 +486,7 @@ if len(prof) >= 2:
     P()
     P('| row | window | steps | p_rgh iterations | final corrector per step | mean max Co | mean max aCo | share of steps with Co > aCo |')
     P('|---|---|---|---|---|---|---|---|')
-    for tag in ('C_P', 'C_X', 'C_Xw10', 'C_Xpc', 'C_K', 'F_P', 'F_X'):
+    for tag in ('C_P', 'C_X', 'C_Xw10', 'C_Xpc', 'C_K', 'F_P', 'F_X', 'F_Xw10'):
         if tag not in runs:
             continue
         for (t0, t1) in ((0.0, 0.1), (0.1, 0.2), (0.2, 0.26), (0.26, 0.3), (0.2, 0.3), (0.0, 0.3)):
@@ -509,7 +509,7 @@ if len(prof) >= 2:
     dxc = np.where(X < 0.292, 0.146*2/46, np.where(X < 0.316, 0.146*0.16438/8, 0.146*(4 - 2.16438)/38))
     dyc = np.where(Y < 0.048, 0.146*0.32876/16, 0.146*(4 - 0.32876)/84)
     for t in ('0.2', '0.24', '0.28'):
-        for r in ('C_P', 'C_X', 'C_Xw10', 'C_K', 'F_P', 'F_X'):
+        for r in ('C_P', 'C_X', 'C_Xw10', 'C_K', 'F_P', 'F_X', 'F_Xw10'):
             if r not in npz or 'U_' + t not in npz[r]:
                 continue
             a = npz[r]['a_' + t]; U = npz[r]['U_' + t]; sp = np.sqrt(2*npz[r]['ke_' + t]/V)
@@ -617,5 +617,22 @@ if q3 and 'C_P' in T5:
         rs = float(np.corrcoef(rank(a), rank(b))[0, 1])
         P('Spearman rank correlation of vThin2 with the final-corrector iterations per step over the %d DAVOF rows (%s): %.3f.' % (len(dv), ', '.join(dv), rs))
         P()
+# ---------------------------------------------------------------- the rows on h/2 among themselves
+fine = [r for r in ('F_P', 'F_X', 'F_Xw10') if r in npz]
+if len(fine) >= 2:
+    P('## T9. The rows on h/2: restricted read-outs and L1 among them (1e-6 m^3)')
+    P()
+    hdr = ['t (s)', 'field', 'vThin1', 'vThin2', 'yTip01', 'KEg0', 'liquid volume'] + ['L1 to R %s' % r for r in fine] + ['L1 to C_P', 'L1 to C_X']
+    P('| ' + ' | '.join(hdr) + ' |'); P('|' + '---|'*len(hdr))
+    for t in ('0.1', '0.2', '0.24', '0.28', '0.3'):
+        for r in fine:
+            if 'a_' + t not in npz[r]:
+                continue
+            ro = readout(npz[r], t)
+            row = [t, 'R ' + r, g(1e6*ro['vThin1']), g(1e6*ro['vThin2']), '%.4f' % ro['yTip01'], g(1e3*ro['KEg0']), '%.4f' % (1e6*ro['vAll'])]
+            for q in fine + ['C_P', 'C_X']:
+                row.append(g(1e6*L1(npz[r]['a_' + t], npz[q]['a_' + t])) if q in npz and 'a_' + t in npz[q] else 'nan')
+            P('| ' + ' | '.join(row) + ' |')
+    P()
 open(OUT, 'w').write('\n'.join(out) + '\n')
 print('written', OUT, len(out), 'lines')
