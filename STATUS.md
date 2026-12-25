@@ -13275,3 +13275,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      FALSIFIED (PS1) if S of `eq2@cut` is 0.5 or more at l = 24, 28 and 32. If PS1 holds, the arms with the
      element quadric have no capillary force against the grid-scale roughness that the transport does not
      damp at Courant numbers of 0.01 to 0.03, and the linear growth of the liquid-side roughness in H6 follows.
+   - FIRST READ-OUT (MEASURED 2026-12-25, stored states; the full evaluation of P1 to P7 follows below when it is
+     written): the single cell of H6 with the largest roughness in layer L1 (x/R = (0.4875, 0.7125, 0.3375) and
+     its mirror images, one cell inside the liquid, on the nodal circle of the mode) goes from -0.3e-3 cells at
+     0.4 ms to -4.0e-3, -13e-3 and -38e-3 at 2.5, 7.9 and 10.4 ms; it grows while the drop moves and rests at the
+     turning points. The same cell of the replay K2 (the same continuation, the velocity of the per-cell run)
+     stays within 6.5e-3. The time integral of the first-order source -Rs[u . g] of that cell does not give the
+     drift (it returns to zero in every period): the drift comes through the gas-side neighbours of the cell,
+     which the continuation replaces in every step.
+   - THREE DIAGNOSTIC RUNS, PRE-REGISTERED (2026-12-25, before the runs; tree `leia-amr-eq3`, binaries unchanged;
+     `run_equal_mu_levelset.sh` with the new switches RECORD and DT_DIV; every run is H6 with ONE change).
+     R1 `oscN80CEQBXcutRec`: H6 on 16 ranks with the advection recorder on, to 11.9 ms. Then replays with the
+       recorded velocity of H6: RA with the blended continuation (control: the tracked cell within 20 % of the
+       coupled run at 10 ms), RB without a continuation. H-LOOP (the transport with the continuation amplifies
+       under this velocity): RB keeps the tracked cell within 8e-3 at 10 ms. H-VEL (the velocity field of H6
+       alone roughens any psi): RB goes beyond 20e-3 at 10 ms.
+     R2 `oscN80CEQBXcutDt2`: H6 on 18 ranks with half the time step, to 6.6 ms. PER TIME (the drift follows the
+       displacement): the tracked cell at 6.35 ms within 30 % of H6 (-7.9e-3). PER STEP (every application of the
+       step or of the continuation adds): beyond 1.6 times H6.
+     R3 `oscN80CEQBXmean`: H6 on 16 ranks with the plain delivery (the mean of the two cells of a face) in place
+       of the cut-cell delivery, to 11.9 ms. If the cut-cell choice amplifies the last phase: max|U| stays below
+       0.2 m/s to 11.9 ms. If not: the run is lost between 11.4 and 12.4 ms as H6. The tracked cell at 10 ms is
+       read in both cases.

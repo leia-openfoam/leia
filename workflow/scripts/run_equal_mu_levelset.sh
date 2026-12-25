@@ -53,8 +53,11 @@ if [ -n "${FACE_CURV_SRC:-}" ]; then
             foamDictionary -entry $e -set "$FACE_CURV_SRC" system/fvSolution > /dev/null
     done
 fi
+# item 68 (2026-12-25): RECORD=1 keeps the advection recorder on (the trace velocities of every step, for
+# leiaReplaySLAdvection); the default switches it off.
 foamDictionary -entry levelSet.recordAdvection -value system/fvSolution > /dev/null 2>&1 && \
     foamDictionary -entry levelSet.recordAdvection -set false system/fvSolution > /dev/null
+[ "${RECORD:-0}" = 1 ] && foamDictionary -entry levelSet.recordAdvection -set true system/fvSolution > /dev/null
 # item 51 (2026-12-20): VISC_FACE sets the face viscosity model (levelSet.massFlux.viscosityFaceModel).
 if [ -n "${VISC_FACE:-}" ]; then
     foamDictionary -entry levelSet.massFlux.viscosityFaceModel -set "$VISC_FACE" system/fvSolution > /dev/null
@@ -72,6 +75,13 @@ if [ -n "${AXES:-}" ]; then      # item 65: the semi-axes of the initial ellipso
 fi
 if [ -n "${END_TIME:-}" ]; then
     foamDictionary -entry endTime -set "$END_TIME" system/controlDict > /dev/null
+fi
+# item 68 (2026-12-25): DT_DIV = k divides the fixed time step by k; the field output stays at the same times
+# (every 20 k steps).
+if [ -n "${DT_DIV:-}" ]; then
+    dt0=$(foamDictionary -entry deltaT -value system/controlDict)
+    foamDictionary -entry deltaT -set "$(python3 -c "print(repr($dt0/$DT_DIV))")" system/controlDict > /dev/null
+    echo "deltaT: $dt0 -> $(foamDictionary -entry deltaT -value system/controlDict)"
 fi
 echo "curvature extension: $(foamDictionary -entry levelSet.curvatureExtension.type -value system/fvSolution 2>/dev/null); face curvature source: $(foamDictionary -entry levelSet.surfaceTensionForce.faceCurvatureSource -value system/fvSolution 2>/dev/null); recordAdvection: $(foamDictionary -entry levelSet.recordAdvection -value system/fvSolution 2>/dev/null)"
 # item 50 (2026-12-20): the wall arms. U_WALL sets the velocity condition of every wall patch (0.org/U, in place of
@@ -98,7 +108,7 @@ decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exi
 if [ "${KE_FIELDS:-0}" = 1 ]; then    # item 49: the fields of leiaKineticEnergyBudget every 20 steps (KE_EXTRA: more fields, item 50)
     foamDictionary -entry functions -value system/controlDict > /dev/null 2>&1 || \
         foamDictionary -entry functions -set "{}" system/controlDict > /dev/null
-    foamDictionary -entry functions.keFields -set "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.water phi rhoPhi rho kappaStableFootFace muf ${KE_EXTRA:-}); writeOption anyWrite; writeControl timeStep; writeInterval 20; }" system/controlDict > /dev/null
+    foamDictionary -entry functions.keFields -set "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.water phi rhoPhi rho kappaStableFootFace muf ${KE_EXTRA:-}); writeOption anyWrite; writeControl timeStep; writeInterval $((20*${DT_DIV:-1})); }" system/controlDict > /dev/null
 fi
 mpirun --bind-to none -np "$NP" leiaSemiLagrangianLevelSetTwoPhaseFoam -parallel \
     > log.leiaSemiLagrangianLevelSetTwoPhaseFoam 2>&1

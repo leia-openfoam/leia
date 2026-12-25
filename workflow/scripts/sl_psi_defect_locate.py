@@ -2,7 +2,7 @@
 """Where the grid-scale defect of psi next to the interface is, per stored state (STATUS 11.49 item 68, 2026-12-25).
 Uniform cubic mesh of n^3 cells in a box of side L, drop centre in the box centre, mode axis x. Serial fields.
 
-  python3 sl_psi_defect_locate.py <case> <time> [<time> ...] [--n 80] [--L 0.006] [--R 1e-3] [--elements]
+  python3 sl_psi_defect_locate.py <case> <time> [<time> ...] [--n 80] [--L 0.006] [--R 1e-3] [--elements] [--worst K] [--track x,y,z] [--ucase <case>]
 
 DEFINITIONS (fixed before the read-out).
   roughness of a cell   rho_c = (psi_c - Q_c(x_c)) / (|g_c| h), with Q_c the UNANCHORED, unweighted least-squares
@@ -31,6 +31,18 @@ Printed per time, one line per key (numbers only, for a table):
   POS     t  rms of the position residual x 1e3 (cells), share in the five position bins
   ALPHA   t  share of the own cells with min(alpha, 1 - alpha) < 0.1, their share of the squared curvature residual
   UROUGH  t  rms |r_U| of L1 Im Ip G1 (m/s), rms |U| of the same cells
+  WORSTP  t  (with --worst K) the K own cells with the largest position residual: residual x 1e3 (cells), x/R,
+             distance d (cells), unit normal, curvature residual (seven functions), roughness x 1e3
+  TAIL    t  side  share of sum(rho^2) of the side that the 1 % of its cells with the largest |rho| hold
+  TRACK   t  (with --track x,y,z in units of R) the cell that holds this point: roughness x 1e3, distance d
+             (cells), |U| (m/s) if stored
+  SRC     t  the kinematic source of the roughness, S_c = -Rs[u . g]_c / (|g_c| h) in cells per second (Rs: the
+             roughness stencil, u the cell velocity, g the production fit gradient of the cell: u_c . g_c is the
+             first-order increment of the semi-Lagrangian step), and its part A_c = -(Rs[u]_c . g_c)/(|g_c| h)
+             from the roughness of the velocity alone: rms S of L1 and Im, rms A of L1 and Im. With --ucase the
+             velocity is read from another case (the coupled run that a replay follows).
+  TRACKS  t  S and A of the tracked cell
+  WORSTR  t  the K cells of layer L1 with the largest roughness: roughness x 1e3, x/R, d, unit normal
 """
 import sys, os
 import numpy as np
@@ -38,13 +50,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import curvature_linear_response as clr
 
 a = sys.argv[1:]
-opt = {"n": 80, "L": 0.006, "R": 1e-3}
+opt = {"n": 80, "L": 0.006, "R": 1e-3, "worst": 0}
+track = None
+ucase = None
 elements = "--elements" in a
 a = [x for x in a if x != "--elements"]
 pos = []
 i = 0
 while i < len(a):
-    if a[i].startswith("--"):
+    if a[i] == "--ucase":
+        ucase = a[i + 1]; i += 2
+    elif a[i] == "--track":
+        track = [float(x) for x in a[i + 1].split(",")]; i += 2
+    elif a[i].startswith("--"):
         opt[a[i][2:]] = float(a[i + 1]); i += 2
     else:
         pos.append(a[i]); i += 1
@@ -69,7 +87,12 @@ def rd(tn, name):
     return None if b is None else np.array(b.split(), float).reshape(n, n, n).transpose(2, 1, 0)
 
 def rdv(tn, name):
+    global case
+    keep = case
+    if ucase is not None:
+        case = ucase
     b = body(tn, name)
+    case = keep
     if b is None:
         return None
     return np.array(b.replace("(", " ").replace(")", " ").split(), float).reshape(n, n, n, 3).transpose(2, 1, 0, 3)
@@ -127,6 +150,13 @@ for tn in times:
     for side, sel in (("liq", lay["Im"] | lay["L1"]), ("gas", lay["Ip"] | lay["G1"])):
         print("RSHARE %.4f %s " % (t, side) + fmt(shares(rr[sel]**2, cb[sel], oc[sel])))
         print("CELLS %.4f %s " % (t, side) + fmt(shares(np.ones(sel.sum()), cb[sel], oc[sel])))
+        q = np.sort(rr[sel]**2)[::-1]
+        print("TAIL %.4f %s %.3f" % (t, side, q[:max(len(q)//100, 1)].sum()/max(q.sum(), 1e-300)))
+    if track is not None:
+        ti = tuple(int(np.floor((v*R + L/2)/h)) for v in track)
+        w = np.where((idx == np.array(ti)).all(axis=1))[0]
+        if len(w):
+            print("TRACK %.4f %+.2f %+.2f" % (t, 1e3*rr[w[0]], d[w[0]]))
 
     # the cells that hold their own closest point
     near = np.abs(d) < 1.0
@@ -160,6 +190,17 @@ for tn in times:
     rp = (ro - B7 @ np.linalg.lstsq(B7, ro, rcond=None)[0])/h
     print("POS %.4f %.3f " % (t, 1e3*np.sqrt(np.mean(rp**2))) + fmt(shares(rp**2, cbo, oco)[:5]))
 
+    if int(opt["worst"]) > 0:
+        r7pc = np.zeros(len(rp)); kk = kinds[0][1]; ok = np.isfinite(kk)
+        r7pc[ok] = kk[ok] - B7[ok] @ np.linalg.lstsq(B7[ok], kk[ok], rcond=None)[0]
+        xn = xc[near][own]; dn = d[near][own]; nn = nrm[near][own]; rn = rr[near][own]
+        for w in np.argsort(np.abs(rp))[::-1][:int(opt["worst"])]:
+            print("WORSTP %.4f %+.2f  x/R %+.3f %+.3f %+.3f  d %+.2f  n %+.2f %+.2f %+.2f  kres %+.3f  rough %+.2f"
+                  % (t, 1e3*rp[w], *(xn[w]/R), dn[w], *nn[w], r7pc[w], 1e3*rn[w]))
+        l1 = np.where(lay["L1"])[0]
+        for w in l1[np.argsort(np.abs(rr[l1]))[::-1][:int(opt["worst"])]]:
+            print("WORSTR %.4f %+.2f  x/R %+.3f %+.3f %+.3f  d %+.2f  n %+.2f %+.2f %+.2f"
+                  % (t, 1e3*rr[w], *(xc[w]/R), d[w], *nrm[w]))
     al = rd(tn, "alpha.water")
     if al is not None:
         ao = al[tuple(ii.T)][own]
@@ -170,6 +211,15 @@ for tn in times:
         ru = np.sqrt(sum(rough(U[..., q])[tuple(idx.T)]**2 for q in range(3)))
         um = np.linalg.norm(U[tuple(idx.T)], axis=1)
         sel = lay["L1"] | lay["Im"] | lay["Ip"] | lay["G1"]
+        F = np.full(p.shape, np.nan); F[tuple(idx.T)] = np.einsum("ni,ni->n", U[tuple(idx.T)], g)
+        S = -rough(F)[tuple(idx.T)]/np.maximum(gm, 1e-300)/h
+        Av = -np.stack([rough(U[..., q])[tuple(idx.T)] for q in range(3)], 1)
+        Aa = np.einsum("ni,ni->n", Av, g)/np.maximum(gm, 1e-300)/h
+        okS = np.isfinite(S)
+        print("SRC %.4f " % t + " ".join("%.3f" % np.sqrt(np.mean(S[lay[nm] & okS]**2)) for nm in ("L1", "Im"))
+              + " " + " ".join("%.3f" % np.sqrt(np.mean(Aa[lay[nm]]**2)) for nm in ("L1", "Im")))
+        if track is not None and len(w):
+            print("TRACKS %.4f %+.3f %+.3f" % (t, S[w[0]], Aa[w[0]]))
         print("UROUGH %.4f " % t + " ".join("%.3e" % np.sqrt(np.mean(ru[lay[nm]]**2)) for nm in ("L1", "Im", "Ip", "G1"))
               + " %.3e" % np.sqrt(np.mean(um[sel]**2)))
     sys.stdout.flush()
