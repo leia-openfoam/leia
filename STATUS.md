@@ -13379,6 +13379,59 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      -0.45, -1.03, -1.68, -2.42): 1.08 to 1.13 times H6 with twice the steps. R3 (plain delivery): the tracked
      cell has +0.67, +1.41, +2.22, +2.63 at 0.56, 1.13, 1.98, 2.50 ms (H6 -0.45, -1.68, -3.45, -3.97): the
      same size with the OPPOSITE sign. The drift of this cell follows the face delivery of the curvature.
+   - RESULT OF THE DIAGNOSTIC RUNS (MEASURED 2026-12-25, FE host, tree `leia-amr-eq3`; table
+     `psi_defect_diagnostic_runs_N80.txt`; the tracked cell is at x/R = (0.4875, 0.7125, 0.3375); roughness in
+     1e-3 cells; max|U| from column `maxMagU` of the solver CSV).
+     R1 (the recorded run): COMPLETED, 1687 steps. max|U| is equal to H6 in four digits at every compared time
+       to 11.9 ms. The two runs are not byte-identical: H6 has 18 ranks and R1 has 16, and the first difference
+       is in the ninth digit at step 1. The tracked cell has -36.33 at 10.16 ms.
+     RA (replay, blended continuation, the control of the replay): the tracked cell has -36.33 at 10.16 ms and
+       -37.94 at 10.72 ms. R1 has the same values in all printed digits, and the layers and the curvature
+       residual are equal too. The control holds (criterion: within 20 %). RA is the control of the
+       instrument only: the same transport, the same source and the same velocity must give the same psi, so
+       RA says nothing about the cause of the drift.
+     RB (replay, no continuation): the tracked cell has -1.64 at 10.16 ms. The criterion of H-LOOP is met as
+       written (within 8e-3) and the criterion of H-VEL is not (beyond 20e-3). THE CRITERION WAS WEAK, AND IT
+       WAS MINE: the tracked cell of RB has -9.0 at 2.3 ms and +17.8 at 7.3 ms, so the value at 10 ms is a
+       zero crossing. The field of RB is rougher than the field of every coupled run: the layers L1, Im, Ip,
+       G1 have 2.3, 4.6, 7.6, 11.9 at 0.56 ms (K0, the same replay with the velocity of the per-cell run:
+       1.3, 1.7, 2.1, 1.2; R1: 0.7, 1.1, 0.3, 1.1) and 62, 62, 97, 91 at 10.7 ms. The per-cell curvature
+       residual of RB is 0.33 at 0.56 ms and 4.2 at 10.2 ms (K0 0.036 at 0.56 ms; R1 0.023 and 0.100). What
+       RB shows: the monotone drift of the tracked cell to -36 occurs with the continuation and not without
+       it. What RB does not show: that the velocity of H6 is harmless. A two-sided psi does not stay smooth
+       under the velocity of H6.
+       The cell-centre velocity of H6 is not rougher than the velocity of the per-cell run. The rms of the
+       27-point roughness of U in L1, Im, Ip, G1 at 2.5 ms is 0.40, 0.87, 1.8, 1.9 mm/s in H6 and 1.0, 3.6,
+       4.6, 5.1 mm/s in the per-cell run. HYPOTHESIS (not tested): the grid-scale part of the velocity of a
+       coupled run is the response of the force to the level set of that run. It holds that level set smooth,
+       and it roughens another level set that has other grid-scale content. If this holds, a replay is a valid
+       test only for a level set that stays near the level set of the recorded run (K0, K2 and RA do; RB does
+       not).
+     R2 (half the time step): COMPLETED, 1871 steps to 6.6 ms. The tracked cell has -8.08 at 6.35 ms, R1 has
+       -7.92: 1.02 times H6 with twice the steps. PER TIME holds. PER STEP (beyond 1.6 times) is FALSIFIED.
+       At 6.35 ms layer L1 has 4.49 against 4.29 and the per-cell curvature residual is 0.058 against 0.060.
+       max|U| differs by 2.4 % at most (0.0768 against 0.0750 m/s at 4.0 ms).
+     R3 (the plain delivery): DIVERGED at step 1124 (7.9 ms). NEITHER PRE-REGISTERED OUTCOME OCCURRED. max|U|
+       is 0.19, 0.14, 0.13, 0.25, 0.46 m/s at 1.0, 2.0, 4.0, 5.0, 6.5 ms and 314 m/s at 7.5 ms (H6: 0.08,
+       0.07, 0.07, 0.10, 0.07 and 0.04). The cut-cell choice does not amplify the last phase of H6: the plain
+       delivery of the same element-quadric values is lost 4 ms before H6. The tracked cell has +0.67, +2.61,
+       +4.49, +2.06, -1.04 at 0.56, 2.7, 4.9, 5.9, 7.1 ms: the sign is opposite to H6 until 5 ms. The value at
+       10 ms does not exist. The per-cell curvature residual is 0.025, 0.026, 0.094, 0.17, 6.5 at 0.56, 2.7,
+       4.9, 6.5, 7.1 ms.
+   - ASSESSMENT OF THE DIAGNOSTIC RUNS (2026-12-25). MEASURED: the drift of layer L1 in H6 (1) follows the
+     time and not the count of steps (R2); (2) does not occur as a monotone drift under the velocity of H6
+     without the continuation (RB); (3) stayed within 6.5e-3 with the continuation under the velocity of the
+     per-cell run (K2); (4) has the opposite sign with the plain face delivery (R3). DERIVED: a defect of the
+     continuation or of the transport fit that adds an error per application is excluded by (1). The drift
+     needs the continuation AND a part of the velocity that the face delivery sets, by (2) to (4). HYPOTHESIS (not
+     tested): the face delivery puts an error into the force that is fixed to the lattice (the cut-cell
+     delivery has a location error of first order, item 69; the cells of the drift are in mirror-image
+     groups), the flow that this error drives in the liquid next to the interface does not change its sign
+     over the run, and the transport with the continuation integrates it in time. The test is the time mean of
+     the velocity of H6 minus the velocity of R3 at the cells of the drift, with the stored states. ROUTES:
+     the plain delivery of the element-quadric values is closed (negative log). The cut-cell delivery is the
+     better of the two deliveries for the element quadric, with its location error. No new arm was built
+     (supervisor: measure first; a 25 ms run is the first gate of any new arm).
 
 69. **The contour-integral curvature, python replica: PRE-REGISTERED** (2026-12-25; supervisor: "look at the
    integral surface tension force formulation again, that does not require more than a curve integral of the
@@ -13511,3 +13564,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      size on the drop (10 % amplitude) is below the grid-scale residuals of those arms (1 to 7 %), so it is
      not shown to be the cause of a failure; it is a defect of the delivery that a face-point evaluation
      removes.
+   - THE FACE-POINT EVALUATION IS NOT NEW IN THE SOLVER (2026-12-25, read from the code and from item 9).
+     The delivery `footPointEvaluatedFace` evaluates the quadric of each of the two cells of a face at the
+     foot point of the FACE centre (`curvatureAtFootPoint`) and takes the linear interpolate. Item 9
+     (2026-12-15) records that it DIVERGED on all three droplets and that the per-cell delivery completed.
+     The form that the replica calls `cell@face` (the cut-cell CHOICE of the cell, with the value at the
+     closest point of the face) was not run in the solver. In the linear response on the sphere it is equal
+     to the cut-cell delivery (two-phase mode 1.79, 1.24; flat 0.59, 0.38 at l = 24, 32), so it removes the
+     location error and keeps the response to the jump of |grad psi|.
