@@ -13194,4 +13194,37 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      25 ms, the ladder N_f = 60, 80, 104 with the full vector, the advection regression set with the source on,
      the lookup of the heavy phase, and a 2D form (the element quadric and the continuation return without action
      in 2D).
+   H6, THE 25 ms RUN: FAILS (MEASURED 2026-12-25, `oscN80CEQBXcut`, 18 ranks). The run DIVERGED at step 1816
+   (12.8 ms); it is lost between 11.7 and 12.0 ms, before the third turning point. max|U| 0.10, 0.13, 0.15, 0.28,
+   0.65, 29 m/s at 10.87, 11.29, 11.58, 11.72, 11.86, 12.00 ms; volume error 1.9e-3 at 11.0 ms and 9.8 at 12.0 ms.
+   The reading "stable over two half periods" of the block above stands as measured; the statement "candidate" is
+   RETRACTED: the arm fails the criterion of falling kinetic-energy peaks over 25 ms.
+   - Where it fails (MEASURED, `sl_replay_curvature_residual.py --elements` on the stored states; residual of
+     kappa R of the cells that hold their closest point, rms and largest size):
+     | t (ms) | two-sided per cell | element quadric |
+     |---|---|---|
+     | 3.10 (the 6.6 ms run) | 0.046, 0.16 to 0.35 | 0.011, 0.05 |
+     | 10.02 | 0.089, 0.29 | 0.016, 0.06 |
+     | 10.72 | 0.117, 0.54 | 0.026, 0.10 |
+     | 11.15 | 0.126, 0.57 | 0.039, 0.29 |
+     | 11.43 | 0.160, 0.85 | 0.043, 0.22 |
+     | 11.57 | 0.195, 1.31 | 0.061, 0.32 |
+     | 11.71 | 0.313, 2.51 | 0.150, 0.99 |
+     | 11.85 | 0.581, 4.33 | 0.507, 5.49 |
+     The first fallbacks of the element quadric to the base fit come at 11.37 ms (8 of 6984 cells). It is the
+     failure of H4 two turning points later: the grid-scale defect of psi grows through the run (the rms of the
+     per-cell values doubles between 3 and 10 ms and doubles again in the last millisecond) and at the end reaches
+     the elements. The blended continuation slows this growth; it does not remove it.
+   - The stationary run of H6: l2|U'| 2.04e-9, 2.28e-9, 2.57e-9 m/s at 9.18, 9.88, 10.59 ms (max|U| 2.7e-7), the
+     slow rise continues at about 12 % per 0.7 ms. Stopped by me after the failure of the oscillating run.
+   - VERDICT of the night (items 66 and 67). No arm keeps the accuracy of the quadratic reconstruction and removes
+     the over-damping over 25 ms. MEASURED and standing: (1) the grid-scale part of the per-cell curvature carries
+     the capillary sink; with the element quadric it is removed for two half periods (decay rate 16.4 against
+     31.1 1/s, lower viscous and convective work, period +0.44 %). (2) Every arm that changes the curvature fails
+     through a defect of psi next to the interface that grows in the coupled loop: within 0.6 ms without a
+     continuation, at 4.2 to 4.45 ms with the nearest-cell continuation, at 11.7 to 12.0 ms with the blended one.
+     (3) The per-cell delivery is the only one that holds that defect for 25 ms, and its grid-scale curvature
+     error is the sink. HYPOTHESIS, not tested: the defect lives in the transported heavy-side values next to
+     the interface (the continuation is a function of them), and a remedy has to act on what the transport does
+     there under a force that no longer reads the level-set spacing.
 

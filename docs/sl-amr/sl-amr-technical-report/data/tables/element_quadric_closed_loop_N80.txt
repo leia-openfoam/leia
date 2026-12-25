@@ -102,3 +102,6 @@
    curvature response: k0 R = 2.0007 (2), ca = 4.6561 (4), caa = -4.17, cv = -1.205e-05 s, rms of the fit 2.88e-03; kRms R = 0.044
    predicted from the curvature: period -7.31 % against omega0 (measured -4.03 %); damping omega0^2 cv/8 = -0.88 1/s; gamma_m - omega0^2 cv/8 = 32.02 1/s
 == h6 minus cell: difference of W_cap + W_press = +3.0034e-10 J; part (i) +1.123, part (ii) -0.123 of it
+
+# NOTE (2026-12-25): the 25 ms run of this arm DIVERGED at step 1816 (lost between 11.7 and 12.0 ms). The two
+# blocks above are the read-outs before the failure. STATUS 11.49 item 67, retraction log 2026-12-25.
