@@ -13699,3 +13699,60 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      cells at exactly the same distance, and the order of the tests chose one. CHANGES, before any arm ran: the
      trust radius is 2 h, and at equal distance the interface cell whose centre is first in (x, y, z) wins. G0
      is repeated with the changed binary.
+   - G0, SECOND RUN (MEASURED): PASSES. Linear velocity 8.6e-16 (A) and 2.9e-15 (B), serial and on 8 ranks;
+     28640 band cells in both; no cell without a closest point; the distance between the closest point and
+     the centre of its interface cell has the mean 0.55533579 h in serial and on 8 ranks and the largest
+     value 1.85 h; 12 sweeps.
+   - RESULT OF THE ARMS (MEASURED 2026-12-25, FE host, tree `leia-amr-eq3`, binary `leiaReplaySLAdvectionCP2`
+     built from e3853194, 8 ranks, all three COMPLETED, 3544 steps; table
+     `docs/sl-amr/sl-amr-technical-report/data/tables/sl_cellpoint_extension_replay_item71.txt`).
+     Control: psi of P2 at 2.5 ms is byte-identical to the plain replay of item 43.
+     N0: no cell without a converged closest point at any call. Outside the trust radius: at most 8 of 28640
+       cells in a call (0.03 %), 852 (A2) and 862 (B2) in the sum of 3544 calls. The arms are read, with this
+       share stated. The band has 28616 to 28688 cells at all sampled steps. 12.6 sweeps on average, 13 at most.
+     X2 PASSES: m2 within 1.03 % (A2) and 1.04 % (B2).
+     X1 FALSIFIED AS WRITTEN: J_P2 at 2.5 ms is +0.185 (A2) and +0.178 (B2) against -0.274: ratios 0.68 and
+       0.65, opposite sign. The water-side dP0 at 25 ms is -0.0034 (A2, 0.21) and -0.0029 (B2, 0.18) against
+       -0.0164. The air-side P0 is -0.080, -0.076, 0.000, -0.059 (A2) at 2.5, 5, 7.5, 10 ms: it returns to
+       zero when the drop returns to its first shape, so it is a function of the shape and not a drift.
+     C1 FALSIFIED: 0.066, 0.106, 0.098, 0.143 (A2) and 0.066, 0.107, 0.102, 0.148 (B2) against 0.070, 0.076,
+       0.100, 0.075 (P2): ratios 0.94, 1.39, 0.98, 1.91 and 0.94, 1.40, 1.02, 1.97. The values are equal to
+       item 70 within 3 %: the curvature residual of the interface cells does not depend on the far band.
+     L: layer L3 of B2 has 1.6, 3.1, 2.7, 3.8 e-3 cells against 6.6, 22.7, 25.6, 33.7 of B (0.24, 0.14,
+       0.10, 0.11: at most one third at four of four times) and 0.7, 1.7, 2.6, 3.1 of P. Layer L2 has 1.4,
+       2.7, 3.5, 3.6 against 2.9, 7.8, 17.5, 20.3 of B (0.48, 0.35, 0.20, 0.18: at most one third at two of
+       four times, never above two thirds). The missing closest points made the roughness of the liquid
+       interior of B.
+     MY PREDICTION (A2 and B2 pass X1) IS FALSIFIED as written. By the rule that I wrote before the run, this
+       falsifies the idea in this replay. The next block shows why I do not take that verdict as it stands.
+   - I WAS WRONG in item 70 ("the interface velocity of the recorded run is rough along the interface at the
+     scale of one cell: ... 12 to 19 % of the rms velocity"). The number is the difference of the sampled
+     velocity between closest points up to one cell apart. A smooth mode-2 flow has a relative change of about
+     2 h/R = 15 % per cell along the interface, and the exact linear test velocity of G0 has 5 %. The number
+     does not separate a smooth variation from noise, so it is no evidence of roughness. Read-out L gives the
+     direct answer: with all closest points found, the extension does not roughen the liquid interior (1.0 to
+     2.4 times P in L3, 0.8 to 1.3 times in L2).
+   - WHAT THE READ-OUT X1 MEASURES ON THESE FIELDS (MEASURED after the run, NOT pre-registered: the gradient
+     of psi along the normal, per cell, on the +x axis (pole) and the +y axis (equator), script
+     `item71/prof71.py` of the session, numbers in the table). Without the extension (P2) at 2.5 ms the
+     profile has the kink at the interface: on the pole axis 0.82, 0.88, 0.90 | 0.89, 0.87, 0.87, 0.90 from
+     two cells inside to four cells outside (at t = 0: 0.78, 0.84, 0.90 | 0.96, 1.02, 1.09, 1.15, a straight
+     line with 0.062 per cell). With the extension (A2 and B2, equal in three digits) the profile at 2.5 ms
+     is 0.76, 0.81, 0.87 | 0.93, 1.00, 1.06, 1.11: a straight line with the slope of t = 0, through the
+     interface, from two cells inside to four cells outside; on the equator the same (0.083 per cell from
+     four cells inside to four cells outside). At 5 and 7.5 ms the same. THE KINK IS NOT THERE in this range.
+     Beyond it the profile is destroyed by the EDGE OF THE BAND: on the pole axis the gradient is 1.12, 0.94,
+     0.70 at five to seven cells outside (straight line: 1.18, 1.24, 1.30) and 0.75, 0.69, 0.66 at five to
+     three cells inside (0.57, 0.63, 0.69). The band cells move with the interface and the cells beyond 6 h
+     move with their own velocity, so psi gets a step at the band edge that the 27-point fit carries inwards.
+     The read-out X1 fits ln|grad psi| over 1.5 h < |psi/|grad psi|| < 4 h and extrapolates to the interface.
+     On the air side that window reaches the disturbed cells. HYPOTHESIS: the value J_P2 = +0.18 of A2 and
+     B2 is the band edge, not a jump at the interface. Two axis lines do not prove it.
+   - RE-READ OF THE SAME STORED FIELDS, PRE-REGISTERED (2026-12-25, before the re-read; the window was chosen
+     after I saw the two axis lines of A2 and B2 at four times; I have not seen the read-out with all polar
+     bins and all write times). `GJ_WINDOW=0.5,2.5 gradient_jump_test.py` (the fit window 0.5 h < |d| < 2.5 h,
+     everything else unchanged), on P2, A2 and B2. X1' has the form of X1: |J_P2| at 2.5 ms and the
+     water-side |dP0| at 25 ms of A2 and of B2 at most 0.2 of the values of P2 WITH THE SAME WINDOW; FALSIFIED
+     if either ratio exceeds 0.5. If X1' is falsified, the kink is at the interface and the idea fails in this
+     replay. If X1' passes, the extension removes the kink within 2.5 cells, and the open defect is the edge
+     of the band.

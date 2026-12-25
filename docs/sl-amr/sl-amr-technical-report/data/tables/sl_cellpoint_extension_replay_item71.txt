@@ -1,0 +1,215 @@
+# The cell-point extension with the closest point from the interface cells (STATUS 11.49 item 71, 2026-12-25, FE host,
+# tree leia-amr-eq3, binary leiaReplaySLAdvectionCP2). Output of workflow/scripts/run_sl_cellpoint_extension_replay.sh
+# (gate with GATEFLAGS=-extFoot interface, then read and stats per arm), and the axis profiles of the session script.
+
+== G0, second run (trust radius 2 h, position tie-break)
+log.gate.A.linear.parallel: foot interface: 3704 interface cells (0 without a quadratic), 12 sweeps, band cells without a closest point: 0 not converged, 0 outside the trust radius; distance of the closest point to the centre of its interface cell: mean 0.55533579 h, largest 1.8474008 h extensionTest (cellPoint, fullVector, linear velocity): 28640 band cells, relative error L2 8.641926e-16, largest 1.3383423e-14 
+log.gate.A.linear.serial: foot interface: 3704 interface cells (0 without a quadratic), 12 sweeps, band cells without a closest point: 0 not converged, 0 outside the trust radius; distance of the closest point to the centre of its interface cell: mean 0.55533579 h, largest 1.8474008 h extensionTest (cellPoint, fullVector, linear velocity): 28640 band cells, relative error L2 8.538601e-16, largest 1.3383423e-14 
+log.gate.A.quadratic.parallel: foot interface: 3704 interface cells (0 without a quadratic), 12 sweeps, band cells without a closest point: 0 not converged, 0 outside the trust radius; distance of the closest point to the centre of its interface cell: mean 0.55533579 h, largest 1.8474008 h extensionTest (cellPoint, fullVector, quadratic velocity): 28640 band cells, relative error L2 0.0018044556, largest 0.0028328667
+log.gate.A.quadratic.serial: foot interface: 3704 interface cells (0 without a quadratic), 12 sweeps, band cells without a closest point: 0 not converged, 0 outside the trust radius; distance of the closest point to the centre of its interface cell: mean 0.55533579 h, largest 1.8474008 h extensionTest (cellPoint, fullVector, quadratic velocity): 28640 band cells, relative error L2 0.0018044556, largest 0.0028328667 
+log.gate.B.linear.parallel: foot interface: 3704 interface cells (0 without a quadratic), 12 sweeps, band cells without a closest point: 0 not converged, 0 outside the trust radius; distance of the closest point to the centre of its interface cell: mean 0.55533579 h, largest 1.8474008 h extensionTest (cellPoint, normalOnly, linear velocity): 28640 band cells, relative error L2 2.9298063e-15, largest 2.9603604e-14 
+log.gate.B.linear.serial: foot interface: 3704 interface cells (0 without a quadratic), 12 sweeps, band cells without a closest point: 0 not converged, 0 outside the trust radius; distance of the closest point to the centre of its interface cell: mean 0.55533579 h, largest 1.8474008 h extensionTest (cellPoint, normalOnly, linear velocity): 28640 band cells, relative error L2 2.8993976e-15, largest 2.9603604e-14 
+log.gate.B.quadratic.parallel: foot interface: 3704 interface cells (0 without a quadratic), 12 sweeps, band cells without a closest point: 0 not converged, 0 outside the trust radius; distance of the closest point to the centre of its interface cell: mean 0.55533579 h, largest 1.8474008 h extensionTest (cellPoint, normalOnly, quadratic velocity): 28640 band cells, relative error L2 0.0012193682, largest 0.0032971831
+log.gate.B.quadratic.serial: foot interface: 3704 interface cells (0 without a quadratic), 12 sweeps, band cells without a closest point: 0 not converged, 0 outside the trust radius; distance of the closest point to the centre of its interface cell: mean 0.55533579 h, largest 1.8474008 h extensionTest (cellPoint, normalOnly, quadratic velocity): 28640 band cells, relative error L2 0.0012193682, largest 0.0032971831 
+GATE71 DONE 2026-12-25T15:29:11Z
+
+==================== arm P2
+== P2
+arm P2: leiaReplaySLAdvectionCP2 -mode clean  ; record /leia/leia-amr-rp/studies/slAmr/qvDropOscN80CellRec/oscillatingDroplet3D_00000
+psi at 0.0024972682: byte-identical to the plain replay
+0 plain +7.341635e-05 arm +7.341635e-05 diff/|m2(0)| +0.0000
+0.00249727 plain -1.473796e-05 arm -1.473796e-05 diff/|m2(0)| +0.0000
+0.00500159 plain -4.320729e-05 arm -4.320729e-05 diff/|m2(0)| +0.0000
+0.00749886 plain +4.663218e-05 arm +4.663218e-05 diff/|m2(0)| +0.0000
+0.0100032 plain +3.010930e-06 arm +3.010930e-06 diff/|m2(0)| +0.0000
+0.0125004 plain -4.379905e-05 arm -4.379905e-05 diff/|m2(0)| +0.0000
+0.0149977 plain +3.223849e-05 arm +3.223849e-05 diff/|m2(0)| +0.0000
+0.017502 plain +1.466239e-05 arm +1.466239e-05 diff/|m2(0)| +0.0000
+0.0199993 plain -3.620935e-05 arm -3.620935e-05 diff/|m2(0)| +0.0000
+0.0224966 plain +2.265197e-05 arm +2.265197e-05 diff/|m2(0)| +0.0000
+0.0250009 plain +1.764565e-05 arm +1.764565e-05 diff/|m2(0)| +0.0000
+# X2 worst |diff|/|m2(0)| = 0.0000 over 11 write times
+== qvDropOscN80CellReplay_clean
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.2744  pred 5*dm2/R=-0.4408  ratio=0.62 | | P0 in=-0.0092 out=+0.0136
+t=0.0050015909  J_P2=-0.2703  pred 5*dm2/R=-0.5831  ratio=0.46 | | P0 in=-0.0162 out=-0.0007
+t=0.0074988591  J_P2=+0.0973  pred 5*dm2/R=-0.1339  ratio=-0.73 | | P0 in=-0.0119 out=-0.0028
+t=0.010003182  J_P2=-0.0788  pred 5*dm2/R=-0.3520  ratio=0.22 | | P0 in=-0.0126 out=+0.0064
+t=0.01250045  J_P2=-0.1928  pred 5*dm2/R=-0.5861  ratio=0.33 | | P0 in=-0.0179 out=+0.0027
+t=0.014997718  J_P2=+0.0985  pred 5*dm2/R=-0.2059  ratio=-0.48 | | P0 in=-0.0135 out=-0.0035
+t=0.017502041  J_P2=-0.0260  pred 5*dm2/R=-0.2938  ratio=0.09 | | P0 in=-0.0148 out=+0.0009
+t=0.019999309  J_P2=-0.1938  pred 5*dm2/R=-0.5481  ratio=0.35 | | P0 in=-0.0200 out=+0.0043
+t=0.022496577  J_P2=+0.0474  pred 5*dm2/R=-0.2538  ratio=-0.19 | | P0 in=-0.0160 out=-0.0018
+t=0.0250009  J_P2=-0.0208  pred 5*dm2/R=-0.2788  ratio=0.07 | | P0 in=-0.0164 out=+0.0023
+== cpExtReplay_P2
+ROUGH 2.4973 0.658 1.115 1.710 2.246 3.074 2.343 2.646 0.696
+KRES 2.4973 percell 0.0702 0.0701 0.153 0.269 0.193 0.179 0.207 n 2736
+ROUGH 5.0016 1.732 3.079 3.831 4.972 4.186 3.864 5.229 0.992
+KRES 5.0016 percell 0.0762 0.0757 0.343 0.295 0.127 0.112 0.123 n 2760
+ROUGH 7.4989 2.640 3.551 4.064 4.448 5.234 4.377 6.311 1.395
+KRES 7.4989 percell 0.0998 0.0989 0.062 0.123 0.162 0.269 0.385 n 2704
+ROUGH 10.0032 3.054 4.278 3.655 4.208 3.531 5.664 7.032 1.423
+KRES 10.0032 percell 0.0747 0.0744 0.036 0.279 0.444 0.124 0.117 n 2768
+calls 0 mean band cells -nan mean not converged -nan max 0 lost 0
+  step: extended / not converged
+
+==================== arm A2
+== A2
+arm A2: leiaReplaySLAdvectionCP2 -mode clean -extension -extSampling cellPoint -extFoot interface ; record /leia/leia-amr-rp/studies/slAmr/qvDropOscN80CellRec/oscillatingDroplet3D_00000
+psi at 0.0024972682: differs from the plain replay
+J mean rms |du_ext| 2.823746e-03, mean rms |du| 9.119301e-03, over 708 extend calls
+0 plain +7.341635e-05 arm +7.341635e-05 diff/|m2(0)| +0.0000
+0.00249727 plain -1.473796e-05 arm -1.431808e-05 diff/|m2(0)| +0.0057
+0.00500159 plain -4.320729e-05 arm -4.245245e-05 diff/|m2(0)| +0.0103
+0.00749886 plain +4.663218e-05 arm +4.602581e-05 diff/|m2(0)| -0.0083
+0.0100032 plain +3.010930e-06 arm +2.926371e-06 diff/|m2(0)| -0.0012
+0.0125004 plain -4.379905e-05 arm -4.340824e-05 diff/|m2(0)| +0.0053
+0.0149977 plain +3.223849e-05 arm +3.184323e-05 diff/|m2(0)| -0.0054
+0.017502 plain +1.466239e-05 arm +1.426298e-05 diff/|m2(0)| -0.0054
+0.0199993 plain -3.620935e-05 arm -3.593323e-05 diff/|m2(0)| +0.0038
+0.0224966 plain +2.265197e-05 arm +2.236786e-05 diff/|m2(0)| -0.0039
+0.0250009 plain +1.764565e-05 arm +1.732557e-05 diff/|m2(0)| -0.0044
+# X2 worst |diff|/|m2(0)| = 0.0103 over 11 write times
+== qvDropOscN80CellReplay_clean
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.2744  pred 5*dm2/R=-0.4408  ratio=0.62 | | P0 in=-0.0092 out=+0.0136
+t=0.0050015909  J_P2=-0.2703  pred 5*dm2/R=-0.5831  ratio=0.46 | | P0 in=-0.0162 out=-0.0007
+t=0.0074988591  J_P2=+0.0973  pred 5*dm2/R=-0.1339  ratio=-0.73 | | P0 in=-0.0119 out=-0.0028
+t=0.010003182  J_P2=-0.0788  pred 5*dm2/R=-0.3520  ratio=0.22 | | P0 in=-0.0126 out=+0.0064
+t=0.01250045  J_P2=-0.1928  pred 5*dm2/R=-0.5861  ratio=0.33 | | P0 in=-0.0179 out=+0.0027
+t=0.014997718  J_P2=+0.0985  pred 5*dm2/R=-0.2059  ratio=-0.48 | | P0 in=-0.0135 out=-0.0035
+t=0.017502041  J_P2=-0.0260  pred 5*dm2/R=-0.2938  ratio=0.09 | | P0 in=-0.0148 out=+0.0009
+t=0.019999309  J_P2=-0.1938  pred 5*dm2/R=-0.5481  ratio=0.35 | | P0 in=-0.0200 out=+0.0043
+t=0.022496577  J_P2=+0.0474  pred 5*dm2/R=-0.2538  ratio=-0.19 | | P0 in=-0.0160 out=-0.0018
+t=0.0250009  J_P2=-0.0208  pred 5*dm2/R=-0.2788  ratio=0.07 | | P0 in=-0.0164 out=+0.0023
+== cpExtReplay_A2
+t=0.0024972682  J_P2=+0.1853  pred 5*dm2/R=-0.4408  ratio=-0.42 | | P0 in=-0.0048 out=-0.0802
+t=0.0050015909  J_P2=+0.1681  pred 5*dm2/R=-0.5831  ratio=-0.29 | | P0 in=-0.0006 out=-0.0760
+t=0.0074988591  J_P2=-0.0122  pred 5*dm2/R=-0.1339  ratio=0.09 | | P0 in=+0.0015 out=-0.0000
+t=0.010003182  J_P2=+0.1560  pred 5*dm2/R=-0.3520  ratio=-0.44 | | P0 in=-0.0047 out=-0.0591
+t=0.01250045  J_P2=+0.1791  pred 5*dm2/R=-0.5861  ratio=-0.31 | | P0 in=-0.0002 out=-0.0811
+t=0.014997718  J_P2=+0.0164  pred 5*dm2/R=-0.2059  ratio=-0.08 | | P0 in=-0.0003 out=-0.0150
+t=0.017502041  J_P2=+0.1229  pred 5*dm2/R=-0.2938  ratio=-0.42 | | P0 in=-0.0041 out=-0.0498
+t=0.019999309  J_P2=+0.1852  pred 5*dm2/R=-0.5481  ratio=-0.34 | | P0 in=+0.0007 out=-0.0857
+t=0.022496577  J_P2=+0.0866  pred 5*dm2/R=-0.2538  ratio=-0.34 | | P0 in=-0.0011 out=-0.0420
+t=0.0250009  J_P2=+0.1208  pred 5*dm2/R=-0.2788  ratio=-0.43 | | P0 in=-0.0034 out=-0.0523
+ROUGH 2.4973 1.652 1.398 1.707 2.707 2.552 1.693 1.751 2.497
+KRES 2.4973 percell 0.0662 0.0660 0.060 0.218 0.327 0.231 0.165 n 2716
+ROUGH 5.0016 3.262 2.615 2.909 4.951 3.613 3.165 3.588 24.664
+KRES 5.0016 percell 0.1063 0.1046 0.184 0.346 0.263 0.066 0.142 n 2752
+ROUGH 7.4989 2.430 2.777 3.691 3.671 3.017 2.671 2.280 2.550
+KRES 7.4989 percell 0.0975 0.0964 0.089 0.187 0.207 0.400 0.118 n 2712
+ROUGH 10.0032 3.366 3.231 4.842 5.577 5.607 3.647 3.669 3.608
+KRES 10.0032 percell 0.1430 0.1406 0.150 0.162 0.260 0.255 0.173 n 2768
+calls 3544 mean band cells 28643 mean not converged 0 max 8 lost 0
+  quarter 0: rms |du_ext| 3.330e-03  rms |du| 1.035e-02  rms |u| 2.661e-02  ratio ext/raw 0.322  ext/|u| 0.125
+  quarter 1: rms |du_ext| 3.478e-03  rms |du| 1.008e-02  rms |u| 1.998e-02  ratio ext/raw 0.345  ext/|u| 0.174
+  quarter 2: rms |du_ext| 3.097e-03  rms |du| 9.176e-03  rms |u| 1.990e-02  ratio ext/raw 0.338  ext/|u| 0.156
+  quarter 3: rms |du_ext| 2.862e-03  rms |du| 7.726e-03  rms |u| 1.478e-02  ratio ext/raw 0.370  ext/|u| 0.194
+  step: extended / not converged
+  1: 28640 / 0
+  50: 28680 / 0
+  100: 28664 / 0
+  200: 28616 / 0
+  354: 28624 / 0
+  708: 28664 / 0
+  1417: 28688 / 0
+  2126: 28638 / 0
+  2835: 28684 / 0
+  3544: 28616 / 0
+  foot interface: calls 3544, sweeps mean 12.6 max 13; not converged: sum 0 max 0; outside the trust radius: sum 852 max 8; foot to interface-cell centre: mean 0.556 h, largest 2.000 h
+
+==================== arm B2
+== B2
+arm B2: leiaReplaySLAdvectionCP2 -mode clean -extension -extSampling cellPoint -extFoot interface -extNormalOnly ; record /leia/leia-amr-rp/studies/slAmr/qvDropOscN80CellRec/oscillatingDroplet3D_00000
+psi at 0.0024972682: differs from the plain replay
+J mean rms |du_ext| 2.529653e-03, mean rms |du| 9.119400e-03, over 708 extend calls
+0 plain +7.341635e-05 arm +7.341635e-05 diff/|m2(0)| +0.0000
+0.00249727 plain -1.473796e-05 arm -1.431321e-05 diff/|m2(0)| +0.0058
+0.00500159 plain -4.320729e-05 arm -4.244613e-05 diff/|m2(0)| +0.0104
+0.00749886 plain +4.663218e-05 arm +4.604156e-05 diff/|m2(0)| -0.0080
+0.0100032 plain +3.010930e-06 arm +2.951888e-06 diff/|m2(0)| -0.0008
+0.0125004 plain -4.379905e-05 arm -4.338930e-05 diff/|m2(0)| +0.0056
+0.0149977 plain +3.223849e-05 arm +3.186694e-05 diff/|m2(0)| -0.0051
+0.017502 plain +1.466239e-05 arm +1.428575e-05 diff/|m2(0)| -0.0051
+0.0199993 plain -3.620935e-05 arm -3.590813e-05 diff/|m2(0)| +0.0041
+0.0224966 plain +2.265197e-05 arm +2.239331e-05 diff/|m2(0)| -0.0035
+0.0250009 plain +1.764565e-05 arm +1.734801e-05 diff/|m2(0)| -0.0041
+# X2 worst |diff|/|m2(0)| = 0.0104 over 11 write times
+== qvDropOscN80CellReplay_clean
+t=0  J_P2=+0.0000  pred 5*dm2/R=+0.0000  ratio=nan | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.2744  pred 5*dm2/R=-0.4408  ratio=0.62 | | P0 in=-0.0092 out=+0.0136
+t=0.0050015909  J_P2=-0.2703  pred 5*dm2/R=-0.5831  ratio=0.46 | | P0 in=-0.0162 out=-0.0007
+t=0.0074988591  J_P2=+0.0973  pred 5*dm2/R=-0.1339  ratio=-0.73 | | P0 in=-0.0119 out=-0.0028
+t=0.010003182  J_P2=-0.0788  pred 5*dm2/R=-0.3520  ratio=0.22 | | P0 in=-0.0126 out=+0.0064
+t=0.01250045  J_P2=-0.1928  pred 5*dm2/R=-0.5861  ratio=0.33 | | P0 in=-0.0179 out=+0.0027
+t=0.014997718  J_P2=+0.0985  pred 5*dm2/R=-0.2059  ratio=-0.48 | | P0 in=-0.0135 out=-0.0035
+t=0.017502041  J_P2=-0.0260  pred 5*dm2/R=-0.2938  ratio=0.09 | | P0 in=-0.0148 out=+0.0009
+t=0.019999309  J_P2=-0.1938  pred 5*dm2/R=-0.5481  ratio=0.35 | | P0 in=-0.0200 out=+0.0043
+t=0.022496577  J_P2=+0.0474  pred 5*dm2/R=-0.2538  ratio=-0.19 | | P0 in=-0.0160 out=-0.0018
+t=0.0250009  J_P2=-0.0208  pred 5*dm2/R=-0.2788  ratio=0.07 | | P0 in=-0.0164 out=+0.0023
+== cpExtReplay_B2
+t=0.0024972682  J_P2=+0.1784  pred 5*dm2/R=-0.4408  ratio=-0.40 | | P0 in=-0.0004 out=-0.0703
+t=0.0050015909  J_P2=+0.1707  pred 5*dm2/R=-0.5831  ratio=-0.29 | | P0 in=+0.0027 out=-0.0723
+t=0.0074988591  J_P2=-0.0056  pred 5*dm2/R=-0.1339  ratio=0.04 | | P0 in=+0.0013 out=+0.0035
+t=0.010003182  J_P2=+0.1574  pred 5*dm2/R=-0.3520  ratio=-0.45 | | P0 in=-0.0023 out=-0.0513
+t=0.01250045  J_P2=+0.1808  pred 5*dm2/R=-0.5861  ratio=-0.31 | | P0 in=+0.0031 out=-0.0750
+t=0.014997718  J_P2=+0.0242  pred 5*dm2/R=-0.2059  ratio=-0.12 | | P0 in=+0.0003 out=-0.0110
+t=0.017502041  J_P2=+0.1264  pred 5*dm2/R=-0.2938  ratio=-0.43 | | P0 in=-0.0026 out=-0.0412
+t=0.019999309  J_P2=+0.1818  pred 5*dm2/R=-0.5481  ratio=-0.33 | | P0 in=+0.0031 out=-0.0763
+t=0.022496577  J_P2=+0.0917  pred 5*dm2/R=-0.2538  ratio=-0.36 | | P0 in=-0.0012 out=-0.0342
+t=0.0250009  J_P2=+0.1282  pred 5*dm2/R=-0.2788  ratio=-0.46 | | P0 in=-0.0029 out=-0.0430
+ROUGH 2.4973 1.587 1.404 1.710 2.687 2.570 1.699 1.717 2.433
+KRES 2.4973 percell 0.0660 0.0659 0.058 0.216 0.334 0.235 0.156 n 2716
+ROUGH 5.0016 3.115 2.726 3.069 5.009 3.619 3.193 3.524 24.516
+KRES 5.0016 percell 0.1070 0.1053 0.183 0.334 0.257 0.071 0.154 n 2760
+ROUGH 7.4989 2.679 3.453 3.925 3.761 2.934 2.647 2.352 2.513
+KRES 7.4989 percell 0.1021 0.1010 0.077 0.189 0.209 0.404 0.122 n 2712
+ROUGH 10.0032 3.762 3.598 5.252 5.688 5.667 3.708 3.572 3.584
+KRES 10.0032 percell 0.1476 0.1455 0.142 0.157 0.246 0.260 0.195 n 2768
+calls 3544 mean band cells 28645 mean not converged 0 max 8 lost 0
+  quarter 0: rms |du_ext| 2.279e-03  rms |du| 1.035e-02  rms |u| 2.661e-02  ratio ext/raw 0.220  ext/|u| 0.086
+  quarter 1: rms |du_ext| 1.718e-03  rms |du| 1.008e-02  rms |u| 1.997e-02  ratio ext/raw 0.170  ext/|u| 0.086
+  quarter 2: rms |du_ext| 1.770e-03  rms |du| 9.179e-03  rms |u| 1.990e-02  ratio ext/raw 0.193  ext/|u| 0.089
+  quarter 3: rms |du_ext| 1.237e-03  rms |du| 7.730e-03  rms |u| 1.478e-02  ratio ext/raw 0.160  ext/|u| 0.084
+  step: extended / not converged
+  1: 28640 / 0
+  50: 28680 / 0
+  100: 28664 / 0
+  200: 28616 / 0
+  354: 28624 / 0
+  708: 28664 / 0
+  1417: 28688 / 0
+  2126: 28636 / 0
+  2835: 28682 / 0
+  3544: 28616 / 0
+  foot interface: calls 3544, sweeps mean 12.6 max 13; not converged: sum 0 max 0; outside the trust radius: sum 862 max 8; foot to interface-cell centre: mean 0.556 h, largest 2.000 h
+
+==================== |dpsi/dn| per cell along the +x axis (pole) and the +y axis (equator), mean of the four cell lines next to the axis
+== P2
+t=0 axis x interface at 1.0980 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.589 -4:0.651 -3:0.713 -2:0.775 -1:0.837 +0:0.899 +1:0.961 +2:1.023 +3:1.085 +4:1.147 +5:1.209 +6:1.271 +7:1.333 +8:1.395
+t=0 axis y interface at 0.9517 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.619 -4:0.701 -3:0.784 -2:0.866 -1:0.949 +0:1.031 +1:1.114 +2:1.196 +3:1.279 +4:1.361 +5:1.444 +6:1.526 +7:1.609 +8:1.691
+t=0.0024972682 axis x interface at 0.9809 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.594 -4:0.673 -3:0.751 -2:0.824 -1:0.883 +0:0.904 +1:0.887 +2:0.865 +3:0.866 +4:0.900 +5:0.958 +6:1.024 +7:1.096 +8:1.170
+t=0.0024972682 axis y interface at 1.0100 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.546 -4:0.619 -3:0.690 -2:0.766 -1:0.844 +0:0.930 +1:1.055 +2:1.206 +3:1.341 +4:1.447 +5:1.532 +6:1.607 +7:1.680 +8:1.752
+t=0.0050015909 axis x interface at 0.9388 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.677 -4:0.762 -3:0.829 -2:0.868 -1:0.863 +0:0.828 +1:0.828 +2:0.854 +3:0.876 +4:0.911 +5:0.957 +6:1.011 +7:1.074 +8:1.141
+t=0.0050015909 axis y interface at 1.0298 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.583 -4:0.651 -3:0.729 -2:0.814 -1:0.914 +0:1.063 +1:1.217 +2:1.333 +3:1.438 +4:1.535 +5:1.621 +6:1.701 +7:1.777 +8:1.851
+t=0.0074988591 axis x interface at 1.0604 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.605 -4:0.659 -3:0.697 -2:0.730 -1:0.749 +0:0.792 +1:0.883 +2:0.978 +3:1.055 +4:1.113 +5:1.160 +6:1.204 +7:1.250 +8:1.301
+t=0.0074988591 axis y interface at 0.9658 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.588 -4:0.674 -3:0.765 -2:0.868 -1:0.955 +0:1.022 +1:1.109 +2:1.193 +3:1.262 +4:1.346 +5:1.436 +6:1.524 +7:1.613 +8:1.701
+== B2
+t=0 axis x interface at 1.0980 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.589 -4:0.651 -3:0.713 -2:0.775 -1:0.837 +0:0.899 +1:0.961 +2:1.023 +3:1.085 +4:1.147 +5:1.209 +6:1.271 +7:1.333 +8:1.395
+t=0 axis y interface at 0.9517 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.619 -4:0.701 -3:0.784 -2:0.866 -1:0.949 +0:1.031 +1:1.114 +2:1.196 +3:1.279 +4:1.361 +5:1.444 +6:1.526 +7:1.609 +8:1.691
+t=0.0024972682 axis x interface at 0.9804 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.751 -4:0.688 -3:0.660 -2:0.755 -1:0.811 +0:0.872 +1:0.934 +2:0.996 +3:1.056 +4:1.109 +5:1.118 +6:0.944 +7:0.697 +8:0.903
+t=0.0024972682 axis y interface at 1.0091 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.460 -4:0.621 -3:0.718 -2:0.803 -1:0.886 +0:0.968 +1:1.051 +2:1.133 +3:1.215 +4:1.306 +5:1.316 +6:1.788 +7:2.033 +8:1.777
+t=0.0050015909 axis x interface at 0.9391 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.826 -4:0.660 -3:0.691 -2:0.798 -1:0.843 +0:0.907 +1:0.968 +2:1.029 +3:1.084 +4:1.108 +5:1.071 +6:0.756 +7:0.583 +8:0.963
+t=0.0050015909 axis y interface at 1.0290 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.580 -4:0.691 -3:0.779 -2:0.863 -1:0.945 +0:1.028 +1:1.111 +2:1.191 +3:1.295 +4:1.253 +5:1.699 +6:2.142 +7:1.932 +8:1.861
+t=0.0074988591 axis x interface at 1.0583 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.590 -4:0.624 -3:0.681 -2:0.746 -1:0.808 +0:0.871 +1:0.930 +2:1.001 +3:1.048 +4:1.095 +5:1.199 +6:1.184 +7:1.176 +8:1.291
+t=0.0074988591 axis y interface at 0.9657 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.605 -4:0.694 -3:0.763 -2:0.851 -1:0.933 +0:1.016 +1:1.098 +2:1.180 +3:1.263 +4:1.344 +5:1.417 +6:1.577 +7:1.631 +8:1.663
+== A2
+t=0 axis x interface at 1.0980 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.589 -4:0.651 -3:0.713 -2:0.775 -1:0.837 +0:0.899 +1:0.961 +2:1.023 +3:1.085 +4:1.147 +5:1.209 +6:1.271 +7:1.333 +8:1.395
+t=0 axis y interface at 0.9517 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.619 -4:0.701 -3:0.784 -2:0.866 -1:0.949 +0:1.031 +1:1.114 +2:1.196 +3:1.279 +4:1.361 +5:1.444 +6:1.526 +7:1.609 +8:1.691
+t=0.0024972682 axis x interface at 0.9804 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.751 -4:0.686 -3:0.659 -2:0.756 -1:0.810 +0:0.872 +1:0.934 +2:0.996 +3:1.056 +4:1.109 +5:1.118 +6:0.944 +7:0.697 +8:0.903
+t=0.0024972682 axis y interface at 1.0091 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.460 -4:0.621 -3:0.718 -2:0.803 -1:0.885 +0:0.968 +1:1.051 +2:1.133 +3:1.215 +4:1.306 +5:1.316 +6:1.788 +7:2.033 +8:1.777
+t=0.0050015909 axis x interface at 0.9392 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.824 -4:0.657 -3:0.691 -2:0.799 -1:0.842 +0:0.907 +1:0.968 +2:1.029 +3:1.084 +4:1.108 +5:1.071 +6:0.756 +7:0.583 +8:0.963
+t=0.0050015909 axis y interface at 1.0290 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.580 -4:0.691 -3:0.779 -2:0.863 -1:0.945 +0:1.028 +1:1.111 +2:1.191 +3:1.296 +4:1.253 +5:1.699 +6:2.142 +7:1.932 +8:1.861
+t=0.0074988591 axis x interface at 1.0583 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.589 -4:0.623 -3:0.681 -2:0.746 -1:0.808 +0:0.871 +1:0.930 +2:1.001 +3:1.048 +4:1.095 +5:1.200 +6:1.184 +7:1.176 +8:1.291
+t=0.0074988591 axis y interface at 0.9657 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.605 -4:0.694 -3:0.763 -2:0.852 -1:0.933 +0:1.016 +1:1.098 +2:1.180 +3:1.263 +4:1.344 +5:1.417 +6:1.577 +7:1.631 +8:1.663

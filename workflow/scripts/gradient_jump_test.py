@@ -25,6 +25,8 @@ def read_internal(path, ncells):
     return np.array(txt[start:end].split(), dtype=float)[:ncells]
 
 n, L, R = 80, 0.006, 1e-3
+# the fit window in cells; GJ_WINDOW=lo,hi changes it (item 71, 2026-12-25: 0.5,2.5 for a band-limited extension)
+WLO, WHI = [float(x) for x in os.environ.get("GJ_WINDOW", "1.5,4").split(",")]
 h = L/n
 ax = (np.arange(n) + .5)*h - 3e-3
 Z, Y, X = np.meshgrid(ax, ax, ax, indexing="ij")          # psi reshaped (k, j, i) = (z, y, x)
@@ -49,7 +51,7 @@ for case in sys.argv[1:]:
             g[a] = (np.roll(psi, -1, axis=a) - np.roll(psi, 1, axis=a))/(2*h)
         gm = np.sqrt((g**2).sum(0)); d = psi/np.maximum(gm, 1e-30)
         lg = np.log(np.maximum(gm, 1e-30))
-        sel = (np.abs(d) > 1.5*h) & (np.abs(d) < 4*h)
+        sel = (np.abs(d) > WLO*h) & (np.abs(d) < WHI*h)
         sel[:2] = sel[-2:] = False; sel[:, :2] = sel[:, -2:] = False; sel[:, :, :2] = sel[:, :, -2:] = False
         bins = np.linspace(-1, 1, 21)
         J, W, cb = [], [], []
