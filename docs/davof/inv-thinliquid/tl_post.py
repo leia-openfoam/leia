@@ -6,7 +6,12 @@
 # it with the cell centres: the volume-weighted mean centre of the children is stored as Cpar).
 # Usage: tl_post.py CASE RES OUT.npz
 import sys, re, os
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    # the compute nodes' /usr/bin/python3 has no numpy: run again with an environment that has it
+    alt = os.path.expanduser('~/miniconda3/envs/lband-snakemake/bin/python')
+    os.execv(alt, [alt] + sys.argv)
 
 case, res, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 BLK = [(46, 16, 16), (38, 16, 16), (46, 84, 16), (8, 84, 16), (38, 84, 16)]

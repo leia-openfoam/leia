@@ -1,0 +1,91 @@
+    // inv-thinliquid: per-step line TLR, the liquid volume of the thin liquid of inv-twophase/tpFO2
+    // (cells with 0.01 <= alpha <= 0.99 and no alpha > 0.99 within two face rings: suffix 2, within
+    // one face ring: suffix 1) split by position. Read-only on the fields.
+    // T tongue region (x > 0.33 and y > 0.06), O x >= 0.292 outside the tongue region, L x < 0.292.
+    // z1 centre within 0.0064 m of a z side wall, z2 within 0.0128 m and not z1.
+    // B cells with a face on the patch lowerWall (bottom and obstacle), Lw on the patch leftWall.
+    thinliquidR
+    {
+        type            coded;
+        libs            (utilityFunctionObjects);
+        name            thinliquidTLR;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;
+        codeInclude
+        #{
+            #include "syncTools.H"
+        #};
+        codeExecute
+        #{
+            const fvMesh& m = mesh();
+            const volScalarField& a = m.lookupObject<volScalarField>("alpha.water");
+            const scalarField& ai = a.primitiveField();
+            const labelUList& own = m.owner();
+            const labelUList& nei = m.neighbour();
+            const labelUList& fOwn = m.faceOwner();
+            const label nInt = m.nInternalFaces();
+            const label nC = m.nCells();
+            const scalarField& V = m.V();
+            const vectorField& C = m.C();
+            const polyBoundaryMesh& pbm = m.boundaryMesh();
+
+            auto ringMax = [&](const scalarField& in) -> scalarField
+            {
+                scalarField out(in);
+                for (label f = 0; f < nInt; ++f)
+                {
+                    const label o = own[f], n = nei[f];
+                    out[o] = max(out[o], in[n]);
+                    out[n] = max(out[n], in[o]);
+                }
+                List<scalar> nb;
+                syncTools::swapBoundaryCellList(m, in, nb);
+                forAll(nb, bf)
+                {
+                    const label o = fOwn[nInt + bf];
+                    out[o] = max(out[o], nb[bf]);
+                }
+                return out;
+            };
+            const scalarField M1(ringMax(ai));
+            const scalarField M2(ringMax(M1));
+
+            boolList wB(nC, false), wL(nC, false);
+            const label pB = pbm.findPatchID("lowerWall");
+            const label pL = pbm.findPatchID("leftWall");
+            if (pB >= 0) { for (const label c : pbm[pB].faceCells()) wB[c] = true; }
+            if (pL >= 0) { for (const label c : pbm[pL].faceCells()) wL[c] = true; }
+
+            scalarField S(14, Zero);
+            forAll(ai, i)
+            {
+                const scalar x = ai[i];
+                if (x < 0.01 || x > 0.99) continue;
+                const scalar v = x*V[i];
+                const point& c = C[i];
+                const scalar dz = min(c.z(), 0.1022 - c.z());
+                for (label r = 0; r < 2; ++r)
+                {
+                    const bool thin = (r == 0) ? (M2[i] <= 0.99) : (M1[i] <= 0.99);
+                    if (!thin) continue;
+                    const label o = 7*r;
+                    if (c.x() > 0.33 && c.y() > 0.06) S[o] += v;
+                    else if (c.x() >= 0.292) S[o + 1] += v;
+                    else S[o + 2] += v;
+                    if (dz < 0.0064) S[o + 3] += v;
+                    else if (dz < 0.0128) S[o + 4] += v;
+                    if (wB[i]) S[o + 5] += v;
+                    if (wL[i]) S[o + 6] += v;
+                }
+            }
+            forAll(S, k) reduce(S[k], sumOp<scalar>());
+            Info<< "TLR t " << m.time().value()
+                << " T2 " << S[0] << " O2 " << S[1] << " L2 " << S[2]
+                << " z1_2 " << S[3] << " z2_2 " << S[4] << " B2 " << S[5] << " Lw2 " << S[6]
+                << " T1 " << S[7] << " O1 " << S[8] << " L1 " << S[9]
+                << " z1_1 " << S[10] << " z2_1 " << S[11] << " B1 " << S[12] << " Lw1 " << S[13]
+                << endl;
+        #};
+    }

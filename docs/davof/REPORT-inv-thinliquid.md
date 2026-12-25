@@ -201,3 +201,63 @@ state's (within a factor 1.5) and does not raise L1 against both references. Oth
 is built and the report says what is excluded. No default changes.
 
 Budget: about 20 jobs, 8 ranks, 30 minutes, at most 3 at a time.
+
+## Addendum 1 (2026-12-25, 16:55)
+
+Written after the rows C_P, C_X, C_Pw26, C_Xw26, C_K and C_KCX were stored and read, before any
+field of an h/2 run was read and before the rows C_P2, C_X2, C_Xw10, C_Xpc, C_Xb6, C_Xb12,
+C_Xs8, C_Pb6, C_Pb12, C_Ps8, C_Pslip and C_Xslip were submitted.
+
+Changes of the job script that do not change the arithmetic:
+
+- `mpirun --bind-to none` and `OMPI_MCA_mpi_yield_when_idle=1` (MEASURED on my job 59771706
+  with `srun --overlap` and `/proc/<pid>/status`: Slurm hands the job 8 hyperthreads, OpenMPI
+  binds 7 ranks to one logical CPU each and leaves the eighth unbound, the unbound rank sits on
+  the logical CPU of a bound rank, and the steps take 46 to 80 s instead of 0.1 s on h and
+  0.8 s on h/2). The jobs 59771706 (F_P at t = 0.186 s) and 59771708 (C_K in its second
+  window) were cancelled by me for this reason and run again. The log of an unfinished window
+  is kept as `log.partial.<window>.<job>` and compared step by step with the same window of the
+  later job (a determinism check the plan did not have).
+- `tl_post.py` runs with the Python of a conda environment, because the compute nodes'
+  `/usr/bin/python3` has no numpy. C_P was stored on the login node by `tl_fin.sh` for this
+  reason.
+- The files `geom/C` and `geom/V` are ASCII with 6 digits. The distance of Q1-0 can therefore
+  not be resolved below about 1e-6 m. Q1-0 is read as: largest distance below 1e-6 m and
+  L1 = 0 at t = 0. The volumes of the L1 sums are those of one stored row of h for every pair.
+
+Results so far that change how the comparison is read:
+
+- R0 HELD (0 of 487 and 0 of 485 steps differ).
+- D2 HELD for KCXL (L1(C_X, C_Xw26) at 0.28 s is 2.2e-5 of L1(C_P, C_X)) and FAILED for plicRDF
+  (L1(C_P, C_Pw26) is 0.074, 0.155 and 0.196 of L1(C_P, C_X) at 0.24, 0.28 and 0.3 s, the
+  falsifier is 0.2). The restarts at 0.1 and 0.2 s are a variable for plicRDF. HYPOTHESIS: the
+  normals of the previous step, which `interpolateNormal` uses, are not part of the stored
+  state. Consequence: L1(C_P, C_Pw26) is an error bar of every L1 that contains a plicRDF row,
+  and a ranking of Q1-2 counts only if the difference of the two L1 exceeds it. D1 (C_P2
+  against C_P) separates the restart from a run-to-run difference.
+- Q2 on h (read before this addendum): the excess of the two-ring thin liquid of C_X lies in
+  the tongue body. The region definitions are those of the function `regions` of `tl_tab.py`.
+  "The two cell layers at the z side walls" of Q2-2 are the first layer at each wall.
+
+Read-outs added, with predictions written before the h/2 fields are read:
+
+- Per step `TLR` (function object `tlFO2`): the thin-liquid volume split into tongue region,
+  right of x = 0.292 m outside the tongue region, left of it, the cells within 6.4 mm and
+  12.8 mm of a z side wall, the cells at the bottom wall and at the left wall. For the rows
+  submitted from now on. Reading only.
+- Horizontal thickness of the tongue T(y, z) = sum over x of alpha dx in the tongue region,
+  L1T(a, b) = sum over y and z of |T_a - T_b| dy dz, and for the upper tongue (y in 0.25 to
+  0.42 m at 0.28 s, 0.20 to 0.33 m at 0.24 s, 0.25 to 0.45 m at 0.3 s) the coefficient of
+  variation CV of the z-mean thickness over the rows of y and the number of gap rows (z-mean
+  T below half a cell width, 3.5 mm). On h at 0.28 s plicRDF's upper tongue is a row of
+  separate clumps with full cells and gaps, KCXL's is a connected sheet of about 1.6 cell
+  widths.
+- **Q1-8** (which of the two shapes the finer state has): at 0.28 s the CV of the upper tongue
+  of BOTH restricted h/2 fields is nearer to C_X's than to C_P's (below the mean of the two
+  values on h), and both have fewer gap rows than C_P. Weight 0.55. Falsifier: both nearer to
+  C_P's. Then the break-up into clumps is the finer state's and the connected sheet of KCXL on
+  h is the less resolved shape. If the two h/2 rows disagree, the shape of the upper tongue is
+  not converged at h/2 and Q1 is answered only for the part of the tongue below it.
+- **Q1-9** (L1 of the thickness): L1T(C_X, R F) / L1T(C_P, R F) is read as Q1-2, same
+  rule (a ranking counts only with the same sign against both references and above the error
+  bar L1T(C_P, C_Pw26)).

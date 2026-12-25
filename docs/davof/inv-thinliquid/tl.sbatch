@@ -30,6 +30,7 @@ WINS0=${WINS:-"0.1 0.2 0.26 0.3"}
 PY=/usr/bin/python3
 module purge; module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core; module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_mtl=^ofi,psm2
+export OMPI_MCA_mpi_yield_when_idle=1
 source "$HOME/OpenFOAM/OpenFOAM-v2606/etc/bashrc"
 . $I/leia/etc/leia-env.sh || exit 1
 echo "job $SLURM_JOB_ID ROWS [$ROWS] RES $RES WINS [$WINS0] node $(hostname) $(date) mpirun $(command -v mpirun)"
@@ -121,7 +122,10 @@ PY
     else
       printf 'functions\n{\n' >> system/controlDict
     fi
-    cat $I/tpFO2 $I/tlFO >> system/controlDict; echo "}" >> system/controlDict
+    cat $I/tpFO2 $I/tlFO >> system/controlDict
+    # TLR=1: the per-step split of the thin liquid by position (line TLR), read only
+    [ "$TLR" = 1 ] && cat $I/tlFO2 >> system/controlDict
+    echo "}" >> system/controlDict
     echo "read-outs appended: twophaseTP2 $(grep -c 'twophaseTP2' system/controlDict) twophaseTPW $(grep -c 'twophaseTPW' system/controlDict) thinliquidTLA $(grep -c 'thinliquidTLA' system/controlDict)"
     [ -d $I/dyn$RES ] && cp -r $I/dyn$RES dynamicCode
     touch .setup_done
@@ -145,8 +149,11 @@ PY
         done
       done
       foamDictionary -entry endTime -set $END system/controlDict > /dev/null
-      mpirun -np 8 davofInterIsoFoam -parallel > log.solver.$i 2>&1; rc=$?
-      [ -d $I/dyn$RES ] || cp -r dynamicCode $I/dyn$RES
+      # --bind-to none (2026-12-25): Slurm hands out 8 hyperthreads that hwloc groups into 7 units,
+      # mpirun then binds 7 ranks and leaves one floating over all 8, it shares a hyperthread with a
+      # bound rank and the busy-waiting ranks stall (steps of 50 s instead of 0.8 s, job 59771706)
+      mpirun --bind-to none -np 8 davofInterIsoFoam -parallel > log.solver.$i 2>&1; rc=$?
+      mkdir -p $I/dyn$RES; cp -rn dynamicCode/. $I/dyn$RES/ 2>/dev/null
       prev=$END
     fi
     n=$(grep -a -c '^Time = ' log.solver.$i)
