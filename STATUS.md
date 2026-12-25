@@ -12857,4 +12857,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      H1 stationary droplet: the criteria of E1. H2 oscillating droplet with the budget: the criteria of E2, and the
      volume error at or below the per-cell 2.45e-3 (the continuation must not move the interface). FALSIFIED by
      growth at rest, by growing kinetic-energy peaks, or by a volume error above 1e-2.
+   H1 and H2 RESULT (MEASURED 2026-12-25, tree leia-amr-eq; heavy-side elements, the continuation, the PLAIN
+   delivery): H2 FAILS at 2.3 ms. The oscillating droplet tracks the per-cell run (kinetic energy 2.675e-9 against
+   2.691e-9 J at 1.69 ms) more than twice as long as without the continuation (1.0 ms) and is then destroyed
+   (max|U| 44 m/s at step 345). The volume error is 10 times the per-cell one before the failure (1.7e-3 against
+   1.8e-4 at 1.69 ms). H1: at rest l2|U'| rises slowly, 5.1e-9, 7.6e-9, 1.9e-8 at 0.71, 1.42, 2.11 ms (max|U|
+   3.0e-6 m/s); stopped by me.
+   - The states before the failure (MEASURED, replica, 1.13 to 1.98 ms): the level set is in good shape. |grad psi|
+     of the two-sided fit: heavy side 0.87 to 1.00, light side 0.97 to 1.12 (1 % to 99 %), so the 40 % jump of the
+     per-cell loop is gone; two-sided per-cell kappa R: heavy side 1.53 to 2.48, light side 1.25 to 2.73; the
+     curvature from the heavy-side elements 1.80 to 2.16 until 1.69 ms. What grows is the velocity of the gas in the
+     first two cell layers outside the interface, at isolated places (max 0.21, 0.28, 0.37, 0.44 m/s at 1.13, 1.41,
+     1.69, 1.98 ms; per cell 0.05 to 0.07), the kind of place of the mode at rest, which the cut-cell delivery
+     removed (E1b).
+   - NEXT ARM, PRE-REGISTERED: H3 = heavy-side elements + continuation + the cut-cell delivery, oscillating and
+     stationary; the criteria of E1 and E2.
+   - A DEFECT of mine found on the way: `cutCellFootPointEvaluatedFaceCurvature.H` called `mesh.pointInCell`, whose
+     first call builds the tet base points with a parallel exchange; a rank without support cells never made the
+     call, and the 18-rank run hung at the first delivery (the 6- and 8-rank runs had support cells on every
+     rank). Replaced by a local test against the face planes; the number of cells that hold their closest point is
+     the same (2760). The runs E1b, C1 and C2 of item 66 used the first form on 6 and 8 ranks.
 

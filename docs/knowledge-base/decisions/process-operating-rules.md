@@ -85,3 +85,6 @@ RULE (from a miss, STATUS 11.49 items 55 and 61; supervisor: "make an amendment 
 ### 2026-12-24 (foamDictionary rounds to 6 digits)
 RULE (from a failed control, STATUS 11.49 item 59): `foamDictionary -set` rewrites the whole file with 6 significant digits; an edit of another entry of `system/controlDict` changed `deltaT` by 1.1e-6 relative, and the control differed from the run it had to reproduce by 1.7e-4 R. A number that must keep its digits is written last with `sed` and read back; the rendered case of a control arm is compared with the case it must reproduce BEFORE the run.
 
+### 2026-12-25 (a mesh query with a hidden parallel exchange)
+RULE (from a hang, STATUS 11.49 item 67): `polyMesh::pointInCell` (and every query that needs `tetBasePtIs`) runs a parallel exchange on its FIRST call. Called inside a loop over interface cells, a rank without interface cells never makes the call and the others wait: an 18-rank run hung at the first curvature delivery, while the 6- and 8-rank runs of the same code passed because every rank held interface cells. Use a local geometric test, or make the demand-driven call on every rank before the loop. The 4-rank gate needs a decomposition with at least one rank WITHOUT interface cells.
+

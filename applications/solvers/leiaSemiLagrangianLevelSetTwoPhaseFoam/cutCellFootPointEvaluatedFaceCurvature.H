@@ -37,6 +37,8 @@ inline void computeCutCellFootPointEvaluatedFaceCurvature
     const labelUList& own = mesh.owner();
     const labelUList& nei = mesh.neighbour();
     const vectorField& C = mesh.C().primitiveField();
+    const vectorField& Sf = mesh.faceAreas();
+    const vectorField& Cf = mesh.faceCentres();
 
     const surfaceScalarField snA(fvc::snGrad(alpha));
     const scalarField& snIn = snA.primitiveField();
@@ -104,7 +106,17 @@ inline void computeCutCellFootPointEvaluatedFaceCurvature
         }
         if (!okN || mag(n) < 0.5 || mag(n) > 2) { continue; }
         n /= mag(n);
-        if (mesh.pointInCell(C[c] - d0*n, c)) { hIn[c] = 1; ++nHold; }
+        // The closest point lies in the (convex) cell if it is behind every face plane. A local test:
+        // mesh.pointInCell builds the tet base points with a parallel exchange on its first call, and a
+        // rank without support cells would never make that call (MEASURED 2026-12-25: 18 ranks hung here).
+        const point xF(C[c] - d0*n);
+        bool inside = true;
+        for (const label f : mesh.cells()[c])
+        {
+            const vector Sout((f < mesh.nInternalFaces() && nei[f] == c) ? vector(-Sf[f]) : Sf[f]);
+            if (((xF - Cf[f]) & Sout) > 1e-9*mag(Sout)*del*1e4) { inside = false; break; }
+        }
+        if (inside) { hIn[c] = 1; ++nHold; }
     }
     kappaCell.correctBoundaryConditions();
     holds.correctBoundaryConditions();
