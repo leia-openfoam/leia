@@ -32,6 +32,9 @@
       4  bit 2: the volume dVf of a face (timeIntegratedFaceFlux, replaced
          below) is clipped to the interval between 0 and phi*dt
       7  all three
+      8  bit 3 (Addendum B): on the triangle path the flux of a triangle is
+         phi*|S_tri|/sum_t |S_t| instead of phi*|S_tri|/|S_f| (line 287)
+     11  bits 0, 1 and 3: the three corrections without the clip
   Every call evaluates the original and the variant with both switches and
   counts the differences; the totals are printed to stderr when the process
   ends (lines WCFIX).
@@ -58,7 +61,7 @@ namespace
         {
             const char* e = std::getenv("WC_TRIFIX");
             if (e) mode = std::atoi(e);
-            if (mode < 0 || mode > 7) mode = 0;
+            if (mode < 0 || mode > 15) mode = 0;
             char b[160];
             std::snprintf(b, sizeof(b), "WCFIX loaded mode %d\n", mode);
             std::fputs(b, stderr);
@@ -366,6 +369,24 @@ Foam::scalar Foam::cutFaceAdvect::timeIntegratedFaceFlux
             scalarField pTimes_tri(3);
             fPts_tri[0] = mesh_.faceCentres()[faceI];
             pTimes_tri[0] = ((fPts_tri[0] - x0) & n0)/Un0;
+            // bit 3 of WC_TRIFIX (value 8): the flux of a triangle is
+            // phi*|S_tri|/sum_t |S_t| instead of phi*|S_tri|/|S_f|, so that
+            // the triangle fluxes add up to phi on a non-planar face
+            scalar magSfSum = magSf;
+            if (wcFix.mode & 8)
+            {
+                magSfSum = 0;
+                for (label pi = 0; pi < nPoints; ++pi)
+                {
+                    magSfSum +=
+                        mag
+                        (
+                            0.5
+                           *(fPts[(pi + 1) % nPoints] - fPts_tri[0])
+                           ^(fPts[pi] - fPts_tri[0])
+                        );
+                }
+            }
             for (label pi = 0; pi < nPoints; ++pi)
             {
                 fPts_tri[1] = fPts[pi];
@@ -380,7 +401,7 @@ Foam::scalar Foam::cutFaceAdvect::timeIntegratedFaceFlux
                        ^(fPts_tri[1] - fPts_tri[0])
                     );
 
-                const scalar phi_tri = phi*magSf_tri/magSf;
+                const scalar phi_tri = phi*magSf_tri/magSfSum;
                 dVf +=
                     phi_tri/magSf_tri
                    *timeIntegratedArea

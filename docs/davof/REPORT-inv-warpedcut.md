@@ -349,6 +349,45 @@ plicRDF alike. The remedy then belongs in `cutFaceAdvect` or in a class of
 leia that replaces it, and whether it is reported upstream is Tomislav's
 decision. No change of leia follows from this addendum.
 
+
+## Addendum B: the correction of the triangle path without a clip (pre-registered 2026-12-15, before the jobs with WC_TRIFIX 8 and 11)
+
+State after the first runs of job 58651253 (M2_S3_pert_N32, KCXL, 1 rank).
+MEASURED: the whole-face path returns no face volume above phi dt in 666871
+evaluations, the triangle path returns 1033 of 3210 above phi dt, largest
+1.129 phi dt. With D1 and D2 corrected (WC_TRIFIX 3) the largest is 1.0131
+phi dt and max(alpha) - 1 over the run is 3.06e-3 against 2.62e-3, so H-A is
+falsified. With the clip alone (WC_TRIFIX 4) max(alpha) - 1 over the run is
+6.7e-16.
+
+DERIVED: line 287 of cutFaceAdvect.C gives the triangle t the flux
+phi |S_t| / |S_f|. The triangles about x_f of a non-planar face have
+sum_t |S_t| > |S_f|, because |S_f| is the magnitude of the sum of the triangle
+area vectors. A face that is submerged during the whole step therefore
+receives phi dt sum_t |S_t| / |S_f| > phi dt on the triangle path. The
+correction with one statement is the flux phi |S_t| / sum_t |S_t|.
+
+Instrument: bit 3 of WC_TRIFIX (value 8) applies this statement. WC_TRIFIX 11
+is D1, D2 and this statement, without the clip.
+
+Runs: 1 rank M2_S3_pert_N32 KCXL with 8 and 11, fan and PLIC6 with 11,
+M2_D_pert_N32 KCXL and PLIC6 with 11, S3_N32 (hexahedral) KCXL with 11.
+8 ranks M2_S3_pert_N64 KCXL, fan and PLIC6 with 11, M2_D_pert_N64 KCXL and
+PLIC6 with 11.
+
+Predictions.
+PB1. With WC_TRIFIX 11 no evaluation of `timeIntegratedFaceFlux` returns a
+volume above phi dt by more than 1e-10 relative, and max(alpha) - 1 over the
+run lies below 1e-6 for every row and case of the runs above. Falsifier: a face
+above, or max(alpha) - 1 above 1e-4.
+PB2. With WC_TRIFIX 8 alone on M2_S3_pert_N32 KCXL faces above phi dt remain
+(D1) and max(alpha) - 1 over the run stays above 1e-4.
+PB3. E_shape with WC_TRIFIX 11 lies within 2 per cent of the value of the same
+row without the instrument, and E_mass within 5 per cent.
+
+Decision rule: if PB1 holds, the three statements (lines 287, 452, 464) are
+the correction to propose for `cutFaceAdvect`, and the clip is not needed.
+
 ## Results
 
 Every number of this section is in `REPORT-inv-warpedcut-tables.md` (sections named
