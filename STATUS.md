@@ -12430,7 +12430,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      own-side values on the processor patch (the class of the defects in "Run it on 4 ranks").
 
 62. **The height function and the RDF model with our settings on the benchmark's case, with and without a processor boundary
-   through the drop: PRE-REGISTERED** (2026-12-24; supervisor: "run this" for arm B7 of item 59).
+   through the drop: PRE-REGISTERED, MEASURED 2026-12-25 (RDF 2.5 Lamb, heightFunction 3.65 Lamb, the height function has no decomposition defect)** (2026-12-24; supervisor: "run this" for arm B7 of item 59).
    - Arms, all with our settings (div(rhoPhi,U) Gauss upwind, backward, the capillary step divided by 4 and written
      with every digit, nOuterCorrectors 3, nCorrectors 2), resolution 100, budget fields every 5 archive steps:
      B7 heightFunction (the TwoPhaseFlow build with that model), decomposition (2 3 3), 18 ranks: the arm of item 59.
@@ -12456,6 +12456,20 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    is in the RDF path only, as item 63 found). Rate 74.0 1/s from the moments and 73.1 1/s from the function object,
    3.7 times Lamb; period +0.39 %; stiffness of the curvature 3.967 (Lamb 4). The RDF arm with the same settings
    and the defect (B5r of item 59) has 45.3 1/s. B7n and B5n run.
+   RESULT B7n and B5n (MEASURED 2026-12-25, FE host, both COMPLETED 4839 steps; table
+   `docs/sl-amr/sl-amr-technical-report/data/tables/benchmark_heightfunction_res100.txt`). Rates in 1/s (Lamb 20.0):
+   | arm | model, decomposition | offset c | amplitude | rate | rate/Lamb | period | viscous | convective | capillary + pressure | residual |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | B5r | RDF (2 3 3) | -0.0263 | 0.0747 | 45.0 | 2.25 | +2.9 % | +46.2 | +9.4 | -13.6 | +0.2 |
+   | B5n | RDF (3 3 1) | +0.0008 | 0.0481 | 49.8 | 2.49 | +1.4 % | +52.4 | +6.7 | -10.2 | +0.3 |
+   | B7 | heightFunction (2 3 3) | -0.0002 | 0.0495 | 74.0 | 3.70 | +0.4 % | +80.1 | +8.2 | -25.8 | +5.5 |
+   | B7n | heightFunction (3 3 1) | -0.0001 | 0.0494 | 73.0 | 3.65 | +0.5 % | +80.7 | +8.5 | -30.4 | +9.2 |
+   Q1 PASSES (B5n: |c| 0.0008, A 0.048, rate 49.8 1/s, period +1.4 %). Q2 FALSIFIED in its rate part: the height
+   function completes with our settings and has the smaller period error (+0.5 %), but its rate is 1.47 times the
+   RDF rate, not 0.8 to 1.0 times; the difference is in the viscous work (80.7 against 52.4 1/s; dissipation in the
+   interface cells 30.6 against 16.9 1/s). Q3 PASSES (B7 against B7n: offsets -0.0002 and -0.0001, rates 74.0 and
+   73.0 1/s): the height function has no decomposition defect. The clean interFlow values with our settings at
+   R/h = 10 are therefore 2.5 times Lamb (RDF) and 3.65 times Lamb (heightFunction).
 
 63. **The place of the decomposition defect in the RDF curvature of TwoPhaseFlow: PRE-REGISTERED, MEASURED 2026-12-24 (one loop in RDF.C overwrites the processor patches; a one-line fix)** (2026-12-24; supervisor:
    "yes, also check efficientPlicRdf in my fork of TwoPhaseFlow"). A side task of a sub-agent; the record is written
