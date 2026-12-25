@@ -11,8 +11,11 @@
     loop): the values of the gas-side cells do a sink, the values of the
     liquid-side cells a source, and the mean a net sink.
 
-    THIS DELIVERY keeps the per-cell values (so it is exact on a quadric, and
-    equal to the per-cell delivery on a sphere at rest) and changes only the
+    THIS DELIVERY keeps the per-cell values (so every CELL value is exact on a
+    quadric, and the delivery equals the per-cell one on a sphere at rest; the
+    FACE value is NOT exact on a quadric with a varying curvature: it is the
+    value at the closest point of the cell, not of the face, a first-order
+    error, MEASURED 2026-12-25, STATUS 11.49 item 69) and changes only the
     choice at a face: where exactly one of the two cells HOLDS ITS OWN CLOSEST
     POINT (the closest point of the cell centre on the zero set of the cell's
     quadric lies in the cell), the face takes that cell's value; otherwise the

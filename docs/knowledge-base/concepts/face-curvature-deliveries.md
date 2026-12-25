@@ -143,3 +143,6 @@ Where the defect of psi of arm H6 starts (MEASURED, `sl_psi_defect_locate.py` on
 
 ### 2026-12-25 (item 69)
 The contour-integral curvature (supervisor's proposal, python replica, `contour_integral_curvature.py`): MEASURED not a candidate as built; a line in [[negative-log]]. The identity (conormal sum of the patch boundary = minus the integral of kappa n over the patch) returns the per-cell curvature when the normals come from the cell's own fit. Shared normals give 4.4 times less error on a smooth non-quadric field and the correct stiffness of the two-phase mode, and 2 to 3 times more residual (area-weighted) on the transported states. [STATUS 11.49 item 69](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
+
+### 2026-12-25 (item 69, the location of a face value)
+MEASURED: the cut-cell delivery (`cutCellFootPointEvaluatedFace`) is first order on the static ellipsoid (5.0e-3 at R/h = 13.3), because a face takes a cell value at the closest point of the cell; the mean of the two cells is second order (2.7e-4); the quadric of the holding cell evaluated at the closest point of the face centre is exact. A line in [[retraction-log]].

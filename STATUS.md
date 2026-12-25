@@ -13497,3 +13497,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      lattice, and a one-sided fit needs two to three liquid layers (the liquid half of the 27 points does not
      determine a quadric), which is the wider stencil. An estimator does not remove this; the jump of
      |grad psi| of the transported field does.
+   - THE LOCATION ERROR OF THE CUT-CELL DELIVERY (MEASURED 2026-12-25, `contour_integral_curvature.py --static
+     --kinds cell,cell@cut,cell@face`; found while the delivery of the patch values was examined). On the
+     quadratic ellipsoid (1.2, 0.9, 0.9 R), relative L2 of the face curvature at R/h = 10, 13.3, 20, 26.6:
+     the per-cell delivery (mean of the two cells) 4.8e-4, 2.7e-4, 1.2e-4, 6.7e-5 (order 2.0); the cut-cell
+     delivery of the solver (`cutCellFootPointEvaluatedFace`, items 66 to 68) 6.7e-3, 5.0e-3, 3.4e-3, 2.5e-3
+     (order 1.0); the quadric of the cell that holds its closest point EVALUATED AT THE CLOSEST POINT OF THE
+     FACE CENTRE (`cell@face`, python only) 3e-15 to 2e-14 (exact). I WAS WRONG in item 66 ("keeps the
+     exactness on a quadric, because every value is a per-cell value"): the cell values are exact, the face
+     takes a cell value that belongs to the closest point of the cell. The error is half the distance of the
+     two closest points times the surface gradient of the curvature, in a pattern of the lattice, and it
+     follows the deformation. Every arm with the cut-cell delivery (C2, H4 to H7, R1, R2) carries it. Its
+     size on the drop (10 % amplitude) is below the grid-scale residuals of those arms (1 to 7 %), so it is
+     not shown to be the cause of a failure; it is a defect of the delivery that a face-point evaluation
+     removes.
