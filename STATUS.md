@@ -13263,3 +13263,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      after 10 ms, and the roughness of U of H6 against the per-cell run.
    - How a pass can be wrong: K2 and H6 have different velocities (period +0.44 % against -4.03 %), so equal
      rms values do not prove equal fields; the comparison is of statistics per time, not cell by cell.
+   - The response spectrum of the deliveries: PRE-REGISTERED (2026-12-25, before the run; laptop, numpy,
+     `curvature_linear_response.py --fields flat,gauge --rh 13.3 --l 2,4,...,40`). The zero set of the frozen
+     quadratic sphere is displaced by eps P_l, equal for every level set (field `flat`); the exact curvature
+     response is (l - 1)(l + 2)/R^2 P_l. S(l) is the projection of the delivered response on the exact one.
+     The wavelength on the sphere is 2 pi R/l, in cells 83.6/l (4 cells at l = 21, 2 cells at l = 42).
+     HYPOTHESIS (DERIVED from the stencil widths): the element quadric of the 5 x 5 x 5 block does not answer
+     to a wrinkle of the interface shorter than about 4 cells, and the per-cell delivery does.
+     PS1: S of `eq2@cut` is below 0.3 for every l >= 24 and S of `cell@cut` is above 0.3 for every l <= 32.
+     PS2: S of `eq2@cut` is negative for one l or more up to 40 (a wrinkle that the force amplifies).
+     FALSIFIED (PS1) if S of `eq2@cut` is 0.5 or more at l = 24, 28 and 32. If PS1 holds, the arms with the
+     element quadric have no capillary force against the grid-scale roughness that the transport does not
+     damp at Courant numbers of 0.01 to 0.03, and the linear growth of the liquid-side roughness in H6 follows.
