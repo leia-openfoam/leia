@@ -128,6 +128,9 @@ if [ -n "${BOX_CELLS:-}" ]; then
 fi
 rm -rf 0; cp -r 0.org 0
 leiaSetFields -alphaName alpha.water > log.leiaSetFields 2>&1 || { echo "leiaSetFields failed"; exit 1; }
+if [ -n "${SEED_PSI:-}" ]; then   # item 78: a small seed on psi, "gauge 1e-3" or "wrinkle 1e-3" (the solver recomputes alpha)
+    python3 "$ROOT/workflow/scripts/seed_psi.py" . $SEED_PSI || { echo "seed_psi failed"; exit 1; }
+fi
 decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }
 if [ "${KE_FIELDS:-0}" = 1 ]; then    # item 49: the fields of leiaKineticEnergyBudget every 20 steps (KE_EXTRA: more fields, item 50)
     foamDictionary -entry functions -value system/controlDict > /dev/null 2>&1 || \

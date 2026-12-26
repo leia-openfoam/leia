@@ -14355,3 +14355,34 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | 20 | 0.0041 / 0.0096 / 0.0097 | 0.40 / 1.60 / 1.59 |
      | 100 | 0.0648 / 0.1026 / 0.1032 | 2.82 / 9.17 / 9.24 |
      | 190 | 0.0024 / 0.0070 / 0.0070 | 1.69 / 9.41 / 9.59 |
+78. **Small seeds on the sphere at rest: PRE-REGISTERED** (2026-12-26; stages 0 and 1 of
+   `docs/sl-amr/plan-overdamping.md`; the supervisor decided D1 and D2 of that plan and left stages 0 to 2 to me).
+   - STEP S0.2 OF THE PLAN IS NOT RUN, because it cannot discriminate. MEASURED with the exact test of
+     `workflow/scripts/interface_flux_mismatch.py --test` (sphere, R/h = 13.3): the interface speed from the wetted face
+     fluxes has a relative rms error of 1.1e-2 and 2.7e-2 (constant and linear velocity) as a mean over the 27 cells,
+     4.4e-3 and 1.4e-2 with a linear and 2.0e-3 and 3.8e-3 with a quadratic fit along the tangent plane. DERIVED: over
+     the stroke of the mode (1.3 cells) an error of 3e-3 gives 4e-3 cells. The position residual to explain is about
+     1e-3 cells at 2.5 ms, a speed of 3e-5 m/s or 0.05 % of the interface speed. The same numbers are a warning for arm A:
+     its gate 1 (exact velocities) decides before any coupled run.
+   - STATIC RESULT (MEASURED, `workflow/scripts/seed_psi.py --test`, per-cell curvature, pattern with a wavelength of 4
+     cells, equal change of psi one cell off the zero set, amplitude 1e-3): the GAUGE seed (psi times 1 + a q) moves the
+     zero set of the cell quadrics by 1.6e-4 cells and the interface planes of alpha by 7.0e-5 cells, and changes
+     kappa R by 9.4e-3. The WRINKLE seed moves them by 9.9e-4 and 7.9e-4 cells and changes kappa R by 1.8e-2; the exact
+     value is 3.5e-2. So at this wavelength the curvature answers a change of psi off the interface with 0.51 of its answer
+     to a real wrinkle, and it answers the wrinkle with about half of the exact stiffness.
+   - CHANGE OF THE PLAN'S CHECK, before the runs: the plan asks that the gauge seed changes alpha by less than 1 % of the
+     wrinkle seed. MEASURED 9 %: the plane fit of alpha reads the gauge too. That is a property of the method (P1), not of
+     the seed, so the seed stays and the static ratios above are the reference.
+   - ARMS (tree `leia-amr-ve6`, uniform N = 80, 2000 steps = 14.1 ms, sphere R = 1 mm, driver switch SEED_PSI, amplitude
+     1e-3): B = the baseline, X = `closestPointTrace` + `meanDensity` (complete model). Seeds S0 (none, X only), SG
+     (gauge), SW (wrinkle), S2 (l = 2 at 0.5 %, axes 1.005, 0.9975093, 0.9975093 mm). Seven runs.
+   - READ-OUTS (from psi every 20 steps, about the mean over the sphere; and the solver CSV):
+     R1 lambda, the slope of ln(rms) of the position residual and of the curvature residual from 5 to 14 ms. GROWTH if
+        lambda of both is above +50 1/s. Item 75 has +277 1/s for the arm X with the mode flow (incomplete model).
+     R2 G = the largest kinetic energy after SG over the largest after SW (exact answer 0).
+     R3 S2: decay rate and period (5.0 to 5.4 1/s, 8.23 ms).
+     DECISION: SG or S0 of X grows: the growth is numerical and needs no mode flow. SG with G above 0.1 while SW decays:
+     the band drives the force (H-read). SG at rest and SW not decaying: the speed of the zero set is wrong (H-flux). No
+     growth in any seed: the growth needs the mode flow.
+     CONTROL: SG of X with twice the amplitude (2e-3) gives twice the curvature residual within 5 % (linear). It runs if
+     cores are free.
