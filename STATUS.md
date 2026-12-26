@@ -14229,3 +14229,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      `leiaLevelSetTwoPhaseFoam` with the default model (it shares pEqn.H; it compiles); a token for the model
      in the case templates; the 2D and 3D method gates on Lichtenberg with the model as a candidate; a mesh
      with refinement levels and a polyhedral mesh, where the linear weights are not 1/2.
+   - RESULT P0 TO P2 (MEASURED 2026-12-26, FE host, tree `leia-amr-ve5` built from ee8b0064, Allwmake rc = 0, the
+     library holds `meanDensity`; 16 ranks).
+     P0 PASSES: with the default model the 142 rows of the solver CSV are byte-identical to veBASE. The family is
+       inert.
+     P1 FAILS AS WRITTEN: 12 columns differ from ve4BASEhr by more than 1e-8 relative. The largest are the mass
+       residual (1.1e-3), the clip of rho (2.3e-4), m2Phase (2.0e-4), centroidError (1.7e-4), rhoClipFraction
+       (3.4e-5), divPhiBandLinf (9.2e-6) and driverNormalDisagreementMeanDeg (8.5e-6): residuals and quantities
+       at round-off level. DERIVED: the model uses the linear weights and the diagnostic the scheme `harmonic`
+       (the reversed linear weights); on the uniform mesh they agree to round-off only, and the pressure
+       solver carries that into the residuals. My criterion of 1e-8 for every column was too strict for such
+       columns. Consequence as pre-registered: the 25 ms result of BASEhr is NOT taken as the result of the
+       model; the oscillating droplet runs again with the model (OSCm, running).
+     P2 PASSES (stationary droplet, 1000 steps): max|U| of STATm is 2.8e-8, 2.0e-8, 2.5e-8, 2.4e-8, 2.2e-8 m/s
+       at steps 200 to 1000; STATb has 4.0e-8, 3.9e-8, 2.6e-8, 2.2e-8, 2.1e-8. The largest ratio is 1.09 (step
+       800); step 1000 against step 200 is 0.77 (no growth). Both runs: pressure jump 145.4708 Pa, volume error
+       1.6e-10, shape error 5.4e-7 of the cell size scale, l2 of the velocity 1.6e-9 and 1.7e-9 m/s at step 1000.
+       At step 1 the model has max|U| = 9.4e-9 m/s against 1.5e-7.
+     P3: TRANSb runs; TRANSmA (the model, started on the cores of the stationary run so that it does not wait)
+       and OSCm run. The case started without a failure.
