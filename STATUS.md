@@ -14498,3 +14498,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      that passes. Read-out against ve5TRANSb, means over the steps 100 to 600: maxMagUPrime, kErrL2ForceFaces, the shape
      error; the centroid and the volume error at step 600. PASS if each is at most 1.2 times the baseline.
      PREDICTION (HYPOTHESIS): heTR passes, hxTR fails in maxMagUPrime, because the mean density failed there twice.
+   - RESULTS (MEASURED 2026-12-27, FE host). T5 FAILS (hxSTAT, stationary droplet, XH, 1000 steps COMPLETED): max|U| 3.6e-8, 3.9e-8,
+     4.2e-8, 4.5e-8, 4.9e-8 m/s at steps 200 to 1000; the baseline has 2.1e-8 at step 1000, a ratio of 2.35 (limit 2). The
+     growth from step 200 is 1.39 (limit 3), about +58 1/s. Shape 5.43e-7 and volume 3.7e-10 are at the level of the baseline.
+     T1 FAILS (hxOSC, at 20 ms, the run goes on): the curvature residual is 0.015, 0.027, 0.026, 0.026, 0.084, 0.067 at 7.5, 10, 12.5,
+     15, 17.5, 20 ms, 4.6 times its value at 5 ms (limit 1.5). T2 so far: peaks 3.185, 3.107, 2.826, 2.770, 2.301 nJ (Lamb 3.181,
+     3.053, 2.930, 2.812, 2.699), rate(1,3) 7.1 1/s, rate(1,5) 9.6 1/s, period 8.47 ms (+2.9 %, T4 fails), volume error 1.7e-3.
+     heOSC (no mean density): FALSIFIED as a remedy: rate(1,3) 21.6 1/s, max|U| 0.21 m/s, residual 0.028 to 0.073. So the mean density
+     is NEEDED with the extension. I stop heOSC at about 13 ms (its mpirun, by id); its verdict of T2 is final.
+     So XH is the best arm of the campaign and NOT yet a remedy: a slow growth remains.
+81. **What drives the slow growth that remains: PRE-REGISTERED** (2026-12-27).
+   - A STATIC IDEA FALSIFIED BEFORE ANY CODE (MEASURED, `curvature_linear_response.py`, kinds hcg and hcp): the gradient at the
+     interface point interpolated from the same eight fits, or the point moved onto the zero set of the interpolated quadrics. The
+     rest of the gauge change stays at 4.46e-3 against 4.45e-3 (l = 21) and 4.2e-3 against 3.8e-3 (l = 2). Not built.
+   - ARMS at rest (48^3 box, gauge seed 1e-3, 8 ranks, 14.1 ms, XH unless stated): L1 XH, 2000 steps. L2 the full vector in place of
+     the normal speed (`traceProjection fullVector`). L3 half the time step (4000 steps). L4 no extension of the speed off the
+     interface cells is not possible in one word and is not run.
+   - READ-OUT: lambda of K, X and sqrt(E) from 5 to 14 ms. L1 decides if the growth is exponential (E grows by a constant
+     factor per ms) or saturates. L2 against L1: the projection drives the growth if lambda of sqrt(E) falls below half. L3
+     against L1: equal lambda per unit time means a spatial operator, a lambda that doubles means a growth per step.

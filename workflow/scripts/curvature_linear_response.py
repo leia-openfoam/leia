@@ -641,15 +641,27 @@ class Case:
             fl = np.floor(xs).astype(int)
             base = idx + fl; t = xs - fl; step = np.ones_like(fl)
         Hi = np.zeros_like(H)
-        cache = {}
+        if kind == "hcp":     # item 81: the point is moved onto the zero set of the INTERPOLATED quadrics (3 Newton steps)
+            x = xs.copy()
+            for _ in range(3):
+                fl = np.floor(x).astype(int); t = x - fl; Pi = np.zeros(len(x)); Gi = np.zeros_like(g)
+                for a in (0, 1):
+                    for b in (0, 1):
+                        for c in (0, 1):
+                            o = np.array([a, b, c]); w = np.prod(np.where(o, t, 1 - t), 1); pk, gk, Hk = fit(psi, idx + fl + o, h); r = (t - o)*h
+                            Pi += w*(pk + np.einsum("ni,ni->n", gk, r) + .5*np.einsum("ni,nij,nj->n", r, Hk, r)); Gi += w[:, None]*(gk + np.einsum("nij,nj->ni", Hk, r))
+                x = x - (Pi/np.einsum("ni,ni->n", Gi, Gi))[:, None]*Gi/h
+            fl = np.floor(x).astype(int); base = idx + fl; t = x - fl; step = np.ones_like(fl)
+        Gs = np.zeros_like(g)    # item 81 (hcg, hcp): the gradient at the interface point from the same eight fits
         for a in (0, 1):
             for b in (0, 1):
                 for c in (0, 1):
                     kk = base + step*np.array([a, b, c])
-                    _, _, Hk = fit(psi, kk, h)
+                    _, gk, Hk = fit(psi, kk, h)
                     wgt = (t[:, 0] if a else 1 - t[:, 0])*(t[:, 1] if b else 1 - t[:, 1])*(t[:, 2] if c else 1 - t[:, 2])
                     Hi += wgt[:, None, None]*Hk
-        return kappa_of(gs, Hi)
+                    if kind in ("hcg", "hcp"): Gs += wgt[:, None]*(gk + np.einsum("nij,nj->ni", Hk, (t - np.array([a, b, c]))*h))
+        return kappa_of(Gs if kind in ("hcg", "hcp") else gs, Hi)
 
     def faces_of(self, kc, fmode=""):
         """fmode (item 66): which of the two cells of a face gives the face value: "" the mean; cut the cell that
