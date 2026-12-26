@@ -14344,3 +14344,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      moved a number.
      OWED, UNCHANGED: the bit-identity run of the Eulerian solver (it shares `UEqn.H`, `pEqn.H` and now
      `correctPhi.H`; it compiles); a case token; the method gates on Lichtenberg; a polyhedral mesh.
+   - RESULT Q0 (MEASURED 2026-12-26, FE host, tree `leia-amr-ve6` built from b939d845, Allwmake rc = 0, 16 ranks).
+     Q0a PASSES: 142 rows, byte-identical to ve5P0 (static mesh). Q0b PASSES: 142 rows, byte-identical to the
+     first rows of ve5TRANSb (adaptive mesh). The mesh changed in Q0b and the log has 18 pcorr solves, so the
+     new `correctPhi.H` ran. The family is inert with the default model in all places, and the runs of item 76
+     with the default model are valid references for Q1 to Q3.
+   - PARTIAL STATE OF Q2, NO VERDICT (TRANSc at step 194 of 2835): the complete model follows the incomplete one.
+     | step | maxMagUPrime, m/s: default / incomplete / complete | kErrL2ForceFaces, 1/m: default / incomplete / complete |
+     |---|---|---|
+     | 20 | 0.0041 / 0.0096 / 0.0097 | 0.40 / 1.60 / 1.59 |
+     | 100 | 0.0648 / 0.1026 / 0.1032 | 2.82 / 9.17 / 9.24 |
+     | 190 | 0.0024 / 0.0070 / 0.0070 | 1.69 / 9.41 / 9.59 |
