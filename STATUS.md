@@ -13858,3 +13858,55 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      `traceSampler`, `traceProjection`. BASE of tree ve was stopped by me at step 91 (its mpirun, by id)
      because the library of its tree had to be rebuilt (folder `veBASE_STOPPED_rebuild_2026-12-25`, not read);
      both arms start again on the rebuilt tree. The run of tree ve0 was not touched.
+   - RESULT OF THE GATES (MEASURED 2026-12-25, FE host; table
+     `docs/sl-amr/sl-amr-technical-report/data/tables/velocity_extension_coupled_item72.txt`).
+     V1 PASSES: the exact-solution gate with the library has the numbers of item 71 in all digits (8.6e-16
+       and 2.9e-15, 28640 band cells, mean distance 0.55533579 h, serial and 8 ranks). The replay arm B3 with
+       the library has psi BYTE-IDENTICAL to arm B2 at 2.5, 10 and 25 ms. The first run of the gate started
+       while the tree was still linked (my sequence error); it is void (`cpExtGate3_VOID_...`) and was repeated.
+     V2 PASSES: the solver CSV of BASE in tree ve is byte-identical to the run of tree ve0 over 142 steps.
+     V3 PASSES: EXT ran on 16 ranks with the counters of every advect call in the log (3 calls per step).
+   - RESULT OF THE COUPLED ARMS (MEASURED 2026-12-25). BASE: COMPLETED, 3544 steps. EXT: DIVERGED at step 2208
+     (15.5 ms).
+     E0 holds to step 1000 (7.05 ms): at most 6 of 28600 band cells without a point (0.02 %), no point lost
+       by the sampler. From step 1000 on the share rises (0.23 % by step 1200, 7 % by step 1600) because the
+       field is destroyed. EXT is read to 7 ms only.
+     E1 FAILS. max|U| of EXT is 0.089, 0.083, 0.175, 0.467, 0.406, 0.607, 1.19 m/s at 1 to 7 ms (BASE: 0.053,
+       0.063, 0.057, 0.059, 0.059, 0.060, 0.079; largest of the run 0.090). The kinetic-energy peaks of EXT
+       are 3.123, 2.953, then 11.9 (1e-9 J) at 2.15, 6.18, 8.94 ms: they do not fall. THIS CONFIGURATION IS
+       CLOSED (negative log).
+     E2 PASSES: J_P2 (window 0.5 to 2.5 h) at 2.5 ms is +0.003 against -0.085 (0.04); to 7.5 ms it is at
+       most 0.012 in EXT and reaches 0.160 in BASE. The extension removes the kink in the coupled run too.
+     E3: the per-cell curvature residual of EXT is 0.033, 0.104, 0.442, 7.2 at 2.5, 5, 7.5, 10 ms against
+       0.070, 0.076, 0.100, 0.075 of BASE: 0.47, 1.4, 4.4, 97.
+     E4: BASE has the peaks 2.972, 2.192, 1.806, 1.557, 1.239, 1.049 (1e-9 J), rate(1,3) = 31.2 1/s,
+       rate(1,last) = 26.6 1/s, period 7.83 ms, largest volume error 2.5e-3. EXT has no rate(1,3) (the third
+       peak is above the first). Between its first two peaks EXT loses 5.4 % of the kinetic energy in 4.03 ms
+       (6.9 1/s); BASE loses 26.2 % in 3.90 ms (39.0 1/s). The number of EXT includes the kinetic energy of
+       the growing disturbance (max|U| 0.47 m/s at 4 ms), so it is not a damping rate of the mode.
+     H-KINK AS WRITTEN: FALSIFIED (E2 passes, and E3 is 0.8 of BASE or more at three of the four times). THE
+       CRITERION WAS INCOMPLETE, AND IT WAS MINE: I did not make E3 and E4 conditional on E1. The values of
+       E3 after 2.5 ms are those of an arm whose velocity already grows, so they measure the instability, not
+       the kink. What the run gives on H-kink: at 2.5 ms, where max|U| of EXT is 2.1 times BASE, the
+       curvature residual is 0.47 of BASE and the roughness of the interface cells is 1.55 and 1.50 against
+       2.25 and 3.07 e-3 cells. That points in the direction of H-kink and does not decide it.
+   - THE GROWTH (MEASURED). At 3.39 ms the roughest cells of EXT are four liquid cells of layer L1 (d = -0.77
+     cells) at x/R = (+0.19, +0.71, -0.64) and its mirror images, each with +23.6e-3 cells. Layer roughness
+     of EXT at 5.0 ms: L3 13.0, L2 9.3, L1 9.9, Im 5.4, Ip 4.7, G1 7.6 (BASE: 1.7, 3.1, 3.8, 5.0, 4.2, 3.9):
+     the liquid interior is rougher than the interface cells. Single L1 cells in mirror-image groups are the
+     signature of H6 and H7 (item 68).
+   - ASSESSMENT (2026-12-25/26). Three arms that give the curvature a level set WITHOUT the difference of
+     |grad psi| across the interface were run in the coupled droplet: H6 (continuation of psi, element
+     quadric, cut-cell delivery; lost at 11.7 ms), H7 (continuation, per-cell curvature, cut-cell delivery;
+     max|U| 0.44 m/s at 5.9 ms) and EXT (velocity extension, per-cell curvature, plain delivery; max|U|
+     0.47 m/s at 4 ms). They differ in the estimator, in the delivery and in the way the kink is removed.
+     All three grow from single liquid cells one layer inside the interface, at places fixed to the lattice.
+     The per-cell run with the kink does not grow and damps 6 times too fast. HYPOTHESIS (not tested): the
+     coupled loop of the per-cell curvature and the transport has a grid-scale mode in the liquid layer next
+     to the interface that grows when the level set is smooth across the interface; the difference of
+     |grad psi| of the plain transport holds that mode down, and the same mechanism takes the energy of the
+     physical mode. If this holds, removing the kink is not enough: the growth has to be removed at its
+     source. CHEAPEST NEXT TEST: the stationary droplet with EXT (no deformation, no mean flow). Growth there
+     shows a grid-scale instability of the loop that does not need the oscillation; no growth points to the
+     interaction with the moving interface. Before that: look at the fields (the supervisor asked for the
+     animation of alpha and velocity of BASE and EXT, 2026-12-26).
