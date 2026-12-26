@@ -20,6 +20,8 @@ date: 2026-12-04
 
 ## What is being worked on
 
+0000. 2026-12-26, branch `feature/slls-amr`: the over-damped oscillating droplet of the SLLS two-phase solver. Entry point for a new agent: [handover-overdamping.md](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/docs/sl-amr/handover-overdamping.md) (what to read, what is measured, the code map, how to run, the open problem). The record is STATUS 11.49 items 12 to 72; the notes are [[concepts/level-set-gradient-jump]] and [[concepts/face-curvature-deliveries]]. State: every arm without the difference of |grad psi| across the interface grows and is lost (H6, H7, the velocity extension `closestPointTrace`); the per-cell baseline is stable and damps at 31.2 1/s against 5.0 1/s of Lamb.
+
 000. 2026-12-03/04 (night), branch `feature/slls-amr`, FE host trees `leia-amr-x` (binaries 25ce7d80, runs) and `leia-amr-z` (a87a4628 + the band `interfaceStencilResidual`, the PB0 smoke): load balancing and the guard-5 reruns (STATUS 11.47 U, [[concepts/sl-dynamic-amr]]).
    - LOAD BALANCING WORKS: the blastAMR redistribution changes no metric of the advection (1e-11 after 444 redistributions, 1.65 times faster) and of the three droplets (at most 5.8e-6, 1.12 to 1.43 times faster). Two identical runs were not identical because Scotch 7 with threads partitions randomly; `SCOTCH_PTHREAD_NUMBER=1` in `etc/leia-env.sh` fixes it ([[decisions/process-operating-rules]], 2026-12-04). Reconstruction of a redistributed case: `workflow/scripts/reconstruct_time.sh`.
    - Guard 5 (default since 2026-12-03): translating, stationary and oscillating droplet ladders within 3.9 %, 0.1 %, 0.31 % of the uniform mesh with equal orders.
