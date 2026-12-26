@@ -120,3 +120,173 @@ calls to 2100 (step 700): max 4 (0.016 %)
 calls to 2400 (step 800): max 4 (0.016 %)
 calls to 2700 (step 900): max 44 (0.177 %)
 calls to 2933 (step 977): max 144 (0.580 %)
+
+==================== final73.txt: the read-out after the end of arm EXT2 (2026-12-26)
+FINAL73 2026-12-26T11:50:18Z
+EXT2 state: DIVERGED steps=3150 age=17 nprocs=16
+E0 calls     1 to   600 (steps to  200): band 24888 to 24992, without a point max 2 (0.008 % of the band), not found 0
+E0 calls   601 to  1200 (steps to  400): band 24832 to 25016, without a point max 8 (0.032 % of the band), not found 0
+E0 calls  1201 to  1800 (steps to  600): band 24836 to 24996, without a point max 8 (0.032 % of the band), not found 0
+E0 calls  1801 to  2400 (steps to  800): band 24802 to 24940, without a point max 4 (0.016 % of the band), not found 0
+E0 calls  2401 to  3000 (steps to 1000): band 24820 to 25042, without a point max 144 (0.580 % of the band), not found 0
+E0 calls  3001 to  3600 (steps to 1200): band 24856 to 24988, without a point max 362 (1.456 % of the band), not found 0
+E0 calls  3601 to  4200 (steps to 1400): band 24796 to 24955, without a point max 626 (2.525 % of the band), not found 0
+E0 calls  4201 to  4800 (steps to 1600): band 24949 to 25522, without a point max 602 (2.413 % of the band), not found 0
+E0 calls  4801 to  5400 (steps to 1800): band 23874 to 25466, without a point max 1997 (8.365 % of the band), not found 0
+E0 calls  5401 to  6000 (steps to 2000): band 23431 to 24119, without a point max 3212 (13.708 % of the band), not found 0
+E0 calls  6001 to  6600 (steps to 2200): band 23683 to 25015, without a point max 5215 (22.020 % of the band), not found 0
+E0 calls  6601 to  7200 (steps to 2400): band 24043 to 25908, without a point max 6545 (27.222 % of the band), not found 0
+E0 calls  7201 to  7800 (steps to 2600): band 25665 to 26827, without a point max 9543 (37.183 % of the band), not found 0
+E0 calls  7801 to  8400 (steps to 2800): band 26600 to 33371, without a point max 14546 (54.684 % of the band), not found 0
+E0 calls  8401 to  9000 (steps to 3000): band 33154 to 46553, without a point max 24521 (73.961 % of the band), not found 0
+E0 calls  9001 to  9450 (steps to 3150): band 46469 to 67634, without a point max 34770 (74.824 % of the band), not found 0
+U BASE   3544 steps; t(ms): max|U| (m/s) / |volume error|: 0.14:0.058/3.5e-06 0.5:0.0501/1.7e-05 1:0.053/3.6e-05 2:0.0633/3.3e-04 2.5:0.063/5.6e-04 3:0.0568/8.0e-04 4:0.0593/8.6e-04 5:0.0589/4.3e-04 6:0.0595/5.9e-04 7:0.0788/1.1e-03 8:0.0594/1.4e-03 9:0.0437/1.4e-03 10:0.0632/1.3e-03 12:0.0471/1.6e-03 15:0.0584/1.9e-03 20:0.0419/2.2e-03 25:0.0428/2.4e-03
+U EXT    2201 steps; t(ms): max|U| (m/s) / |volume error|: 0.14:0.0912/7.3e-07 0.5:0.0801/1.7e-05 1:0.089/7.4e-05 2:0.0828/1.3e-04 2.5:0.135/1.3e-04 3:0.175/1.8e-04 4:0.467/2.3e-04 5:0.406/8.3e-05 6:0.607/3.5e-04 7:1.19/7.1e-04 8:2.85/1.6e-05 9:4.54/1.1e-03 10:5.37/2.5e-03 12:12.7/3.1e-02 15:169/2.5e+00
+U EXT2   3144 steps; t(ms): max|U| (m/s) / |volume error|: 0.14:0.0878/3.3e-06 0.5:0.0806/7.8e-06 1:0.0771/2.6e-05 2:0.0834/3.3e-04 2.5:0.0833/5.6e-04 3:0.0704/4.5e-04 4:0.0652/6.1e-05 5:0.154/1.0e-03 6:0.276/2.6e-03 7:0.325/4.6e-03 8:0.435/5.2e-03 9:0.77/4.0e-03 10:0.777/3.7e-05 12:2.31/6.3e-04 15:18.3/1.2e-02 20:20.9/1.6e-01
+== EXT2, sl_psi_defect_locate.py at: 0.0024972682 0.0050015909 0.0074988591 0.010003182
+ROUGH 2.4973 2.911 3.222 6.239 6.482 5.115 3.252 2.069 2.494
+KRES 2.4973 percell 0.0892 0.0848 0.315 0.184 0.130 0.163 0.209 n 2704
+ROUGH 5.0016 5.272 7.408 16.934 16.989 15.343 9.557 5.551 13.481
+KRES 5.0016 percell 0.2632 0.2619 0.316 0.085 0.045 0.132 0.421 n 2716
+ROUGH 7.4989 19.038 28.560 53.216 51.487 46.428 40.146 17.538 17.221
+KRES 7.4989 percell 0.8766 0.8682 0.266 0.412 0.149 0.116 0.058 n 2692
+ROUGH 10.0032 42.911 99.505 95.354 81.305 77.922 44.488 37.932 46.058
+KRES 10.0032 percell 1.2397 1.2379 0.359 0.247 0.210 0.098 0.086 n 2742
+== BASE (veBASE of tree leia-amr-ve), sl_psi_defect_locate.py
+ROUGH 2.4973 0.658 1.115 1.710 2.246 3.074 2.343 2.646 0.696
+KRES 2.4973 percell 0.0702 0.0701 0.153 0.269 0.193 0.179 0.207 n 2736
+ROUGH 5.0016 1.732 3.079 3.831 4.972 4.186 3.864 5.230 0.992
+KRES 5.0016 percell 0.0762 0.0757 0.343 0.295 0.127 0.112 0.123 n 2760
+ROUGH 7.4989 2.640 3.551 4.064 4.448 5.234 4.377 6.311 1.395
+KRES 7.4989 percell 0.0998 0.0989 0.062 0.123 0.162 0.269 0.385 n 2704
+ROUGH 10.0032 3.054 4.278 3.655 4.208 3.531 5.663 7.032 1.423
+KRES 10.0032 percell 0.0747 0.0744 0.036 0.279 0.444 0.124 0.117 n 2768
+ROUGH 25.0009 6.070 8.233 5.523 6.841 6.341 11.339 16.651 3.281
+KRES 25.0009 percell 0.0961 0.0958 0.099 0.164 0.368 0.256 0.114 n 2784
+== the kink, GJ_WINDOW=0.5,2.5
+== veBASE
+t=0  J_P2=+0.0000   | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.0849   | | P0 in=-0.0103 out=+0.0043
+t=0.0050015909  J_P2=-0.1601   | | P0 in=-0.0140 out=+0.0047
+t=0.0074988591  J_P2=+0.0847   | | P0 in=-0.0037 out=+0.0080
+t=0.010003182  J_P2=-0.0098   | | P0 in=-0.0150 out=+0.0120
+t=0.0250009  J_P2=+0.0052   | | P0 in=-0.0189 out=+0.0215
+== ve2EXT2
+t=0  J_P2=+0.0000   | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.0087   | | P0 in=-0.0125 out=+0.0046
+t=0.0050015909  J_P2=+0.0097   | | P0 in=-0.0219 out=+0.0024
+t=0.0074988591  J_P2=+0.0295   | | P0 in=+0.0282 out=-0.0028
+t=0.010003182  J_P2=-0.1419   | | P0 in=+0.0171 out=+0.0200
+== BASE: 3544 steps to 25.0009 ms
+  peaks (ms: 1e-9 J): 2.095:2.9724 5.996:2.1924 10.074:1.8057 13.897:1.5573 17.883:1.2387 21.664:1.0492
+  rate(1,3) = 31.24 1/s
+  rate(1,last) = 26.61 1/s over 6 peaks; period = 7.8276 ms; peaks fall monotonically: True
+  largest max|U| = 0.0903 m/s at 9.629 ms; largest |volume error| = 2.481e-03
+== EXT2: 3144 steps to 22.1791 ms
+  peaks (ms: 1e-9 J): 2.074:2.7297 6.554:2.8275 16.218:245.4349 17.163:212.9030 18.320:303.5902
+  rate(1,3) = -159.04 1/s
+  rate(1,last) = -145.00 1/s over 5 peaks; period = 8.1232 ms; peaks fall monotonically: False
+  largest max|U| = 595.9344 m/s at 21.883 ms; largest |volume error| = 8.414e-01
+== the gas signal G and the factors to 9 ms
+largest |r_f| of BASE in the plane over all 65 frames: 2.704 Pa
+---- t = 0.14 ms
+BASE kappa_f R on force faces: mean 1.850 std 0.002 min 1.85 max 1.85 | corner cells 136: face-to-face range of kappa_f R: diagonal rms 0.002 max 0.003, axes rms 0.003 max 0.004; worst cell (y,z)/R = (-0.34, -0.86) alpha 0.66
+     sum |d alpha| 99.90 on 312 force faces | r_f rms: force faces 0.658 Pa (max 1.60), gas faces 0.0005 Pa (max 0.001) | gas-face acceleration rms 6 max 16 m/s^2 at (y,z)/R = (-1.12,+0.04) (-1.12,-0.04) (+1.13,-0.04)
+G BASE t=0.14 max|p_N - p_P| on the pure-gas faces = 0.0015 Pa
+EXT  kappa_f R on force faces: mean 1.849 std 0.002 min 1.85 max 1.85 | corner cells 136: face-to-face range of kappa_f R: diagonal rms 0.001 max 0.002, axes rms 0.002 max 0.003; worst cell (y,z)/R = (+0.86, +0.34) alpha 0.66
+     sum |d alpha| 99.90 on 316 force faces | r_f rms: force faces 0.673 Pa (max 1.61), gas faces 0.0006 Pa (max 0.002) | gas-face acceleration rms 7 max 21 m/s^2 at (y,z)/R = (+0.11,-1.12) (-1.12,+0.11) (-1.12,+0.04)
+G EXT t=0.14 max|p_N - p_P| on the pure-gas faces = 0.0019 Pa
+EXT2 kappa_f R on force faces: mean 1.850 std 0.001 min 1.85 max 1.85 | corner cells 136: face-to-face range of kappa_f R: diagonal rms 0.001 max 0.002, axes rms 0.002 max 0.003; worst cell (y,z)/R = (+0.26, -0.86) alpha 0.96
+     sum |d alpha| 99.90 on 312 force faces | r_f rms: force faces 0.672 Pa (max 1.61), gas faces 0.0006 Pa (max 0.002) | gas-face acceleration rms 7 max 22 m/s^2 at (y,z)/R = (-1.12,+0.11) (+0.11,-1.12) (+1.13,+0.11)
+G EXT2 t=0.14 max|p_N - p_P| on the pure-gas faces = 0.0019 Pa
+---- t = 1.13 ms
+BASE kappa_f R on force faces: mean 1.875 std 0.010 min 1.85 max 1.90 | corner cells 128: face-to-face range of kappa_f R: diagonal rms 0.013 max 0.025, axes rms 0.019 max 0.026; worst cell (y,z)/R = (-0.34, -0.86) alpha 0.83
+     sum |d alpha| 101.13 on 312 force faces | r_f rms: force faces 0.813 Pa (max 1.76), gas faces 0.0005 Pa (max 0.001) | gas-face acceleration rms 6 max 16 m/s^2 at (y,z)/R = (-1.12,-0.04) (-1.12,+0.04) (+1.13,-0.04)
+G BASE t=1.13 max|p_N - p_P| on the pure-gas faces = 0.0014 Pa
+EXT  kappa_f R on force faces: mean 1.876 std 0.005 min 1.87 max 1.89 | corner cells 128: face-to-face range of kappa_f R: diagonal rms 0.005 max 0.011, axes rms 0.007 max 0.013; worst cell (y,z)/R = (-0.94, +0.04) alpha 0.65
+     sum |d alpha| 101.24 on 316 force faces | r_f rms: force faces 0.799 Pa (max 1.68), gas faces 0.0006 Pa (max 0.005) | gas-face acceleration rms 7 max 59 m/s^2 at (y,z)/R = (-0.82,+0.64) (+0.64,-0.82) (+0.68,-0.79)
+G EXT t=1.13 max|p_N - p_P| on the pure-gas faces = 0.0053 Pa
+EXT2 kappa_f R on force faces: mean 1.878 std 0.028 min 1.76 max 1.94 | corner cells 128: face-to-face range of kappa_f R: diagonal rms 0.015 max 0.032, axes rms 0.074 max 0.131; worst cell (y,z)/R = (-0.94, +0.11) alpha 0.57
+     sum |d alpha| 101.22 on 316 force faces | r_f rms: force faces 0.752 Pa (max 1.42), gas faces 0.0006 Pa (max 0.003) | gas-face acceleration rms 7 max 28 m/s^2 at (y,z)/R = (-0.19,-1.12) (-1.12,-0.19) (-0.26,-1.12)
+G EXT2 t=1.13 max|p_N - p_P| on the pure-gas faces = 0.0025 Pa
+---- t = 1.98 ms
+BASE kappa_f R on force faces: mean 2.000 std 0.060 min 1.94 max 2.15 | corner cells 128: face-to-face range of kappa_f R: diagonal rms 0.061 max 0.140, axes rms 0.037 max 0.054; worst cell (y,z)/R = (-0.71, -0.71) alpha 0.07
+     sum |d alpha| 103.69 on 360 force faces | r_f rms: force faces 0.251 Pa (max 0.83), gas faces 0.0002 Pa (max 0.001) | gas-face acceleration rms 2 max 8 m/s^2 at (y,z)/R = (+1.13,-0.04) (+1.13,+0.04) (+0.04,+1.13)
+G BASE t=1.98 max|p_N - p_P| on the pure-gas faces = 0.0007 Pa
+EXT  kappa_f R on force faces: mean 1.974 std 0.013 min 1.93 max 2.02 | corner cells 128: face-to-face range of kappa_f R: diagonal rms 0.022 max 0.064, axes rms 0.010 max 0.026; worst cell (y,z)/R = (-0.71, +0.64) alpha 0.78
+     sum |d alpha| 103.83 on 368 force faces | r_f rms: force faces 0.339 Pa (max 1.07), gas faces 0.0008 Pa (max 0.015) | gas-face acceleration rms 9 max 167 m/s^2 at (y,z)/R = (+0.79,-0.75) (-0.75,+0.79) (+0.83,-0.71)
+G EXT t=1.98 max|p_N - p_P| on the pure-gas faces = 0.0149 Pa
+EXT2 kappa_f R on force faces: mean 1.987 std 0.056 min 1.83 max 2.13 | corner cells 128: face-to-face range of kappa_f R: diagonal rms 0.034 max 0.084, axes rms 0.105 max 0.149; worst cell (y,z)/R = (-0.94, -0.26) alpha 0.48
+     sum |d alpha| 103.63 on 366 force faces | r_f rms: force faces 0.514 Pa (max 2.53), gas faces 0.0011 Pa (max 0.012) | gas-face acceleration rms 12 max 131 m/s^2 at (y,z)/R = (-0.07,+1.09) (+1.09,-0.07) (-1.09,+0.08)
+G EXT2 t=1.98 max|p_N - p_P| on the pure-gas faces = 0.0117 Pa
+---- t = 2.26 ms
+BASE kappa_f R on force faces: mean 2.042 std 0.065 min 1.96 max 2.20 | corner cells 144: face-to-face range of kappa_f R: diagonal rms 0.079 max 0.144, axes rms 0.042 max 0.068; worst cell (y,z)/R = (-0.71, -0.71) alpha 0.14
+     sum |d alpha| 104.70 on 360 force faces | r_f rms: force faces 0.126 Pa (max 0.37), gas faces 0.0001 Pa (max 0.001) | gas-face acceleration rms 1 max 7 m/s^2 at (y,z)/R = (-1.01,-0.37) (+0.38,+1.01) (-1.01,+0.38)
+G BASE t=2.26 max|p_N - p_P| on the pure-gas faces = 0.0006 Pa
+EXT  kappa_f R on force faces: mean 2.017 std 0.015 min 1.97 max 2.08 | corner cells 144: face-to-face range of kappa_f R: diagonal rms 0.030 max 0.079, axes rms 0.012 max 0.027; worst cell (y,z)/R = (-0.71, +0.64) alpha 0.88
+     sum |d alpha| 104.82 on 352 force faces | r_f rms: force faces 0.170 Pa (max 0.89), gas faces 0.0017 Pa (max 0.032) | gas-face acceleration rms 19 max 364 m/s^2 at (y,z)/R = (+0.79,-0.75) (-0.75,+0.79) (-0.86,+0.68)
+G EXT t=2.26 max|p_N - p_P| on the pure-gas faces = 0.0325 Pa
+EXT2 kappa_f R on force faces: mean 2.031 std 0.084 min 1.71 max 2.34 | corner cells 128: face-to-face range of kappa_f R: diagonal rms 0.039 max 0.077, axes rms 0.095 max 0.161; worst cell (y,z)/R = (-0.19, +0.94) alpha 0.84
+     sum |d alpha| 104.60 on 368 force faces | r_f rms: force faces 0.611 Pa (max 2.13), gas faces 0.0013 Pa (max 0.013) | gas-face acceleration rms 15 max 145 m/s^2 at (y,z)/R = (+1.05,-0.26) (-0.26,+1.05) (+0.26,+1.05)
+G EXT2 t=2.26 max|p_N - p_P| on the pure-gas faces = 0.0129 Pa
+---- t = 2.54 ms
+BASE kappa_f R on force faces: mean 2.076 std 0.071 min 1.97 max 2.23 | corner cells 152: face-to-face range of kappa_f R: diagonal rms 0.085 max 0.161, axes rms 0.064 max 0.115; worst cell (y,z)/R = (-0.64, -0.79) alpha 0.17
+     sum |d alpha| 105.64 on 336 force faces | r_f rms: force faces 0.311 Pa (max 0.74), gas faces 0.0002 Pa (max 0.001) | gas-face acceleration rms 2 max 6 m/s^2 at (y,z)/R = (-0.64,+0.90) (-0.64,-0.90) (+0.90,-0.64)
+G BASE t=2.54 max|p_N - p_P| on the pure-gas faces = 0.0006 Pa
+EXT  kappa_f R on force faces: mean 2.057 std 0.016 min 2.00 max 2.14 | corner cells 134: face-to-face range of kappa_f R: diagonal rms 0.027 max 0.069, axes rms 0.016 max 0.036; worst cell (y,z)/R = (+0.64, +0.79) alpha 0.19
+     sum |d alpha| 105.77 on 356 force faces | r_f rms: force faces 0.349 Pa (max 1.51), gas faces 0.0033 Pa (max 0.059) | gas-face acceleration rms 37 max 663 m/s^2 at (y,z)/R = (+0.79,-0.75) (-0.75,+0.79) (-0.79,-0.82)
+G EXT t=2.54 max|p_N - p_P| on the pure-gas faces = 0.0592 Pa
+EXT2 kappa_f R on force faces: mean 2.071 std 0.092 min 1.79 max 2.36 | corner cells 160: face-to-face range of kappa_f R: diagonal rms 0.035 max 0.060, axes rms 0.179 max 0.317; worst cell (y,z)/R = (+0.11, +1.01) alpha 0.11
+     sum |d alpha| 105.44 on 340 force faces | r_f rms: force faces 0.722 Pa (max 2.71), gas faces 0.0005 Pa (max 0.004) | gas-face acceleration rms 5 max 42 m/s^2 at (y,z)/R = (+0.34,+1.05) (+1.05,+0.34) (-1.05,+0.34)
+G EXT2 t=2.54 max|p_N - p_P| on the pure-gas faces = 0.0037 Pa
+---- t = 3.39 ms
+BASE kappa_f R on force faces: mean 2.151 std 0.091 min 1.99 max 2.32 | corner cells 140: face-to-face range of kappa_f R: diagonal rms 0.099 max 0.156, axes rms 0.097 max 0.143; worst cell (y,z)/R = (-0.71, -0.71) alpha 0.50
+     sum |d alpha| 107.80 on 368 force faces | r_f rms: force faces 0.858 Pa (max 2.15), gas faces 0.0006 Pa (max 0.004) | gas-face acceleration rms 6 max 45 m/s^2 at (y,z)/R = (+0.86,-0.67) (+0.86,+0.68) (-0.67,+0.86)
+G BASE t=3.39 max|p_N - p_P| on the pure-gas faces = 0.0040 Pa
+EXT  kappa_f R on force faces: mean 2.134 std 0.077 min 1.86 max 2.67 | corner cells 140: face-to-face range of kappa_f R: diagonal rms 0.117 max 0.491, axes rms 0.026 max 0.055; worst cell (y,z)/R = (+0.71, -0.71) alpha 0.59
+     sum |d alpha| 108.02 on 356 force faces | r_f rms: force faces 1.115 Pa (max 6.43), gas faces 0.0018 Pa (max 0.032) | gas-face acceleration rms 21 max 355 m/s^2 at (y,z)/R = (+0.79,+0.83) (+0.83,+0.79) (-0.71,+0.90)
+G EXT t=3.39 max|p_N - p_P| on the pure-gas faces = 0.0317 Pa
+EXT2 kappa_f R on force faces: mean 2.157 std 0.123 min 1.89 max 2.62 | corner cells 140: face-to-face range of kappa_f R: diagonal rms 0.048 max 0.117, axes rms 0.310 max 0.455; worst cell (y,z)/R = (-1.01, +0.04) alpha 0.39
+     sum |d alpha| 107.15 on 356 force faces | r_f rms: force faces 0.844 Pa (max 2.95), gas faces 0.0009 Pa (max 0.007) | gas-face acceleration rms 10 max 82 m/s^2 at (y,z)/R = (-0.26,+1.20) (+1.20,-0.26) (-0.30,+1.16)
+G EXT2 t=3.39 max|p_N - p_P| on the pure-gas faces = 0.0073 Pa
+---- t = 3.95 ms
+BASE kappa_f R on force faces: mean 2.155 std 0.092 min 1.96 max 2.32 | corner cells 140: face-to-face range of kappa_f R: diagonal rms 0.098 max 0.165, axes rms 0.108 max 0.165; worst cell (y,z)/R = (-0.49, -0.86) alpha 0.84
+     sum |d alpha| 108.37 on 352 force faces | r_f rms: force faces 0.924 Pa (max 2.46), gas faces 0.0007 Pa (max 0.008) | gas-face acceleration rms 8 max 89 m/s^2 at (y,z)/R = (-0.82,-0.79) (+0.79,+0.83) (-0.79,+0.83)
+G BASE t=3.95 max|p_N - p_P| on the pure-gas faces = 0.0079 Pa
+EXT  kappa_f R on force faces: mean 2.156 std 0.119 min 1.78 max 3.18 | corner cells 142: face-to-face range of kappa_f R: diagonal rms 0.140 max 0.595, axes rms 0.032 max 0.086; worst cell (y,z)/R = (+0.71, -0.71) alpha 0.68
+     sum |d alpha| 108.69 on 356 force faces | r_f rms: force faces 1.305 Pa (max 6.16), gas faces 0.0062 Pa (max 0.129) | gas-face acceleration rms 69 max 1447 m/s^2 at (y,z)/R = (+0.86,+0.75) (+0.75,+0.86) (+0.83,+0.79)
+G EXT t=3.95 max|p_N - p_P| on the pure-gas faces = 0.1291 Pa
+EXT2 kappa_f R on force faces: mean 2.169 std 0.119 min 1.95 max 2.65 | corner cells 140: face-to-face range of kappa_f R: diagonal rms 0.060 max 0.141, axes rms 0.318 max 0.551; worst cell (y,z)/R = (-1.01, +0.11) alpha 0.37
+     sum |d alpha| 107.54 on 356 force faces | r_f rms: force faces 0.921 Pa (max 3.13), gas faces 0.0012 Pa (max 0.011) | gas-face acceleration rms 14 max 129 m/s^2 at (y,z)/R = (-0.41,+1.05) (+1.05,-0.41) (+0.41,+1.05)
+G EXT2 t=3.95 max|p_N - p_P| on the pure-gas faces = 0.0115 Pa
+---- t = 4.51 ms
+BASE kappa_f R on force faces: mean 2.136 std 0.093 min 1.93 max 2.27 | corner cells 140: face-to-face range of kappa_f R: diagonal rms 0.089 max 0.195, axes rms 0.107 max 0.159; worst cell (y,z)/R = (+0.86, +0.49) alpha 0.81
+     sum |d alpha| 108.18 on 352 force faces | r_f rms: force faces 0.796 Pa (max 2.25), gas faces 0.0005 Pa (max 0.003) | gas-face acceleration rms 6 max 33 m/s^2 at (y,z)/R = (+0.98,-0.56) (-0.97,-0.56) (+0.98,+0.56)
+G BASE t=4.51 max|p_N - p_P| on the pure-gas faces = 0.0029 Pa
+EXT  kappa_f R on force faces: mean 2.155 std 0.148 min 1.55 max 3.03 | corner cells 140: face-to-face range of kappa_f R: diagonal rms 0.169 max 0.693, axes rms 0.048 max 0.100; worst cell (y,z)/R = (+0.71, -0.71) alpha 0.67
+     sum |d alpha| 108.58 on 356 force faces | r_f rms: force faces 1.360 Pa (max 7.08), gas faces 0.0038 Pa (max 0.052) | gas-face acceleration rms 43 max 583 m/s^2 at (y,z)/R = (+0.94,-0.67) (-0.67,+0.94) (+0.86,+0.75)
+G EXT t=4.51 max|p_N - p_P| on the pure-gas faces = 0.0520 Pa
+EXT2 kappa_f R on force faces: mean 2.184 std 0.117 min 1.95 max 2.61 | corner cells 132: face-to-face range of kappa_f R: diagonal rms 0.065 max 0.137, axes rms 0.360 max 0.630; worst cell (y,z)/R = (-1.01, -0.04) alpha 0.41
+     sum |d alpha| 107.31 on 348 force faces | r_f rms: force faces 0.932 Pa (max 2.31), gas faces 0.0008 Pa (max 0.004) | gas-face acceleration rms 9 max 50 m/s^2 at (y,z)/R = (+1.20,-0.26) (-0.26,+1.20) (+1.01,+0.38)
+G EXT2 t=4.51 max|p_N - p_P| on the pure-gas faces = 0.0045 Pa
+---- t = 5.08 ms
+BASE kappa_f R on force faces: mean 2.102 std 0.082 min 1.92 max 2.22 | corner cells 140: face-to-face range of kappa_f R: diagonal rms 0.078 max 0.204, axes rms 0.105 max 0.150; worst cell (y,z)/R = (-0.49, -0.86) alpha 0.70
+     sum |d alpha| 107.29 on 352 force faces | r_f rms: force faces 0.744 Pa (max 1.80), gas faces 0.0006 Pa (max 0.005) | gas-face acceleration rms 6 max 54 m/s^2 at (y,z)/R = (+0.68,+0.86) (-0.86,-0.67) (-0.67,+0.86)
+G BASE t=5.08 max|p_N - p_P| on the pure-gas faces = 0.0048 Pa
+EXT  kappa_f R on force faces: mean 2.143 std 0.179 min 1.57 max 3.41 | corner cells 136: face-to-face range of kappa_f R: diagonal rms 0.204 max 0.806, axes rms 0.068 max 0.148; worst cell (y,z)/R = (+0.71, -0.71) alpha 0.54
+     sum |d alpha| 107.70 on 348 force faces | r_f rms: force faces 1.721 Pa (max 10.08), gas faces 0.0029 Pa (max 0.061) | gas-face acceleration rms 32 max 686 m/s^2 at (y,z)/R = (+0.79,+0.83) (+0.83,+0.79) (+0.86,+0.75)
+G EXT t=5.08 max|p_N - p_P| on the pure-gas faces = 0.0613 Pa
+EXT2 kappa_f R on force faces: mean 2.158 std 0.191 min 1.61 max 2.84 | corner cells 140: face-to-face range of kappa_f R: diagonal rms 0.085 max 0.196, axes rms 0.463 max 0.782; worst cell (y,z)/R = (-1.01, -0.04) alpha 0.30
+     sum |d alpha| 106.37 on 372 force faces | r_f rms: force faces 0.936 Pa (max 2.87), gas faces 0.0007 Pa (max 0.004) | gas-face acceleration rms 8 max 41 m/s^2 at (y,z)/R = (+1.09,-0.22) (-0.22,+1.09) (-0.22,-1.09)
+G EXT2 t=5.08 max|p_N - p_P| on the pure-gas faces = 0.0036 Pa
+---- t = 6.21 ms
+BASE kappa_f R on force faces: mean 1.965 std 0.074 min 1.76 max 2.05 | corner cells 128: face-to-face range of kappa_f R: diagonal rms 0.098 max 0.239, axes rms 0.056 max 0.077; worst cell (y,z)/R = (-0.64, -0.79) alpha 0.05
+     sum |d alpha| 104.26 on 360 force faces | r_f rms: force faces 0.153 Pa (max 0.40), gas faces 0.0001 Pa (max 0.001) | gas-face acceleration rms 2 max 13 m/s^2 at (y,z)/R = (+0.79,+0.75) (-0.75,+0.79) (+0.79,-0.75)
+G BASE t=6.21 max|p_N - p_P| on the pure-gas faces = 0.0012 Pa
+EXT  kappa_f R on force faces: mean 1.986 std 0.224 min -0.58 max 2.88 | corner cells 128: face-to-face range of kappa_f R: diagonal rms 0.524 max 2.899, axes rms 0.106 max 0.241; worst cell (y,z)/R = (+0.64, +0.71) alpha 0.85
+     sum |d alpha| 104.46 on 384 force faces | r_f rms: force faces 1.707 Pa (max 13.43), gas faces 0.0128 Pa (max 0.202) | gas-face acceleration rms 143 max 2264 m/s^2 at (y,z)/R = (+0.79,+0.83) (+0.83,+0.79) (+0.83,+0.71)
+G EXT t=6.21 max|p_N - p_P| on the pure-gas faces = 0.2020 Pa
+EXT2 kappa_f R on force faces: mean 2.014 std 0.358 min 1.05 max 3.16 | corner cells 126: face-to-face range of kappa_f R: diagonal rms 0.247 max 0.462, axes rms 0.596 max 1.045; worst cell (y,z)/R = (-0.94, -0.04) alpha 0.81
+     sum |d alpha| 102.45 on 368 force faces | r_f rms: force faces 1.873 Pa (max 7.70), gas faces 0.0011 Pa (max 0.010) | gas-face acceleration rms 12 max 109 m/s^2 at (y,z)/R = (-0.19,+1.05) (+1.05,-0.19) (+0.19,+1.05)
+G EXT2 t=6.21 max|p_N - p_P| on the pure-gas faces = 0.0097 Pa
+FINAL73 DONE 2026-12-26T11:50:47Z

@@ -14139,3 +14139,51 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      NOT A VERDICT YET. This is one half period. Arm H6 of item 67 had two good half periods and was lost at
      11.7 ms. The 25 ms gate E1 and H-kink are read when the run has ended; the rise of the curvature residual
      is the thing to watch.
+   - FINAL RESULT OF ITEMS 73 AND 75, THE 25 ms GATE (MEASURED 2026-12-26, FE host; the tables of the two items
+     hold `final73.txt` and `final75.txt`).
+     EXT2 (item 73): DIVERGED at step 3150 (22.2 ms). Kinetic-energy peaks 2.730, 2.828 e-9 J at 2.07, 6.55 ms,
+       then 245: E1 FAILS. max|U| 0.15, 0.28, 0.33, 0.44 m/s at 5, 6, 7, 8 ms. Negative log of 2026-12-26.
+     BASEhr (item 75): COMPLETED, 3544 steps. Peaks 3.003, 2.283, 1.829, 1.516, 1.239, 1.036 e-9 J; rate(1,3)
+       30.6 1/s, rate(1,last) 26.4 1/s (BASE 31.2 and 26.6); period from the peaks 8.08 ms (BASE 7.83, Lamb
+       8.23); largest max|U| 0.067 m/s, largest volume error 2.3e-3 (M3 holds). Budget of the five half periods
+       2.26 to 22.43 ms, 1/s: capillary + pressure +15.4 (grid-scale part +13.2), viscous +7.6 (dissipation of
+       the interface cells 1.2 to 1.5 per half period), convective +3.0. M1 stays FALSIFIED.
+     EXThr16 (item 75): E1 FAILS. DIVERGED at step 3349 (23.6 ms). Peaks 3.192, 3.076, 2.682 e-9 J at 2.17, 6.19,
+       10.49 ms (Lamb 3.181, 3.053, 2.930), then 3.261 at 14.7 ms and growth. rate(1,3) = 10.5 1/s. max|U| =
+       0.07 m/s to 8 ms, then 0.15, 0.10, 0.11, 0.17, 0.12, 0.20, 0.30, 0.39 at 9 to 16 ms and 0.94 at 18 ms. M2
+       was written to 7 ms and holds there; the growth starts at 9 ms. Largest volume error 2.4e-3 at 14 ms.
+       E0 holds to step 1800 (at most 12 band cells without a point) and fails from about step 2400. The
+       per-cell curvature residual is 0.014, 0.021, 0.042, 0.112, 0.187, 0.72 at 2.5, 5, 7.5, 10, 12.5, 17.5 ms
+       (BASEhr 0.046, 0.038, 0.048, 0.043, 0.044, 0.052): it rises from the first read-out, by about 2 times
+       per 2.5 ms. The roughness rises in ALL layers by the same factor (10 ms: L3 8.3, L2 7.1, L1 6.5, Im 4.7,
+       Ip 6.8, G1 6.4, G2 6.8 e-3 cells; BASEhr 0.5, 1.5, 1.7, 2.4, 2.3, 2.4, 1.9), so the pattern is the same
+       along the normal. The kink stays small (|J_P2| at most 0.04 to 17.5 ms). The run on 8 ranks agrees with
+       the run on 16 ranks in five digits to step 1704 (max|U| 0.16529 in both), growth included: the growth
+       is not a property of the decomposition. The 8-rank run was stopped by me at step 1761 (its mpirun, by id).
+     H-KINK IS NOT READ (E1 fails; the rule of item 73).
+   - ASSESSMENT OF ITEMS 72 TO 75 (2026-12-26).
+     MEASURED, three parts of the excess damping of the per-cell baseline (first half period, 1/s; Lamb 5.0):
+     the capillary sink 21.3, the viscous work of the interface cells 5.6, the convective work 5.4.
+     (1) The face mobility of the mean density with the matching cell velocity removes the parasitic velocity
+     of the gas and the excess of the interface cells (5.6 to 2.0), and a third of the convective part. It is
+     in the pressure equation of ours, of interFoam and of interFlow, and not in Basilisk.
+     (2) The velocity extension removes the capillary sink (grid-scale part +15.6 to -0.65 with (1); 88 % less
+     in the first 2 ms without (1)).
+     (3) With both, two half periods are at Lamb's level (peaks 3.19 and 3.08 against 3.18 and 3.05; 4.2 to
+     4.6 1/s), without terms that cancel, and with a volume error 5 times below the baseline until 8 ms.
+     (4) Every extension arm grows in the end: EXT from 2.5 ms, EXT2 from 5 ms, EXThr16 from 9 ms. With (1) the
+     growth is slower, and it is visible in the curvature residual from the first state. Its pattern is
+     constant along the normal and it does not depend on the decomposition.
+     HYPOTHESIS (not tested): the extension gives all cells on one normal the velocity of one interface
+     point, so a difference of that velocity between neighbouring interface points becomes a difference of
+     psi between neighbouring normals in the whole band; the 27-point fit of an interface cell reads these
+     band values, the curvature answers, the force changes the interface velocity, and the loop has a gain
+     above one for a grid-scale pattern along the interface. Nothing in the band restores such a pattern,
+     because the band values are not tied to the zero set.
+     WHAT IS NOT DECIDED: a remedy. Candidates, none tested: an interface velocity that is smooth along the
+     interface by construction (sampled from the heavy phase one to three cells inside and extrapolated
+     along the normal, a new traceSampler); a curvature that reads the zero set and not the band; a band
+     that is rebuilt from the zero set (a reinitialisation, which needs the supervisor's decision).
+     CLOSED (negative log): closestPointTrace with the per-cell curvature, with or without the face mobility
+     of the mean density, as it is; the mixed bands of EXT2 and EXT2b; the mobility alone as a cure of the
+     baseline.

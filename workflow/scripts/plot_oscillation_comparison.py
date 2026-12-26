@@ -50,8 +50,10 @@ A.plot(tb*1e3, m2b/m2b[0], color=C["cell"], lw=2, label="SLLS, per-cell curvatur
 if os.path.exists(os.path.join(dat, "osc_ve4BASEhr.csv")):
     tbh, ekbh, m2bh = cols(os.path.join(dat, "osc_ve4BASEhr.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")
     tx, ekx, m2x = cols(os.path.join(dat, "osc_ve4EXThr16.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")
+    kx = tx <= 16.5e-3                              # readable part; the arm grows from about 9 ms and DIVERGED at 23.6 ms (item 75)
+    tx, ekx, m2x = tx[kx], ekx[kx], m2x[kx]
     A.plot(tbh*1e3, m2bh/m2bh[0], color=C["fp"], lw=1.6, label="SLLS baseline + face mobility of the mean density")
-    A.plot(tx*1e3, m2x/m2x[0], color=C["ext"], lw=2.6, label="SLLS extension + that face mobility (to %.1f ms)" % (tx[-1]*1e3))
+    A.plot(tx*1e3, m2x/m2x[0], color=C["ext"], lw=2.6, label="SLLS extension + that face mobility (grows from 9 ms, diverged at 23.6 ms)")
 else:
     A.plot(te[ke]*1e3, m2e[ke]/m2e[0], color=C["ext"], lw=2, label="SLLS with velocity extension (read to 7 ms; lost later)")
 A.set_ylabel("mode amplitude a(t) / a(0)"); A.set_ylim(-1.05, 1.05)
