@@ -8,8 +8,16 @@
         rAU = 1.0/UEqn.A();
     }
 
-    // the face coefficient and, below, the cell velocity that belongs to it:
-    // family pressureFaceCoefficient (default: fvc::interpolate(rAU))
+    // The family pressureFaceCoefficient owns EVERY use of the face value of
+    // 1/A (supervisor, 2026-12-26: a coefficient that is exchanged is
+    // exchanged everywhere in the same way): rAUf of the force flux, of the
+    // pressure boundary condition and of the Laplacian (here), the coefficient
+    // of the time-derivative correction of the predicted flux (ddtCorr,
+    // below), the cell velocity of the corrector and of the two residual
+    // diagnostics (below), the cell force of the momentum predictor (UEqn.H)
+    // and the flux correction after a change of the mesh (correctPhi.H of
+    // this folder). Not owned: fvc::flux(HbyA), the linear interpolate of the
+    // predicted cell velocity, which holds no face value of 1/A.
     surfaceScalarField rAUf("rAUf", pFaceCoeff->rAUf(rAU()));
 
     // Diagnostic pressure-compatibility oracle (default OFF): replace the
@@ -46,7 +54,11 @@
     (
         "phiHbyA",
         fvc::flux(HbyA)
-      + MRF.zeroFilter(fvc::interpolate(rho*rAU())*fvc::ddtCorr(U, phi, Uf))
+      + MRF.zeroFilter
+        (
+            pFaceCoeff->ddtCorrCoeff(rho, rAU(), rAUf)
+           *fvc::ddtCorr(U, phi, Uf)
+        )
     );
     MRF.makeRelative(phiHbyA);
 
@@ -129,14 +141,14 @@
                 const volVectorField USigmaPredictor
                 (
                     "USigmaPredictor",
-                    rAU()*fvc::reconstruct(phig/rAUf)
+                    pFaceCoeff->cellVelocityCorrection(rAU(), rAUf, phig)
                 );
                 const volVectorField USigmaPressureResidual
                 (
                     "USigmaPressureResidual",
-                    rAU()*fvc::reconstruct
+                    pFaceCoeff->cellVelocityCorrection
                     (
-                        (phig - p_rghEqn.flux())/rAUf
+                        rAU(), rAUf, phig - p_rghEqn.flux()
                     )
                 );
 

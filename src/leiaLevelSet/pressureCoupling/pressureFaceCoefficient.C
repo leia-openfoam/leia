@@ -100,4 +100,27 @@ Foam::pressureFaceCoefficient::cellVelocityCorrection
     return rAU*fvc::reconstruct(faceFlux/rAUf);
 }
 
+
+Foam::tmp<Foam::surfaceScalarField>
+Foam::pressureFaceCoefficient::ddtCorrCoeff
+(
+    const volScalarField& rho,
+    const volScalarField& rAU,
+    const surfaceScalarField&
+) const
+{
+    return fvc::interpolate(rho*rAU);
+}
+
+
+Foam::tmp<Foam::volVectorField>
+Foam::pressureFaceCoefficient::cellForce
+(
+    const fvVectorMatrix&,
+    const surfaceScalarField& faceForce
+) const
+{
+    return fvc::reconstruct(faceForce);
+}
+
 // ************************************************************************* //

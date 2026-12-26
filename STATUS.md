@@ -14280,3 +14280,67 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      both arms (ddtCorr is a scheme choice, `ddtPhiCoeff`).
      The stationary droplet does not see this defect, as CLAUDE.md warns: a discretisation error of the form
      coefficient times displacement needs a gate with a displacement of order one.
+77. **The face coefficient is exchanged in every place that holds it: PRE-REGISTERED** (2026-12-26; supervisor, on
+   the failed gate P3 of item 76: "If you are exchanging this coefficient here, you have to make sure that
+   everywhere it is exchanged, also in Rhie Chow, everywhere in the code, in the same way.").
+   - I WAS WRONG IN ITEM 76 about the model `meanDensity`: it was not complete. The family owned rAUf of the
+     pressure equation and the cell velocity of the corrector only. AUDIT (every use of 1/A and of its face
+     value in `UEqn.H`, `pEqn.H`, the two solver mains and the files they include from interFoam):
+     | place | form in item 76 | owned by the family now |
+     |---|---|---|
+     | force flux phig, `constrainPressure`, Laplacian (`pEqn.H`) | model | `rAUf()` |
+     | cell velocity of the corrector (`pEqn.H`) | model | `cellVelocityCorrection()` |
+     | time-derivative correction of the predicted flux, `fvc::interpolate(rho*rAU) ddtCorr(U, phi, Uf)` (`pEqn.H`) | DEFAULT FORM | `ddtCorrCoeff()` |
+     | cell force of the momentum predictor, `fvc::reconstruct((G_f - snGrad(p))|S_f|)` (`UEqn.H`; `momentumPredictor yes` in the three droplet cases) | DEFAULT FORM | `cellForce()` |
+     | flux correction after a change of the mesh, `fvc::interpolate(rAU())` in `correctPhi.H` of interFoam (a dynamic mesh only: the translating droplet of P3) | DEFAULT FORM | `rAUf()`, in a `correctPhi.H` of the solver folder |
+     | residual diagnostics `USigmaPredictor`, `USigmaPressureResidual` (`pEqn.H`; the second one goes to the metrics CSV) | DEFAULT FORM | `cellVelocityCorrection()` |
+     NOT CHANGED, stated: (1) `fvc::flux(HbyA)`, the linear interpolate of the predicted cell velocity; it holds
+     no face value of 1/A, and Basilisk takes the same mean of the cell velocities. (2) `YoungLaplaceEqn.H`, the
+     start pressure, has the coefficient 1, which is the form of NO model (1/A does not exist before the first
+     momentum matrix); it gives the start value of p_rgh and the first predictor. (3)
+     `initCorrectPhi.H` of interFoam calls interFoam's own `correctPhi.H` with the uniform start value rAU = 1;
+     every model gives a uniform coefficient there. (4) The utility `leiaKineticEnergyBudget` forms the cell
+     powers P_press and P_sigma with `fvc::reconstruct` of the face forces, the cell force of the DEFAULT model.
+     For a run with `meanDensity` only its face-flux sums (the capillary sink and its grid-scale part of items
+     74 and 75) are valid; the cell sums and the residual are not. Owed: the utility calls the family.
+   - CONSEQUENCE FOR ITEM 76: its runs with `meanDensity` (STATm, TRANSmA, OSCm) and BASEhr, EXThr16 of item 75
+     measured the INCOMPLETE pairing. The numbers stand as measurements of that form. The verdict "the model
+     fails the translating droplet" holds for the incomplete form only.
+   - THE MODEL NOW (`meanDensity`, DERIVED): ddtCorrCoeff = rAUf linearInterpolate(rho), because A_f is the mean
+     of A and its time term 1.5 rho/deltaT then holds the mean of rho; cellForce = A reconstruct(rAUf (G_f -
+     snGrad(p))|S_f|), so that the predictor and the corrector give the cell the same mean of the face
+     accelerations. SIZES, DERIVED for this case (h = 7.5e-5 m, deltaT = 7.05e-6 s): the viscous part of A is
+     7 % of the time part in the gas and 0.5 % in the liquid, so rho/A is 0.62 to 0.66 in both forms and the
+     ddtCorr coefficient changes by a few percent. The predictor changes more: a gas cell next to the interface
+     got the acceleration (mean face force)/rho_gas from the default cell force and gets the mean of (face
+     force)/(mean density) now; the predicted velocity enters the corrector through the neighbour
+     coefficients of H (7 % of A in the gas).
+   - GATES, PRE-REGISTERED (FE host, a new tree `leia-amr-ve6` = this commit; 16 ranks; the runs of item 76 in
+     tree `leia-amr-ve5` are the comparison, which Q0 must justify).
+     Q0a (inert on a static mesh): the oscillating droplet with the default model, 142 steps, byte-identical
+        to ve5P0.
+     Q0b (inert on the adaptive mesh, the new `correctPhi.H`): the translating droplet with the default model,
+        END_TIME 0.001, byte-identical to the first rows of ve5TRANSb (timing columns skipped). If the rows
+        differ, the same run is repeated in the same tree to measure the repeatability of an adaptive run
+        before any statement.
+     Q1 (stationary droplet, 1000 steps, the criterion of P2): STATc with the complete model. PASS if max|U| is
+        at most 2 times that of ve5STATb at steps 200, 400, 600, 800, 1000 and step 1000 is at most 3 times
+        step 200.
+     Q2 (translating droplet, 2835 steps, the criterion of P3): TRANSc with the complete model. PASS if it
+        completes and its shape error (mean of the last 500 steps), its largest volume error, its centroid
+        error at the end and the mean of maxMagUPrime are each at most 1.2 times those of ve5TRANSb.
+        PREDICTION (HYPOTHESIS): the three places with the default form caused the failure of P3, and Q2
+        passes. FALSIFIED if a ratio stays above 1.2: then the complete model fails the translating droplet,
+        and the next test is the same pair on a uniform mesh. Reported next to it: kErrL2ForceFaces and
+        l2MagUPrime, and the same numbers of TRANSmA (the incomplete form).
+     Q3 (oscillating droplet, 25 ms): OSCc with the complete model. Reported: the energy peaks, rate(1,3),
+        rate(1,last), the period, the largest velocity and volume error, against BASE and OSCm. PREDICTION
+        (HYPOTHESIS): rate(1,3) stays between 29 and 32 1/s, because the capillary sink does not come from
+        this coefficient. A rate below 28 1/s is a finding: the predictor form was part of the damping.
+     CHECKS AGAINST A PASS OR A FAIL FOR THE WRONG REASON: every log has the line `Selecting
+     pressureFaceCoefficient meanDensity`; the CSV of TRANSc differs from that of TRANSmA and that of OSCc from
+     OSCm (otherwise the new functions were not called). ONE VARIABLE: the complete model changes three
+     places against item 76 in one step; these gates test the complete model, they do not say which place
+     moved a number.
+     OWED, UNCHANGED: the bit-identity run of the Eulerian solver (it shares `UEqn.H`, `pEqn.H` and now
+     `correctPhi.H`; it compiles); a case token; the method gates on Lichtenberg; a polyhedral mesh.

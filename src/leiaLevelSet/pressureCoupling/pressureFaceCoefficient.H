@@ -33,11 +33,21 @@ Description
     value of 1/A, A the diagonal coefficient of the momentum matrix (about
     1.5 rho/deltaT for the backward scheme). rAUf decides how much flux a
     force that the pressure does not balance makes, so it is the inertia of
-    the face. The family owns two things that must fit together:
+    the face. The family owns EVERY use of the face value of 1/A in the
+    solver, because they must fit together (supervisor, 2026-12-26):
 
         rAUf(rAU)                 the face coefficient from the cell field 1/A
+                                  (force flux, pressure boundary condition,
+                                  Laplacian, flux correction after a change
+                                  of the mesh)
         cellVelocityCorrection()  the cell velocity that belongs to the face
                                   flux correction rAUf (G_f - snGrad(p) |S_f|)
+                                  (corrector, residual diagnostics)
+        ddtCorrCoeff()            rho_f/A_f, the coefficient of the
+                                  time-derivative correction of the predicted
+                                  flux (the Rhie-Chow term of the old flux)
+        cellForce()               the cell force of the momentum predictor
+                                  that belongs to the face force
 
     This base class is the inert default, type interpolatedCellCoefficient,
     the form of interFoam and of the solver before item 76:
@@ -64,6 +74,7 @@ SourceFiles
 #include "fvMesh.H"
 #include "volFields.H"
 #include "surfaceFields.H"
+#include "fvMatrices.H"
 #include "autoPtr.H"
 #include "runTimeSelectionTables.H"
 
@@ -109,6 +120,27 @@ public:
         const volScalarField& rAU,
         const surfaceScalarField& rAUf,
         const surfaceScalarField& faceFlux
+    ) const;
+
+    //- The coefficient of the time-derivative correction of the predicted
+    //  flux, phiHbyA = flux(HbyA) + ddtCorrCoeff ddtCorr(U, phi, Uf). It is
+    //  rho_f/A_f of the face momentum equation: the face coefficient times
+    //  the face density of its time term. Default: fvc::interpolate(rho/A).
+    virtual tmp<surfaceScalarField> ddtCorrCoeff
+    (
+        const volScalarField& rho,
+        const volScalarField& rAU,
+        const surfaceScalarField& rAUf
+    ) const;
+
+    //- The cell force of the momentum predictor that belongs to the face
+    //  force faceForce = (G_f - snGrad(p)) |S_f|: the predictor must give
+    //  the cell the force that cellVelocityCorrection gives it in the
+    //  corrector, A U = H + cellForce. Default: fvc::reconstruct(faceForce).
+    virtual tmp<volVectorField> cellForce
+    (
+        const fvVectorMatrix& UEqn,
+        const surfaceScalarField& faceForce
     ) const;
 };
 

@@ -45,10 +45,24 @@ Description
     same faces. Where the force and the pressure gradient balance, the two
     forms give the same result.
 
-    The two functions belong together: this rAUf with the cell velocity of the
+    The functions belong together: this rAUf with the cell velocity of the
     default model DIVERGED at step 5 (item 75), because the gas cells answered
     a face residual with the coefficient of the gas while their fluxes
     answered with the coefficient of the mean density.
+
+    The same pairing in the other places that hold the face value of 1/A
+    (item 77, 2026-12-26; in item 76 they still had the default form):
+
+        ddtCorrCoeff = rAUf linearInterpolate(rho)
+                                        (the time-derivative correction of
+                                         the predicted flux; A_f is the mean
+                                         of A, so its time term holds the mean
+                                         of rho)
+        cellForce    = A reconstruct(rAUf (G_f - snGrad(p)) |S_f|)
+                                        (the momentum predictor)
+
+    and the solver calls rAUf() for the flux correction after a change of the
+    mesh and cellVelocityCorrection() for its residual diagnostics.
 
     MEASURED on the oscillating droplet, uniform N = 80 (item 75, as a
     diagnostic switch): the parasitic velocity of the gas falls 3 to 6 times,
@@ -92,6 +106,23 @@ public:
         const volScalarField& rAU,
         const surfaceScalarField& rAUf,
         const surfaceScalarField& faceFlux
+    ) const;
+
+    //- rAUf linearInterpolate(rho): the face density of the time term of
+    //  A_f = linearInterpolate(A) is the linear interpolate of rho
+    virtual tmp<surfaceScalarField> ddtCorrCoeff
+    (
+        const volScalarField& rho,
+        const volScalarField& rAU,
+        const surfaceScalarField& rAUf
+    ) const;
+
+    //- A reconstruct(rAUf faceForce): the predictor gives the cell the
+    //  mean of the face accelerations, as the corrector does
+    virtual tmp<volVectorField> cellForce
+    (
+        const fvVectorMatrix& UEqn,
+        const surfaceScalarField& faceForce
     ) const;
 };
 

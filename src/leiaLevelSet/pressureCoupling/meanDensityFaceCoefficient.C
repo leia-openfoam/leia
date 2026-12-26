@@ -72,4 +72,33 @@ Foam::meanDensityFaceCoefficient::cellVelocityCorrection
     return fvc::reconstruct(faceFlux);
 }
 
+
+Foam::tmp<Foam::surfaceScalarField>
+Foam::meanDensityFaceCoefficient::ddtCorrCoeff
+(
+    const volScalarField& rho,
+    const volScalarField&,
+    const surfaceScalarField& rAUf
+) const
+{
+    // rho_f/A_f with A_f = linearInterpolate(A): its time term holds the
+    // linear interpolate of rho
+    return rAUf*linearInterpolate(rho);
+}
+
+
+Foam::tmp<Foam::volVectorField>
+Foam::meanDensityFaceCoefficient::cellForce
+(
+    const fvVectorMatrix& UEqn,
+    const surfaceScalarField& faceForce
+) const
+{
+    // A U = H + A reconstruct(rAUf faceForce): the same cell velocity as
+    // cellVelocityCorrection gives in the corrector
+    const volScalarField A(UEqn.A());
+    const surfaceScalarField rAUf(this->rAUf(1.0/A));
+    return A*fvc::reconstruct(rAUf*faceForce);
+}
+
 // ************************************************************************* //

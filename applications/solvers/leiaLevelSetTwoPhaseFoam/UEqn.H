@@ -55,8 +55,12 @@
         (
             UEqn
          ==
-            fvc::reconstruct
+            // the cell force that belongs to the face force and to the
+            // face coefficient of the pressure equation: family
+            // pressureFaceCoefficient (default: fvc::reconstruct)
+            pFaceCoeff->cellForce
             (
+                UEqn,
                 GSigma
               - ghf*fvc::snGrad(rho)*mesh.magSf()
               - fvc::snGrad(p_rgh)*mesh.magSf()

@@ -63,3 +63,6 @@ Arm EXThr16 (velocity extension + face mobility of the mean density) FAILS the 2
 
 ### 2026-12-26 (item 76)
 The face coefficient of the pressure equation is a run-time selectable family `pressureFaceCoefficient` (library `libleiaPressureCoupling`; default = the interFoam form, inert: byte-identical). The model `meanDensity` (Basilisk's form, supervisor's decision in [[decision-log]]) passes the stationary droplet and reproduces the diagnostic of item 75 on the oscillating droplet, and FAILS the translating droplet (velocity disturbance 1.5 times, curvature error on the force faces 4.7 times the default); a line in [[negative-log]]. The cause is not known. [STATUS 11.49 item 76](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
+
+### 2026-12-26 (item 77)
+The model `meanDensity` of item 76 was incomplete: three places kept the default form of the coefficient (the Rhie-Chow time-derivative correction, the momentum predictor, the flux correction after a mesh change). The family `pressureFaceCoefficient` owns every use now (rule in [[decision-log]], retraction of the verdict in [[retraction-log]]); the gates Q0 to Q3 are pre-registered. [STATUS 11.49 item 77](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
