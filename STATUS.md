@@ -14465,3 +14465,20 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      0.020 for EH, and 0.30 for the baseline (its wrinkle value from sdBSW, N = 80). BH alone GROWS from 1.8 ms, as in item
      33: the Hessian at the interface point needs the extension, and the extension needs that Hessian. The baseline decays
      from both seeds, because its transport changes the gradient of psi in every step.
+   - FIRST HALF PERIOD OF hxOSC, PARTIAL, NO VERDICT ON THE RATE (MEASURED 2026-12-26, to 7.1 ms; the run goes on).
+     Kinetic-energy peaks 3.185 and 3.107 nJ (Lamb 3.181, 3.053; baseline 2.972, 2.192); volume error 2.0e-4 (baseline
+     2.5e-3). The curvature residual is FLAT: 0.012, 0.012, 0.015, 0.012, 0.014 at 2.5, 4, 5, 6, 7 ms (EXThr16: 0.014, 0.015, 0.021,
+     0.028, 0.036; baseline 0.070 to 0.097; `curvature_residual_history.py`). The position residual still rises: 0.6 to 2.3 e-3
+     cells (EXThr16 0.7 to 2.9, baseline 4.0 to 6.1).
+     Budget between the zero crossings 2.257 and 6.208 ms, 1/s: total 2.6; capillary + pressure -3.6; on the face flux the
+     grid-scale part +0.13 (baseline +15.6) and the smooth part -4.3; dissipation 5.4 (water 4.5, interface cells 0.56, air 0.33;
+     the two-fluid reference is 5.4); convective +1.9; residual of the budget -1.0 (the utility has the default cell force,
+     item 77, so only the face sums and the dissipation are exact here). Period +0.9 %.
+     MY PREDICTION OF 5 TO 10 1/s IS MISSED so far: the rate is BELOW Lamb's. T3 fails in this half period (3.6 against 2).
+     The defect has changed: the grid-scale sink is gone, and a smooth SOURCE of 4.3 1/s remains. The regression of the l = 2
+     moment gives cv = -3.35e-5 s with ca = 3.68: the curvature lags the shape by -cv/ca = 9.1e-6 s = 1.3 time steps, which
+     explains 2.5 of the 4.3 1/s (DERIVED: one step is worth 2.05 1/s).
+   - ARM hxDT2, PRE-REGISTERED (2026-12-26): hxOSC with half the time step to 6.5 ms (8 ranks). H-lag (HYPOTHESIS): the lag comes
+     from the time stepping. SUPPORTED if -cv/ca falls to 0.35 to 0.65 of its value and the smooth source falls by at least 1
+     1/s. FALSIFIED if -cv/ca stays within 15 %: the lag is then a property of the space discretization or of the extension.
+     The arms hxOSC5 (amplitude) and heOSC (face coefficient) read the same two numbers.
