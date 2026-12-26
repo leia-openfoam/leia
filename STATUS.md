@@ -14490,3 +14490,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      from the time stepping. SUPPORTED if -cv/ca falls to 0.35 to 0.65 of its value and the smooth source falls by at least 1
      1/s. FALSIFIED if -cv/ca stays within 15 %: the lag is then a property of the space discretization or of the extension.
      The arms hxOSC5 (amplitude) and heOSC (face coefficient) read the same two numbers.
+   - ARMS heTR AND hxTR, PRE-REGISTERED (2026-12-26): the translating droplet on the ADAPTIVE mesh (source case of P3, U = 0.05
+     m/s) with EH and with XH, no code change. The solver constructs the velocity extension after the initial adaptation and
+     again after every change of the mesh (`rebuildAfterMeshChange.H`), so its cell size is the finest one; the band of 6 cells
+     lies inside the finest cells (3 + 1 + 5 layers). CORRECTION of the plan and of item 76, which asked for a local cell size
+     first. First 600 steps (4.2 ms, one crossing of the lattice is 213 steps), 8 ranks, then 20 ms on 16 ranks for the arm
+     that passes. Read-out against ve5TRANSb, means over the steps 100 to 600: maxMagUPrime, kErrL2ForceFaces, the shape
+     error; the centroid and the volume error at step 600. PASS if each is at most 1.2 times the baseline.
+     PREDICTION (HYPOTHESIS): heTR passes, hxTR fails in maxMagUPrime, because the mean density failed there twice.
