@@ -16,6 +16,7 @@ haloLimited/haloLimitedStrategies.C
 haloLimited/haloLimited.C
 closestPointTrace/tracePointLocator.C
 closestPointTrace/interfaceCellQuadricLocator.C
+closestPointTrace/offInterfaceCellQuadricLocator.C
 closestPointTrace/tracePointSampler.C
 closestPointTrace/cellPointTraceSampler.C
 closestPointTrace/traceProjection.C

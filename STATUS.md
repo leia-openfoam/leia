@@ -13910,3 +13910,49 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      shows a grid-scale instability of the loop that does not need the oscillation; no growth points to the
      interaction with the moving interface. Before that: look at the fields (the supervisor asked for the
      animation of alpha and velocity of BASE and EXT, 2026-12-26).
+
+73. **The velocity extension off the interface only (arm EXT2): PRE-REGISTERED** (2026-12-26; supervisor: "yes,
+   pre-register and run that arm with a separate agent").
+   - WHAT THE FIELDS OF ITEM 72 SHOW (MEASURED 2026-12-26, the y-z plane of the cell layer i = 42, x/R = +0.19;
+     `workflow/scripts/field_slices_extract_factors.py` and `field_force_factors_analyse.py`; animations in the
+     git-ignored folder `studies/item72_fields`). The level-set line psi = 0 is smooth in BASE and in EXT. The
+     sum of |alpha_N - alpha_P| over the force faces is equal within 0.4 %. Until 2.5 ms the face curvature of
+     EXT is SMOOTHER than that of BASE (standard deviation of kappa_f R 0.013 to 0.016 against 0.060 to 0.071).
+     The first difference is in the PRESSURE of the gas: on the pure-gas faces (both cells alpha < 1e-6) next
+     to the lattice diagonals, one cell outside the interface, the largest |p_N - p_P| of EXT is 0.0053, 0.0149,
+     0.0325, 0.0592 Pa at 1.13, 1.98, 2.26, 2.54 ms (BASE: 0.0014, 0.0007, 0.0006, 0.0006). From 3.4 ms the
+     face curvature of EXT degrades at the diagonals only (kappa_f R to 3.2 at 3.95 ms; BASE at most 2.3). The
+     force error does not start the growth.
+   - HYPOTHESIS H-corner (not tested): the cells that hold the interface, above all the gas-side cells that the
+     interface cuts only at a corner (a small liquid fraction, at the lattice diagonals), move psi in EXT with
+     the velocity of an interface point, not with their own trace velocity, which is consistent with their
+     face fluxes. Their liquid fraction then changes differently from what their fluxes carry, and the
+     pressure accelerates the gas next to them.
+   - THE ARM. New strategy of the family `tracePointLocator`: `offInterfaceCellQuadric` (derived from
+     `interfaceCellQuadric`, no change of an existing class): after the search of the base class it takes the
+     interface cells (a sign change of psi against a face neighbour, processor faces included) out of the
+     band, so they keep the trace velocity of the solver. EXT2 = EXT of item 72 with `traceLocator { type
+     offInterfaceCellQuadric; }`. One change. Tree `leia-amr-ve2` (a new tree; the trees of item 72 stay).
+   - THE READ-OUT (written before the run).
+     C0 (the tree): the baseline without extension in tree ve2, 142 steps, has a solver CSV that is
+       byte-identical to the first 142 rows of veBASE (tree ve). If not, nothing is read.
+     E0 as in item 72: the band cells without a point at most 0.1 % of the band, no point lost.
+     G (the gas signal, the direct test): the largest |p_N - p_P| on the pure-gas faces of the plane i = 42 at
+       1.13, 1.98, 2.26, 2.54 ms (line "G" of `field_force_factors_analyse.py`). H-corner SUPPORTED if EXT2
+       has at most 0.005 Pa at all four times. FALSIFIED if EXT2 has 0.5 of EXT or more at 2.26 and at 2.54 ms
+       (0.016 and 0.030 Pa). Between: no verdict.
+     U: max|U| to 5 ms. SUPPORTED if at most 1.3 times BASE at 1, 2, 3, 4, 5 ms (BASE: 0.053, 0.063, 0.057,
+       0.059, 0.059 m/s). FALSIFIED if above 0.2 m/s before 5 ms.
+     E1 (the first gate, 25 ms): COMPLETED at 3544 steps, the kinetic-energy peaks fall, the largest max|U| at
+       most 2 times that of BASE (0.090 m/s), the largest volume error at most 2 times (2.5e-3).
+     K (the kink, reported without a prediction): J_P2 with the window 0.5 to 2.5 h at 2.5 ms against BASE
+       (-0.085) and EXT (+0.003), and the axis profile of `sl_psi_axis_profile.py` at 2.5 ms. The interface
+       cells move with their own velocity and the cells next to them with the velocity of the interface point,
+       so a difference of |grad psi| in the first layer is possible.
+     H-kink is read ONLY IF E1 PASSES (the lesson of item 72): supported if the per-cell curvature residual is
+       at most 0.5 of BASE at 2.5, 5, 7.5, 10 ms and rate(1,3) is at most 0.7 of BASE (31.2 1/s); falsified if
+       |J_P2| is at most 0.2 of BASE and (the residual is 0.8 of BASE or more at three of the four times, or
+       rate(1,3) is 0.9 of BASE or more).
+     How G could pass for the wrong reason: the interface cells are about 3700 of 28600 band cells, and they
+       are the cells that the curvature fit weights most. If K shows the kink of BASE again, EXT2 is close to
+       no extension, and a quiet gas says nothing about H-corner. K is therefore read together with G.
