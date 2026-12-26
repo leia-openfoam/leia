@@ -111,5 +111,6 @@ np.savez_compressed(out, t=np.array([r[0] for r in res]), umaxGlobal=np.array([r
                     lo=LO, hi=HI, kA=KA, iB=IB, n=n, h=0.006/n, **{nm: np.stack([r[1 + q] for r in res]) for q, nm in enumerate(names)})
 print("frames", len(res), "t", res[0][0], "to", res[-1][0], "->", out)
 for q in (0, 1, 16, 28, 36, len(res) - 1):
+    if q >= len(res): continue          # a short run has fewer frames
     c = res[q][11]
     print("check t=%.5f: y-faces that the zero set crosses %d, kappa_f R mean %.4f std %.4f, of them with kappa_f = 0: %d" % (res[q][0], c[0], c[1], c[2], c[3]))

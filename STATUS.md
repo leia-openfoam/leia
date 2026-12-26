@@ -13956,3 +13956,45 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      How G could pass for the wrong reason: the interface cells are about 3700 of 28600 band cells, and they
        are the cells that the curvature fit weights most. If K shows the kink of BASE again, EXT2 is close to
        no extension, and a quiet gas says nothing about H-corner. K is therefore read together with G.
+   - BUILD AND START (2026-12-26, FE host). Tree `leia-amr-ve2` = a copy of tree ve without studies, the sources
+     of commit 2f6f172b, Allwmake rc = 0; the library holds `offInterfaceCellQuadric`; the solver binary is
+     byte-identical (md5) to that of tree ve (its source did not change). The runs started after the build
+     ended. EXT2 on 16 ranks: 24900 band cells, 3720 to 3736 interface cells keep their own trace velocity.
+   - READ-OUTS WHILE EXT2 RUNS (MEASURED 2026-12-26; table
+     `docs/sl-amr/sl-amr-technical-report/data/tables/velocity_extension_off_interface_item73.txt`; the run
+     was at step 978 of 3544 when this was written; the 25 ms gate E1 is NOT read yet).
+     C0 PASSES: the 142 rows of the baseline of tree ve2 are byte-identical to veBASE.
+     E0 holds to step 800 (5.6 ms): at most 8 of 24900 band cells without a point (0.03 %), no point lost. It
+       is exceeded after that (0.18 % by step 900, 0.58 % by step 977). The read-outs at 2.5 and 5.0 ms are
+       inside E0; later states of this arm are not read for G, U and K.
+     G: the largest |p_N - p_P| on the pure-gas faces of the plane i = 42 is 0.0025, 0.0117, 0.0129, 0.0037 Pa
+       at 1.13, 1.98, 2.26, 2.54 ms (EXT: 0.0053, 0.0149, 0.0325, 0.0592; BASE: 0.0014, 0.0007, 0.0006,
+       0.0006). NO VERDICT AS WRITTEN: not supported (above 0.005 Pa at two of the four times), not falsified
+       (0.40 and 0.06 of EXT at 2.26 and 2.54 ms; the criterion needs 0.5 at both). After that the gas signal
+       of EXT2 is at the level of BASE: 0.0073, 0.0115, 0.0045, 0.0036 Pa at 3.39, 3.95, 4.51, 5.08 ms (BASE:
+       0.0040, 0.0079, 0.0029, 0.0048; EXT: 0.032, 0.129, 0.052, 0.061).
+     U: max|U| of EXT2 is 0.077, 0.083, 0.070, 0.065, 0.154 m/s at 1, 2, 3, 4, 5 ms and 0.276 m/s at 6 ms
+       (BASE: 0.053, 0.063, 0.057, 0.059, 0.059, 0.060; EXT: 0.089, 0.083, 0.175, 0.467, 0.406, 0.607). NOT
+       SUPPORTED (1.45, 1.32 and 2.6 times BASE at 1, 2 and 5 ms; the criterion is 1.3). Not falsified as
+       written (no value above 0.2 m/s before 5 ms). The growth of EXT at 3 and 4 ms is absent, and a growth
+       starts between 4 and 5 ms.
+     K: J_P2 (window 0.5 to 2.5 h) is -0.0087 at 2.5 ms and +0.0097 at 5.0 ms (BASE: -0.085 and -0.160): 0.10
+       and 0.06 of BASE. The mean gradient of the two sides drifts as in BASE (P0 inside -0.0125 and -0.0219,
+       outside +0.0046 and +0.0024; BASE: -0.0103 and -0.0140, +0.0043 and +0.0047). The axis profile has a
+       new irregularity AT the interface cells: on the equator axis at 2.5 ms the gradient per cell is 0.80,
+       0.94, 0.96, 1.00, 1.15, 1.22 from two cells inside to three cells outside (EXT: a straight line with
+       0.083 per cell), and at 5.0 ms 0.95, 0.97, 0.90, 1.13, 1.29, 1.30.
+     The per-cell curvature residual of EXT2 is 0.089 at 2.5 ms and 0.263 at 5.0 ms (BASE: 0.070 and 0.076;
+       EXT: 0.033 and 0.104). The roughness of the layers L1, Im, Ip, G1 is 6.2, 6.5, 5.1, 3.3 at 2.5 ms and
+       16.9, 17.0, 15.3, 9.6 at 5.0 ms (BASE: 1.7, 2.2, 3.1, 2.3 and 3.8, 5.0, 4.2, 3.9 e-3 cells).
+   - WHAT THE INTERIM READ-OUT SAYS (2026-12-26, before E1). MEASURED: with the interface cells on their own
+     trace velocity, the gas signal next to the diagonals and the growth of max|U| at 3 and 4 ms are much
+     smaller than in EXT, so the cells that hold the interface are where the first growth of EXT comes from.
+     That is in the direction of H-corner; the criterion G as written gives no verdict. MEASURED: EXT2 is a
+     worse arm than EXT at the interface itself. The interface cells and their neighbours now move with two
+     different velocities, the level set gets rough in the interface layers (3 to 4 times BASE at 5 ms), the
+     curvature residual is above BASE from 2.5 ms on, and max|U| grows from 5 ms. The 25 ms gate is open
+     (waiter `final73` on the FE host, result file `final73.txt` in its log folder).
+   - TWO SCRIPT DEFECTS FOUND AND FIXED during the read-out (no effect on a number above): the last check loop
+     of `field_slices_extract_factors.py` indexed a frame that a short run does not have (after the slice
+     file was written), and `gradient_jump_test.py` failed on the incomplete last CSV row of a running solver.

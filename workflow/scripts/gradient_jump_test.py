@@ -33,7 +33,9 @@ Z, Y, X = np.meshgrid(ax, ax, ax, indexing="ij")          # psi reshaped (k, j, 
 r = np.sqrt(X**2 + Y**2 + Z**2); ct = X/np.maximum(r, 1e-30)
 P2 = .5*(3*ct**2 - 1)
 for case in sys.argv[1:]:
-    rows = list(csv.DictReader(open(os.path.join(case, "leiaSemiLagrangianLevelSetTwoPhaseFoam.csv"))))
+    # a running solver leaves a last row that is not complete: skip it
+    rows = [x for x in csv.DictReader(open(os.path.join(case, "leiaSemiLagrangianLevelSetTwoPhaseFoam.csv")))
+            if x.get("TIME") not in (None, "") and x.get("m2CosCoefficient") not in (None, "")]
     tm = np.array([float(x["TIME"]) for x in rows]); m2 = np.array([float(x["m2CosCoefficient"]) for x in rows])
     m20 = m2[0]
     times = sorted([d for d in os.listdir(case) if d.replace(".", "").replace("e-", "").isdigit() and d != "0"],

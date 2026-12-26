@@ -1,0 +1,122 @@
+# The velocity extension off the interface only, arm EXT2 (STATUS 11.49 item 73, 2026-12-26, FE host, tree
+# leia-amr-ve2, uniform N = 80, 16 ranks). BASE and EXT are the arms of item 72 (tree leia-amr-ve). Read-outs WHILE
+# THE RUN COMPUTES: the session driver mid73.sh (the counters of the log, max|U| from the solver CSV,
+# field_slices_extract_factors.py + field_force_factors_analyse.py (lines G), sl_psi_defect_locate.py,
+# sl_psi_axis_profile.py, GJ_WINDOW=0.5,2.5 gradient_jump_test.py).
+
+== read-out 1, EXT2 at step 387 (the gradient_jump_test line of this read-out is missing: the script failed on the
+== incomplete last CSV row of the running solver; fixed, and J_P2 at 2.5 ms is in read-out 2)
+MID73 2026-12-26T10:23:37Z slices to 0.00262 s, psi times: 0.0024972682
+state: RUNNING steps=387 age=0 nprocs=16
+C0: the 142 rows of ve2BASE are BYTE-IDENTICAL to veBASE
+E0: 1159 advect calls, band cells 24832 to 25016, without a point max 8 (largest share 0.032 %), points not found by the sampler: sum 0
+off interface: 3736 interface cells
+U BASE   3544 steps; t(ms): max|U| (m/s) / |volume error|: 0.14:0.058/3.5e-06 0.5:0.0501/1.7e-05 1:0.053/3.6e-05 2:0.0633/3.3e-04 2.5:0.063/5.6e-04 3:0.0568/8.0e-04 4:0.0593/8.6e-04 5:0.0589/4.3e-04 6:0.0595/5.9e-04 7:0.0788/1.1e-03 8:0.0594/1.4e-03 9:0.0437/1.4e-03 10:0.0632/1.3e-03 12:0.0471/1.6e-03 15:0.0584/1.9e-03 20:0.0419/2.2e-03 25:0.0428/2.4e-03
+U EXT    2201 steps; t(ms): max|U| (m/s) / |volume error|: 0.14:0.0912/7.3e-07 0.5:0.0801/1.7e-05 1:0.089/7.4e-05 2:0.0828/1.3e-04 2.5:0.135/1.3e-04 3:0.175/1.8e-04 4:0.467/2.3e-04 5:0.406/8.3e-05 6:0.607/3.5e-04 7:1.19/7.1e-04 8:2.85/1.6e-05 9:4.54/1.1e-03 10:5.37/2.5e-03 12:12.7/3.1e-02 15:169/2.5e+00
+U EXT2    380 steps; t(ms): max|U| (m/s) / |volume error|: 0.14:0.0878/3.3e-06 0.5:0.0806/7.8e-06 1:0.0771/2.6e-05 2:0.0834/3.3e-04 2.5:0.0833/5.6e-04
+G BASE t=0.14 max|p_N - p_P| on the pure-gas faces = 0.0015 Pa
+G EXT t=0.14 max|p_N - p_P| on the pure-gas faces = 0.0019 Pa
+G EXT2 t=0.14 max|p_N - p_P| on the pure-gas faces = 0.0019 Pa
+G BASE t=1.13 max|p_N - p_P| on the pure-gas faces = 0.0014 Pa
+G EXT t=1.13 max|p_N - p_P| on the pure-gas faces = 0.0053 Pa
+G EXT2 t=1.13 max|p_N - p_P| on the pure-gas faces = 0.0025 Pa
+G BASE t=1.98 max|p_N - p_P| on the pure-gas faces = 0.0007 Pa
+G EXT t=1.98 max|p_N - p_P| on the pure-gas faces = 0.0149 Pa
+G EXT2 t=1.98 max|p_N - p_P| on the pure-gas faces = 0.0117 Pa
+G BASE t=2.26 max|p_N - p_P| on the pure-gas faces = 0.0006 Pa
+G EXT t=2.26 max|p_N - p_P| on the pure-gas faces = 0.0325 Pa
+G EXT2 t=2.26 max|p_N - p_P| on the pure-gas faces = 0.0129 Pa
+G BASE t=2.54 max|p_N - p_P| on the pure-gas faces = 0.0006 Pa
+G EXT t=2.54 max|p_N - p_P| on the pure-gas faces = 0.0592 Pa
+G EXT2 t=2.54 max|p_N - p_P| on the pure-gas faces = 0.0037 Pa
+G BASE t=3.39 max|p_N - p_P| on the pure-gas faces = 0.0040 Pa
+G EXT t=3.39 max|p_N - p_P| on the pure-gas faces = 0.0317 Pa
+G BASE t=3.95 max|p_N - p_P| on the pure-gas faces = 0.0079 Pa
+G EXT t=3.95 max|p_N - p_P| on the pure-gas faces = 0.1291 Pa
+G BASE t=4.51 max|p_N - p_P| on the pure-gas faces = 0.0029 Pa
+G EXT t=4.51 max|p_N - p_P| on the pure-gas faces = 0.0520 Pa
+G BASE t=5.08 max|p_N - p_P| on the pure-gas faces = 0.0048 Pa
+G EXT t=5.08 max|p_N - p_P| on the pure-gas faces = 0.0613 Pa
+G BASE t=6.21 max|p_N - p_P| on the pure-gas faces = 0.0012 Pa
+G EXT t=6.21 max|p_N - p_P| on the pure-gas faces = 0.2020 Pa
+86
+        ~~~^^^
+ROUGH 2.4973 2.911 3.222 6.239 6.482 5.115 3.252 2.069 2.494
+KRES 2.4973 percell 0.0892 0.0848 0.315 0.184 0.130 0.163 0.209 n 2704
+t=0 axis x interface at 1.0980 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.589 -4:0.651 -3:0.713 -2:0.775 -1:0.837 +0:0.899 +1:0.961 +2:1.023 +3:1.085 +4:1.147 +5:1.209 +6:1.271 +7:1.333 +8:1.395
+t=0 axis y interface at 0.9517 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.619 -4:0.701 -3:0.784 -2:0.866 -1:0.949 +0:1.031 +1:1.114 +2:1.196 +3:1.279 +4:1.361 +5:1.444 +6:1.526 +7:1.609 +8:1.691
+t=0.0024972682 axis x interface at 0.9827 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.761 -4:0.695 -3:0.658 -2:0.753 -1:0.822 +0:0.847 +1:0.932 +2:1.019 +3:1.043 +4:1.113 +5:1.133 +6:1.004 +7:0.804 +8:0.958
+t=0.0024972682 axis y interface at 1.0092 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.459 -4:0.623 -3:0.721 -2:0.800 -1:0.941 +0:0.960 +1:0.995 +2:1.149 +3:1.220 +4:1.306 +5:1.339 +6:1.654 +7:1.891 +8:1.809
+  File "/leia/leia-amr-ve2/workflow/scripts/gradient_jump_test.py", line 37, in <module>
+    tm = np.array([float(x["TIME"]) for x in rows]); m2 = np.array([float(x["m2CosCoefficient"]) for x in rows])
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+MID73 DONE
+
+== read-out 2, EXT2 at step 893
+MID73 2026-12-26T10:36:00Z slices to 0.00515 s, psi times: 0.0024972682 0.0050015909
+state: RUNNING steps=893 age=0 nprocs=16
+C0: the 142 rows of ve2BASE are BYTE-IDENTICAL to veBASE
+E0: 2676 advect calls, band cells 24802 to 25042, without a point max 44 (largest share 0.176 %), points not found by the sampler: sum 0
+off interface: 3704 interface cells
+U BASE   3544 steps; t(ms): max|U| (m/s) / |volume error|: 0.14:0.058/3.5e-06 0.5:0.0501/1.7e-05 1:0.053/3.6e-05 2:0.0633/3.3e-04 2.5:0.063/5.6e-04 3:0.0568/8.0e-04 4:0.0593/8.6e-04 5:0.0589/4.3e-04 6:0.0595/5.9e-04 7:0.0788/1.1e-03 8:0.0594/1.4e-03 9:0.0437/1.4e-03 10:0.0632/1.3e-03 12:0.0471/1.6e-03 15:0.0584/1.9e-03 20:0.0419/2.2e-03 25:0.0428/2.4e-03
+U EXT    2201 steps; t(ms): max|U| (m/s) / |volume error|: 0.14:0.0912/7.3e-07 0.5:0.0801/1.7e-05 1:0.089/7.4e-05 2:0.0828/1.3e-04 2.5:0.135/1.3e-04 3:0.175/1.8e-04 4:0.467/2.3e-04 5:0.406/8.3e-05 6:0.607/3.5e-04 7:1.19/7.1e-04 8:2.85/1.6e-05 9:4.54/1.1e-03 10:5.37/2.5e-03 12:12.7/3.1e-02 15:169/2.5e+00
+U EXT2    891 steps; t(ms): max|U| (m/s) / |volume error|: 0.14:0.0878/3.3e-06 0.5:0.0806/7.8e-06 1:0.0771/2.6e-05 2:0.0834/3.3e-04 2.5:0.0833/5.6e-04 3:0.0704/4.5e-04 4:0.0652/6.1e-05 5:0.154/1.0e-03 6:0.276/2.6e-03
+G BASE t=0.14 max|p_N - p_P| on the pure-gas faces = 0.0015 Pa
+G EXT t=0.14 max|p_N - p_P| on the pure-gas faces = 0.0019 Pa
+G EXT2 t=0.14 max|p_N - p_P| on the pure-gas faces = 0.0019 Pa
+G BASE t=1.13 max|p_N - p_P| on the pure-gas faces = 0.0014 Pa
+G EXT t=1.13 max|p_N - p_P| on the pure-gas faces = 0.0053 Pa
+G EXT2 t=1.13 max|p_N - p_P| on the pure-gas faces = 0.0025 Pa
+G BASE t=1.98 max|p_N - p_P| on the pure-gas faces = 0.0007 Pa
+G EXT t=1.98 max|p_N - p_P| on the pure-gas faces = 0.0149 Pa
+G EXT2 t=1.98 max|p_N - p_P| on the pure-gas faces = 0.0117 Pa
+G BASE t=2.26 max|p_N - p_P| on the pure-gas faces = 0.0006 Pa
+G EXT t=2.26 max|p_N - p_P| on the pure-gas faces = 0.0325 Pa
+G EXT2 t=2.26 max|p_N - p_P| on the pure-gas faces = 0.0129 Pa
+G BASE t=2.54 max|p_N - p_P| on the pure-gas faces = 0.0006 Pa
+G EXT t=2.54 max|p_N - p_P| on the pure-gas faces = 0.0592 Pa
+G EXT2 t=2.54 max|p_N - p_P| on the pure-gas faces = 0.0037 Pa
+G BASE t=3.39 max|p_N - p_P| on the pure-gas faces = 0.0040 Pa
+G EXT t=3.39 max|p_N - p_P| on the pure-gas faces = 0.0317 Pa
+G EXT2 t=3.39 max|p_N - p_P| on the pure-gas faces = 0.0073 Pa
+G BASE t=3.95 max|p_N - p_P| on the pure-gas faces = 0.0079 Pa
+G EXT t=3.95 max|p_N - p_P| on the pure-gas faces = 0.1291 Pa
+G EXT2 t=3.95 max|p_N - p_P| on the pure-gas faces = 0.0115 Pa
+G BASE t=4.51 max|p_N - p_P| on the pure-gas faces = 0.0029 Pa
+G EXT t=4.51 max|p_N - p_P| on the pure-gas faces = 0.0520 Pa
+G EXT2 t=4.51 max|p_N - p_P| on the pure-gas faces = 0.0045 Pa
+G BASE t=5.08 max|p_N - p_P| on the pure-gas faces = 0.0048 Pa
+G EXT t=5.08 max|p_N - p_P| on the pure-gas faces = 0.0613 Pa
+G EXT2 t=5.08 max|p_N - p_P| on the pure-gas faces = 0.0036 Pa
+G BASE t=6.21 max|p_N - p_P| on the pure-gas faces = 0.0012 Pa
+G EXT t=6.21 max|p_N - p_P| on the pure-gas faces = 0.2020 Pa
+98
+check t=0.00508: y-faces that the zero set crosses 1088, kappa_f R mean 2.0292 std 0.1330, of them with kappa_f = 0: 0
+check t=0.00508: y-faces that the zero set crosses 1088, kappa_f R mean 2.0292 std 0.1330, of them with kappa_f = 0: 0
+ROUGH 2.4973 2.911 3.222 6.239 6.482 5.115 3.252 2.069 2.494
+KRES 2.4973 percell 0.0892 0.0848 0.315 0.184 0.130 0.163 0.209 n 2704
+ROUGH 5.0016 5.272 7.408 16.934 16.989 15.343 9.557 5.551 13.481
+KRES 5.0016 percell 0.2632 0.2619 0.316 0.085 0.045 0.132 0.421 n 2716
+t=0 axis x interface at 1.0980 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.589 -4:0.651 -3:0.713 -2:0.775 -1:0.837 +0:0.899 +1:0.961 +2:1.023 +3:1.085 +4:1.147 +5:1.209 +6:1.271 +7:1.333 +8:1.395
+t=0 axis y interface at 0.9517 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.619 -4:0.701 -3:0.784 -2:0.866 -1:0.949 +0:1.031 +1:1.114 +2:1.196 +3:1.279 +4:1.361 +5:1.444 +6:1.526 +7:1.609 +8:1.691
+t=0.0024972682 axis x interface at 0.9827 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.761 -4:0.695 -3:0.658 -2:0.753 -1:0.822 +0:0.847 +1:0.932 +2:1.019 +3:1.043 +4:1.113 +5:1.133 +6:1.004 +7:0.804 +8:0.958
+t=0.0024972682 axis y interface at 1.0092 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.459 -4:0.623 -3:0.721 -2:0.800 -1:0.941 +0:0.960 +1:0.995 +2:1.149 +3:1.220 +4:1.306 +5:1.339 +6:1.654 +7:1.891 +8:1.809
+t=0.0050015909 axis x interface at 0.9386 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.844 -4:0.661 -3:0.680 -2:0.850 -1:0.860 +0:0.819 +1:0.972 +2:1.055 +3:1.067 +4:1.122 +5:1.096 +6:0.852 +7:0.735 +8:1.044
+t=0.0050015909 axis y interface at 1.0172 mm |dpsi/dn| by cell offset from the last liquid cell: -5:0.608 -4:0.714 -3:0.792 -2:0.947 -1:0.965 +0:0.901 +1:1.132 +2:1.286 +3:1.298 +4:1.317 +5:1.616 +6:1.675 +7:1.652 +8:1.932
+== ve2EXT2
+t=0  J_P2=+0.0000   | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.0087   | | P0 in=-0.0125 out=+0.0046
+t=0.0050015909  J_P2=+0.0097   | | P0 in=-0.0219 out=+0.0024
+MID73 DONE
+
+== the band cells without a point per 300 advect calls (3 calls per step), EXT2 to step 977
+calls to 300 (step 100): max 0 (0.000 %)
+calls to 600 (step 200): max 2 (0.008 %)
+calls to 900 (step 300): max 8 (0.032 %)
+calls to 1200 (step 400): max 4 (0.016 %)
+calls to 1500 (step 500): max 8 (0.032 %)
+calls to 1800 (step 600): max 0 (0.000 %)
+calls to 2100 (step 700): max 4 (0.016 %)
+calls to 2400 (step 800): max 4 (0.016 %)
+calls to 2700 (step 900): max 44 (0.177 %)
+calls to 2933 (step 977): max 144 (0.580 %)
