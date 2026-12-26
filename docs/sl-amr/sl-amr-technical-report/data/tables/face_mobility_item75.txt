@@ -1,0 +1,105 @@
+# The face mobility of the pressure equation (STATUS 11.49 item 75, 2026-12-26, FE host, tree leia-amr-ve4,
+# uniform N = 80). BASEhr = baseline + harmonic scheme for interpolate((1|A(U))) + the diagnostic switch
+# LEIA_DIAGNOSTIC_FACE_MOBILITY_RECONSTRUCT; EXThr16 = the same with velocityExtension closestPointTrace (16 ranks).
+# Outputs: ke_split_eval.py on keBudget_item75.csv (window to 7.1 ms), then sl_psi_defect_locate.py and
+# GJ_WINDOW=0.5,2.5 gradient_jump_test.py at 2.5, 5.0, 7.5 ms, then the run log of the session.
+
+==================== keb75_ve4BASEhr.log
+== ve4BASEhr: 29 times, t = 0.00225742 ... 0.0062079 s; R = 9.985709e-04 m, omega0 = 764.86 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 4.0e-09; max|P_sigma,interp - P_sigma|/max|P_sigma| = 0.0e+00; u2/(R deps/dt) = 1.057
+   mode: omega_m = 779.29 rad/s (period 8.063 ms, -1.85 % against omega0), gamma_m = 35.18 1/s; eps(first) = -0.0027
+   zero crossings of eps at t (ms): 2.257 6.208; E_k there (1e-9 J): 2.9726 2.2512
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 35.18 1/s; sum of the rates -dE_k/(4 int E_k dt) = 33.74 1/s
+   dM = -7.2140e-10 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = -4.6217e-10 J  (+0.641 of dM, rate  +21.62 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = -4.4809e-10 J  (+0.621 of dM, rate  +20.96 1/s)
+   (ii) cell velocity minus face flux     = -1.4085e-11 J  (+0.020 of dM, rate   +0.66 1/s)
+   (i) smooth curvature l <= 4            = -1.3396e-10 J  (+0.186 of dM, rate   +6.27 1/s)
+   (i) rest of the curvature              = -3.1412e-10 J  (+0.435 of dM, rate  +14.69 1/s)
+   W_visc                                 = -1.6099e-10 J  (+0.223 of dM, rate   +7.53 1/s)
+   W_conv                                 = -7.6696e-11 J  (+0.106 of dM, rate   +3.59 1/s)
+   W_mass                                 = -2.4900e-12 J  (+0.003 of dM, rate   +0.12 1/s)
+   residual dM - sum                      = -1.9049e-11 J  (+0.026 of dM, rate   +0.89 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W  +5.49  I  +1.18  A1  +0.15  A2  +0.11   all  +6.93 1/s
+     -U.V_h(U) (viscous work)   W  +5.42  I  +1.97  A1  +0.10  A2  +0.04   all  +7.53 1/s
+     kinetic energy share       W  0.824  I  0.174  A1  0.001  A2  0.001
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        1.353    +7.53  +3.59  +20.96  +0.66    +1.18  +5.49  +0.15
+   curvature response: k0 R = 1.9954 (2), ca = 4.0693 (4), caa = -7.35, cv = +1.136e-04 s, rms of the fit 7.82e-04; kRms R = 0.030
+   predicted from the curvature: period -0.86 % against omega0 (measured -1.85 %); damping omega0^2 cv/8 = +8.31 1/s; gamma_m - omega0^2 cv/8 = 26.87 1/s
+KEB75 ve4BASEhr DONE 2026-12-26T11:20:48Z
+
+==================== keb75_ve4EXThr16.log
+== ve4EXThr16: 29 times, t = 0.00225742 ... 0.0062079 s; R = 9.982567e-04 m, omega0 = 765.22 rad/s
+   checks: |W_press,face|/|W_sigma,face| = 1.2e-07; max|P_sigma,interp - P_sigma|/max|P_sigma| = 0.0e+00; u2/(R deps/dt) = 1.069
+   mode: omega_m = 761.15 rad/s (period 8.255 ms, +0.54 % against omega0), gamma_m = 4.19 1/s; eps(first) = -0.0043
+   zero crossings of eps at t (ms): 2.257 6.208; E_k there (1e-9 J): 3.1783 3.0749
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 4.19 1/s; sum of the rates -dE_k/(4 int E_k dt) = 4.19 1/s
+   dM = -1.0344e-10 J; dE_s = +0.0000e+00 J (zero by the window)
+   W_cap + W_press (cell velocity)        = +6.5164e-11 J  (-0.630 of dM, rate   -2.64 1/s)
+   (i)  W_sigma,face + dE_s (face flux)   = +8.9210e-11 J  (-0.862 of dM, rate   -3.61 1/s)
+   (ii) cell velocity minus face flux     = -2.4046e-11 J  (+0.232 of dM, rate   +0.97 1/s)
+   (i) smooth curvature l <= 4            = +7.3254e-11 J  (-0.708 of dM, rate   -2.96 1/s)
+   (i) rest of the curvature              = +1.5956e-11 J  (-0.154 of dM, rate   -0.65 1/s)
+   W_visc                                 = -1.4834e-10 J  (+1.434 of dM, rate   +6.00 1/s)
+   W_conv                                 = -5.9729e-11 J  (+0.577 of dM, rate   +2.42 1/s)
+   W_mass                                 = +1.2229e-12 J  (-0.012 of dM, rate   -0.05 1/s)
+   residual dM - sum                      = +3.8245e-11 J  (-0.370 of dM, rate   -1.55 1/s)
+   by region (W water, I interface cells, A1 air within 1.3 R, A2 air beyond), rates = int/(4 int E_k dt):
+     dissipation 2 mu D:D       W  +4.54  I  +0.75  A1  +0.18  A2  +0.14   all  +5.62 1/s
+     -U.V_h(U) (viscous work)   W  +2.35  I  +3.40  A1  +0.21  A2  +0.05   all  +6.00 1/s
+     kinetic energy share       W  0.818  I  0.180  A1  0.001  A2  0.001
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        1.564    +6.00  +2.42   -3.61  +0.97    +0.75  +4.54  +0.18
+   curvature response: k0 R = 1.9887 (2), ca = 3.6394 (4), caa = -9.29, cv = -1.410e-05 s, rms of the fit 9.40e-04; kRms R = 0.013
+   predicted from the curvature: period +4.84 % against omega0 (measured +0.54 %); damping omega0^2 cv/8 = -1.03 1/s; gamma_m - omega0^2 cv/8 = 5.22 1/s
+KEB75 ve4EXThr16 DONE 2026-12-26T11:46:56Z
+
+==================== mid75.txt
+MID75 2026-12-26T11:47:24Z times: 0.0024972682 0.0050015909 0.0074988591
+== ve4BASEhr: RUNNING steps=2433 age=0 nprocs=16
+ROUGH 2.4973 0.161 0.422 1.081 1.024 1.187 1.128 0.825 0.384
+KRES 2.4973 percell 0.0456 0.0453 0.228 0.318 0.156 0.131 0.167 n 2736
+ROUGH 5.0016 0.272 0.943 1.119 2.605 1.849 2.145 1.136 0.509
+KRES 5.0016 percell 0.0383 0.0376 0.202 0.186 0.083 0.367 0.163 n 2768
+ROUGH 7.4989 0.540 0.951 1.668 1.981 2.110 1.501 1.413 0.383
+KRES 7.4989 percell 0.0475 0.0472 0.147 0.186 0.158 0.150 0.359 n 2688
+== ve4EXThr16: RUNNING steps=1130 age=0 nprocs=16
+ROUGH 2.4973 1.141 0.863 0.810 0.802 0.756 0.806 0.895 1.935
+KRES 2.4973 percell 0.0140 0.0132 0.161 0.094 0.118 0.400 0.226 n 2768
+ROUGH 5.0016 2.665 1.620 1.307 1.066 1.003 1.153 2.625 25.582
+KRES 5.0016 percell 0.0210 0.0204 0.278 0.114 0.156 0.198 0.253 n 2724
+ROUGH 7.4989 2.367 2.433 2.064 1.830 1.949 2.459 3.568 9.846
+KRES 7.4989 percell 0.0420 0.0419 0.231 0.162 0.184 0.149 0.274 n 2668
+== ve4BASEhr
+t=0  J_P2=+0.0000   | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=-0.0624   | | P0 in=-0.0097 out=+0.0053
+t=0.0050015909  J_P2=-0.0641   | | P0 in=-0.0132 out=-0.0014
+t=0.0074988591  J_P2=+0.0562   | | P0 in=-0.0056 out=+0.0140
+== ve4EXThr16
+t=0  J_P2=+0.0000   | | P0 in=+0.0000 out=+0.0000
+t=0.0024972682  J_P2=+0.0002   | | P0 in=+0.0011 out=+0.0001
+t=0.0050015909  J_P2=+0.0181   | | P0 in=-0.0008 out=-0.0036
+t=0.0074988591  J_P2=+0.0102   | | P0 in=+0.0006 out=+0.0003
+MID75 DONE
+
+==================== run75.log
+ve3PROBE START 2026-12-26T10:43:57Z tree leia-amr-ve3 cores 40-47 np 8: export KE_FIELDS=1; export KE_EXTRA=psi; export RAUF_SCHEME=bogusScheme; export END_TIME=0.00003;
+ve3PROBE RUN DONE 2026-12-26T10:44:06Z DIVERGED steps=1 age=0 nprocs=8
+PROBE DONE 2026-12-26T10:44:06Z
+ve3EXTh START 2026-12-26T10:44:06Z tree leia-amr-ve3 cores 0-15 np 16: export KE_FIELDS=1; export KE_EXTRA=psi; export RAUF_SCHEME=harmonic; export VEL_EXT=closestPointTrace;
+ve3BASEh START 2026-12-26T10:44:06Z tree leia-amr-ve3 cores 80-95 np 16: export KE_FIELDS=1; export KE_EXTRA=psi; export RAUF_SCHEME=harmonic;
+ve3BASEh RUN DONE 2026-12-26T10:44:31Z DIVERGED steps=5 age=0 nprocs=16
+ve3EXTh RUN DONE 2026-12-26T10:44:36Z DIVERGED steps=5 age=0 nprocs=16
+GO75 DONE 2026-12-26T10:44:36Z
+ve4BASEhr START 2026-12-26T10:48:43Z tree leia-amr-ve4 cores 0-15 np 16: export KE_FIELDS=1; export KE_EXTRA=psi; export LEIA_DIAGNOSTIC_FACE_MOBILITY_RECONSTRUCT=1; export RAUF_SCHEME=harmonic;
+ve4C1 START 2026-12-26T10:48:43Z tree leia-amr-ve4 cores 80-95 np 16: export KE_FIELDS=1; export KE_EXTRA=psi; export END_TIME=0.001;
+ve4C1 RUN DONE 2026-12-26T10:51:59Z COMPLETED steps=142 age=0 nprocs=16
+C1: the 142 rows of ve4C1 are byte-identical to veBASE
+ve4BASEr START 2026-12-26T10:51:59Z tree leia-amr-ve4 cores 80-95 np 16: export KE_FIELDS=1; export KE_EXTRA=psi; export LEIA_DIAGNOSTIC_FACE_MOBILITY_RECONSTRUCT=1;
+ve4EXThr START 2026-12-26T10:52:48Z tree leia-amr-ve4 cores 40-47 np 8: export KE_FIELDS=1; export KE_EXTRA=psi; export LEIA_DIAGNOSTIC_FACE_MOBILITY_RECONSTRUCT=1; export RAUF_SCHEME=harmonic; export VEL_EXT=closestPointTrace;
+ve4BASEr stopped by me (mpirun pid 2688942) at RUNNING steps=768 age=1 nprocs=16, to give its cores to EXThr on 16 ranks
+ve4BASEr RUN DONE 2026-12-26T11:10:38Z RUNNING steps=769 age=0 nprocs=16
+ve4EXThr16 START 2026-12-26T11:10:52Z tree leia-amr-ve4 cores 80-95 np 16: export KE_FIELDS=1; export KE_EXTRA=psi; export LEIA_DIAGNOSTIC_FACE_MOBILITY_RECONSTRUCT=1; export RAUF_SCHEME=harmonic; export VEL_EXT=closestPointTrace;
+

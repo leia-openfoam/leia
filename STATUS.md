@@ -14105,3 +14105,37 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the period and the largest max|U|; if BASEr alone moves rate(1,3) by more than 3 1/s, the verdict of
      BASEhr is read against BASEr, not against BASE. A divergence of BASEr or BASEhr in the first 100 steps
      means that this pairing is not a usable instrument either, and H-mobility stays untested.
+   - RESULT OF THE CORRECTED ARMS, first states (MEASURED 2026-12-26, FE host, tree `leia-amr-ve4`; table
+     `docs/sl-amr/sl-amr-technical-report/data/tables/face_mobility_item75.txt`; EXThr16 still runs).
+     C1 PASSES: with the switch off the 142 rows of the baseline are byte-identical to veBASE.
+     BASEr (switch on, linear scheme): the kinetic energy at 0.49 ms is 0.539e-9 J against 0.385e-9 J of BASE,
+       the first peak 2.908e-9 J at 1.96 ms (BASE 2.972 at 2.10 ms). The reconstruction with the linear,
+       gas-dominated face mobility changes the mode; it is not a usable form. Stopped by me at step 768 (its
+       mpirun, by id) to give its cores to EXThr16.
+     BASEhr (switch on, harmonic scheme; runs to 25 ms): the parasitic gas velocity is gone. max|U| = 0.009 m/s
+       at step 20 (BASE 0.058; the mode itself has about 0.006 there) and 0.018 at the turning point 3.95 ms
+       (BASE 0.059). Peaks 3.003, 2.283, 1.829, 1.516 e-9 J; rate(1,3) = 30.6 1/s (BASE 31.2). M1: H-MOBILITY IS
+       FALSIFIED as a main cause of the damping of the baseline (28 1/s or more). Budget of the first half
+       period (BASE in brackets), 1/s: total 35.2 (38.2); capillary + pressure +21.6 (+21.3), of it the
+       grid-scale part +14.7 (+15.6) and the smooth part +6.3 (+1.7); viscous 7.5 (11.1) with the interface
+       cells at 2.0 (5.6); convective 3.6 (5.4); dissipation of the interface cells 1.2 (4.4). Curvature
+       response ca = 4.07 (4.42; theory 4), grid-scale rms 0.030 (0.044). Period from the peaks 8.04 ms (7.83;
+       Lamb 8.23). The heavier face mobility removes the excess of the viscous work in the interface cells and
+       a third of the convective work; the capillary sink stays.
+     EXThr on 8 ranks and EXThr16 on 16 ranks agree in all printed digits to 2.96 ms (max|U| and E_k).
+     EXThr16 (extension + harmonic + switch), to 7.7 ms: kinetic-energy peaks 3.192e-9 J at 2.17 ms and
+       3.076e-9 J at 6.19 ms. Lamb: 3.181 at 2.06 ms and 3.053 at 6.17 ms. Rate between the peaks 4.6 1/s;
+       between the zero crossings 2.257 and 6.208 ms 4.2 1/s (Lamb 5.0; Basilisk 4.3, relayed). Budget of that
+       half period, 1/s: capillary + pressure -2.6 (smooth part -3.0, grid-scale part -0.65, cell minus face
+       +1.0); viscous work +6.0 (dissipation: water 4.5, interface cells 0.75, air 0.3); convective +2.4. No
+       large terms cancel (EXT of item 72 had -43, +32, +18). max|U| = 0.051, 0.067, 0.063, 0.036, 0.051, 0.069,
+       0.063 m/s at 1 to 7 ms: M2 SUPPORTED to 7 ms (EXT: 0.47 at 4 ms). Largest volume error 4.3e-4 (BASE
+       2.3e-3). E0 holds: at most 8 band cells without a point, no point lost, 3342 advect calls. The kink
+       J_P2 (window 0.5 to 2.5 h) is +0.0002, +0.018, +0.010 at 2.5, 5.0, 7.5 ms (BASEhr -0.062, -0.064, +0.056).
+       The per-cell curvature residual is 0.014, 0.021, 0.042 (BASE 0.070, 0.076, 0.100; BASEhr 0.046, 0.038,
+       0.048): 0.20, 0.28, 0.42 of BASE, and RISING. The layer roughness rises too (interface layers 0.8, 1.0,
+       1.9 e-3 cells at the three times). The stiffness of the curvature moment is ca = 3.64 (theory 4), 9 %
+       low; the measured period is +0.5 % against Lamb.
+     NOT A VERDICT YET. This is one half period. Arm H6 of item 67 had two good half periods and was lost at
+     11.7 ms. The 25 ms gate E1 and H-kink are read when the run has ended; the rise of the curvature residual
+     is the thing to watch.
