@@ -1,0 +1,4 @@
+X1|1|D_N64_co0.2_K_np1:roundKCXL/a2/D_N64_co0.2_KCXL:1:-:std:- D_N64_co0.2_F_np1:roundKCXL/a2/D_N64_co0.2_KCXL:1:cellCut=fan:std:-
+X2|1|D_N64_K_np1:roundKCXL/a2/D_N64_KCXL:1:-:std:- D_N64_F_np1:roundKCXL/a2/D_N64_KCXL:1:cellCut=fan:std:-
+X3|2|D_N64_co0.2_K_np2:roundKCXL/a2/D_N64_co0.2_KCXL:2:-:std:- D_N64_co0.2_F_np2:roundKCXL/a2/D_N64_co0.2_KCXL:2:cellCut=fan:std:- D_N64_K_np2:roundKCXL/a2/D_N64_KCXL:2:-:std:- D_N64_F_np2:roundKCXL/a2/D_N64_KCXL:2:cellCut=fan:std:-
+X4|4|D_N64_co0.2_K_np4:roundKCXL/a2/D_N64_co0.2_KCXL:4:-:std:- D_N64_co0.2_F_np4:roundKCXL/a2/D_N64_co0.2_KCXL:4:cellCut=fan:std:- D_N64_K_np4:roundKCXL/a2/D_N64_KCXL:4:-:std:- D_N64_F_np4:roundKCXL/a2/D_N64_KCXL:4:cellCut=fan:std:-
