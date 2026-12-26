@@ -14355,6 +14355,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | 20 | 0.0041 / 0.0096 / 0.0097 | 0.40 / 1.60 / 1.59 |
      | 100 | 0.0648 / 0.1026 / 0.1032 | 2.82 / 9.17 / 9.24 |
      | 190 | 0.0024 / 0.0070 / 0.0070 | 1.69 / 9.41 / 9.59 |
+   - RESULT Q1 (MEASURED 2026-12-26, STATc, COMPLETED 1000 steps): PASSES. max|U| of the complete model is 2.94e-8,
+     2.02e-8, 2.45e-8, 2.47e-8, 2.17e-8 m/s at steps 200 to 1000 against 3.98e-8, 3.91e-8, 2.56e-8, 2.21e-8, 2.10e-8 of
+     STATb: the largest ratio is 1.12 (step 800), and step 1000 against step 200 is 0.74.
 78. **Small seeds on the sphere at rest: PRE-REGISTERED** (2026-12-26; stages 0 and 1 of
    `docs/sl-amr/plan-overdamping.md`; the supervisor decided D1 and D2 of that plan and left stages 0 to 2 to me).
    - STEP S0.2 OF THE PLAN IS NOT RUN, because it cannot discriminate. MEASURED with the exact test of
