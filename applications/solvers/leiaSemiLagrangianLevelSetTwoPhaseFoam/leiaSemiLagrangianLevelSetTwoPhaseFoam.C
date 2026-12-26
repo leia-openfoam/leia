@@ -77,6 +77,7 @@ Description
 #include "slAdvection.H"
 #include "slAdvectionRecorder.H"   // diagnostic, inert unless levelSet.recordAdvection (item 43)
 #include "velocityExtension.H"
+#include "pressureFaceCoefficient.H"
 // Dynamic mesh (AMR): the band of finest cells, the transfer of psi, and the exact
 // start profile of the initial adaptation.
 #include "slMeshTransfer.H"
@@ -154,6 +155,7 @@ int main(int argc, char *argv[])
     #include "createSLFields.H"
     #include "createFields.H"
     #include "createTransportFields.H"
+    #include "createPressureFaceCoefficient.H"
     #include "createDynamicMeshFields.H"
     #include "initCorrectPhi.H"
     #include "createUfIfPresent.H"

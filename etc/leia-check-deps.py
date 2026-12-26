@@ -20,6 +20,7 @@ LIB = {   # part directory -> library
     "advection": "leiaAdvection", "gradientControl": "leiaGradientControl",
     "davof": "leiaDavof",
     "davofInterface": "leiaDavofInterface",
+    "pressureCoupling": "leiaPressureCoupling",
 }
 LINKS = {  # library -> the leia libraries in its LIB_LIBS (libleiaCore is implicit)
     "leiaCore": set(), "leiaGradientControl": set(),
@@ -29,6 +30,7 @@ LINKS = {  # library -> the leia libraries in its LIB_LIBS (libleiaCore is impli
     "leiaAdvection": {"leiaSdplsSource", "leiaSemiLagrangian", "leiaVelocityExtension"},
     "leiaDavof": set(),
     "leiaDavofInterface": set(),
+    "leiaPressureCoupling": set(),
 }
 
 def part_of(path):

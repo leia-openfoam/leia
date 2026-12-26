@@ -46,6 +46,7 @@ EXE_LIBS = \
     -lleiaRedistancer \
     -lleiaVolumeCorrection \
     -lleiaVelocityExtension \
+    -lleiaPressureCoupling \
     -lleiaSemiLagrangian \
     -lleiaGradientControl \
     -lleiaCore \

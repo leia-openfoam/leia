@@ -1,0 +1,9 @@
+/* libleiaPressureCoupling -- the face coefficient of the pressure equation of the two-phase
+   solvers (family pressureFaceCoefficient). Links libleiaCore; every solver that includes
+   leiaLevelSetTwoPhaseFoam/pEqn.H links it (docs/plan-library-split-and-build-policy.md, WP3). */
+
+pressureFaceCoefficient.C
+
+leiaStamp_leiaPressureCoupling.C
+
+LIB = $(FOAM_USER_LIBBIN)/libleiaPressureCoupling

@@ -61,6 +61,7 @@ for entry in \
     leiaVolumeCorrection:src/leiaLevelSet/volumeCorrection \
     leiaSurfaceTension:src/leiaLevelSet/surfaceTensionForce \
     leiaAdvection:src/leiaLevelSet/advection \
+    leiaPressureCoupling:src/leiaLevelSet/pressureCoupling \
     leiaDavof:src/leiaLevelSet/davof \
     leiaDavofInterface:src/leiaLevelSet/davofInterface
 do

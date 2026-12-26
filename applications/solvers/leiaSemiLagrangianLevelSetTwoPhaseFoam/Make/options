@@ -43,6 +43,7 @@ EXE_LIBS = \
     -L$(FOAM_USER_LIBBIN) \
     -lleiaSemiLagrangian \
     -lleiaVelocityExtension \
+    -lleiaPressureCoupling \
     -lleiaSdplsSource \
     -lleiaSurfaceTension \
     -lleiaRedistancer \

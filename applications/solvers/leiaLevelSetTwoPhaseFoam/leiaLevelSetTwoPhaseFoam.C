@@ -65,6 +65,7 @@ Description
 #include "narrowBand.H"
 #include "volumeCorrection.H"
 #include "velocityExtension.H"
+#include "pressureFaceCoefficient.H"
 // Production curvature: the SL reconstruction machinery reused READ-ONLY as a
 // spatial kappa evaluator (see reconstructedCurvatureFields.H).
 #include "slReconstruction.H"
@@ -107,6 +108,7 @@ int main(int argc, char *argv[])
     // reassigned only on a dynamic mesh refinement), so a moving interface
     // carried the initial density and viscosity fields.
     #include "createMassFluxFields.H"
+    #include "createPressureFaceCoefficient.H"
 
     // PIMPLE.psiOuterCorrectors (default no): rebuild the interface -- band,
     // phase indicator, mixture, face density -- on EVERY outer corrector from
