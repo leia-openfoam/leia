@@ -1,6 +1,7 @@
 # Research plan: Lamb's decay rate for the oscillating droplet
 
-Date: 2026-12-26. Branch: `feature/slls-amr`. Status: PROPOSED. The supervisor decides.
+Date: 2026-12-26. Branch: `feature/slls-amr`. Status: stages 0 to 2 (arm A) started 2026-12-26;
+D1 and D2 are decided (section 6). The other stages wait for the supervisor.
 Numbers: `STATUS.md` 11.49, the item is given in brackets. Entry point for the code and the scripts:
 `docs/sl-amr/handover-overdamping.md`. Marks: MEASURED, DERIVED, HYPOTHESIS.
 Case: water in air, R = 1 mm, l = 2, 10 % amplitude, uniform N = 80 (R/h = 13.3), time step 7.05e-6 s.
@@ -230,9 +231,10 @@ Two known errors, to be treated before the coupled run:
 
 - **D1, the convection scheme.** Decided: Gauss upwind stays. MEASURED: it takes 2.4 to 4.7 1/s at 10 % and N = 80. DERIVED: this
   work is quadratic in the velocity times h, so its rate falls with the amplitude and with h. With upwind, the comparison with
-  Lamb's linear theory is fair at small amplitude, or with refinement. Stage 5 measures it. If the floor remains, the choice
-  is: state it in the pre-print, or open the scheme for every case.
-- **D2, arm B of Stage 2** as an instrument, and later possibly as a method.
+  Lamb's linear theory is fair at small amplitude, or with refinement. Stage 5 measures it.
+  DECIDED 2026-12-26 (supervisor): the comparison with Lamb at small amplitude and under refinement is accepted.
+- **D2, arm B of Stage 2.** DECIDED 2026-12-26 (supervisor): "We should not do reinitialisation as a method, we can use it only
+  as an investigative tool to learn what is going on." Arm B is an instrument and never a candidate.
 - **D3, the order** of arm A and Stage 3.
 
 ## 7. Acceptance
