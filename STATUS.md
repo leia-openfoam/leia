@@ -14507,6 +14507,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      heOSC (no mean density): FALSIFIED as a remedy: rate(1,3) 21.6 1/s, max|U| 0.21 m/s, residual 0.028 to 0.073. So the mean density
      is NEEDED with the extension. I stop heOSC at about 13 ms (its mpirun, by id); its verdict of T2 is final.
      So XH is the best arm of the campaign and NOT yet a remedy: a slow growth remains.
+   - FINAL RESULT OF hxOSC (MEASURED 2026-12-27, COMPLETED 3544 steps, 25 ms; table `hessian_at_interface_point_item80.txt`). It is
+     the first arm with the velocity extension that completes the 25 ms.
+     | | XH | baseline | Lamb |
+     |---|---|---|---|
+     | peaks, nJ | 3.185, 3.107, 2.826, 2.770, 2.301, 2.261 | 2.972, 2.192, 1.806, 1.557, 1.239, 1.049 | 3.181, 3.053, 2.930, 2.811, 2.698, 2.589 |
+     | rate(1,3), rate(1,6), 1/s | 7.1, 8.2 | 31.2, 26.6 | 5.0 |
+     | period, ms | 8.39 (+2.0 %) | 7.83 (-4.9 %) | 8.23 |
+     | largest volume error | 2.4e-3 | 2.5e-3 | 0 |
+     T2 holds as predicted (5 to 10 1/s). T1 FAILS (curvature residual 0.045 and 0.066 at 22.5 and 24.5 ms). T4: the volume passes, the
+     period FAILS. T3 FAILS: capillary work on the face flux per half period -4.2, +1.3, -4.0, -12.4, -5.8 1/s; dissipation and
+     convection are regular in the periods 1, 3 and 5 (viscous 5.3 to 6.1, convective 1.8 to 2.1) and jump to 16.1 and 8.7 in the
+     fourth. SO THE RATE NEAR LAMB IS IN PART A CANCELLATION and not yet a result.
+     THE PLACE OF THE BURST (MEASURED): the fourth half period holds a velocity burst of 0.20 m/s at 17.4 ms. At 16.4 ms the fastest
+     cells are 20 CUT cells with a liquid fraction of 0.06 at the two POLES (x/R = +-1.09, y, z/R = 0.11 to 0.19, mirror images), when
+     the drop is longest and the interface at the pole is parallel to the cell faces. The same cells have 0.08 m/s at 9.0 ms. From
+     16.8 ms the gas next to them follows. The curvature falls back to its parent class in up to 36 cells from 14 to 19 ms.
+     HYPOTHESIS H-pole: a flat patch of the interface in a layer of nearly empty cells triggers the burst.
+   - heTR (translating, adaptive, no mean density, 600 steps COMPLETED): means over the steps 100 to 600 against the default:
+     maxMagUPrime 1.17, curvature error on the force faces 0.56, shape 0.96; at step 600 the centroid 1.21 and the volume error 3.6
+     times (one instant; the largest value over the window is 5.5e-5 against 5.7e-5). FAILS AS WRITTEN on two instants.
 81. **What drives the slow growth that remains: PRE-REGISTERED** (2026-12-27).
    - A STATIC IDEA FALSIFIED BEFORE ANY CODE (MEASURED, `curvature_linear_response.py`, kinds hcg and hcp): the gradient at the
      interface point interpolated from the same eight fits, or the point moved onto the zero set of the interpolated quadrics. The
