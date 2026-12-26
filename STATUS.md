@@ -14452,3 +14452,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      this amplitude. FALSIFIED as a remedy above 15 1/s (half of the baseline). T3: the budget on the face flux: the capillary
      sink within 2 1/s of zero in each half period, so that a good rate does not come from cancellation. T4: period
      within 1 % of 8.232 ms, volume error at most 2.5e-3. T5 (hxSTAT): the criterion of P2 of item 76.
+   - RESULT OF THE REMAINING SEED TESTS OF ITEM 79 (MEASURED 2026-12-26, 48^3 box, 600 steps, all COMPLETED). E in J.
+     | arm | seed | largest E | E at 2.96 ms | lambda of K, 1/s | lambda of sqrt(E), 1/s |
+     |---|---|---|---|---|---|
+     | XH | wrinkle | 5.2e-13 | 1.4e-14 | -510 | -415 |
+     | EH | wrinkle | 4.1e-13 | 2.0e-15 | -457 | -356 |
+     | X | wrinkle | 5.8e-13 | 5.9e-14 | -320 | -3 (the largest velocity rises from 1.8 to 3 ms) |
+     | M (mean density only) | gauge | 1.5e-13 | 8.2e-15 | -488 | -337 |
+     | B (baseline) | gauge | 1.0e-13 | 7.7e-15 | -409 | -315 |
+     | BH (baseline with the Hessian at the interface point) | gauge | 6.0e-15 | 1.8e-15 | +111 | +300 |
+     A real wrinkle DECAYS with XH and EH. The gauge response G (largest E, gauge over wrinkle seed; exact 0) is 0.011 for XH,
+     0.020 for EH, and 0.30 for the baseline (its wrinkle value from sdBSW, N = 80). BH alone GROWS from 1.8 ms, as in item
+     33: the Hessian at the interface point needs the extension, and the extension needs that Hessian. The baseline decays
+     from both seeds, because its transport changes the gradient of psi in every step.
