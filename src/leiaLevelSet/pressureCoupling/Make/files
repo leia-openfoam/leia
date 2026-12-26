@@ -3,6 +3,7 @@
    leiaLevelSetTwoPhaseFoam/pEqn.H links it (docs/plan-library-split-and-build-policy.md, WP3). */
 
 pressureFaceCoefficient.C
+meanDensityFaceCoefficient.C
 
 leiaStamp_leiaPressureCoupling.C
 

@@ -14187,3 +14187,45 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      CLOSED (negative log): closestPointTrace with the per-cell curvature, with or without the face mobility
      of the mean density, as it is; the mixed bands of EXT2 and EXT2b; the mobility alone as a cure of the
      baseline.
+
+76. **The face coefficient of the pressure equation as a model, Basilisk's form: PRE-REGISTERED** (2026-12-26;
+   supervisor, after the comparison of a sharp face density with Basilisk's: "Then do what Basilisk does").
+   - THE CODE. A new run-time selectable family `pressureFaceCoefficient` (library `libleiaPressureCoupling`,
+     `src/leiaLevelSet/pressureCoupling/`; the tenth library of `src/leiaLevelSet`). It owns the face coefficient
+     rAUf of the pressure equation and the cell velocity that belongs to it. Composition root
+     `createPressureFaceCoefficient.H`, called in `leiaLevelSetTwoPhaseFoam/pEqn.H`, which the Eulerian and the
+     semi-Lagrangian two-phase solver share. Commit 6f220a85: the family with the base class as the inert
+     default, type `interpolatedCellCoefficient` (rAUf = fvc::interpolate(1/A), U = HbyA + (1/A) reconstruct(...),
+     the form of interFoam). The next commit: the model `meanDensity` (rAUf = 1/linearInterpolate(A), U = HbyA +
+     reconstruct(rAUf (G_f - snGrad(p)|S_f|)); on a uniform mesh the density of the mean volume fraction, the
+     form of Basilisk's alpha_f and of its centred gradient). The diagnostic switch of item 75 is removed.
+     Selection: `levelSet { pressureFaceCoefficient { type meanDensity; } }`; driver switch P_FACE_COEFF.
+   - WHAT ITEM 75 MEASURED FOR THIS FORM (as the diagnostic): on the oscillating droplet it removes the parasitic
+     velocity of the gas and the excess viscous work of the interface cells; it does not change the capillary
+     sink or the damping rate of the per-cell baseline (30.6 against 31.2 1/s). It is not a remedy of the
+     over-damping alone. This item makes it a selectable model and starts its gates; the default of every
+     case stays `interpolatedCellCoefficient`.
+   - GATES, PRE-REGISTERED (FE host, tree `leia-amr-ve5` = the commit of this pre-registration; uniform N = 80
+     unless stated, 16 ranks).
+     P0 (the family is inert): the baseline with the default model over 142 steps (END_TIME 0.001) is
+        byte-identical to veBASE of tree `leia-amr-ve` (the solver before the family).
+     P1 (the model is the diagnostic of item 75): the baseline with `meanDensity` over 142 steps against the
+        first 142 rows of ve4BASEhr: every column within 1e-8 relative (`compare_metrics_csv.py --tol 1e-8`).
+        The two differ in the weights only (linear here, the scheme `harmonic` = reverseLinear there), which
+        are equal on a uniform mesh up to round-off. If P1 holds, the 25 ms result of BASEhr (item 75) is the
+        result of the model on the oscillating droplet, and that run is not repeated.
+     P2 (stationary droplet: the sphere of the same case, AXES (0.001 0.001 0.001), 1000 steps = 7.05 ms):
+        STATb with the default model, STATm with `meanDensity`. PASS if max|U| of STATm is at most 2 times
+        max|U| of STATb at steps 200, 400, 600, 800, 1000, and its value at step 1000 is at most 3 times its
+        value at step 200 (no growth). Reported: l2 of the velocity, the pressure-jump error, the volume error.
+        FAIL closes the model for promotion until the cause is known.
+     P3 (translating droplet: a copy of the rendered case `qvDropTransN80Cell`, adaptive mesh with the finest
+        level 80, U = 0.05 m/s, 2835 steps = 20 ms): TRANSb and TRANSm. PASS if TRANSm completes and its
+        shape error (zeroSetRadialL2, mean over the last 500 steps), its largest volume error, its centroid
+        error at the end and the mean of maxMagUPrime are each at most 1.2 times those of TRANSb. This case
+        ran in the workflow before; with this driver it may fail to start (blastAMR libraries, the mesh
+        preparation). A failure to start is a LAUNCH FAILURE and is reported as such; P3 is then owed.
+     NOT RUN HERE, OWED BEFORE ANY CHANGE OF A DEFAULT: the bit-identity run of the Eulerian solver
+     `leiaLevelSetTwoPhaseFoam` with the default model (it shares pEqn.H; it compiles); a token for the model
+     in the case templates; the 2D and 3D method gates on Lichtenberg with the model as a candidate; a mesh
+     with refinement levels and a polyhedral mesh, where the linear weights are not 1/2.

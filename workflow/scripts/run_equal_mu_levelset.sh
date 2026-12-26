@@ -51,6 +51,10 @@ if [ -n "${VEL_EXT:-}" ]; then    # item 72: the velocity extension of the trace
     done
     echo "velocity extension: $(foamDictionary -entry levelSet.velocityExtension -value system/fvSolution | tr -s ' \n' ' ')"
 fi
+if [ -n "${P_FACE_COEFF:-}" ]; then  # item 76: the model of the family pressureFaceCoefficient
+    foamDictionary -entry levelSet.pressureFaceCoefficient -set "{ type $P_FACE_COEFF; }" system/fvSolution > /dev/null
+    echo "pressureFaceCoefficient: $(foamDictionary -entry levelSet.pressureFaceCoefficient.type -value system/fvSolution)"
+fi
 if [ -n "${RAUF_SCHEME:-}" ]; then  # item 75: the interpolation of 1/A to the faces in the pressure equation
     foamDictionary -entry interpolationSchemes -set "{ default linear; interpolate((1|A(U))) $RAUF_SCHEME; interpolate(rAU) $RAUF_SCHEME; }" system/fvSchemes > /dev/null
     echo "interpolationSchemes: $(foamDictionary -entry interpolationSchemes -value system/fvSchemes | tr -s ' \n' ' ')"
@@ -69,6 +73,8 @@ fi
 # advect call at the interface point of each band cell); VEL_EXT_LOCATOR, VEL_EXT_SAMPLER, VEL_EXT_PROJECTION set
 # the types of its three strategy families (keys traceLocator, traceSampler, traceProjection; defaults
 # interfaceCellQuadric, cellPoint, normalSpeed).
+# item 76 (2026-12-26): P_FACE_COEFF sets levelSet.pressureFaceCoefficient.type (meanDensity: the face coefficient
+# of the pressure equation from the mean of A, with the cell velocity that belongs to it; the form of Basilisk).
 # item 75 (2026-12-26): RAUF_SCHEME sets the interpolation scheme of 1/A(U) to the faces (fvSchemes,
 # interpolate((1|A(U)))); harmonic gives the face mobility of the arithmetic mean of A, linear is the default.
 # item 68 (2026-12-25): RECORD=1 keeps the advection recorder on (the trace velocities of every step, for
