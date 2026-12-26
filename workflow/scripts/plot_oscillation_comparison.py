@@ -47,7 +47,13 @@ A.plot(t*1e3, -np.exp(-4.3*t), color=C["bas"], lw=1.4, ls=(0, (5, 3)))
 A.plot(th*1e3, m2h/m2h[0], color=C["hf"], lw=2, label="interFlow, plicRDF + height function (12.8 1/s)")
 A.plot(tr*1e3, m2r/m2r[0], color=C["rdf"], lw=2, label="interFlow, plicRDF + RDF curvature (20.7 1/s)")
 A.plot(tb*1e3, m2b/m2b[0], color=C["cell"], lw=2, label="SLLS, per-cell curvature, baseline (26.9 1/s)")
-A.plot(te[ke]*1e3, m2e[ke]/m2e[0], color=C["ext"], lw=2, label="SLLS with velocity extension (read to 7 ms; lost later)")
+if os.path.exists(os.path.join(dat, "osc_ve4BASEhr.csv")):
+    tbh, ekbh, m2bh = cols(os.path.join(dat, "osc_ve4BASEhr.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")
+    tx, ekx, m2x = cols(os.path.join(dat, "osc_ve4EXThr16.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")
+    A.plot(tbh*1e3, m2bh/m2bh[0], color=C["fp"], lw=1.6, label="SLLS baseline + face mobility of the mean density")
+    A.plot(tx*1e3, m2x/m2x[0], color=C["ext"], lw=2.6, label="SLLS extension + that face mobility (to %.1f ms)" % (tx[-1]*1e3))
+else:
+    A.plot(te[ke]*1e3, m2e[ke]/m2e[0], color=C["ext"], lw=2, label="SLLS with velocity extension (read to 7 ms; lost later)")
 A.set_ylabel("mode amplitude a(t) / a(0)"); A.set_ylim(-1.05, 1.05)
 fig.legend(*A.get_legend_handles_labels(), loc="upper left", bbox_to_anchor=(0.06, 0.955), fontsize=9.5, frameon=False, ncol=2)
 fig.suptitle("Oscillating water droplet in air: R = 1 mm, 10 % initial amplitude, uniform N = 80 (R/h = 13.3); the same case in every run", fontsize=11.5, x=0.01, ha="left", color=INK)
@@ -56,11 +62,15 @@ B.plot(t*1e3, dEs*np.exp(-2*beta*t)*np.sin(om*t)**2*1e9, color=C["lamb"], lw=1.6
 B.plot(thk*1e3, ekh*1e9, color=C["hf"], lw=2, label="interFlow HF")
 B.plot(trk*1e3, ekr*1e9, color=C["rdf"], lw=2, label="interFlow RDF")
 B.plot(tb*1e3, ekb*1e9, color=C["cell"], lw=2, label="SLLS baseline")
-B.plot(te[ke]*1e3, eke[ke]*1e9, color=C["ext"], lw=2, label="SLLS extension")
+if os.path.exists(os.path.join(dat, "osc_ve4BASEhr.csv")):
+    B.plot(tbh*1e3, ekbh*1e9, color=C["fp"], lw=1.6)
+    B.plot(tx*1e3, ekx*1e9, color=C["ext"], lw=2.6)
+else:
+    B.plot(te[ke]*1e3, eke[ke]*1e9, color=C["ext"], lw=2, label="SLLS extension")
 B.set_ylabel("kinetic energy (nJ)"); B.set_xlabel("time (ms)"); B.set_xlim(0, 25); B.set_ylim(0, 3.5)
 B.grid(axis="y", color=GRID, lw=0.6); A.grid(axis="y", color=GRID, lw=0.6)
 B.text(0.995, 0.96, "Lamb: excess surface energy of the initial spheroid (3.25 nJ) x exp(-2 beta t) sin^2(omega t)", transform=B.transAxes, ha="right", va="top", fontsize=9, color=INK2)
-fig.tight_layout(rect=(0, 0, 1, 0.86))
+fig.tight_layout(rect=(0, 0, 1, 0.84))
 fig.savefig(os.path.join(out, "oscillation_our_case_N80.png"), dpi=140)
 # the kinetic-energy peaks, for the text
 def peaks(tt, ee, W):
