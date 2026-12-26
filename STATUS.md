@@ -13998,3 +13998,88 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - TWO SCRIPT DEFECTS FOUND AND FIXED during the read-out (no effect on a number above): the last check loop
      of `field_slices_extract_factors.py` indexed a frame that a short run does not have (after the slice
      file was written), and `gradient_jump_test.py` failed on the incomplete last CSV row of a running solver.
+
+74. **The oscillating droplet against Lamb, interFlow and Basilisk; the budget of the arms of item 72; arm EXT2b:
+   MEASURED 2026-12-26** (supervisor: "how come we are not getting at least close to interFlow results with
+   plicRDF? ... can we plot against the analytical solution, interFlow and basilisk the two oscillation plots?" and
+   "work independently for the next 3 hours ... try to get to the bottom of this").
+   - THE COMPARISON (figures of the session, git-ignored: `studies/item74_overdamping_comparison/` of the main
+     checkout; script `workflow/scripts/plot_oscillation_comparison.py`). Our case, uniform N = 80, R/h = 13.3,
+     rates from the record (items 46, 49, 50): Lamb 5.0 1/s; Basilisk 4.3 (relayed, no time series here);
+     interFlow plicRDF with the height function 12.8; interFlow plicRDF with the RDF curvature 20.7; per cell
+     26.9. The per-cell run has 1.3 times the rate of interFlow RDF on the same case; interFlow has 4.1 times
+     Lamb. The published benchmark curves (water-air, doi:10.48328/tudatalib-989) show Basilisk on Lamb at
+     R/h = 10 and 20 and interFlow above it at R/h = 10 (item 55). The gap is between both OpenFOAM solvers and
+     Basilisk. Lamb for the kinetic energy: the excess surface energy of the initial spheroid, 3.247e-9 J,
+     times exp(-2 beta t) sin^2(omega t); peaks 3.181, 3.053, 2.930 e-9 J at 2.06, 6.17, 10.29 ms. Measured
+     peaks: baseline 2.972, 2.192, 1.806; interFlow height function 3.068, 2.711, 2.463; interFlow RDF 2.736,
+     2.365, 2.110; EXT of item 72 3.123, 2.953 (then lost).
+   - THE BUDGET OF BASE AND EXT OF ITEM 72 (leiaKineticEnergyBudget -tmax 0.0071, `ke_split_eval.py`, first half
+     period between the zero crossings; rates in 1/s; in the table `velocity_extension_budget_item74.txt`):
+     | | BASE (2.26 to 6.07 ms) | EXT (2.12 to 6.21 ms) |
+     |---|---|---|
+     | total | 38.2 | 6.8 |
+     | capillary + pressure | +21.3 | -42.9 |
+     | of it: grid-scale part of the curvature on the face flux | +15.6 | -54.2 |
+     | viscous: water, interface cells, air within 1.3 R | 5.1, 5.6, 0.4 | 7.4, 15.3, 9.3 |
+     | convective | +5.4 | +18.0 |
+     The total of EXT is near Lamb by CANCELLATION: the grid-scale capillary work is a source of 54 1/s and the
+     viscous and convective works are sinks of 50 1/s. It is not a damping result. The water bulk of BASE
+     dissipates at Lamb's rate (5.1).
+   - THE TIME HISTORY of the grid-scale capillary work, W = int (PsigmaFace - PsigmaSmooth) dt from 0.28 ms, in
+     1e-9 J: BASE -0.023, -0.066, -0.116, -0.170, -0.219 at 0.71, 1.13, 1.55, 1.98, 2.40 ms (a sink from the
+     first states); EXT -0.005, -0.017, -0.027, -0.020, +0.002 at the same times, then a growing source (+0.09,
+     +0.24, +0.50, +1.40 at 3.2, 4.1, 4.9, 6.2 ms). MEASURED: until 2 ms the extension removes 88 % of the
+     grid-scale capillary sink of the baseline. The viscous work of the interface cells and the air is larger in
+     EXT from the first states (-0.011 against -0.005 at 0.71 ms, -0.059 against -0.015 at 1.98 ms).
+   - ARM EXT2b (pre-registered in the header of `uncutCellQuadricLocator.H`, commit 6c905ae3, before the run;
+     tree `leia-amr-ve3`, 16 ranks): 3840 cells that the zero set can cut keep their own trace velocity (item
+     73: 3720 cells by the face test). U-early: max|U| = 0.085, 0.080, 0.104 m/s at steps 20, 80, 160; EXT2
+     0.088, 0.083, 0.078; baseline 0.058, 0.049, 0.057. H-CORNER IS FALSIFIED as pre-registered (0.9 of EXT2 or
+     more at all three steps): the early excess of the gas velocity does not come from cells that the zero set
+     can cut. It comes from moving the level set in cells that hold no interface. Later states: max|U| 0.088,
+     0.065, 0.152, 0.125 at 3, 4, 5, 6 ms, as EXT2 (item 73: 0.070, 0.065, 0.154, 0.276). The arm was stopped by
+     me (its mpirun, by id) after these states to free its cores for item 75; its 25 ms gate is not read. The
+     control of tree ve3 (142 steps of the baseline against veBASE) is in the table when it has ended.
+
+75. **The face mobility of the pressure equation: DERIVED, arms PRE-REGISTERED** (2026-12-26).
+   - WHAT THE RECORD ALREADY SAYS (item 67): every arm that takes the sensitivity to the gas-side profile out of
+     the curvature grows in the gas one cell outside the interface, also at rest, in pairs of neighbouring gas
+     cells with opposite velocity; "the gas answers every force imbalance with a large velocity". Items 72 to 74
+     add: the first signal of every extension arm is a pressure difference on pure-gas faces next to the
+     interface, while the curvature is smoother than in the baseline.
+   - DERIVED from the code (`applications/solvers/leiaLevelSetTwoPhaseFoam/pEqn.H`): the face flux of the
+     capillary force and of the pressure gradient is (G_sigma - snGrad(p) |S_f|) rAUf with rAUf =
+     fvc::interpolate(1/A(U)), the LINEAR interpolate of the cell mobilities, as in interFoam and interFlow. A is
+     proportional to the cell density, so the face has the harmonic mean of the two densities: a face between a
+     cut cell with alpha = 0.3 (300 kg/m^3) and a gas cell (1.19) has 2.4 kg/m^3. Basilisk (two-phase.h,
+     alpha_f = fm/rho((f_L + f_R)/2)) takes the density of the mean volume fraction: 151 kg/m^3 on the same
+     face. The capillary force on that face has the weight alpha_N - alpha_P = 0.3 in both codes. An imbalance
+     of the curvature of 1 % gives there 0.01 sigma kappa 0.3/(h rho_f) = 2400 m/s^2 in our form and 39 m/s^2
+     in Basilisk's form. The two forms agree where the balance is exact; they differ by the density ratio where
+     it is not, and only on the faces next to the gas.
+   - HYPOTHESIS H-mobility: this pairing of a force weight from the volume fractions with the mobility of the
+     light fluid is what makes the gas side answer so strongly; it drives the velocity of the interface cells
+     and the gas (their viscous and convective sinks), it makes the loop of the gas-side level set unstable when
+     the curvature does not hold it, and the per-cell curvature holds it at the price of the capillary sink.
+   - THE TEST NEEDS NO CODE: fvSchemes `interpolate((1|A(U))) harmonic` gives rAUf = 1/interpolate(A), the
+     mobility of the arithmetic mean density (Basilisk's form on a uniform mesh). Driver switch RAUF_SCHEME. A
+     probe with an unknown scheme word checks first that the entry is read.
+   - ARMS (tree `leia-amr-ve3`, uniform N = 80, 16 ranks, 25 ms, budget fields every 20 steps; one change each):
+     BASEh = the baseline (veBASE of item 72) with the harmonic scheme. EXTh = EXT of item 72 (full extension)
+     with the harmonic scheme.
+   - PRE-REGISTERED READ-OUT (before the runs).
+     M0 the probe: the solver stops with an unknown-scheme error for the word `bogusScheme` in the entry.
+     M1 (BASEh, 25 ms, COMPLETED, peaks fall): rate(1,3) of `ke_peaks_rate.py` against 31.2 1/s of BASE.
+        H-mobility SUPPORTED if at most 20 1/s; FALSIFIED if 28 1/s or more. The budget of the first half period
+        is reported (BASE: interface cells 5.6, convective 5.4, grid-scale capillary 15.6 1/s). The period is
+        reported; a period error above 5 % in size would show that the heavier gas-side faces change the mode.
+     M2 (EXTh): max|U| at 1 to 7 ms. SUPPORTED if at most 0.15 m/s at every ms to 7 ms (EXT: 0.47 at 4 ms, 1.19 at
+        7 ms). FALSIFIED if above 0.2 m/s before 5 ms. If the 25 ms gate E1 of item 72 passes, H-kink is read
+        as in item 73.
+     M3 the volume error of both arms at most 2 times that of BASE (2.5e-3).
+     How M1 could pass for the wrong reason: a mobility that is too small on the gas-side faces holds the gas
+     back everywhere, so the gas no longer follows the interface. Check: the period, and max|U| of BASEh not
+     below 0.7 of BASE at the kinetic-energy peaks (the mode velocity itself must stay).
+     NOT TESTED HERE: the stationary and the translating droplet, the kinematic cases, a polyhedral mesh. A
+     change of the scheme is a change of the method for every case and needs the method gates.
