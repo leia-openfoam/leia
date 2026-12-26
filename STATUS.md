@@ -14358,6 +14358,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - RESULT Q1 (MEASURED 2026-12-26, STATc, COMPLETED 1000 steps): PASSES. max|U| of the complete model is 2.94e-8,
      2.02e-8, 2.45e-8, 2.47e-8, 2.17e-8 m/s at steps 200 to 1000 against 3.98e-8, 3.91e-8, 2.56e-8, 2.21e-8, 2.10e-8 of
      STATb: the largest ratio is 1.12 (step 800), and step 1000 against step 200 is 0.74.
+   - RESULT Q2 AND Q3 (MEASURED 2026-12-26, all COMPLETED; table `pressure_face_coefficient_item77.txt` of the technical report).
+     Q2 FAILS (translating droplet, adaptive mesh, 2835 steps), complete model against the default: shape error 6.11e-7 against
+     5.36e-7 (1.14), largest volume error 1.34e-4 against 1.05e-4 (1.27), centroid error 8.0e-7 against 4.1e-7 (1.96), mean of
+     maxMagUPrime 0.0266 against 0.0177 m/s (1.50); the curvature error on the force faces 10.0 against 2.1 1/m. The incomplete
+     model of item 76 had 1.09, 1.23, 1.73, 1.50 and 9.8. MY HYPOTHESIS IS FALSIFIED: the three places with the default form did
+     not cause the failure; the complete model fails by itself. The retraction of 2026-12-26 stands as a correction of what was
+     tested; the verdict of item 76 is now MEASURED for the complete model too.
+     Q3 as predicted: rate(1,3) 30.1 1/s, rate(1,last) 25.7 1/s, period 8.09 ms, volume error 2.9e-3.
 78. **Small seeds on the sphere at rest: PRE-REGISTERED** (2026-12-26; stages 0 and 1 of
    `docs/sl-amr/plan-overdamping.md`; the supervisor decided D1 and D2 of that plan and left stages 0 to 2 to me).
    - STEP S0.2 OF THE PLAN IS NOT RUN, because it cannot discriminate. MEASURED with the exact test of
