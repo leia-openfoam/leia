@@ -14,12 +14,14 @@ now for stationary droplet, amr, everything we built, should stay, we need a non
 modifying the method". The supervisor also asked to proceed with the plan after the seed runs.
 
 1. These stay as they are: the quadratic reconstruction and its fit, the quadratic initial data, the semi-Lagrangian step, the
-   per-cell curvature, the volume fraction, the adaptive mesh and the load balancing.
+   volume fraction, the adaptive mesh and the load balancing. The CURVATURE MODEL may be corrected (supervisor, the same evening:
+   "so fix the curvature model, don't change method fundamentaly").
 2. The stationary droplet stays at its level of today (max|U| about 2e-8 m/s after 1000 steps, no growth). It is a gate of every
    candidate.
 3. A candidate is ONE small run-time selectable option at an existing hook, inert by default. My reading of "non-invasive": the
-   hooks that exist are the trace velocity (`velocityExtension`) and the face coefficient (`pressureFaceCoefficient`). A
-   candidate that needs a new transport, a new curvature or a new state is outside the constraint.
+   hooks that exist are the curvature evaluation and its delivery (`geometryFit`, `curvatureExtension`), the trace velocity
+   (`velocityExtension`) and the face coefficient (`pressureFaceCoefficient`). A candidate that needs a new transport or a new
+   state is outside the constraint. A curvature correction uses the same quadratic fit and stays exact on a quadric.
 4. Between two candidates that pass, the simpler one wins. Each part of a pair must show by an arm without it that it is needed.
 5. Consequence for the stages: Stage 3 (a new capillary force) and the DAVOF alternative of section 8 are outside the constraint.
    They are not started without a new decision of the supervisor. Arm B stays an instrument.

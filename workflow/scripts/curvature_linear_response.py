@@ -653,7 +653,7 @@ class Case:
 
     def faces_of(self, kc, fmode=""):
         """fmode (item 66): which of the two cells of a face gives the face value: "" the mean; cut the cell that
-        holds its closest point; near the cell nearer to the zero set; in / out the cell with psi0 < 0 / > 0."""
+        holds its closest point; near the cell nearer to the zero set; in / out the cell with psi0 < 0 / > 0; cross / lin (item 79) see below."""
         out_k, out_w, out_x = [], [], []
         if fmode and not hasattr(self, "_s0"):
             pc0, g0, H0 = fit(self.psi0, self.sup, self.h)
@@ -666,6 +666,13 @@ class Case:
                 pc0, dist0, cut0 = self._s0
                 if fmode == "cut":
                     wa = np.where(cut0[a] == cut0[b], .5, cut0[a].astype(float))
+                elif fmode in ("cross", "lin"):
+                    # item 79 (2026-12-26): the value at the zero set on the line of the two centres, linear in the signed
+                    # distance: wa = |d_b|/(|d_a| + |d_b|) where the zero set crosses the line. Else the mean (cross) or
+                    # the linear extrapolation to d = 0 bounded by |wa - 1/2| <= 1 (lin)
+                    da = np.sign(pc0[a])*dist0[a]; db = np.sign(pc0[b])*dist0[b]; dd = np.where(np.abs(db - da) < 1e-12, 1e-12, db - da)
+                    wl = db/dd; crs = da*db < 0
+                    wa = np.where(crs, wl, .5 if fmode == "cross" else np.clip(wl, -.5, 1.5))
                 elif fmode == "near":
                     wa = (dist0[a] <= dist0[b]).astype(float)
                 else:

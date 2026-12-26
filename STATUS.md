@@ -14389,3 +14389,38 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      growth in any seed: the growth needs the mode flow.
      CONTROL: SG of X with twice the amplitude (2e-3) gives twice the curvature residual within 5 % (linear). It runs if
      cores are free.
+   - FIRST STATES, and a change of the procedure (MEASURED 2026-12-26). Gauge seed, uniform N = 80: arm X GROWS at rest. From
+     0.14 to 1.95 ms the kinetic energy rises from 1.2e-13 to 5.7e-12 J and the curvature residual from 7.0e-3 to 16.7e-3
+     (+620 1/s from 0.56 to 1.83 ms); the pattern of the first state is lost after 0.4 ms. The baseline DECAYS from the
+     same seed: 7.9e-14 to 3.4e-14 J and 4.9e-3 to 3.0e-3 at 0.99 ms; from the wrinkle seed 2.1e-13 to 2.7e-14 J and 11.0e-3 to
+     3.1e-3. DECISION as pre-registered: the growth is NUMERICAL and needs no mode flow. Because 300 steps show it, I stop
+     sdXSG and its follower sdXSW (my runs, by id) before the window 5 to 14 ms of R1, and take the parts apart in a
+     smaller box (item 79). The other seed runs go on.
+79. **Which part grows at rest, and the Hessian at the interface point: PRE-REGISTERED** (2026-12-26; supervisor: "so fix the
+   curvature model, don't change method fundamentaly"; constraint: section 0 of `docs/sl-amr/plan-overdamping.md`).
+   - DERIVED, the false answer of the curvature to a change of psi off the interface. For psi (1 + q) the tangential second
+     derivative is that of psi plus psi times that of q. It is zero ON the zero set. The per-cell curvature takes the
+     Hessian of the fit, which belongs to the cell CENTRE, at the closest point. The error is d_c lap_s(q), d_c the distance of
+     the centre. For a wavelength of 4 cells, q = 1e-3 and d_c = 0.3 h this is 9.8e-3 in kappa R; MEASURED 9.4e-3 (item 78).
+   - THE CORRECTION EXISTS: the geometry fit `cubicLatticeHessianConvex` (item 33) takes the Hessian at the closest point, from
+     the SAME quadratic fits of the neighbour cells, with convex weights. It is exact on a quadric. MEASURED (linear
+     response at R/h = 13.3, CSF face weight, `curvature_linear_response.py`; per cell against HC):
+     | | per cell | HC |
+     |---|---|---|
+     | rest of the l = 2 displacement, relative | 2.6e-2 | 3.7e-3 |
+     | rest of the l = 21 gauge change | 1.93e-2 | 4.4e-3 |
+     | stiffness at l = 12, 21, 28 | 0.87, 0.66, 0.48 | 0.83, 0.58, 0.39 |
+     | rest of the KINKED l = 2 mode | 0.83 | 0.88 |
+     The rest at l = 2 falls at order 1.0 per cell and at order 2.0 with HC (R/h = 10 to 26.6). The kink spoils both alike, so
+     HC needs the extension, which removes the kink. A face value interpolated to the crossing of the zero set
+     (`cell@cross`) does not help (gauge rest 1.70e-2).
+   - RE-OPENED: the negative-log line of HC (2026-12-17). Its condition was a derivation of a restoring response, checked on a
+     stationary screen. The response is restoring at every l above. New reason: HC never ran with the extension; without it the
+     gradient of psi changes in every step and the kink grows.
+   - ARMS (tree `leia-amr-ve6`, no new code, a box of 48^3 cells at the SAME h = 75 um, 8 ranks, 600 steps = 4.2 ms, seeds
+     of item 78): B; E = extension; M = mean density; X = both; H added = HC. Gauge seed: B, E, M, X, BH, EH, XH. Wrinkle seed: X, EH, XH.
+   - READ-OUTS: lambda of the curvature residual and of sqrt(E) from 0.5 to 4.2 ms (SHORT line of `sphere_seed_eval.py`).
+     CHECK of the box: X grows at +620 1/s within 30 %. A part CAUSES the growth if the arm grows with it and decays without
+     it. EH or XH PASSES if both lambdas are negative for BOTH seeds; it then goes to the 25 ms oscillating droplet at
+     N = 80 and to the stationary droplet. If E and X grow and EH and XH grow too, the curvature reading is not the cause
+     (H-read falsified) and the interface speed is next.

@@ -10,7 +10,7 @@ from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import curvature_linear_response as clr
 from interface_flux_mismatch import labels, body, to_dirs
-n, L, R = 80, 6e-3, 1e-3; h = L/n; ax = (np.arange(n) + .5)*h - L/2; DT = 20*7.05443e-6
+n = int(os.environ.get("SEED_N", 80)); h = 7.5e-5; L = n*h; R = 1e-3; ax = (np.arange(n) + .5)*h - L/2; DT = 20*7.05443e-6
 
 def one(a):
     case, t, procs = a; p = np.zeros(n**3)
@@ -37,5 +37,8 @@ for arg in sys.argv[1:]:
     step = max(len(t)//14, 1)
     for i in sorted(set(list(range(0, min(3, len(t)))) + list(range(0, len(t), step)) + [len(t) - 1])):
         j = np.argmin(np.abs(T - t[i])); print("%6.3f %.4f %.4f %+.2f %+.2f %.3e %.3e" % (t[i]*1e3, 1e3*X[i], 1e3*K[i], co(D[i, :, 0], D[0, :, 0]), co(D[i, :, 1], D[0, :, 1]), E[j], U[j]))
+    w = (t > .5e-3) & (t < 4.3e-3)        # item 79: the short window of the small box
+    if w.sum() > 5: print("SHORT %-8s lambda 0.5 to %.2f ms: X %+.0f, K %+.0f, E/2 %+.0f 1/s; last/first K %.2f" % (nm, t[w][-1]*1e3, np.polyfit(t[w], np.log(X[w]), 1)[0], np.polyfit(t[w], np.log(K[w]), 1)[0],
+        np.polyfit(T[(T > .5e-3) & (T < 4.3e-3)], np.log(E[(T > .5e-3) & (T < 4.3e-3)]), 1)[0]/2, K[w][-1]/K[w][0]))
     m = t > 5e-3
     if m.sum() > 5: print("lambda from 5 ms: X %+.0f, K %+.0f, E/2 %+.0f 1/s" % (np.polyfit(t[m], np.log(X[m]), 1)[0], np.polyfit(t[m], np.log(K[m]), 1)[0], np.polyfit(T[T > 5e-3], np.log(E[T > 5e-3]), 1)[0]/2))
