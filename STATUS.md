@@ -14424,3 +14424,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      it. EH or XH PASSES if both lambdas are negative for BOTH seeds; it then goes to the 25 ms oscillating droplet at
      N = 80 and to the stationary droplet. If E and X grow and EH and XH grow too, the curvature reading is not the cause
      (H-read falsified) and the interface speed is next.
+   - RESULT, GAUGE SEED (MEASURED 2026-12-26, 600 steps, all COMPLETED). The box check PASSES: X in the 48^3 box equals sdXSG
+     in all printed digits to 1.83 ms.
+     | arm | E at 4.2 ms, J | largest max|U|, m/s | lambda of K, 1/s | lambda of sqrt(E), 1/s |
+     |---|---|---|---|---|
+     | X (extension + mean density) | 5.0e-11 | 0.076 | +514 | +494 |
+     | E (extension) | 2.7e-10 | 2.7 | +758 | +650 |
+     | XH (X with the Hessian at the interface point) | 5.8e-15 | 6.6e-4 | -15 | +85 |
+     | EH (E with it) | 8.4e-15 | 2.7e-3 | +18 | +95 |
+     (1) The extension alone causes the growth; the mean density makes it slower. (2) The Hessian at the interface point removes
+     the exponential growth: the energy is 4 orders of magnitude lower, and the pattern of the seed stays (correlation 0.96
+     with the first state), as in the exact answer. H-read is SUPPORTED: the curvature reads psi off the interface.
+     AS WRITTEN, XH AND EH DO NOT PASS: lambda of sqrt(E) is positive. The energy rises by smaller and smaller steps (XH: 4.0,
+     4.6, 5.1, 5.6 e-15 J at 0.14, 2.1, 3.0, 3.8 ms), and X rises from 0.13 to 0.19 e-3 cells. MY CRITERION WAS WRONG: the
+     gauge seed stays in psi for ever in the exact answer too, so the remaining false curvature drives a small steady flow
+     and "decay" is not to be expected. A slow growth is not excluded; the 25 ms run decides.
+80. **The Hessian at the interface point with the velocity extension, coupled: PRE-REGISTERED** (2026-12-26). No new code; three
+   existing options: `geometryFit cubicLatticeHessianConvex`, `velocityExtension closestPointTrace`, `pressureFaceCoefficient
+   meanDensity`. Tree `leia-amr-ve6`, uniform N = 80, 16 ranks.
+   - ARMS: hxOSC = XH, 10 % oscillating droplet, 25 ms. heOSC = EH, the same (is the mean density needed? KISS). hxSTAT = XH,
+     stationary droplet, 1000 steps. hxOSC5 = XH at 5 % amplitude. The small seed tests that remain (XHW, EHW, XW, MG, BG,
+     BHG) run beside them. To free the cores I stop sdBSG, sdBSW, ptXHW, ptEHW (restarted) and the queue of item 78 (S0, SG2, S2
+     of arm X, which is known to be unstable now).
+   - READ-OUTS. T1: 3544 steps COMPLETED, and the per-cell curvature residual at 20 ms at most 1.5 times its value at 5 ms
+     (EXThr16: 0.021 at 5 ms, 0.72 at 17.5 ms). T2: kinetic-energy peaks against Lamb (3.181, 3.053, 2.930, 2.812, 2.699,
+     2.590 nJ) and rate(1,3), rate(1,last). PREDICTION (HYPOTHESIS): 5 to 10 1/s; Lamb 5.0 plus the upwind work, 2.4 1/s at
+     this amplitude. FALSIFIED as a remedy above 15 1/s (half of the baseline). T3: the budget on the face flux: the capillary
+     sink within 2 1/s of zero in each half period, so that a good rate does not come from cancellation. T4: period
+     within 1 % of 8.232 ms, volume error at most 2.5e-3. T5 (hxSTAT): the criterion of P2 of item 76.
