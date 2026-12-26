@@ -14537,3 +14537,32 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - READ-OUT: lambda of K, X and sqrt(E) from 5 to 14 ms. L1 decides if the growth is exponential (E grows by a constant
      factor per ms) or saturates. L2 against L1: the projection drives the growth if lambda of sqrt(E) falls below half. L3
      against L1: equal lambda per unit time means a spatial operator, a lambda that doubles means a growth per step.
+   - RESULT L1, L2 (MEASURED 2026-12-27, COMPLETED). The projection does not matter: `fullVector` equals `normalSpeed` in three
+     digits (sqrt(E) +61 1/s, X +220 1/s, K +23 1/s from 5 ms). WHAT GROWS IS A DRIFT OF THE WHOLE DROP: of the rms displacement of
+     1.61e-3 cells at 13.9 ms, 0.60 stays without the modes l <= 1 and 0.31 without l <= 4. The displacement is the same in
+     all layers and in the interface planes of alpha. It is not an instability of the shape. The energy of the BASELINE at rest grows
+     too (ve5STATb 3.3e-23 to 1.5e-22 J from step 200 to 1000; hxSTAT 6.3e-23 to 4.9e-22 J). T5 of hxSTAT stays FAILED as
+     written; what it measures is a drift at round-off level. L3 is stopped (moot).
+82. **The edge of the extension band makes the burst at the poles: MEASURED; a wider band: PRE-REGISTERED** (2026-12-27).
+   - MEASURED (hxOSC, delivered face curvature minus its fit with 1, P2, P4, force weight, kappa R, by |x|/r; script of the
+     session, the numbers are here):
+     | t, ms | 2.0 | 4.1 | 6.8 | 7.05 | 7.34 | 7.76 | 8.18 | 9.03 | 16.2 |
+     |---|---|---|---|---|---|---|---|---|---|
+     | pole, above 0.97 | 0.0031 | 0.012 | 0.0057 | 0.0041 | 0.040 | 0.079 | 0.096 | 0.080 | 0.25 |
+     | 0 to 0.9, largest bin | 0.0024 | 0.0031 | 0.0044 | 0.0052 | 0.0045 | 0.0026 | 0.0044 | 0.0054 | 0.013 |
+     At 5 % amplitude the pole has 0.0008, 0.0019, 0.0019, 0.0016 at 4, 8, 12, 15 ms: no defect.
+     The spacing of psi on the axis has a defect FIXED IN THE LATTICE between the cells 15 and 16 from the centre: 1.06 cells at
+     4.1 ms (its neighbours 0.90), where the interface is 4.2 cells away, and 1.08 at 7.05 ms, where it is 2.4 cells away. When
+     the pole returns, that pair enters the curvature stencil and the pole curvature jumps within 0.3 ms.
+   - DERIVED, the cause: the band of the extension ends 6 cells from the interface (`layers 6`, "not derived" in the plan). Beyond
+     it psi moves with the physical velocity and its spacing changes; the transport fit carries this inward (item 71: the band
+     edge disturbs the window 1.5 to 4 cells). The pole moves by 2.6 cells between its extremes at 10 % amplitude, and by half
+     of that at 5 % and at the equator. A cell that was near the edge comes back to the interface.
+   - ARMS, no code (`traceLocator { type interfaceCellQuadric; layers N; }`), 10 %, 25 ms, N = 80, 16 ranks: hyOSC = XH with 10
+     layers; hzOSC = XH with 12 layers (is the result independent of the number?).
+   - READ-OUT. V1: the pole residual at 8.2 ms at most 0.010 (XH 0.096). FALSIFIED above 0.05: the edge is not the cause. V2: no
+     burst: max|U| at most 0.08 m/s for all t (XH 0.196). V3: T1 to T4 of item 80. V4: hyOSC and hzOSC within 1 1/s in rate(1,6).
+     PREDICTION: V1 and V2 pass. The capillary source of about 4 1/s in the oblate half periods is not explained by the edge,
+     so the rate stays BELOW 8.2 1/s, near 3 1/s, and T3 fails.
+     If V1 passes, the width needs a rule: stencil (2 to 3 cells) + the reach of the edge + the travel of the interface; or the
+     band covers every cell that has a closest point, which removes the number.
