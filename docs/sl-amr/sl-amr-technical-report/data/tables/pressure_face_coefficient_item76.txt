@@ -1,0 +1,95 @@
+# The family pressureFaceCoefficient, model meanDensity (STATUS 11.49 item 76, 2026-12-26, FE host, tree leia-amr-ve5,
+# 16 ranks). P0, P1: cmp and compare_metrics_csv.py --tol 1e-8 on 142 steps. P2: the solver CSV of the stationary
+# droplet. P3: workflow/scripts/translating_droplet_metrics.py. Oscillating droplet: ke_peaks_rate.py.
+
+==================== P0 and P1
+P0: the 142 rows of ve5P0 (default model) are byte-identical to veBASE
+P1: not byte-identical; tolerance read-out:
+  rhoClipFraction              max rel diff 3.378e-05  (row 124, t=0.00088180375)
+  centroidError                max rel diff 1.732e-04  (row 76, t=0.00054319111)
+  m2Phase                      max rel diff 1.986e-04  (row 84, t=0.00059962655)
+  rhoClipL1                    max rel diff 2.302e-04  (row 3, t=2.821772e-05)
+  rhoMassResidualL1            max rel diff 1.071e-03  (row 73, t=0.00052202782)
+  rhoMassResidualRelL1         max rel diff 1.071e-03  (row 73, t=0.00052202782)
+
+==================== P2, the stationary droplet (STATb default, STATm meanDensity)
+Sat Dec 26 05:18:25 PM UTC 2026
+ve5P0 RUN DONE 2026-12-26T16:54:28Z COMPLETED steps=142 age=0 nprocs=16
+ve5P1 RUN DONE 2026-12-26T16:55:13Z COMPLETED steps=142 age=0 nprocs=16
+ve5STATb RUN DONE 2026-12-26T17:16:41Z COMPLETED steps=1000 age=0 nprocs=16
+ve5STATm RUN DONE 2026-12-26T17:18:24Z COMPLETED steps=1000 age=0 nprocs=16
+== ve5STATb
+step    1 t=0.007 ms max|U|=1.488e-07 l2|U|=2.436e-09 pLaplace=145.4708 vol=1.12e-12 kErrForce=2.452e-04 radialL2=5.433e-07
+step   50 t=0.353 ms max|U|=9.259e-08 l2|U|=2.069e-09 pLaplace=145.4708 vol=5.47e-11 kErrForce=1.473e-04 radialL2=5.433e-07
+step  200 t=1.411 ms max|U|=3.982e-08 l2|U|=1.117e-09 pLaplace=145.4708 vol=1.16e-10 kErrForce=1.246e-04 radialL2=5.433e-07
+step  400 t=2.822 ms max|U|=3.905e-08 l2|U|=1.036e-09 pLaplace=145.4708 vol=1.40e-10 kErrForce=1.199e-04 radialL2=5.433e-07
+step  600 t=4.233 ms max|U|=2.555e-08 l2|U|=1.150e-09 pLaplace=145.4708 vol=1.57e-10 kErrForce=1.184e-04 radialL2=5.433e-07
+step  800 t=5.644 ms max|U|=2.209e-08 l2|U|=1.442e-09 pLaplace=145.4708 vol=1.60e-10 kErrForce=1.170e-04 radialL2=5.433e-07
+step 1000 t=7.054 ms max|U|=2.095e-08 l2|U|=1.735e-09 pLaplace=145.4708 vol=1.56e-10 kErrForce=1.107e-04 radialL2=5.433e-07
+== ve5STATm
+step    1 t=0.007 ms max|U|=9.407e-09 l2|U|=2.394e-10 pLaplace=145.4708 vol=1.75e-13 kErrForce=2.499e-04 radialL2=5.433e-07
+step   50 t=0.353 ms max|U|=6.053e-08 l2|U|=1.341e-09 pLaplace=145.4708 vol=5.36e-11 kErrForce=1.609e-04 radialL2=5.433e-07
+step  200 t=1.411 ms max|U|=2.838e-08 l2|U|=1.132e-09 pLaplace=145.4708 vol=1.29e-10 kErrForce=1.231e-04 radialL2=5.433e-07
+step  400 t=2.822 ms max|U|=1.965e-08 l2|U|=1.002e-09 pLaplace=145.4708 vol=1.61e-10 kErrForce=1.186e-04 radialL2=5.433e-07
+step  600 t=4.233 ms max|U|=2.484e-08 l2|U|=1.104e-09 pLaplace=145.4708 vol=1.70e-10 kErrForce=1.173e-04 radialL2=5.433e-07
+step  800 t=5.644 ms max|U|=2.399e-08 l2|U|=1.332e-09 pLaplace=145.4708 vol=1.67e-10 kErrForce=1.171e-04 radialL2=5.433e-07
+step 1000 t=7.054 ms max|U|=2.179e-08 l2|U|=1.567e-09 pLaplace=145.4708 vol=1.61e-10 kErrForce=1.126e-04 radialL2=5.433e-07
+
+
+==================== P3 and the oscillating droplet
+FINAL76 2026-12-26T18:50:42Z
+ve5P0 RUN DONE 2026-12-26T16:54:28Z COMPLETED steps=142 age=0 nprocs=16
+ve5P1 RUN DONE 2026-12-26T16:55:13Z COMPLETED steps=142 age=0 nprocs=16
+ve5STATb RUN DONE 2026-12-26T17:16:41Z COMPLETED steps=1000 age=0 nprocs=16
+ve5STATm RUN DONE 2026-12-26T17:18:24Z COMPLETED steps=1000 age=0 nprocs=16
+ve5TRANSb RUN DONE 2026-12-26T18:12:22Z COMPLETED steps=2835 age=1 nprocs=16
+ve5TRANSm (the duplicate of ve5TRANSmA in the first chain) stopped by me (mpirun pid 2821930)
+ve5TRANSm RUN DONE 2026-12-26T18:13:43Z RUNNING steps=43 age=0 nprocs=16
+ve5TRANSmA RUN DONE 2026-12-26T18:47:15Z COMPLETED steps=2835 age=0 nprocs=16
+ve5OSCm RUN DONE 2026-12-26T18:50:08Z COMPLETED steps=3544 age=0 nprocs=16
+== TRANSb: 2835 steps to 19.9993 ms
+  shape error zeroSetRadialL2, mean of the last 500 steps: 5.3647e-07
+  largest |volume error|: 1.0493e-04; centroid error at the end: 4.0765e-07
+  maxMagUPrime: mean 1.7697e-02, largest 1.4191e-01; l2MagUPrime mean 1.4044e-04; kErrL2ForceFaces mean 2.0993e+00
+== TRANSmA: 2835 steps to 19.9993 ms
+  shape error zeroSetRadialL2, mean of the last 500 steps: 5.8732e-07
+  largest |volume error|: 1.2902e-04; centroid error at the end: 7.0365e-07
+  maxMagUPrime: mean 2.6503e-02, largest 1.3835e-01; l2MagUPrime mean 2.1053e-04; kErrL2ForceFaces mean 9.8082e+00
+== BASE: 3544 steps to 25.0009 ms
+  peaks (ms: 1e-9 J): 2.095:2.9724 5.996:2.1924 10.074:1.8057 13.897:1.5573 17.883:1.2387 21.664:1.0492
+  rate(1,3) = 31.24 1/s
+  rate(1,last) = 26.61 1/s over 6 peaks; period = 7.8276 ms; peaks fall monotonically: True
+  largest max|U| = 0.0903 m/s at 9.629 ms; largest |volume error| = 2.481e-03
+== BASEhr: 3544 steps to 25.0009 ms
+  peaks (ms: 1e-9 J): 2.123:3.0034 6.053:2.2829 10.243:1.8287 14.186:1.5163 18.356:1.2386 22.313:1.0361
+  rate(1,3) = 30.55 1/s
+  rate(1,last) = 26.36 1/s over 6 peaks; period = 8.0759 ms; peaks fall monotonically: True
+  largest max|U| = 0.0669 m/s at 2.025 ms; largest |volume error| = 2.917e-03
+== OSCm: 3544 steps to 25.0009 ms
+  peaks (ms: 1e-9 J): 2.123:3.0034 6.053:2.2829 10.243:1.8287 14.186:1.5163 18.356:1.2386 22.313:1.0361
+  rate(1,3) = 30.55 1/s
+  rate(1,last) = 26.36 1/s over 6 peaks; period = 8.0759 ms; peaks fall monotonically: True
+  largest max|U| = 0.0669 m/s at 2.025 ms; largest |volume error| = 2.917e-03
+FINAL76 DONE 2026-12-26T18:50:43Z
+
+==================== run log
+ve5P1 START 2026-12-26T16:50:18Z cores 24-39 np 16: export P_FACE_COEFF=meanDensity; export END_TIME=0.001; source qvDropOscN80CellRec
+ve5P0 START 2026-12-26T16:50:18Z cores 0-15 np 16: export END_TIME=0.001; source qvDropOscN80CellRec
+ve5TRANSb START 2026-12-26T16:50:18Z cores 80-95 np 16:  source qvDropTransN80Cell
+ve5P0 RUN DONE 2026-12-26T16:54:28Z COMPLETED steps=142 age=0 nprocs=16
+ve5STATb START 2026-12-26T16:54:28Z cores 0-15 np 16: export AXES='(0.001 0.001 0.001)'; export END_TIME=0.00705443; source qvDropOscN80CellRec
+ve5P1 RUN DONE 2026-12-26T16:55:13Z COMPLETED steps=142 age=0 nprocs=16
+ve5STATm START 2026-12-26T16:55:13Z cores 24-39 np 16: export P_FACE_COEFF=meanDensity; export AXES='(0.001 0.001 0.001)'; export END_TIME=0.00705443; source qvDropOscN80CellRec
+ve5STATb RUN DONE 2026-12-26T17:16:41Z COMPLETED steps=1000 age=0 nprocs=16
+ve5TRANSmA START 2026-12-26T17:16:47Z cores 0-15 np 16: export P_FACE_COEFF=meanDensity; source qvDropTransN80Cell
+ve5STATm RUN DONE 2026-12-26T17:18:24Z COMPLETED steps=1000 age=0 nprocs=16
+ve5OSCm START 2026-12-26T17:18:47Z cores 24-39 np 16: export P_FACE_COEFF=meanDensity; export KE_FIELDS=1; export KE_EXTRA=psi; source qvDropOscN80CellRec
+ve5TRANSb RUN DONE 2026-12-26T18:12:22Z COMPLETED steps=2835 age=1 nprocs=16
+ve5TRANSm START 2026-12-26T18:12:22Z cores 80-95 np 16: export P_FACE_COEFF=meanDensity; source qvDropTransN80Cell
+ve5TRANSm (the duplicate of ve5TRANSmA in the first chain) stopped by me (mpirun pid 2821930)
+ve5TRANSm RUN DONE 2026-12-26T18:13:43Z RUNNING steps=43 age=0 nprocs=16
+GO76 DONE 2026-12-26T18:13:43Z
+ve5TRANSmA RUN DONE 2026-12-26T18:47:15Z COMPLETED steps=2835 age=0 nprocs=16
+ve5OSCm RUN DONE 2026-12-26T18:50:08Z COMPLETED steps=3544 age=0 nprocs=16
+GO76B DONE 2026-12-26T18:50:08Z
+

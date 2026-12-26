@@ -14248,3 +14248,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
        At step 1 the model has max|U| = 9.4e-9 m/s against 1.5e-7.
      P3: TRANSb runs; TRANSmA (the model, started on the cores of the stationary run so that it does not wait)
        and OSCm run. The case started without a failure.
+   - RESULT P3 AND THE OSCILLATING DROPLET WITH THE MODEL (MEASURED 2026-12-26, FE host; table
+     `docs/sl-amr/sl-amr-technical-report/data/tables/pressure_face_coefficient_item76.txt`; all runs COMPLETED).
+     OSCm (oscillating droplet, the model, 25 ms): equal to BASEhr of item 75 in all printed digits: peaks 3.0034,
+       2.2829, 1.8287, 1.5163, 1.2386, 1.0361 e-9 J; rate(1,3) 30.55 1/s (BASE 31.24); largest max|U| 0.067 m/s;
+       largest volume error 2.9e-3 (BASE 2.5e-3). The model reproduces the diagnostic of item 75 on this case.
+     P3 FAILS (translating droplet, adaptive mesh, 2835 steps; TRANSb default, TRANSmA the model):
+       | | TRANSb | TRANSmA | ratio | criterion |
+       |---|---|---|---|---|
+       | shape error, mean of the last 500 steps | 5.36e-7 | 5.87e-7 | 1.09 | 1.2 |
+       | largest volume error | 1.05e-4 | 1.29e-4 | 1.23 | 1.2 |
+       | centroid error at the end | 4.1e-7 | 7.0e-7 | 1.73 | 1.2 |
+       | maxMagUPrime, mean | 1.77e-2 m/s | 2.65e-2 m/s | 1.50 | 1.2 |
+       Not in the criteria: the curvature error on the force faces (kErrL2ForceFaces, mean) is 9.8 against 2.1
+       1/m, 4.7 times; l2MagUPrime 2.1e-4 against 1.4e-4 m/s. The difference is there from the first states:
+       kErrL2ForceFaces 1.60 against 0.40 at step 20 and 9.2 against 2.8 at step 100; maxMagUPrime 0.0096 against
+       0.0041 m/s at step 20. The duplicate run of the first chain (ve5TRANSm) was stopped by me at step 43 (its
+       mpirun, by id).
+   - ASSESSMENT OF ITEM 76 (2026-12-26). The family is inert (P0). The model `meanDensity` holds the stationary
+     droplet (P2), reproduces the diagnostic on the oscillating droplet (quieter gas side, the same damping), and
+     FAILS the translating droplet (P3): with a displacement through the lattice of the order of the velocity of
+     the drop, the curvature error on the force faces and the velocity disturbance are larger than with the
+     default model, from the first 20 steps. The model stays selectable; it is NOT a candidate for a default.
+     NOT KNOWN: the cause. HYPOTHESES, not tested: (1) the term fvc::interpolate(rho rAU) fvc::ddtCorr(U, phi, Uf)
+     of the flux still has the default (linear) coefficient and no longer fits rAUf and the cell velocity of
+     the model; it scales with the velocity of the flow, which is 0.05 m/s here and zero at rest. (2) The cell
+     velocity from the face corrections gives a gas cell next to the interface a response that depends on the
+     direction (heavy through its faces to cut cells, light through the others). (3) The adaptive mesh: this
+     case has level edges and load balancing, the two droplets that pass are uniform. The cheapest
+     discriminator is the translating droplet on a uniform mesh, then the same with ddtCorr switched off in
+     both arms (ddtCorr is a scheme choice, `ddtPhiCoeff`).
+     The stationary droplet does not see this defect, as CLAUDE.md warns: a discretisation error of the form
+     coefficient times displacement needs a gate with a displacement of order one.
