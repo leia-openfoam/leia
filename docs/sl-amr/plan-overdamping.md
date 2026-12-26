@@ -1,11 +1,28 @@
 # Research plan: Lamb's decay rate for the oscillating droplet
 
-Date: 2026-12-26. Branch: `feature/slls-amr`. Status: stages 0 to 2 (arm A) started 2026-12-26;
-D1 and D2 are decided (section 6). The other stages wait for the supervisor.
+Date: 2026-12-26. Branch: `feature/slls-amr`. Status: started 2026-12-26; the supervisor asked to proceed
+after the seed runs, under the constraint of section 0. D1 and D2 are decided (section 6).
 Numbers: `STATUS.md` 11.49, the item is given in brackets. Entry point for the code and the scripts:
 `docs/sl-amr/handover-overdamping.md`. Marks: MEASURED, DERIVED, HYPOTHESIS.
 Case: water in air, R = 1 mm, l = 2, 10 % amplitude, uniform N = 80 (R/h = 13.3), time step 7.05e-6 s.
 "Extension" is `closestPointTrace`; "mean density" is `pressureFaceCoefficient meanDensity`.
+
+## 0. The constraint on every remedy (supervisor, 2026-12-26)
+
+"fix the decay rate, but keep our goal - KISS, quadratic reconstruction, quadratic initial data, high level of accuracy we have
+now for stationary droplet, amr, everything we built, should stay, we need a non-invasive solution for the over-damping, without
+modifying the method". The supervisor also asked to proceed with the plan after the seed runs.
+
+1. These stay as they are: the quadratic reconstruction and its fit, the quadratic initial data, the semi-Lagrangian step, the
+   per-cell curvature, the volume fraction, the adaptive mesh and the load balancing.
+2. The stationary droplet stays at its level of today (max|U| about 2e-8 m/s after 1000 steps, no growth). It is a gate of every
+   candidate.
+3. A candidate is ONE small run-time selectable option at an existing hook, inert by default. My reading of "non-invasive": the
+   hooks that exist are the trace velocity (`velocityExtension`) and the face coefficient (`pressureFaceCoefficient`). A
+   candidate that needs a new transport, a new curvature or a new state is outside the constraint.
+4. Between two candidates that pass, the simpler one wins. Each part of a pair must show by an arm without it that it is needed.
+5. Consequence for the stages: Stage 3 (a new capillary force) and the DAVOF alternative of section 8 are outside the constraint.
+   They are not started without a new decision of the supervisor. Arm B stays an instrument.
 
 ## 1. The question
 
