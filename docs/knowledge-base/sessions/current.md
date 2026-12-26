@@ -20,6 +20,8 @@ date: 2026-12-04
 
 ## What is being worked on
 
+00000. 2026-12-26 (evening), PROPOSED, waits for the supervisor: the research plan for Lamb's decay rate, [plan-overdamping.md](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/docs/sl-amr/plan-overdamping.md). Diagnosis: the rate is a 1.3 % part of the restoring force, so three structural properties decide (the force depends on the interface only; the flux that receives the force moves the interface; the face inertia fits the face force). Next: seeds about the sphere, then the interface speed from the flux balance. Related: [[concepts/level-set-gradient-jump]], [[concepts/variational-capillary-force]].
+
 0000. 2026-12-26, branch `feature/slls-amr`: the over-damped oscillating droplet of the SLLS two-phase solver. Entry point for a new agent: [handover-overdamping.md](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/docs/sl-amr/handover-overdamping.md) (what to read, what is measured, the code map, how to run, the open problem). The record is STATUS 11.49 items 12 to 72; the notes are [[concepts/level-set-gradient-jump]] and [[concepts/face-curvature-deliveries]]. State: every arm without the difference of |grad psi| across the interface grows and is lost (H6, H7, the velocity extension `closestPointTrace`); the per-cell baseline is stable and damps at 31.2 1/s against 5.0 1/s of Lamb.
 
 000. 2026-12-03/04 (night), branch `feature/slls-amr`, FE host trees `leia-amr-x` (binaries 25ce7d80, runs) and `leia-amr-z` (a87a4628 + the band `interfaceStencilResidual`, the PB0 smoke): load balancing and the guard-5 reruns (STATUS 11.47 U, [[concepts/sl-dynamic-amr]]).
