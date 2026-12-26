@@ -14083,3 +14083,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      below 0.7 of BASE at the kinetic-energy peaks (the mode velocity itself must stay).
      NOT TESTED HERE: the stationary and the translating droplet, the kinematic cases, a polyhedral mesh. A
      change of the scheme is a change of the method for every case and needs the method gates.
+   - RESULT M0 TO M2 (MEASURED 2026-12-26, FE host, tree `leia-amr-ve3`). M0 PASSES: the probe stops with "Unknown
+     discretisation type bogusScheme", so the entry `interpolate((1|A(U)))` is the one that the pressure equation
+     reads. BASEh and EXTh DIVERGED at step 5 (Courant number 1.4e8 at step 5; both arms). The control of tree
+     ve3 and arm EXT2b: see the table of item 74.
+     THE TEST AS I DESIGNED IT IS NOT VALID, and the error is mine. The scheme word changes the mobility of the
+     face flux only. The cell velocity stays U = HbyA + rAU reconstruct(G - snGrad(p)|S_f|) with the CELL
+     mobility. DERIVED: a face next to the gas then needs a residual (G - snGrad(p)) about 60 times larger to
+     move the same flux, and the gas cell answers that residual with the mobility of the gas, so its velocity
+     leaves its own fluxes. M1 and M2 are not read; H-mobility is not tested by these two arms.
+   - CORRECTED ARMS, PRE-REGISTERED (2026-12-26, before the runs). A diagnostic switch in `pEqn.H`, default off:
+     the environment variable LEIA_DIAGNOSTIC_FACE_MOBILITY_RECONSTRUCT makes the cell velocity take the face
+     mobility, U = HbyA + reconstruct(rAUf (G - snGrad(p)|S_f|)). It keeps the balance (a zero residual gives a
+     zero correction). The file is shared by the Eulerian and the semi-Lagrangian two-phase solver; with the
+     switch off the line is unchanged. Tree `leia-amr-ve4` = tree ve3 plus this change.
+     C1 (inert): the baseline in tree ve4 with the switch off is byte-identical to veBASE over 142 steps.
+     BASEr  = baseline with the switch on and the linear scheme: what the reconstruction form alone changes.
+     BASEhr = baseline with the switch on and the harmonic scheme: the face mobility of the mean density.
+     EXThr  = EXT of item 72 with both (starts when cores are free).
+     Read-out: M1 for BASEhr and M2 for EXThr as written above, M3 for all. BASEr is reported with rate(1,3),
+     the period and the largest max|U|; if BASEr alone moves rate(1,3) by more than 3 1/s, the verdict of
+     BASEhr is read against BASEr, not against BASE. A divergence of BASEr or BASEhr in the first 100 steps
+     means that this pairing is not a usable instrument either, and H-mobility stays untested.

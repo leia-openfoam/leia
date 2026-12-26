@@ -99,7 +99,25 @@
 
             p_rgh.relax();
 
-            U = HbyA + rAU()*fvc::reconstruct((phig - p_rghEqn.flux())/rAUf);
+            if (Foam::getEnv("LEIA_DIAGNOSTIC_FACE_MOBILITY_RECONSTRUCT").empty())
+            {
+                U = HbyA + rAU()*fvc::reconstruct((phig - p_rghEqn.flux())/rAUf);
+            }
+            else
+            {
+                // DIAGNOSTIC (STATUS 11.49 item 75, 2026-12-26; default off, the
+                // line above is then unchanged bit for bit): the cell velocity
+                // takes the FACE mobility of the flux, U = HbyA +
+                // reconstruct(rAUf (G - snGrad(p)|S_f|)), in place of the cell
+                // mobility times the reconstructed face residual. Needed for a
+                // face mobility that is not the linear interpolate of 1/A (the
+                // scheme word harmonic for interpolate((1|A(U)))): with the cell
+                // mobility the gas cells next to the interface answer a face
+                // residual with the mobility of the gas while their fluxes
+                // answer with the mobility of the mean density, and the solver
+                // diverges within 5 steps (item 75, arms BASEh and EXTh).
+                U = HbyA + fvc::reconstruct(phig - p_rghEqn.flux());
+            }
             U.correctBoundaryConditions();
             fvOptions.correct(U);
 
