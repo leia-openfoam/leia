@@ -16282,3 +16282,4 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      decay without the common fit 5.9 | 5.2, with it 7.5 | 6.9. The viscous work gives 5.2 | 5.3 without and 5.2 | 5.3 with the fit (Lamb 5.0). The rest (convection with upwind, time scheme) gives 1.9 | 1.3 and 1.8 | 1.2. So the capillary force,
      the remainder of the decay, FEEDS 1.2 | 1.4 without the common fit and takes 0.5 | 0.4 with it. At 5 %, N = 80: decay 4.7 and 6.8, viscous 5.2 and 5.2, rest 1.1 and 1.0.
      The agreement of the setup without the common fit with Lamb is a cancellation of two errors.
+   - CRITERION AT REST, DECIDED (supervisor, 2026-12-28: "keep the stricter criterion"): no growth from 100 to 200 ms, and a level at or below Basilisk. The slow growth of Basilisk (item 88) does not relax it.
