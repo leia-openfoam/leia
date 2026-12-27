@@ -15816,4 +15816,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PROFILE of the translating droplet, N = 80, 201 steps: the search 39 % (18.7 % is the wait for the busiest rank, 17.7 % the steps on the lines), the sampler 12.5 %, pressure 10 %, curvature 6.4 %, the interface
      objects after a mesh change 5 %, the quadratic mesh transfer 5.6 %, the mesh change 3 %, transport 3 %, `pcorr` 2.7 %. MPI is 34 %; the share of a rank is between 16 and 46 %.
    - READING: the extra cost is the wall zone. Its 250 000 cells are far from the interface, so their lines are long: 16.9e6 steps in one search, against 4.2e6 of the oscillating droplet.
-   - NEXT, in the order of the expected gain: (i) a wall zone for each wall patch (route (a) of 11.47 S6), which waits for the supervisor; (ii) a load policy that weights a cell with the steps of the lines through it.
+   - NEXT, in the order of the expected gain: (i) a wall zone for each wall patch (route (a) of 11.47 S6), item 113. (ii) A load policy that weights a cell with
+     the steps of the lines through it was my second candidate. WITHDRAWN before a test (DERIVED): the parts of a step run one after the other, and each part ends with its slowest rank, so the time of a step is the sum
+     over the parts of max over the ranks. Cells that move to balance the search take the balance from the other 60 to 75 % of the step. One partition cannot balance both. HYPOTHESIS: the wait is small on 8 ranks
+     that cut the droplet into 8 equal octants, which is the decomposition of the comparison of item 88.
+
+112. **The time step of Basilisk and two outer iterations are the default of the two-phase cases** (DECISION of the supervisor, 2026-12-27: "make Basilisk's time step default").
+   - RULE: dt = sqrt(rho_m h^3/(pi sigma)), rho_m = (rho1 + rho2)/2. The word `capillaryWaveLimit` of `CAPILLARY_DT_COEFF` computes it from `RHO1`, `RHO2`, `SIGMA` and h in `materialize.py`; missing
+     fluid data stop the run. Water and air: 0.0467618 (before 0.010861, 4.3 times smaller). Bubble A: 2.67315, bubble B: 9.01569. `N_OUTER_CORRECTORS` 2 (before 3) in `cases/default.parameter`.
+   - CHANGED: the stationary, translating and oscillating droplets, the rising bubbles and the cases of Popinet (2D, 3D, polyhedral), and the two method gates.
+   - NOT CHANGED: (a) seven older 2D variants (`isoStatic`, `linWLS`, `oscISO`, `oscIST`, `qadvFvm`, `transISO`, `transIST`), which hold three outer iterations in their template; (b) the cases of interFlow and
+     interFoam: the height function of interFlow fails at this step (item 88), and the comparison sets its step itself; (c) a config that sets the token itself, the 21 paper runs included.
+   - EVIDENCE (items 98, 100): the final setup in 3D on hexahedra only. NOT MEASURED at this step: 2D, polyhedra, the density ratio 1 of Popinet, the default curvature model. The 2D gate is the next test.
+   - KNOWN COST: the decay rate of the oscillating droplet changes by +0.82, +0.39 and +0.14 1/s at N = 60, 80 and 104.
+   - A study without its own value for the token gets the new step when it is rendered again. The commit of the old result gives the old step.
+
+113. **A wall zone for each wall: PRE-REGISTERED** (2026-12-27; supervisor: "yes, build the per-wall zone"; route (a) of 11.47 S6).
+   - MEASURED (log of the translating droplet, N = 80): the droplet starts with its edge 0.5 mm from the INFLOW wall. The finest band reaches the zone of that wall only (228 of 3904 zone cells of the base mesh).
+     `interfaceStencilAndWalls` then puts all six zones on the finest level, 249 856 of 348 144 cells. The stationary droplet in the same box has 148 672 cells.
+   - CLASS `interfaceStencilAndFlowWalls`: a wall with flow through it keeps one level in its whole zone; every other wall takes a level only where the band is (`interfaceStencilAndWallBand`). Both the outflow
+     wall of the translation (S2) and the walls of the shear flow (S7) were unstable with a level edge; a wall without flow through it had no event (S5). CORRECTION: route (a) and my message to the
+     supervisor named the outflow wall only. The inflow wall is included, because S7 does not separate the two.
+   - TESTS: `config/slAmr/wallFlow{Translation3D,Shear3D}.yaml` (kinematic, both bands in one study) and `ppv4SpeedDtBOut2ExactFlow*` (coupled). The headers hold the prediction, the criteria and what falsifies.

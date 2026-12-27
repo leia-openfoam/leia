@@ -1,0 +1,47 @@
+# STATUS 11.49 item 113, kinematic gate F1: the band interfaceStencilAndFlowWalls (one level in the zone of a wall with flow
+# through it, the local zone elsewhere) on the outflow-wall translation, where the local zone on every wall had false sign
+# changes (wallBandTensorTranslation3D: t = 0.781 with guard 1, 0.608 with guard 3). Both bands in one study, same binaries.
+# PREDICTION: the inflow and the outflow wall keep one level, so no event. PASS: no seed cell below the finest level after the
+# start in any step; shape and volume error within 5 % of interfaceStencilAndWalls. FALSIFIED by an event or a larger error.
+study_name: wallFlowTranslation3D
+case: 3Dtranslation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  BC: [rigidMotionProfile]
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['1.0']
+  OSCILLATION: ['off']
+  END_REFERENCE: [translate]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [signedDistance]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor]
+  SL_VALUE_BOUND: [none]
+  SL_LIMITER: [none]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_STENCIL: [point]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  FLUX_PROJECTION: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+  SL_REFINEMENT_BAND: [interfaceStencilAndWalls, interfaceStencilAndFlowWalls]
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['1', '3']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr

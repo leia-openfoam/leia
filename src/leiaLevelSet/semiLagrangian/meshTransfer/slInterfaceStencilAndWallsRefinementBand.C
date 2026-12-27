@@ -76,6 +76,34 @@ Foam::slInterfaceStencilAndWallsRefinementBand::wallDistance
     const scalar width
 ) const
 {
+    return wallDistance(r, width, domainPatches());
+}
+
+
+Foam::labelList
+Foam::slInterfaceStencilAndWallsRefinementBand::domainPatches() const
+{
+    const polyBoundaryMesh& pbm = mesh_.boundaryMesh();
+    DynamicList<label> patches(pbm.size());
+    forAll(pbm, pi)
+    {
+        if (!pbm[pi].coupled() && !isA<emptyPolyPatch>(pbm[pi]))
+        {
+            patches.append(pi);
+        }
+    }
+    return labelList(std::move(patches));
+}
+
+
+Foam::tmp<Foam::scalarField>
+Foam::slInterfaceStencilAndWallsRefinementBand::wallDistance
+(
+    const scalarField& r,
+    const scalar width,
+    const labelUList& patches
+) const
+{
     const labelListList& cp = mesh_.cellPoints();
     const polyBoundaryMesh& pbm = mesh_.boundaryMesh();
 
@@ -83,11 +111,9 @@ Foam::slInterfaceStencilAndWallsRefinementBand::wallDistance
     // finest size, so width + 1 sweeps make g exact below width.
     tmp<scalarField> tg(new scalarField(mesh_.nCells(), GREAT));
     scalarField& g = tg.ref();
-    forAll(pbm, pi)
+    for (const label pi : patches)
     {
-        const polyPatch& pp = pbm[pi];
-        if (pp.coupled() || isA<emptyPolyPatch>(pp)) { continue; }
-        const labelUList& fc = pp.faceCells();
+        const labelUList& fc = pbm[pi].faceCells();
         forAll(fc, i) { g[fc[i]] = 0; }
     }
     scalarField pG(mesh_.nPoints());

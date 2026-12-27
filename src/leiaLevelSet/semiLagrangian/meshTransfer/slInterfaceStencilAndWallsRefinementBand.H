@@ -54,6 +54,17 @@ protected:
     //  sweeps, the wall cells at 0), exact below width; GREAT beyond.
     tmp<scalarField> wallDistance(const scalarField& r, const scalar width) const;
 
+    //- The same distance from the walls of the given patches only.
+    tmp<scalarField> wallDistance
+    (
+        const scalarField& r,
+        const scalar width,
+        const labelUList& patches
+    ) const;
+
+    //- The patches of the domain boundary: not coupled and not empty.
+    labelList domainPatches() const;
+
     //- Width of the wall zone in finest cell sizes.
     scalar zoneWidth() const
     {

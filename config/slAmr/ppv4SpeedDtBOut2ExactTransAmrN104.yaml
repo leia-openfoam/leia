@@ -1,0 +1,87 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# STATUS 11.49 item 113: the wall zone for each wall (band interfaceStencilAndFlowWalls: one level in the zone of a wall
+# with flow through it, the local zone on every other wall) against one level at every wall (interfaceStencilAndWalls), with
+# the step of Basilisk, 2 outer iterations and the locator gradientLineExact. Baseline: ppv4SpeedDtBOut2Exact* at the same N.
+# PREDICTION: translating droplet (it starts next to the inflow wall): at N = 80 about 195 000 cells at the start instead of
+# 348 000, wall clock at most 0.75 times on an exclusive node. Oscillating and stationary: the zone has one level from the
+# bulk band alone, so every column is equal at tolerance 0 (except the wall clocks).
+# PASS: translating: L2 of the false velocity, centroid, volume and shape error at most 1.05 times the baseline at N = 60, 80
+# and 104, and no seed cell below the finest level after the initial adaptation.
+# FALSIFIED by a false sign change at a wall, by an error above 1.05 times at any N, or by a difference of the other two cases.
+# How it could pass for a wrong reason: the band stays one level everywhere (the log prints the level of each wall).
+# ============================================================================
+study_name: ppv4SpeedDtBOut2ExactTransAmrN104
+case: translatingDroplet3D
+mesh: hex
+mode: parallel
+np: 32
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.046762']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticSphere']
+  DROPLET_OFFSET_X: ['-1.5e-3']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.002']
+  TRANSLATION_SPEED: ['0.05']
+  N_CELLS: ['104']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLineExact']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['fluxBalance']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  MAX_CO: ['0.5']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

@@ -22,6 +22,7 @@ Steps:
 import datetime
 import functools
 import json
+import math
 import os
 import re
 import shutil
@@ -130,6 +131,25 @@ def _assert_no_residual_tokens(case_dir):
         raise RuntimeError(f"[materialize] unsubstituted @!TOKEN!@ remain in: {bad}")
 
 
+def _capillary_wave_limit(tokens):
+    """The word `capillaryWaveLimit` of CAPILLARY_DT_COEFF as a number: the time-step
+    limit of the explicit surface tension in Basilisk (tension.h),
+        dt = sqrt(rho_m h^3/(pi sigma)),   rho_m = (rho1 + rho2)/2,
+    written as coeff/nRef^1.5 with h = L_ref/nRef. It depends on the fluids and the cell
+    size only, so one word gives the step of every case (supervisor, 2026-12-27). An
+    error here is fatal: a case without this limit must not run with another step."""
+    try:
+        rho1, rho2 = float(tokens["RHO1"]), float(tokens["RHO2"])
+        sigma = float(tokens["SIGMA"])
+        length = float(tokens.get("CAPILLARY_REF_LENGTH", tokens.get("DOMAIN_LENGTH")))
+        if min(rho1, rho2, sigma, length) <= 0:
+            raise ValueError("the densities, sigma and the reference length must be positive")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise RuntimeError("[materialize] CAPILLARY_DT_COEFF capillaryWaveLimit needs RHO1, RHO2, "
+                           f"SIGMA and CAPILLARY_REF_LENGTH: {exc!r}")
+    return "{:.10g}".format(math.sqrt(0.5 * (rho1 + rho2) * length**3 / (math.pi * sigma)))
+
+
 def _with_derived_tokens(tokens):
     """Add tokens that are computed from the sweep values, so templates can use
     them directly:
@@ -151,7 +171,9 @@ def _with_derived_tokens(tokens):
         TIME_STEP_CONTROL:
 
           capillary: CAPILLARY_DT_COEFF / nRef^1.5,
-                     nRef = CAPILLARY_REF_LENGTH*N_CELLS/DOMAIN_LENGTH
+                     nRef = CAPILLARY_REF_LENGTH*N_CELLS/DOMAIN_LENGTH; the coefficient
+                     is a number or the word capillaryWaveLimit (the default of the
+                     two-phase cases since 2026-12-27, _capillary_wave_limit)
           advective: TARGET_ADVECTIVE_CO*DOMAIN_LENGTH /
                      (N_CELLS*REFERENCE_SPEED)
 
@@ -271,6 +293,8 @@ def _with_derived_tokens(tokens):
         except (TypeError, ValueError) as exc:
             raise RuntimeError(f"[materialize] invalid advective timestep: {exc}")
     elif time_step_control == "capillary" and "N_CELLS" in out and "CAPILLARY_DT_COEFF" in out:
+        if str(out["CAPILLARY_DT_COEFF"]).strip() == "capillaryWaveLimit":
+            out["CAPILLARY_DT_COEFF"] = _capillary_wave_limit(out)
         try:
             n = float(out["N_CELLS"])
             coeff = float(out["CAPILLARY_DT_COEFF"])

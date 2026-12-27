@@ -416,6 +416,8 @@ SL_REFINEMENT_BAND interface; // levelSet.semiLagrangian.refinementBand, read on
                         // | interfaceStencil (rule of the supervisor, 2026-12-01: the cells
                         // ...; interfaceStencilAndWalls adds a wall zone of two base sizes
                         // (interfaceStencilAndWallBand: a local wall zone, grown along the wall)
+                        // (interfaceStencilAndFlowWalls: one level in the zone of a wall with
+                        // flow through it, the local zone on every other wall, 2026-12-27)
                         // with one level, 2026-12-01)
                         // with a sign change of psi across a face, then the layers of
                         // neighbours that the surface-tension force reads, 3 + 1 +
@@ -567,7 +569,9 @@ CURVATURE_EXTENSION cellCentreInverse; // two-phase levelSet.curvatureExtension.
                      // linear interpolation of the two per-cell values;
                      // second order where the level sets are NOT normal
                      // offsets, fit-error-limited where they are) | fvm.
-N_OUTER_CORRECTORS 3; // PIMPLE.nOuterCorrectors (historical hardcoded value 3).
+N_OUTER_CORRECTORS 2; // PIMPLE.nOuterCorrectors. 2 since 2026-12-27 (supervisor), with the capillary step of
+                     // Basilisk (CAPILLARY_DT_COEFF capillaryWaveLimit in the case files); 3 before. Two equal
+                     // three at both steps measured, one does not converge in the volume (STATUS 11.49, 98 and 100).
 PSI_OUTER_CORRECTORS yes; // DEFAULT CHANGED 2026-08-28: the interface is
                      // re-advected on EVERY outer corrector, not only the
                      // first. Advecting once and then running N-1 further

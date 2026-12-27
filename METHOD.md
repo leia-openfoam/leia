@@ -348,7 +348,7 @@ diverges at $t = 0.0775$ s, np 4 at $0.0868$ s with the fix and $0.0904$ s witho
 
 CORRECTED 2026-09-27 (this paragraph said the interface is advanced once per step and then
 held fixed): since 2026-08-28 the interface is re-advected from $\psi^n$ on EVERY outer
-corrector with the current velocity iterate (`PSI_OUTER_CORRECTORS yes`, three outer
+corrector with the current velocity iterate (`PSI_OUTER_CORRECTORS yes`; two outer iterations since 2026-12-27, before three outer
 correctors); `cases/default.parameter` records the measurement.
 
 ---
@@ -432,7 +432,8 @@ that does not override the axis runs it. "gate" is the config whose measurement 
 | `GEOMETRY_FIT`, `VELOCITY_EXTENSION`, `VE_TRACE_*`, `PRESSURE_FACE_COEFFICIENT` | CANDIDATE `FS1` (`config/candidates/FS1.yaml`): `cubicLatticeHessianConvex`, `closestPointTrace` with `interfaceCellQuadric`, `fluxBalance`, `fullVector`, and `meanDensity` | the 3D droplet studies of the pre-print (`config/slAmr/ppv4*.yaml`); NOT the global default | STATUS 11.49 items 78 to 87 | uniform $N$ = 80: decay rate of the oscillating droplet 4.5 (5 %) and 5.5 1/s (10 %) against 26.6 before and 5.0 of Lamb. NOT for 2D: 5 to 15 % of the curvatures come from the fallback fit (item 89, S3) |
 | `MASS_FLUX_ALPHAF_SOURCE` | `donorPlane` | default | author's instruction 2026-09-01 | "only Gauss upwind worked in rhoLENT" |
 | `PSI_OUTER_CORRECTORS` | `yes` | default | 2026-08-28 decision, `cases/default.parameter` | psi re-advected on every outer corrector (Sec. 6) |
-| `N_OUTER_CORRECTORS` | `3` | default | — | the historical value |
+| `N_OUTER_CORRECTORS` | `2` | default | supervisor decision 2026-12-27; STATUS 11.49 items 98, 100, 112 | two equal three at both measured steps; the volume error of one does not fall under refinement. Before: 3 |
+| `CAPILLARY_DT_COEFF` | `capillaryWaveLimit` | every droplet and bubble case | supervisor decision 2026-12-27; STATUS 11.49 items 98, 112 | $\Delta t=\sqrt{\rho_m h^3/(\pi\sigma)}$, the limit of Basilisk, computed from the fluids. Measured with the setup `FS1` in 3D on hexahedra: no growth, decay rate +0.82, +0.39, +0.14 1/s at $N$ = 60, 80, 104. The 2D gate is open. Before: 0.2323 of it |
 | `MOMENTUM_DIV_SCHEME` | `upwind` | default | 3D stationary droplet, BDF2, $R/h=12.7$ and 15.8 | inert there: the velocity agrees with `linearUpwind` to four significant figures (`cases/default.parameter`); removes the extrapolation with the discontinuous gradient of U across the interface |
 | `VISCOSITY_FACE_MODEL` | `geo_lin` | default, rendered by every two-phase template | supervisor decision 2026-12-15: one face viscosity for every case, the value of every 3D droplet study of the pre-print | the 2D viscosity-contrast ladder at $\mu_1/\mu_2=1000$ ranked `alg_lin` best (record kept in `cases/default.parameter`); every 2D study before 2026-12-15 ran `alg_lin`; inertness of the template change: gate `config/slAmr/qvGateTpl*` |
 | `CAPILLARY_FORCE_CENTRING` | `endStep` | default | linear analysis | `midpoint` is spectrally identical for the linear capillary oscillator; it costs a second interface pipeline per step |

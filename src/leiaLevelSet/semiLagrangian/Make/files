@@ -59,6 +59,7 @@ meshTransfer/slInterfaceGradedAndWallsRefinementBand.C
 meshTransfer/slInterfaceStencilRefinementBand.C
 meshTransfer/slInterfaceStencilAndWallsRefinementBand.C
 meshTransfer/slInterfaceStencilAndWallBandRefinementBand.C
+meshTransfer/slInterfaceStencilAndFlowWallsRefinementBand.C
 meshTransfer/slInterfaceResidualRefinementBand.C
 meshTransfer/slInterfaceStencilResidualRefinementBand.C
 source/slSource.C

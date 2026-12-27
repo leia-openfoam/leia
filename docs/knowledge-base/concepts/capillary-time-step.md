@@ -70,3 +70,4 @@ The step is not a failure; the two readings that made it look like a lever faile
 
 ### 2026-09-28
 Created from the case parameter file, STATUS 4 and 11.13, PCS 16 and 18, the Shannon plan sections 0c, 0e and 0g and the negative-results deck.
+- 2026-12-27 · CHANGED (supervisor): the default of the two-phase cases is the word `capillaryWaveLimit`, dt = sqrt(rho_m h^3/(pi sigma)) from the fluids of the case, 4.3 times the step before, with two outer iterations. The verdict above describes the runs before this date · STATUS 11.49 item 112

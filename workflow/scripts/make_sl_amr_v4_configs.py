@@ -103,6 +103,17 @@ PASS: oscillating: decay rate within 0.05 1/s; stationary: 1e-8 m/s or less (N =
 translating: velocity, centroid, volume and shape error at most 1.1 times. Wall clock is reported, not a criterion.
 FALSIFIED as the one search for all cases if any of them fails."""
 
+FLOW = """STATUS 11.49 item 113: the wall zone for each wall (band interfaceStencilAndFlowWalls: one level in the zone of a wall
+with flow through it, the local zone on every other wall) against one level at every wall (interfaceStencilAndWalls), with
+the step of Basilisk, 2 outer iterations and the locator gradientLineExact. Baseline: ppv4SpeedDtBOut2Exact* at the same N.
+PREDICTION: translating droplet (it starts next to the inflow wall): at N = 80 about 195 000 cells at the start instead of
+348 000, wall clock at most 0.75 times on an exclusive node. Oscillating and stationary: the zone has one level from the
+bulk band alone, so every column is equal at tolerance 0 (except the wall clocks).
+PASS: translating: L2 of the false velocity, centroid, volume and shape error at most 1.05 times the baseline at N = 60, 80
+and 104, and no seed cell below the finest level after the initial adaptation.
+FALSIFIED by a false sign change at a wall, by an error above 1.05 times at any N, or by a difference of the other two cases.
+How it could pass for a wrong reason: the band stays one level everywhere (the log prints the level of each wall)."""
+
 CORR = """STATUS 11.49 item 100: where the pressure solves of a step go, at the capillary time step of Basilisk, adapted mesh.
 Now: two pressure correctors in every outer iteration, each with two solves (one non-orthogonal corrector, which the
 refined mesh needs). Arms: Out1C3, Out1C4 = one outer iteration with three or four correctors; Out2C1 = two outer
@@ -245,6 +256,18 @@ def main():
         name = f"ppv4SpeedDtBOut2Exact{tag}AmrN{n}"
         v3.write(name, case, SOLVER, np_, "parallel", axes, EXACT, runtime=runtime, setfields="-alphaName alpha.water")
         names.append(name)
+    for band, short_name, runs in (("interfaceStencilAndWalls", "", (("Trans", 104),)),
+                                   ("interfaceStencilAndFlowWalls", "Flow", (("Osc10", 60), ("Stat", 60), ("Trans", 60),
+                                                                            ("Trans", 80), ("Trans", 104)))):
+        for tag, n in runs:
+            case, problem = CASES[tag]
+            axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=True)
+            axes.update(FINAL)
+            axes.update(arms["DtBOut2"], VE_TRACE_LOCATOR="gradientLineExact", SL_REFINEMENT_BAND=band)
+            np_, runtime = SIZE[("Amr", n)]
+            name = f"ppv4SpeedDtBOut2Exact{short_name}{tag}AmrN{n}"
+            v3.write(name, case, SOLVER, np_, "parallel", axes, FLOW, runtime=runtime, setfields="-alphaName alpha.water")
+            names.append(name)
     # STATUS 11.49 item 101: the profile of the candidate setting, about 200 steps of the step of Basilisk.
     for mesh in ("Uni", "Amr"):
         case, problem = CASES["Osc10"]
