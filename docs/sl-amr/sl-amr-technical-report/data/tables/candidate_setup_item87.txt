@@ -1,0 +1,86 @@
+# STATUS 11.49 item 87 (FE host, tree leia-amr-ve8, 2026-12-27): the candidate setup, fvOSC5, fvOSC, fvTRF, fvSTAT; fb5N60
+== fvOSC5: 3544 steps to 25.0009 ms
+  peaks (ms: 1e-9 J): 2.109:0.8342 6.166:0.7983 10.391:0.7716 14.419:0.7429 18.645:0.7171 22.652:0.6937
+  rate(1,3) = 4.72 1/s
+  rate(1,last) = 4.49 1/s over 6 peaks; period = 8.2170 ms; peaks fall monotonically: True
+  largest max|U| = 0.0361 m/s at 2.039 ms; largest |volume error| = 5.710e-05
+== fvOSC: 3544 steps to 25.0009 ms
+  peaks (ms: 1e-9 J): 2.159:3.1331 6.166:2.9929 10.483:2.8500 14.476:2.7329 18.758:2.5989 22.751:2.4989
+  rate(1,3) = 5.69 1/s
+  rate(1,last) = 5.49 1/s over 6 peaks; period = 8.2368 ms; peaks fall monotonically: True
+  largest max|U| = 0.0673 m/s at 2.003 ms; largest |volume error| = 1.068e-04
+== fb5L: 3544 steps to 25.0009 ms
+  peaks (ms: 1e-9 J): 2.109:0.8343 6.166:0.7983 10.391:0.7709 14.426:0.7419 18.652:0.7154 22.659:0.6912
+  rate(1,3) = 4.77 1/s
+  rate(1,last) = 4.58 1/s over 6 peaks; period = 8.2198 ms; peaks fall monotonically: True
+  largest max|U| = 0.0361 m/s at 2.039 ms; largest |volume error| = 7.109e-05
+== fbOSC: 3544 steps to 25.0009 ms
+  peaks (ms: 1e-9 J): 2.159:3.1345 6.166:2.9928 10.483:2.8493 14.476:2.7297 18.765:2.5934 22.751:2.4901
+  rate(1,3) = 5.73 1/s
+  rate(1,last) = 5.59 1/s over 6 peaks; period = 8.2368 ms; peaks fall monotonically: True
+  largest max|U| = 0.0673 m/s at 2.003 ms; largest |volume error| = 2.831e-04
+== fb5N60: 2302 steps to 25.0020 ms
+  peaks (ms: 1e-9 J): 2.107:0.8256 6.191:0.7768 10.427:0.7505 14.489:0.7037 18.724:0.6779 22.776:0.6348
+  rate(1,3) = 5.73 1/s
+  rate(1,last) = 6.36 1/s over 6 peaks; period = 8.2674 ms; peaks fall monotonically: True
+  largest max|U| = 0.0358 m/s at 2.107 ms; largest |volume error| = 1.858e-04
+== fb5N104: 2206 steps to 10.4991 ms
+  peaks (ms: 1e-9 J): 2.104:0.8379 6.154:0.8064
+  rate(1,last) = 4.72 1/s over 2 peaks; period = 8.1004 ms; peaks fall monotonically: True
+  largest max|U| = 0.0358 m/s at 2.056 ms; largest |volume error| = 3.159e-05
+ve5TRANSb 567: maxUp 1.4e-02 vol 2.1e-05
+ve5TRANSb 1134: maxUp 1.5e-02 vol 9.2e-07
+ve5TRANSb 1701: maxUp 1.8e-03 vol 5.6e-05
+ve5TRANSb 2268: maxUp 1.4e-02 vol 5.0e-05
+ve5TRANSb 2835: maxUp 1.5e-02 vol 7.4e-05
+ve5TRANSb FULL 2835 steps: maxUp mean 1.77e-02 largest vol 1.05e-04 shape 5.365e-07 centroid 4.08e-07
+fvTRF 567: maxUp 2.1e-05 vol 3.1e-05
+fvTRF 1134: maxUp 1.4e-04 vol 3.1e-05
+fvTRF 1701: maxUp 4.2e-04 vol 1.5e-06
+fvTRF 2268: maxUp 5.2e-04 vol 2.7e-05
+fvTRF 2835: maxUp 6.0e-04 vol 2.2e-05
+fvTRF FULL 2835 steps: maxUp mean 2.89e-04 largest vol 5.75e-05 shape 5.221e-07 centroid 1.77e-07
+fvSTAT 200: 3.56e-08
+fvSTAT 400: 3.92e-08
+fvSTAT 600: 4.17e-08
+fvSTAT 800: 4.97e-08
+fvSTAT 1000: 5.85e-08
+== budget fvOSC5
+   mode: omega_m = 760.15 rad/s (period 8.266 ms, +0.66 % against omega0), gamma_m = 4.47 1/s; eps(first) = +0.0005
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 4.47 1/s; sum of the rates -dE_k/(4 int E_k dt) = 4.53 1/s
+   (i)  W_sigma,face + dE_s (face flux)   = +3.8303e-11 J  (-0.270 of dM, rate   -1.22 1/s)
+   (i) smooth curvature l <= 4            = +3.7006e-11 J  (-0.260 of dM, rate   -1.18 1/s)
+   (i) rest of the curvature              = +1.2969e-12 J  (-0.009 of dM, rate   -0.04 1/s)
+   W_visc                                 = -1.6289e-10 J  (+1.146 of dM, rate   +5.19 1/s)
+   W_conv                                 = -3.0015e-11 J  (+0.211 of dM, rate   +0.96 1/s)
+     dissipation 2 mu D:D       W  +4.35  I  +0.57  A1  +0.18  A2  +0.14   all  +5.23 1/s
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        0.414    +5.23  +1.00   -0.34  +0.49    +0.56  +4.41  +0.18
+        0.390    +5.04  +0.93   -1.54  +0.48    +0.55  +4.24  +0.17
+        0.374    +5.25  +0.96   -1.05  +0.53    +0.56  +4.42  +0.18
+        0.363    +5.11  +0.93   -1.49  +0.51    +0.58  +4.25  +0.17
+        0.363    +5.32  +0.96   -1.76  +0.49    +0.57  +4.42  +0.18
+== budget fvOSC
+   mode: omega_m = 756.39 rad/s (period 8.307 ms, +1.16 % against omega0), gamma_m = 5.50 1/s; eps(first) = +0.0047
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 5.50 1/s; sum of the rates -dE_k/(4 int E_k dt) = 5.48 1/s
+   (i)  W_sigma,face + dE_s (face flux)   = +1.2277e-10 J  (-0.194 of dM, rate   -1.06 1/s)
+   (i) smooth curvature l <= 4            = +1.2435e-10 J  (-0.197 of dM, rate   -1.08 1/s)
+   (i) rest of the curvature              = -1.5795e-12 J  (+0.002 of dM, rate   +0.01 1/s)
+   W_visc                                 = -5.9560e-10 J  (+0.941 of dM, rate   +5.15 1/s)
+   W_conv                                 = -2.0279e-10 J  (+0.320 of dM, rate   +1.75 1/s)
+     dissipation 2 mu D:D       W  +4.36  I  +0.54  A1  +0.18  A2  +0.14   all  +5.22 1/s
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        1.584    +5.29  +1.91   -1.27  +0.53    +0.54  +4.50  +0.18
+        1.409    +4.91  +1.65   -0.43  +0.49    +0.52  +4.16  +0.17
+        1.445    +5.28  +1.82   -1.56  +0.53    +0.54  +4.48  +0.18
+        1.296    +4.94  +1.60   -0.51  +0.49    +0.54  +4.17  +0.17
+        1.277    +5.35  +1.77   -1.57  +0.56    +0.56  +4.49  +0.18
+fb5L RUN DONE 2026-12-27T08:20:23Z COMPLETED steps=3544 age=0 nprocs=16
+fbOSC RUN DONE 2026-12-27T08:35:24Z COMPLETED steps=3544 age=0 nprocs=16
+fb5N104 RUN DONE 2026-12-27T08:54:40Z COMPLETED steps=2206 age=1 nprocs=16
+fb5N60 RUN DONE 2026-12-27T08:57:46Z COMPLETED steps=2302 age=0 nprocs=16
+fvSTAT RUN DONE 2026-12-27T08:59:53Z COMPLETED steps=1000 age=0 nprocs=8
+fvOSC RUN DONE 2026-12-27T10:27:39Z COMPLETED steps=3544 age=0 nprocs=16
+fvOSC5 RUN DONE 2026-12-27T10:51:35Z COMPLETED steps=3544 age=0 nprocs=16
+fvTRF RUN DONE 2026-12-27T11:01:08Z COMPLETED steps=2835 age=0 nprocs=16
+

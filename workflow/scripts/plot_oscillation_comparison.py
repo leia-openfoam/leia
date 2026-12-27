@@ -47,10 +47,10 @@ A.plot(t*1e3, -np.exp(-4.3*t), color=C["bas"], lw=1.4, ls=(0, (5, 3)))
 A.plot(th*1e3, m2h/m2h[0], color=C["hf"], lw=2, label="interFlow, plicRDF + height function (12.8 1/s)")
 A.plot(tr*1e3, m2r/m2r[0], color=C["rdf"], lw=2, label="interFlow, plicRDF + RDF curvature (20.7 1/s)")
 A.plot(tb*1e3, m2b/m2b[0], color=C["cell"], lw=2, label="SLLS, per-cell curvature, baseline (26.9 1/s)")
-NEW = os.path.exists(os.path.join(dat, "osc_hyOSC.csv"))      # item 82: the arm that completes 25 ms
+NEW = os.path.exists(os.path.join(dat, "osc_hyOSC.csv"))      # the candidate setup (item 87; the file osc_hyOSC.csv)
 if NEW:
     tx, ekx, m2x = cols(os.path.join(dat, "osc_hyOSC.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")
-    A.plot(tx*1e3, m2x/m2x[0], color=C["ext"], lw=2.6, label="SLLS, new combination (3.6 1/s)")
+    A.plot(tx*1e3, m2x/m2x[0], color=C["ext"], lw=2.6, label="SLLS, final setup (5.6 1/s)")
 elif os.path.exists(os.path.join(dat, "osc_ve4BASEhr.csv")):
     tbh, ekbh, m2bh = cols(os.path.join(dat, "osc_ve4BASEhr.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")
     tx, ekx, m2x = cols(os.path.join(dat, "osc_ve4EXThr16.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")

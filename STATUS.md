@@ -14817,3 +14817,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      rate to Lamb's 5.0 is in part this cancellation. The lag of the curvature moment (item 83, -0.85 1/s at N = 80 and 104) has the
      size of the rest (HYPOTHESIS: it is the rest).
    - fvSTAT (stationary, full vector, 1000 steps COMPLETED): equal to fbSTAT in all printed digits, 5.85e-8 m/s: T5 FAILS.
+   - RESULT OF THE CANDIDATE SETUP (MEASURED 2026-12-27, tree `leia-amr-ve8`, uniform N = 80, the translating droplet on the adaptive mesh,
+     all COMPLETED; table `candidate_setup_item87.txt`).
+     | oscillating, 25 ms | 5 % (fvOSC5) | 10 % (fvOSC) | baseline 10 % | Lamb |
+     |---|---|---|---|---|
+     | peaks, nJ | 0.834, 0.798, 0.772, 0.743, 0.717, 0.694 | 3.133, 2.993, 2.850, 2.733, 2.599, 2.499 | 2.972 ... 1.049 | (10 %) 3.181, 3.053, 2.930, 2.811, 2.698, 2.589 |
+     | rate(1,3), rate(1,6), 1/s | 4.72, 4.49 | 5.69, 5.49 | 31.2, 26.6 | 5.0 |
+     | period, peaks; crossings | -0.2 %; +0.7 % | +0.1 %; +1.2 % | -4.9 % | 0 |
+     | capillary work per half period, 1/s | -0.34, -1.54, -1.05, -1.49, -1.76 | -1.27, -0.43, -1.56, -0.51, -1.57 | sink of 21.3 in the first | 0 |
+     | dissipation; convective, 1/s | 5.23; 0.96 | 5.22; 1.75 | | 5.4; 0 |
+     | largest volume error | 5.7e-5 | 1.07e-4 | 2.5e-3 | 0 |
+     | translating, 20 ms | fvTRF | default | ratio |
+     |---|---|---|---|
+     | mean maxMagUPrime, m/s | 2.9e-4 | 1.77e-2 | 0.016 |
+     | largest volume error | 5.75e-5 | 1.05e-4 | 0.55 |
+     | shape, m; centroid, m | 5.22e-7; 1.8e-7 | 5.37e-7; 4.1e-7 | 0.97; 0.43 |
+     P3 PASSES in every quantity. maxMagUPrime still rises: 0.2, 1.4, 4.2, 5.2, 6.0 e-4 m/s at the steps 567, 1134, 1701, 2268, 2835.
+     fvSTAT: 5.85e-8 m/s at step 1000 against 2.10e-8: T5 FAILS (2.8, limit 2).
+     PREDICTIONS HOLD: the oscillating droplets as with the normal speed within 0.1 1/s, the volume error lower (1.07e-4 against 2.8e-4).
+     AGAINST THE ACCEPTANCE TABLE: completion, period (peaks), viscous work, volume and the translating droplet PASS; the capillary work
+     (limit 1 1/s in each half period, reached 1.76) and the total rate (4.5 and 5.5 against 6.4 and 7.2) FAIL; the stationary droplet FAILS.
+     The rate at 5 % is near Lamb in part because the capillary source (-1.2) and the upwind work (+1.0) cancel.
+   - THE LADDER AT 5 % (normal speed): rate(1,3) 5.73 and 4.77 1/s at N = 60 and 80, 4.72 over two peaks at N = 104 (5.44 at N = 80 over the
+     same two peaks). fb5N60: rate(1,6) 6.36 1/s, volume error 1.9e-4.
+   - OPEN, for the supervisor: (1) `addedMassMomentum` as a default of every two-phase case, because the defect is in the baseline; (2) the
+     level of the stationary droplet; (3) the candidate setup in the 2D and 3D method gates on Lichtenberg. OWED: the source of about 1
+     1/s that remains, the rise of maxMagUPrime in the translating droplet, the advection regression set with the extension in the
+     kinematic solver, case tokens, a polyhedral mesh (the cubic-lattice classes need cubic cells), the check of the reference 5.4 1/s,
+     the effect of the density-bound defect on the coupled runs of the pre-print.
