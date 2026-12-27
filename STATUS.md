@@ -14845,3 +14845,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      1/s that remains, the rise of maxMagUPrime in the translating droplet, the advection regression set with the extension in the
      kinematic solver, case tokens, a polyhedral mesh (the cubic-lattice classes need cubic cells), the check of the reference 5.4 1/s,
      the effect of the density-bound defect on the coupled runs of the pre-print.
+   - DECIDED (supervisor, 2026-12-27): "order of magnitude 1e-08 m/s stationary droplet is definitely a pass, a pass in this context is
+     anything equal to or below Basilisk." The criterion T5 (twice our own baseline) is SUPERSEDED: hxSTAT, hySTAT, hmSTAT, fbSTAT and
+     fvSTAT (4.9e-8 to 5.9e-8 m/s) PASS. The yardstick of the droplet cases is Basilisk on the same case; its numbers follow from the
+     direct comparison (item 88).
