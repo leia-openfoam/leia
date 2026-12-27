@@ -12,6 +12,8 @@
 # ask for 16 to 24 GB per core, which the scheduler of Lichtenberg moves to the partition `mem`; on 2026-12-27 their
 # estimated start was three days later, against three hours for a job of this form and at once for 30 minutes or less.
 #
+# JOBS=1 runs the cases of a serial study one after the other (memory).
+#
 #   sbatch -n <np of the config> [-t <limit>] --export=ALL,STUDY=slAmr/<study> run-study-one-job.sbatch
 set -o pipefail
 cd "${SLURM_SUBMIT_DIR:?submit with sbatch from the clone root}" || exit 1
@@ -28,7 +30,7 @@ N=${SLURM_NTASKS:-1}
 python3 workflow/scripts/guard_finished_cases.py "config/$STUDY.yaml" --profile profiles/local || exit 1
 sleep $((SLURM_JOB_ID % 20))     # two starts in one second collide on the .snakemake migration
 echo "BEGIN $STUDY $(date) on $(hostname), $N tasks, commit $(git rev-parse --short HEAD), $LEIA_BLASTAMR_DIR"
-snakemake --workflow-profile profiles/local --nolock --cores "$N" --jobs "$N" --resources tasks="$N" \
+snakemake --workflow-profile profiles/local --nolock --cores "$N" --jobs "${JOBS:-$N}" --resources tasks="$N" \
     --rerun-triggers mtime --configfile "config/$STUDY.yaml" \
-    --config "mpi_launcher=srun --ntasks={np} --overlap --cpu-bind=none --kill-on-bad-exit=1"
+    --config "mpi_launcher=srun --ntasks={np} --overlap --cpu-bind=none --kill-on-bad-exit=1 $PWD/workflow/scripts/bind_rank.sh"
 echo "END $STUDY rc=$? $(date)"
