@@ -176,6 +176,11 @@ protected:
             return true;
         }
 
+        //- Called once before initialFaceValue is read (collective). A derived
+        //  class collects the data that its first values need (2026-12-28).
+        virtual void prepareInitialFaceValues(const volScalarField& psi)
+        {}
+
         //- The first value of the boundary face of cell c on axis a. This class
         //  takes the patch value of psi.
         virtual scalar initialFaceValue

@@ -386,6 +386,7 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
 {
     // Faces: the patch values of psi (initialFaceValue; a derived class may
     // read the cell values of the stencil, so they are collected first).
+    prepareInitialFaceValues(psi);
     collectFor(wallCells_, psi, stPsi_);
     forAll(tensor_, c)
     {
