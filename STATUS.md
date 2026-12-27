@@ -15308,6 +15308,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      change from N = 32 to 48 is -3.58 % at the end, 7 times larger; two against three outer iterations gives -0.75 % with the same time course. The first minima of |psi| appear at t = 0.41 without an effect; the difference
      starts when the lines into critical points rise from 5300 to 15200 (t = 1.2 to 1.4). The data do not separate this cause from the sensitivity of the coarse bubble after t = 2.
      THE LADDER keeps ONE locator, `gradientLine` (coordinator, 2026-12-27): B at N = 48 and both cases at N = 64 run with build 4d12db60.
+   - THE MESH LADDER, CASE B AT N = 48: FAILS IN THE VOLUME (MEASURED 2026-12-27, build 4d12db60, `gradientLine`, step 0.41667 h = 8.68e-3, 3 outer iterations, 16 ranks, 403 steps to t = 3.5, 1110 s,
+     8 other busy processes on the cores 72 to 79). Largest volume error 11.2 % (limit 5 %, at the end; N = 32: 8.7 %), so the mesh refinement does NOT reduce it. Rise speed at the end +1.97 % (limit 2.5 %), one
+     piece of gas in the fields read (t = 1.5 to 3.2; the last field follows with the final table). Error against the reference, N = 32 / N = 48 (order): rise speed t = 1: +1.21 / +0.70 % (1.37), t = 1.5: +2.53 / +1.36 % (1.54),
+     t = 3: +2.87 / +2.66 % (0.19), t = 3.5: +3.94 / +1.97 % (1.71); centroid (of the rise) t = 1: -2.83 / -1.42 % (1.70), t = 1.5: -2.41 / -1.07 % (2.00), t = 3.5: -1.78 / -1.35 % (0.68). Size of the volume error at
+     t = 1 / 2 / 2.5 / 3 / 3.5: N = 32: 2.99 / 2.07 / 6.43 / 7.73 / 8.58 %, N = 48: 2.03 / 1.47 / 5.41 / 8.36 / 11.23 %. So the volume converges until about t = 2 and no longer after t = 2.5, when |grad psi| in the interface
+     cells spreads from 0.17 to 2.14 (rms of the jump 0.29, at t = 3.2 0.45). Missing points are not the cause at N = 48: of 13800 to 17900 cells within 3 cells of the interface, none has no point at t = 1.5, 2.0, 2.5 and 3.2, and 2 at t = 3.0.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
