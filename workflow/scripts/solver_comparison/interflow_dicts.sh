@@ -1,5 +1,5 @@
 #!/bin/bash
-# The interFlow dictionaries of item 88, in the current case. $1 = ifh (the solution controls of item 49,
+# The interFlow dictionaries of item 88, in the current case. $1 = ifh or ifd (the solution controls of item 49,
 # run_interflow_oscillation.sh) or ifr (those of cases/interFlowDroplet3D, the TwoPhaseFlow reference case).
 set -u
 A='"alpha.*"
@@ -18,7 +18,7 @@ A='"alpha.*"
         writeVTK             false;
         writeIsoFaces        false;
     }'
-if [ "$1" = ifh ]; then
+if [ "$1" != ifr ]; then
 cat > system/fvSolution <<EOF
 FoamFile { version 2.0; format ascii; class dictionary; object fvSolution; }
 solvers

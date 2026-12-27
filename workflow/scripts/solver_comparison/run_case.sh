@@ -10,6 +10,8 @@
 #   slf  SLLS final setup of items 86 and 87 (velocity extension with the flux balance and the full vector, Hessian
 #        at the interface point, meanDensity, addedMassMomentum)
 #   ifh  interFlow, isoAdvector with plicRDF, height function; schemes, PIMPLE loop and time step of item 49
+#   slf1, slf2  slf with one and two outer iterations and the locator gradientLineExact (item 109; CMP_LOCATOR, CMP_LAYERS)
+#   ifd  ifh with the RDF curvature (surfaceTensionForceModel RDF) and nothing else changed
 #   ifr  interFlow, the same advection and curvature, with the settings of the TwoPhaseFlow reference case as in
 #        cases/interFlowDroplet3D (Euler, linear convection, one outer iteration, four pressure corrections) and
 #        its own time-step control (maxCapillaryNum 1, the same capillary limit; maxCo 0.5)
@@ -97,9 +99,11 @@ functions {}
 EOF
 [ "$SNAP" != 0 ] && set_ functions.snap "{ type writeObjects; libs (utilityFunctionObjects); objects (U p_rgh alpha.water); writeOption anyWrite; writeControl runTime; writeInterval $SNAP; }" system/controlDict
 # --- method
-if [ $ARM = slf ]; then
+if [ "${ARM#slf}" != "$ARM" ]; then
     set_ levelSet.velocityExtension.type closestPointTrace $S
-    set_ levelSet.velocityExtension.traceLocator "{ type interfaceCellQuadric; layers 10; }" $S
+    LOC=interfaceCellQuadric; LAY=10
+    [ $ARM != slf ] && { LOC=${CMP_LOCATOR:-gradientLineExact}; LAY=${CMP_LAYERS:-1000}; set_ PIMPLE.nOuterCorrectors ${ARM#slf} $S; }
+    set_ levelSet.velocityExtension.traceLocator "{ type $LOC; layers $LAY; }" $S
     set_ levelSet.velocityExtension.traceSampler "{ type fluxBalance; }" $S
     set_ levelSet.velocityExtension.traceProjection "{ type fullVector; }" $S
     set_ levelSet.geometryFit.type cubicLatticeHessianConvex $S
@@ -116,6 +120,7 @@ if [ "${ARM#if}" != "$ARM" ]; then
     rm -f system/fvOptions                      # the level-set fvOption is unknown to interFlow
     cp $S system/fvSolution.levelSet
     bash "$SD/interflow_dicts.sh" $ARM
+    [ $ARM = ifd ] && CMP_STF=RDF
     [ -n "${CMP_STF:-}" ] && set_ surfaceForces.surfaceTensionForceModel $CMP_STF constant/transportProperties
 fi
 decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }

@@ -14934,6 +14934,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      RULE FOR THE FULL RUNS, fixed before they start: x50, x33 and x23_ifh_stat run the droplet at rest to 25 ms at 0.5, 0.333 and 0.232. The step of
      the second interFlow arm is the largest one with a mean L2 of U over 20 to 25 ms of at most 2 times that of 0.232 (0.232 is the reference
      because it equals 0.1 within 0.2 % in the scan). The other three cases then run at that factor, timed as every other arm.
+   - THIRD interFlow ARM `ifd`, PRE-REGISTERED (2026-12-27, before its first full run): `ifh` with `surfaceTensionForceModel RDF` and no other change,
+     at the common step, all four cases at R/h = 13.33 and at R/h = 10 (k_ifd_*, c_ifd_*), timed as every other arm. REASON: it is the interFlow variant
+     that did not fail at the common step in the scan. The height-function arms stay. CHECK, because 3 ms are too short: at rest the mean L2 of U
+     over 20 to 25 ms is at most 5.7e-3 m/s, 2 times the level of the RDF run at the step 0.232 over 2 to 3 ms. If it fails, `ifd` is reported as unstable too.
+     PREDICTION (HYPOTHESIS): the check passes; at rest the L2 of U is at least 10 times that of `bas` (5.2e-5 m/s) and does not fall with time, so the
+     centroid drifts and the kinetic energy has a floor. FALSIFIED if the L2 of U over 20 to 25 ms is below 5.2e-4 m/s.
+   - SLLS AT THE COMMON STEP, TWO ARMS: `slf1` and `slf2`, one and two outer iterations, two pressure correctors, locator `gradientLineExact` (item 109), the
+     rest as `slf`. The number of outer iterations is an open decision of the supervisor, so the tables show both. They wait for the commit after the bubble gate.
    (Item 88, the droplet comparison with Basilisk and interFlow, and item 90, the rising bubble, are written by their own agents.)
 89. **The new default and the final setup in 2D: PRE-REGISTERED** (2026-12-27; supervisor: decisions 1 and 3 of `docs/sl-amr/roadmap.md`).
    - THE DEFAULT. `ADDED_MASS_MOMENTUM true` in `cases/default.parameter`; every two-phase case renders `system/fvOptions` with
