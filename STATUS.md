@@ -14588,3 +14588,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (rate + reference 5.4 - convective part). SUPPORTED as a discretization error that vanishes: the source falls at order 1 or
      more. FALSIFIED: order below 0.5; then the coupling has a source that refinement does not remove.
      The control of the band width: N = 80 with 10 layers against hxOSC5 (6 layers) within 0.3 1/s.
+   - ARM hyTR, PRE-REGISTERED (2026-12-27): hxTR (translating droplet, adaptive mesh, XH, 600 steps, 8 ranks) with 10 layers. The read-out
+     and the limits of hxTR. The band then reaches into the first coarser cells (the finest layers are 9). PREDICTION: no large
+     change of maxMagUPrime (1.56), because the pole defect needs an interface that comes back to the edge, and the failure came
+     with the mean density in the items 76 and 77 without any extension.
