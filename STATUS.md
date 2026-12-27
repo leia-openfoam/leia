@@ -14896,6 +14896,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - DECIDED (supervisor, 2026-12-27): the three solvers run with the SAME TIME STEP, the capillary limit of Basilisk: "We should be able to run
      as large time steps as basilisk ... Of course time steps should be the same". The runs at the ladder step stay as the FIRST SET (osc10 of all
      arms; osc5 and stat of slf); no further SLLS or `ifh` run starts at that step, so the first set has no slf row for trans.
+     THE FIRST SET HAS DIFFERENT TIME STEPS AND IS NOT FOR THE FINAL COMPARISON; its cost ratios are not quoted as the result.
+     CHECK OF THE SECOND SET (supervisor: "Make sure that interFlow also uses the same time step length of course and we have comparable
+     resolutions as well"): the mean, smallest and largest dt after the first 5 % of the time from each solver's own output; the same step =
+     the mean within 2 % of the common step. An arm outside is repeated with a fixed step and the old run is kept.
    - THE SECOND SET, PRE-REGISTERED (2026-12-27, before any run at this step). dt = sqrt(rho_m h^3/(pi sigma)), rho_m the mean density: 3.0373e-5 s
      at h = 75 um, 4.31 times the ladder step; 4.6762e-5 s at h = 100 um. Basilisk applies the same limit itself (its first steps are smaller),
      so `bas` stays as it is; `ifr` applies it through maxCapillaryNum 1. Runs k_<arm>_<case> (R/h = 13.33) and c_<arm>_<case> (R/h = 10), the

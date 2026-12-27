@@ -8,7 +8,9 @@ capillary time step, c: R/h = 10); writes
   solver_comparison_cost.csv     one row per run: ranks, wall clock, CPU hours, steps, s per step, cell steps
 and prints both. rateLS: the slope of ln(E_peak) over all peaks by least squares, divided by -2 (the peaks of Basilisk
 alternate, so a rate between one odd and one even peak carries the alternation). Loop time: Basilisk's own timer; for
-OpenFOAM ClockTime(last) - ClockTime(first step), scaled by n/(n - 1). The wall clock is that of the whole mpirun."""
+OpenFOAM ClockTime(last) - ClockTime(first step), scaled by n/(n - 1). The wall clock is that of the whole mpirun.
+dt: the differences of the solver's own time values after the first 5 % of the time; dtMeanOverCapillary: the mean over
+the common step sqrt(rho_m h^3/(pi sigma)). Two arms have the same step if this ratio is within 2 % of 1."""
 import csv, glob, json, os, re, sys
 import numpy as np
 runs, out = sys.argv[1:3]
@@ -21,7 +23,7 @@ for d in sorted(glob.glob(os.path.join(runs, "[mwck]_*"))):
     if os.path.exists(os.path.join(d, "steps.csv")):
         r = list(csv.DictReader(open(os.path.join(d, "steps.csv"))))
         steps, loop, tEnd, io = int(r[-1]["step"]), float(r[-1]["wall"]), float(r[-1]["t"]), float(r[-1]["io"])
-        dt = tEnd/max(steps, 1)
+        tt = np.array([float(x["t"]) for x in r])
     else:
         log = open(glob.glob(os.path.join(d, "log.interFlow")) and os.path.join(d, "log.interFlow")
                    or os.path.join(d, "log.leiaSemiLagrangianLevelSetTwoPhaseFoam"), errors="replace").read()
@@ -30,10 +32,13 @@ for d in sorted(glob.glob(os.path.join(runs, "[mwck]_*"))):
         if len(ct) < 2:
             continue
         steps, tEnd, io = len(ct), tm[-1], float("nan")
-        loop = (ct[-1] - ct[0])*steps/(steps - 1); dt = tEnd/steps
-    name = os.path.basename(d)
+        loop = (ct[-1] - ct[0])*steps/(steps - 1); tt = np.array([0.0] + tm)
+    name = os.path.basename(d); h = float(w["L"])/int(w["N"])
+    dts = np.diff(tt)[tt[1:] > 0.05*tEnd]             # the start-up ramps lie in the first 5 % of the time
+    lim = np.sqrt((998.2 + 1.19)/2*h**3/(np.pi*0.07274))
     K.append(dict(run=name, arm=w["arm"], case=w["case"], N=w["N"], R_h="%.2f" % (1e-3*int(w["N"])/float(w["L"])), ranks=np_,
-                  segment=w["segment"], cells=n, tEnd_ms="%.3f" % (tEnd*1e3), steps=steps, meanDt_s="%.3e" % dt,
+                  segment=w["segment"], cells=n, h_um="%.1f" % (h*1e6), tEnd_ms="%.3f" % (tEnd*1e3), steps=steps, dtMean_s="%.4e" % dts.mean(), dtMin_s="%.4e" % dts.min(),
+                  dtMax_s="%.4e" % dts.max(), dtMeanOverCapillary="%.3f" % (dts.mean()/lim),
                   wall_s="%.1f" % wall, loop_s="%.1f" % loop, output_s="%.1f" % io, cpuHours="%.4f" % (np_*wall/3600),
                   sPerStep="%.4f" % (loop/steps), wallPerMs_s="%.3f" % (loop/(tEnd*1e3)),
                   cellStepsPerSecondRank="%.3e" % (n*steps/loop/np_)))
