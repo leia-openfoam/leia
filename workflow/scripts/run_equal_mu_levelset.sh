@@ -60,6 +60,10 @@ if [ -n "${ST_TYPE:-}" ]; then      # item 84: the surface tension model (consta
     foamDictionary -entry levelSet.surfaceTensionForce.curvature -set 2000 system/fvSolution > /dev/null
     echo "surfaceTensionForce: $(foamDictionary -entry levelSet.surfaceTensionForce.type -value system/fvSolution)"
 fi
+if [ "${ADDED_MASS:-0}" = 1 ]; then  # item 85: the momentum of the mass that the density bound adds (fvOption addedMassMomentum)
+    foamDictionary -entry addedMassMomentum -set "{ type addedMassMomentum; fields (U); rhoPhi rhoPhi; }" system/fvOptions > /dev/null
+    echo "fvOption: $(foamDictionary -entry addedMassMomentum.type -value system/fvOptions)"
+fi
 for kv in ${PIMPLE_SET:-}; do      # item 84: PIMPLE entries as "nCorrectors=6 momentumPredictor=no" (a diagnostic)
     foamDictionary -entry PIMPLE.${kv%%=*} -set "${kv#*=}" system/fvSolution > /dev/null; echo "PIMPLE ${kv%%=*}: $(foamDictionary -entry PIMPLE.${kv%%=*} -value system/fvSolution)"
 done

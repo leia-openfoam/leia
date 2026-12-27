@@ -14656,3 +14656,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      kcDT2: half the time step.
      READ-OUT: the kinetic energy of the disturbance at the steps 20, 53, 106 (kcDT2: the same times). A suspect is the CAUSE if the
      energy falls by 10 times or more at step 106; it CONTRIBUTES at 2 times.
+   - RESULT OF THE SUSPECTS (MEASURED 2026-12-27). Kinetic energy of the disturbance (J) and maxMagUPrime (m/s), exact curvature:
+     | arm | step 20 | step 53 | step 106 |
+     |---|---|---|---|
+     | kcM | 5.7e-15, 0.0098 | 1.2e-13, 0.016 | 4.3e-13, 0.046 |
+     | kcCorr (6 correctors), kcNoPred | the same in all printed digits | the same | the same |
+     | kcDT2 (half the time step) | 6.3e-15, 0.0086 | 1.5e-13, 0.014 | 5.2e-13, 0.044 |
+     | kcRho (no bound of the density) | 8.7e-28, 9.3e-10 | 1.7e-27, 2.1e-9 | DIVERGED at step 98 |
+     THE BOUND OF THE AUXILIARY DENSITY IS THE CAUSE, by 14 orders of magnitude in the energy. The other three are not. The comment in
+     `rhoLENTEqn.H` names the mechanism: the momentum equation inherits U S_clip. The bound cannot go: without it the run diverges.
+85. **The momentum of the mass that the density bound adds: DERIVED, PRE-REGISTERED** (2026-12-27).
+   - DERIVED. With r = ddt(rho) + div(rhoPhi), the mass that the bound adds per time, a uniform velocity U gives ddt(rho U) + div(rhoPhi
+     U) = r U. The momentum equation has no such term, so the cell feels the false force -r U. The mass must arrive with the
+     velocity of the cell: + r U^n on the right side. The implicit form r U^{n+1} is the equation without the bound (its diagonal
+     is 2 rho^n - rho^{n-1}/2 minus the outflow with BDF2, negative in a cell that empties), so the old velocity is used.
+   - THE CODE. The fvOption `addedMassMomentum` (`src/leiaLevelSet/pressureCoupling/fvOptions/`), one term, no parameter, inert if
+     `system/fvOptions` has no entry. No solver, no transport and no curvature is changed. Driver switch ADDED_MASS=1.
+     It breaks the strict balance of momentum by r U^n, as the bound breaks the balance of mass by r.
+   - WHY IT MATTERS HERE. The false force is proportional to the velocity, so it acts as a damping or a driving of every flow with a
+     moving interface. HYPOTHESIS H-mass: it is a part of the smooth energy source of the oscillating droplet (item 83).
+   - GATES (new tree `leia-amr-ve7`).
+     A0 inert: the baseline without the entry, 142 steps, byte-identical to ve5P0.
+     A1 exact curvature, translating, 160 steps, mean density (kcMm) and default (kcDm): PASS if the energy of the disturbance is
+        at most 1e-6 of kcM and kcD at every step to 159, and no divergence.
+     A2 translating, own curvature, 600 steps: the baseline + term (tbM) and XH with 10 layers + term (hyTRM), the read-out and the
+        limits of hxTR against ve5TRANSb.
+     A3 oscillating, 10 %, 25 ms: hyOSC + term (hmOSC): T1 to T4. H-mass SUPPORTED if the smooth capillary part or the total rate
+        moves by 1 1/s or more.
+     A4 stationary: hySTAT + term, T5.

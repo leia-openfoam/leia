@@ -4,6 +4,7 @@
 
 pressureFaceCoefficient.C
 meanDensityFaceCoefficient.C
+fvOptions/addedMassMomentum.C
 
 leiaStamp_leiaPressureCoupling.C
 

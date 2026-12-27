@@ -2,6 +2,7 @@ EXE_INC = \
     -std=c++17 \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
     -I$(LIB_SRC)/meshTools/lnInclude \
+    -I$(LIB_SRC)/fvOptions/lnInclude \
     -I../lnInclude
 
 /* --no-undefined: a symbol used from a library that is not in LIB_LIBS fails THIS
@@ -12,4 +13,5 @@ LIB_LIBS = \
     -lOpenFOAM \
     -lfiniteVolume \
     -lmeshTools \
+    -lfvOptions \
     -lleiaCore
