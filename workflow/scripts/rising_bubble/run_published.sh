@@ -32,3 +32,14 @@ t0=$(date +%s.%N)
 mpirun --bind-to none -np "$NP" sh -c 'exec taskset -c "$(echo "$BUBBLE_CORES" | cut -d, -f$((OMPI_COMM_WORLD_LOCAL_RANK + 1)))" "$@"' sh interFlow -parallel > log.interFlow 2>&1
 python3 -c "print('arm=published case=B N=$N ranks=$NP wall=%.3f' % ($(date +%s.%N) - $t0))" > wall.txt
 bash "$ROOT/workflow/scripts/foam_log_state.sh" log.interFlow; cat wall.txt
+# the area of the iso-surface 0.5, the definition of the published sphericity, from the written fields
+cat > system/isoArea <<'EOF'
+FoamFile { version 2.0; format ascii; class dictionary; object isoArea; }
+functions
+{
+    isoArea { type surfaceFieldValue; libs (fieldFunctionObjects sampling); regionType sampledSurface; name bubbleSurface;
+        sampledSurfaceDict { type isoSurface; isoField gas; isoValue 0.5; regularise diagcell; }
+        operation areaAverage; writeArea true; fields (gas); surfaceFormat none; writeFields false; writeControl timeStep; writeInterval 1; }
+}
+EOF
+mpirun --bind-to none -np "$NP" postProcess -dict system/isoArea -field gas -time '0.05:' -parallel > log.isoArea 2>&1

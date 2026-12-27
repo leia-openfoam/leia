@@ -2,6 +2,7 @@
 """Table and figure of the rising bubble: the runs of run_bubble.sh against the published data (STATUS.md 11.49 item 90).
 
   compare_bubble.py --case A|B --ref <folder of fetch_reference.sh> --out <prefix> <run dir> [...]
+  compare_bubble.py --gate5 --ref <folder> <run dir of run_published.sh>      gate G5: against the published run of the same N
 
 Reads run.json, wall.txt, series.csv (bubble_metrics.py) and the per-step history of each solver (rise velocity, centroid).
 Writes <prefix>_values.csv (one row per run, quantity and instant: value, reference, error, relative error, u_ref), and
@@ -27,8 +28,8 @@ NAMES = dict(rise="rise velocity", cy="centroid height", sphericity="sphericity"
              volErr="relative volume change")
 INK, INK2, GRID = "#191919", "#666666", "#e4e4e4"
 COLOR = dict(slls="#257de0", ifhf="#f47230", bas="#00b894", basc="#f2a600", sllslu="#6a4ce2", ifhfm="#ee7fac", ifrdf="#008a17",
-             basb="#ec4647", bast="#ec4647", basd="#ec4647")
-LABEL = dict(slls="SLLS", ifhf="interFlow, height function", bas="Basilisk", basc="Basilisk, conserving", sllslu="SLLS, linearUpwind (diagnostic)",
+             published="#8a5a2b", basb="#ec4647", bast="#ec4647", basd="#ec4647")
+LABEL = dict(published="interFlow, published case re-run (gate G5)", slls="SLLS", ifhf="interFlow, height function", bas="Basilisk", basc="Basilisk, conserving", sllslu="SLLS, linearUpwind (diagnostic)",
              ifhfm="interFlow, backward and upwind (control)", ifrdf="interFlow, RDF curvature", basb="Basilisk, body force (control)",
              bast="Basilisk, TOLERANCE 1e-6 (control)", basd="Basilisk, time step of SLLS (control)")
 
@@ -114,12 +115,15 @@ def value(r, q, t):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--case", choices="AB", required=True)
+    ap.add_argument("--case", choices="AB")
+    ap.add_argument("--gate5", action="store_true")
     ap.add_argument("--ref", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out")
     ap.add_argument("--title", default="")
     ap.add_argument("runs", nargs="+")
     a = ap.parse_args()
+    if a.gate5:
+        return gate5(a.ref, a.runs[0])
     pub = published(a.case, a.ref)
     ref = reference(a.case, pub)
     runs = [load(d) for d in a.runs]
@@ -153,6 +157,27 @@ def main():
                     ok = abs(x["percent"]) <= max(1.05*min(o), x["u_ref_percent"])
                     print(f"N {N} t {t} {q}: slls {x['percent']:+.3f} %, best other {min(o):.3f} %, u_ref {x['u_ref_percent']:.3f} %: {'PASS' if ok else 'FAIL'}")
     figure(a, pub, ref, runs)
+
+
+def gate5(ref, d):
+    """Velocity and centroid from the step history, sphericity from area.dat (iso-surface 0.5, the definition of the published
+    data: postProcessing/isoArea of run_published.sh) and the volume of the gas."""
+    N = int(json.load(open(os.path.join(d, "run.json")))["N"])
+    p = os.path.join(ref, "gamet/HysingBenchmark_Results/3D/C2RESULTS_interFlow", "%03dx%03dx%03d" % (N, 2*N, N))
+    f = {q: table(os.path.join(p, f"bubble_{q}.dat")) for q in ("velocity", "centroid", "sphericity")}
+    h = load(d)
+    ar = table(glob.glob(os.path.join(d, "postProcessing/isoArea/*/*.dat"))[0])
+    V = np.interp(ar[:, 0], h["series"]["t"], h["series"]["volume"])
+    psi = np.pi**(1/3)*(6*V)**(2/3)/ar[:, 1]
+    print("     t   velocity   published       %    centroid   published       %  sphericity   published       %")
+    worst = [0, 0, 0]
+    for t in (0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5):
+        a = np.interp(t, h["hist"]["t"], h["hist"]["rise"]), np.interp(t, h["hist"]["t"], h["hist"]["cy"]), np.interp(t, ar[:, 0], psi)
+        b = [np.interp(t, x[:, 0], x[:, k]) for x, k in ((f["velocity"], 2), (f["centroid"], 2), (f["sphericity"], 1))]
+        e = [100*(a[0]/b[0] - 1), 100*(a[1]/b[1] - 1), 100*(a[2]/b[2] - 1)]
+        worst = [max(w, abs(x)) for w, x in zip(worst, e)]
+        print("%6.2f" % t + "".join(" %10.5f %10.5f %8.3f " % (x, y, z) for x, y, z in zip(a, b, e)))
+    print("gate G5:", "PASS" if worst[0] < 0.5 and worst[1] < 0.5 and worst[2] < 1 else "FAIL", "largest difference in %:", np.round(worst, 3))
 
 
 def figure(a, pub, ref, runs):

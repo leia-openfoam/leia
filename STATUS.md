@@ -14970,6 +14970,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      after step 1 and 9e-10 later (B), below 1.3e-10 (A). For g = 0 the added flux is zero: the droplet of G0 is again byte-identical.
    - RESULT G4 (N = 64, 4 ranks): PASSES. Velocity at t = 0.02: A 0.02288 (DROPS 0.02294, NaSt3DGPF 0.02288), B 0.03086 (DROPS 0.0303 with no-slip
      walls; published interFlow with slip walls 0.03076). The start defect changed B by 3 % in step 1 and 0.4 % at t = 0.04, A by less than 1e-6.
+   - RESULT G3, B (bubble at rest without gravity, N = 64, t = 0.2): SLLS PASSES: largest |u| over all steps 7e-11, pressure jump 15.6800 (4 sigma/D = 15.68),
+     gas at the higher pressure. The same run of the others: Basilisk 1.4e-3 at the start and 2.0e-4 at the end, jump 15.71; interFlow 8.9e-4 and
+     2.3e-4, jump 15.72. A: Basilisk 1.9e-3 and 5.0e-4, jump 196.9 (exact 196); interFlow 4.3e-3 and 9.0e-4, jump 196.4; SLLS in the queue.
+   - RESULT G5: PASSES. The published case B of interFlow at N = 40, re-run in our image (4 ranks, 990 s): largest difference to the published
+     curve at eight instants 0.47 % in the velocity, 0.05 % in the centroid, 0.80 % in the sphericity (their definition, iso-surface 0.5).
+   - KNOWN OFFSET of the start state at N = 64: `leiaSetFields` gives SLLS and interFlow 0.36 % less gas than the exact sphere, Basilisk has 0.29 % less;
+     the sphericity of the exact sphere reads 1.0026 on the first and 0.9997 on the second. The shape is read with this offset in mind.
 91. **The droplets of the pre-print, version 4, and a profile of the oscillating droplet: PRE-REGISTERED 2026-12-27** (supervisor: "yes,
    start the droplet runs and rewrite the droplet part"; "investigate performance bottlenecks with HPCToolkit on the oscillating
    droplet case and report"). 21 droplet studies and 2 static curvature studies, `config/slAmr/ppv4*.yaml`, written by
