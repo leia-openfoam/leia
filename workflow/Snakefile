@@ -254,6 +254,12 @@ if os.path.isfile(_tmpl_fvsol) and "@!END_REFERENCE!@" in open(_tmpl_fvsol).read
     _preprocess.append(" ".join(filter(None, [
         f"python3 {REPO}/workflow/scripts/write_end_reference.py", SETFIELDS_ARGS])))
 
+# The constant time step from the mesh, the fluids and the velocity (2026-12-27, STATUS 11.49
+# item 115), for a case that has system/timeStepRule.template. TIME_STEP_RULE none (the
+# default) leaves controlDict as rendered.
+if os.path.isfile(os.path.join(REPO, "cases", CASE, "system", "timeStepRule.template")):
+    _preprocess.append("leiaSetTimeStep")
+
 _solve = ["cd {params.d}", f"rm -f {SOLVER_CSV} .leia_solver_failed .leia_launch"]
 # The TwoPhaseFlow benchmark solver's function objects write under
 # postProcessing/<fo>/<startTime>/ and APPEND to a .dat of a repeated start time:

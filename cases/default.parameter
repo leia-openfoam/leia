@@ -480,6 +480,14 @@ PURGE_WRITE 0;          // controlDict purgeWrite: 0 keeps every written time (t
                         // failure. The method gates set 2 (`purge_write` of the gate file).
                         // Scratch has a limit on the number of files (STATUS 11.41 item 7).
 FIXED_DELTA_T 0;
+// The step from the pre-processor leiaSetTimeStep (2026-12-27, STATUS 11.49 item 115): the smaller of the capillary
+// limit (TIME_STEP_CAPILLARY_FACTOR times sqrt((rho1+rho2) h^3/(2 pi sigma))) and the advective limit (TIME_STEP_COURANT
+// h/u). TIME_STEP_REFERENCE_SPEED is problem data: the largest speed expected in a flow that starts at rest.
+// none (default): the step of controlDict stays.
+TIME_STEP_RULE none;
+TIME_STEP_CAPILLARY_FACTOR 1;
+TIME_STEP_COURANT 0.5;
+TIME_STEP_REFERENCE_SPEED 0;
 
 // Momentum ddt(rho,U) scheme. Euler is the default and what every validated result
 // uses, so nothing changes unless a study sweeps it. backward is BDF2;

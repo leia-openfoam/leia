@@ -311,13 +311,13 @@ def main():
     v3.write(name, case, SOLVER, 16, "parallel", axes, short % "the profile of STATUS 11.49 item 111", runtime=30,
              setfields="-alphaName alpha.water")
     names.append(name)
-    for tagf, fac in (("15", 1.5), ("20", 2.0), ("30", 3.0)):
+    for tagf, fac, n_l in (("15", 1.5, 60), ("20", 2.0, 60), ("30", 3.0, 60), ("15", 1.5, 80), ("20", 2.0, 80)):
         for tag in ("Osc10", "Stat"):
             case_l, problem_l = CASES[tag]
-            axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem_l, N_CELLS="60"), adapted=True)
+            axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem_l, N_CELLS=str(n_l)), adapted=True)
             axes.update(FINAL)
             axes.update(arms["DtBOut2"], CAPILLARY_DT_COEFF="%.7g" % (fac*0.0467617674))
-            name = f"ppv4StepLimit{tagf}{tag}AmrN60"
+            name = f"ppv4StepLimit{tagf}{tag}AmrN{n_l}"
             v3.write(name, case_l, SOLVER, 16, "parallel", axes, LIMIT, runtime=60, setfields="-alphaName alpha.water")
             names.append(name)
     # STATUS 11.49 item 114: what is left of the cost of the translating droplet with the wall zone for each wall.

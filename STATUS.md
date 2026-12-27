@@ -15870,7 +15870,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - DIAGNOSTIC, PRE-REGISTERED: `config/slAmr/step2DDiag{Dt3,Out2,FS1,Def3D}.yaml` (header): is it the step, the number of outer iterations, the default models, or two dimensions?
    - RESULT OF THE DIAGNOSTIC (MEASURED, stationary droplet, N = 100, 2D, 3 ms): the large step with three outer iterations diverges (2.5 m/s at step 3); the old step with two outer iterations is stable (1e-4 to 6e-4
      m/s); the final setup FS1 at the large step with two outer iterations is stable: 4.7e-3 m/s at step 17, 3.5e-3 at step 64. So the step is the cause, and the stable step depends on the models. `Def3D` failed to
-     render (defect above) and is repeated.
+     render (defect above) and was repeated: the default models in 3D (N = 60, uniform mesh) diverge at the large step as well (4.9e-4, 1.4e-2, 4.1e-1 m/s after steps 1 to 3). The cause is the set of default
+     models, not two dimensions. The 3D droplet cases still have the new step with the default models, so a study of them without FS1 diverges. OPEN, decision of the supervisor.
 
 113. **A wall zone for each wall: PRE-REGISTERED** (2026-12-27; supervisor: "yes, build the per-wall zone"; route (a) of 11.47 S6).
    - MEASURED (log of the translating droplet, N = 80): the droplet starts with its edge 0.5 mm from the INFLOW wall. The finest band reaches the zone of that wall only (228 of 3904 zone cells of the base mesh).
@@ -15887,3 +15888,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    capillary time step restriction from Basilisk and we take the larger time step").
    - READING: a step has to satisfy every limit, so the rule takes the largest step that all limits allow, the smallest limit. The advective limit of a droplet at rest is infinite, so the larger of the two would
      be no bound. "Larger" applies between two capillary limits: if the scheme is stable above the limit of Basilisk, the rule can use the limit of the scheme. The arms `ppv4StepLimit*` measure it (header).
+   - BUILT: `leiaSetTimeStep` (after `leiaSetFields`; `system/timeStepRule`, tokens `TIME_STEP_RULE`, `TIME_STEP_CAPILLARY_FACTOR`, `TIME_STEP_COURANT`, `TIME_STEP_REFERENCE_SPEED`; the default rule `none` keeps the
+     step of the case). dt = min(factor sqrt((rho1+rho2) h^3/(2 pi sigma)), 0.5 h/u), h the finest cell that the dynamic refinement can make, u the largest face velocity of the initial field or the expected speed.
+     TEST (utility only, three rendered cases): rule `none` changes nothing; factor 1 gives 4.67618e-5 s for the 3D droplets at N = 60, the step of the token `capillaryWaveLimit`; an expected speed of 1.2 m/s makes
+     the advective limit bind (0.5 h/u). NOT TESTED: a run of the workflow with the rule switched on.
+   - RESULT AT N = 60 (MEASURED, final setup, two outer iterations): factors 1.5 and 2 complete, the stationary droplet ends at 2.7e-10 and 1.0e-10 m/s; factor 3 diverges for both droplets. The decay rates and N = 80 are open.

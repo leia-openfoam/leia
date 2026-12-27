@@ -1,0 +1,15 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      timeStepRule;
+}
+
+// Read by leiaSetTimeStep after leiaSetFields (its header has the equations).
+// none: the case keeps the step of system/controlDict.
+rule             @!TIME_STEP_RULE!@;
+capillaryFactor  @!TIME_STEP_CAPILLARY_FACTOR!@;
+maxCourant       @!TIME_STEP_COURANT!@;
+referenceSpeed   @!TIME_STEP_REFERENCE_SPEED!@;
