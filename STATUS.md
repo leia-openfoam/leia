@@ -15120,6 +15120,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      steps, both meshes, one node; the smoke cases TransAmr and StatUni on 4 ranks.
    - PREDICTION: every CSV equal at tolerance 0, every field equal in its bytes. The clock falls by 6 to 18 % (uniform); the upper bound is
      five of six searches; the lower bound allows for waiting that moves to the next exchange. FALSIFIED by one different bit.
+   - RESULT (MEASURED 2026-12-27, 201 steps, N = 80, 16 ranks, both solvers on one node per mesh): PASSES. Every CSV equal at tolerance 0, all 288 and
+     496 fields equal in their bytes; the smoke cases on 4 ranks are equal at tolerance 0. The clock falls from 288 to 239 s (17 %, uniform; predicted 6
+     to 18 %) and from 202 to 173 s (14 %, adapted). Items 92, 93 A and 94 together, against the solver of item 91 on other nodes of the same
+     type: 392 to 239 s (39 %) and 259 to 173 s (33 %), with byte-identical results.
 
 95. **The end of the band at the focal points: PRE-REGISTERED as an arm of the rising bubble** (2026-12-27; from the report of the bubble agent: on
    the coarse mesh the bubble fails from t = 0.6, also with sigma = 0, and it has cells without a closest point).
