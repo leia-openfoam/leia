@@ -15068,6 +15068,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      Without a band edge the bubble keeps a closed, smooth and symmetric interface to t = 1.5 at N = 32. It is still NOT good enough: the volume grows from t = 1.1 to +4 % (limit
      0.1 %), the sphericity error is 8 % (Basilisk +2.6 %, interFlow +2.1 % on the same mesh), and the range is at its limit. The cells outside 0.7 to 1.4 at
      t = 1.5 are at the rim: 196 in the gas and 135 in the liquid of 415. One resolution, no order.
+   - CHANGE OF THE CRITERION (2026-12-27, supervisor; item 97, amendment). For every SLLS run of this case the reading rule at the top of item 90 (1.05 times the better of the
+     two others, volume 0.1 %) and the range 0.3 to 3 of |grad psi| are replaced by: rise speed about 2 % from the reference, volume error at most 5 %, one piece, the
+     sphericity shown next to the other solvers on the same mesh. The change was made AFTER the focal arm had given +2.2 % and 4.0 %, so that arm does not count as
+     a pass of a criterion registered before the run. The older verdicts above stay as written for the rule of their time.
+   - RESULT H4 (b), THE OLD LOCATOR AT N = 64 (MEASURED 2026-12-27, tree `leia-bubble90b`, 8 ranks, 1000 layers, COMPLETED to t = 1.2): THE PREDICTION HOLDS. The L2 error of
+     |grad psi| passes 0.3 at t = 0.86 (N = 32: 0.76; registered: before 0.95), its smallest value passes 0.3 at 0.76 (N = 32: 0.90), first at the top on the liquid
+     side. At t = 1.2 the gas is in 154 pieces. The failure comes at nearly the same time on the finer mesh: refinement does not remove it.
+   - RESULT E4, `gradientLine` (MEASURED 2026-12-27, tree `leia-bubble90e` at 8b961802, case B, N = 32, 4 ranks, 1000 layers, COMPLETED to t = 1.5), next to the other arms.
+     Smoothness: rms over the pairs of neighbouring interface cells of ln(|grad psi|_c/|grad psi|_n), `psi_smoothness.py`, 0.065 at t = 0 in every arm at N = 32.
+     | t = 1.5 | rise speed | sphericity | centroid (of the rise) | volume error; largest | pieces of gas | smoothness at 1.1; 1.5 | range (CSV) | wall clock |
+     |---|---|---|---|---|---|---|---|---|
+     | gradientLine | +2.4 % | +8.7 % | -2.5 % | -0.8 %; 2.7 % | 1 | 0.077; 0.102 | 0.54 to 1.79 | 550 s |
+     | focal, 1000 layers | +2.2 % | +8.2 % | -0.4 % | +4.0 %; 4.0 % | 1 | 0.123; 0.185 | 0.31 to 1.81 | 112 s |
+     | old locator, 10 layers | broken | broken | broken | -2.9 %; 5.2 % | 62 | 0.421; 0.674 | 0.13 to 15.1 | |
+     | Basilisk `bas` | -1.4 % | +2.6 % | -2.0 % | below 0.1 % | | | | |
+     | interFlow `ifhf` | -0.3 % | +2.1 % | +0.8 % | below 1e-6 | | | | |
+     THE REGISTERED PREDICTION OF E4 HOLDS IN ITS FIRST PART (0.5 to 2 in the solver CSV to t = 1.5; the run never leaves 0.3 to 3) AND FAILS IN ITS SECOND PART: at the
+     rim on the gas side |grad psi| is below 0.7 from t = 0.90 (28 cells; central differences, interface cells and one more layer; smallest value 0.33 at t = 1.5). In the
+     interface cells alone the smallest value is 0.77.
+     READING. Both locators without a limit keep one smooth bubble. gradientLine has the smoother psi and the smaller volume error; the focal arm has the
+     smaller centroid error. The two sphericity errors are equal and 3 to 4 times those of the other solvers: the locator is not the cause of that error. One resolution, one time horizon
+     (1.5 of 3.5), no order.
+     COST. gradientLine needs 4.9 times the wall clock of the focal arm. From t = 0.93 to 1.48 some searches need up to 77603 rounds of the exchange between the
+     ranks (39 log lines above 100; normal: 4 to 12). HYPOTHESIS: a line goes back and forth over a processor face. 236 to 244 cells reach the limit of the steps in the sampled
+     searches at t = 1.06 and 1.21. 63 log lines report cells "beyond the layers" although the limit is 1000 cells; not explained.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
