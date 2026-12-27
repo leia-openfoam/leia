@@ -114,3 +114,6 @@ Created from the SL article sections on the stationary droplet and the static re
 
 ### 2026-12-27 (which step of the level-set update feeds the growth)
 MEASURED (STATUS 11.49 item 116): the sampling of the velocity at the interface point. The change of psi per step equals the sampled velocity (correlation 1.0000), so the foot point and the fit add nothing. Above 14 h the level set moves with the face flux; between 4 and 6 h it moves against it with `fluxBalance` (-0.76 to -0.95) and without relation to it with `cellPoint`. 98 % of the power goes in below about 4 h. See [[concepts/level-set-gradient-jump]].
+
+### 2026-12-27 (the growth at rest is gone with one fit for velocity and force)
+MEASURED (STATUS 11.49 item 117): with one quadratic fit along the interface for the velocity that moves it and for the curvature of the force, the droplet at rest has no exponential growth. Largest velocity at 100 ms, N = 80: 4.0e-7 m/s (uniform) and 4.7e-7 m/s (adapted), against 0.11 m/s before and 5.1e-4 m/s with Basilisk. The fit on the velocity alone is worse than no fit (0.59 m/s at 20 ms). A linear analysis of the loop without viscosity gives the same order of the variants (458, 4671 and 13 1/s). OPEN: 1.6 1/s more damping of the oscillating droplet, and a slow rise on the translating droplet.
