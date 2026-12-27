@@ -15862,6 +15862,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      outer iterations it is 2e-4 to 6e-4 m/s over 219 steps. My evidence for the default came from the final setup in 3D only, and I recommended it for every case. That was wrong.
    - The control runs with the old step are stopped after they passed the time of the divergence: three cases of four ranks in one job had all their ranks on the same four cores (`bind_rank.sh` counts the ranks of
      one case only), 4 s per step. Rule: a study with several parallel cases in one job needs `JOBS=1`.
+   - DECISION (supervisor, 2026-12-27: "yes, restore the old time step in the 2D cases"): the 2D droplets, the 2D bubble, the 2D case of Popinet and the 2D method gate have the step and the three outer iterations
+     from before again (`N_OUTER_CORRECTORS` in the case files). The 3D cases keep the new default. The step of 2D is open again when the final setup works in 2D.
    - DIAGNOSTIC, PRE-REGISTERED: `config/slAmr/step2DDiag{Dt3,Out2,FS1,Def3D}.yaml` (header): is it the step, the number of outer iterations, the default models, or two dimensions?
 
 113. **A wall zone for each wall: PRE-REGISTERED** (2026-12-27; supervisor: "yes, build the per-wall zone"; route (a) of 11.47 S6).

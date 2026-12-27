@@ -40,8 +40,10 @@ values
     CAPILLARY_REF_LENGTH ( 0.0025 );
     END_TIME ( 0.01443375673 );        // T_U = D/U, one diameter of travel
     MAX_CO ( 0.1 );
-    // The capillary limit of Basilisk, sqrt(rho_m h^3/(pi sigma)), for the fluids above (supervisor, 2026-12-27;
-    // a number, because this case names its density POPINET_RHO). Before: 0.004729265146 = 0.2323 of it.
-    CAPILLARY_DT_COEFF ( 0.020358438 );
+    CAPILLARY_DT_COEFF ( 0.004729265146 );
+    // 2D keeps the step and the three outer iterations from before 2026-12-27 (supervisor): with the capillary step of
+    // Basilisk and two outer iterations, the default since then in 3D, nine of nine 2D droplet runs diverged with the
+    // default models (STATUS 11.49 item 112).
+    N_OUTER_CORRECTORS ( 3 );
     SL_RECONSTRUCTION ( uncachedQuadraticWeightedLeastSquares );
 }

@@ -70,10 +70,11 @@ values
     // against the physical viscous -128 1/s. Growth on the stationary droplet will
     // therefore get WORSE until the force is centred at n+1/2. That linear scaling
     // is itself a test of the mechanism.
-    // The step of every two-phase case since 2026-12-27 (supervisor): the capillary limit of Basilisk,
-    // sqrt(rho_m h^3/(pi sigma)), computed from RHO1, RHO2, SIGMA and h (workflow/scripts/materialize.py).
-    // Before: 0.010861 = 0.2323 of it. Measured: STATUS 11.49 items 98, 100, 112.
-    CAPILLARY_DT_COEFF ( capillaryWaveLimit );
+    CAPILLARY_DT_COEFF ( 0.010861 );
+    // 2D keeps the step and the three outer iterations from before 2026-12-27 (supervisor): with the capillary step of
+    // Basilisk and two outer iterations, the default since then in 3D, nine of nine 2D droplet runs diverged with the
+    // default models (STATUS 11.49 item 112).
+    N_OUTER_CORRECTORS ( 3 );
 
     // Departure-foot reconstruction of the psi transport. Pinned HERE (not left
     // to default.parameter, whose value is the CACHED quadratic) so that every

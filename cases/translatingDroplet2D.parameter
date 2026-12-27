@@ -31,10 +31,11 @@ values
     // Capillary time-step coefficient [s]: maxDeltaT = CAPILLARY_DT_COEFF/N^1.5,
     // calibrated so maxDeltaT(N=32) = 6e-5 s ~ dt_sigma/4 for water/air, sigma=0.07274.
     //   0.010861 = 6e-5 * 32^1.5.
-    // The step of every two-phase case since 2026-12-27 (supervisor): the capillary limit of Basilisk,
-    // sqrt(rho_m h^3/(pi sigma)), computed from RHO1, RHO2, SIGMA and h (workflow/scripts/materialize.py).
-    // Before: 0.010861 = 0.2323 of it. Measured: STATUS 11.49 items 98, 100, 112.
-    CAPILLARY_DT_COEFF ( capillaryWaveLimit );
+    CAPILLARY_DT_COEFF ( 0.010861 );
+    // 2D keeps the step and the three outer iterations from before 2026-12-27 (supervisor): with the capillary step of
+    // Basilisk and two outer iterations, the default since then in 3D, nine of nine 2D droplet runs diverged with the
+    // default models (STATUS 11.49 item 112).
+    N_OUTER_CORRECTORS ( 3 );
 
     // Departure-foot reconstruction: pinned HERE exactly as stationaryDroplet2D
     // pins it -- default.parameter carries the CACHED quadratic, whose

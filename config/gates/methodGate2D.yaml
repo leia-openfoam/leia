@@ -87,12 +87,12 @@ twoPhaseCoupling: &twoPhaseCoupling
   RHO_DDT_SCHEME: backward
   MOMENTUM_DIV_SCHEME: upwind         # inert on the stationary droplet (4 significant figures)
   VISCOSITY_FACE_MODEL: alg_lin       # best of six at mu1/mu2 = 1000 after the frozen-muf fix
-  N_OUTER_CORRECTORS: 2               # default since 2026-12-27
+  N_OUTER_CORRECTORS: 3
   PSI_OUTER_CORRECTORS: "yes"         # 2026-08-28: psi re-advected on every outer corrector
   CAPILLARY_FORCE_CENTRING: endStep   # midpoint is spectrally identical for the linear oscillator
   SURFACE_TENSION_FORCE: reconstructedCurvature
   CURVATURE_INVERSE_GAUSSIAN: "yes"   # K-aware inverse: h^1.95 on the 3D sphere, against h^1.02
-  CAPILLARY_DT_COEFF: capillaryWaveLimit  # sqrt(rho_m h^3/(pi sigma)), the step of Basilisk, since 2026-12-27 (before: 0.2323 of it)
+  CAPILLARY_DT_COEFF: 0.010861        # dt = 0.2323 of the Brackbill limit at every rung
   PSI_FILTER: none                    # no filtering in production
   VOLUME_CORRECTION: noVolumeCorrection
   # PHASE_INDICATOR is written into the droplet templates (detrixheAslam), not a token.
