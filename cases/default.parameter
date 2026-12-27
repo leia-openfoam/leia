@@ -1410,7 +1410,7 @@ PRESSURE_FACE_COEFFICIENT interpolatedCellCoefficient;
 // (every cell with a closest point; MEASURED equal to 10 and 12 layers). Samplers: cellPoint,
 // fluxBalance. Projections: normalSpeed, fullVector.
 // Locators: interfaceCellQuadric, interfaceCellQuadricNewton (item 93: Newton's method, the band ends at
-// the radius of curvature), offInterfaceCellQuadric, uncutCellQuadric.
+// the radius of curvature), interfaceCellQuadricFocal (item 95: the band ends at a focal point), offInterfaceCellQuadric, uncutCellQuadric.
 VE_TRACE_LOCATOR      interfaceCellQuadric;
 VE_TRACE_LAYERS       1000;
 VE_TRACE_SAMPLER      cellPoint;

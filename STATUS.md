@@ -15069,3 +15069,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      steps, both meshes, one node; the smoke cases TransAmr and StatUni on 4 ranks.
    - PREDICTION: every CSV equal at tolerance 0, every field equal in its bytes. The clock falls by 6 to 18 % (uniform); the upper bound is
      five of six searches; the lower bound allows for waiting that moves to the next exchange. FALSIFIED by one different bit.
+
+95. **The end of the band at the focal points: PRE-REGISTERED as an arm of the rising bubble** (2026-12-27; from the report of the bubble agent: on
+   the coarse mesh the bubble fails from t = 0.6, also with sigma = 0, and it has cells without a closest point).
+   - DERIVED (replica, flat ellipsoid, half axes 16, 16 and 5 cells, radius of the rim 1.6 cells): with the fixed-point method 17 % of the cells
+     at the rim at a distance of 1 to 2 cells, and 61 % at 2 to 3 cells, have no closest point. The curvature reads 3 layers.
+     With half axes 16, 16, 8 (rim radius 4 cells) the first cells without a point are at 3 to 4 cells (9 %).
+   - CAUSE: the fixed-point method diverges at a distance of one radius of curvature on BOTH sides of the interface. The explicit rule of item 93
+     copies this limit. A closest point stops to exist only at a focal point, which is on the concave side.
+     CORRECTION: "closer than the radius of curvature" is therefore not the right rule for the width.
+   - NEW LOCATOR `interfaceCellQuadricFocal` (not the default): Newton's method of item 93, with the end of the band at the focal points.
+     Replica: 0 % of the cells at the rim without a point up to 9 cells. The band can be the whole domain (4 times the solves), so `layers` limits it in the test.
+   - TEST (bubble agent, case B, N = 32, the arm that fails): one change, the locator, with 10 layers. PREDICTION if hypothesis H4 of
+     item 90 holds: the gradient at the interface stays between 0.3 and 3 to t = 1.5, and the volume error falls by 5 times or more.
+     FALSIFIED if the bubble fails at the same time: cells without a point are then not the cause.
