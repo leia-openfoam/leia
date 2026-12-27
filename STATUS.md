@@ -15158,6 +15158,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - TEST (bubble agent, case B, N = 32, the arm that fails): one change, the locator, with 10 layers. PREDICTION if hypothesis H4 of
      item 90 holds: the gradient at the interface stays between 0.3 and 3 to t = 1.5, and the volume error falls by 5 times or more.
      FALSIFIED if the bubble fails at the same time: cells without a point are then not the cause.
+   - RESULT (MEASURED 2026-12-27 by the bubble agent, case B, N = 32, 4 ranks, one resolution; item 90 has the table): the criterion is MISSED.
+     The gradient at the interface leaves 0.3 to 3 at t = 0.95 (control with the old locator: 0.87), and the volume error is not smaller (3.7 % against
+     2.1 % to t = 1.1). Cells without a point are not the first cause. The first cause is the end of the band in the liquid:
+     without a limit of the layers the gradient stays in 0.54 to 1.56 to t = 1.09. A second defect stays at the rim on the gas side.
+   - DEFECT FIXED: both focal arms stopped with a floating point exception in `newtonCellQuadricLocator::footOn`. The iteration now stops when
+     an iterate has no meaning (gradient below 1e-10 of that of the fit; offset above 1e10 cells or radii of curvature). Test with 4e6
+     extreme inputs and the traps on (`docs/sl-amr/analysis/newton_locator_fpe_test.cpp`): 5804 exceptions before, 0 after; no decision and
+     no accepted point changes. That the fix removes the exception of the two runs is not measured yet.
 
 96. **The velocity from the end of the gradient line in place of the closest point: DERIVED, not implemented** (2026-12-27; from the question
    of the supervisor: can the search be a kinematic problem, one particle per cell, with the tracker of the particle library?).

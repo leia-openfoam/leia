@@ -65,6 +65,14 @@ bool Foam::newtonCellQuadricLocator::footOn
         return ps + (g & x) + 0.5*(x & (H & x));
     };
 
+    // An iterate without a meaning gives no point: a gradient that vanishes
+    // against that of the fit (a critical point of P), or an offset of more than
+    // 1e10 cells or radii of curvature. No solution is near these limits. They
+    // stop the iteration before a product overflows (STATUS 11.49 item 95).
+    const scalar minGr2 = 1e-20*magSqr(g);
+    const scalar sizeH = mag(H) + mag(g)/h();
+    if (!(magSqr(g) > VSMALL)) { return false; }
+
     // the start value: two fixed-point steps
     scalar l = 0;
     d = a;
@@ -72,10 +80,11 @@ bool Foam::newtonCellQuadricLocator::footOn
     {
         const vector gr(g + (H & d));
         const scalar gr2 = magSqr(gr);
-        if (gr2 < VSMALL) { return false; }
+        if (!(gr2 > minGr2)) { return false; }
         const vector e(d - (value(d)/gr2)*gr);
         const vector grE(g + (H & e));
-        l = ((a - e) & grE)/max(magSqr(grE), VSMALL);
+        if (!(magSqr(grE) > minGr2)) { return false; }
+        l = ((a - e) & grE)/magSqr(grE);
         d = a - l*grE;
     }
 
@@ -83,6 +92,7 @@ bool Foam::newtonCellQuadricLocator::footOn
     bool converged = false;
     for (label k = 0; k < 20 && !converged; ++k)
     {
+        if (!(mag(l)*sizeH < 1e10)) { return false; }
         const symmTensor M(symmTensor::I + l*H);
         const scalar D = det(M);
         if (!(D > 1e-3)) { return false; }   // at or beyond the centre of curvature
@@ -90,7 +100,7 @@ bool Foam::newtonCellQuadricLocator::footOn
         d = Mi & (a - l*g);
         const vector gr(g + (H & d));
         const scalar slope = gr & (Mi & gr);
-        if (!(slope > VSMALL)) { return false; }
+        if (!(slope > minGr2)) { return false; }
         const scalar dl = value(d)/slope;
         l += dl;
         converged = mag(dl)*mag(gr) < 1e-14*h();
@@ -99,7 +109,7 @@ bool Foam::newtonCellQuadricLocator::footOn
 
     const vector n(g + (H & d));
     const scalar magN = mag(n);
-    if (mag(value(d)) >= 1e-10*h()*mag(g)) { return false; }
+    if (mag(value(d)) >= 1e-10*h()*mag(g) || !(sqr(magN) > minGr2)) { return false; }
 
     // the largest |eigenvalue| of H on the tangent plane, from the trace and
     // the determinant of the 2 x 2 block, without a basis of the plane
