@@ -15064,6 +15064,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      STABLE if the slope is below 14 1/s (less than a factor 2 in 50 ms) AND the largest L2 over 50 to 100 ms is at most 2 times the largest over 3 to 25 ms. Otherwise UNSTABLE.
      PREDICTION (HYPOTHESIS): all three are stable. `bas`: slope at or below 0, L2 at 100 ms below 5.2e-5 m/s. `ifd`: level, slope between -5 and 5 1/s, L2 2e-4 to
      3e-4 m/s. `ifh`: slope below 0, L2 at 100 ms below 3.3e-5 m/s. FALSIFIED for an arm outside its range. For comparison: SLLS grows with 180 1/s (item 116).
+   - AT REST TO 100 ms: RESULT, INTERIM (MEASURED 2026-12-27, all COMPLETED; up to 25 ms each series is byte-identical to that of the 25 ms run: control PASS). L2 / largest value of U in m/s,
+     mean over the 1 ms before the time; the slope of ln(L2) over 50 to 100 ms is taken from the means over 6 periods of mode 2, with its standard error.
+
+     | arm | 25 ms | 50 ms | 75 ms | 100 ms | slope [1/s] | largest L2, 3 to 25 ms and 50 to 100 ms | verdict |
+     |---|---|---|---|---|---|---|---|
+     | `bas`, common | 5.2e-5 / 4.3e-4 | 6.2e-5 / 7.0e-4 | 4.1e-5 / 4.9e-4 | 8.4e-5 / 5.3e-4 | 0.3 +- 7.2 | 1.2e-4, 8.6e-5 | STABLE |
+     | `ifd`, common | 2.4e-4 / 2.1e-2 | 4.6e-4 / 5.8e-2 | 9.7e-4 / 1.5e-1 | 4.6e-4 / 3.2e-2 | 0.4 +- 9.8 | 6.4e-4, 2.8e-3 | UNSTABLE: bursts, 4.4 times (limit 2) |
+     | `ifh`, 0.232 | 1.6e-5 / 2.3e-4 | 1.9e-6 / 6.8e-5 | 2.1e-6 / 1.2e-5 | 1.6e-6 / 1.1e-5 | -9.4 +- 11 | 2.2e-4, 2.2e-6 | STABLE |
+
+     PREDICTIONS: `ifh` holds. `bas` is stable, but FALSIFIED in the level (below 5.2e-5 was expected). `ifd` FALSIFIED: not level, and above 3e-4 m/s. The statement above that `ifd` holds
+     the common step is therefore true for 25 ms only. With 6 periods the slopes are not significant; the 0.2 s runs have 12.
    - AT REST TO 0.2 s: PRE-REGISTERED (2026-12-27; supervisor: "run Basilisk and interFlow at rest to 0.2 s as well"; the end time of item 116, R^2/(5 nu), the damping
      time of mode 2 of the water drop). It replaces the horizon of 100 ms; the 100 ms runs finish and are reported as interim. When this text was written, `bas` and `ifd` had
      reached 100 ms, but their velocities had not been read. The same three arms, from the start in new directories, no restart: ll_bas_stat, ll_ifd_stat, ll23_ifh_stat.
