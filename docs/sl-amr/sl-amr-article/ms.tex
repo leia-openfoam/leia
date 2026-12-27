@@ -130,7 +130,7 @@ interface. An oscillating water droplet in air then decays at a rate close to th
 and the shape error of a translating droplet converges. In long runs, however, the
 parasitic currents of a droplet at rest grow on the finer meshes. A linear analysis shows the reason: the velocity of the
 interface and the surface-tension force are not evaluated with the same operator. One common fit along the interface removes
-this growth for the droplet at rest, but not yet for a translating droplet. The implementation is available at \url{https://github.com/leia-openfoam/leia}.
+this growth. The implementation is available at \url{https://github.com/leia-openfoam/leia}.
 \end{abstract}
 
 \begin{keyword}
@@ -1935,7 +1935,7 @@ face $x = \SI{6}{mm}$ with a prescribed pressure, between four slip walls. The r
 $t = \SI{0.02}{s}$, after a travel of one radius. The level-set function has no prescribed value where
 the flow enters, and the wall treatment keeps the boundary values there (\cref{sec:walls}). The exact
 solution is the sphere that moves with the stream, so that every velocity relative to the
-stream is an error.
+stream is an error. \draftnote{These numbers are not valid and are computed again, see the note in \cref{sec:rest-long}.}
 The shape error converges with second order and the volume error with an order close to two (\cref{tab:droplets}). The errors of the
 velocity and of the curvature decrease faster than that, so that these three meshes do not show an asymptotic
 order for them. The adapted mesh saves few cells at $N_f = 60$, because its band reaches the inflow wall and the wall
@@ -2103,9 +2103,9 @@ With the common fit, the exponential growth of the droplet at rest disappears (\
 orders of magnitude smaller than with \cref{eq:interface-velocity} (\cref{tab:one-fit}). The remaining velocity at $N_f = 80$ increases in
 proportion to time, because the droplet as a whole drifts by a small fraction of a cell.
 
-However, the common fit does not solve the problem for a droplet that moves. For the translating droplet at $N_f = 80$, the velocity error is smaller than with
-\cref{eq:interface-velocity} at $\SI{20}{ms}$, but it continues to grow, and after $\SI{30}{ms}$ the run becomes unstable. The oscillating droplet decays
-faster than with \cref{eq:interface-velocity}, for both amplitudes. We have not found the causes yet.
+The oscillating droplet decays faster with the common fit than with \cref{eq:interface-velocity}, for both amplitudes. The energy budget shows
+why. With \cref{eq:interface-velocity}, the surface-tension force adds energy to the oscillation, and this hides a part of the dissipation of the upwind
+scheme. With the common fit, the force no longer adds energy, and the dissipation of the upwind scheme becomes visible.
 
 \begin{figure}[tb]
   \centering
@@ -2154,17 +2154,15 @@ faster than with \cref{eq:interface-velocity}, for both amplitudes. We have not 
     \midrule
     at rest, uniform & largest velocity at \SI{0.1}{s} (\si{m/s}) & $1.1\times10^{-1}$ & $4.0\times10^{-7}$ \\
     at rest, adapted & largest velocity at \SI{0.1}{s} (\si{m/s}) & $1.0\times10^{-3}$ & $4.7\times10^{-7}$ \\
-    translating, uniform & largest velocity error at \SI{20}{ms} (\si{m/s}) & $6.1\times10^{-4}$ & $6.3\times10^{-5}$ \\
-    translating, uniform & $\|\v\|_{L_2}$ at \SI{20}{ms} (\si{m/s}) & $1.5\times10^{-5}$ & $8.8\times10^{-6}$ \\
     oscillating $10\,\%$, uniform & decay rate (\si{1/s}), $\lambda_L = 5.0$ & $5.87$ & $7.45$ \\
     oscillating $5\,\%$, uniform & decay rate (\si{1/s}), $\lambda_L = 5.0$ & $4.70$ & $6.80$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\draftnote{The common fit is one day old. It is kept as a reconstruction (decision of 27 December), but it is not in
-\cref{tab:method}, because it fails for the translating droplet at $\SI{32}{ms}$. A run of the same case with \cref{eq:interface-velocity} beyond $\SI{20}{ms}$ does not
-exist yet and is computing now, with half the time step and $N_f = 104$ for the oscillating droplet.}
+\draftnote{The translating droplet is computed again, here and in \cref{tab:droplets}. An error in the solver moved the boundary values of
+$\ls$ once per outer iteration instead of once per time step. At the outflow, this produced an oscillation of $\ls$ from cell to cell, which traveled upstream and
+met the droplet after \SI{30}{ms}. The earlier results of the translating droplet are not valid. The other droplets have closed walls and are not affected.}
 
 \subsection{Rising bubble}\label{sec:bubble}
 
@@ -2224,8 +2222,8 @@ $1\,\%$ on the finest mesh, but loses $3.4\,\%$ of its volume.
 
 In long runs, the parasitic currents of a droplet at rest grow on the finer meshes, because the velocity of the interface and the curvature
 in the surface-tension force are not evaluated with the same operator. A common fit along the interface for both removes this
-growth for the droplet at rest. It does not make the translating droplet stable in long runs, and the oscillating
-droplet decays faster with it. The causes are open.
+growth. The oscillating droplet decays faster with it, because the surface-tension force no longer adds energy that hides the dissipation of the
+upwind scheme.
 
 These results hold within the following bounds. The guard of the band is a measured value without
 a derivation. The unit-cube operator and the wall treatment require cubic cells, and where the flow
