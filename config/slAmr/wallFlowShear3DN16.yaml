@@ -1,0 +1,48 @@
+# Part of wallFlowShear3D (same criteria), split so that its cases run at the same time (2026-12-27).
+# STATUS 11.49 item 113, kinematic gate F2: the band interfaceStencilAndFlowWalls on the shear flow, where the local zone on
+# every wall destroyed the interface (wallBandShear3D, shape error 1.72 at T). Both bands in one study, same binaries.
+# PREDICTION: the walls that the flow crosses keep one level, so no event; the walls without flow through them get level edges
+# with flow ALONG the wall across the edge, which no run has tested in a shear flow. PASS: no seed cell below the finest level
+# after the start; shape error at T/2 and T and volume error within 10 % of interfaceStencilAndWalls. FALSIFIED otherwise.
+study_name: wallFlowShear3DN16
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 480
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['16']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  BC: [characteristicProfile]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  END_REFERENCE: [characteristic]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensor]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  DYNAMIC_MESH: [blastAMRgraded]
+  SL_MESH_TRANSFER: [quadraticFit]
+  SL_REFINEMENT_BAND: [interfaceStencilAndWalls, interfaceStencilAndFlowWalls]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
