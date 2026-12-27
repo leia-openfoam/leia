@@ -48,8 +48,15 @@ Description
     the rest of its segment. No global search, no particle library, no
     structured index. The result goes back to the rank of the cell.
 
-    A cell has no point if its line meets a physical or cyclic patch, or ends
-    at a critical point of psi, or if the last cell has no quadratic. There
+    A LINE THAT TURNS BACK. The quadratics of two neighbour cells differ, so
+    a line can go from one cell to the other and back. With a change of the
+    sign of P between the two, the interface lies between them: the point is
+    found. Without it the line is in a valley of |psi|. It goes on as long as
+    |P| falls from one turn to the next, and is trapped otherwise.
+
+    A cell has no point if its line meets a physical or cyclic patch, is
+    trapped, or ends at a critical point of psi, or if the last cell has no
+    quadratic. There
     is no limit at a radius of curvature and no width.
 
     Dictionary:
@@ -90,9 +97,10 @@ class gradientLineLocator
         AT_PATCH,       // left through a physical or cyclic patch
         CRITICAL,       // grad(psi) vanishes
         NO_FIT,         // no quadratic in a cell of the line
-        TOO_LONG        // the limit of the count of steps (a safety cap)
+        TOO_LONG,       // the limit of the count of steps (a safety cap)
+        TRAPPED         // turns back between cells and |psi| does not fall
     };
-    static constexpr label nStates = 7;
+    static constexpr label nStates = 8;
 
     //- One moving point
     struct tracer
@@ -106,10 +114,13 @@ class gradientLineLocator
         scalar length;  // of the line up to now
         bool moving;    // inside a segment
         bool last;      // the segment ends on the interface
+        vector way;     // direction of the last segment
+        scalar P;       // psi at the start of the last segment
+        scalar turn;    // |psi| where the line last turned back
     };
 
     //- Size of a tracer in a message
-    static constexpr label nPack = 12;
+    static constexpr label nPack = 17;
 
     //- The quadratics of all cells, and the local cell size
     vectorField g_;

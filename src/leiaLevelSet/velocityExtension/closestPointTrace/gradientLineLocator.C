@@ -133,6 +133,17 @@ Foam::gradientLineLocator::lineState Foam::gradientLineLocator::nextSegment
     const vector d(t.x - mesh_.cellCentres()[k]);
     const scalar P = psi[k] + (g_[k] & d) + 0.5*(d & (H_[k] & d));
 
+    // back into the direction it came from: see "A line that turns back"
+    const vector way(-sign(P)*k1/mag(k1));
+    if ((way & t.way) < 0)
+    {
+        if (P*t.P <= 0) { return FOUND; }
+        if (mag(P) >= t.turn) { return TRAPPED; }
+        t.turn = mag(P);
+    }
+    t.way = way;
+    t.P = P;
+
     // |k1| = 1/|grad P|: the length of the step is |ds| |k1|
     const scalar mk = mag(k1);
     const scalar longest =
@@ -277,6 +288,7 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
         tracer t;
         t.x = C[c]; t.to = C[c]; t.proc = me; t.origin = c; t.cell = c;
         t.steps = 0; t.length = 0; t.moving = false; t.last = false;
+        t.way = Zero; t.P = 0; t.turn = GREAT;
         here.append(t);
     }
     nRounds_ = 0;
@@ -305,6 +317,8 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
                     o.append(f - pp.start());
                     o.append(t.steps); o.append(t.length);
                     o.append(t.last ? 1 : 0);
+                    for (direction i = 0; i < 3; ++i) { o.append(t.way[i]); }
+                    o.append(t.P); o.append(t.turn);
                     break;
                 }
                 t.moving = false;
@@ -331,6 +345,8 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
                 t.cell = pbm[patchOf[r]].faceCells()[label(m[i+8])];
                 t.steps = label(m[i+9]); t.length = m[i+10];
                 t.last = (m[i+11] > 0.5); t.moving = true;
+                t.way = vector(m[i+12], m[i+13], m[i+14]);
+                t.P = m[i+15]; t.turn = m[i+16];
                 here.append(t);
             }
         }
@@ -370,6 +386,7 @@ void Foam::gradientLineLocator::report(Ostream& os) const
     os  << "gradient lines: cells without a point: " << count_[AT_PATCH]
         << " at a patch, " << count_[CRITICAL] << " at a critical point, "
         << count_[NO_FIT] << " without a quadratic, "
+        << count_[TRAPPED] << " trapped in a valley of |psi|, "
         << count_[TOO_LONG] + count_[ON_WAY] << " at the limit of the steps; "
         << count_[BEYOND] << " beyond the layers; length mean " << meanLength_
         << " h, largest " << maxLength_ << " h; " << meanSteps_

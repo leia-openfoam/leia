@@ -25,6 +25,10 @@ Description
 
     leiaTestGradientLine -axes "(0.0745 0.249 0.249)" [-centre "(0.5 0.5 0.5)"]
 
+    With -valley <x0> psi is 0.3 + |x - x0|: every line ends in the valley
+    and psi has no zero. The test then returns 1 unless every cell is reported
+    as a cell without a point (no line at the limit of the length).
+
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
@@ -37,16 +41,20 @@ int main(int argc, char *argv[])
 {
     argList::addOption("axes", "vector", "half axes of the ellipsoid");
     argList::addOption("centre", "vector", "centre (default (0.5 0.5 0.5))");
+    argList::addOption("valley", "scalar", "psi = 0.3 + |x - x0|, no interface");
     #include "setRootCase.H"
     #include "createTime.H"
     #include "createMesh.H"
 
-    const vector a(args.get<vector>("axes"));
+    const bool valley = args.found("valley");
+    const scalar x0 = args.getOrDefault<scalar>("valley", 0);
+    const vector a(args.getOrDefault<vector>("axes", vector(0.2, 0.2, 0.2)));
     const point m(args.getOrDefault<vector>("centre", vector(0.5, 0.5, 0.5)));
     const vector q(cmptDivide(vector::one, cmptMultiply(a, a)));
     const scalar s = cmptMin(a);
     auto psiAt = [&](const point& x)
     {
+        if (valley) { return 0.3 + mag(x.x() - x0); }
         const vector d(x - m);
         return 0.5*s*((q & vector(cmptMultiply(d, d))) - 1);
     };
@@ -83,6 +91,15 @@ int main(int argc, char *argv[])
         << " without; ";
     loc->report(Info);
     Info<< nl << endl;
+
+    if (valley)
+    {
+        const bool good =
+            loc->nBand() == 0
+         && loc->nWithoutPoint() == returnReduce(mesh.nCells(), sumOp<label>());
+        Info<< (good ? "PASS" : "FAIL") << nl << endl;
+        return good ? 0 : 1;
+    }
 
     const scalar h = 1.0/gMax(mesh.deltaCoeffs().primitiveField());
     const scalarList edge({0, 1, 2, 3, 5, 10, 20, GREAT});
