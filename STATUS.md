@@ -15314,6 +15314,38 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      t = 3: +2.87 / +2.66 % (0.19), t = 3.5: +3.94 / +1.97 % (1.71); centroid (of the rise) t = 1: -2.83 / -1.42 % (1.70), t = 1.5: -2.41 / -1.07 % (2.00), t = 3.5: -1.78 / -1.35 % (0.68). Size of the volume error at
      t = 1 / 2 / 2.5 / 3 / 3.5: N = 32: 2.99 / 2.07 / 6.43 / 7.73 / 8.58 %, N = 48: 2.03 / 1.47 / 5.41 / 8.36 / 11.23 %. So the volume converges until about t = 2 and no longer after t = 2.5, when |grad psi| in the interface
      cells spreads from 0.17 to 2.14 (rms of the jump 0.29, at t = 3.2 0.45). Missing points are not the cause at N = 48: of 13800 to 17900 cells within 3 cells of the interface, none has no point at t = 1.5, 2.0, 2.5 and 3.2, and 2 at t = 3.0.
+   - THE MESH LADDER, CASE A AT N = 64: PASSES (MEASURED 2026-12-27, build 4d12db60, `gradientLine` with the box stop, step 5.221e-3, 3 outer iterations, 16 ranks, 575 steps). Rise speed -0.56 % at t = 3
+     (limit 2.5 %), largest volume error 3.39 % (limit 5 %), one piece of gas. Run 3 (half step) is not needed. Error against the reference:
+
+     | quantity | N = 32 | N = 48 | N = 64 | orders |
+     |---|---|---|---|---|
+     | rise speed, t = 1 | -1.63 % | -1.12 % | -0.84 % | 0.93, 1.00 |
+     | rise speed, t = 3 | +1.34 % | -2.24 % | -0.56 % | sign change, 4.82 (not usable) |
+     | centroid, t = 1 (of the rise) | -4.05 % | -2.20 % | -1.47 % | 1.50, 1.42 |
+     | centroid, t = 3 | -3.18 % | -2.42 % | -1.28 % | 0.67, 2.21 |
+     | sphericity, t = 1 | +0.48 % | +0.40 % | +0.46 % | 0.45, -0.44 |
+     | sphericity, t = 3 | -1.08 % | +0.98 % | -0.10 % | sign changes |
+     | volume error, largest | -8.16 % | -4.83 % | -3.39 % | 1.29, 1.23 |
+
+     R/h = 8, 12, 16: N = 32 is below our rule R/h >= 10. The sphericity at t = 1 does not converge between N = 32 and 64 (0.4 to 0.5 %). The jump of |grad psi| at the interface at t = 3 is 0.083, 0.058, 0.044.
+     THE THREE SOLVERS ON THE SAME MESH (N = 64) WITH THE SAME STEP, 16 ranks, at t = 3: rise speed SLLS -0.56 %, Basilisk -0.26 %, interFlow +0.12 %; centroid -1.28 / -0.44 / +0.01 %; sphericity -0.10 / -0.20 / -0.03 %;
+     volume error 3.39 / 0.17 / 0.00 %; wall clock 5408 / 40.5 / 570 s; 24.0 / 0.18 / 2.5 CPU h. SLLS passes our criterion, but it is less accurate than both in the rise speed, the centroid and the volume, and it needs
+     134 times the time of Basilisk. Most of its time is the line search: 2.2 s per step at the start, up to 80 s per step near t = 2.5 with 6.2e8 steps of all lines in one search. 8 other busy processes on the cores 72 to 79 in all runs.
+   - `gradientLineExact` WITH THE FIX (350527be) AT N = 32: FAILS THE LIMITS OF 0.5 % IN BOTH CASES (MEASURED 2026-12-27). Both runs are complete, B passes the time of the exception. A: rise speed -0.552 % at the end and -0.529 % at the peak, volume
+     0.18 points; wall clock 91 s. B: rise speed +0.504 % at the end, 0.0 % at the peak; volume 0.52 points at the end and 0.46 at the peak; wall clock 159 s, 1.9e6 instead of 1.9e7 steps in the last search. So B at N = 64 runs with `gradientLine`.
+   - CASE B, THE VOLUME ERROR OVER TIME (signed, from the volume fraction, in %):
+
+     | t | 0.50 | 0.75 | 1.00 | 1.25 | 1.50 | 2.00 | 2.50 | 3.00 | 3.50 |
+     |---|---|---|---|---|---|---|---|---|---|
+     | N = 32 | -1.11 | -2.15 | -2.99 | -2.59 | -1.28 | +2.03 | +6.43 | +7.72 | +8.57 |
+     | N = 48 | -0.76 | -1.42 | -2.04 | -3.01 | -2.25 | +1.50 | +5.41 | +8.35 | +11.23 |
+
+     The error has two parts: a loss from the start, which converges (order about 1 to t = 1.0), and a gain that starts at about t = 1.1 (N = 32) and 1.3 (N = 48) and does NOT get smaller with the mesh: +9.7 % (N = 32) and +13.4 % (N = 48) from t = 1.5 to 3.5.
+     So refinement stops helping between t = 1.0 and 1.25. The crossing of zero near t = 1.7 to 1.9 hides this in the size of the error (this corrects the earlier reading "converges until about t = 2").
+   - CASE B, WHERE THE VOLUME IS GAINED (pre-registered in `caseB3D.yaml`, f1cbe872; `volume_source.py`; no solver run). The check passes: the evaluation itself changes the volume by 18 % (N = 32) and 8 % (N = 48) of the change of the solver after t = 2 (limit 20 %).
+     Share S of the net source after t = 2 in cells where the gas or the liquid is thinner than 3 h, the width of the quadratic fit: 93 % at N = 32, 35 % at N = 48; these cells are 24 % and 18 % of the interface cells. By the registered rule: at N = 32 the error
+     arises at the thin rim; at N = 48 NO VERDICT. The prediction (S >= 70 % at both) is FALSIFIED at N = 48: about two thirds of the gas is gained where the bubble is thicker than 3 h, and the gain runs from t = 1.5 to 2.0 with only 1 % of it in thin cells. So a thin rim alone does not explain the failure.
+     Before t = 2 the evaluation error is 29 to 36 % of the change, so the numbers of that period are an indication only.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |

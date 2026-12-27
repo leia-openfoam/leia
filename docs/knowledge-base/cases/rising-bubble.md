@@ -13,7 +13,7 @@ sources: [STATUS 11.49 items 90 95 96 97]
 ---
 # The rising bubble
 
-> Verdict (2026-12-27). OPEN. Basilisk and interFlow give a correct bubble on the coarse mesh. The semi-Lagrangian level set needs the locator `gradientLine` of the velocity extension: the bubble breaks up with `interfaceCellQuadric` and `interfaceCellQuadricFocal`. With `gradientLine` and the common time step case A passes at N = 48 (rise speed -2.2 %, volume error 4.8 %, one piece of gas), near both limits. No run passes at N = 32. Case B fails at N = 48 in the volume (11.2 %, more than at N = 32). N = 64 is open. Numbers: [STATUS 11.49 item 90](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
+> Verdict (2026-12-27). OPEN. Basilisk and interFlow give a correct bubble on the coarse mesh. The semi-Lagrangian level set needs the locator `gradientLine` of the velocity extension: the bubble breaks up with `interfaceCellQuadric` and `interfaceCellQuadricFocal`. With `gradientLine` and the common time step case A passes at N = 48 and at N = 64 (rise speed -0.6 %, volume error 3.4 %, volume order 1.2 to 1.3), but Basilisk and interFlow are more accurate there and much faster. Case B fails at N = 32 and N = 48 in the volume (8.6 % and 11.2 %): a gain of gas from t = 1.1 to 1.3 on does not get smaller with the mesh. Case B at N = 64 is running. Numbers: [STATUS 11.49 item 90](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
 
 ## What it is
 
@@ -36,3 +36,5 @@ A sphere of diameter 0.5 rises in a box of 1 x 2 x 1. Case A: density ratio 10, 
 - 2026-12-27: case A passes at N = 48 with `gradientLine` and the common step: rise speed -2.2 %, volume error 4.8 %, one piece. The volume error falls with order 1.3 from N = 32. Case B with two outer iterations at N = 32 ends in 9 pieces.
 - 2026-12-27: `gradientLine` with the box stop is byte-identical at N = 32 and about twice as fast. `gradientLineExact` misses the limit of 0.5 % in the rise speed of case A (0.517 %) and stopped in case B with a floating point exception (defect, fixed in 350527be, repeat queued).
 - 2026-12-27: case B fails at N = 48: the volume error is 11.2 %, larger than at N = 32 (8.7 %). The rise speed passes (+2.0 %). The volume converges until about t = 2 and not after t = 2.5, when |grad psi| at the interface becomes uneven. Missing points of the locator are not the cause.
+- 2026-12-27: case A passes at N = 64. `gradientLineExact` with its fix misses the limit of 0.5 % at N = 32 in A (0.552 %) and in B (0.504 %, volume 0.52 points).
+- 2026-12-27: case B gains gas in two different places: at N = 32 93 % of the gain after t = 2 is where the bubble is thinner than 3 h, at N = 48 only 35 %. The prediction that the thin rim is the reason at both meshes is falsified.
