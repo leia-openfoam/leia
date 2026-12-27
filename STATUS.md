@@ -15359,6 +15359,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      4 ranks COMPLETED with 30 steps. The projected cost from the first 100 steps is about 1500 CPU hours, the longest run 5.5 h. The static
      ellipsoid is COMPLETED (relative L2 error of the curvature per face 1.5e-9 at N = 128). The static sphere stopped twice at the
      lookup of phi, because its config had `inflowOnly`; the config has `include` now, and the run is repeated (59906157).
+   - RESULT, the 21 droplet runs (MEASURED 2026-12-27, commit e962eb7c, all COMPLETED; the step 0.2323 of the capillary limit, three outer iterations; clock 1925 to 18515 s on 16 to 48 ranks):
+
+     | N | 10 %, adapted / uniform: rate [1/s] | 5 %, adapted: rate [1/s] | at rest, adapted / uniform: largest velocity at 25 ms [m/s] | translating, adapted: L2 velocity error [m/s] | centroid [m] | volume | shape L2 [m] |
+     |---|---|---|---|---|---|---|---|
+     | 60 | 7.04 / 6.95 | 6.27 | 1.9e-10 / 2.7e-12 | 7.54e-5 | 9.38e-7 | 3.90e-5 | 1.07e-6 |
+     | 80 | 5.60 / 5.49 | 4.54 | 2.0e-7 / 7.4e-7 | 1.51e-5 | 1.77e-7 | 2.14e-5 | 5.16e-7 |
+     | 104 | 5.11 / 5.07 | 4.12 | 6.0e-8 / 1.5e-6 | 2.52e-6 | 2.71e-8 | 1.45e-5 | 3.07e-7 |
+
+     Rate: peaks 1 to 6 of the kinetic energy. Orders of the translating droplet, adapted (60 to 80, 80 to 104): shape 2.5 and 2.0, volume 2.1 and 1.5, L2 of the curvature error 0.96 and 1.02.
+     Against the criteria: OSCILLATING PASS (rate within 1.5 1/s of 5.0 at N = 80 and 104 for both amplitudes; volume error at most 2.7e-4). At 5 % the rate falls below 5.0 (4.12 at N = 104), so three rungs do not
+     show a limit of 5.0. ADAPTED AGAINST UNIFORM: the rate differs by at most 0.11 1/s (limit 0.5), but the 1 % limit FAILS narrowly for the rate (2 % at N = 80) and the largest velocity error of the translating
+     droplet (2.2 % at N = 104). TRANSLATING against version 3: not evaluated yet. STATIONARY: PASS at N = 60, FAIL at N = 80 and 104.
+   - THE STATIONARY DROPLET IS UNSTABLE AT N = 80 AND 104 (MEASURED): the largest velocity stays near 2e-8 to 7e-8 m/s for 10 ms and then grows. Mean growth rate from 15 to 25 ms on the uniform mesh 160 1/s at N = 80 and 270 1/s at
+     N = 104 (L2 norm: 104 and 265), on the adapted mesh 69 and 113 1/s (L2: 12 and 84); no growth at N = 60. The rate rises under refinement, the mechanism is OPEN. 25 ms is too short to show where the growth stops.
+     The small end values hide it: at 270 1/s the velocity grows by a factor of 15 in 10 ms. A run to a longer time decides if it saturates.
 
 92. **One search of the closest points per time step: PRE-REGISTERED** (2026-12-27; supervisor: "yes, search once per step"; first change of
    roadmap step R7, from the profile of item 91).
