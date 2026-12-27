@@ -15902,6 +15902,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the advective limit bind (0.5 h/u). the workflow test follows.
    - WORKFLOW TEST: PASS (MEASURED, `config/slAmr/timeStepRule{Off,On}.yaml`, commit dcb61192, 43 steps, 16 ranks): with the rule on, the utility replaces the step 0.2323 dt_B of the case by 4.67618e-5 s, and every
      column of the metrics is equal at tolerance 0 to the run with the token `capillaryWaveLimit`. NOT TESTED in a run: the advective limit.
+   - DECISION (supervisor, 2026-12-27: "yes, switch the time-step rule on for all final setup runs"): every new run of the final setup has `TIME_STEP_RULE smallestLimit` and two outer iterations: the repetition of the
+     droplet ladder (`config/slAmr/ppv4Rule*.yaml`, 21 configs, not started: they wait for the wall zone of item 113) and the four bubble configs (`config/risingBubble/case*.yaml`). The largest face velocity of the
+     bubble is problem data from the Basilisk runs of item 90: 0.76 (A), 1.20 (B); the 2D cases use the same values, NOT MEASURED in 2D. The global default stays `none`, because the default models diverge at this
+     step. Finished studies and studies that test a step keep theirs. The candidate `FS1` of the method gate cannot set a step, so the gate keeps the step of its baseline.
+   - CHECK (utility on the rendered meshes, no solver, N = 64): A 5.2210e-3 s, the capillary limit; B 6.51042e-3 s = 0.41667 h, the advective limit and the common step of item 90; droplets 4.67618e-5 s (N = 60, uniform)
+     and 3.03727e-5 s (N = 80, adapted).
    - RESULT AT N = 60 (MEASURED, final setup, two outer iterations): factors 1.5 and 2 complete, the stationary droplet ends at 2.7e-10 and 1.0e-10 m/s; factor 3 diverges for both droplets.
      Decay rate (peaks 1 to 6) 7.84, 8.18, 8.46 1/s and wall clock 153, 113, 92 s at factors 1, 1.5, 2 (clean nodes, 16 ranks).
    - RESULT AT N = 80 (MEASURED): factors 1.5 and 2 complete. Decay rate 6.00, 6.21, 6.41 1/s, volume error 1.2e-4, 1.5e-4, 2.0e-4, wall clock 418, 305, 246 s at factors 1, 1.5, 2. Stationary droplet: largest

@@ -21,6 +21,10 @@ FINAL = {
     "PRESSURE_FACE_COEFFICIENT": "meanDensity",
     "ADDED_MASS_MOMENTUM": "true",
 }
+# The time step of every new run of the final setup (supervisor, 2026-12-27: "yes, switch the time-step rule on for all final
+# setup runs"): the pre-processor leiaSetTimeStep, two outer iterations. The studies below with a step of their own keep it:
+# they are finished, or the step is what they test.
+STEP = {"TIME_STEP_RULE": "smallestLimit", "N_OUTER_CORRECTORS": "2"}
 HEAD = """PRE-PRINT, VERSION 4: droplets with the final setup (STATUS 11.49 items 78 to 87, 91), 2026-12-27.
 Supervisor: "yes, start the droplet runs and rewrite the droplet part"; Lamb's droplet is the last case.
 PRE-REGISTERED READ-OUT (before the runs):
@@ -33,6 +37,13 @@ PRE-REGISTERED READ-OUT (before the runs):
     droplet with the final setup never ran on an adapted mesh. FALSIFIED if the decay rate differs by more than 0.5 1/s.
 How it could pass for a wrong reason: the capillary source of about 1 1/s and the upwind work cancel in part at 5 %
 (item 86); the budget of one run per amplitude is reported with the rate."""
+HEAD_RULE = """STATUS 11.49 item 115: """ + HEAD.split("\n", 1)[0] + """
+The repetition of the runs ppv4{Osc10,Osc05,Stat,Trans}{Amr,Uni}N{60,80,104} with the time step of leiaSetTimeStep (the
+capillary limit of Basilisk binds, 4.3 times the step before) and two outer iterations.
+PRE-REGISTERED READ-OUT: as those runs, and against them: decay rate at most 1 1/s higher at N = 60, 0.5 at N = 80 and 0.25
+  at N = 104 (measured before on adapted meshes: +0.82, +0.39, +0.14); every other error within 10 %, except the centroid
+  error of the translating droplet at N = 104 (measured 4.2e-8 m against 2.7e-8 m). The stationary droplet: PASS at the
+  order of 1e-8 m/s; it is known that N = 80 ends at 3e-7 m/s (item 115), so this rung is expected to FAIL."""
 CASES = {
     "Stat": ("stationaryDroplet3D", {"PROFILE": "quadraticSphere", "DOMAIN_LENGTH": "0.006", "END_TIME": "0.025",
                                      "WRITE_INTERVAL": "0.0025"}),
@@ -166,6 +177,19 @@ def main():
                 np_, runtime = SIZE[(mesh, n)]
                 name = f"ppv4{tag}{mesh}N{n}"
                 v3.write(name, case, SOLVER, np_, "parallel", axes, HEAD, runtime=runtime,
+                         setfields="-alphaName alpha.water")
+                names.append(name)
+    # The same ladder with the time-step rule, for the repetition of the droplet runs (STATUS 11.49 item 115).
+    for tag, (case, problem) in CASES.items():
+        for mesh in ("Amr", "Uni"):
+            if tag == "Osc05" and mesh == "Uni":
+                continue
+            for n in (60, 80, 104):
+                axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=(mesh == "Amr"))
+                axes.update(FINAL, **STEP)
+                np_, runtime = SIZE[(mesh, n)]
+                name = f"ppv4Rule{tag}{mesh}N{n}"
+                v3.write(name, case, SOLVER, np_, "parallel", axes, HEAD_RULE, runtime=runtime,
                          setfields="-alphaName alpha.water")
                 names.append(name)
     # The smoke on 4 ranks (about 30 steps) and the two cases of the profile (about 200 steps, 16 ranks).

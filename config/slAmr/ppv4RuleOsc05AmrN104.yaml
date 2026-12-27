@@ -1,0 +1,85 @@
+# ============================================================================
+# PRE-PRINT VERIFICATION, version 3 (2026-12-15). WRITTEN BY
+# workflow/scripts/make_sl_amr_v3_configs.py -- edit the script, not this file.
+# Supervisor, 2026-12-15: the quadratic level set and the best curvature model everywhere,
+# the same method setup for every verification case, no method parameter set per study.
+# The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
+# METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
+# STATUS 11.49 item 115: PRE-PRINT, VERSION 4: droplets with the final setup (STATUS 11.49 items 78 to 87, 91), 2026-12-27.
+# The repetition of the runs ppv4{Osc10,Osc05,Stat,Trans}{Amr,Uni}N{60,80,104} with the time step of leiaSetTimeStep (the
+# capillary limit of Basilisk binds, 4.3 times the step before) and two outer iterations.
+# PRE-REGISTERED READ-OUT: as those runs, and against them: decay rate at most 1 1/s higher at N = 60, 0.5 at N = 80 and 0.25
+#   at N = 104 (measured before on adapted meshes: +0.82, +0.39, +0.14); every other error within 10 %, except the centroid
+#   error of the translating droplet at N = 104 (measured 4.2e-8 m against 2.7e-8 m). The stationary droplet: PASS at the
+#   order of 1e-8 m/s; it is known that N = 80 ends at 3e-7 m/s (item 115), so this rung is expected to FAIL.
+# ============================================================================
+study_name: ppv4RuleOsc05AmrN104
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 32
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  DROPLET_AXIS_X: ['1.05e-3']
+  DROPLET_AXIS_Y: ['0.9759001e-3']
+  DROPLET_AXIS_Z: ['0.9759001e-3']
+  N_CELLS: ['104']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LOCATOR: ['interfaceCellQuadric']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['fluxBalance']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

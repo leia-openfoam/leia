@@ -10,6 +10,11 @@ theme: sl-amr
 setfields_args: "-alphaName alpha.gas"
 axes_override:
   N_CELLS: ['64', '128']
+  # the time step of the pre-processor leiaSetTimeStep (supervisor, 2026-12-27; STATUS 11.49 item 115):
+  # min(capillary limit, 0.5 h/u), u the largest expected face velocity of the case, problem data (item 90; the value of the 3D case, NOT MEASURED in 2D)
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['0.76']
+  N_OUTER_CORRECTORS: ['2']
   # the final setup (item 87)
   PROFILE: ['quadraticSphere']
   SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
