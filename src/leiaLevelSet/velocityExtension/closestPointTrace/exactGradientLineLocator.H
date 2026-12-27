@@ -46,7 +46,7 @@ Description
     Dictionary:
         type    gradientLineExact;
         layers  1000;   // as gradientLine
-        reach   0.5;    // longest step in cells (0.5: as gradientLine)
+        reach   1;      // longest step in cells (default 1, STATUS 11.49 item 110)
 
 SourceFiles
     exactGradientLineLocator.C

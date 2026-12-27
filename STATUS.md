@@ -15782,6 +15782,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
        case "maximum of |psi| next to a cell centre".
      - Adapted mesh, `reach 1` against 0.5: 78 s to 74 s (-5 %, as predicted); velocity 7.5e-6, kinetic energy 5.1e-6, volume error 1.1e-4 relative.
    - REPEAT with the correction (tree `leia-eff7`), the same gate and the same limits, both arms on both meshes; the unit gate with both values of `reach`; then the droplets of item 109 (4) again.
+   - RESULT OF THE REPEAT, tree `leia-eff7` at 350527be (MEASURED 2026-12-27, jobs 59919751 to 59919777): PASS.
+     - Unit gate, all 24 cases, `reach` 0.5 and 1: PASS. The new case (a maximum of |psi| next to a cell centre): largest error 7.8e-5 cells at N = 60 and 2.7e-8 cells at N = 80 in the part that is near the maximum.
+     - Oscillating droplet, N = 80, 201 steps, exclusive nodes, `reach` 0.5 against 1:
+       | mesh | wall clock | steps of all lines | largest velocity | kinetic energy | volume error |
+       |---|---|---|---|---|---|
+       | uniform | 283 s to 237 s (-16 %) | 26.4e6 to 13.5e6 | 5.6e-6 | 7.4e-6 | 1.1e-4 |
+       | adapted | 79 s to 73 s (-8 %) | 4.2e6 to 2.1e6 | 7.5e-6 | 5.1e-6 | 1.1e-4 |
+       | adapted, translating droplet (item 111) | 242 s to 217 s (-10 %) | 16.9e6 to 8.6e6 | 2.0e-10 | 0 | 6.5e-10 |
+     - The three droplets of item 109 (4) at N = 60 with the correction: every printed digit of the rate, the period, the velocities, the centroid, volume and shape error equals the run before the correction.
+     - `reach 1` is the default of `gradientLineExact` from here on. The default locator of the cases is not changed.
+     - The wall clocks of runs on shared nodes are not usable for a comparison: the same translating run took 324 s and 402 s.
+   - RISING BUBBLE, N = 32, case A (sub-agent, tree at 4d12db60): `gradientLine` of item 107 is identical at tolerance 0 in A and B. `gradientLineExact` against it: rise speed -0.517 % at the end, limit 0.5 %: FAIL as
+     registered. The volume error is 0.18 points higher (limit 0.5). The change from N = 32 to N = 48 is 3.6 % of the rise speed, 7 times larger. Case B stopped with the overflow and is repeated with the correction.
 
 111. **The translating droplet costs three times more per step: PRE-REGISTERED** (2026-12-27).
    - Item 109 (4) at N = 80 (MEASURED, tree `leia-eff5`, jobs 59918967 to 59918969, before the correction of item 110; `interfaceCellQuadric` against `gradientLineExact`): oscillating rate 5.999 and 5.976 1/s, 949 s
@@ -15795,3 +15808,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      droplet; and an HPCToolkit profile of the translating droplet with `PCG`.
    - PREDICTION: at most 25 iterations for each solve; wall clock of the translating droplet -3 to -6 %. PASS: L2 velocity, kinetic energy and volume error within 1e-3 relative. FALSIFIED if the gain is below 2 %.
      The profile has to explain the cost for each cell and step (4.7 against 3.7 microseconds).
+   - RESULT (MEASURED 2026-12-27, jobs 59920147 to 59920150 and the arm `TransOne`, exclusive nodes): the solver of `pcorr` is FALSIFIED as a gain. `GAMG` needs 25 to 28 iterations in place of 175 to 229, but the wall
+     clock does not fall: translating 242 s to 245 s, oscillating 79 s to 80 s. The metrics agree to 7e-10. `CorrectPhi` is 2.7 % of the run. `PCG` stays.
+   - PROFILE of the translating droplet, N = 80, 201 steps: the search 39 % (18.7 % is the wait for the busiest rank, 17.7 % the steps on the lines), the sampler 12.5 %, pressure 10 %, curvature 6.4 %, the interface
+     objects after a mesh change 5 %, the quadratic mesh transfer 5.6 %, the mesh change 3 %, transport 3 %, `pcorr` 2.7 %. MPI is 34 %; the share of a rank is between 16 and 46 %.
+   - READING: the extra cost is the wall zone. Its 250 000 cells are far from the interface, so their lines are long: 16.9e6 steps in one search, against 4.2e6 of the oscillating droplet.
+   - NEXT, in the order of the expected gain: (i) a wall zone for each wall patch (route (a) of 11.47 S6), which waits for the supervisor; (ii) a load policy that weights a cell with the steps of the lines through it.

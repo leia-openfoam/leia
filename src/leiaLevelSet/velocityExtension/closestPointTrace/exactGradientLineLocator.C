@@ -96,7 +96,7 @@ Foam::exactGradientLineLocator::exactGradientLineLocator
 )
 :
     gradientLineLocator(mesh, dict),
-    reach_(dict.getOrDefault<scalar>("reach", 0.5)),
+    reach_(dict.getOrDefault<scalar>("reach", 1)),
     l_(), e_(), have_()
 {
     if (!(reach_ > 0 && reach_ <= 1))
