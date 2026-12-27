@@ -15631,7 +15631,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (uniform and adapted); then case A of the bubble at N = 32.
    - PREDICTION (wall clock): adapted with `gradientLine` -25 % or more, adapted with `interfaceCellQuadric` -10 to -15 %, uniform -5 %. FALSIFIED if the adapted `gradientLine` run gains less than 15 %.
    - RESULT (MEASURED 2026-12-27, tree `leia-eff3` at a1371293 against `leia-eff2`, jobs 59917392 to 59917395 and 59917397, N = 80, 16 ranks, one node for each pair): PASS, every CSV equal at tolerance 0, every
-     field file equal in its bytes. The pair uniform with `gradientLine` (59917396) had not finished when this was written.
+     field file equal in its bytes. The pair uniform with `gradientLine` (59917396) PASSES too: 379 s to 272 s (-28 %).
      | case | before | after | |
      |---|---|---|---|
      | oscillating, adapted, `gradientLine`, step of Basilisk, 2 outer (201 steps) | 128 s | 76 s | -41 % |
@@ -15652,7 +15652,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - RESULT (MEASURED 2026-12-27, tree `leia-eff4` at 5c03d747 against `leia-eff2`): PASS on the adapted oscillating droplet (59917666, 128 s to 75 s) and on the strain flow, N = 60, 8 ranks (59917763, 39 s
      to 21 s): CSV at tolerance 0, field files equal in their bytes. `leiaTestGradientLine` passes at N = 60, serial and on 4 ranks, with `-minimum` and `-valley` (59917667). Replica of the bubble
      (item 90): the state is equal in all 221184 cells, 625 steps for each line into a minimum, 16 of them in the cell of the minimum. The PREDICTION (fewer than 100) is MISSED: the other steps are in
-     cells that the line leaves, which no stop inside a cell can remove. All steps together are 7.9 times fewer than without a stop. OPEN: uniform mesh, N = 80 of the unit test, the bubble at N = 32.
+     cells that the line leaves, which no stop inside a cell can remove. All steps together are 7.9 times fewer than without a stop. The uniform droplet (59917665, 381 s to 271 s) and the unit test at N = 80 PASS too. OPEN: the bubble at N = 32.
 
 108. **The coarsening of the pressure solver: PRE-REGISTERED** (2026-12-27; no change of the code; `workflow/scripts/pressure_solver_arms.sbatch` with `SET=Coarsening`).
    - REASON: the last solve of a step needs 16 to 31 V-cycles (factor of about 0.7 for each cycle). The default agglomeration `faceAreaPair` pairs cells by the face area and does not see the coefficient of
@@ -15663,7 +15663,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      energy and volume error at the end equal within 1e-4 relative. The hypothesis is FALSIFIED if the iterations fall by less than 10 %.
    - RESULT: FAIL, NOT ADOPTED, the hypothesis is FALSIFIED (MEASURED 2026-12-27, jobs 59917723, 59917725). `gamgAlgebraic` against `gamgDIC`: uniform 71.4 iterations for each step (now 76.3, -6 %), 187 s
      against 177 s; adapted 41.4 against 47.4 (-13 %), 100 s against 95 s. `gamgPre1`, adapted: 49.6 iterations, 103 s. `pcgAlgebraic`, adapted: 32.5 iterations, 98 s. The jump of the coefficient is not
-     the reason for the slow convergence of the V-cycles. The arms `gamgPre1` and `pcgAlgebraic` on the uniform mesh had not finished when this was written; they do not change the verdict.
+     the reason for the slow convergence of the V-cycles. Uniform, `gamgPre1`: 60.3 iterations, 187 s; `pcgAlgebraic`: 44.1 iterations, 172 s (-3 %).
 
 109. **The exact line of the quadratic in a cell, locator `gradientLineExact`: PRE-REGISTERED** (2026-12-27; new class, NOT the default).
    - MEASURED (replica, case A of the bubble, N = 48, t = 2.20): with the stop of item 107 every state stays, a line takes 16 steps in the cell of its minimum (before 5063) and 550 steps in cells whose
@@ -15677,3 +15677,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (4) Droplets N = 60 at the step of Basilisk, two outer iterations, to 25 ms, against the same runs with `interfaceCellQuadric`: decay rate within 0.05 1/s, stationary droplet at or below 1e-8 m/s,
      translating droplet not more than 10 % larger errors. (5) Case A of the bubble at N = 32: rise speed and volume within 0.5 % of `gradientLine`. The base class keeps its bits (`gradientLine`).
    - PREDICTION (time): the strain flow at N = 60 takes at most a third of the time of `gradientLine`; the translating droplet has no slow phase; adapted oscillating droplet within 5 % of item 107.
+   - RESULT, tree `leia-eff5` at 4d12db60 (MEASURED 2026-12-27, jobs 59918109 to 59918115). The base class keeps its bits (59918109).
+     (1) PASS: the largest error of a point is 8.5e-11 cells at N = 60 and 1.9e-13 cells at N = 80 (`gradientLine`: rms 0.7 to 3.5e-5, largest 8.7e-5 cells at N = 60); all cells have a point; serial and 4 ranks agree;
+     `-minimum` takes 7 s and 4 s (`gradientLine` 41 s and 30 s).
+     (2) MISSED by a little: largest velocity 1.0e-5 and kinetic energy 8.1e-6 relative, but the volume error 1.4e-4 relative (limit 1e-4; 1.081e-4 against 1.081e-4, the difference is 1.5e-8).
+     (3) PASS: strain flow N = 60, volume error 1.2e-4 and the geometric error 7.9e-6 relative. The prediction of the time FAILS: 23 s against 21 s with item 107, which had already removed the slow lines.
+     (4) PASS, N = 60, step of Basilisk, two outer iterations, to 25 ms (translating 20 ms), 16 ranks:
+     | droplet | `interfaceCellQuadric` | `gradientLineExact` | wall clock (before item 106) |
+     |---|---|---|---|
+     | oscillating, decay rate over peaks 1 to 6 | 7.835 1/s | 7.809 1/s | 270 s to 173 s |
+     | oscillating, largest volume error | 2.97e-4 | 2.60e-4 | |
+     | stationary, velocity at the end | 4.8e-11 m/s | 4.8e-11 m/s | 214 s to 114 s |
+     | translating, false velocity, max and L2 | 2.426e-3, 7.445e-5 m/s | 2.425e-3, 7.429e-5 m/s | 443 s to 324 s |
+     | translating, centroid, volume, shape error | 8.76e-7, 3.17e-5, 1.055e-6 | 8.73e-7, 3.22e-5, 1.054e-6 | |
+     The translating droplet has no slow phase: 0.75 s for each step from the start to the end (`gradientLine` in the tree of 34e1fd76: 1.8 to 12 s). The jobs shared their nodes with others, so the wall clocks are
+     not exact. OPEN: (5) the bubble at N = 32, and the droplets at N = 80.
+
+110. **A step of one cell on the exact line: PRE-REGISTERED** (2026-12-27; entry `reach` of `gradientLineExact`, 0.5 now).
+   - MEASURED (HPCToolkit, uniform mesh, N = 80, 201 steps, 16 ranks, `gradientLineExact`): 280 s, search 48 %. 26 % of the run is the wait for the busiest rank: 512000 lines end on the few ranks that hold the
+     interface. The steps on the lines take 20 %. The adapted run: search 25 %, wait 8 %.
+   - REASON: the step has no error in a cell, so half a cell is not needed for the accuracy of the integration. A step of one cell reads the quadratic farther outside its cell.
+   - GATE: `leiaTestGradientLine` passes; oscillating droplet N = 80, uniform and adapted, 201 steps: velocity, energy and volume error within 1e-3 relative of `reach 0.5`.
+   - PREDICTION (wall clock): uniform -15 % or more, adapted -5 %. FALSIFIED if the uniform run gains less than 8 %. With a pass `reach 1` becomes the default of the class.

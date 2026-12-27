@@ -96,8 +96,15 @@ Foam::exactGradientLineLocator::exactGradientLineLocator
 )
 :
     gradientLineLocator(mesh, dict),
+    reach_(dict.getOrDefault<scalar>("reach", 0.5)),
     l_(), e_(), have_()
-{}
+{
+    if (!(reach_ > 0 && reach_ <= 1))
+    {
+        FatalIOErrorInFunction(dict)
+            << "reach must lie in (0,1], got " << reach_ << exit(FatalIOError);
+    }
+}
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
@@ -131,7 +138,11 @@ bool Foam::exactGradientLineLocator::advance
         for (direction i = 0; i < 3; ++i)
         {
             const scalar z = l[i]*tau;
-            const scalar f = mag(z) < 1e-12 ? tau : -std::expm1(-z)/l[i];
+            // the series is exact to 5e-16 for |z| < 0.03, and cheaper
+            const scalar f =
+                mag(z) < 0.03
+              ? tau*(1 - z/2*(1 - z/3*(1 - z/4*(1 - z/5*(1 - z/6*(1 - z/7))))))
+              : -std::expm1(-z)/l[i];
             y[i] = g[i] == 0 ? 0 : -g[i]*f;
         }
         return y;
@@ -145,7 +156,7 @@ bool Foam::exactGradientLineLocator::advance
 
     // the end after `longest`: |y| grows with tau. If it stays shorter, the
     // line ends at the minimum of |P|, and tau becomes large
-    const scalar longest = 0.5*size_[k];
+    const scalar longest = reach_*size_[k];
     scalar lo = 0, hi = GREAT, tau = longest/mag(g);
     vector y(dispAt(tau));
     for (label it = 0; it < 60; ++it)

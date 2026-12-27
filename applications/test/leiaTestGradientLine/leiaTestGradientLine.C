@@ -46,6 +46,7 @@ int main(int argc, char *argv[])
     argList::addOption("axes", "vector", "half axes of the ellipsoid");
     argList::addOption("centre", "vector", "centre (default (0.5 0.5 0.5))");
     argList::addOption("locator", "word", "gradientLine (default) | gradientLineExact");
+    argList::addOption("reach", "scalar", "longest step of gradientLineExact, cells");
     argList::addOption("valley", "scalar", "psi = 0.3 + |x - x0|, no interface");
     argList::addBoolOption("minimum", "psi = 0.3 + quadratic, no interface");
     #include "setRootCase.H"
@@ -93,6 +94,7 @@ int main(int argc, char *argv[])
     dictionary dict;
     dict.add("type", args.getOrDefault<word>("locator", "gradientLine"));
     dict.add("layers", scalar(1000));
+    if (args.found("reach")) { dict.add("reach", args.get<scalar>("reach")); }
     autoPtr<tracePointLocator> loc = tracePointLocator::New(mesh, dict);
     loc->locate(psi);
     Info<< loc->nBand() << " cells with a point, " << loc->nWithoutPoint()

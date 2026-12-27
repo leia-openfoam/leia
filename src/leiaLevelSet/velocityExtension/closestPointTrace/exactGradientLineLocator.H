@@ -38,14 +38,15 @@ Description
         x(tau) = x - sum_i s (g.e_i) f(l_i, tau) e_i,
         f(l, tau) = (1 - exp(-l tau))/l,     f(0, tau) = tau,
 
-    and |P| falls along it. The step ends at P = 0, or after half a cell as in
-    the base class (each quadratic holds in its own cell), or at the minimum of
+    and |P| falls along it. The step ends at P = 0, or after `reach` cells
+    (each quadratic holds in its own cell), or at the minimum of
     |P| if that is nearer. There is no other limit of the step and no error of
     the integration in a cell.
 
     Dictionary:
         type    gradientLineExact;
         layers  1000;   // as gradientLine
+        reach   0.5;    // longest step in cells (0.5: as gradientLine)
 
 SourceFiles
     exactGradientLineLocator.C
@@ -66,6 +67,9 @@ class exactGradientLineLocator
 :
     public gradientLineLocator
 {
+    //- Longest step, in cells
+    const scalar reach_;
+
     //- Eigenvalues and eigenvectors (rows) of H, made at the first use
     mutable List<vector> l_;
     mutable List<tensor> e_;
