@@ -14771,3 +14771,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - ARM fbR3, PRE-REGISTERED (the owed check): fbOSC5 to 6.6 ms with `reach 3` (new dictionary entry, default 2, the same expression;
      tree `leia-amr-ve9`, 8 ranks). PASS if the capillary work of the first half period differs from fbOSC5 (-0.33) by less than 0.5 1/s
      and the second peak by less than 0.5 %. Else the reach is a parameter and needs a derivation.
+   - hmOSC (A3 of item 85, 10 %, point speed + added mass, COMPLETED 25 ms): peaks 3.185, 3.102, 2.998, 2.917, 2.820, 2.746 nJ, 3.63 and
+     3.58 1/s, equal to hyOSC: H-mass stays FALSIFIED.
+   - fbTR (F4, translating, 600 steps COMPLETED): maxMagUPrime 1.13e-5 m/s, curvature error 0.03, centroid 3.5e-9 m, largest volume error
+     5.6e-5: equal to hyTRM. PASSES.
+   - fbSTAT (F4, stationary, 1000 steps COMPLETED): 3.56e-8, 3.92e-8, 4.17e-8, 4.97e-8, 5.85e-8 m/s: T5 FAILS (2.8 times the baseline at step
+     1000; growth from step 200 1.64). l2 3.7e-9 against 1.7e-9 m/s, volume error 2.3e-11 against 1.6e-10, the shape equal in 7 digits.
+   - hyTRMF (item 85, translating, 20 ms, point speed, COMPLETED 2835 steps) against the default: mean maxMagUPrime 1.5e-4 against 1.8e-2,
+     shape 4.24e-7 against 5.36e-7, centroid 6.3e-8 against 4.1e-7 m, LARGEST VOLUME ERROR 3.5e-4 against 1.05e-4: P3 FAILS in the
+     volume (3.4 times).
+87. **The volume growth of the normal speed in a translating drop: DERIVED; the full vector: PRE-REGISTERED** (2026-12-27).
+   - DERIVED. `normalSpeed` moves every point by (n.U) n dt with n at the OLD interface. A sphere in a uniform stream then has at the
+     new time the normal position error (U_t dt)^2/(2 R) per step, U_t the tangential velocity: outward everywhere. The mean over the
+     sphere is U^2 dt^2/(3 R) = 4.1e-11 m, a relative volume of 1.24e-7 per step, 3.2e-4 in 2556 steps. MEASURED in hyTRMF: 3.21e-4 at
+     step 2556. The time error is of first order, because the difference of the two time levels uses one set of normals. The FULL
+     vector of the interface point (`traceProjection fullVector`, existing) is the uniform stream itself, so the step is exact.
+     The tangential part is constant along the normal too, so it makes no kink (item 71, arm A2).
+   - ARMS (tree `leia-amr-ve8`, no code): fvTR = fbTR with `fullVector`, 852 steps, 8 ranks. PREDICTION: volume error at step 852 at most
+     2e-5 (hyTRMF 1.06e-4), the other numbers as fbTR. If it passes: fvOSC5 (5 %, 25 ms) and fvOSC (10 %, 25 ms) replace the arms with
+     `normalSpeed` as the candidate, with the read-out of item 86.
