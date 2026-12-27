@@ -203,32 +203,53 @@ void Foam::interfaceCellQuadricLocator::locate(const volScalarField& psiF)
     }
     // 2. sweeps: a cell tests the quadratics that its face neighbours use
     //    (first sweep: the interface cells themselves offer their own)
+    //    Only the cells whose quadratic changed in the sweep before offer it.
+    //    A cell without a change offered the same quadratic one sweep earlier,
+    //    and tryCand returns at once for a tested one, so the result is the
+    //    same to the last bit as with every cell (STATUS 11.49 item 93).
     nSweeps_ = 0;
+    scalarField sPO(nC, Zero);         // the quadratics at the start of the sweep
+    vectorField sXO(nC, Zero), sGO(nC, Zero);
+    symmTensorField sHO(nC, Zero);
+    boolList isNew(nC, false), isListed(nC, false), onList(nei.size(), false);
+    DynamicList<label> newCells, faces;
     for (label sweep = 0; sweep < 100; ++sweep)
     {
         has.correctBoundaryConditions(); sP.correctBoundaryConditions();
         sX.correctBoundaryConditions(); sG.correctBoundaryConditions();
         sH.correctBoundaryConditions();
-        const scalarField hasO(has.primitiveField());
-        const scalarField sPO(sP.primitiveField());
-        const vectorField sXO(sX.primitiveField());
-        const vectorField sGO(sG.primitiveField());
-        const symmTensorField sHO(sH.primitiveField());
-        label nChanged = 0;
+        // the internal faces of the cells with a change, in ascending order
+        faces.clear();
+        for (const label c : newCells)
+        {
+            isNew[c] = true;
+            sPO[c] = sP[c]; sXO[c] = sX[c]; sGO[c] = sG[c]; sHO[c] = sH[c];
+            for (const label f : mesh.cells()[c])
+            {
+                if (f < nei.size() && !onList[f]) { onList[f] = true; faces.append(f); }
+            }
+        }
+        Foam::sort(faces);
+        const labelList offering(newCells);
+        newCells.clear();
+        auto changed = [&](const label c)
+        {
+            if (!isListed[c]) { isListed[c] = true; newCells.append(c); }
+        };
         if (sweep == 0)
         {
             forAll(C, c)
             {
-                if (isSrc[c] && tryCand(c, C[c], psiF[c], srcG[c], srcH[c])) { ++nChanged; }
+                if (isSrc[c] && tryCand(c, C[c], psiF[c], srcG[c], srcH[c])) { changed(c); }
             }
         }
         else
         {
-            forAll(nei, f)
+            for (const label f : faces)
             {
                 const label o = own[f], n = nei[f];
-                if (hasO[n] > 0.5 && tryCand(o, sXO[n], sPO[n], sGO[n], sHO[n])) { ++nChanged; }
-                if (hasO[o] > 0.5 && tryCand(n, sXO[o], sPO[o], sGO[o], sHO[o])) { ++nChanged; }
+                if (isNew[n] && tryCand(o, sXO[n], sPO[n], sGO[n], sHO[n])) { changed(o); }
+                if (isNew[o] && tryCand(n, sXO[o], sPO[o], sGO[o], sHO[o])) { changed(n); }
             }
             forAll(has.boundaryField(), p)
             {
@@ -241,11 +262,14 @@ void Foam::interfaceCellQuadricLocator::locate(const volScalarField& psiF)
                 const labelUList& fc = mesh.boundary()[p].faceCells();
                 forAll(fc, i)
                 {
-                    if (hN[i] > 0.5 && tryCand(fc[i], xN[i], pN[i], gN[i], HN[i])) { ++nChanged; }
+                    if (hN[i] > 0.5 && tryCand(fc[i], xN[i], pN[i], gN[i], HN[i])) { changed(fc[i]); }
                 }
             }
         }
-        reduce(nChanged, sumOp<label>());
+        for (const label c : offering) { isNew[c] = false; }
+        for (const label c : newCells) { isListed[c] = false; }
+        for (const label f : faces) { onList[f] = false; }
+        const label nChanged = returnReduce(newCells.size(), sumOp<label>());
         ++nSweeps_;
         if (nChanged == 0 && sweep > 0) { break; }
     }
