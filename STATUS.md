@@ -15158,6 +15158,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      THE PREDICTION FOR THE CONSTANT STEP OF BASILISK (less than 0.5 % at t = 3.5) IS MISSED BY A SMALL AMOUNT at N = 64: 0.51 % (N = 32: 0.47 %). The constant step is the nearer
      one to the reference.
      NOTE: the volume error of `bas` in case B depends on the number of ranks: 6.7e-5 with 2 ranks, 5.1e-4 with 16; the rise speeds agree within 0.05 %. Not explained.
+   - RESULT, `gradientLine` OVER THE FULL HORIZON (MEASURED 2026-12-27, tree `leia-bubble90g` at 34e1fd76, Allwmake rc = 0, N = 32, 4 ranks, all four COMPLETED): NO RUN PASSES.
+     | run | rise speed at the end | largest volume error | pieces of gas | sphericity (time) | smoothness at the end (0.065 at t = 0) | mean dt, steps | wall clock |
+     |---|---|---|---|---|---|---|---|
+     | A, small step | -4.7 % FAIL | -3.4 % | 1 | -1.6 % (3.0) | 0.179 | 3.430e-3, 875 | 1160 s |
+     | A, common step | +1.3 % | -8.2 % FAIL | 1 | -1.1 % (3.0) | 0.083 | 1.477e-2, 203 | 284 s |
+     | B, small step | +3.7 % FAIL | +10.0 % FAIL | 7 FAIL | +8.6 % (1.5) | 0.543 | 1.157e-2, 303 | 542 s |
+     | B, common step | +3.9 % FAIL | +8.6 % FAIL | 1 | +8.4 % (1.5) | 0.553 | 1.302e-2, 269 | 360 s |
+     | A `ifhf`, common step, same ranks | +0.3 % | below 1e-7 | | +0.05 % (3.0) | | 1.477e-2, 203 | 58.5 s |
+     | B `ifhf`, common step, same ranks | +0.1 % | below 1e-6 | | +2.3 % (1.5) | | 1.302e-2, 269 | 84.2 s |
+     | B `basd`, common step, 2 ranks | -2.9 % | 4.5e-4 | | +2.4 % (1.5) | | 1.300e-2, 281 | 37.5 s |
+     PREDICTIONS: "both runs pass": FAILS in both cases. "The two steps differ by less than 1 %": FAILS in A (6.1 %), holds in B (0.2 %). "At most 100 rounds": FAILS as a number (largest 269,
+     210 of about 2600 searches in A, small step), but no search came near the earlier 77603 and no run slowed to a stop. By the registered rule `gradientLine` does not pass at N = 32.
+     READING. (1) It is still far better than the other locators: the bubble survives to the end in every run (focal: -19 % and +34 % in the rise speed). (2) The volume error in A
+     depends on the time step: at t = 0.9 -1.90 % and -0.49 %, a ratio of 3.9 for a ratio of 4.3 of the steps, so a time error of about FIRST ORDER; the loss is nearly linear in time. (3) The shape in A
+     depends on the time step in the other direction: with the small step the interface gets flat facets and corners along the mesh from t = 2 to 2.5, with the common step it stays smooth. So one
+     part of the defect acts per step. (4) In B the outer surface gets waves of a few cells from t = 2.5 with the common step, and |grad psi| leaves 0.3 to 3 at t = 1.7 at the rim on the
+     gas side (8 of 8 cells) with both steps. (5) In A the common step is within 0.3 to 3 at all times.
+     HYPOTHESIS for (2), not tested: the velocities of both time levels are taken at the points of the interface of ONE time level, so the new velocity belongs to a place that is u dt behind.
+     CELLS WITHOUT A POINT: up to 35976 at a critical point and 26382 trapped, of 65536 cells in the domain. The log has no distance to the interface, so I cannot say how many are next to it.
+     LIMIT: one mesh with R/h = 8, below our own rule R/h >= 10; no order. N = 64 is not run.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |

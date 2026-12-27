@@ -33,7 +33,7 @@ def main(out, times, d):
     h = 1.0/N
     run = FoamRun(d, N, 3, "psi")
     times = [float(t) for t in times.split(",")]
-    fig, ax = plt.subplots(2, len(times), figsize=(3.0*len(times) + 0.8, 8.2), squeeze=False, layout="constrained")
+    fig, ax = plt.subplots(2, len(times), figsize=(2.2*len(times) + 0.8, 9.0), squeeze=False, layout="constrained")
     x, y = (np.arange(N) + 0.5)*h - 0.5, (np.arange(2*N) + 0.5)*h
     mid = lambda a: 0.5*(a[N//2 - 1] + a[N//2])  # noqa: E731
     p0 = run.load(int(np.argmin(np.abs(np.array(run.times)))))[0]
@@ -62,7 +62,7 @@ def main(out, times, d):
         for r in (0, 1):
             ax[r, j].contour(x, y, mid(psi), [0], colors="#191919", linewidths=2)
             ax[r, j].set_aspect("equal")
-            ax[r, j].set_ylim(0.1, 1.3)
+            ax[r, j].set_ylim(0, 2)
         ax[0, j].set_title("t = %.2f" % run.times[k], fontsize=10, loc="left")
     fig.colorbar(im, ax=ax[0, :], label="|grad psi| / its start value at the same psi")
     fig.colorbar(iv, ax=ax[1, :], label="vertical velocity minus that of the bubble")

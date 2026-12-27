@@ -13,7 +13,7 @@ sources: [STATUS 11.49 items 90 95 96 97]
 ---
 # The rising bubble
 
-> Verdict (2026-12-27, N = 32 for SLLS, one mesh, no order). OPEN. Basilisk and interFlow give a correct bubble on the coarse mesh. The semi-Lagrangian level set does not, with the locators `interfaceCellQuadric` and `interfaceCellQuadricFocal` of the velocity extension. The locator `gradientLine` keeps a smooth psi to t = 1.5; its end state is not known. Numbers: [STATUS 11.49 item 90](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
+> Verdict (2026-12-27, N = 32 for SLLS, one mesh, no order). OPEN. Basilisk and interFlow give a correct bubble on the coarse mesh. The semi-Lagrangian level set does not, with the locators `interfaceCellQuadric` and `interfaceCellQuadricFocal` of the velocity extension. The locator `gradientLine` brings the bubble to the end time in both cases, but no run passes at N = 32: the volume error is 3.4 to 10 % and the rise speed is 1.3 to 4.7 % off. Numbers: [STATUS 11.49 item 90](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
 
 ## What it is
 
@@ -30,3 +30,4 @@ A sphere of diameter 0.5 rises in a box of 1 x 2 x 1. Case A: density ratio 10, 
 ## Log
 
 - 2026-12-27: case, gates G0 to G5, coarse runs, diagnostic arms, focal locator negative, common step; `gradientLine` over the full horizon pre-registered.
+- 2026-12-27: `gradientLine` over the full horizon, N = 32: no run passes. In case A the volume error is of about first order in the time step, and the small step gives facets along the mesh. Basilisk and interFlow at N = 64 with the common step are done; the semi-Lagrangian solver at N = 64 is open.
