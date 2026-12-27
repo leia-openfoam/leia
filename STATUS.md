@@ -14997,7 +14997,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      walls; published interFlow with slip walls 0.03076). The start defect changed B by 3 % in step 1 and 0.4 % at t = 0.04, A by less than 1e-6.
    - RESULT G3, B (bubble at rest without gravity, N = 64, t = 0.2): SLLS PASSES: largest |u| over all steps 7e-11, pressure jump 15.6800 (4 sigma/D = 15.68),
      gas at the higher pressure. The same run of the others: Basilisk 1.4e-3 at the start and 2.0e-4 at the end, jump 15.71; interFlow 8.9e-4 and
-     2.3e-4, jump 15.72. A: Basilisk 1.9e-3 and 5.0e-4, jump 196.9 (exact 196); interFlow 4.3e-3 and 9.0e-4, jump 196.4; SLLS in the queue.
+     2.3e-4, jump 15.72. A: Basilisk 1.9e-3 and 5.0e-4, jump 196.9 (exact 196); interFlow 4.3e-3 and 9.0e-4, jump 196.4.
+   - RESULT G3, A (the same test, SLLS, 4 ranks, 165 steps, build 90b with the first locator): SLLS PASSES: largest |u| over all steps 3.6e-10, at the
+     end 2.4e-12, pressure jump 195.9996 (exact 196), gas at the higher pressure, volume error 3e-14. G3 is complete.
    - RESULT G5: PASSES. The published case B of interFlow at N = 40, re-run in our image (4 ranks, 990 s): largest difference to the published
      curve at eight instants 0.47 % in the velocity, 0.05 % in the centroid, 0.80 % in the sphericity (their definition, iso-surface 0.5).
    - RESULT, COARSE RUNS N = 32 (R/h = 8, below our rule R/h >= 10; MEASURED 2026-12-27): SLLS IS NOT PHYSICALLY CORRECT. In A and in B its bubble follows
@@ -15178,6 +15180,23 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      HYPOTHESIS for (2), not tested: the velocities of both time levels are taken at the points of the interface of ONE time level, so the new velocity belongs to a place that is u dt behind.
      CELLS WITHOUT A POINT: up to 35976 at a critical point and 26382 trapped, of 65536 cells in the domain. The log has no distance to the interface, so I cannot say how many are next to it.
      LIMIT: one mesh with R/h = 8, below our own rule R/h >= 10; no order. N = 64 is not run.
+   - WHERE ARE THE CELLS WITHOUT A POINT OF `gradientLine`? (MEASURED 2026-12-27 in post-processing, `workflow/scripts/rising_bubble/trace_replica.py`,
+     four finished runs of build 34e1fd76, N = 32). The log has only totals, so the script repeats the search on the written psi. CHECK: its totals agree
+     with the log of the same instant (common step, A, t = 3.0: 10636 at a patch, 23149 at a critical point, against 10636 and 23115); the split
+     between "critical" and "trapped" differs in case B after t = 3, because the log is from the last outer iteration and not from the written psi.
+     Cells without a point within 3 cells of the interface, out of all cells there:
+
+     | run | t = 1 | t = 2 | t = 2.5 | t = 3 | t = 3.5 | nearest cell |
+     |---|---|---|---|---|---|---|
+     | A, common step | 0 | 0 | - | 0 of 4828 | - | none within 6 cells |
+     | A, small step | 0 | 0 | - | 46 of 5449 (28 in the gas) | - | 2.0 cells |
+     | B, common step | 0 | 0 | 3 of 7204 | 22 of 7795 | 149 of 8678 | 1.2 cells |
+     | B, small step | 0 | 2 of 6526 | 4 of 7249 | 7 of 7896 | 311 of 8979 (48 in the gas) | 1.0 cells |
+
+     No cell at less than 1 cell from the interface is without a point in any of the 18 fields. In case A with the common step the volume error is -8.2 % and
+     there is no such cell within 6 cells at the five instants read (t = 0.1 to 3.0): so missing points do NOT cause that volume error. In case B a few cells near the interface lose their
+     point from t = 2 to 2.5 on, 1.7 % (common step) and 3.5 % (small step) of the near cells at the end; the volume error grows in the same period. That is a
+     coincidence in time, not a proof of a cause (HYPOTHESIS). LIMIT: the script counts missing points; it does not test if a point that was found is the right one.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
