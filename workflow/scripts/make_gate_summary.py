@@ -251,6 +251,11 @@ def case_vector(case_dir, arm, gate, cand, solver):
                          float(tok.get("RHO1", 998.2)), float(tok.get("RHO2", 1.19)))
         row["lambPeriod"] = tl
         row["periodVsLamb"] = (period / tl - 1.0) if period else None
+        # Lamb's decay rate of the n = 2 mode, water viscosity only: 3D (n - 1)(2n + 1) nu/R^2,
+        # 2D 2n(n - 1) nu/R^2 (2026-12-27, candidate FS1). dampingError is a target metric.
+        beta = (5.0 if int(gate["dims"]) == 3 else 4.0) * float(tok.get("NU1", 1e-6)) / float(arm["R"])**2
+        row["lambDamping"] = beta
+        row["dampingError"] = abs(damping - beta) if damping is not None else None
     return row
 
 

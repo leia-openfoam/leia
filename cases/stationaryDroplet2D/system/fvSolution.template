@@ -401,7 +401,8 @@ levelSet
 
     profile
     {
-        type    signedDistance;
+        // PROFILE (default signedDistance) | quadraticEllipsoid
+        type    @!PROFILE!@;
         limit   0.1;
     }
 
@@ -414,6 +415,7 @@ levelSet
         type    implicitSphere;
         center  (@!DROPLET_CENTRE_X!@ @!DOMAIN_HALF_LENGTH!@ 0);
         radius  1e-3;
+        axes    (1e-3 1e-3 1e-3);   // read by PROFILE quadraticEllipsoid only
     }
 
     phaseIndicator

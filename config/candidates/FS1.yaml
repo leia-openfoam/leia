@@ -1,0 +1,29 @@
+# CANDIDATE FS1 (final setup of STATUS 11.49 item 87): the velocity extension at the interface point with
+#   the speed of the wetted face fluxes, the curvature with the Hessian at the interface point, and the
+#   face coefficient of the mean density. The momentum of the added mass is a default since 2026-12-27.
+# PRE-REGISTERED READ-OUT (2026-12-27, before any gate run):
+#   oscillating droplet: PREDICTION: the damping error falls by at least 5 times against the baseline at
+#     every rung (3D, N = 80, item 87: 26.6 to 5.5 1/s, Lamb 5.0). FALSIFIED if it is above half.
+#   translating droplet: false velocity and curvature error at most the baseline's.
+#   stationary droplet: PASS at the order of 1e-8 m/s (supervisor, 2026-12-27), not against the baseline.
+#   shear and exact1D: the kinematic solver has no trace hook yet: these arms run the baseline transport
+#     with the quadratic profile and say nothing about the extension.
+#   The transport fit stays the line token of the gate (uncachedQuadraticWeightedLeastSquares).
+#   A wrong reason for a pass: in 2D the curvature class or the flux-balance fit falls back. Check: the logs
+#     show "foot-point curvatures from the convex cache" for all cells and corrected points > 0.
+candidate: FS1
+line: semiLagrangian
+description: "final setup: closestPointTrace + fluxBalance + fullVector, Hessian at the interface point, mean density"
+tokens:
+  PROFILE: quadraticEllipsoid
+  VELOCITY_EXTENSION: closestPointTrace
+  VE_TRACE_SAMPLER: fluxBalance
+  VE_TRACE_PROJECTION: fullVector
+  GEOMETRY_FIT: cubicLatticeHessianConvex
+  CURVATURE_EXTENSION: cellFootPointEvaluatedFace
+  FACE_CURVATURE_SOURCE: registered
+  PRESSURE_FACE_COEFFICIENT: meanDensity
+target:
+  metric: dampingError
+  ratioToBaselineAtFinest: 0.5
+  arms: [oscillating]

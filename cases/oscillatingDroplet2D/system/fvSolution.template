@@ -395,7 +395,8 @@ levelSet
 
     profile
     {
-        type    signedDistance;
+        // PROFILE (default signedDistance) | quadraticEllipsoid
+        type    @!PROFILE!@;
         limit   0.1;
     }
 
@@ -410,7 +411,7 @@ levelSet
         // the interface; signedDistanceEllipse gives a signed distance (|grad psi| = 1).
         type    @!DROPLET_SURFACE!@;
         center  (@!DOMAIN_HALF_LENGTH!@ @!DOMAIN_HALF_LENGTH!@ 0);
-        axes    (1.1e-3 0.90909e-3 1);
+        axes    (1.1e-3 0.90909e-3 1e-3);
         // Equivalent-circle radius (a*b = R^2), read by createDropletMetricsFile.H
         // for the rest-state reference curvature 1/R; ignored by implicitEllipsoid.
         radius  1e-3;

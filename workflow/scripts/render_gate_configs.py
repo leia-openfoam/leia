@@ -149,6 +149,14 @@ def render_arm(gate, arm_name, arm, cand, tokens, rates, smoke, np_override=None
         arm_tokens["END_TIME"] = arm["smoke"]["END_TIME"]
     line_tokens = dict((gate.get("lineTokens") or {}).get(line) or {})
 
+    # Two-phase tokens (gate key twoPhaseTokens) belong to the droplet arms only.
+    # They are dropped there WITH A MESSAGE: such an arm does not test that part.
+    if arm["kind"] == "kinematic":
+        drop = [t for t in tokens if t in (gate.get("twoPhaseTokens") or [])]
+        if drop:
+            print(f"[gate] NOTE: candidate {cand['candidate']}, kinematic arm {arm_name}: "
+                  f"NOT TESTED there: {', '.join(drop)}")
+            tokens = {k: v for k, v in tokens.items() if k not in drop}
     for tok in tokens:
         if tok in arm_tokens or tok in line_tokens:
             raise GateError(f"candidate {cand['candidate']}: {tok} collides with an arm or "

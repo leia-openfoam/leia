@@ -14862,3 +14862,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - GATES (tree `leia-amr-v10`). S1: 3D bit identity: the final setup of fvOSC, 40 steps, 16 ranks, byte-identical to fvOSC. S2: the smoke of
      the 2D droplet arms on 4 ranks with the new default, all COMPLETED. S3: 2D, the stationary, translating and oscillating droplet
      with the final setup, 4 ranks: COMPLETED, 100 % of the foot-point curvatures from the convex cache, no fallback.
+   - RESULT S1 AND S2 (MEASURED 2026-12-27, FE host, tree `leia-amr-v10` built from 213394e7, Allwmake rc = 0). S1 PASSES: 40 steps
+     byte-identical to fvOSC, so the 2D form changes nothing in 3D. S2 PASSES: the smoke of `methodGate2D` with the baseline, all cases
+     COMPLETED on 4 ranks (serial and 8 ranks in the seam arms), and every droplet log selects `addedMassMomentum`.
+   - THE GATES ARE OPEN TO THE FINAL SETUP. CURVATURE_EXTENSION and FACE_CURVATURE_SOURCE were fixed per droplet arm; they come from the
+     `.parameter` layering now, with the same values (cellCentreInverse, model), so the baseline renders as before. The 2D droplet cases
+     render PROFILE (default signedDistance). New gate key `twoPhaseTokens`: these tokens go to the droplet arms only, and the
+     renderer prints what the kinematic arms do NOT test. New reported metric `dampingError` against Lamb (4 nu/R^2 in 2D, 5 nu/R^2 in 3D).
+     Candidate `config/candidates/FS1.yaml` (the final setup), pre-registered in its header. The baseline of the gates is the repository
+     default (signed distance, parallel surface), not the per-cell baseline of items 72 to 87.
