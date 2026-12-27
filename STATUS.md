@@ -15046,6 +15046,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - F10 AND Fall STOP WITH A FLOATING POINT EXCEPTION in `newtonCellQuadricLocator::footOn`, Fall with a normal flow (Courant number 0.26, max|U| 0.63). A defect
      of the code, not a divergence of the method; the classifier says DIVERGED. Which operation raises it is not measured (candidates: the iterate l grows without a bound, or a
      very small slope passes the test against VSMALL).
+   - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
+     resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
+     | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
+     |---|---|---|---|---|---|---|
+     | slls | 32 | -5.2 | -5.8 | -0.46 | -23.7 | +14 % |
+     | bas | 32 | +0.24 | -0.12 | +0.10 | -0.66 | +0.20 % |
+     | bas | 64 | +0.12 | -0.26 | +0.12 | -0.20 | +0.16 % |
+     | ifhf | 32 | +0.99 | +0.76 | +0.18 | -0.26 | below 1e-8 |
+     | ifhfm | 32 | -1.57 | -1.99 | +0.58 | +0.37 | below 1e-8 |
+     | case B | N | rise speed, t = 1 | t = 1.5 | t = 3.5 | sphericity, t = 1.5 | volume change at the end |
+     |---|---|---|---|---|---|---|
+     | slls | 32 | +0.10 | +0.68 | +9.6 | -34.5 | +24 % |
+     | bas | 32 | +1.6 | -1.4 | -3.3 | +2.6 | +0.03 % |
+     | basc | 32 | -2.2 | -5.5 | -4.6 | +2.2 | +0.03 % |
+     | bas | 64 | +1.1 | -0.32 | -1.7 | +0.10 | +0.01 % |
+     | ifhf | 32 | +1.1 | -0.30 | +0.15 | +2.1 | below 1e-6 |
+     SLLS FAILS the reading rule in both cases. Its small speed errors in B at t = 1 and 1.5 are no result: the interface was already broken.
+     NOTE: the volume change of `bas` in case A is above our limit of 0.1 % on both meshes. The reference of B comes from the same solver family as `ifhf`, so a small
+     error of `ifhf` in B is no independent proof.
    - KNOWN OFFSET of the start state at N = 64: `leiaSetFields` gives SLLS and interFlow 0.36 % less gas than the exact sphere, Basilisk has 0.29 % less;
      the sphericity of the exact sphere reads 1.0026 on the first and 0.9997 on the second. The shape is read with this offset in mind.
 91. **The droplets of the pre-print, version 4, and a profile of the oscillating droplet: PRE-REGISTERED 2026-12-27** (supervisor: "yes,
