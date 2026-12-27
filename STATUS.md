@@ -15374,6 +15374,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - THE STATIONARY DROPLET IS UNSTABLE AT N = 80 AND 104 (MEASURED): the largest velocity stays near 2e-8 to 7e-8 m/s for 10 ms and then grows. Mean growth rate from 15 to 25 ms on the uniform mesh 160 1/s at N = 80 and 270 1/s at
      N = 104 (L2 norm: 104 and 265), on the adapted mesh 69 and 113 1/s (L2: 12 and 84); no growth at N = 60. The rate rises under refinement, the mechanism is OPEN. 25 ms is too short to show where the growth stops.
      The small end values hide it: at 270 1/s the velocity grows by a factor of 15 in 10 ms. A run to a longer time decides if it saturates.
+   - LONG RUNS (`config/slAmr/statLong*.yaml`, 100 ms, time-step rule): THE PREDICTION HOLDS, the growth does not saturate at a harmless level (MEASURED). Uniform N = 80: 7.5e-7, 1.2e-5, 4.2e-4, 1.4e-2, 1.1e-1 m/s at 25, 40, 60, 80, 100 ms;
+     the shape error rises from 5.4e-7 to 1.1e-5 m. Adapted N = 80: 3.1e-7, 1.6e-6, 1.4e-5, 1.2e-4, 1.0e-3 m/s. Uniform N = 104 (still running): 1.2e-4 m/s at 40 ms. The curvature error on the force faces grows at the same rate
+     (N = 104: 2.1e-5, 1.6e-3, 7.3e-2 1/m at 1, 25, 40 ms). At N = 104 the centroid stays within 4e-12 m, so this is not the drift of the whole drop of item 81.
+     THE FINAL SETUP DOES NOT HOLD A DROPLET AT REST beyond about 25 ms at N = 80 and 104. The pass at 25 ms (item 87 and this item, N = 60) does not show it.
 
 92. **One search of the closest points per time step: PRE-REGISTERED** (2026-12-27; supervisor: "yes, search once per step"; first change of
    roadmap step R7, from the profile of item 91).
@@ -15901,6 +15905,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - RESULT SO FAR (MEASURED, commit b53f5269, exact line locator; the shear flow still runs): translating droplet, old zone against the zone for each wall: N = 60 322 -> 184 s, N = 80 998 -> 542 s (16 ranks),
      N = 104 1613 -> 952 s (32 ranks). Errors at N = 104: L2 of the velocity disturbance 2.813e-6 -> 2.833e-6 m/s, centroid 4.233e-8 -> 4.236e-8 m, volume 1.382e-5 both, shape 3.070e-7 both. The oscillating and the
      stationary droplet are bit-identical, the kinematic translation through the outflow wall agrees within 1 %. No false sign change in any run.
+   - RESULT OF THE SHEAR FLOW: FALSIFIED (MEASURED, the old zone against the zone for each wall, N = 16 and 32 base cells, all runs COMPLETED, no late seed cell). Shape error at T/2 1.561e-1 -> 1.559e-1 and 3.771e-2 -> 3.781e-2, volume
+     error within 0.6 %: within the limit of 10 %. Shape error at T 6.05e-3 -> 1.63e-2 (2.7 times) and 1.56e-3 -> 2.80e-3 (1.8 times); volume error at T 1.2e-3 -> 1.3e-4 and 1.5e-5 -> 7.4e-5. The limit holds at T/2 and fails at T.
+     The errors at T are 10 to 26 times below those at T/2, because the reversed flow undoes most of the error; a level edge that the interface or its data cross is not undone. The wall clock falls from 4414 to 2847 s at N = 32
+     (16 ranks). The zone for each wall is NOT adopted as written; decision of the supervisor.
 
 114. **What is left of the cost of the translating droplet** (2026-12-27; supervisor: "Why does the translating droplet cost so much, is it the wall boundary treatment that has not yet been updated?"). A
    measurement without a prediction: HPCToolkit, `config/slAmr/ppv4ProfDtBOut2FlowTransAmrN80.yaml` (201 steps, wall zone of item 113, present locator), next to the profile of item 111.
@@ -15929,3 +15937,5 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      velocity at 25 ms 3.1e-7, 3.7e-7, 4.1e-7 m/s, L2 7.9e-9, 8.1e-9, 8.5e-9 m/s, wall clock 267, 180, 137 s. The criterion "1e-8 m/s or less" FAILS at N = 80 at every factor, factor 1 included. This is not an
      effect of the step: with 0.2323 of the limit the velocity is 2.0e-7 m/s, on the uniform mesh 7.4e-7 m/s, and it grows slowly from 4e-8 m/s at 1 ms in all five runs. The cause of this slow growth is OPEN.
    - VERDICT: stable at twice the limit of Basilisk at N = 60 and 80 in the sense of no divergence; the cost is +0.6 and +0.4 1/s in the decay rate, a time error. The factor in the rule stays 1.
+
+116. **Which part of the final setup makes the resting droplet unstable: PRE-REGISTERED** (2026-12-27, from item 91). `config/slAmr/statGrow{NoExt,Interp,KappaExact,V3}.yaml`, uniform N = 80, 60 ms; predictions in the headers.
