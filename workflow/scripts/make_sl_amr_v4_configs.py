@@ -255,6 +255,15 @@ def main():
         v3.write(name, case, SOLVER, 16, "parallel", axes, short % "the profile of STATUS 11.49 item 101", runtime=30,
                  setfields="-alphaName alpha.water")
         names.append(name)
+    # STATUS 11.49 item 111: the translating droplet costs three times more per step than the oscillating one.
+    case, problem = CASES["Trans"]
+    axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS="80"), adapted=True)
+    axes.update(FINAL, END_TIME="6.1e-3", WRITE_INTERVAL="6.1e-3")
+    axes.update(arms["DtBOut2"], VE_TRACE_LOCATOR="gradientLineExact")
+    name = "ppv4ProfDtBOut2ExactTransAmrN80"
+    v3.write(name, case, SOLVER, 16, "parallel", axes, short % "the profile of STATUS 11.49 item 111", runtime=30,
+             setfields="-alphaName alpha.water")
+    names.append(name)
     print(" ".join(names))
 
 

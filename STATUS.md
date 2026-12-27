@@ -15741,3 +15741,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
        case "maximum of |psi| next to a cell centre".
      - Adapted mesh, `reach 1` against 0.5: 78 s to 74 s (-5 %, as predicted); velocity 7.5e-6, kinetic energy 5.1e-6, volume error 1.1e-4 relative.
    - REPEAT with the correction (tree `leia-eff7`), the same gate and the same limits, both arms on both meshes; the unit gate with both values of `reach`; then the droplets of item 109 (4) again.
+
+111. **The translating droplet costs three times more per step: PRE-REGISTERED** (2026-12-27).
+   - Item 109 (4) at N = 80 (MEASURED, tree `leia-eff5`, jobs 59918967 to 59918969, before the correction of item 110; `interfaceCellQuadric` against `gradientLineExact`): oscillating rate 5.999 and 5.976 1/s, 949 s
+     and 459 s; stationary 3.14e-7 m/s in both, 737 s and 295 s; translating: velocity 6.05e-4 and 6.06e-4 m/s, centroid 1.739e-7 and 1.741e-7, volume 2.05e-5 and 2.06e-5, shape 5.18e-7 in both, 1535 s and 1106 s.
+     All three PASS. The wall clocks contain items 106 and 107 and the nodes were shared.
+   - MEASURED in the logs: 1.68 s for each step of the translating droplet, 0.56 s for the oscillating one. Two differences:
+     (a) 355 000 cells against 150 000. The band `interfaceStencilAndWalls` puts the zone of EVERY wall on the finest level (249 856 cells) as long as the band touches the zone of one wall, here the inflow wall behind
+     the droplet. A zone for each wall patch is route (a) of 11.47 S6, which waits for a decision of the supervisor. It is not changed here.
+     (b) `pcorr` after a mesh change: `PCG` with `DIC` to 1e-8 needs 223 iterations for each solve (78 343 in the run); `p_rgh` with `GAMG` needs 5.
+   - TEST (configuration `ppv4ProfDtBOut2ExactTransAmrN80`, 201 steps, 16 ranks, tree `leia-eff7`): the solver of `pcorr` `PCG` against `GAMG` (smoother `DIC`), the same tolerance; the same pair on the oscillating
+     droplet; and an HPCToolkit profile of the translating droplet with `PCG`.
+   - PREDICTION: at most 25 iterations for each solve; wall clock of the translating droplet -3 to -6 %. PASS: L2 velocity, kinetic energy and volume error within 1e-3 relative. FALSIFIED if the gain is below 2 %.
+     The profile has to explain the cost for each cell and step (4.7 against 3.7 microseconds).
