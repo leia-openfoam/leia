@@ -6,7 +6,7 @@ State: the curvature kappa_c of the support cells. One turn of the loop, as the 
   -> d(psi)/dt = -v . grad(psi) in the band -> d(kappa)/dt of the cubic-lattice fit (Hessian of 8 cells) at the interface points.
 kappa'' = T kappa, growth = max Re sqrt(eig T); all eigenvalues of a stable method are real and negative. The mirror planes of the mesh split the problem
 into parity sectors (000, 100, 110, 111; the others are permutations). Unit of time sqrt(rho h^3/sigma); --dt-unit gives 1/s.
-usage: linear_growth.py --alpha ALPHA.npz --variants SAMPLER[/FORCE] ...    SAMPLER: cellPoint | fluxBalance | fit0 fit1 fit2 (forceConjugate, degree)[:reach]
+usage: linear_growth.py --alpha ALPHA.npz|exact [--R R/h --tunit seconds] --variants SAMPLER[/FORCE] ...    SAMPLER: cellPoint | fluxBalance | fit0 fit1 fit2 (forceConjugate, degree)[:reach]
        FORCE: plain | adjointD[:reach] (kappa replaced by the transpose of the fit of degree D) | adjointDn (its rows divided by their sum, so that a constant
        curvature stays constant) | sameD[:reach] (kappa replaced by the fit itself). The last lines give the modes nearest to the frequencies of Lamb, l = 2 and 4.
 """
@@ -16,7 +16,11 @@ from multiprocessing import Pool
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla, scipy.linalg as la
 a = argparse.ArgumentParser(); a.add_argument("--alpha", required=True); a.add_argument("--variants", nargs="+", required=True); a.add_argument("--jobs", type=int, default=96)
 a.add_argument("--R", type=float, default=13.33333333); a.add_argument("--rhog", type=float, default=1.2e-3); a.add_argument("--tunit", type=float, default=7.616e-5); a.add_argument("--sectors", default="000,100,110,111"); a.add_argument("--save"); a = a.parse_args()
-al = np.load(a.alpha)["alpha"]; R = a.R; N = 2 * int(np.ceil(R + 8)); k = (al.shape[0] - N) // 2; al = al[k:k + N, k:k + N, k:k + N]; n2 = N // 2
+R = a.R; N = 2 * int(np.ceil(R + 8)); n2 = N // 2
+if a.alpha == "exact":   # volume fractions of the exact sphere, 16^3 points per cut cell
+    g = np.arange(N) - N / 2 + .5; Y = np.stack(np.meshgrid(g, g, g, indexing="ij"), -1); q = np.linalg.norm(Y, axis=-1); al = (q < R).astype(float); c = np.argwhere(np.abs(q - R) < .9); u = (np.arange(16) + .5) / 16 - .5
+    for i in c: x = Y[tuple(i)]; al[tuple(i)] = ((x[0] + u[:, None, None])**2 + (x[1] + u[None, :, None])**2 + (x[2] + u[None, None, :])**2 < R * R).mean()
+else: al = np.load(a.alpha)["alpha"]; k = (al.shape[0] - N) // 2; al = al[k:k + N, k:k + N, k:k + N]
 g1 = np.arange(N) - N / 2 + .5; X = np.stack(np.meshgrid(g1, g1, g1, indexing="ij"), -1); r = np.linalg.norm(X, axis=-1); P0 = r**2 - R**2; NC = N**3
 cid = np.arange(NC).reshape(N, N, N)
 OFF = [(i, j, l) for i in (-1, 0, 1) for j in (-1, 0, 1) for l in (-1, 0, 1) if (i, j, l) != (0, 0, 0)]
