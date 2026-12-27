@@ -15732,3 +15732,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - REASON: the step has no error in a cell, so half a cell is not needed for the accuracy of the integration. A step of one cell reads the quadratic farther outside its cell.
    - GATE: `leiaTestGradientLine` passes; oscillating droplet N = 80, uniform and adapted, 201 steps: velocity, energy and volume error within 1e-3 relative of `reach 0.5`.
    - PREDICTION (wall clock): uniform -15 % or more, adapted -5 %. FALSIFIED if the uniform run gains less than 8 %. With a pass `reach 1` becomes the default of the class.
+   - RESULT, tree `leia-eff6` at 647c6613 (MEASURED 2026-12-27, jobs 59918979 to 59918984): NO VERDICT. The uniform run with `reach 1` stopped at step 166 of 201 with a floating point exception in
+     `exactGradientLineLocator::advance`. The gate found a DEFECT OF THE CODE, not of the step length.
+     - Cause: next to a maximum of |psi| the gradient g is almost zero and the eigenvalue l is negative. The first trial value tau = `longest`/|g| made exp(|l| tau) overflow.
+     - The defect does not depend on `reach`: `leiaTestGradientLine` with a cell centre 1e-7 cells from the maximum stops with the default 0.5 also, at N = 60 and N = 80 (59919690). The gate of item 109 did not
+       contain this point, so its PASS was too strong: **I was wrong to call `gradientLineExact` ready at 4d12db60.** The runs that completed stay valid, because the exception is trapped.
+     - Correction: |y_i| of a growing direction reaches `longest` at tau = ln(1 + `longest` |l_i|/|g_i|)/|l_i|. This is an exact upper bound of tau, and the search now starts below it. The unit gate has the new
+       case "maximum of |psi| next to a cell centre".
+     - Adapted mesh, `reach 1` against 0.5: 78 s to 74 s (-5 %, as predicted); velocity 7.5e-6, kinetic energy 5.1e-6, volume error 1.1e-4 relative.
+   - REPEAT with the correction (tree `leia-eff7`), the same gate and the same limits, both arms on both meshes; the unit gate with both values of `reach`; then the droplets of item 109 (4) again.

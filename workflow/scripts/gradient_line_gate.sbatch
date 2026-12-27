@@ -42,6 +42,12 @@ for n in 60 80; do
         echo "== minimum of psi between cell centres, N = $n, $r rank(s)"; b=$(date +%s)
         (cd "$T" && srunN $r leiaTestGradientLine -locator $LOC ${REACH:+-reach $REACH} -minimum -axes "(0.1 0.3 0.9)" -centre "(0.503 0.506 0.501)" $([ $r = 4 ] && echo -parallel) > log.m 2>&1; echo "rc=$? $(($(date +%s) - b)) s"; grep "cells with a point\|PASS\|FAIL" log.m)
     done
+    # a cell centre 1e-7 cells from the maximum of |psi|: the gradient is almost zero there (item 110)
+    m=$([ $n = 60 ] && echo 0.50833333 || echo 0.50625001)
+    for r in 1 4; do
+        echo "== maximum of |psi| next to a cell centre, N = $n, $r rank(s)"
+        (cd "$T" && srunN $r leiaTestGradientLine -locator $LOC ${REACH:+-reach $REACH} -axes "(0.0748882 0.2486375 0.2486375)" -centre "($m $m $m)" $([ $r = 4 ] && echo -parallel) > log.x 2>&1; echo "rc=$?"; grep "cells with a point\|^line length\|PASS\|FAIL\|sigFpe::sigHandler" log.x)
+    done
     for v in 0.5 0.507; do for r in 1 4; do
         echo "== valley of |psi| at x = $v, N = $n, $r rank(s)"; b=$(date +%s)
         (cd "$T" && srunN $r leiaTestGradientLine -locator $LOC ${REACH:+-reach $REACH} -valley $v $([ $r = 4 ] && echo -parallel) > log.v 2>&1; echo "rc=$? $(($(date +%s) - b)) s"; grep "cells with a point\|PASS\|FAIL" log.v)

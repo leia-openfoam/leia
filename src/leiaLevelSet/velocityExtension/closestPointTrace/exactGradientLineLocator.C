@@ -157,17 +157,29 @@ bool Foam::exactGradientLineLocator::advance
     // the end after `longest`: |y| grows with tau. If it stays shorter, the
     // line ends at the minimum of |P|, and tau becomes large
     const scalar longest = reach_*size_[k];
-    scalar lo = 0, hi = GREAT, tau = longest/mag(g);
+    scalar lo = 0, hi = GREAT;
+    // l_i < 0: |y_i| grows as an exponential and has the length `longest` at
+    // the bound below. Without the bound the exponential overflows at a point
+    // next to a maximum of |P|, where g is small
+    for (direction i = 0; i < 3; ++i)
+    {
+        if (l[i] < 0 && mag(g[i]) > VSMALL)
+        {
+            hi = min(hi, std::log1p(-longest*l[i]/mag(g[i]))/(-l[i]));
+        }
+    }
+    scalar tau = min(longest/mag(g), hi);
+    bool longer = false;        // a tau with |y| > longest is known
     vector y(dispAt(tau));
     for (label it = 0; it < 60; ++it)
     {
         const scalar d = mag(y);
         if (d <= longest && d >= 0.9*longest) { break; }
         if (d < longest) { lo = tau; tau = min(2*tau*longest/d, 0.5*(tau + hi)); }
-        else { hi = tau; tau = max(0.95*tau*longest/d, 0.5*(lo + tau)); }
+        else { longer = true; hi = tau; tau = max(0.95*tau*longest/d, 0.5*(lo + tau)); }
         const vector yOld(y);
         y = dispAt(tau);
-        if (hi == GREAT && mag(y - yOld) <= 1e-12*longest) { break; }
+        if (!longer && mag(y - yOld) <= 1e-12*longest) { break; }
     }
     if (mag(y) > longest) { tau = lo; y = dispAt(tau); }
 
