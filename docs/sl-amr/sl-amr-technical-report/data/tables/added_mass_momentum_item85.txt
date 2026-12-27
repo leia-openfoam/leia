@@ -1,0 +1,20 @@
+# STATUS 11.49 items 84, 85 (FE host, 2026-12-27): translating droplet, exact constant curvature, steps: maxMagUPrime (m/s), kinetic energy of the disturbance (J)
+# kcM, kcD: mean density, default (tree ve6); kcMm, kcDm: with the fvOption addedMassMomentum (tree ve7)
+kcM: 5: maxUp 1.8e-05 E 4.7e-21 | 20: maxUp 9.8e-03 E 5.7e-15 | 53: maxUp 1.6e-02 E 1.2e-13 | 106: maxUp 4.5e-02 E 4.3e-13 | 159: maxUp 5.8e-02 E 1.8e-13 | 
+kcMm: 5: maxUp 6.7e-10 E 5.6e-28 | 20: maxUp 9.2e-10 E 8.7e-28 | 53: maxUp 2.1e-09 E 1.7e-27 | 106: maxUp 1.7e-09 E 1.4e-27 | 159: maxUp 2.2e-09 E 1.1e-27 | 
+kcD: 5: maxUp 8.9e-06 E 9.4e-23 | 20: maxUp 7.3e-03 E 1.9e-16 | 53: maxUp 1.3e-02 E 1.6e-15 | 106: maxUp 3.4e-02 E 7.0e-15 | 159: maxUp 4.4e-02 E 7.5e-15 | 
+kcDm: 5: maxUp 3.1e-09 E 7.5e-27 | 20: maxUp 3.2e-09 E 8.6e-27 | 53: maxUp 3.7e-09 E 1.1e-26 | 106: maxUp 3.8e-09 E 1.3e-26 | 159: maxUp 3.6e-09 E 1.3e-26 | 
+kcDm RUN DONE 2026-12-27T03:42:13Z COMPLETED steps=160 age=0 nprocs=8
+kcMm RUN DONE 2026-12-27T03:42:38Z COMPLETED steps=160 age=1 nprocs=8
+# the suspects (item 84)
+kcD: 20: maxUp 7.26e-03 E 1.86e-16 massRes 9.2e+00 | 53: maxUp 1.29e-02 E 1.60e-15 massRes 9.2e+01 | 106: maxUp 3.35e-02 E 7.04e-15 massRes 7.4e-05 | 
+kcM: 20: maxUp 9.80e-03 E 5.66e-15 massRes 9.2e+00 | 53: maxUp 1.63e-02 E 1.19e-13 massRes 9.4e+01 | 106: maxUp 4.55e-02 E 4.32e-13 massRes 6.3e-04 | 
+kcCorr: 20: maxUp 9.80e-03 E 5.66e-15 massRes 9.2e+00 | 53: maxUp 1.63e-02 E 1.19e-13 massRes 9.4e+01 | 106: maxUp 4.55e-02 E 4.32e-13 massRes 5.0e-04 | 
+kcNoPred: 20: maxUp 9.80e-03 E 5.66e-15 massRes 9.2e+00 | 53: maxUp 1.63e-02 E 1.19e-13 massRes 9.4e+01 | 106: maxUp 4.55e-02 E 4.32e-13 massRes 6.4e-04 | 
+kcRho: 20: maxUp 9.25e-10 E 8.68e-28 massRes 9.1e-08 | 53: maxUp 2.06e-09 E 1.73e-27 massRes 9.2e-08 | 
+kcDT2: 20: maxUp 8.63e-03 E 6.34e-15 massRes 1.8e+00 | 53: maxUp 1.44e-02 E 1.45e-13 massRes 7.5e-05 | 106: maxUp 4.36e-02 E 5.23e-13 massRes 5.3e-05 | 
+kcD RUN DONE 2026-12-27T03:07:52Z COMPLETED steps=160 age=1 nprocs=8
+kcNoPred RUN DONE 2026-12-27T03:15:15Z COMPLETED steps=107 age=0 nprocs=8
+kcCorr RUN DONE 2026-12-27T03:17:13Z COMPLETED steps=107 age=0 nprocs=8
+kcRho RUN DONE 2026-12-27T03:24:34Z DIVERGED steps=98 age=0 nprocs=8
+kcDT2 RUN DONE 2026-12-27T03:27:51Z COMPLETED steps=214 age=0 nprocs=8

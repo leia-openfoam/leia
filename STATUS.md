@@ -14684,3 +14684,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      A3 oscillating, 10 %, 25 ms: hyOSC + term (hmOSC): T1 to T4. H-mass SUPPORTED if the smooth capillary part or the total rate
         moves by 1 1/s or more.
      A4 stationary: hySTAT + term, T5.
+   - RESULT A1 (MEASURED 2026-12-27, tree `leia-amr-ve7` built from 09d12203, Allwmake rc = 0, both COMPLETED 160 steps; table
+     `added_mass_momentum_item85.txt`). PASSES in both forms of the face coefficient, with the bound of the density ON:
+     | exact curvature, step 159 | maxMagUPrime, m/s | energy of the disturbance, J | largest energy ratio, steps 20 to 159 |
+     |---|---|---|---|
+     | default, without the term / with it | 0.044 / 3.6e-9 | 7.5e-15 / 1.3e-26 | 1.9e-10 |
+     | mean density, without / with | 0.058 / 2.2e-9 | 1.8e-13 / 1.1e-27 | 3.8e-13 |
+     The free stream with a balanced force is now exact to the tolerance of the pressure solver. THE DEFECT WAS IN THE BASELINE: every
+     coupled run of the record with `boundRho true` and a moving interface carries the false force -r U. The stationary droplet does
+     not (U = 0).
