@@ -19,6 +19,8 @@ Per snapshot (series.csv):
   dx, dy, dz    the largest extent of the bubble along each axis: along every line of cells the two ends are found by
                 adding g over the interface cells next to a full cell; the extent is the largest end minus the smallest
   uMax          largest |U| of all cells;   gMin, gMax the bounds of g
+  pJump         mean pressure of the pure gas cells minus the one of the pure liquid cells (without the hydrostatic part): the
+                pressure jump of the bubble at rest, 4 sigma/D in 3D; not a metric of a run with gravity
 Shape: contours.npz has the ends of the lines of the plane z = 0 (mean of the two cell layers next to it).
 
 Usage: bubble_metrics.py <run dir> [...]   (run.json of run_bubble.sh gives arm, case, N, dims)
@@ -75,11 +77,14 @@ class FoamRun:
 
     def load(self, i):
         n = int(np.prod(self.shape))
-        g, u = np.zeros(n), np.zeros((n, 3))
+        g, u, pr = np.zeros(n), np.zeros((n, 3)), np.full(n, np.nan)
         for p, a in zip(self.procs, self.addr):
             g[a] = foam_values(os.path.join(p, self.names[i], self.alpha), 1)
             u[a] = foam_values(os.path.join(p, self.names[i], "U"), 3)
-        return g.reshape(self.shape), [u[:, c].reshape(self.shape) for c in range(3)]
+            f = os.path.join(p, self.names[i], "p_rgh")
+            if os.path.exists(f):
+                pr[a] = foam_values(f, 1)
+        return g.reshape(self.shape), [u[:, c].reshape(self.shape) for c in range(3)], pr.reshape(self.shape)
 
 
 class BasiliskRun:
@@ -90,7 +95,7 @@ class BasiliskRun:
 
     def load(self, i):
         v = np.fromfile(os.path.join(self.d, "snap_%05d.bin" % self.ids[i]), "<f4").astype(float).reshape(self.shape + (5,))
-        return v[..., 0], [v[..., 1], v[..., 2], v[..., 3]]
+        return v[..., 0], [v[..., 1], v[..., 2], v[..., 3]], v[..., 4]
 
 
 # ---------------------------------------------------------------- the area of the cutting planes
@@ -215,7 +220,7 @@ def line_ends(g, ax, h, x0, reach=5, eps=1e-3):
     return low, high
 
 
-def metrics(g, U, N, dims):
+def metrics(g, U, N, dims, p=None):
     h = 1.0/N
     V = h**dims
     y = (np.arange(2*N) + 0.5)*h
@@ -235,6 +240,8 @@ def metrics(g, U, N, dims):
             continue
         lo, hi = line_ends(g, ax, h, x0)
         r[nm] = float(np.nanmax(hi) - np.nanmin(lo)) if np.isfinite(lo).any() else np.nan
+    if p is not None:
+        r["pJump"] = float(p[g > 0.999].mean() - p[g < 0.001].mean())
     r["gMin"], r["gMax"] = float(g.min()), float(g.max())
     return r
 
@@ -296,8 +303,8 @@ def main(argv):
         rows, cont = [], {}
         h = 1.0/N
         for i, t in enumerate(run.times):
-            g, U = run.load(i)
-            r = dict(t=t, **metrics(g, U, N, dims))
+            g, U, pr = run.load(i)
+            r = dict(t=t, **metrics(g, U, N, dims, pr))
             r["volErr"] = r["volume"]/(rows[0]["volume"] if rows else r["volume"]) - 1
             rows.append(r)
             p = 0.5*(g[N//2 - 1] + g[N//2]) if dims == 3 else g[0]
