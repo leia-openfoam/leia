@@ -14921,7 +14921,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      height/D 0.78708, width/D 1.10608; t = 3: 0.34876, 0.97266, 0.95925, 0.73368, 1.15776. The curves of DROPS and NaSt3DGPF (Adelsberger et al. 2014).
      The uncertainty of the reference u_ref = |Turek - NaSt3DGPF| at t = 3: velocity 0.3 %, rise 0.5 %, sphericity 0.05 %, sizes 0.4 %.
      B: the published interFlow, interIsoFoam and interFoam runs of L. Gamet, N = 20 to 320 (OpenFOAM v1812). The three solvers at N = 320 agree
-     within 0.8 % in the velocity and 1.6 % in the sphericity until t = 1.5; at t = 3.5 their sphericities are 0.70, 0.55 and 0.58, so the skirt has NO
+     within 1.2 % in the velocity and in the sphericity until t = 1.5; at t = 3.5 their sphericities are 0.70, 0.55 and 0.58, so the skirt has NO
      converged reference: velocity and centroid of B are read for all t, shape only until t = 1.5. The curves of B have a bias in favour of interFlow.
    - ONE METHOD FOR SLLS: the final setup of item 87, as FS1 (`config/risingBubble/caseA3D.yaml`, `caseB3D.yaml`); only problem data differ.
      Time step: the law of the droplets, 0.32847 sqrt((rho1 + rho2) h^3/(4 pi sigma)): A 1.21e-3 at N = 64 and 4.29e-4 at N = 128; B 4.09e-3 and 1.45e-3.
