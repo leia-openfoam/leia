@@ -16067,3 +16067,4 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      KappaExact: AS PREDICTED. The balance of forces, the momentum equation and the transport do not grow by themselves; the loop needs the computed curvature. Interp: AS PREDICTED, the mean density makes the growth slower.
      NoExt: MY PREDICTION IS FALSIFIED. Without the extension the growth is 3.5 times faster at this step, so the extension damps this instability and is not its cause. Item 79 measured the opposite for a seed with the curvature
      per cell; the curvature with the Hessian at the interface point changes the sign of that effect or the large step does. NOT SEPARATED: the arm has the large step, and V3 differs in the step as well.
+   - WHERE THE CURVATURE ERROR GROWS: PRE-REGISTERED (`config/slAmr/statGrowFields.yaml`, prediction in the header). The base run again to 50 ms with the fields every 5 ms; the long runs kept only their last state.
