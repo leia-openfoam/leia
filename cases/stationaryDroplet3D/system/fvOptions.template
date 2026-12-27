@@ -50,4 +50,15 @@ semiImplicitCapillary
     diagnostics     true;
 }
 
+// THE MOMENTUM OF THE MASS THAT THE DENSITY BOUND ADDS (massFlux.boundRho). Default
+// of every two-phase case since 2026-12-27 (supervisor; STATUS 11.49 item 85): without it
+// a droplet in a uniform stream of 0.05 m/s gets 0.044 m/s of false velocity.
+addedMassMomentum
+{
+    type            addedMassMomentum;
+    active          @!ADDED_MASS_MOMENTUM!@;
+    fields          (U);
+    rhoPhi          rhoPhi;
+}
+
 // ************************************************************************* //

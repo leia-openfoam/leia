@@ -68,6 +68,24 @@ cubicLatticeHessianTrilinearReconstruction(const fvMesh& mesh)
 {}
 
 
+// * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
+
+bool Foam::cubicLatticeHessianTrilinearReconstruction::latticeDirSolved
+(
+    const tensor& L,
+    const direction j
+) const
+{
+    const vector row(L.row(j));
+    const Vector<label>& gd = mesh_.geometricD();
+    for (direction k = 0; k < 3; ++k)
+    {
+        if (gd[k] == -1 && mag(row[k]) > 0.5*mag(row)) { return false; }
+    }
+    return true;
+}
+
+
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 void Foam::cubicLatticeHessianTrilinearReconstruction::update
@@ -100,17 +118,21 @@ void Foam::cubicLatticeHessianTrilinearReconstruction::update
         symmTensor H;
         const label order = fitDerivatives(c, g, H);
         const tensor& L = cellLattice(c);
-        const scalar hx = mag(L.x());
-        bool cube = hx > VSMALL;
-        if (cube)
+        // a cube in 3D, a square prism in 2D: equal and orthogonal edges in
+        // the solved directions
+        scalar hx = 0;
+        bool cube = true;
+        for (direction j = 0; j < 3; ++j)
         {
+            if (!latticeDirSolved(L, j)) { continue; }
+            const vector ej(L.row(j));
+            if (hx == 0) { hx = mag(ej); }
             const scalar tol = 1e-6*hx;
-            cube =
-                mag(mag(L.y()) - hx) < tol
-             && mag(mag(L.z()) - hx) < tol
-             && mag(L.x() & L.y()) < tol*hx
-             && mag(L.x() & L.z()) < tol*hx
-             && mag(L.y() & L.z()) < tol*hx;
+            cube = cube && hx > VSMALL && mag(mag(ej) - hx) < tol;
+            for (direction k = 0; k < j; ++k)
+            {
+                cube = cube && mag(ej & L.row(k)) < tol*hx;
+            }
         }
         if (order == 2 && cube)
         {

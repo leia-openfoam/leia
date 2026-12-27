@@ -59,7 +59,7 @@ bool Foam::cubicLatticeHessianConvexReconstruction::interpolateAtCell
     if (stHessOk_.size() != mesh_.nCells()) { return false; }
     const label n = stencilSize(k);
     const label Lk = cellLevelOf(k);
-    const scalar hk = mag(cellLattice(k).x());
+    const scalar hk = latticeSize(cellLattice(k));
     if (n < 1 || hk < VSMALL) { return false; }
 
     scalar wSum = 0;
@@ -88,6 +88,19 @@ bool Foam::cubicLatticeHessianConvexReconstruction::interpolateAtCell
         if (!found) { return false; }
     }
     return mag(wSum - 1) < 1e-10;
+}
+
+
+Foam::scalar Foam::cubicLatticeHessianConvexReconstruction::latticeSize
+(
+    const tensor& L
+) const
+{
+    for (direction j = 0; j < 3; ++j)
+    {
+        if (latticeDirSolved(L, j)) { return mag(L.row(j)); }
+    }
+    return 0;
 }
 
 
@@ -168,7 +181,7 @@ void Foam::cubicLatticeHessianConvexReconstruction::update
         symmTensor Hc;
         if (fitDerivatives(c, g, Hc) != 2) { continue; }
         const tensor& L = cellLattice(c);
-        const scalar h = mag(L.x());
+        const scalar h = latticeSize(L);
         const scalar psiC = stencilPsi_[c][0];
         if (mag(psiC) > 3*h*mag(g)) { continue; }
 
@@ -179,7 +192,11 @@ void Foam::cubicLatticeHessianConvexReconstruction::update
         sStar_[c] = s;
 
         const tensor invL(inv(L));
-        const vector xs(s & invL);
+        vector xs(s & invL);
+        for (direction j = 0; j < 3; ++j)
+        {
+            if (!latticeDirSolved(L, j)) { xs[j] = 0; }
+        }
         vector lo(Zero), u(Zero), kk(Zero);
         bool inRange = true;
         for (direction j = 0; j < 3; ++j)
@@ -328,7 +345,7 @@ Foam::cubicLatticeHessianConvexReconstruction::curvatureAtFootPoint
 ) const
 {
     const point& xc = mesh_.C()[c];
-    const scalar h = mag(cellLattice(c).x());
+    const scalar h = latticeSize(cellLattice(c));
     if
     (
         haveStar_.size() != mesh_.nCells()

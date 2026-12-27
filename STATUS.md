@@ -14849,3 +14849,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      anything equal to or below Basilisk." The criterion T5 (twice our own baseline) is SUPERSEDED: hxSTAT, hySTAT, hmSTAT, fbSTAT and
      fvSTAT (4.9e-8 to 5.9e-8 m/s) PASS. The yardstick of the droplet cases is Basilisk on the same case; its numbers follow from the
      direct comparison (item 88).
+   (Item 88, the droplet comparison with Basilisk and interFlow, and item 90, the rising bubble, are written by their own agents.)
+89. **The new default and the final setup in 2D: PRE-REGISTERED** (2026-12-27; supervisor: decisions 1 and 3 of `docs/sl-amr/roadmap.md`).
+   - THE DEFAULT. `ADDED_MASS_MOMENTUM true` in `cases/default.parameter`; every two-phase case renders `system/fvOptions` with
+     `addedMassMomentum` (13 cases; nine had no `fvOptions.template`). Every two-phase study changes by it, except where nothing moves.
+   - TOKENS of the final setup: PRESSURE_FACE_COEFFICIENT, VE_TRACE_LOCATOR, VE_TRACE_LAYERS (1000 = no width), VE_TRACE_SAMPLER,
+     VE_TRACE_PROJECTION, in the 11 cases with a velocity extension (not in oscISODroplet2D and transISODroplet2D). Inert with
+     VELOCITY_EXTENSION none and the default coefficient.
+   - 2D. `cubicLatticeHessianConvex` and the linear fit of `fluxBalance` fell back in 2D (one cell between empty patches), and the
+     fallback of the curvature with the extension GROWS (item 79, arm X). Both classes now handle the empty direction in the same code:
+     it has no weight in the box of the Hessians and is closed in the moment matrix of the fit. 3D is unchanged by construction.
+   - GATES (tree `leia-amr-v10`). S1: 3D bit identity: the final setup of fvOSC, 40 steps, 16 ranks, byte-identical to fvOSC. S2: the smoke of
+     the 2D droplet arms on 4 ranks with the new default, all COMPLETED. S3: 2D, the stationary, translating and oscillating droplet
+     with the final setup, 4 ranks: COMPLETED, 100 % of the foot-point curvatures from the convex cache, no fallback.

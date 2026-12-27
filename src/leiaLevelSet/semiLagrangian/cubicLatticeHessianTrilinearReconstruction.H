@@ -76,6 +76,11 @@ protected:
     List<List<symmTensor>> stHess_;
     List<List<scalar>> stHessOk_;
 
+    //- True if row j of a cell lattice is a direction that the case solves
+    //  (all three in 3D; the direction of the empty patches of a 2D case is
+    //  not one: the fit has no term there and the interpolation no weight)
+    bool latticeDirSolved(const tensor& L, const direction j) const;
+
     //- Counters since the last update: evaluations, interpolated with convex
     //  weights, interpolated with an extrapolating direction, base fallback.
     mutable label nEval_, nConvex_, nExtrap_, nFallback_;

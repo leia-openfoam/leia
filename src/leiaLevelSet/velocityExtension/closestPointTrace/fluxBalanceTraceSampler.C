@@ -172,6 +172,7 @@ void Foam::fluxBalanceTraceSampler::sample
     cellPointTraceSampler::sample(U, mask, points, values, found);
     cutCells();
 
+    const Vector<label> gd(mesh_.geometricD());
     const scalar rho = reach_/gMax(mesh_.deltaCoeffs().primitiveField());
 
     // the cut cells in boxes of the size of the reach
@@ -232,10 +233,20 @@ void Foam::fluxBalanceTraceSampler::sample
         const scalar db = wd/w0;
         const symmTensor Mc(M/w0 - sqr(yb));
         const vector rc(r1/w0 - db*yb);
-        const symmTensor Mt(Mc + tr(Mc)*sqr(n));
+        // the empty direction of a 2D case is closed in the same way
+        symmTensor Mt(Mc + tr(Mc)*sqr(n));
+        for (direction k = 0; k < 3; ++k)
+        {
+            if (gd[k] == -1)
+            {
+                vector e(Zero);
+                e[k] = 1;
+                Mt += tr(Mc)*sqr(e);
+            }
+        }
         scalar corr = db;
-        // two tangential directions must be covered, else the mean
-        if (near.size() > 3 && det(Mt) > 1e-3*pow3(tr(Mc)))
+        // every tangential direction must be covered, else the mean
+        if (near.size() > mesh_.nGeometricD() && det(Mt) > 1e-3*pow3(tr(Mc)))
         {
             corr -= (inv(Mt) & rc) & yb;
         }

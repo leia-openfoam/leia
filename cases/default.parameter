@@ -1399,3 +1399,17 @@ SL_BLEND_INNER        cubicLatticeQuadraticWeightedLeastSquares;
 SL_BLEND_OUTER        linearWeightedLeastSquares;
 SL_BLEND_BAND_LAYERS  4;
 SL_BLEND_RIM_LAYERS   2;
+// THE ARMS OF THE OSCILLATING DROPLET (STATUS 11.49 items 72 to 87), two-phase cases.
+// ADDED_MASS_MOMENTUM: the fvOption addedMassMomentum, DEFAULT true since 2026-12-27
+// (supervisor): the mass that the density bound adds gets the velocity of its cell.
+ADDED_MASS_MOMENTUM   true;
+// PRESSURE_FACE_COEFFICIENT: interpolatedCellCoefficient (the form of interFoam) | meanDensity
+// (the form of Basilisk).
+PRESSURE_FACE_COEFFICIENT interpolatedCellCoefficient;
+// VE_TRACE_*: read only when VELOCITY_EXTENSION is closestPointTrace. Layers 1000 = no width
+// (every cell with a closest point; MEASURED equal to 10 and 12 layers). Samplers: cellPoint,
+// fluxBalance. Projections: normalSpeed, fullVector.
+VE_TRACE_LOCATOR      interfaceCellQuadric;
+VE_TRACE_LAYERS       1000;
+VE_TRACE_SAMPLER      cellPoint;
+VE_TRACE_PROJECTION   normalSpeed;

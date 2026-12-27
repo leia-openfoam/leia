@@ -42,6 +42,9 @@ Description
     token GEOMETRY_FIT). The transport reconstruction is not changed. No wall
     treatment, as the parent.
 
+    2D (one cell between empty patches, 2026-12-27): the same code; the
+    empty direction has no weight, the box has four corners.
+
 SourceFiles
     cubicLatticeHessianConvexReconstruction.C
 
@@ -61,6 +64,9 @@ class cubicLatticeHessianConvexReconstruction
 {
     //- Owner rank and local cell label of every raw stencil entry.
     List<List<scalar>> stProc_, stCell_;
+
+    //- Edge length of a cell lattice in a solved direction
+    scalar latticeSize(const tensor& L) const;
 
     //- Per cell: the interpolated Hessian at the foot point of the centre,
     //  the displacement of that foot point, and whether both are set.
