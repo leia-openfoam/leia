@@ -14566,3 +14566,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      so the rate stays BELOW 8.2 1/s, near 3 1/s, and T3 fails.
      If V1 passes, the width needs a rule: stencil (2 to 3 cells) + the reach of the edge + the travel of the interface; or the
      band covers every cell that has a closest point, which removes the number.
+   - hxTR (translating, adaptive, XH, 600 steps COMPLETED), means over the steps 100 to 600 against the default: maxMagUPrime 1.56,
+     curvature error on the force faces 2.0, shape 0.97; at step 600 the centroid 0.26 and the volume error 3.2 (largest over the
+     window 0.92). FAILS as predicted, in maxMagUPrime, with the mean density.
+83. **The capillary source that remains: MEASURED at 5 %; its order in h: PRE-REGISTERED** (2026-12-27).
+   - hxOSC5 (5 % amplitude, XH, 6 layers, COMPLETED 25 ms). Peaks 0.849, 0.827, 0.812, 0.794, 0.781, 0.767 nJ, monotone; rate(1,3)
+     2.61, rate(1,6) 2.46 1/s; period 8.27 ms (+0.5 % from the peaks, +1.3 % from the crossings); max|U| 0.036 m/s, no burst; volume
+     error 1.8e-4. Budget over five half periods, 1/s, REGULAR in each: dissipation 5.2 (two-fluid reference 5.4), convective 1.0
+     (1.9 at 10 %: linear in the amplitude, as derived for upwind), grid-scale capillary part -0.04, smooth capillary part -3.3
+     (-2.6, -3.5, -3.2, -3.7, -3.6). So with the edge of the band out of play, every term but one is right.
+   - hxDT2 (10 %, half the time step, to 6.4 ms): peaks 3.183 and 3.107 nJ, 3.03 1/s, against 3.185, 3.107 and 3.07. THE SOURCE DOES
+     NOT COME FROM THE TIME STEPPING: H-lag is FALSIFIED by the rate; -cv/ca follows with the budget of the run.
+   - The source is linear in the amplitude and independent of dt, so it belongs to the space discretization. interFlow with the
+     height function has a capillary source too (-2.0 1/s [50]).
+   - LADDER, PRE-REGISTERED: XH with 10 layers, 5 %, N = 60, 80, 104 (R/h = 10, 13.3, 17.3), dt ~ h^1.5 (driver switch MESH_N; N = 104 to
+     10.5 ms). READ-OUT: the smooth capillary part and the total rate over the first two half periods, and the observed order of
+     (rate + reference 5.4 - convective part). SUPPORTED as a discretization error that vanishes: the source falls at order 1 or
+     more. FALSIFIED: order below 0.5; then the coupling has a source that refinement does not remove.
+     The control of the band width: N = 80 with 10 layers against hxOSC5 (6 layers) within 0.3 1/s.

@@ -126,6 +126,16 @@ if [ -n "${BOX_CELLS:-}" ]; then
     checkMesh > log.checkMesh 2>&1
     echo "box: base cells $n0 -> $BOX_CELLS, edge $L0 -> $L m, shift $SH m; $(grep -m1 'cells:' log.checkMesh | tr -s ' '); $(grep 'bounding box' log.checkMesh | tr -s ' ')"
 fi
+# item 83 (2026-12-27): MESH_N rebuilds the uniform mesh with MESH_N cells per edge in the same box; the fixed time step follows
+# the capillary law dt ~ h^1.5 of the source case.
+if [ -n "${MESH_N:-}" ]; then
+    n0=$(sed -n 's/^n_cells\s*\([0-9]*\);.*/\1/p' system/blockMeshDict); dt0=$(foamDictionary -entry deltaT -value system/controlDict)
+    sed -i "s/^n_cells\s*[0-9]*;/n_cells $MESH_N;/" system/blockMeshDict
+    foamDictionary -entry deltaT -set "$(python3 -c "print(repr($dt0*($n0/$MESH_N)**1.5))")" system/controlDict > /dev/null
+    blockMesh > log.blockMesh 2>&1 || { echo "blockMesh failed"; exit 1; }
+    checkMesh > log.checkMesh 2>&1
+    echo "mesh: $n0 -> $MESH_N cells per edge, deltaT $dt0 -> $(foamDictionary -entry deltaT -value system/controlDict); $(grep -m1 'cells:' log.checkMesh | tr -s ' ')"
+fi
 rm -rf 0; cp -r 0.org 0
 leiaSetFields -alphaName alpha.water > log.leiaSetFields 2>&1 || { echo "leiaSetFields failed"; exit 1; }
 if [ -n "${SEED_PSI:-}" ]; then   # item 78: a small seed on psi, "gauge 1e-3" or "wrinkle 1e-3" (the solver recomputes alpha)
