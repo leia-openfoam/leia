@@ -209,6 +209,16 @@ def main():
             name = f"ppv4SpeedDtB{arm}{tag}AmrN{n}"
             v3.write(name, case, SOLVER, np_, "parallel", axes, CORR, runtime=runtime, setfields="-alphaName alpha.water")
             names.append(name)
+    # STATUS 11.49 item 101: the profile of the candidate setting, about 200 steps of the step of Basilisk.
+    for mesh in ("Uni", "Amr"):
+        case, problem = CASES["Osc10"]
+        axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS="80"), adapted=(mesh == "Amr"))
+        axes.update(FINAL, END_TIME="6.1e-3", WRITE_INTERVAL="6.1e-3")
+        axes.update(arms["DtBOut2"])
+        name = f"ppv4ProfDtBOut2Osc10{mesh}N80"
+        v3.write(name, case, SOLVER, 16, "parallel", axes, short % "the profile of STATUS 11.49 item 101", runtime=30,
+                 setfields="-alphaName alpha.water")
+        names.append(name)
     print(" ".join(names))
 
 

@@ -15407,6 +15407,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - THE RATE ERROR IS CLOSE TO LINEAR IN THE TIME STEP (MEASURED, N = 60, rate(1,3) minus the value at the small step): +0.32 at 2 times the step, +0.76 at 4 times, +0.82 at 4.31 times.
      Momentum uses BDF2, and two outer iterations equal three, so the lag of the coupling is not the source. HYPOTHESIS: a term that scales with dt in the face flux of the pressure
      equation. Not tested.
+   - THE LADDER IS COMPLETE FOR THE OSCILLATING DROPLET (MEASURED 2026-12-27, adapted, 16 ranks, 25 ms; the small step at N = 104 is at 13 ms, so its rate(1,6) is open):
+     | N | rate(1,3), 1/s, small step | step of Basilisk, 2 outer | difference | allowed | step of Basilisk, 1 outer | volume error small, 2 outer, 1 outer | wall clock 2 outer, s |
+     |---|---|---|---|---|---|---|---|
+     | 60 | 7.008 | 7.833 | +0.82 | 0.25 | 7.509 | 2.67e-4, 2.97e-4, 3.54e-4 | 270 |
+     | 80 | 5.716 | 6.109 | +0.39 | 0.65 | 5.971 | 1.06e-4, 1.22e-4, 3.02e-4 | 949 |
+     | 104 | 5.324 | 5.466 | +0.14 | 0.50 | 5.378 | 4.33e-5, 4.96e-5, 3.20e-4 | 1577 |
+     The first criterion FAILS at N = 60. The pre-registered criteria of the ladder PASS at N = 80 and 104 and the difference falls at every refinement.
+     ONE OUTER ITERATION: its volume error does not fall under refinement. It is closed with two pressure correctors.
+     The stationary droplet stays at 3.1e-7 m/s (N = 80) and 1.1e-7 m/s (N = 104) or below at the end of 25 ms, with one and with two outer iterations.
+   - GRADIENT-LINE LOCATOR, oscillating droplet, N = 60, small step, tree 34e1fd76 (MEASURED): rate(1,6) 7.016 1/s, period 8.2905 ms, volume error 2.26e-4, against 7.035, 8.2917, 2.67e-4
+     with the locator of item 91. The locator does not change this case.
 
 99. **Work that a step did more than once, or for cells that nobody reads: PRE-REGISTERED** (2026-12-27; from the profile of item 98). Every change must keep the bits.
    - (a) `fluxBalance`: the correction of a point depends on the flux and the level set, not on the velocity. The solver samples two velocities per outer iteration and
@@ -15420,6 +15431,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - DEFECT of commit 2bc2f305, found by the first build: the Eulerian two-phase solver shares `updateFaceDensity.H` and did not compile (missing include). Fixed. The solver of the
      gates was built. The Eulerian solver needs its own identity run before the next use.
    - PREDICTION (DERIVED from the profile): 10 to 16 % less wall clock on the uniform mesh, 6 to 12 % on the adapted one. FALSIFIED below 5 % on the uniform mesh.
+   - RESULT: PASS (MEASURED 2026-12-27, Lichtenberg, 16 ranks, old and new code one after the other on one node, one sample each; jobs 59912533 to 59912535). CSV equal at tolerance 0 at
+     every step, all fields equal in their bytes, no hang.
+     | case, N = 80 | steps | before, s | after, s | change |
+     |---|---|---|---|---|
+     | oscillating, uniform | 201 | 247 | 170 | -31 % |
+     | oscillating, adapted | 201 | 161 | 125 | -22 % |
+     | translating, adapted | 101 | 154 | 125 | -19 % |
+     The gain is larger than predicted (10 to 16 % and 6 to 12 %). The samples of the profile assign the waiting of other ranks to other functions, so the prediction was too low.
 
 100. **Where the pressure solves of a step go: PRE-REGISTERED** (2026-12-27; `config/slAmr/ppv4SpeedDtB{Out1C3,Out1C4,Out2C1}*.yaml`, header: arms, prediction, what falsifies).
    - MEASURED (first steps of the translating droplet, N = 60, step of Basilisk): largest false velocity after step 1 and 19: one outer iteration 2.3e-4 and 4.6e-4 m/s, two 4.3e-6 and
@@ -15428,3 +15447,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      failures, no result), because a refined mesh is non-orthogonal. The arms now keep one non-orthogonal corrector and vary the pressure correctors only.
    - MEASURED (translating droplet, N = 60, step of Basilisk, L2 of the false velocity after 300 steps): three outer iterations 4.354e-5 m/s, two 4.354e-5, one 7.14e-5.
    - New token `N_PRESSURE_CORRECTORS`, default 2 (the value before) in the 3D droplet templates.
+   - RESULT, N = 60 and 80 (MEASURED 2026-12-27, whole horizon, 16 ranks; the wall clocks are from different nodes, one sample each):
+     | arm | trans N = 60: L2 U' after step 1 and at 20 ms, m/s | wall, s | trans N = 80: L2 U' at 20 ms | wall, s | osc N = 60: rate(1,6), volume error | wall, s |
+     |---|---|---|---|---|---|---|
+     | Out2 (two correctors) | 1.08e-7, 7.45e-5 | 443 | 1.50e-5 | 1535 | 7.835, 2.97e-4 | 270 |
+     | Out1 (two correctors) | 6.30e-6, 1.07e-4 | 326 | 5.73e-5 | 924 | 7.494, 3.54e-4 | 295 |
+     | Out1C3 | -, 7.63e-5 | 330 | 1.73e-5 | 1234 | 7.524, 3.46e-4 | 288 |
+     | Out1C4 | 2.49e-7, 7.47e-5 | 344 | 1.49e-5 | 1140 | 7.528, 3.45e-4 | 290 |
+     | Out2C1 | 1.11e-5, 7.92e-5 | 450 | 6.84e-5 | 1274 | 7.766, 3.20e-4 | 326 |
+     The prediction holds: with four correctors one outer iteration gives the false velocity of two. The lag of the pressure was the cause. Out2C1 FAILS its criterion (4.6 times Out2 at N = 80).
+     The volume error of the oscillating droplet stays that of one outer iteration, and item 98 shows that this error does not fall under refinement (there with two correctors).
+   - PROPOSAL for every case: the step of Basilisk, two outer iterations, two pressure correctors. A default changes only by a decision of the supervisor.
+
+101. **Profile of the candidate setting** (2026-12-27; `ppv4ProfDtBOut2Osc10{Uni,Amr}N80`, about 200 steps, 16 ranks, HPCToolkit, tree of commit 36924d52). A measurement without a prediction.
