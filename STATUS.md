@@ -16167,6 +16167,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      HYPOTHESIS: in a cut face the tangential velocity changes across the interface, so alpha_f phi_f is not the flux of the liquid, and the balance of a cut cell turns this into a wrong normal speed at the cell size.
      NEXT: a sampler that keeps the long waves of the flux balance and has no part of the wrong sign below 6 h, derived from the pairing with the force, no filter. Decision of the supervisor before the code.
    - THE VISCOSITY OF THE LIQUID: PRE-REGISTERED, `config/slAmr/statGrowLiqVisc{10,01}.yaml` (new use of the tokens `NU1`, `NU2` in the case; the defaults render the text of before).
+   - RESULT OF THE VISCOSITY ARMS (MEASURED, both COMPLETED, the same time step). Growth of the largest velocity in 1/s:
+     | nu of the water, m^2/s | La | 10 to 20 ms | 20 to 30 ms | 30 to 60 ms | end, 60 ms |
+     |---|---|---|---|---|---|
+     | 1e-5 | 1.5e3 | 35 | 10 | -1 | 5.1e-8 m/s |
+     | 1e-6 (base) | 1.5e5 | 147 | 166 | 179 | 4.2e-4 m/s |
+     | 1e-7 | 1.5e7 | 329 | 348 | 239 (saturates after 35 ms) | 1.1 m/s |
+     AS PREDICTED: the viscosity damps the growth, as in SAAMPLE. A rate proportional to nu/h^2 is FALSIFIED. One mesh; the viscosity does not remove the source.
+   - THE RUN FOR THE ANIMATION (`statMovieUniN80`, COMPLETED): all 3292 rows equal to statLongUniN80 without the timing columns, so frequent output changes nothing.
    - END TIME OF THE DROPLET AT REST: DECISION (supervisor, 2026-12-27: "stationary droplet verification case should calculate long enough"). The viscous time D^2/nu of the liquid, the end time of Popinet's test (`src/test/spurious.c` of Basilisk; the text of
      Popinet 2009 itself was not read). Water, D = 2 mm: 4 s, 382 capillary times sqrt(rho D^3/sigma); 25 ms was 0.6 % of it, 100 ms 2.5 %. Applied: `config/slAmr/ppv4RuleStat*.yaml` (six configs, not started) now end at 4 s. PASS: no growth of the
      velocity and of the curvature error over the second half, level at or below Basilisk at the same time. The shorter runs of this file, and the arms of the method gates (25 ms), are screens: they can fail a method and cannot pass one.
