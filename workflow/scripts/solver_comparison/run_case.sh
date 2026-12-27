@@ -11,7 +11,7 @@
 #        at the interface point, meanDensity, addedMassMomentum)
 #   ifh  interFlow, isoAdvector with plicRDF, height function; schemes, PIMPLE loop and time step of item 49
 #   slf1, slf2  slf with one and two outer iterations and the locator gradientLineExact (item 109; CMP_LOCATOR, CMP_LAYERS)
-#   ifd  ifh with the RDF curvature (surfaceTensionForceModel RDF), upstream ba10702 plus the fix 7564767 of RDF.C (launch.sh)
+#   ifd  ifh with the RDF curvature (surfaceTensionForceModel RDF, with the fix of RDF.C at processor boundaries, launch.sh)
 #   ifu  ifd without the fix
 #   ifr  interFlow, the same advection and curvature, with the settings of the TwoPhaseFlow reference case as in
 #        cases/interFlowDroplet3D (Euler, linear convection, one outer iteration, four pressure corrections) and
