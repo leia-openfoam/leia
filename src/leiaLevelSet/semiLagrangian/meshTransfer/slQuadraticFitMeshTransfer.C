@@ -73,6 +73,7 @@ Foam::slQuadraticFitMeshTransfer::slQuadraticFitMeshTransfer(const fvMesh& mesh)
     avgGrad_(),
     avgHess_(),
     nAvgLevels_(0),
+    haveAverageFits_(false),
     changed_()
 {}
 
@@ -159,7 +160,11 @@ Foam::label Foam::slQuadraticFitMeshTransfer::apply(volScalarField& psi)
 
 // * * * * * * * * * * Fields of cell averages (velocity)  * * * * * * * * * * //
 
-void Foam::slQuadraticFitMeshTransfer::storeAverage(const volVectorField& U)
+void Foam::slQuadraticFitMeshTransfer::storeAverage
+(
+    const volVectorField& U,
+    const bool mayRefine
+)
 {
     if (!stored_)
     {
@@ -175,6 +180,8 @@ void Foam::slQuadraticFitMeshTransfer::storeAverage(const volVectorField& U)
     nAvgLevels_ = 1 + U.nOldTimes();
     avgGrad_.clear();
     avgHess_.clear();
+    haveAverageFits_ = mayRefine;
+    if (!mayRefine) { return; }   // only a new cell reads the fits
     avgGrad_.setSize(3*nAvgLevels_);
     avgHess_.setSize(3*nAvgLevels_);
 
@@ -249,12 +256,19 @@ Foam::label Foam::slQuadraticFitMeshTransfer::applyAverage(volVectorField& U)
             ++nChild;
         }
     }
+    if (nChild && !haveAverageFits_)
+    {
+        FatalErrorInFunction
+            << nChild << " new cells, but storeAverage() was told that the mesh"
+            << " splits no cell: the refinement band and the thresholds of"
+            << " dynamicMeshDict do not agree" << exit(FatalError);
+    }
 
     volVectorField* level = &U;
     for (label k = 0; k < nAvgLevels_; ++k)
     {
         vectorField& u = level->primitiveFieldRef();
-        for (direction i = 0; i < vector::nComponents; ++i)
+        for (direction i = 0; haveAverageFits_ && i < vector::nComponents; ++i)
         {
             const label n = 3*k + i;
             const vectorField& g = avgGrad_[n].primitiveField();

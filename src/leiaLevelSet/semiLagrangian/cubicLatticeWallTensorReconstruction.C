@@ -378,35 +378,6 @@ Foam::scalar Foam::cubicLatticeWallTensorReconstruction::tensorValue
 }
 
 
-// The values of fld on the raw stencil of every wall cell: the exchange of
-// extendedCellToFaceStencil::collectData, then the pull for the wall cells only.
-template<class Type>
-void Foam::cubicLatticeWallTensorReconstruction::collectWall
-(
-    const GeometricField<Type, fvPatchField, volMesh>& fld,
-    List<List<Type>>& st
-) const
-{
-    List<Type> flat(stencil_.map().constructSize(), Zero);
-    forAll(fld, c) { flat[c] = fld[c]; }
-    forAll(fld.boundaryField(), p)
-    {
-        const fvPatchField<Type>& pf = fld.boundaryField()[p];
-        label n = pf.patch().start() - mesh_.nInternalFaces() + mesh_.nCells();
-        forAll(pf, i) { flat[n++] = pf[i]; }
-    }
-    stencil_.map().distribute(flat);
-
-    st.setSize(mesh_.nCells());
-    for (const label c : wallCells_)
-    {
-        const labelList& from = stencil_.stencil()[c];
-        st[c].setSize(from.size());
-        forAll(from, i) { st[c][i] = flat[from[i]]; }
-    }
-}
-
-
 void Foam::cubicLatticeWallTensorReconstruction::initialiseState
 (
     const volScalarField& psi,
@@ -415,7 +386,7 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
 {
     // Faces: the patch values of psi (initialFaceValue; a derived class may
     // read the cell values of the stencil, so they are collected first).
-    collectWall(psi, stPsi_);
+    collectFor(wallCells_, psi, stPsi_);
     forAll(tensor_, c)
     {
         if (!tensor_[c] || !need[c]) { continue; }
@@ -433,9 +404,9 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
         for (label k = 1; k < 8; ++k)
         {
             state_[k].correctBoundaryConditions();
-            collectWall(state_[k], stState_[k]);
+            collectFor(wallCells_, state_[k], stState_[k]);
         }
-        collectWall(psi, stPsi_);
+        collectFor(wallCells_, psi, stPsi_);
         forAll(tensor_, c)
         {
             if (!tensor_[c] || !need[c]) { continue; }
@@ -579,9 +550,9 @@ void Foam::cubicLatticeWallTensorReconstruction::update
     for (label k = 1; k < 8; ++k)
     {
         state_[k].correctBoundaryConditions();
-        collectWall(state_[k], stState_[k]);
+        collectFor(wallCells_, state_[k], stState_[k]);
     }
-    collectWall(psiOld, stPsi_);
+    collectFor(wallCells_, psiOld, stPsi_);
     forAll(tensor_, c)
     {
         if (!tensor_[c]) { continue; }
@@ -632,7 +603,7 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
     {
         volVectorField uc("wallTensorU", uNew);
         uc.correctBoundaryConditions();
-        collectWall(uc, stU);
+        collectFor(wallCells_, uc, stU);
     }
     tensorField G(mesh_.nCells(), Zero);
     forAll(tensor_, c)
@@ -747,9 +718,9 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
             for (label k = 1; k < 8; ++k)
             {
                 state_[k].correctBoundaryConditions();
-                collectWall(state_[k], stState_[k]);
+                collectFor(wallCells_, state_[k], stState_[k]);
             }
-            collectWall(psi, stPsi_);
+            collectFor(wallCells_, psi, stPsi_);
             List<FixedList<scalar, 3>> dummy;
             forAll(tensor_, c)
             {

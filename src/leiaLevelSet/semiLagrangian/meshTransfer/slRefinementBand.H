@@ -78,6 +78,19 @@ public:
 
     const volScalarField& band() const { return band_; }
 
+    //- True if some cell of some rank is marked for refinement (indicator 1).
+    //  Without one the mesh splits no cell: the 2:1 rule adds cells only around
+    //  the marked ones. Call after calc() and the coarsening rule. Collective.
+    bool mayRefine() const
+    {
+        bool any = false;
+        for (const scalar b : band_.primitiveField())
+        {
+            if (b > 0.5) { any = true; break; }
+        }
+        return returnReduceOr(any);
+    }
+
     //- The indicator for a coarsening rule (slCoarseningRule::apply), which may
     //  only raise 0 (coarsen) to 0.5 (keep). Added 2026-12-04 with the inert rule
     //  `always`, which does not touch it.

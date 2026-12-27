@@ -94,6 +94,10 @@ class cubicLatticeQuadraticWeightedLeastSquaresReconstruction
     List<List<tensor>> stParentM_;
     List<List<tensor>> stCoeff_;
 
+    //- The cells without the 26 cells of their own level around them. Only
+    //  their fits read stParentMean_ and stCoeff_, so only they get them.
+    DynamicList<label> searchCells_;
+
     bool built_;
 
     //- The unit operator: 9 coefficients (in lattice coordinates) from the 26

@@ -406,7 +406,7 @@ int main(int argc, char *argv[])
                     refinementBand->calc(psi);
                     coarseningRule->apply(psi, refinementBand->bandRef());
                     meshTransfer->store(psi);
-                    meshTransfer->storeAverage(U);
+                    meshTransfer->storeAverage(U, refinementBand->mayRefine());
                 }
 
                 mesh.update();

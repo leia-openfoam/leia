@@ -219,6 +219,36 @@ protected:
     //- The field passed to the most recent update().
     const volScalarField* psiOldPtr_;
 
+    //- The values of fld on the raw stencil of the listed cells: the exchange of
+    //  extendedCellToFaceStencil::collectData, then the pull for these cells
+    //  only. The lists of the other cells stay as they are (empty). Collective.
+    template<class Type>
+    void collectFor
+    (
+        const labelUList& cells,
+        const GeometricField<Type, fvPatchField, volMesh>& fld,
+        List<List<Type>>& st
+    ) const
+    {
+        List<Type> flat(stencil_.map().constructSize(), Zero);
+        forAll(fld, c) { flat[c] = fld[c]; }
+        forAll(fld.boundaryField(), p)
+        {
+            const fvPatchField<Type>& pf = fld.boundaryField()[p];
+            label n = pf.patch().start() - mesh_.nInternalFaces() + mesh_.nCells();
+            forAll(pf, i) { flat[n++] = pf[i]; }
+        }
+        stencil_.map().distribute(flat);
+
+        st.setSize(mesh_.nCells());
+        for (const label c : cells)
+        {
+            const labelList& from = stencil_.stencil()[c];
+            st[c].setSize(from.size());
+            forAll(from, i) { st[c][i] = flat[from[i]]; }
+        }
+    }
+
     //- Fill stencilPsi_ from psiOld (one paired halo exchange); build the centre
     //  tail + radius on the first call. Call once per step, uniformly on all ranks.
     void collectStencil(const volScalarField& psiOld);

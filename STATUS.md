@@ -15475,3 +15475,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PROPOSAL for every case: the step of Basilisk, two outer iterations, two pressure correctors. A default changes only by a decision of the supervisor.
 
 101. **Profile of the candidate setting** (2026-12-27; `ppv4ProfDtBOut2Osc10{Uni,Amr}N80`, about 200 steps, 16 ranks, HPCToolkit, tree of commit 36924d52). A measurement without a prediction.
+   - MEASURED (201 steps, 6.1 ms, jobs 59914318, 59914319): uniform 173 s, adapted 126 s, about as long as the 201 small steps with three outer iterations of item 99 (170 s, 125 s).
+     The pressure needs 76 iterations per step against 46, with 8 solves against 12: a large step costs more per outer iteration.
+     | part | uniform | adapted |
+     |---|---|---|
+     | velocity extension (search, sampling) | 37 % (26, 11) | 34 % (21, 12) |
+     | waiting in the reduction after each sweep of the search | 15 % | 7 % |
+     | pressure solve | 33 % | 12 % |
+     | data for the mesh transfer: velocity, level set | - | 21 %, 3 % |
+     | level-set transport | not read | 6 % |
+     | curvature | not read | 7 % |
+     | exchange of the fit coefficients (`collectData<tensor>`), in all fits | - | 12 % |
+   - CORRECTION: a first reading took the small vector operations of `libleiaVelocityExtension` in the list for calls that the compiler did not inline. The disassembly shows 51 real calls, as in the other
+     libraries (63): the profiler lists inlined code by name. No defect of the build.
+
+102. **The data for the mesh transfer and the exchange of the fits, only where they are read: PRE-REGISTERED** (2026-12-27; from item 101). Every change must keep the bits.
+   - (a) `slMeshTransfer::storeAverage(U, mayRefine)`: the quadratic fits of the velocity components of every time level are read only in the new cells of a split. The mesh splits a cell in 19 of
+     201 steps. `slRefinementBand::mayRefine()` is true if some cell has the indicator 1; blastAMR splits only cells with the indicator between 0.75 and 1.25, and the 2:1 rule adds cells around those
+     only. A split without the fits stops the run. (b) `slReconstruction::collectFor`: the coefficients and the means of the parents go to the stencils of the cells without the 26 cells of
+     their own level around them (about 9 % of the cells), which are the only readers; before, to all cells.
+   - TEST: `search_once_gate.sbatch`, tree of commit 36924d52 against this change, N = 80, 16 ranks: `ppv4ProfDtBOut2Osc10AmrN80` (19 splits, 18 merges in 201 steps), the uniform and the adapted case of
+     item 99, the translating droplet. The Eulerian solver (`sdplsRdivDroplet2D`, first case) against the tree of commit 34e1fd76, which closes the open point of item 99.
+     PASS: CSV equal at tolerance 0, all fields equal in their bytes, no stop by the new check.
+   - PREDICTION (DERIVED): adapted 20 to 30 % less wall clock; uniform 0 to 2 % (it has one level and no transfer). FALSIFIED below 12 % on the adapted mesh.

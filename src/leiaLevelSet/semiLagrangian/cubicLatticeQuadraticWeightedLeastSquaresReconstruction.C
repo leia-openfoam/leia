@@ -542,6 +542,11 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::build()
     }
     reduce(nCube, sumOp<label>());
     reduce(nSlot, sumOp<label>());
+    searchCells_.clear();
+    forAll(slot_, c)
+    {
+        if (!(haveP_ && slot_[c].size())) { searchCells_.append(c); }
+    }
 
     label nNoParent = 0, nNoHex = 0;
     forAll(cellLevel_, c)
@@ -960,7 +965,7 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update
             pm[c] = p >= 0 ? sum[p]/max(parentCount_[p], scalar(1)) : psiOld[c];
         }
         parentMeanFld_.correctBoundaryConditions();
-        stencil_.collectData(parentMeanFld_, stParentMean_);
+        collectFor(searchCells_, parentMeanFld_, stParentMean_);
     }
 
     // -- the fits, level by level from the coarsest level; the coefficients of
@@ -973,7 +978,7 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update
         if (L > 0)
         {
             coeffFld_.correctBoundaryConditions();
-            stencil_.collectData(coeffFld_, stCoeff_);
+            collectFor(searchCells_, coeffFld_, stCoeff_);
         }
         forAll(cellLevel_, c)
         {

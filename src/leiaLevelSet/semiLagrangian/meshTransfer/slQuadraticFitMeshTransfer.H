@@ -77,6 +77,9 @@ class slQuadraticFitMeshTransfer
     PtrList<volSymmTensorField> avgHess_;
     label nAvgLevels_;
 
+    //- The fits of the averages exist (storeAverage with mayRefine true)
+    bool haveAverageFits_;
+
     //- The children that the last applyAverage corrected.
     boolList changed_;
 
@@ -95,7 +98,7 @@ public:
 
     virtual label apply(volScalarField& psi);
 
-    virtual void storeAverage(const volVectorField& U);
+    virtual void storeAverage(const volVectorField& U, const bool mayRefine = true);
 
     virtual label applyAverage(volVectorField& U);
 

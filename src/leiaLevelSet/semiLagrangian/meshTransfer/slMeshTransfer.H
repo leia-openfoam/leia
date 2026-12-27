@@ -78,7 +78,9 @@ public:
     //- Keep the data of a field of CELL AVERAGES (the velocity of the two-phase
     //  solver, with its old time levels) on the present mesh. Call after store(psi)
     //  and before mesh.update(). Inert here (added 2026-12-01).
-    virtual void storeAverage(const volVectorField&)
+    //  mayRefine false: the caller knows that the mesh splits no cell now
+    //  (slRefinementBand::mayRefine), so the data for new cells are not needed.
+    virtual void storeAverage(const volVectorField&, const bool mayRefine = true)
     {}
 
     //- Correct the values that the mesh change gave to that field and to its old
