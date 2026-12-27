@@ -15401,7 +15401,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      droplet adapted (100 steps), where some ranks have no interface cell. PASS: CSV equal at tolerance 0, all fields equal in their bytes, and no hang.
    - PREDICTION (DERIVED from the profile): 10 to 16 % less wall clock on the uniform mesh, 6 to 12 % on the adapted one. FALSIFIED below 5 % on the uniform mesh.
 
-100. **Where the pressure solves of a step go: PRE-REGISTERED** (2026-12-27; `config/slAmr/ppv4SpeedDtB{Out1C4N0,Out1C6N0,Out2C2N0}*.yaml`, header: arms, prediction, what falsifies).
+100. **Where the pressure solves of a step go: PRE-REGISTERED** (2026-12-27; `config/slAmr/ppv4SpeedDtB{Out1C3,Out1C4,Out2C1}*.yaml`, header: arms, prediction, what falsifies).
    - MEASURED (first steps of the translating droplet, N = 60, step of Basilisk): largest false velocity after step 1 and 19: one outer iteration 2.3e-4 and 4.6e-4 m/s, two 4.3e-6 and
      1.4e-5; small step with three: 4.8e-10 and 1.5e-9. Oscillating droplet, one outer iteration: rate(1,3) 7.51 1/s against 7.83 with two and 7.01 at the small step.
+   - AMENDED before any solver ran: the first design of the arms had no non-orthogonal corrector. `materialize.py` refused the 12 cases (jobs 59912659 to 59912670: launch
+     failures, no result), because a refined mesh is non-orthogonal. The arms now keep one non-orthogonal corrector and vary the pressure correctors only.
+   - MEASURED (translating droplet, N = 60, step of Basilisk, L2 of the false velocity after 300 steps): three outer iterations 4.354e-5 m/s, two 4.354e-5, one 7.14e-5.
    - New token `N_PRESSURE_CORRECTORS`, default 2 (the value before) in the 3D droplet templates.

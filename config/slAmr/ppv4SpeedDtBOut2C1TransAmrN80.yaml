@@ -6,25 +6,26 @@
 # The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
 # METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
 # STATUS 11.49 item 100: where the pressure solves of a step go, at the capillary time step of Basilisk, adapted mesh.
-# Now: two pressure correctors with two solves each (one non-orthogonal corrector) in every outer iteration.
-# Arms: Out1C4N0 = one outer iteration, four correctors with one solve each (as many solves as Out1); Out1C6N0 = six;
-# Out2C2N0 = two outer iterations, two correctors with one solve each (half the solves of Out2).
+# Now: two pressure correctors in every outer iteration, each with two solves (one non-orthogonal corrector, which the
+# refined mesh needs). Arms: Out1C3, Out1C4 = one outer iteration with three or four correctors; Out2C1 = two outer
+# iterations with one corrector each (half the solves of Out2).
 # WHY: with one outer iteration the false velocity of the translating droplet is 2.3e-4 m/s after the first step, with two
-# 4.3e-6, at the small step with three 5e-10: the pressure lags behind the force that moves with the interface. A corrector
-# repeats the pressure and the velocity without the transport, the extension and the curvature.
-# PREDICTION: false velocity of the translating droplet after 1 and 20 steps, Out1C4N0 at least 5 times below Out1, Out1C6N0 below
-# Out1C4N0; Out2C2N0 within a factor of 2 of Out2. FALSIFIED if Out1C6N0 is not below Out1 by a factor of 5: then the error comes
+# 4.3e-6, with three 4.2e-7: the pressure lags behind the force that moves with the interface. A corrector repeats the
+# pressure and the velocity without the transport, the extension and the curvature.
+# PREDICTION: false velocity of the translating droplet after 1 and 19 steps, Out1C3 at least 5 times below Out1, Out1C4 below
+# Out1C3; Out2C1 within a factor of 2 of Out2. FALSIFIED if Out1C4 is not below Out1 by a factor of 5: then the error comes
 # from the lag of the transport or of the momentum matrix, and one outer iteration is not enough.
-# PASS as in item 98 (all three droplets). The non-orthogonal faces at a change of the mesh level are corrected once per corrector.
+# PASS as in item 98 (all three droplets).
+# AMENDED before any solver ran: the first arms had no non-orthogonal corrector; materialize.py refuses that on a refined mesh.
 # ============================================================================
-study_name: ppv4SpeedDtBOut1C4N0TransAmrN60
+study_name: ppv4SpeedDtBOut2C1TransAmrN80
 case: translatingDroplet3D
 mesh: hex
 mode: parallel
 np: 16
 solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
 theme: sl-amr
-solve_runtime: 360
+solve_runtime: 720
 setfields_args: "-alphaName alpha.water"
 axes_override:
   ADVECTION: ['semiLagrangian']
@@ -50,7 +51,7 @@ axes_override:
   MOMENTUM_DDT_SCHEME: ['backward']
   RHO_DDT_SCHEME: ['backward']
   MOMENTUM_DIV_SCHEME: ['upwind']
-  N_OUTER_CORRECTORS: ['1']
+  N_OUTER_CORRECTORS: ['2']
   PSI_OUTER_CORRECTORS: ['yes']
   CAPILLARY_FORCE_CENTRING: ['endStep']
   CAPILLARY_DT_COEFF: ['0.046762']
@@ -72,7 +73,7 @@ axes_override:
   END_TIME: ['0.02']
   WRITE_INTERVAL: ['0.002']
   TRANSLATION_SPEED: ['0.05']
-  N_CELLS: ['60']
+  N_CELLS: ['80']
   GEOMETRY_FIT: ['cubicLatticeHessianConvex']
   VELOCITY_EXTENSION: ['closestPointTrace']
   VE_TRACE_LOCATOR: ['interfaceCellQuadric']
@@ -82,8 +83,7 @@ axes_override:
   PRESSURE_FACE_COEFFICIENT: ['meanDensity']
   ADDED_MASS_MOMENTUM: ['true']
   MAX_CO: ['0.5']
-  N_PRESSURE_CORRECTORS: ['4']
-  N_NON_ORTHOGONAL_CORRECTORS: ['0']
+  N_PRESSURE_CORRECTORS: ['1']
 collapse_other_axes: true
 export_slides: false
 keep_fields: last
