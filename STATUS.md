@@ -14984,6 +14984,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      2.3e-4, jump 15.72. A: Basilisk 1.9e-3 and 5.0e-4, jump 196.9 (exact 196); interFlow 4.3e-3 and 9.0e-4, jump 196.4; SLLS in the queue.
    - RESULT G5: PASSES. The published case B of interFlow at N = 40, re-run in our image (4 ranks, 990 s): largest difference to the published
      curve at eight instants 0.47 % in the velocity, 0.05 % in the centroid, 0.80 % in the sphericity (their definition, iso-surface 0.5).
+   - RESULT, COARSE RUNS N = 32 (R/h = 8, below our rule R/h >= 10; MEASURED 2026-12-27): SLLS IS NOT PHYSICALLY CORRECT. In A and in B its bubble follows
+     the reference until t = 0.6 and then breaks: |grad psi| next to the interface goes from 0.79 to 1.20 at t = 0.6 to 0.04 to 11.4 at t = 1.06
+     (A), the velocity gets cell-scale noise at the interface, drops separate, the volume error reaches 8 % (A, t = 1.5) and 24 % (B). Basilisk on the same mesh
+     is smooth and has the velocity of A at t = 3 within 0.12 %.
+   - DIAGNOSTIC ARMS FOR THIS FAILURE, PRE-REGISTERED (case B, N = 32, t = 1.2, 104 steps, 4 ranks, ONE change each against `slls`; read-out: largest and L2 error
+     of |grad psi| in the band and the volume error at t = 1.1; `slls`: 12.3, 1.53, 1.1 %). H1, the velocity extension is the source (the
+     closest point is not unique or not found where the bottom gets flat and the rim gets sharp): VELOCITY_EXTENSION none, and cellPoint with
+     normalSpeed. H2, the feedback of a wrong curvature through the force: SIGMA = 0 (Eo = 125, so the shape until t = 0.8 is nearly the same). H3, the
+     other parts: interpolatedCellCoefficient; ADDED_MASS_MOMENTUM false; GEOMETRY_FIT none; linearUpwind; PROFILE signedDistance. An arm names the source if the
+     L2 error at t = 1.1 stays below 0.4. If none does, the transport of psi itself fails on a deforming bubble at this resolution. Then the same
+     run at N = 64 to t = 1.5 decides if it is a question of resolution.
    - KNOWN OFFSET of the start state at N = 64: `leiaSetFields` gives SLLS and interFlow 0.36 % less gas than the exact sphere, Basilisk has 0.29 % less;
      the sphericity of the exact sphere reads 1.0026 on the first and 0.9997 on the second. The shape is read with this offset in mind.
 91. **The droplets of the pre-print, version 4, and a profile of the oscillating droplet: PRE-REGISTERED 2026-12-27** (supervisor: "yes,
