@@ -86,9 +86,15 @@ class interfaceCellQuadricLocator
     label nBand_, nNoConv_, nTrust_, nSrc_, nSrcBad_, nSweeps_;
     scalar mMean_, mMax_;
 
+
+protected:
+
+    //- The cell size of the tolerances
+    scalar h() const { return h_; }
+
     //- The closest point of the point a (relative to the centre of the fit)
     //  on P(d) = ps + g.d + d.H.d/2 = 0
-    bool footOn
+    virtual bool footOn
     (
         const vector& a,
         const scalar ps,
