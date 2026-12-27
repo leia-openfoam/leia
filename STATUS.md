@@ -15638,3 +15638,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      0.25 |g|/|H|). The line stays in the box between x and x* along the eigenvectors. The stop needs this box inside the cell, not the ellipsoid. Every line that the ellipsoid stops is stopped too.
    - GATE: as item 106, and `leiaTestGradientLine -minimum` (one minimum of psi, no interface: no cell may get a point), serial and on 4 ranks; case A of the bubble at N = 32.
    - PREDICTION: fewer than 100 steps for each line into a minimum in the state above. FALSIFIED if a state changes or the steps fall by less than a factor of 5 against item 106.
+
+108. **The coarsening of the pressure solver: PRE-REGISTERED** (2026-12-27; no change of the code; `workflow/scripts/pressure_solver_arms.sbatch` with `SET=Coarsening`).
+   - REASON: the last solve of a step needs 16 to 31 V-cycles (factor of about 0.7 for each cycle). The default agglomeration `faceAreaPair` pairs cells by the face area and does not see the coefficient of
+     the pressure equation, which jumps by the density ratio. HYPOTHESIS: the coarse levels pair cells across the interface, and the correction is poor there.
+   - ARMS on the prepared cases of the proposed setting (N = 80, 201 steps, 16 ranks, uniform and adapted, same tolerance): `gamgDIC` (now), `gamgAlgebraic` (`algebraicPair`, made again for every solve,
+     because the interface moves), `gamgPre1` (one sweep before the restriction), `pcgAlgebraic`.
+   - PREDICTION: `gamgAlgebraic` needs at least 30 % fewer iterations on both meshes. PASS: at least 10 % less wall clock on the uniform mesh and not more on the adapted one; largest velocity, kinetic
+     energy and volume error at the end equal within 1e-4 relative. The hypothesis is FALSIFIED if the iterations fall by less than 10 %.
