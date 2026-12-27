@@ -107,7 +107,18 @@ bool Foam::newtonCellQuadricLocator::footOn
     const symmTensor Ht(symm(T & H & T));
     const scalar half = 0.5*tr(Ht);
     const scalar root = Foam::sqrt(max(0.5*magSqr(Ht) - sqr(half), scalar(0)));
-    return mag(l)*(mag(half) + root) < 1;
+    return inBand(l, half - root, half + root);
+}
+
+
+bool Foam::newtonCellQuadricLocator::inBand
+(
+    const scalar l,
+    const scalar k1,
+    const scalar k2
+) const
+{
+    return mag(l)*max(mag(k1), mag(k2)) < 1;
 }
 
 // ************************************************************************* //

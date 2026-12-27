@@ -73,6 +73,16 @@ protected:
         vector& d
     ) const;
 
+    //- The rule for the end of the band. The offset of the cell from its
+    //  closest point is l grad(P); k1 <= k2 are the eigenvalues of H on the
+    //  tangent plane. Here: closer than the radius of curvature.
+    virtual bool inBand
+    (
+        const scalar l,
+        const scalar k1,
+        const scalar k2
+    ) const;
+
 
 public:
 
