@@ -131,6 +131,12 @@ class gradientLineLocator
     //- Size of a tracer in a message
     static constexpr label nPack = 17;
 
+
+protected:
+
+    //- The quadratics of psi, and the cell sizes
+    virtual void prepare(const volScalarField& psi);
+
     //- The quadratics of all cells, and the local cell size
     vectorField g_;
     symmTensorField H_;
@@ -142,15 +148,15 @@ class gradientLineLocator
     List<sink> sinks_;
     labelList sinkOf_;      // cell to sink, -1: none
 
+
+private:
+
     //- Counts of the last locate (global)
     label nBand_, nWithout_, nRounds_;
     labelList count_;
     scalar meanSteps_, meanLength_, maxLength_;
     //- Steps of all lines, and minima of |psi| where a line is stopped
     scalar allSteps_, nSinks_;
-
-    //- The quadratics of psi, and the cell sizes
-    void prepare(const volScalarField& psi);
 
     //- grad(P)/|grad(P)|^2 of the cell k at x. False: a critical point
     bool slope(const label k, const point& x, vector& dir) const;
@@ -163,6 +169,18 @@ class gradientLineLocator
 
     //- The next segment of the line. Returns ON_WAY or the reason to stop
     lineState nextSegment(const volScalarField& psi, tracer& t, const scalar maxLength) const;
+
+    //- The step from x on the line of P in the cell k (k1 from slope), at most
+    //  half a cell; last: it ends at P = 0. False: a critical point
+    virtual bool advance
+    (
+        const label k,
+        const point& x,
+        const scalar P,
+        const vector& k1,
+        vector& step,
+        bool& last
+    ) const;
 
     //- Move x along its segment through the cells of this rank. Returns the
     //  processor patch face (mesh index) where it leaves the rank, -1 at the

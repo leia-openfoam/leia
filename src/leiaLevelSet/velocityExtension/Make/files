@@ -21,6 +21,7 @@ closestPointTrace/uncutCellQuadricLocator.C
 closestPointTrace/newtonCellQuadricLocator.C
 closestPointTrace/focalCellQuadricLocator.C
 closestPointTrace/gradientLineLocator.C
+closestPointTrace/exactGradientLineLocator.C
 closestPointTrace/tracePointSampler.C
 closestPointTrace/cellPointTraceSampler.C
 closestPointTrace/fluxBalanceTraceSampler.C

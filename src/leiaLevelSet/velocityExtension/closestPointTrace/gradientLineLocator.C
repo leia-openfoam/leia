@@ -203,7 +203,7 @@ Foam::gradientLineLocator::lineState Foam::gradientLineLocator::nextSegment
     if (order_[k] < 1) { return NO_FIT; }
     if (++t.steps > 100000) { return TOO_LONG; }
 
-    vector k1, k2, k3, k4;
+    vector k1;
     if (!slope(k, t.x, k1)) { return CRITICAL; }
     const vector d(t.x - mesh_.cellCentres()[k]);
     const scalar P = psi[k] + (g_[k] & d) + 0.5*(d & (H_[k] & d));
@@ -225,29 +225,46 @@ Foam::gradientLineLocator::lineState Foam::gradientLineLocator::nextSegment
     t.way = way;
     t.P = P;
 
-    // |k1| = 1/|grad P|: the length of the step is |ds| |k1|
-    const scalar mk = mag(k1);
-    const scalar longest =
-        min(0.5*size_[k], 0.25/max(mk*mag(H_[k]), VSMALL));
-    scalar ds = -P;
-    t.last = (mag(ds)*mk <= longest);
-    if (!t.last) { ds = -sign(P)*longest/mk; }
-
-    if
-    (
-        !slope(k, t.x + 0.5*ds*k1, k2)
-     || !slope(k, t.x + 0.5*ds*k2, k3)
-     || !slope(k, t.x + ds*k3, k4)
-    )
-    {
-        return CRITICAL;
-    }
-    const vector step(ds*(k1 + 2*k2 + 2*k3 + k4)/6);
+    vector step;
+    if (!advance(k, t.x, P, k1, step, t.last)) { return CRITICAL; }
     t.to = t.x + step;
     t.length += mag(step);
     if (t.length > maxLength) { return BEYOND; }
     t.moving = true;
     return ON_WAY;
+}
+
+
+bool Foam::gradientLineLocator::advance
+(
+    const label k,
+    const point& x,
+    const scalar P,
+    const vector& k1,
+    vector& step,
+    bool& last
+) const
+{
+    vector k2, k3, k4;
+    // |k1| = 1/|grad P|: the length of the step is |ds| |k1|
+    const scalar mk = mag(k1);
+    const scalar longest =
+        min(0.5*size_[k], 0.25/max(mk*mag(H_[k]), VSMALL));
+    scalar ds = -P;
+    last = (mag(ds)*mk <= longest);
+    if (!last) { ds = -sign(P)*longest/mk; }
+
+    if
+    (
+        !slope(k, x + 0.5*ds*k1, k2)
+     || !slope(k, x + 0.5*ds*k2, k3)
+     || !slope(k, x + ds*k3, k4)
+    )
+    {
+        return false;
+    }
+    step = ds*(k1 + 2*k2 + 2*k3 + k4)/6;
+    return true;
 }
 
 

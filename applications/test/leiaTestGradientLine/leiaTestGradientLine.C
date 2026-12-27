@@ -45,6 +45,7 @@ int main(int argc, char *argv[])
 {
     argList::addOption("axes", "vector", "half axes of the ellipsoid");
     argList::addOption("centre", "vector", "centre (default (0.5 0.5 0.5))");
+    argList::addOption("locator", "word", "gradientLine (default) | gradientLineExact");
     argList::addOption("valley", "scalar", "psi = 0.3 + |x - x0|, no interface");
     argList::addBoolOption("minimum", "psi = 0.3 + quadratic, no interface");
     #include "setRootCase.H"
@@ -90,7 +91,7 @@ int main(int argc, char *argv[])
     psi.correctBoundaryConditions();
 
     dictionary dict;
-    dict.add("type", word("gradientLine"));
+    dict.add("type", args.getOrDefault<word>("locator", "gradientLine"));
     dict.add("layers", scalar(1000));
     autoPtr<tracePointLocator> loc = tracePointLocator::New(mesh, dict);
     loc->locate(psi);

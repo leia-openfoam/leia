@@ -13,6 +13,7 @@
 #SBATCH -o line-gate.%j.out
 cd "${SLURM_SUBMIT_DIR:?}" || exit 1
 : "${OLD:?}"
+LOC=${LOC:-gradientLine}      # or gradientLineExact (item 109)
 module purge; module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core
 module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_mtl=^ofi,psm2
@@ -33,17 +34,17 @@ for n in 60 80; do
      decomposePar -force > log.decomposePar 2>&1)
     for a in "(0.0748882 0.2486375 0.2486375)" "(0.10 0.16 0.25)"; do
         echo "== exact feet, N = $n, half axes $a, serial"
-        (cd "$T" && srunN 1 leiaTestGradientLine -axes "$a" > log.s 2>&1; echo "rc=$?"; grep "cells with a point\|^line length\|^sum\|PASS\|FAIL" log.s)
+        (cd "$T" && srunN 1 leiaTestGradientLine -locator $LOC -axes "$a" > log.s 2>&1; echo "rc=$?"; grep "cells with a point\|^line length\|^sum\|PASS\|FAIL" log.s)
         echo "== the same on 4 ranks"
-        (cd "$T" && srunN 4 leiaTestGradientLine -axes "$a" -parallel > log.p 2>&1; echo "rc=$?"; grep "cells with a point\|^line length\|^sum\|PASS\|FAIL" log.p)
+        (cd "$T" && srunN 4 leiaTestGradientLine -locator $LOC -axes "$a" -parallel > log.p 2>&1; echo "rc=$?"; grep "cells with a point\|^line length\|^sum\|PASS\|FAIL" log.p)
     done
     for r in 1 4; do
         echo "== minimum of psi between cell centres, N = $n, $r rank(s)"; b=$(date +%s)
-        (cd "$T" && srunN $r leiaTestGradientLine -minimum -axes "(0.1 0.3 0.9)" -centre "(0.503 0.506 0.501)" $([ $r = 4 ] && echo -parallel) > log.m 2>&1; echo "rc=$? $(($(date +%s) - b)) s"; grep "cells with a point\|PASS\|FAIL" log.m)
+        (cd "$T" && srunN $r leiaTestGradientLine -locator $LOC -minimum -axes "(0.1 0.3 0.9)" -centre "(0.503 0.506 0.501)" $([ $r = 4 ] && echo -parallel) > log.m 2>&1; echo "rc=$? $(($(date +%s) - b)) s"; grep "cells with a point\|PASS\|FAIL" log.m)
     done
     for v in 0.5 0.507; do for r in 1 4; do
         echo "== valley of |psi| at x = $v, N = $n, $r rank(s)"; b=$(date +%s)
-        (cd "$T" && srunN $r leiaTestGradientLine -valley $v $([ $r = 4 ] && echo -parallel) > log.v 2>&1; echo "rc=$? $(($(date +%s) - b)) s"; grep "cells with a point\|PASS\|FAIL" log.v)
+        (cd "$T" && srunN $r leiaTestGradientLine -locator $LOC -valley $v $([ $r = 4 ] && echo -parallel) > log.v 2>&1; echo "rc=$? $(($(date +%s) - b)) s"; grep "cells with a point\|PASS\|FAIL" log.v)
     done; done
 done
 

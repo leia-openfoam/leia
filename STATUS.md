@@ -15646,3 +15646,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      because the interface moves), `gamgPre1` (one sweep before the restriction), `pcgAlgebraic`.
    - PREDICTION: `gamgAlgebraic` needs at least 30 % fewer iterations on both meshes. PASS: at least 10 % less wall clock on the uniform mesh and not more on the adapted one; largest velocity, kinetic
      energy and volume error at the end equal within 1e-4 relative. The hypothesis is FALSIFIED if the iterations fall by less than 10 %.
+
+109. **The exact line of the quadratic in a cell, locator `gradientLineExact`: PRE-REGISTERED** (2026-12-27; new class, NOT the default).
+   - MEASURED (replica, case A of the bubble, N = 48, t = 2.20): with the stop of item 107 every state stays, a line takes 16 steps in the cell of its minimum (before 5063) and 550 steps in cells whose
+     quadratic has its minimum outside the cell. There the line is on the floor of a flat valley, and the step 0.25 |g|/|H| is about 0.01 cells. The translating droplet (N = 60, `gradientLine`)
+     shows the same: 3600 to 46800 cells at a wall lie in such a valley from 5 ms on, and the time for one step grows from 1.8 s to 12 s.
+   - DERIVED: the limit is the stiffness of the equation of the line. In one cell psi is a quadratic and the line has a closed form in the eigenvectors of H (in the header of the class). The step then ends
+     only after half a cell, at psi = 0, or at a minimum. Checked against a fine integration for 300 random quadratics: 2.3e-13 of a cell at most (script in the session, not a solver run).
+   - NOT BIT-IDENTICAL: the points differ from those of `gradientLine` by the error of its Runge-Kutta steps.
+   - GATES. (1) `leiaTestGradientLine -locator gradientLineExact` passes with errors not larger than those of `gradientLine` by more than 1 %, serial and on 4 ranks, with `-valley` and `-minimum`.
+     (2) Oscillating droplet N = 80, 201 steps: largest velocity, kinetic energy and volume error within 1e-4 relative of `gradientLine`. (3) Strain flow N = 60: volume and shape error within 1 %.
+     (4) Droplets N = 60 at the step of Basilisk, two outer iterations, to 25 ms, against the same runs with `interfaceCellQuadric`: decay rate within 0.05 1/s, stationary droplet at or below 1e-8 m/s,
+     translating droplet not more than 10 % larger errors. (5) Case A of the bubble at N = 32: rise speed and volume within 0.5 % of `gradientLine`. The base class keeps its bits (`gradientLine`).
+   - PREDICTION (time): the strain flow at N = 60 takes at most a third of the time of `gradientLine`; the translating droplet has no slow phase; adapted oscillating droplet within 5 % of item 107.

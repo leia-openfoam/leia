@@ -1,0 +1,185 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+\*---------------------------------------------------------------------------*/
+
+#include "exactGradientLineLocator.H"
+#include "addToRunTimeSelectionTable.H"
+
+// * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
+
+namespace Foam
+{
+    defineTypeNameAndDebug(exactGradientLineLocator, 0);
+    addToRunTimeSelectionTable
+    (
+        tracePointLocator,
+        exactGradientLineLocator,
+        dictionary
+    );
+
+    // Jacobi rotations: orthonormal rows E and values l with H = E^T diag(l) E,
+    // also for equal eigenvalues
+    static void eigenSystem(const symmTensor& H, vector& l, tensor& E)
+    {
+        scalar a[3][3] =
+        {
+            {H.xx(), H.xy(), H.xz()},
+            {H.xy(), H.yy(), H.yz()},
+            {H.xz(), H.yz(), H.zz()}
+        };
+        scalar v[3][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+        const scalar small = 1e-15*mag(H);
+        for (label sweep = 0; sweep < 20; ++sweep)
+        {
+            if (mag(a[0][1]) + mag(a[0][2]) + mag(a[1][2]) <= small) { break; }
+            for (label p = 0; p < 2; ++p)
+            for (label q = p + 1; q < 3; ++q)
+            {
+                if (a[p][q] == 0) { continue; }
+                const scalar th = (a[q][q] - a[p][p])/(2*a[p][q]);
+                const scalar t = (th < 0 ? -1 : 1)/(mag(th) + std::hypot(th, scalar(1)));
+                const scalar c = 1/std::sqrt(1 + t*t), s = t*c;
+                for (label i = 0; i < 3; ++i)
+                {
+                    const scalar x = a[i][p], y = a[i][q];
+                    a[i][p] = c*x - s*y; a[i][q] = s*x + c*y;
+                }
+                for (label i = 0; i < 3; ++i)
+                {
+                    const scalar x = a[p][i], y = a[q][i];
+                    a[p][i] = c*x - s*y; a[q][i] = s*x + c*y;
+                }
+                for (label i = 0; i < 3; ++i)
+                {
+                    const scalar x = v[p][i], y = v[q][i];
+                    v[p][i] = c*x - s*y; v[q][i] = s*x + c*y;
+                }
+                a[p][q] = a[q][p] = 0;
+            }
+        }
+        l = vector(a[0][0], a[1][1], a[2][2]);
+        E = tensor
+        (
+            v[0][0], v[0][1], v[0][2],
+            v[1][0], v[1][1], v[1][2],
+            v[2][0], v[2][1], v[2][2]
+        );
+    }
+}
+
+// * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
+
+Foam::exactGradientLineLocator::exactGradientLineLocator
+(
+    const fvMesh& mesh,
+    const dictionary& dict
+)
+:
+    gradientLineLocator(mesh, dict),
+    l_(), e_(), have_()
+{}
+
+// * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
+
+void Foam::exactGradientLineLocator::prepare(const volScalarField& psi)
+{
+    gradientLineLocator::prepare(psi);
+    l_.setSize(H_.size()); e_.setSize(H_.size()); have_.setSize(H_.size());
+    have_ = false;
+}
+
+
+bool Foam::exactGradientLineLocator::advance
+(
+    const label k,
+    const point& x,
+    const scalar P,
+    const vector& k1,
+    vector& step,
+    bool& last
+) const
+{
+    if (!have_[k]) { eigenSystem(H_[k], l_[k], e_[k]); have_[k] = true; }
+    const scalar s = sign(P);
+    const vector l(s*l_[k]);
+    const vector g(s*(e_[k] & (k1/magSqr(k1))));    // grad |P| in the e_i
+
+    // the displacement in the e_i at tau, and |P| there
+    auto dispAt = [&](const scalar tau)
+    {
+        vector y;
+        for (direction i = 0; i < 3; ++i)
+        {
+            const scalar z = l[i]*tau;
+            const scalar f = mag(z) < 1e-12 ? tau : -std::expm1(-z)/l[i];
+            y[i] = g[i] == 0 ? 0 : -g[i]*f;
+        }
+        return y;
+    };
+    auto valueAt = [&](const vector& y)
+    {
+        scalar v = mag(P);
+        for (direction i = 0; i < 3; ++i) { v += y[i]*(g[i] + 0.5*l[i]*y[i]); }
+        return v;
+    };
+
+    // the end after `longest`: |y| grows with tau. If it stays shorter, the
+    // line ends at the minimum of |P|, and tau becomes large
+    const scalar longest = 0.5*size_[k];
+    scalar lo = 0, hi = GREAT, tau = longest/mag(g);
+    vector y(dispAt(tau));
+    for (label it = 0; it < 60; ++it)
+    {
+        const scalar d = mag(y);
+        if (d <= longest && d >= 0.9*longest) { break; }
+        if (d < longest) { lo = tau; tau = min(2*tau*longest/d, 0.5*(tau + hi)); }
+        else { hi = tau; tau = max(0.95*tau*longest/d, 0.5*(lo + tau)); }
+        const vector yOld(y);
+        y = dispAt(tau);
+        if (hi == GREAT && mag(y - yOld) <= 1e-12*longest) { break; }
+    }
+    if (mag(y) > longest) { tau = lo; y = dispAt(tau); }
+
+    // the interface comes first: |P|(tau) = 0, Newton between two bounds
+    last = (valueAt(y) <= 0);
+    if (last)
+    {
+        lo = 0; hi = tau;
+        scalar t = 0;
+        for (label it = 0; it < 60 && hi - lo > 1e-14*hi; ++it)
+        {
+            y = dispAt(t);
+            const scalar v = valueAt(y);
+            (v > 0 ? lo : hi) = t;
+            scalar dv = 0;
+            for (direction i = 0; i < 3; ++i) { dv += sqr(g[i] + l[i]*y[i]); }
+            if (mag(v) <= 1e-14*mag(P)) { break; }
+            t += v/max(dv, VSMALL);
+            if (!(t > lo && t < hi)) { t = 0.5*(lo + hi); }
+        }
+    }
+    step = (y & e_[k]);         // sum_i y_i e_i
+    return true;
+}
+
+// ************************************************************************* //
