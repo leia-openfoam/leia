@@ -31,6 +31,13 @@
 #   Cells without a point within 3 cells of the interface: `trace_replica.py` on the written psi, checked against the totals of the solver log.
 #   run 3  A_slls_lad_48_half: N = 48, half the common step (1.336569). ONLY IF the volume error fails at N = 64. PREDICTION: a time error of first order halves
 #     the volume error of A_slls_lad_48. If it stays above 80 % of it, the mesh is the cause.
+# PRE-REGISTRATION, 2026-12-27, before the runs: THE FASTER LINE SEARCH at N = 32 (STATUS.md 11.49 items 107 and 109; build 4d12db60; common step, 3 outer
+#   iterations, 4 ranks, the four runs of cases A and B at the same time). Reference: A_slls_lad0_32.
+#     A_slls_box_32    VE_TRACE_LOCATOR gradientLine (box stop of item 107). PASS: solver CSV and history equal at tolerance 0.
+#     A_slls_exact_32  VE_TRACE_LOCATOR gradientLineExact (ONE change). PASS: rise speed and volume error within 0.5 % (rise speed relative to the reference run,
+#       volume error in percentage points) at the end and at the peak.
+#   PREDICTION: both pass in case A; in case B the exact line can miss at the end, because the bubble has a thin rim there and two or three outer iterations differ by 1.7 %.
+#   READ-OUT also: wall clock, steps of all lines, rounds. N = 64 (and N = 48 again) waits for the result; the coordinator chooses the locator.
 study_name: caseA3D
 case: risingBubble3D
 mesh: hex

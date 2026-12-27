@@ -26,6 +26,13 @@
 #     refinement in our range does not cure the bubble. An order of the volume error below 0.5 means a floor.
 #   Orders: sphericity, centroid, rise speed and volume error at the end time, from |error| against the reference; no order if the error changes its sign.
 #   Cells without a point within 3 cells of the interface: `trace_replica.py` on the written psi, checked against the totals of the solver log.
+# PRE-REGISTRATION, 2026-12-27, before the runs: THE FASTER LINE SEARCH at N = 32 (STATUS.md 11.49 items 107 and 109; build 4d12db60; common step, 3 outer
+#   iterations, 4 ranks, the four runs of cases A and B at the same time). Reference: B_slls_line_32_dtc.
+#     B_slls_box_32    VE_TRACE_LOCATOR gradientLine (box stop of item 107). PASS: solver CSV and history equal at tolerance 0.
+#     B_slls_exact_32  VE_TRACE_LOCATOR gradientLineExact (ONE change). PASS: rise speed and volume error within 0.5 % (rise speed relative to the reference run,
+#       volume error in percentage points) at the end and at the peak.
+#   PREDICTION: both pass in case A; in case B the exact line can miss at the end, because the bubble has a thin rim there and two or three outer iterations differ by 1.7 %.
+#   READ-OUT also: wall clock, steps of all lines, rounds. N = 64 (and N = 48 again) waits for the result; the coordinator chooses the locator.
 study_name: caseB3D
 case: risingBubble3D
 mesh: hex
