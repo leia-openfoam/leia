@@ -14638,3 +14638,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      disturbance is an answer to the CURVATURE error, which the mean density passes to the heavy cells, and a better curvature
      removes it. If kcM is within a factor of 2 of hyTR, the mean density makes it by itself in a moving frame (mass, momentum
      or time derivative), and the model must change.
+   - RESULT (MEASURED 2026-12-27, both COMPLETED 160 steps). maxMagUPrime (m/s) and kinetic energy of the disturbance (J):
+     | step | default, own curvature | default, exact curvature | mean density + extension, own curvature | mean density, exact curvature |
+     |---|---|---|---|---|
+     | 20 | 0.0041, 1.4e-16 | 0.0073, 1.9e-16 | 0.0098, 6.0e-15 | 0.0098, 5.7e-15 |
+     | 106 | 0.024, 1.2e-14 | 0.034, 7.0e-15 | 0.051, 5.1e-13 | 0.046, 4.3e-13 |
+     | 159 | 0.034, 2.0e-14 | 0.044, 7.5e-15 | 0.059, 3.1e-13 | 0.058, 1.8e-13 |
+     THE CURVATURE IS NOT THE CAUSE, in either form of the coefficient. The BASELINE has the defect too: with an exact force and a
+     uniform stream it makes 0.044 m/s. The mean density puts the same kind of error into heavy cells.
+   - THE SUSPECTS, PRE-REGISTERED (exact curvature, mean density, 107 steps, 8 ranks, one change each against kcM):
+     kcCorr: nCorrectors 6 (2). DERIVED: when the interface moves, the momentum predictor sees the new force with the old
+       pressure; the off-diagonal part of the matrix (7 % of A in the gas) carries that kick through H(U), and each corrector
+       reduces it by that factor only.
+     kcNoPred: momentumPredictor no (the same cause, removed at its source).
+     kcRho: boundRho false. The clip of the auxiliary density breaks ddt(rho) + div(rhoPhi) = 0 in 40 to 50 % of the interface cells; a
+       mass residual r pushes a cell by r U dt/rho.
+     kcDT2: half the time step.
+     READ-OUT: the kinetic energy of the disturbance at the steps 20, 53, 106 (kcDT2: the same times). A suspect is the CAUSE if the
+     energy falls by 10 times or more at step 106; it CONTRIBUTES at 2 times.

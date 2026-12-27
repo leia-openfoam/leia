@@ -60,6 +60,12 @@ if [ -n "${ST_TYPE:-}" ]; then      # item 84: the surface tension model (consta
     foamDictionary -entry levelSet.surfaceTensionForce.curvature -set 2000 system/fvSolution > /dev/null
     echo "surfaceTensionForce: $(foamDictionary -entry levelSet.surfaceTensionForce.type -value system/fvSolution)"
 fi
+for kv in ${PIMPLE_SET:-}; do      # item 84: PIMPLE entries as "nCorrectors=6 momentumPredictor=no" (a diagnostic)
+    foamDictionary -entry PIMPLE.${kv%%=*} -set "${kv#*=}" system/fvSolution > /dev/null; echo "PIMPLE ${kv%%=*}: $(foamDictionary -entry PIMPLE.${kv%%=*} -value system/fvSolution)"
+done
+if [ -n "${BOUND_RHO:-}" ]; then    # item 84: the clip of the auxiliary density
+    foamDictionary -entry levelSet.massFlux.boundRho -set "$BOUND_RHO" system/fvSolution > /dev/null; echo "boundRho: $(foamDictionary -entry levelSet.massFlux.boundRho -value system/fvSolution)"
+fi
 if [ -n "${RAUF_SCHEME:-}" ]; then  # item 75: the interpolation of 1/A to the faces in the pressure equation
     foamDictionary -entry interpolationSchemes -set "{ default linear; interpolate((1|A(U))) $RAUF_SCHEME; interpolate(rAU) $RAUF_SCHEME; }" system/fvSchemes > /dev/null
     echo "interpolationSchemes: $(foamDictionary -entry interpolationSchemes -value system/fvSchemes | tr -s ' \n' ' ')"
