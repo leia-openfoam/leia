@@ -15371,3 +15371,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      places, snGrad and Laplacian corrections 4 %, curvature of alpha that nothing uses 1.3 %. MPI 36 % (Allreduce 19 %, Waitall 11 %).
      DERIVED, cost per cell, step and rank: 3.6e-5 s, Basilisk 1.6e-6 s (item 88, other machine). Almost all work repeats for each outer iteration.
    - THIRD PART, PRE-REGISTERED: one outer iteration at the step of Basilisk, `config/slAmr/ppv4SpeedDtBOut1{Osc10,Stat,Trans}AmrN{60,80,104}.yaml` (header: prediction).
+
+99. **Work that a step did more than once, or for cells that nobody reads: PRE-REGISTERED** (2026-12-27; from the profile of item 98). Every change must keep the bits.
+   - (a) `fluxBalance`: the correction of a point depends on the flux and the level set, not on the velocity. The solver samples two velocities per outer iteration and
+     computed the correction twice. Now once (`tracePointSampler::beginSet`, `endSet`). (b) `leiaReconstruct` (class `fluxReconstruction`, one object per mesh): `fvc::reconstruct` with
+     the unit normals and the inverse of sum_f Sf Sf/|Sf| kept until the mesh changes; before, every call computed them with an exchange of a tensor field.
+     (c) `cubicLatticeWallTensor`: the 27 stencil values only in the cells at a wall, before in all cells for 8 to 23 fields per call; and no exchange for an inflow
+     edge or corner if no rank has one. (d) `cubicLatticeHessianConvex`: the owner of the stencil entries once per mesh. (e) `correctMixture.H`: the solver no longer computes
+     the curvature of alpha, which no leia class reads (complete call if alpha has a contact-angle patch).
+   - TEST: `search_once_gate.sbatch`, tree of commit 34e1fd76 against this change, N = 80, 16 ranks: oscillating droplet uniform and adapted (201 steps), and NEW the translating
+     droplet adapted (100 steps), where some ranks have no interface cell. PASS: CSV equal at tolerance 0, all fields equal in their bytes, and no hang.
+   - PREDICTION (DERIVED from the profile): 10 to 16 % less wall clock on the uniform mesh, 6 to 12 % on the adapted one. FALSIFIED below 5 % on the uniform mesh.

@@ -117,7 +117,8 @@ def main():
             ("Osc10", "Amr", 60, 4, "3.3e-4", "smoke on 4 ranks"), ("Trans", "Amr", 60, 4, "3.3e-4", "smoke on 4 ranks"),
             ("Stat", "Uni", 60, 4, "3.3e-4", "smoke on 4 ranks"),
             ("Osc10", "Uni", 80, 16, "1.42e-3", "the profile of STATUS 11.49 item 91"),
-            ("Osc10", "Amr", 80, 16, "1.42e-3", "the profile of STATUS 11.49 item 91")):
+            ("Osc10", "Amr", 80, 16, "1.42e-3", "the profile of STATUS 11.49 item 91"),
+            ("Trans", "Amr", 80, 16, "7.1e-4", "the identity gates since STATUS 11.49 item 99")):
         case, problem = CASES[tag]
         axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=(mesh == "Amr"))
         axes.update(FINAL, END_TIME=t_end, WRITE_INTERVAL=t_end)

@@ -11,16 +11,17 @@
 # STATUS 11.49 item 92: the same prepared case with the solver of two trees, one after the other on one node.
 #   sbatch -J ppv4-once-<mesh> --export=ALL,OLD=<tree before>,NEW=<tree with the change>,MESH=<Uni|Amr> search_once_gate.sbatch
 # NEWTON=1 adds a third run: the new tree with the locator interfaceCellQuadricNewton (item 93).
-# CASES: the tree that holds the prepared cases (default OLD).
+# CASES: the tree that holds the prepared cases (default OLD). STUDY_PREFIX=ppv4ProfTrans: the translating droplet,
+# where some of the 16 ranks have no cell of the interface (the deadlock of item 94).
 # Read-out: the metrics CSV (tolerance 0) and the fields of the last time (bytes), then the clock.
 S=leiaSemiLagrangianLevelSetTwoPhaseFoam; : "${OLD:?}" "${NEW:?}" "${MESH:?}"
 module purge
 module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core
 module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_mtl=^ofi,psm2 LEIA_BLASTAMR_DIR=$HOME/OpenFOAM/blastAMR-v2606-fix
-SRC=$(ls -d "${CASES:-$OLD}"/studies/slAmr/ppv4ProfOsc10"$MESH"N80/*_00000)
+SRC=$(ls -d "${CASES:-$OLD}"/studies/slAmr/${STUDY_PREFIX:-ppv4ProfOsc10}"$MESH"N80/*_00000)
 [ -e "$SRC/log.$S" ] && { echo "refuse: $SRC was solved"; exit 1; }
-R=$NEW/studies/slAmr/onceGate; mkdir -p "$R"
+R=$NEW/studies/slAmr/onceGate${STUDY_PREFIX:-}; mkdir -p "$R"
 run() (   # tree, name: a subshell, so that the two environments stay apart
     t=$1; n=$2; set --   # the bashrc of OpenFOAM reads the positional arguments
     cd "$t" || exit 1
