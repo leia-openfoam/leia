@@ -188,8 +188,8 @@ def main():
                 axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=(mesh == "Amr"))
                 axes.update(FINAL, **STEP)
                 np_, runtime = SIZE[(mesh, n)]
-                if tag == "Stat":   # the viscous time D^2/nu of the water drop (supervisor, 2026-12-27; Popinet's end time)
-                    axes.update(END_TIME="4.0", WRITE_INTERVAL="0.4"); runtime = 1440
+                if tag == "Stat":   # the damping time R^2/(5 nu) of mode 2 of the water drop (STATUS 11.49 item 116)
+                    axes.update(END_TIME="0.2", WRITE_INTERVAL="0.02"); runtime = 1200
                 name = f"ppv4Rule{tag}{mesh}N{n}"
                 v3.write(name, case, SOLVER, np_, "parallel", axes, HEAD_RULE, runtime=runtime,
                          setfields="-alphaName alpha.water")

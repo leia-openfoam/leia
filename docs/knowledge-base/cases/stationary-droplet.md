@@ -110,3 +110,4 @@ Created from the SL article sections on the stationary droplet and the static re
 - 2026-12-27 · No single part of the final setup causes the growth at rest: without the flux balance 124 1/s against 179, without the added mass 179, with the Hessian at the cell centre and with the curvature per face much faster and diverged · STATUS 11.49 item 116
 - 2026-12-27 · The 1e-12 m/s of the solver comparison is a small start (binary fields) and a short run (25 ms): its curvature error already grows at 157 to 181 1/s. The energy comes from the change of psi that is not a displacement constant along the normal · STATUS 11.49 item 116
 - 2026-12-27 · End time: the viscous time D^2/nu, 4 s for the water drop of 2 mm. 25 ms was 0.6 % of it, 100 ms 2.5 % · STATUS 11.49 item 116
+- 2026-12-27 · End time changed to 0.2 s, the damping time R^2/(5 nu) of mode 2; it replaces the 4 s · STATUS 11.49 item 116
