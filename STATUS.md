@@ -14693,3 +14693,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      The free stream with a balanced force is now exact to the tolerance of the pressure solver. THE DEFECT WAS IN THE BASELINE: every
      coupled run of the record with `boundRho true` and a moving interface carries the false force -r U. The stationary droplet does
      not (U = 0).
+   - RESULT A0 PASSES (v7P0, 142 steps): byte-identical to ve5P0. The fvOption is inert when it is absent.
+   - RESULT hyINF (item 82, MEASURED, COMPLETED 25 ms): PASSES. With `layers 1000` the peaks are 3.185, 3.102, 2.998, 2.917, 2.821, 2.747
+     nJ and the rates 3.61 and 3.57 1/s, equal to 10 and 12 layers. THE BAND NEEDS NO WIDTH: it can hold every cell with a closest
+     point.
+   - RESULT N = 104 (item 83, h5N104, MEASURED, COMPLETED 2206 steps to 10.5 ms, 5 %, without the fvOption). Peaks 0.848, 0.828 nJ, 3.0
+     1/s; period +0.7 % (crossings). The smooth capillary part in the FIRST half period is -1.7, -2.6, -2.8 1/s for N = 60, 80, 104,
+     the dissipation 5.1, 5.2, 5.4, the convective part 1.38, 1.01, 0.76. The phase part of u2 is -1.4, -1.65, -2.0, the lag of the
+     curvature +1.2, -0.8, -0.85. FALSIFIED as a discretization error that vanishes: the source does not fall with h between R/h = 10
+     and 17.3 (caution: one half period; N = 60 is irregular). All other terms converge to their references. The ladder ran with the
+     false force of item 85, so it is repeated with the term if hmOSC shows an effect.
