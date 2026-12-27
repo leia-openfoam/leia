@@ -14569,6 +14569,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - hxTR (translating, adaptive, XH, 600 steps COMPLETED), means over the steps 100 to 600 against the default: maxMagUPrime 1.56,
      curvature error on the force faces 2.0, shape 0.97; at step 600 the centroid 0.26 and the volume error 3.2 (largest over the
      window 0.92). FAILS as predicted, in maxMagUPrime, with the mean density.
+   - RESULT V1 (MEASURED 2026-12-27, FE host): PASSES. The pole residual of hyOSC (10 layers) is 0.0083, 0.0036, 0.0042, 0.0027 at 4.1,
+     7.3, 8.2, 9.0 ms (XH with 6 layers: 0.012, 0.040, 0.096, 0.080). The other bins stay at 0.0019 to 0.0047. max|U| at 9.0 ms is
+     0.035 m/s (XH 0.082): the first burst is gone. hzOSC (12 layers) equals hyOSC in all printed digits to 8.2 ms (peaks 3.185, 3.102
+     nJ, volume 2.5e-4). THE EDGE OF THE BAND IS THE CAUSE of the pole defect. V2 to V4 follow at 25 ms.
 83. **The capillary source that remains: MEASURED at 5 %; its order in h: PRE-REGISTERED** (2026-12-27).
    - hxOSC5 (5 % amplitude, XH, 6 layers, COMPLETED 25 ms). Peaks 0.849, 0.827, 0.812, 0.794, 0.781, 0.767 nJ, monotone; rate(1,3)
      2.61, rate(1,6) 2.46 1/s; period 8.27 ms (+0.5 % from the peaks, +1.3 % from the crossings); max|U| 0.036 m/s, no burst; volume
