@@ -15134,3 +15134,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - TEST (bubble agent, case B, N = 32, the arm that fails): one change, the locator, with 10 layers. PREDICTION if hypothesis H4 of
      item 90 holds: the gradient at the interface stays between 0.3 and 3 to t = 1.5, and the volume error falls by 5 times or more.
      FALSIFIED if the bubble fails at the same time: cells without a point are then not the cause.
+
+96. **The velocity from the end of the gradient line in place of the closest point: DERIVED, not implemented** (2026-12-27; from the question
+   of the supervisor: can the search be a kinematic problem, one particle per cell, with the tracker of the particle library?).
+   - CORRECTION to item 94: it says that a particle on the gradient of psi arrives at another point than the closest one if psi is not a distance.
+     This is correct, but it is not a defect. The gradient line is the better choice for a psi that is not a distance.
+   - DERIVED: the rate of |grad psi| along the flow is -n.(grad u).n with n = grad(psi)/|grad(psi)|. It is zero if u is constant along the
+     lines of grad(psi). The closest-point extension is constant along straight normals of the interface. The two directions agree for a distance only.
+   - NUMBERS (`docs/sl-amr/analysis/extension_line_or_closest_point.py`; 2D, quadratic psi of an ellipse with half axes 16 and 5 cells, rim
+     radius 1.6 cells, strain (x, -y), rms in units of the strain). At the rim, 1.5 cells inside: raw velocity 0.9, closest point 0.6,
+     gradient line below 1e-9. At the rim, 1.5 cells outside: 0.5, 0.1, below 1e-9. Elsewhere, 1.5 cells inside: 0.8, 0.2, below 1e-9.
+   - MEANING (HYPOTHESIS): at a sharp rim the present extension keeps a large part of the strain that changes |grad psi|, also in cells WITH a
+     closest point. The locator of item 95 can then delay the failure of the bubble without curing it. For a sphere the two extensions are equal,
+     which agrees with the good results of the droplets.
+   - FORM: a new locator (the family returns one point and one normal per cell). Each cell sends one particle along -sign(psi) grad(psi) of the
+     quadratic fit to psi = 0; the particle can cross ranks, so the base class `Cloud`/`particle` of OpenFOAM is a candidate. No width, no
+     limit at a radius of curvature; the lines end only where grad(psi) = 0.
+   - OPEN: the cost of the path (up to the width of the band in cells), the accuracy of the path integration, and the behaviour at the
+     minimum of psi in the bubble.

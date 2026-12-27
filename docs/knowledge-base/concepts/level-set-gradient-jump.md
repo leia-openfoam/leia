@@ -75,3 +75,6 @@ The capillary source that remained was the mismatch between the flux that receiv
 
 ### 2026-12-27 (item 91, profile)
 HPCToolkit on the oscillating droplet (N = 80, 16 ranks): the velocity extension takes 62 % of the time on the uniform mesh and 61 % on the adapted mesh, the pressure solve 10 and 5 %. The search of the closest points runs three times per step with the same psi^n, and the ranks without interface wait for the ranks with interface. The numbers are in [STATUS.md](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md) 11.49 item 91.
+
+### 2026-12-27 (item 96, derived)
+For a psi that is not a distance, a velocity that is constant along the lines of grad(psi) keeps |grad psi|, and a velocity that is constant along the straight normals (the closest point) does not. At a rim with a radius of 1.6 cells, 1.5 cells inside, the closest-point extension keeps 0.6 of the strain rate. The numbers are in [STATUS.md](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md) 11.49 item 96.
