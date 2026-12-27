@@ -12,6 +12,20 @@
 #   FALSIFIED: a run misses one of the three limits. Then the velocity along the gradient lines does not remove the second defect
 #   (rim, gas side), and `gradientLine` is not the locator for the bubble. More than 100 rounds: the change of 34e1fd76 does not hold.
 #   LIMIT OF THE TEST: one mesh, no order. The log has only the total of the cells without a point, not their distance from the interface.
+# PRE-REGISTRATION, 2026-12-27, before the runs: THE MESH LADDER of `gradientLine` (STATUS.md 11.49 item 90; coordinator's decision; build 605497b4).
+#   VE_TRACE_LOCATOR gradientLine, VE_TRACE_LAYERS 1000, the common step (0.41667 h: CAPILLARY_DT_COEFF 2.357023, 2.886751, 3.333333 at N = 32, 48, 64), to t = 3.5.
+#     run 0  B_slls_lad0_32      N = 32, 3 outer iterations, 4 ranks (not run in case B: B_slls_line_32_dtc is the reference)
+#     run 1  B_slls_lad_32_o2    N = 32, N_OUTER_CORRECTORS 2, 4 ranks (ONE change against run 0)
+#     run 2  B_slls_lad_48, B_slls_lad_64    3 outer iterations, 16 ranks, one after the other
+#   With N = 32 three rungs, R/h = 8, 12, 16 (h ratios 1.5 and 1.333). N = 32 IS BELOW OUR RULE R/h >= 10: an order that rests on it is an indication only.
+#   PASS (unchanged since item 97): |error of the rise speed at the end| <= 2.5 %, largest volume error over the run <= 5 %, one piece of gas.
+#   PREDICTIONS. Run 1: rise speed at the end within 0.5 % of the reference and largest volume error within 0.5 percentage points of run 0.
+#     Run 2: B: volume error between 3 and 5 % at N = 64 (8.6 % at N = 32), rise speed within 2.5 %; I am less sure than in case A, because the rim of B gets thinner with time.
+#     The order of the volume error between the rungs is between 1 and 2 (a time error of first order with dt ~ h, plus the error of the mesh).
+#   FALSIFIED: the largest volume error at N = 64 is above 5 %, or the rise speed is more than 2.5 % off, or the gas is in several pieces: then
+#     refinement in our range does not cure the bubble. An order of the volume error below 0.5 means a floor.
+#   Orders: sphericity, centroid, rise speed and volume error at the end time, from |error| against the reference; no order if the error changes its sign.
+#   Cells without a point within 3 cells of the interface: `trace_replica.py` on the written psi, checked against the totals of the solver log.
 study_name: caseB3D
 case: risingBubble3D
 mesh: hex
