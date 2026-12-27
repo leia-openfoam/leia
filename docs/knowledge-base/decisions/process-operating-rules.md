@@ -94,3 +94,5 @@ RULE (from a failed arm, STATUS 11.49 item 67, H4 and K1): a rule that takes a v
 ### 2026-12-25 (the horizon of a stationary verdict)
 RULE (from a late growth, STATUS 11.49 item 67, H4): the stationary run of the nearest-cell continuation was flat for 2.1 ms and then grew 10 times per 3.4 ms; a read-out at 1.4 ms had called it flat. A stationary verdict on a model that changes psi in every step (a source model, a continuation, a rescaling) is read over the full horizon of the oscillating case, 25 ms here; an earlier read-out is written as "flat until t", not as a pass.
 
+### 2026-12-27 (the plot of the largest velocity)
+RULE (supervisor: "next to tables, show the plot of the maximal velocity over time always"): every table of flow results comes with the largest velocity over time of all its runs, `workflow/scripts/plot_max_velocity.py`. The plot is a history; verdicts and orders stay on L2 and L1. See [[cases/stationary-droplet]].
