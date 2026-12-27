@@ -14,6 +14,9 @@ def ad(fn): t = open(fn).read(); t = t[t.index("(\n") + 2:] if "(\n" in t else t
 procs = sorted(glob.glob(case + "/processor[0-9]*"))
 def one(a): p, t = a; return ad(p + "/constant/polyMesh/cellProcAddressing"), rd(f"{p}/{t}/psi"), rd(f"{p}/{t}/Uext")
 def load(T):
+    if not os.path.exists(procs[0] + "/constant/polyMesh/cellProcAddressing") if procs else True:   # reconstructed case: one file per field
+        t = min((x for x in os.listdir(case) if re.match(r"^[0-9.]+$", x)), key=lambda x: abs(float(x) - T)); p = rd(f"{case}/{t}/psi")[:, 0]; u = rd(f"{case}/{t}/" + ("Uext" if "Uext" in open(__file__).read().split("def one")[1][:200] else "U"))
+        return float(t), p.reshape(N, N, N).transpose(2, 1, 0), u.reshape(N, N, N, 3).transpose(2, 1, 0, 3)
     t = min(os.listdir(procs[0]), key=lambda x: abs(float(x) - T) if re.match(r"^[0-9.e-]+$", x) else 1e9)
     psi = np.zeros(N**3); U = np.zeros((N**3, 3))
     with Pool(16) as P:

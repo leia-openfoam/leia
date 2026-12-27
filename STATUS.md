@@ -16283,3 +16283,5 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the remainder of the decay, FEEDS 1.2 | 1.4 without the common fit and takes 0.5 | 0.4 with it. At 5 %, N = 80: decay 4.7 and 6.8, viscous 5.2 and 5.2, rest 1.1 and 1.0.
      The agreement of the setup without the common fit with Lamb is a cancellation of two errors.
    - CRITERION AT REST, DECIDED (supervisor, 2026-12-28: "keep the stricter criterion"): no growth from 100 to 200 ms, and a level at or below Basilisk. The slow growth of Basilisk (item 88) does not relax it.
+   - **4-RANK GATE `bvTransNp4` (MEASURED, 2 ms, tree `leia-eff13`, commit 623318c3)**: error of psi in the wall cell at the outflow 2.5e-7 h on the axis (before 1.1 h), at most 8.8e-6 h in the rows near the edges of the domain;
+     at the inflow 2.1e-5 h (before 1.2 h). The prediction of 1e-6 h holds on the axis; near the edges the value is at the precision of the written fields (8 digits, psi of about 100 h). Counters: 32644 boundary points advected, 6724 from boundary data.
