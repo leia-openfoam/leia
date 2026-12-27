@@ -15630,6 +15630,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - GATE: CSV at tolerance 0 and all field files equal in their bytes against `leia-eff2`: oscillating uniform and adapted, small step and step of Basilisk, translating, and oscillating with `gradientLine`
      (uniform and adapted); then case A of the bubble at N = 32.
    - PREDICTION (wall clock): adapted with `gradientLine` -25 % or more, adapted with `interfaceCellQuadric` -10 to -15 %, uniform -5 %. FALSIFIED if the adapted `gradientLine` run gains less than 15 %.
+   - RESULT (MEASURED 2026-12-27, tree `leia-eff3` at a1371293 against `leia-eff2`, jobs 59917392 to 59917395 and 59917397, N = 80, 16 ranks, one node for each pair): PASS, every CSV equal at tolerance 0, every
+     field file equal in its bytes. The pair uniform with `gradientLine` (59917396) had not finished when this was written.
+     | case | before | after | |
+     |---|---|---|---|
+     | oscillating, adapted, `gradientLine`, step of Basilisk, 2 outer (201 steps) | 128 s | 76 s | -41 % |
+     | the same with `interfaceCellQuadric` | 95 s | 80 s | -16 % |
+     | oscillating, adapted, small step, 3 outer | 91 s | 75 s | -18 % |
+     | translating, adapted (101 steps) | 87 s | 77 s | -11 % |
+     | oscillating, uniform, small step, 3 outer | 177 s | 169 s | -5 % |
+     The search along the gradient lines is now the faster one on the adapted droplet. New profile of that run: search 23 % (a third of it is the wait for the busiest rank), sampler 15 % (before 43 %),
+     pressure 18 %, curvature 9 %, transport 3 %. No other part of the step is above 5 %.
 
 107. **The stop of a line at a minimum of |psi|, sharper: PRE-REGISTERED** (2026-12-27; replaces (b) of item 106).
    - MEASURED with the replica of the search (case A of the bubble, N = 48, t = 2.20): the ellipsoid of item 106 (b) leaves every state as it is and makes the steps 4.9 times fewer, but the lines that end
@@ -15638,6 +15649,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      0.25 |g|/|H|). The line stays in the box between x and x* along the eigenvectors. The stop needs this box inside the cell, not the ellipsoid. Every line that the ellipsoid stops is stopped too.
    - GATE: as item 106, and `leiaTestGradientLine -minimum` (one minimum of psi, no interface: no cell may get a point), serial and on 4 ranks; case A of the bubble at N = 32.
    - PREDICTION: fewer than 100 steps for each line into a minimum in the state above. FALSIFIED if a state changes or the steps fall by less than a factor of 5 against item 106.
+   - RESULT (MEASURED 2026-12-27, tree `leia-eff4` at 5c03d747 against `leia-eff2`): PASS on the adapted oscillating droplet (59917666, 128 s to 75 s) and on the strain flow, N = 60, 8 ranks (59917763, 39 s
+     to 21 s): CSV at tolerance 0, field files equal in their bytes. `leiaTestGradientLine` passes at N = 60, serial and on 4 ranks, with `-minimum` and `-valley` (59917667). Replica of the bubble
+     (item 90): the state is equal in all 221184 cells, 625 steps for each line into a minimum, 16 of them in the cell of the minimum. The PREDICTION (fewer than 100) is MISSED: the other steps are in
+     cells that the line leaves, which no stop inside a cell can remove. All steps together are 7.9 times fewer than without a stop. OPEN: uniform mesh, N = 80 of the unit test, the bubble at N = 32.
 
 108. **The coarsening of the pressure solver: PRE-REGISTERED** (2026-12-27; no change of the code; `workflow/scripts/pressure_solver_arms.sbatch` with `SET=Coarsening`).
    - REASON: the last solve of a step needs 16 to 31 V-cycles (factor of about 0.7 for each cycle). The default agglomeration `faceAreaPair` pairs cells by the face area and does not see the coefficient of
@@ -15646,6 +15661,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      because the interface moves), `gamgPre1` (one sweep before the restriction), `pcgAlgebraic`.
    - PREDICTION: `gamgAlgebraic` needs at least 30 % fewer iterations on both meshes. PASS: at least 10 % less wall clock on the uniform mesh and not more on the adapted one; largest velocity, kinetic
      energy and volume error at the end equal within 1e-4 relative. The hypothesis is FALSIFIED if the iterations fall by less than 10 %.
+   - RESULT: FAIL, NOT ADOPTED, the hypothesis is FALSIFIED (MEASURED 2026-12-27, jobs 59917723, 59917725). `gamgAlgebraic` against `gamgDIC`: uniform 71.4 iterations for each step (now 76.3, -6 %), 187 s
+     against 177 s; adapted 41.4 against 47.4 (-13 %), 100 s against 95 s. `gamgPre1`, adapted: 49.6 iterations, 103 s. `pcgAlgebraic`, adapted: 32.5 iterations, 98 s. The jump of the coefficient is not
+     the reason for the slow convergence of the V-cycles. The arms `gamgPre1` and `pcgAlgebraic` on the uniform mesh had not finished when this was written; they do not change the verdict.
 
 109. **The exact line of the quadratic in a cell, locator `gradientLineExact`: PRE-REGISTERED** (2026-12-27; new class, NOT the default).
    - MEASURED (replica, case A of the bubble, N = 48, t = 2.20): with the stop of item 107 every state stays, a line takes 16 steps in the cell of its minimum (before 5063) and 550 steps in cells whose
