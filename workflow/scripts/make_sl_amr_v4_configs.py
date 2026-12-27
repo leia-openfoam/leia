@@ -114,6 +114,12 @@ and 104, and no seed cell below the finest level after the initial adaptation.
 FALSIFIED by a false sign change at a wall, by an error above 1.05 times at any N, or by a difference of the other two cases.
 How it could pass for a wrong reason: the band stays one level everywhere (the log prints the level of each wall)."""
 
+FLOWQ = """STATUS 11.49 item 113, second part (2026-12-27): the wall zone for each wall with the present locator interfaceCellQuadric.
+WHY: on exclusive nodes the locator gradientLineExact is slower for the translating droplet (322 s against 263 s at N = 60, 998 s
+against 840 s at N = 80) while the oscillating and the stationary droplet take the same time within 6 %.
+PREDICTION: the extra cost of the line search comes from the zone cells far from the interface, so with the smaller zone the two
+locators agree within 10 % in wall clock. FALSIFIED if the difference stays above 10 %. The errors: as in ppv4SpeedDtBOut2ExactFlow*."""
+
 CORR = """STATUS 11.49 item 100: where the pressure solves of a step go, at the capillary time step of Basilisk, adapted mesh.
 Now: two pressure correctors in every outer iteration, each with two solves (one non-orthogonal corrector, which the
 refined mesh needs). Arms: Out1C3, Out1C4 = one outer iteration with three or four correctors; Out2C1 = two outer
@@ -268,6 +274,16 @@ def main():
             name = f"ppv4SpeedDtBOut2Exact{short_name}{tag}AmrN{n}"
             v3.write(name, case, SOLVER, np_, "parallel", axes, FLOW, runtime=runtime, setfields="-alphaName alpha.water")
             names.append(name)
+    # Item 113, added 2026-12-27 after the clean timing: on exclusive nodes gradientLineExact is slower than
+    # interfaceCellQuadric for the translating droplet (N = 60: 322 s against 263 s, N = 80: 998 s against 840 s).
+    for n in (60, 80):
+        case, problem = CASES["Trans"]
+        axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=True)
+        axes.update(FINAL)
+        axes.update(arms["DtBOut2"], SL_REFINEMENT_BAND="interfaceStencilAndFlowWalls")
+        name = f"ppv4SpeedDtBOut2FlowTransAmrN{n}"
+        v3.write(name, case, SOLVER, 16, "parallel", axes, FLOWQ, runtime=SIZE[("Amr", n)][1], setfields="-alphaName alpha.water")
+        names.append(name)
     # STATUS 11.49 item 101: the profile of the candidate setting, about 200 steps of the step of Basilisk.
     for mesh in ("Uni", "Amr"):
         case, problem = CASES["Osc10"]
