@@ -1,0 +1,69 @@
+# STATUS 11.49 item 116, DIAGNOSTIC, second set of single changes to the unstable resting droplet (base statLongUniN80, uniform N = 80, 60 ms,
+# time-step rule, two outer iterations; base growth 180 1/s from 30 to 60 ms, 4.2e-4 m/s at 60 ms).
+#   Sampler   the velocity at the interface point from the cell fit alone (cellPoint), without the correction by the flux balance of the cut cell
+#   CellHess  the Hessian of the fit at the cell centre (geometryFit none) in place of the one at the interface point
+#   NoAddMass without the added mass in the momentum equation
+#   FaceFoot  the curvature at the interface point of each force face (footPointEvaluatedFace) in place of the interpolation of cell values
+# WHY: the growing pattern (statGrowFields) has its largest velocity in cells with a liquid fraction of 0.9 % beside cells with 60 to 75 %.
+# PREDICTION: Sampler changes the growth by more than a factor of 2 (the correction divides by the cut of such a cell, HYPOTHESIS); CellHess
+# grows faster (item 79); NoAddMass within 20 % of the base; FaceFoot no prediction. Growth = slope of ln(largest velocity), 30 to 60 ms.
+# FALSIFIED for an arm if the opposite is measured. A slower growth than 30 1/s in one arm names the part to repair. No arm is a change of the method.
+study_name: statGrowCellHess
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 32
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 720
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['staticMesh']
+  PROFILE: ['quadraticSphere']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.06']
+  WRITE_INTERVAL: ['0.02']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['none']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LOCATOR: ['interfaceCellQuadric']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['fluxBalance']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
