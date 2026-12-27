@@ -24,6 +24,7 @@ Update it in the commit that closes a step.
 | R4 | The extension in the kinematic solver, advection regression set | main session | needed by the kinematic arms of the gates | open |
 | R5 | Method gate 2D, then 3D, on Lichtenberg | main session | R1, R4 | open |
 | R6 | The final setup becomes the default (METHOD.md) | supervisor | R2, R3, R5 | open |
+| R6b | The pre-print is finalized with Lamb's oscillating droplet as the LAST case (supervisor, 2026-12-27); the rising bubble is not in it | main session | the droplet ladders with the final setup | scope to confirm |
 | R7 | Computational efficiency: profile of SLLS against the two solvers, the largest costs first | to assign | R2 and R3 comparable or better; only where SLLS is slower | open |
 
 ## Open points that no step above owns

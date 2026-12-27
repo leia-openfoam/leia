@@ -14871,3 +14871,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      renderer prints what the kinematic arms do NOT test. New reported metric `dampingError` against Lamb (4 nu/R^2 in 2D, 5 nu/R^2 in 3D).
      Candidate `config/candidates/FS1.yaml` (the final setup), pre-registered in its header. The baseline of the gates is the repository
      default (signed distance, parallel surface), not the per-cell baseline of items 72 to 87.
+   - RESULT S3 (item 89, MEASURED 2026-12-27, FE host): FAILS AS WRITTEN. The 2D smoke of FS1 COMPLETED in all droplet arms on 4 ranks and the
+     flux-balance fit works (128 to 504 corrected points), but not every curvature comes from the interface-point Hessian: 116 of 124
+     at N = 64, 168 of 196 at N = 100, 352 of 388 at N = 200 (oscillating droplet, R/h = 6.4, 10, 20). In 3D it is 6960 of 6960. The
+     fallback is the form that grows with the extension (item 79), so FS1 DOES NOT GO TO THE 2D GATE before the cause is found.
