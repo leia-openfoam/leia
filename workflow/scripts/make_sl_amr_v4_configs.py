@@ -89,6 +89,14 @@ time error is not a matter of resolution and the larger step needs a repair befo
 stationary: 1e-8 m/s or less. translating: velocity, centroid, volume and shape error at most 1.2 times the small step."""
 
 
+ONE = """STATUS 11.49 item 98, THIRD PART: the capillary time step of Basilisk with ONE outer iteration (and two pressure correctors),
+adapted mesh, N = 60, 80, 104; baseline: ppv4SpeedDtBOut2* at the same N.
+WHY: almost all work of a step is done once for each outer iteration (profile of 2026-12-27), so this halves the cost.
+PREDICTION: oscillating: rate within 0.25 1/s, period within 0.2 %, volume error at most 2 times; stationary: 1e-8 m/s or less;
+translating: velocity, centroid, volume and shape error at most 1.2 times; wall clock at most 0.6 times.
+FALSIFIED by a growth of the velocity at any N, or by a rate that differs by more than 0.5 1/s."""
+
+
 def main():
     names = []
     for tag, (case, problem) in CASES.items():
@@ -163,6 +171,16 @@ def main():
             np_, runtime = SIZE[("Amr", n)]
             name = f"ppv4SpeedDtBOut2{tag}AmrN{n}"
             v3.write(name, case, SOLVER, np_, "parallel", axes, COMMON, runtime=runtime, setfields="-alphaName alpha.water")
+            names.append(name)
+    for n in (60, 80, 104):
+        for tag in ("Osc10", "Stat", "Trans"):
+            case, problem = CASES[tag]
+            axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=True)
+            axes.update(FINAL)
+            axes.update(arms["DtBOut2"], N_OUTER_CORRECTORS="1")
+            np_, runtime = SIZE[("Amr", n)]
+            name = f"ppv4SpeedDtBOut1{tag}AmrN{n}"
+            v3.write(name, case, SOLVER, np_, "parallel", axes, ONE, runtime=runtime, setfields="-alphaName alpha.water")
             names.append(name)
     print(" ".join(names))
 

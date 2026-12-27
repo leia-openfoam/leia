@@ -15364,3 +15364,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - SECOND PART, PRE-REGISTERED: the same setting at N = 80 and 104, `config/slAmr/ppv4SpeedDtBOut2{Osc10,Stat,Trans}AmrN{80,104}.yaml` (header: prediction).
    - The time steps of a comparison (supervisor: "Make sure that interFlow also uses the same time step length of course and we have comparable resolutions as
      well"): the same mesh and the same constant step for the three solvers, the smaller one of the capillary limit and of Basilisk's Courant limit 0.5. The second one binds in case B of the bubble only.
+   - SUPERVISOR, 2026-12-27: "Proceed to work, use HPCToolkit, improve computational efficiency as before, you have on Lichtenberg 3000 CPUh to do this. The goal is to beat directly
+     Basilisk and interFlow at accuracy and computational cost, with fair comparison."
+   - THE NEW PROFILE (MEASURED 2026-12-27, HPCToolkit, the case of item 91, uniform N = 80, 16 ranks, 201 steps, commit 8b961802, three outer iterations): 230 s against 369 s. Extension 34 %
+     (search 18 %, of it 10 % waiting in the reduction of the sweeps; sampling 16 %), pressure solve 17 %, transport 15 % (its wall values 7 %), curvature 7 %, `fvc::reconstruct` 7 % in four
+     places, snGrad and Laplacian corrections 4 %, curvature of alpha that nothing uses 1.3 %. MPI 36 % (Allreduce 19 %, Waitall 11 %).
+     DERIVED, cost per cell, step and rank: 3.6e-5 s, Basilisk 1.6e-6 s (item 88, other machine). Almost all work repeats for each outer iteration.
+   - THIRD PART, PRE-REGISTERED: one outer iteration at the step of Basilisk, `config/slAmr/ppv4SpeedDtBOut1{Osc10,Stat,Trans}AmrN{60,80,104}.yaml` (header: prediction).
