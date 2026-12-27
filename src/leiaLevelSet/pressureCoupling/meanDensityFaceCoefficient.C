@@ -22,6 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 \*---------------------------------------------------------------------------*/
 
+#include "fluxReconstruction.H"
 #include "meanDensityFaceCoefficient.H"
 #include "addToRunTimeSelectionTable.H"
 #include "fvc.H"
@@ -69,7 +70,7 @@ Foam::meanDensityFaceCoefficient::cellVelocityCorrection
 ) const
 {
     // the cell velocity from the face flux corrections themselves
-    return fvc::reconstruct(faceFlux);
+    return leiaReconstruct(faceFlux);
 }
 
 
@@ -98,7 +99,7 @@ Foam::meanDensityFaceCoefficient::cellForce
     // cellVelocityCorrection gives in the corrector
     const volScalarField A(UEqn.A());
     const surfaceScalarField rAUf(this->rAUf(1.0/A));
-    return A*fvc::reconstruct(rAUf*faceForce);
+    return A*leiaReconstruct(rAUf*faceForce);
 }
 
 // ************************************************************************* //

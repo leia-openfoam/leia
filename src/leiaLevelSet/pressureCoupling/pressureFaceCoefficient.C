@@ -22,6 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 \*---------------------------------------------------------------------------*/
 
+#include "fluxReconstruction.H"
 #include "pressureFaceCoefficient.H"
 #include "addToRunTimeSelectionTable.H"
 #include "fvSolution.H"
@@ -97,7 +98,7 @@ Foam::pressureFaceCoefficient::cellVelocityCorrection
     const surfaceScalarField& faceFlux
 ) const
 {
-    return rAU*fvc::reconstruct(faceFlux/rAUf);
+    return rAU*leiaReconstruct(faceFlux/rAUf);
 }
 
 
@@ -120,7 +121,7 @@ Foam::pressureFaceCoefficient::cellForce
     const surfaceScalarField& faceForce
 ) const
 {
-    return fvc::reconstruct(faceForce);
+    return leiaReconstruct(faceForce);
 }
 
 // ************************************************************************* //

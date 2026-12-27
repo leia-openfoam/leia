@@ -181,16 +181,16 @@ auto slTraceField = [&]() -> tmp<volVectorField>
 {
     if (traceReconstructU)
     {
-        return fvc::reconstruct(linearInterpolate(slVelExt->Uext()) & mesh.Sf());
+        return leiaReconstruct(linearInterpolate(slVelExt->Uext()) & mesh.Sf());
     }
     if (traceReconstructMom)
     {
         // Raw momentum U, NOT the extension: identical operator chain to
         // reconstructedU, so the only difference between the two is whether the
         // field was extended off the interface.
-        return fvc::reconstruct(linearInterpolate(U) & mesh.Sf());
+        return leiaReconstruct(linearInterpolate(U) & mesh.Sf());
     }
-    return fvc::reconstruct(traceFluxExtension ? slVelExt->phi() : phi);
+    return leiaReconstruct(traceFluxExtension ? slVelExt->phi() : phi);
 };
 
 // Trace-velocity levels used when traceFromFlux; allocated only then. Utrace

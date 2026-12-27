@@ -96,6 +96,11 @@ class fluxBalanceTraceSampler
     vectorField N_;
     scalarField d_;
 
+    //- The correction of every point: the same for all velocities of one set
+    vectorField correction_;
+    boolList corrected_;
+    bool inSet_, haveCorrection_;
+
     //- Fill the three lists (collective)
     void cutCells();
 
@@ -107,6 +112,9 @@ public:
     fluxBalanceTraceSampler(const fvMesh& mesh, const dictionary& dict);
 
     virtual ~fluxBalanceTraceSampler() = default;
+
+    virtual void beginSet() { inSet_ = true; haveCorrection_ = false; }
+    virtual void endSet() { inSet_ = false; haveCorrection_ = false; }
 
     virtual void sample
     (

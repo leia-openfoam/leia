@@ -577,7 +577,7 @@
             }
         }
 
-        const volVectorField fCell(fvc::reconstruct(GE));
+        const volVectorField fCell(leiaReconstruct(GE));
         const volVectorField gradAlphaE(fvc::grad(alpha1));
         const volTensorField gradUE(fvc::grad(U));
         const volScalarField muE(mixture.mu());

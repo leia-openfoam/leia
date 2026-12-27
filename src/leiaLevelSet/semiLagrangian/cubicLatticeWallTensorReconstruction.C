@@ -333,11 +333,12 @@ void Foam::cubicLatticeWallTensorReconstruction::buildWall()
     stState_.setSize(8);
     tVal_.setSize(nCells);
 
+    wallCells_.clear();
     label nWall = 0, nTensor = 0;
     forAll(side_, c)
     {
         if (side_[c][0] || side_[c][1] || side_[c][2] || bad[c]) { ++nWall; }
-        if (tensor_[c]) { ++nTensor; }
+        if (tensor_[c]) { ++nTensor; wallCells_.append(c); }
     }
     reduce(nWall, sumOp<label>());
     reduce(nTensor, sumOp<label>());
@@ -377,6 +378,35 @@ Foam::scalar Foam::cubicLatticeWallTensorReconstruction::tensorValue
 }
 
 
+// The values of fld on the raw stencil of every wall cell: the exchange of
+// extendedCellToFaceStencil::collectData, then the pull for the wall cells only.
+template<class Type>
+void Foam::cubicLatticeWallTensorReconstruction::collectWall
+(
+    const GeometricField<Type, fvPatchField, volMesh>& fld,
+    List<List<Type>>& st
+) const
+{
+    List<Type> flat(stencil_.map().constructSize(), Zero);
+    forAll(fld, c) { flat[c] = fld[c]; }
+    forAll(fld.boundaryField(), p)
+    {
+        const fvPatchField<Type>& pf = fld.boundaryField()[p];
+        label n = pf.patch().start() - mesh_.nInternalFaces() + mesh_.nCells();
+        forAll(pf, i) { flat[n++] = pf[i]; }
+    }
+    stencil_.map().distribute(flat);
+
+    st.setSize(mesh_.nCells());
+    for (const label c : wallCells_)
+    {
+        const labelList& from = stencil_.stencil()[c];
+        st[c].setSize(from.size());
+        forAll(from, i) { st[c][i] = flat[from[i]]; }
+    }
+}
+
+
 void Foam::cubicLatticeWallTensorReconstruction::initialiseState
 (
     const volScalarField& psi,
@@ -385,7 +415,7 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
 {
     // Faces: the patch values of psi (initialFaceValue; a derived class may
     // read the cell values of the stencil, so they are collected first).
-    stencil_.collectData(psi, stPsi_);
+    collectWall(psi, stPsi_);
     forAll(tensor_, c)
     {
         if (!tensor_[c] || !need[c]) { continue; }
@@ -403,9 +433,9 @@ void Foam::cubicLatticeWallTensorReconstruction::initialiseState
         for (label k = 1; k < 8; ++k)
         {
             state_[k].correctBoundaryConditions();
-            stencil_.collectData(state_[k], stState_[k]);
+            collectWall(state_[k], stState_[k]);
         }
-        stencil_.collectData(psi, stPsi_);
+        collectWall(psi, stPsi_);
         forAll(tensor_, c)
         {
             if (!tensor_[c] || !need[c]) { continue; }
@@ -549,9 +579,9 @@ void Foam::cubicLatticeWallTensorReconstruction::update
     for (label k = 1; k < 8; ++k)
     {
         state_[k].correctBoundaryConditions();
-        stencil_.collectData(state_[k], stState_[k]);
+        collectWall(state_[k], stState_[k]);
     }
-    stencil_.collectData(psiOld, stPsi_);
+    collectWall(psiOld, stPsi_);
     forAll(tensor_, c)
     {
         if (!tensor_[c]) { continue; }
@@ -602,7 +632,7 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
     {
         volVectorField uc("wallTensorU", uNew);
         uc.correctBoundaryConditions();
-        stencil_.collectData(uc, stU);
+        collectWall(uc, stU);
     }
     tensorField G(mesh_.nCells(), Zero);
     forAll(tensor_, c)
@@ -692,18 +722,34 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
 
     // faces first, then edges, then corners: an inflow edge reads the new faces,
     // an inflow corner reads the new edges (two exchanges)
+    // Without such a point on any rank the stage needs no exchange (one
+    // decision for all ranks; update() collects the state for the next step).
+    Vector<label> pending(Zero);
+    for (const label c : wallCells_)
+    {
+        for (label k = 4; k < 8; ++k)
+        {
+            if (nv[c][k] != unset) { continue; }
+            const bool x = side_[c][0], y = side_[c][1], z = side_[c][2];
+            const bool owned =
+                k == 4 ? (x && y) : k == 5 ? (x && z) : k == 6 ? (y && z)
+              : (x && y && z);
+            if (owned) { ++pending[k == 7 ? 2 : 1]; }
+        }
+    }
+    reduce(pending, sumOp<Vector<label>>());
     for (label stage = 0; stage < 3; ++stage)
     {
         const label kLo = stage == 0 ? 1 : (stage == 1 ? 4 : 7);
         const label kHi = stage == 0 ? 3 : (stage == 1 ? 6 : 7);
-        if (stage > 0)
+        if (stage > 0 && pending[stage] > 0)
         {
             for (label k = 1; k < 8; ++k)
             {
                 state_[k].correctBoundaryConditions();
-                stencil_.collectData(state_[k], stState_[k]);
+                collectWall(state_[k], stState_[k]);
             }
-            stencil_.collectData(psi, stPsi_);
+            collectWall(psi, stPsi_);
             List<FixedList<scalar, 3>> dummy;
             forAll(tensor_, c)
             {

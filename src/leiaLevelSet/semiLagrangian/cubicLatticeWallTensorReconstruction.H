@@ -77,6 +77,16 @@ protected:
     //- True for a cell that uses the tensor interpolant.
     boolList tensor_;
 
+    //- The tensor cells, and the stencil values of a field for them only (the
+    //  lists of the other cells stay empty): the wall treatment reads no other.
+    DynamicList<label> wallCells_;
+    template<class Type>
+    void collectWall
+    (
+        const GeometricField<Type, fvPatchField, volMesh>& fld,
+        List<List<Type>>& st
+    ) const;
+
     //- Cell size of every tensor cell.
     scalarField h_;
 

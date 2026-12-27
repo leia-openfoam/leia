@@ -503,7 +503,7 @@
         }
 
         alpha2 = 1.0 - alpha1;
-        mixture.correct();
+        correctMixture();
 
         #include "updateFaceDensity.H"
     }

@@ -175,9 +175,11 @@ void Foam::closestPointTrace::extendTrace
     const bool searched = locate(psi);
 
     boolList extN, extO;
+    sampler_->beginSet();
     tUnew = extend("UtraceNewExt", Unew, locator_(), sampler_(), projection_(), extN);
     const label lostN = sampler_->nNotFound();
     tUold = extend("UtraceOldExt", Uold, locator_(), sampler_(), projection_(), extO);
+    sampler_->endSet();
 
     Info<< "closestPointTrace: " << locator_->nBand() << " band cells, "
         << locator_->nWithoutPoint() << " without a point, "

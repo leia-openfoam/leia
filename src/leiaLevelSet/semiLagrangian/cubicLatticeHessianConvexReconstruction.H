@@ -64,6 +64,7 @@ class cubicLatticeHessianConvexReconstruction
 {
     //- Owner rank and local cell label of every raw stencil entry.
     List<List<scalar>> stProc_, stCell_;
+    bool haveOwner_;
 
     //- Edge length of a cell lattice in a solved direction
     scalar latticeSize(const tensor& L) const;

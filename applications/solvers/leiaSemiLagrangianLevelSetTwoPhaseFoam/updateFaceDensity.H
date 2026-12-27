@@ -20,7 +20,7 @@
                 // different velocity fields, which is the whole point.
                 const surfaceVectorField Uf
                 (
-                    "UfSLtrace", fvc::interpolate(fvc::reconstruct(phi))
+                    "UfSLtrace", fvc::interpolate(leiaReconstruct(phi))
                 );
                 computeFaceAreaFractions
                 (

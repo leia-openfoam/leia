@@ -22,12 +22,12 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 \*---------------------------------------------------------------------------*/
 
+#include "fluxReconstruction.H"
 #include "fluxBalanceTraceSampler.H"
 #include "addToRunTimeSelectionTable.H"
 #include "interpolationCellPoint.H"
 #include "levelSetPlaneReconstruction.H"
 #include "surfaceFields.H"
-#include "fvcReconstruct.H"
 #include "globalIndex.H"
 #include "DynamicList.H"
 #include "FixedList.H"
@@ -58,7 +58,9 @@ Foam::fluxBalanceTraceSampler::fluxBalanceTraceSampler
     fluxName_(dict.getOrDefault<word>("flux", "phi")),
     fractionName_(dict.getOrDefault<word>("faceFraction", "alphaf")),
     levelSetName_(dict.getOrDefault<word>("levelSet", "psi")),
-    reach_(dict.getOrDefault<scalar>("reach", 2))
+    reach_(dict.getOrDefault<scalar>("reach", 2)),
+    inSet_(false),
+    haveCorrection_(false)
 {}
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
@@ -93,7 +95,7 @@ void Foam::fluxBalanceTraceSampler::cutCells()
     }
 
     const coupledFaceNeighbours coupledNei(mesh, psi);
-    const volVectorField Urec(fvc::reconstruct(phi));
+    const volVectorField Urec(leiaReconstruct(phi));
     const interpolationCellPoint<vector> Uint(Urec);
     const pointField& pts = mesh.points();
     const faceList& faces = mesh.faces();
@@ -170,6 +172,21 @@ void Foam::fluxBalanceTraceSampler::sample
 )
 {
     cellPointTraceSampler::sample(U, mask, points, values, found);
+
+    // the correction depends on the points, the flux and the level set, and
+    // not on U: the second velocity of a set takes that of the first
+    if (inSet_ && haveCorrection_)
+    {
+        forAll(values, c)
+        {
+            if (mask[c] && found[c] && corrected_[c]) { values[c] += correction_[c]; }
+        }
+        return;
+    }
+    correction_.setSize(values.size());
+    correction_ = Zero;
+    corrected_.setSize(values.size());
+    corrected_ = false;
     cutCells();
 
     const Vector<label> gd(mesh_.geometricD());
@@ -250,10 +267,13 @@ void Foam::fluxBalanceTraceSampler::sample
         {
             corr -= (inv(Mt) & rc) & yb;
         }
-        values[c] += corr*n;
+        correction_[c] = corr*n;
+        corrected_[c] = true;
+        values[c] += correction_[c];
         sum2 += sqr(corr);
         ++nCorr;
     }
+    haveCorrection_ = true;
     reduce(sum2, sumOp<scalar>());
     reduce(nCorr, sumOp<label>());
     Info<< "fluxBalance: " << x_.size() << " cut cells, " << nCorr

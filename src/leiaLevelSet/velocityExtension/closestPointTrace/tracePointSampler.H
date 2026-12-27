@@ -93,6 +93,11 @@ public:
         boolList& found
     ) = 0;
 
+    //- Between beginSet() and endSet() the points, the level set and the flux
+    //  do not change: a sampler can keep what depends on them only.
+    virtual void beginSet() {}
+    virtual void endSet() {}
+
     //- Global counts of the last sample: points held by another rank, and
     //  points that no rank holds
     virtual label nRemote() const = 0;

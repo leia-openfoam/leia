@@ -32,6 +32,7 @@ cubicLatticeHessianConvexReconstruction(const fvMesh& mesh)
     cubicLatticeHessianTrilinearReconstruction(mesh),
     stProc_(),
     stCell_(),
+    haveOwner_(false),
     hStar_(),
     sStar_(),
     haveStar_(),
@@ -134,7 +135,10 @@ void Foam::cubicLatticeHessianConvexReconstruction::update
     nUse_ = nParent_ = nCand_ = nLocalK_ = nRemoteK_ = nMissing_ = 0;
 
     // Owner rank and local label of every stencil entry (one collect each).
+    // They belong to the mesh, as the centres of the stencil do (haveCentres_).
+    if (!haveOwner_)
     {
+        haveOwner_ = true;
         volScalarField procF
         (
             IOobject("slHessianConvexProc", mesh_.time().timeName(), mesh_,

@@ -78,6 +78,8 @@ Description
 #include "slAdvectionRecorder.H"   // diagnostic, inert unless levelSet.recordAdvection (item 43)
 #include "velocityExtension.H"
 #include "pressureFaceCoefficient.H"
+#include "fluxReconstruction.H"
+#include "alphaContactAngleTwoPhaseFvPatchScalarField.H"
 // Dynamic mesh (AMR): the band of finest cells, the transfer of psi, and the exact
 // start profile of the initial adaptation.
 #include "slMeshTransfer.H"
@@ -154,6 +156,7 @@ int main(int argc, char *argv[])
     // constructs the reconstructedCurvature force (its ctor looks kappa up).
     #include "createSLFields.H"
     #include "createFields.H"
+    #include "correctMixture.H"
     #include "createTransportFields.H"
     #include "createPressureFaceCoefficient.H"
     #include "createDynamicMeshFields.H"
@@ -462,7 +465,7 @@ int main(int argc, char *argv[])
             #include "slAlphaEqn.H"
 
             // Update viscosity.
-            mixture.correct();
+            correctMixture();
 
             if (pimple.frozenFlow())
             {
