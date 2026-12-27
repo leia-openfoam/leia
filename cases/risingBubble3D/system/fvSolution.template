@@ -75,6 +75,7 @@ solvers
         // result, so the fast tolerance is the default (verified equivalent).
         tolerance       1e-09;
         relTol          0.01;
+        minIter         @!P_RGH_MIN_ITER!@;   // see cases/default.parameter
     }
 
     p_rghFinal

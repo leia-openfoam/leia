@@ -1449,3 +1449,8 @@ IF_CORRECTORS         3;
 // rigidMotionProfile (the exact translated profile). Problem data, not a method setting: psi needs a value where the
 // flow enters. Without one the wall value is kept, and the error of the inflow reaches the rear of the droplet.
 PSI_BOUNDARY zeroGradient;
+
+// Smallest number of iterations of every solve for p_rgh (2026-12-28, STATUS 11.49 item 118): 0 (inert, the OpenFOAM
+// default) | 1. MEASURED: for the droplet at rest at N = 80 the start residual is 4.9e-10, below the tolerance 1e-9, so
+// most solves do no iteration and the same residual accelerates the droplet in every step (2.5e-7 m/s after 0.1 s).
+P_RGH_MIN_ITER 0;
