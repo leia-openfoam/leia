@@ -14954,6 +14954,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      that interFlow links with the height function, both sources are the same. osc10, height function, 60 steps, 8 ranks, a snapshot every
      0.1 ms, both builds; all fields compared at tolerance 0. PREDICTION: equal bits; the finished runs then stay valid. If not, they are void
      for the table and run again. Every run writes build.txt: sha256 of the solver and of the loaded libraries, the curvature model from the log.
+     RESULT: PASS (MEASURED 2026-12-27). 680 of 680 files are byte-identical (mesh, 19 snapshots); the logs differ in the wall clock only; both
+     select `heightFunction` and `plicRDF`; libsurfaceForces.so 9a73aced... and ffe55e18.... The finished height-function runs stay valid. The
+     test ran the controls of `ifh`; for `ifr` the equality rests on the diff of the sources.
      ARM `ifd` = the RDF curvature with the fix. `ifu` = the same with the build `TwoPhaseFlowHF`, whose RDF.C has no fix, for stat and osc10 at
      h = 75 um only: it shows what the fix changes. The RDF runs of the scan above had no fix. If `ifd` fails its check at the common step,
      its step follows the rule of the height function (25 ms at rest at 0.5, 0.333 and 0.232).
