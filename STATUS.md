@@ -15046,6 +15046,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - F10 AND Fall STOP WITH A FLOATING POINT EXCEPTION in `newtonCellQuadricLocator::footOn`, Fall with a normal flow (Courant number 0.26, max|U| 0.63). A defect
      of the code, not a divergence of the method; the classifier says DIVERGED. Which operation raises it is not measured (candidates: the iterate l grows without a bound, or a
      very small slope passes the test against VSMALL).
+   - THE FOCAL ARMS WITH THE GUARD OF e7d7f67a (MEASURED 2026-12-27, tree `leia-bubble90d`, Allwmake rc = 0, case B, N = 32, 4 ranks, both COMPLETED to t = 1.5, no
+     exception). Both repeat the solver CSV of the first runs character by character in all 94 complete rows (t = 1.087). So the exception was in
+     `footOn` and the guard removes it in these two runs.
+     | arm | leaves 0.3 to 3 | L2 error at t = 0.9, 1.2, 1.5 | range at 1.5 | volume error, largest; at 1.5 | rise speed, sphericity at 1.5 against the reference |
+     |---|---|---|---|---|---|
+     | focal, 1000 layers | never | 0.129, 0.214, 0.250 | 0.31 to 1.81 | 4.0 %; +4.0 % | +2.2 %, +8.2 % |
+     | focal, 10 layers | t = 0.95, top, liquid | 0.222, 1.135, 4.070 | 0.09 to 15.7 | 7.7 %; +4.4 % | not a result, broken |
+     Without a band edge the bubble keeps a closed, smooth and symmetric interface to t = 1.5 at N = 32. It is still NOT good enough: the volume grows from t = 1.1 to +4 % (limit
+     0.1 %), the sphericity error is 8 % (Basilisk +2.6 %, interFlow +2.1 % on the same mesh), and the range is at its limit. The cells outside 0.7 to 1.4 at
+     t = 1.5 are at the rim: 196 in the gas and 135 in the liquid of 415. One resolution, no order.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
