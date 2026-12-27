@@ -56,10 +56,12 @@ Description
 
     A LINE INTO A MINIMUM OF |psi|. If H_k is definite with the sign of P, the
     line runs into the critical point x* of P and gets there in thousands of
-    small steps. It is stopped at once if P has the same sign at x* and the
-    ellipsoid |P| <= |P(x)| around x* lies inside the cell: |P| falls along the
-    line, so the line cannot leave the ellipsoid, the cell or the sign of P.
-    The result is that of the full line (item 106).
+    small steps. Along the line every component of x - x* in the eigenvectors
+    of H_k falls to zero without a change of sign, so the line stays in the box
+    between x and x* along these vectors. It is stopped at once if this box
+    lies inside the cell and P has the same sign at x*: |P| falls along the
+    line, so it meets no interface. The result is that of the full line
+    (items 106 and 107).
 
     A cell has no point if its line meets a physical or cyclic patch, is
     trapped, or ends at a critical point of psi, or if the last cell has no
@@ -135,14 +137,17 @@ class gradientLineLocator
     labelList order_;
     scalarField size_;
 
-    //- The critical point of a definite quadratic with |P| > 0 there, inside
-    //  its cell: the largest |P| of an ellipsoid inside the cell; else 0
-    scalarField sink_;
+    //- A minimum of |P| > 0 inside its cell: the point and the eigenvectors
+    struct sink { point x; tensor e; };
+    List<sink> sinks_;
+    labelList sinkOf_;      // cell to sink, -1: none
 
     //- Counts of the last locate (global)
     label nBand_, nWithout_, nRounds_;
     labelList count_;
     scalar meanSteps_, meanLength_, maxLength_;
+    //- Steps of all lines, and minima of |psi| where a line is stopped
+    scalar allSteps_, nSinks_;
 
     //- The quadratics of psi, and the cell sizes
     void prepare(const volScalarField& psi);
@@ -150,8 +155,11 @@ class gradientLineLocator
     //- grad(P)/|grad(P)|^2 of the cell k at x. False: a critical point
     bool slope(const label k, const point& x, vector& dir) const;
 
-    //- Fill sink_
+    //- Fill sinks_ and sinkOf_
     void findSinks(const scalarField& psi);
+
+    //- The box between x* and x lies inside the cell k (y: x - x*, or 0)
+    bool boxInside(const label k, const sink& s, const vector& y) const;
 
     //- The next segment of the line. Returns ON_WAY or the reason to stop
     lineState nextSegment(const volScalarField& psi, tracer& t, const scalar maxLength) const;

@@ -65,7 +65,7 @@ Foam::gradientLineLocator::gradientLineLocator
     layers_(dict.getOrDefault<scalar>("layers", 1000)),
     nBand_(0), nWithout_(0), nRounds_(0),
     count_(nStates, Zero),
-    meanSteps_(0), meanLength_(0), maxLength_(0)
+    meanSteps_(0), meanLength_(0), maxLength_(0), allSteps_(0), nSinks_(0)
 {}
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
@@ -103,13 +103,11 @@ void Foam::gradientLineLocator::prepare(const volScalarField& psi)
 void Foam::gradientLineLocator::findSinks(const scalarField& psi)
 {
     const vectorField& C = mesh_.cellCentres();
-    const vectorField& Cf = mesh_.faceCentres();
-    const vectorField& Sf = mesh_.faceAreas();
-    const labelList& own = mesh_.faceOwner();
     const Vector<label>& sD = mesh_.solutionD();
-    sink_.setSize(C.size());
-    sink_ = 0;
-    forAll(sink_, k)
+    sinkOf_.setSize(C.size());
+    sinkOf_ = -1;
+    DynamicList<sink> found;
+    forAll(sinkOf_, k)
     {
         if (order_[k] < 2) { continue; }
         // A = sign(psi_k) H, positive definite (an empty direction is closed)
@@ -123,23 +121,56 @@ void Foam::gradientLineLocator::findSinks(const scalarField& psi)
         const scalar m2 = A.xx()*A.yy() - sqr(A.xy());
         const scalar m3 = det(A);
         if (!(A.xx() > 0 && m2 > 0 && m3 > 1e-12*pow3(a))) { continue; }
-        const symmTensor B(inv(A));
-        const vector d(-(B & (s*g_[k])));
+        const vector d(-(inv(A) & (s*g_[k])));
         const scalar P0 = s*psi[k] + 0.5*s*(g_[k] & d);     // |P| at x*
-        if (!(P0 > 1e-10*mag(psi[k]))) { continue; }
+        if (!(P0 > 1e-10*mag(psi[k])) || mag(d) > 2*size_[k]) { continue; }
 
-        // The ellipsoid P0 + y.A.y/2 = Q reaches sqrt(2 (Q - P0) n.B.n) along
-        // n: the largest Q for which it stays behind every face plane
-        scalar rise = GREAT;
-        for (const label f : mesh_.cells()[k])
+        sink q;
+        q.x = C[k] + d;
+        if (!boxInside(k, q, Zero)) { continue; }
+        const vector l(eigenValues(A));
+        q.e = eigenVectors(A, l);
+        // orthonormal vectors that give A again, or no stop in this cell
+        if
+        (
+            mag((q.e & q.e.T()) - tensor::I) > 1e-6
+         || mag(tensor(A) - (q.e.T() & (diagTensor(l.x(), l.y(), l.z()) & q.e)))
+          > 1e-6*a
+        )
         {
-            const vector n((own[f] == k ? 1 : -1)*Sf[f]/max(mag(Sf[f]), VSMALL));
-            const scalar gap = ((Cf[f] - C[k] - d) & n) - 1e-6*size_[k];
-            if (gap <= 0) { rise = 0; break; }
-            rise = min(rise, sqr(gap)/max(2*(n & (B & n)), VSMALL));
+            continue;
         }
-        if (rise > 0) { sink_[k] = P0 + rise; }
+        sinkOf_[k] = found.size();
+        found.append(q);
     }
+    sinks_.transfer(found);
+}
+
+
+bool Foam::gradientLineLocator::boxInside
+(
+    const label k,
+    const sink& s,
+    const vector& y
+) const
+{
+    // the largest n.x over the corners x* + sum_i {0 or 1} (y.e_i) e_i
+    vector b[3] = {Zero, Zero, Zero};
+    if (y != vector::zero)
+    {
+        b[0] = (y & s.e.x())*s.e.x();
+        b[1] = (y & s.e.y())*s.e.y();
+        b[2] = (y & s.e.z())*s.e.z();
+    }
+    for (const label f : mesh_.cells()[k])
+    {
+        const scalar o = mesh_.faceOwner()[f] == k ? 1 : -1;
+        const vector n(o*mesh_.faceAreas()[f]/max(mag(mesh_.faceAreas()[f]), VSMALL));
+        scalar r = (s.x - mesh_.faceCentres()[f]) & n;
+        for (const vector& v : b) { r += max(v & n, scalar(0)); }
+        if (r > -1e-6*size_[k]) { return false; }
+    }
+    return true;
 }
 
 
@@ -186,7 +217,11 @@ Foam::gradientLineLocator::lineState Foam::gradientLineLocator::nextSegment
         t.turn = mag(P);
     }
     // see "A line into a minimum of |psi|"
-    if (mag(P) < sink_[k] && P*psi[k] > 0) { return CRITICAL; }
+    const label q = sinkOf_[k];
+    if (q >= 0 && P*psi[k] > 0 && boxInside(k, sinks_[q], t.x - sinks_[q].x))
+    {
+        return CRITICAL;
+    }
     t.way = way;
     t.P = P;
 
@@ -295,9 +330,10 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
 
     // what goes back to the rank of the cell: cell, state, point, normal
     List<DynamicList<scalar>> answers(nProcs);
-    scalar sumSteps = 0, sumLength = 0, maxLen = 0;
+    scalar sumSteps = 0, sumLength = 0, maxLen = 0, allSteps = 0;
     auto finish = [&](const tracer& t, lineState st)
     {
+        allSteps += t.steps;
         point x(Zero);
         vector n(Zero);
         if (st == FOUND)
@@ -419,7 +455,10 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
     Pstream::listCombineReduce(count_, plusEqOp<label>());
     nBand_ = count_[FOUND];
     nWithout_ = sum(count_) - count_[FOUND] - count_[BEYOND];
-    reduce(sumSteps, sumOp<scalar>()); reduce(sumLength, sumOp<scalar>());
+    vector sums(sumSteps, sumLength, allSteps);
+    reduce(sums, sumOp<vector>());
+    sumSteps = sums.x(); sumLength = sums.y(); allSteps_ = sums.z();
+    nSinks_ = returnReduce(scalar(sinks_.size()), sumOp<scalar>());
     reduce(maxLen, maxOp<scalar>());
     meanSteps_ = sumSteps/max(nBand_, 1);
     meanLength_ = sumLength/max(nBand_, 1)/hMin;
@@ -436,7 +475,9 @@ void Foam::gradientLineLocator::report(Ostream& os) const
         << count_[TOO_LONG] + count_[ON_WAY] << " at the limit of the steps; "
         << count_[BEYOND] << " beyond the layers; length mean " << meanLength_
         << " h, largest " << maxLength_ << " h; " << meanSteps_
-        << " steps per line, " << nRounds_ << " rounds of the exchange";
+        << " steps per line, " << nRounds_ << " rounds of the exchange; "
+        << allSteps_ << " steps of all lines, " << nSinks_
+        << " minima of |psi| that stop a line";
 }
 
 // ************************************************************************* //

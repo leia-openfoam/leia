@@ -37,6 +37,10 @@ for n in 60 80; do
         echo "== the same on 4 ranks"
         (cd "$T" && srunN 4 leiaTestGradientLine -axes "$a" -parallel > log.p 2>&1; echo "rc=$?"; grep "cells with a point\|^line length\|^sum\|PASS\|FAIL" log.p)
     done
+    for r in 1 4; do
+        echo "== minimum of psi between cell centres, N = $n, $r rank(s)"; b=$(date +%s)
+        (cd "$T" && srunN $r leiaTestGradientLine -minimum -axes "(0.1 0.3 0.9)" -centre "(0.503 0.506 0.501)" $([ $r = 4 ] && echo -parallel) > log.m 2>&1; echo "rc=$? $(($(date +%s) - b)) s"; grep "cells with a point\|PASS\|FAIL" log.m)
+    done
     for v in 0.5 0.507; do for r in 1 4; do
         echo "== valley of |psi| at x = $v, N = $n, $r rank(s)"; b=$(date +%s)
         (cd "$T" && srunN $r leiaTestGradientLine -valley $v $([ $r = 4 ] && echo -parallel) > log.v 2>&1; echo "rc=$? $(($(date +%s) - b)) s"; grep "cells with a point\|PASS\|FAIL" log.v)

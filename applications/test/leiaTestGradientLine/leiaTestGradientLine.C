@@ -29,6 +29,10 @@ Description
     and psi has no zero. The test then returns 1 unless every cell is reported
     as a cell without a point (no line at the limit of the length).
 
+    With -minimum psi is 0.3 plus the quadratic of the ellipsoid: every line
+    runs into the one minimum of psi and psi has no zero. The same condition,
+    and the log gives the steps of all lines with the stop at the minimum.
+
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
@@ -42,11 +46,13 @@ int main(int argc, char *argv[])
     argList::addOption("axes", "vector", "half axes of the ellipsoid");
     argList::addOption("centre", "vector", "centre (default (0.5 0.5 0.5))");
     argList::addOption("valley", "scalar", "psi = 0.3 + |x - x0|, no interface");
+    argList::addBoolOption("minimum", "psi = 0.3 + quadratic, no interface");
     #include "setRootCase.H"
     #include "createTime.H"
     #include "createMesh.H"
 
     const bool valley = args.found("valley");
+    const bool minimum = args.found("minimum");
     const scalar x0 = args.getOrDefault<scalar>("valley", 0);
     const vector a(args.getOrDefault<vector>("axes", vector(0.2, 0.2, 0.2)));
     const point m(args.getOrDefault<vector>("centre", vector(0.5, 0.5, 0.5)));
@@ -56,7 +62,8 @@ int main(int argc, char *argv[])
     {
         if (valley) { return 0.3 + mag(x.x() - x0); }
         const vector d(x - m);
-        return 0.5*s*((q & vector(cmptMultiply(d, d))) - 1);
+        const scalar q2 = q & vector(cmptMultiply(d, d));
+        return minimum ? 0.3 + 0.5*s*q2 : 0.5*s*(q2 - 1);
     };
 
     // the reconstruction can look up a flux: no flow, so every patch face is data
@@ -92,7 +99,7 @@ int main(int argc, char *argv[])
     loc->report(Info);
     Info<< nl << endl;
 
-    if (valley)
+    if (valley || minimum)
     {
         const bool good =
             loc->nBand() == 0

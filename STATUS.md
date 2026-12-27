@@ -15630,3 +15630,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - GATE: CSV at tolerance 0 and all field files equal in their bytes against `leia-eff2`: oscillating uniform and adapted, small step and step of Basilisk, translating, and oscillating with `gradientLine`
      (uniform and adapted); then case A of the bubble at N = 32.
    - PREDICTION (wall clock): adapted with `gradientLine` -25 % or more, adapted with `interfaceCellQuadric` -10 to -15 %, uniform -5 %. FALSIFIED if the adapted `gradientLine` run gains less than 15 %.
+
+107. **The stop of a line at a minimum of |psi|, sharper: PRE-REGISTERED** (2026-12-27; replaces (b) of item 106).
+   - MEASURED with the replica of the search (case A of the bubble, N = 48, t = 2.20): the ellipsoid of item 106 (b) leaves every state as it is and makes the steps 4.9 times fewer, but the lines that end
+     in a minimum still take 91 % of the steps, 1080 for each line (before 5673). The ellipsoid is long in the flat direction of H and does not fit into the cell.
+   - DERIVED: along the line every component of x - x* in the eigenvectors of H falls to zero without a change of sign (also in the discrete steps, whose factor lies between 0 and 1 for the step
+     0.25 |g|/|H|). The line stays in the box between x and x* along the eigenvectors. The stop needs this box inside the cell, not the ellipsoid. Every line that the ellipsoid stops is stopped too.
+   - GATE: as item 106, and `leiaTestGradientLine -minimum` (one minimum of psi, no interface: no cell may get a point), serial and on 4 ranks; case A of the bubble at N = 32.
+   - PREDICTION: fewer than 100 steps for each line into a minimum in the state above. FALSIFIED if a state changes or the steps fall by less than a factor of 5 against item 106.
