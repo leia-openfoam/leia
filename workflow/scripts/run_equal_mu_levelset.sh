@@ -55,6 +55,11 @@ if [ -n "${P_FACE_COEFF:-}" ]; then  # item 76: the model of the family pressure
     foamDictionary -entry levelSet.pressureFaceCoefficient -set "{ type $P_FACE_COEFF; }" system/fvSolution > /dev/null
     echo "pressureFaceCoefficient: $(foamDictionary -entry levelSet.pressureFaceCoefficient.type -value system/fvSolution)"
 fi
+if [ -n "${ST_TYPE:-}" ]; then      # item 84: the surface tension model (constantCurvatureSurfaceTension: the force-balance oracle)
+    foamDictionary -entry levelSet.surfaceTensionForce.type -set "$ST_TYPE" system/fvSolution > /dev/null
+    foamDictionary -entry levelSet.surfaceTensionForce.curvature -set 2000 system/fvSolution > /dev/null
+    echo "surfaceTensionForce: $(foamDictionary -entry levelSet.surfaceTensionForce.type -value system/fvSolution)"
+fi
 if [ -n "${RAUF_SCHEME:-}" ]; then  # item 75: the interpolation of 1/A to the faces in the pressure equation
     foamDictionary -entry interpolationSchemes -set "{ default linear; interpolate((1|A(U))) $RAUF_SCHEME; interpolate(rAU) $RAUF_SCHEME; }" system/fvSchemes > /dev/null
     echo "interpolationSchemes: $(foamDictionary -entry interpolationSchemes -value system/fvSchemes | tr -s ' \n' ' ')"

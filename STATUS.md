@@ -14627,3 +14627,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      shape 0.97, centroid 0.26, largest volume error 0.92 of the default). FAILS as predicted. The disturbance follows the
      lattice (period 213 steps). AT STEP 20 the curvature error is that of the default (0.43 against 0.40 1/m) and maxMagUPrime is
      0.0098 against 0.0041 m/s: the mean density makes the disturbance here, not the curvature.
+84. **Where the disturbance of the translating droplet with the mean density comes from: PRE-REGISTERED** (2026-12-27).
+   - MEASURED (ve5TRANSb against hyTR): the kinetic energy of the disturbance is 1.4e-16 against 6.0e-15 J at step 20 and 2.0e-14
+     against 3.1e-13 J at step 159: 44 and 15 times, while maxMagUPrime is 2.4 and 1.7 times. The disturbance sits in heavy cells
+     with the mean density and in the light gas with the default. The mass residual of the two runs is equal within 1 %.
+   - ARMS, a diagnostic (the well-balanced gate): the translating droplet of P3 with a PRESCRIBED constant curvature
+     (`constantCurvatureSurfaceTension`, driver switch ST_TYPE), 160 steps, 8 ranks: kcD with the default face coefficient, kcM with
+     the mean density; no extension.
+   - READ-OUT at the steps 20, 106, 159: maxMagUPrime and the kinetic energy of the disturbance. If kcM is below 0.1 of hyTR, the
+     disturbance is an answer to the CURVATURE error, which the mean density passes to the heavy cells, and a better curvature
+     removes it. If kcM is within a factor of 2 of hyTR, the mean density makes it by itself in a moving frame (mass, momentum
+     or time derivative), and the model must change.
