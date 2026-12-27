@@ -16081,3 +16081,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (c) HOLDS: the correlation falls from 0.15 to 0.03 within 3 cells. WHERE: the largest velocity (7e-5 m/s at 50 ms) is in the cells at (6.5, 10.5, 6.5) h from the centre and the 23 cells symmetric to it, with a liquid fraction of 0.9 %
      beside cells with 60 to 75 %; the amplitude and the sign differ from cell to cell. So the growth is local, at places given by the position of the interface in the mesh. The displacement of the interface there is 2e-4 h.
    - SECOND SET OF SINGLE CHANGES: PRE-REGISTERED, `config/slAmr/statGrow{Sampler,CellHess,NoAddMass,FaceFoot}.yaml`, predictions in the headers.
+   - RESULT OF THE SECOND SET (MEASURED). Growth of the largest velocity from 10 to 20 ms and from 30 to 60 ms, in 1/s:
+     | arm | 10 to 20 ms | 30 to 60 ms | end |
+     |---|---|---|---|
+     | base | 148 | 179 | 4.2e-4 m/s at 60 ms |
+     | Sampler (no flux balance) | 72 | 124 | 1.5e-5 m/s at 60 ms |
+     | NoAddMass | 148 | 179 | equal to the base in the printed digits; the switch was read (`active false`, 1971 of 1975 rows differ in the last digits) |
+     | FaceFoot | 484 | - | DIVERGED at 52 ms |
+     | CellHess | 684 | - | DIVERGED at 29 ms |
+     Sampler: MY PREDICTION IS FALSIFIED (a factor of 2 or more; measured 1.4 from 30 to 60 ms). The flux balance makes the growth faster but does not cause it. CellHess: AS PREDICTED. NoAddMass: AS PREDICTED. No arm grows
+     slower than 30 1/s, so no single part of the final setup causes the instability. The growth is fastest where the curvature is taken from data off the interface, so the curvature remains the first suspect (HYPOTHESIS).
