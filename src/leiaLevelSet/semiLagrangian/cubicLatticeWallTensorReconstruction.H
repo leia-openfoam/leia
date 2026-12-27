@@ -44,6 +44,13 @@ Description
     Requires the direct corrector: advanceBoundary uses the interpolants of
     psi^n that update() built.
 
+    OUTER ITERATIONS. A solver that moves psi again from psi^n must set the
+    boundary state back to t^n as well (storeBoundaryState where it keeps psi^n,
+    restoreBoundaryState where it sets psi back). MEASURED 2026-12-28 (STATUS
+    11.49 item 118): without this the boundary values moved twice per step with
+    two outer iterations; at an outflow wall a cell-to-cell wave of size h formed
+    and travelled upstream to the droplet.
+
     Selected with `reconstruction cubicLatticeWallTensor`.
 
 SourceFiles
@@ -197,6 +204,10 @@ public:
         const scalar dt,
         volScalarField& psi
     ) override;
+
+    //- Keep / set back the boundary state (registry fields wallTensorState<k>Old).
+    virtual void storeBoundaryState() override;
+    virtual void restoreBoundaryState() override;
 };
 
 } // End namespace Foam

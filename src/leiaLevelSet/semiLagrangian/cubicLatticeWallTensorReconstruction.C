@@ -765,4 +765,45 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
     }
 }
 
+
+// The two levels are fields of the mesh registry (as the state itself): an object
+// that is constructed after a change of the mesh finds them, and the mesh maps them.
+void Foam::cubicLatticeWallTensorReconstruction::storeBoundaryState()
+{
+    for (label k = 1; k <= 8; ++k)
+    {
+        const word name(k < 8 ? "wallTensorState" + Foam::name(k) : word("wallTensorStateH"));
+        const volScalarField* now = mesh_.findObject<volScalarField>(name);
+        volScalarField* old = mesh_.getObjectPtr<volScalarField>(name + "Old");
+        if (!old)
+        {
+            old = new volScalarField
+            (
+                IOobject(name + "Old", mesh_.time().timeName(), mesh_,
+                         IOobject::NO_READ, IOobject::NO_WRITE,
+                         IOobject::REGISTER),
+                mesh_, dimensionedScalar(dimLength, 0),
+                calculatedFvPatchScalarField::typeName
+            );
+            old->store();
+        }
+        // no state yet (first step): the size zero makes update() set the state
+        // from the boundary data again
+        if (now) { old->primitiveFieldRef() = now->primitiveField(); }
+        else { old->primitiveFieldRef() = Zero; }
+    }
+}
+
+
+void Foam::cubicLatticeWallTensorReconstruction::restoreBoundaryState()
+{
+    for (label k = 1; k <= 8; ++k)
+    {
+        const word name(k < 8 ? "wallTensorState" + Foam::name(k) : word("wallTensorStateH"));
+        volScalarField* now = mesh_.getObjectPtr<volScalarField>(name);
+        const volScalarField* old = mesh_.findObject<volScalarField>(name + "Old");
+        if (now && old) { now->primitiveFieldRef() = old->primitiveField(); }
+    }
+}
+
 // ************************************************************************* //

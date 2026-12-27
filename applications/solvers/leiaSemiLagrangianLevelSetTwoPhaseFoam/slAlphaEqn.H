@@ -95,6 +95,7 @@
             // Snapshot psi^n BEFORE the in-place advection: later outer passes
             // (psiOuterCorrectors) re-advect from this level.
             psiN == psi;
+            slAdv->storeOldLevel();
 
             if (Foam::getEnv("SL_FREEZE_INTERFACE").empty())
             {
@@ -158,6 +159,7 @@
             // extrapolation, arrival-centred foot with the actual iterate.
             slVelExt->newLevelSet(psi);   // the flux and alphaf belong to it
             psi == psiN;
+            slAdv->restoreOldLevel();
 
             if (Foam::getEnv("SL_FREEZE_INTERFACE").empty())
             {

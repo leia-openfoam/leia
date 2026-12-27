@@ -11,6 +11,8 @@ FoamFile
 
 // Level set: signed distance, negative inside the droplet. leiaSetFields
 // overwrites the internal field; the boundary conditions are what matter here.
+// PSI_BOUNDARY (default zeroGradient) selects them; rigidMotionProfile gives the exact
+// translated profile, the datum of the inflow (STATUS 11.49 item 118).
 
 dimensions      [0 1 0 0 0 0 0];
 
@@ -20,15 +22,18 @@ boundaryField
 {
     left
     {
-        type            zeroGradient;
+        type            @!PSI_BOUNDARY!@;
+        velocity        (@!TRANSLATION_SPEED!@ 0 0);   // read by rigidMotionProfile only
     }
     right
     {
-        type            zeroGradient;
+        type            @!PSI_BOUNDARY!@;
+        velocity        (@!TRANSLATION_SPEED!@ 0 0);   // read by rigidMotionProfile only
     }
     "(front|back|bottom|top)"
     {
-        type            zeroGradient;
+        type            @!PSI_BOUNDARY!@;
+        velocity        (@!TRANSLATION_SPEED!@ 0 0);   // read by rigidMotionProfile only
     }
 }
 

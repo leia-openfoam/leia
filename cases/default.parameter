@@ -1444,3 +1444,8 @@ IF_DDT_SCHEME         CrankNicolson 0.9;
 IF_DIV_SCHEME         limitedLinearV 1;
 IF_OUTER_CORRECTORS   3;
 IF_CORRECTORS         3;
+
+// Boundary condition of psi in translatingDroplet3D (2026-12-28, STATUS 11.49 item 118): zeroGradient (inert) |
+// rigidMotionProfile (the exact translated profile). Problem data, not a method setting: psi needs a value where the
+// flow enters. Without one the wall value is kept, and the error of the inflow reaches the rear of the droplet.
+PSI_BOUNDARY zeroGradient;

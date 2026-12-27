@@ -440,6 +440,15 @@ public:
         )
         {}
 
+        //- Keep the boundary state of the present time level (psi^n). A solver
+        //  that moves psi again from psi^n in every outer iteration calls this
+        //  where it keeps psi^n. Default: no-op (no boundary state).
+        virtual void storeBoundaryState() {}
+
+        //- Set the boundary state back to the level of storeBoundaryState().
+        //  Called where the solver sets psi back to psi^n. Default: no-op.
+        virtual void restoreBoundaryState() {}
+
         //- Fill kappa (1/length) with the interface mean curvature
         //  kappa = div(grad psi / |grad psi|) evaluated SYMBOLICALLY from the
         //  reconstruction's fit gradient and Hessian (no FVM operators), constant-

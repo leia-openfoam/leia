@@ -212,6 +212,13 @@ public:
         //- Current time-step fraction of the selected scheme.
         scalar dtScale() const { return scheme_->dtScale(); }
 
+        //- The values at boundary points that the transport reconstruction moves
+        //  with psi: keep the level of psi^n, and set it back where the caller
+        //  sets psi back to psi^n (outer iterations). MEASURED 2026-12-28: without
+        //  this the wall values moved twice per step with two outer iterations.
+        void storeOldLevel() { recon_->storeBoundaryState(); }
+        void restoreOldLevel() { recon_->restoreBoundaryState(); }
+
         void advect
         (
             volScalarField& psi,

@@ -16259,7 +16259,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      growth at rest and not every growth. The linear analysis off the mesh centre does not predict it (13 to 16 1/s). OPEN.
    - THE PRE-PRINT, DRAFT OF VERSION 4 (2026-12-28; supervisor: "update the preprint that we have now"): 25 pages. New: the droplet tables of item 91, the droplet at rest over 100 ms with and without the common fit, the linear analysis, the rising bubble case A
      with its volume error (item 90). Two draft notes in red state what is not final; `\draftnotesfalse` removes them. The font is 10 pt (before 11 pt) to keep the limit of 25 pages. The series of the figure: `data/tables/rest_velocity.csv`, script `workflow/scripts/make_sl_amr_rest_figure.py`.
-   - **THE COMMON FIT FAILS FOR THE TRANSLATING DROPLET AT 32 ms** (MEASURED, `fctTransLongN80`): largest error velocity 1.7e-4 m/s at 30 ms, 1.3e-3, 1.5e-2, 1.4e-1, 9.0e-1 at 32, 34, 36, 38 ms. The slow growth (about 120 1/s) becomes a fast one (about 1200 1/s) at 30 ms.
+   - **THE COMMON FIT FAILS FOR THE TRANSLATING DROPLET AT 32 ms** (MEASURED, `fctTransLongN80`; the cause is a defect of the wall values, not the common fit, item 118): largest error velocity 1.7e-4 m/s at 30 ms, 1.3e-3, 1.5e-2, 1.4e-1, 9.0e-1 at 32, 34, 36, 38 ms. The slow growth (about 120 1/s) becomes a fast one (about 1200 1/s) at 30 ms.
      The droplet is 1.5 mm from the walls. The counters of the solver do not change before 33 ms: every fit has degree 2, no support cell loses its point, no curvature falls back to the parent. So the onset is not a failure of the search or of the fit.
      The control without the common fit over the same time is new: `fcTransLongN80Control` (job 59940022), prediction in its header.
    - THE PRE-PRINT DRAFT REVISED WITH THE WRITING RULES (2026-12-28): 11 pt again, limit 35 pages (supervisor), 30 pages now. Corrected: symbols used twice, the sign of the energy statement (the power of the force is the DECREASE of the surface energy), one name (common fit).
+
+118. **THE WALL VALUES OF PSI MOVED TWICE PER STEP: THE CAUSE OF THE FAILURE OF THE TRANSLATING DROPLET** (2026-12-28).
+   - CORRECTED: item 117 calls this a failure of the common fit. That is wrong. The control without the common fit has the same error at the outflow wall, equal to two digits at 2 and 4 ms.
+   - MECHANISM (read in the code, confirmed with a 1D model). The solver sets psi back to psi^n in every outer iteration. The reconstruction `cubicLatticeWallTensor` keeps psi at the wall points as its own unknowns, and nothing set
+     them back. With two outer iterations they moved twice per step. Item 43 found this on 2026-12-18 and measured it on the oscillating droplet only, where it has no effect. It was not corrected, and the translating case was not checked.
+   - MEASURED (`fctTransLongN80`, N = 80): the error of psi in the last three cells before the outflow is 7.1e-2, -3.6e-1, 1.1 h at 2 ms and 4.8e-1, -1.0, 1.4 h at 4 ms. The 1D model with two outer iterations gives 7.0e-2, -3.5e-1, 1.1 h and
+     4.8e-1, -1.0, 1.4 h. With one outer iteration it gives 1e-12 h (`wall1d2.py`).
+   - WHY THE DROPLET FAILS AT 30 ms (DERIVED): a wave of two cells in the central scheme travels upstream with the speed U, and the droplet travels downstream with U. The gap of 47 cells closes in 35 ms, the front of the wave is earlier.
+     MEASURED: the wave has the size 4e-2 h at cell 70 at 10 ms, at cell 64 at 20 ms, at cell 58 at 28 ms; the front of the droplet is at cell 53 at 30 ms.
+   - CORRECTION: `slReconstruction` has `storeBoundaryState` and `restoreBoundaryState` (empty by default), `slAdvection` calls them, the solver calls them where it keeps psi^n and where it sets psi back.
+   - SECOND ERROR, THE INFLOW: the case gives psi no value where the flow enters (`zeroGradient`), and the wall value is kept. The error of this reaches the rear of the droplet: 5e-3 h at 20 ms (MEASURED, band of 3 cells), 3e-3 h in the 1D
+     model at the interface. New token `PSI_BOUNDARY` (`zeroGradient` inert, `rigidMotionProfile` the exact translated profile). It is problem data.
+   - CONSEQUENCE: every coupled run with this reconstruction, more than one outer iteration and a flow through the boundary is VOID: the translating droplet of items 91 to 117 and of the pre-print. They run again. The droplet at rest and
+     the oscillating droplet have closed walls; the check is `bvOsc10N80`. The rising bubble has no-slip walls; the check is `omBubbleAN48Control`.
+   - ARMS, pre-registered in the headers: `bvTrans*` (correction, inflow data, control, N = 60, 80, 104), `om*` (one method for every case: common fit and `gradientLine` for the droplets and the bubble).
+   - **ENERGY BUDGET OF THE OSCILLATING DROPLET** (MEASURED, `oscillation_energy_budget.py`; rates in 1/s relative to the kinetic energy at its maxima, mean over five half periods, 10 %, N = 80 | 104):
+     decay without the common fit 5.9 | 5.2, with it 7.5 | 6.9. The viscous work gives 5.2 | 5.3 without and 5.2 | 5.3 with the fit (Lamb 5.0). The rest (convection with upwind, time scheme) gives 1.9 | 1.3 and 1.8 | 1.2. So the capillary force,
+     the remainder of the decay, FEEDS 1.2 | 1.4 without the common fit and takes 0.5 | 0.4 with it. At 5 %, N = 80: decay 4.7 and 6.8, viscous 5.2 and 5.2, rest 1.1 and 1.0.
+     The agreement of the setup without the common fit with Lamb is a cancellation of two errors.
