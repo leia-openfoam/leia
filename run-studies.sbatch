@@ -30,6 +30,7 @@ set -o pipefail   # NOTE: no `set -u` -- OpenFOAM etc/bashrc reads WM_PROJECT_DI
 cd "${SLURM_SUBMIT_DIR:?run-studies.sbatch: submit it with sbatch from the clone root}" || exit 1
 [ -f etc/leia-env.sh ] || { echo "run-studies.sbatch: $PWD is not a leia clone (no etc/leia-env.sh)" >&2; exit 1; }
 module purge
+module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core   # off the default path since 2026-12
 module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_mtl=^ofi,psm2
 source "$HOME/OpenFOAM/OpenFOAM-v2606/etc/bashrc"

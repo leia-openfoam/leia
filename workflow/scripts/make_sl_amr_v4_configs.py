@@ -64,6 +64,19 @@ def main():
                 v3.write(name, case, SOLVER, np_, "parallel", axes, HEAD, runtime=runtime,
                          setfields="-alphaName alpha.water")
                 names.append(name)
+    # The smoke on 4 ranks (about 30 steps) and the two cases of the profile (about 200 steps, 16 ranks).
+    short = "NOT a result of the pre-print: %s. Read-out: COMPLETED, step count, finite metrics."
+    for tag, mesh, n, np_, t_end, why in (
+            ("Osc10", "Amr", 60, 4, "3.3e-4", "smoke on 4 ranks"), ("Trans", "Amr", 60, 4, "3.3e-4", "smoke on 4 ranks"),
+            ("Stat", "Uni", 60, 4, "3.3e-4", "smoke on 4 ranks"),
+            ("Osc10", "Uni", 80, 16, "1.42e-3", "the profile of STATUS 11.49 item 91"),
+            ("Osc10", "Amr", 80, 16, "1.42e-3", "the profile of STATUS 11.49 item 91")):
+        case, problem = CASES[tag]
+        axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=(mesh == "Amr"))
+        axes.update(FINAL, END_TIME=t_end, WRITE_INTERVAL=t_end)
+        name = f"ppv4{'Smoke' if np_ == 4 else 'Prof'}{tag}{mesh}N{n}"
+        v3.write(name, case, SOLVER, np_, "parallel", axes, short % why, runtime=30, setfields="-alphaName alpha.water")
+        names.append(name)
     print(" ".join(names))
 
 

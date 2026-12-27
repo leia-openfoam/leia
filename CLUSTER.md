@@ -50,6 +50,9 @@ git-ignored — rebuild it locally in seconds with `make docs`. So slides are
 - **Filesystems:** `$HOME` (=/home/tm83tomy) and `/work/home/tm83tomy` share a
   268 G quota (lots free); `/work/scratch/tm83tomy` has ~40 T for run output;
   the group tree is `/work/groups/da_mma_b`.
+- **Module tree (2026-12-27):** the cluster's default module path moved to `spmodules_2026_02`, which has no `gcc/11.5.0-z7mc` and no
+  `openmpi/4.1.8-6xzv`. OpenFOAM-v2606 is linked to the tree of 2026-01, which is still installed: every preamble runs `module use
+  /shared/spmodules_2026_01/linux-rhel9-x86_64/Core` before `module load`. Without it the build takes `/usr/bin/mpicc` with a warning only.
 - **Toolchain modules:** `gcc/11.5.0-z7mc` (also 13.4.0, 14.3.0),
   `openmpi/4.1.8-6xzv`. `cmake 4.2`, `flex 2.6.4`, `bison 3.7.4`, `git 2.52`.
 - **Login `.bashrc` noise:** it tries to `module load gcc/11.4.1 python/3.11.9`
@@ -102,7 +105,7 @@ mv OpenFOAM-v2512/modules/OpenQBMM OpenFOAM-v2512/OpenQBMM.disabled   # see gotc
 sbatch build-of2512-rebuild.sbatch   # -A special00004, -c 48, --mem-per-cpu=3600
 ```
 
-The job does: `module purge; module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv`,
+The job does: `module purge; module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core; module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv`,
 `source etc/bashrc`, then `./Allwmake -j 48 -s -l`. Result (verified 2026-07-27):
 **270 apps, 128 libs, `foamInstallationTest` = "Critical systems ok".**
 
@@ -537,7 +540,7 @@ share binaries. The repository sources the file itself where it launches OpenFOA
 dir to the account default); the helper corrects it before any command runs.
 
 ```bash
-module purge; module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv
+module purge; module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core; module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv
 source $HOME/OpenFOAM/OpenFOAM-v2606/etc/bashrc
 . ./etc/leia-env.sh                      # in the clone; AFTER the line above
 ./Allwmake                               # installs into <clone>/platforms/

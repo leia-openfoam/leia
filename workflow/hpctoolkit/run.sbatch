@@ -19,6 +19,8 @@
 #      >1: the launcher of profiles/slurm and the option -parallel
 # Add --constraint=<feature> to keep compared runs on one node type: the partition `mem`,
 # which 12000 MB per CPU selects, has two (features m01 and m02).
+# SOLVER, ROOT, END0  the solver, the folder of the copies and a field that the prepared 0/ must hold;
+#      the defaults are those of the ghost-cell profile (2026-11-13)
 # HPC  1: the solver runs under hpcrun (-e REALTIME@5000, one sample per 5 ms of wall clock
 #         per thread), then hpcstruct and hpcprof run in this job; 0: the plain solver
 #
@@ -28,29 +30,31 @@ cd "${SLURM_SUBMIT_DIR:?submit with sbatch from the clone root}" || exit 1
 REPO=$PWD
 : "${SRC:?}" "${RUN:?}" "${NP:?}" "${HPC:?}"
 module purge
+module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core   # off the default path since 2026-12
 module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_mtl=^ofi,psm2
 source "$HOME/OpenFOAM/OpenFOAM-v2606/etc/bashrc"
 . "$PWD/etc/leia-env.sh" || exit 1
 export PATH="$HOME/.local/bin:$PATH"
 HPCTK=$HOME/hpctoolkit/bin
-SOLVER=leiaSemiLagrangeLevelSetFoam
-OUT=studies/ghostCellProfileRuns/$RUN
+SOLVER=${SOLVER:-leiaSemiLagrangeLevelSetFoam}
+ROOT=${ROOT:-studies/ghostCellProfileRuns}; END0=${END0:-psiEnd}
+OUT=$ROOT/$RUN
 
 [ -e "$OUT" ] && { echo "refuse: $OUT exists" >&2; exit 1; }
 [ -f "$SRC/.leia_preprocessed" ] || { echo "refuse: $SRC is not prepared" >&2; exit 1; }
 if [ -e "$SRC/$SOLVER.csv" ] || [ -e "$SRC/log.$SOLVER" ]; then
     echo "refuse: $SRC was solved; its 0/ is not the initial state" >&2; exit 1
 fi
-mkdir -p studies/ghostCellProfileRuns
+mkdir -p "$ROOT"
 cp -r "$SRC" "$OUT" || exit 1
 cd "$OUT" || exit 1
 
-PAR=""; LAUNCH=""; END=0/psiEnd
+PAR=""; LAUNCH=""; END=0/$END0
 if [ "$NP" -gt 1 ]; then
     PAR="-parallel"
     LAUNCH="srun --ntasks=$NP --overlap --cpu-bind=none --kill-on-bad-exit=1"
-    END=processor0/0/psiEnd
+    END=processor0/0/$END0
 fi
 [ -f "$END" ] || { echo "refuse: $END is missing" >&2; exit 1; }
 PRE=""
