@@ -14995,6 +14995,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      other parts: interpolatedCellCoefficient; ADDED_MASS_MOMENTUM false; GEOMETRY_FIT none; linearUpwind; PROFILE signedDistance. An arm names the source if the
      L2 error at t = 1.1 stays below 0.4. If none does, the transport of psi itself fails on a deforming bubble at this resolution. Then the same
      run at N = 64 to t = 1.5 decides if it is a question of resolution.
+   - RESULT OF THE DIAGNOSTIC ARMS (MEASURED 2026-12-27; L2 error of |grad psi| in the band at t = 0.6, 0.8, 1.1; `slls` 0.108, 0.358, 1.340):
+     | arm | 0.6 | 0.8 | 1.1 | volume error at 1.1 |
+     |---|---|---|---|---|
+     | sigma = 0 | 0.109 | 0.354 | 1.540 | +0.7 % |
+     | no velocity extension | 1.016 | 1.661 | 2.713 | +16.8 % |
+     | cellPoint and normalSpeed | 0.107 | 0.374 | 1.583 | +4.3 % |
+     | no geometry fit | 0.108 | 0.358 | 1.327 | +0.8 % |
+     | interpolatedCellCoefficient | 0.115 | 0.397 | 2.131 | +1.3 % |
+     | no added-mass momentum | 0.109 | 0.307 | 1.681 | +1.5 % |
+     | signed distance at the start (starts at 0.008, not 0.11) | 0.058 | 0.138 | 0.566 | +0.1 % |
+     H2 IS FALSIFIED: without surface tension the failure is the same, so it is kinematic, not a feedback of the curvature. No arm of H1 and H3 names the
+     source: without the extension it is worse and earlier. The transport of psi itself fails.
+   - H4, PRE-REGISTERED: the cells WITHOUT a closest point keep their own velocity (`closestPointTrace::extend`). The iteration for the closest point
+     converges only within about one local radius of curvature, so the bubble core and the liquid next to the sharp rim have no point (2600 cells at t = 0,
+     5200 at t = 1.8, A). They move relative to the interface: the core rises with 0.9, the top with 0.37, so their psi arrives at the top after about
+     R/(0.9 - 0.37) = 0.5. Then the failure depends on the time and on the geometry, NOT on h. TESTS without new code, case B: (a) VE_TRACE_LAYERS 3 and 5
+     at N = 32: PREDICTION: the L2 error passes 0.3 earlier than `slls` (t = 0.77), and earlier with 3 than with 5. FALSIFIED if it is not earlier with 3.
+     (b) `slls` at N = 64 to t = 1.2: PREDICTION: it passes 0.3 before t = 0.95. FALSIFIED if it stays below 0.3 until 1.2: then it is a question of resolution.
+     (c) the fields of psi every 0.1: the place where |grad psi| leaves 0.7 to 1.3 first, core and top or rim, against the cells without a point.
    - KNOWN OFFSET of the start state at N = 64: `leiaSetFields` gives SLLS and interFlow 0.36 % less gas than the exact sphere, Basilisk has 0.29 % less;
      the sphericity of the exact sphere reads 1.0026 on the first and 0.9997 on the second. The shape is read with this offset in mind.
 91. **The droplets of the pre-print, version 4, and a profile of the oscillating droplet: PRE-REGISTERED 2026-12-27** (supervisor: "yes,
