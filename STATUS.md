@@ -14910,6 +14910,55 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      flux-balance fit works (128 to 504 corrected points), but not every curvature comes from the interface-point Hessian: 116 of 124
      at N = 64, 168 of 196 at N = 100, 352 of 388 at N = 200 (oscillating droplet, R/h = 6.4, 10, 20). In 3D it is 6960 of 6960. The
      fallback is the form that grows with the extension (item 79), so FS1 DOES NOT GO TO THE 2D GATE before the cause is found.
+90. **The rising bubble, SLLS against Basilisk and interFlow: PRE-REGISTERED** (2026-12-27; supervisor: "We also need a rising bubble case and
+   direct comparison as I described with Basilisk and interFlow"; roadmap step R3). No solver has run on this case before this entry.
+   - THE CASE (Hysing et al. 2009, extended to 3D). Box 1 x 2 x 1, sphere D = 0.5 at height 0.5, at rest at t = 0, g = 0.98 along the long
+     side, liquid rho 1000, mu 10. CASE A (test case 1): gas rho 100, mu 1, sigma 24.5, Eo 10, no-slip on all walls, T = 3. CASE B (test case 2):
+     gas rho 1, mu 0.1, sigma 1.96, Eo 125, slip side walls, no-slip bottom and top, T = 3.5. Re = 35 in both. A is primary; B is second.
+     The 2D cases 1 and 2 are prepared (`config/risingBubble/case{1,2}_2D*.yaml`) and wait for item 89 (the curvature in 2D).
+   - REFERENCES, downloaded by `workflow/scripts/rising_bubble/fetch_reference.sh`, checked by sha256, NOT in git (no licence to redistribute).
+     A: Turek, Mierka, Baeumler 2017 (doi 10.17877/DE290R-18310), Table 2, finest level: t = 1: velocity 0.35709, rise 0.27583, sphericity 0.97418,
+     height/D 0.78708, width/D 1.10608; t = 3: 0.34876, 0.97266, 0.95925, 0.73368, 1.15776. The curves of DROPS and NaSt3DGPF (Adelsberger et al. 2014).
+     The uncertainty of the reference u_ref = |Turek - NaSt3DGPF| at t = 3: velocity 0.3 %, rise 0.5 %, sphericity 0.05 %, sizes 0.4 %.
+     B: the published interFlow, interIsoFoam and interFoam runs of L. Gamet, N = 20 to 320 (OpenFOAM v1812). The three solvers at N = 320 agree
+     within 0.8 % in the velocity and 1.6 % in the sphericity until t = 1.5; at t = 3.5 their sphericities are 0.70, 0.55 and 0.58, so the skirt has NO
+     converged reference: velocity and centroid of B are read for all t, shape only until t = 1.5. The curves of B have a bias in favour of interFlow.
+   - ONE METHOD FOR SLLS: the final setup of item 87, as FS1 (`config/risingBubble/caseA3D.yaml`, `caseB3D.yaml`); only problem data differ.
+     Time step: the law of the droplets, 0.32847 sqrt((rho1 + rho2) h^3/(4 pi sigma)): A 1.21e-3 at N = 64 and 4.29e-4 at N = 128; B 4.09e-3 and 1.45e-3.
+     Meshes: uniform cubes, N = 64 and 128 across the box (R/h = 16 and 32; 0.52 and 4.19 million cells). Two rungs give a ratio of errors,
+     not an order. N = 96 is not possible for `multigrid3D` of Basilisk with 16 ranks. Ranks: 16 for every solver (2 x 4 x 2 blocks; a box
+     1 x 2 x 1 takes 2, 16 or 128 ranks in Basilisk), one NUMA node, one rank per core. The droplets of item 88 use 8 ranks in a cubic box.
+   - ARMS (`run_bubble.sh`). `slls`: the method. `ifhf`: interFlow, plicRDF and height function, momentum schemes, outer loop and pressure loop
+     of the published runs, the time step of SLLS: THE COMPARISON ARM. `bas`: Basilisk centered.h, two-phase.h, tension.h, reduced.h
+     (gravity as an interface force, the counterpart of p_rgh), TOLERANCE 1e-4, its own time step, FILTERED in case 2 as in its own test
+     rising.c. `basc` (case B): with conserving.h. Diagnostics, never a method: `sllslu` (SLLS with linearUpwind momentum convection), `ifhfm`
+     (interFlow with our momentum schemes), `basb` (gravity as a body force), `bast` (TOLERANCE 1e-6), `basd` (the time step of SLLS).
+   - METRICS. One script for the fields of all solvers (`bubble_metrics.py`, every 0.1): volume, centroid, rise velocity (mean of u over the gas),
+     area from height-function normals, sphericity, the three sizes, max |u|. Self-test on exact ellipsoids: sphericity within 4.4e-4 at N = 64,
+     2.5e-4 at N = 128, sizes within 0.03 h, volume within 6e-7. Rise velocity and centroid also at every step from each solver.
+   - READING "COMPARABLE OR BETTER", case A, N = 128: e(q) = |q - reference| for the five numbers of the table at t = 1 and t = 3. SLLS PASSES a
+     number if e is at most 1.05 times the smaller e of `bas` and `ifhf`, or at most u_ref. PASS OF THE CASE: all ten numbers pass, the volume
+     changes by less than 0.1 %, and e of the velocity falls from N = 64 to N = 128. Case B: the same rule for the velocity and the centroid at t = 1,
+     1.5, 3 and 3.5 and for the sphericity at t = 1 and 1.5, u_ref = the spread of interFlow and interIsoFoam at N = 320, reference = their mean.
+   - GATES BEFORE THE COMPARISON. G0: the fix below is byte-identical on a droplet (fvOSC, 40 steps). G1: every patch of `0.org` exists in the mesh.
+     G2: flat interface at rest with gravity, sigma = 0, 4 ranks, 20 steps: max |u| below 1e-6. G3: the bubble without gravity, A and B, N = 64,
+     t = 0.2: the gas has the HIGHER pressure, the jump is 4 sigma/D (196 and 15.68) within 1 %, max |u| below 1e-3 of the rise velocity (3.5e-4);
+     the same number is reported for the two other solvers. G4: the velocity at t = 0.02 is the one of DROPS (A 0.02294, B 0.0303) within 2 %: it
+     tests gravity, added mass and the density ratio before any viscosity or shape enters. G5: the published case of B at N = 40, unchanged except
+     for the OpenFOAM version, returns the published interFlow velocity and centroid within 0.5 % and its sphericity within 1 %.
+   - DEFECT FOUND BY READING THE CODE (step 2). `rhoLENTEqn.H` clipped the density of the auxiliary mass equation to [rho2, rho1]. For a bubble
+     rho1 < rho2, and min(max(rho, rho2), rho1) is rho1 in EVERY cell. The bounds are now the smaller and the larger density. All droplet results
+     have rho1 > rho2 and are not affected. meanDensity, addedMassMomentum, the face densities and the phase indicator have no such asymmetry (read).
+   - PREDICTIONS. P1: SLLS is too slow, because first-order upwind momentum convection has the viscosity |u| h/2, 27 % of nu in the liquid at N = 64
+     and 14 % at N = 128: velocity at t = 3 of case A 2 to 8 % low at N = 64, and the error falls by a factor 1.6 to 2.4 at N = 128. P1 would FAIL the
+     case for the velocity. P2: `sllslu` has at most half of that error; if not, upwind is not the cause (FALSIFIED). P3: `bas` within 1 % for velocity and
+     rise at N = 128. P4: `ifhf` within 1 % at N = 128, and `ifhfm` has the error of SLLS within a factor 1.5. P5: SLLS keeps the volume
+     within 0.1 %, not exactly; the other two within 1e-6 and 1e-3.
+   - WHAT COULD BE WRONG. (1) Two rungs. (2) The initial pressure of SLLS contains surface tension but no gravity: a kick in step 1, seen by G4.
+     (3) The time step differs between Basilisk and the others: arm `basd`. (4) interFlow has numerics of its authors, SLLS ours: arm `ifhfm`.
+     (5) The mean velocity over the gas weights with alpha, the finite-element references with a sharp domain. (6) The reference curves of A
+     differ by more than the errors we want to resolve in the rise (DROPS 0.9710, NaSt3DGPF 0.9664, Turek 0.9727 at t = 3).
+   - COST is recorded (wall clock of the mpirun, CPU hours, steps, ranks, load) and not optimised.
 91. **The droplets of the pre-print, version 4, and a profile of the oscillating droplet: PRE-REGISTERED 2026-12-27** (supervisor: "yes,
    start the droplet runs and rewrite the droplet part"; "investigate performance bottlenecks with HPCToolkit on the oscillating
    droplet case and report"). 21 droplet studies and 2 static curvature studies, `config/slAmr/ppv4*.yaml`, written by

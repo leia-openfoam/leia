@@ -20,7 +20,7 @@ Update it in the commit that closes a step.
 |---|---|---|---|---|
 | R1 | Default of `addedMassMomentum`; tokens for the final setup; 2D form of the curvature class and of the flux-balance fit | main session | smoke on 4 ranks, 2D and 3D | started |
 | R2 | Droplet comparison: stationary, translating, oscillating at 5 and 10 % (item 88) | comparison agent | every solver gives a physically correct run; errors and cost in one table | started |
-| R3 | Rising bubble: benchmark, case for the three solvers, hydrostatic and stationary checks, comparison (item 90) | bubble agent | the curves of the published benchmark are met | started |
+| R3 | Rising bubble: benchmark, case for the three solvers, hydrostatic and stationary checks, comparison (item 90) | bubble agent | the curves of the published benchmark are met | pre-registered (item 90), smoke runs next |
 | R4 | The extension in the kinematic solver, advection regression set | main session | needed by the kinematic arms of the gates | open |
 | R5 | Method gate 2D, then 3D, on Lichtenberg | main session | R1, R4 | open |
 | R6 | The final setup becomes the default (METHOD.md) | supervisor | R2, R3, R5 | open |
