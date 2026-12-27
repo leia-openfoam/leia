@@ -57,7 +57,8 @@ Foam::fluxBalanceTraceSampler::fluxBalanceTraceSampler
     cellPointTraceSampler(mesh, dict),
     fluxName_(dict.getOrDefault<word>("flux", "phi")),
     fractionName_(dict.getOrDefault<word>("faceFraction", "alphaf")),
-    levelSetName_(dict.getOrDefault<word>("levelSet", "psi"))
+    levelSetName_(dict.getOrDefault<word>("levelSet", "psi")),
+    reach_(dict.getOrDefault<scalar>("reach", 2))
 {}
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
@@ -171,7 +172,7 @@ void Foam::fluxBalanceTraceSampler::sample
     cellPointTraceSampler::sample(U, mask, points, values, found);
     cutCells();
 
-    const scalar rho = 2.0/gMax(mesh_.deltaCoeffs().primitiveField());
+    const scalar rho = reach_/gMax(mesh_.deltaCoeffs().primitiveField());
 
     // the cut cells in boxes of the size of the reach
     typedef FixedList<label, 3> box;

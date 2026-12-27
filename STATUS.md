@@ -14768,3 +14768,6 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      104, 10.5 ms). READ-OUT: T1 to T5; the capillary work within 1 1/s of zero in EACH half period; total rate within 1 1/s of the
      reference 5.4 + convective work; the ladder as in item 83.
      OWED: the reach of the fit (2 cells) must not matter: a run with 3 cells (needs one dictionary entry).
+   - ARM fbR3, PRE-REGISTERED (the owed check): fbOSC5 to 6.6 ms with `reach 3` (new dictionary entry, default 2, the same expression;
+     tree `leia-amr-ve9`, 8 ranks). PASS if the capillary work of the first half period differs from fbOSC5 (-0.33) by less than 0.5 1/s
+     and the second peak by less than 0.5 %. Else the reach is a parameter and needs a derivation.

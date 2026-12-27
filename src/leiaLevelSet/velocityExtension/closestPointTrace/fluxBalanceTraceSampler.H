@@ -43,7 +43,7 @@ Description
     THE CORRECTION at a point x: d_j = s_j - n_j . U(x_j), with U the point
     value of reconstruct(phi) at the centroid x_j of the interface plane of
     the cell, is fitted linearly along the interface (weights: the area |N_j|
-    times (1 - r^2/rho^2)^2, rho = 2 cells); its value at x times the mean
+    times (1 - r^2/rho^2)^2, rho = reach = 2 cells); its value at x times the mean
     normal is added. A fit of the DIFFERENCE keeps the accuracy of the point
     value: a constant velocity gives d_j = 0 to round-off, because the same
     alpha_f are in N_j and in s_j.
@@ -61,6 +61,9 @@ Description
             flux            phi;        // the volume flux
             faceFraction    alphaf;     // the wetted fraction of the faces
             levelSet        psi;        // for the planes of the cut cells
+            reach           2;          // of the fit, in cells: the smallest
+                                        // that covers two tangential
+                                        // directions; NOT a tuning value
         }
 
 SourceFiles
@@ -83,6 +86,9 @@ class fluxBalanceTraceSampler
     public cellPointTraceSampler
 {
     word fluxName_, fractionName_, levelSetName_;
+
+    //- Reach of the linear fit along the interface, in cells
+    scalar reach_;
 
     //- The cut cells of all ranks: centroid of the plane, area vector out of
     //  the liquid, difference of the two speeds
