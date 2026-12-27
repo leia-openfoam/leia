@@ -14934,6 +14934,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      RULE FOR THE FULL RUNS, fixed before they start: x50, x33 and x23_ifh_stat run the droplet at rest to 25 ms at 0.5, 0.333 and 0.232. The step of
      the second interFlow arm is the largest one with a mean L2 of U over 20 to 25 ms of at most 2 times that of 0.232 (0.232 is the reference
      because it equals 0.1 within 0.2 % in the scan). The other three cases then run at that factor, timed as every other arm.
+     RESULT OF THE RULE (MEASURED 2026-12-27; at rest, 25 ms): the second interFlow arm runs at 0.232 of the common step.
+
+     | factor | L2 of U, 20 to 25 ms [m/s] | max U, 20 to 25 ms [m/s] | verdict (limit 4.15e-5) |
+     |---|---|---|---|
+     | 0.232 | 2.08e-5, falls with time | 2.5e-4 | reference |
+     | 0.333 | 9.55e-5, no longer falls after 13 ms | 1.9e-2 | fails |
+     | 0.5 | 1.05e-4, in bursts | 2.2e-2 | fails |
+
+     The scan to 3 ms had passed all three: 3 ms are too short. 0.333 and 0.5 do not diverge. So that the stricter rule does not hide a cheaper
+     interFlow run, the four cases at 0.5 and h = 75 um are ADDED AFTER THE RULE WAS READ (x50_ifh_*) and are named so in the tables.
+     The wall clock of x23_ifh_stat is not used: a build ran on the same NUMA node. The run is repeated (x23r_ifh_stat).
    - THIRD interFlow ARM `ifd`, PRE-REGISTERED (2026-12-27, before its first full run): `ifh` with `surfaceTensionForceModel RDF` and no other change,
      at the common step, all four cases at R/h = 13.33 and at R/h = 10 (k_ifd_*, c_ifd_*), timed as every other arm. REASON: it is the interFlow variant
      that did not fail at the common step in the scan. The height-function arms stay. CHECK, because 3 ms are too short: at rest the mean L2 of U
@@ -14962,6 +14973,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      its step follows the rule of the height function (25 ms at rest at 0.5, 0.333 and 0.232).
    - SLLS AT THE COMMON STEP, TWO ARMS: `slf1` and `slf2`, one and two outer iterations, two pressure correctors, locator `gradientLineExact` (item 109), the
      rest as `slf`. The number of outer iterations is an open decision of the supervisor, so the tables show both. They wait for the commit after the bubble gate.
+     DECIDED since (supervisor, item 112): the common step and two outer iterations are the default of SLLS, so `slf2` is the arm of the tables.
    (Item 88, the droplet comparison with Basilisk and interFlow, and item 90, the rising bubble, are written by their own agents.)
 89. **The new default and the final setup in 2D: PRE-REGISTERED** (2026-12-27; supervisor: decisions 1 and 3 of `docs/sl-amr/roadmap.md`).
    - THE DEFAULT. `ADDED_MASS_MOMENTUM true` in `cases/default.parameter`; every two-phase case renders `system/fvOptions` with
