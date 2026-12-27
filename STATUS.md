@@ -15143,6 +15143,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      case B at t = 1.5 (+2.2 %, 4.0 %) as "at the limit" or as a candidate; the errors grow to the end. The end values are in the table above.
    - `gradientLine` WITH THE CHANGE OF 34e1fd76, FULL HORIZON: PRE-REGISTERED in the headers of `config/risingBubble/caseA3D.yaml` and `caseB3D.yaml` (small step and common step, both cases).
      The run `A_slls_grad_32` of the old locator build was stopped at t = 1.38 (coordinator), `B_slls_grad_32` was not started.
+   - BASILISK AND INTERFLOW AT N = 64 (MEASURED 2026-12-27, 16 ranks on the same 16 cores, one run at a time; 524288 cells, h = 0.015625, R/h = 16; error in % of the
+     reference; mean dt after t = 0.3). No SLLS row yet.
+     | run | rise speed, t = 1; end | sphericity, t = 1; last reference time | volume, largest | mean dt | steps | wall clock | CPU h |
+     |---|---|---|---|---|---|---|---|
+     | A `bas` | +0.13; -0.26 | +0.12; -0.20 (t = 3) | 1.7e-3 | 5.221e-3 | 586 | 40.5 s | 0.18 |
+     | A `ifhf`, common step | +0.33; +0.12 | +0.14; -0.03 (t = 3) | 2.5e-8 | 5.221e-3 | 575 | 570 s | 2.53 |
+     | B `basd`, common step | +1.14; -1.24 | +2.07; +0.56 (t = 1.5) | 5.2e-4 | 6.510e-3 | 550 | 107.9 s | 0.48 |
+     | B `ifhf`, common step | +0.92; +0.08 | +1.31; +1.50 (t = 1.5) | 8.2e-7 | 6.510e-3 | 538 | 640 s | 2.85 |
+     | B `bas`, own step (control) | +1.15; -1.75 | +2.29; +0.11 (t = 1.5) | 5.5e-4 | 8.675e-3 | 401 | 90.5 s | 0.40 |
+     | B `basc`, own step (conserving.h) | -0.72; -0.63 | +1.67; +0.72 (t = 1.5) | 5.1e-4 | 8.911e-3 | 391 | 86.3 s | 0.38 |
+     The mean dt of the two solvers is equal in 4 digits in both cases. Eight other busy processes were on the same NUMA node in all samples of the two interFlow runs; the Basilisk runs are
+     shorter than the sampling interval (120 s), so their load is known only from `uptime` before and after the run. Every run includes its field output every 0.1. The interFlow times are single measurements.
+     THE PREDICTION FOR THE CONSTANT STEP OF BASILISK (less than 0.5 % at t = 3.5) IS MISSED BY A SMALL AMOUNT at N = 64: 0.51 % (N = 32: 0.47 %). The constant step is the nearer
+     one to the reference.
+     NOTE: the volume error of `bas` in case B depends on the number of ranks: 6.7e-5 with 2 ranks, 5.1e-4 with 16; the rise speeds agree within 0.05 %. Not explained.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
