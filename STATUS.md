@@ -15097,6 +15097,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      COST. gradientLine needs 4.9 times the wall clock of the focal arm. From t = 0.93 to 1.48 some searches need up to 77603 rounds of the exchange between the
      ranks (39 log lines above 100; normal: 4 to 12). HYPOTHESIS: a line goes back and forth over a processor face. 236 to 244 cells reach the limit of the steps in the sampled
      searches at t = 1.06 and 1.21. 63 log lines report cells "beyond the layers" although the limit is 1000 cells; not explained.
+   - COMMON TIME STEP FOR THE THREE SOLVERS, PRE-REGISTERED (2026-12-27; supervisor: "We should be able to run as large time steps as basilisk ... Of course time steps
+     should be the same", "Make sure that interFlow also uses the same time step length of course and we have comparable resolutions as well").
+     The step is the capillary limit of Basilisk, sqrt(rho_m h^3/(pi sigma)), rho_m = (rho1 + rho2)/2: the factor sqrt(2) in place of 0.32847 in our law, 4.3055 times
+     our step. Same uniform mesh and h for all. The final table has the columns cells, h, R/h, mean dt, number of steps, wall clock, CPU h, ranks. SAME STEP means: the mean
+     dt after the start-up agrees within 2 %. Every interFlow and SLLS run above (`ifhf`, `ifhfm`, `slls`) has the small step: DIFFERENT TIME STEP, NOT FOR THE FINAL COMPARISON.
+     CHECK ON THE EXISTING BASILISK RUNS (MEASURED, `steps.csv`):
+     | case, N | capillary limit | smallest and largest dt after t = 0.3 over the limit | mean dt of the run over the limit | largest dt max|U|/h |
+     |---|---|---|---|---|
+     | A, 64 | 5.221e-3 | 1.00, 1.00 | 0.98 | 0.25 |
+     | B, 64 | 1.761e-2 | 0.37, 0.67 | 0.50 | 0.53 |
+     | B, 32 | 4.981e-2 | 0.28, 0.41 | 0.33 | 0.56 |
+     CASE A: Basilisk runs at the capillary limit; the common step is that limit. CASE B: BASILISK DOES NOT RUN AT THE CAPILLARY LIMIT. Its Courant limit of 0.5 binds from t = 0.2, because the
+     surface tension is small (Eo = 125). At the capillary limit `ifhf` would have a Courant number of about 1.6 at N = 32 (DERIVED: 4.3055 times the measured 0.38) and 1.2 at N = 64 (the
+     Courant number of this law falls with the square root of h). So case B needs another common step; the decision is open. `MAX_CO` does nothing in our cases (`adjustTimeStep no`, fixed step), so it does not protect a run.
+     RUNS NOW: `ifhf` in case A at the common step, N = 32 and 64 (names `_dtc`). PREDICTION: the errors of the rise speed and of the sphericity at t = 3 change by less than 1 % of the reference
+     against the small step. No SLLS run at the common step before the result of item 98.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
