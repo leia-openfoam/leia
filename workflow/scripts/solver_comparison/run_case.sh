@@ -12,11 +12,11 @@
 #   ifh  interFlow, isoAdvector with plicRDF, height function; schemes, PIMPLE loop and time step of item 49
 #   ifr  interFlow, the same advection and curvature, with the settings of the TwoPhaseFlow reference case as in
 #        cases/interFlowDroplet3D (Euler, linear convection, one outer iteration, four pressure corrections) and
-#        its own time-step control (maxCapillaryNum 1, maxCo 0.5)
+#        its own time-step control (maxCapillaryNum 1, the same capillary limit; maxCo 0.5)
 #   bas  Basilisk centered.h, two-phase.h, tension.h; TOLERANCE 1e-4
 #   basc bas with navier-stokes/conserving.h (momentum-conserving advection)
 #   bast bas with TOLERANCE 1e-6
-#   basd bas with the time step of slb as the upper limit
+#   basd bas with the ladder time step as the upper limit
 # CMP_CORES: the core of each rank. CMP_SNAP: the snapshot interval (default 1e-4 s); a segment writes none unless CMP_SEGSNAP sets its interval.
 # The four problems differ in problem data only; every arm has one method setup for the four cases.
 set -u
@@ -25,20 +25,25 @@ ROOT=$(pwd); SD=$ROOT/workflow/scripts/solver_comparison
 NP=$(echo "$CMP_CORES" | tr ',' '\n' | wc -l)
 TEND=0.025; [ "$CASE" = trans ] && TEND=0.02
 SNAP=${CMP_SNAP:-1e-4}; [ "$SEG" != 0 ] && SNAP=${CMP_SEGSNAP:-0}
-# the fixed step of the level-set ladder: 7.05443e-6 s at h = 75 um, dt ~ h^1.5
-DT=$(python3 -c "print('%.9g' % (7.05443e-6*(($L/$N)/7.5e-5)**1.5))")
+# CMP_DT = capillary (default): the capillary limit of Basilisk's tension.h for every solver,
+#   dt = sqrt(rho_m h^3/(pi sigma)), rho_m = (rho_w + rho_a)/2: 3.0373e-5 s at h = 75 um (supervisor, 2026-12-27).
+# CMP_DT = ladder: the fixed step of the level-set ladder, 7.05443e-6 s at h = 75 um, dt ~ h^1.5 (the first set).
+LADDER=$(python3 -c "print('%.9g' % (7.05443e-6*(($L/$N)/7.5e-5)**1.5))")
+DT=$LADDER
+[ "${CMP_DT:-capillary}" = capillary ] && \
+    DT=$(python3 -c "print('%.9g' % (((998.2 + 1.19)/2*($L/$N)**3/(3.141592653589793*0.07274))**0.5))")
 rm -rf "$D"; mkdir -p "$D"
 timed() {  # the wall clock of the whole mpirun, the same measure for every solver
     local t0 t1; uptime > load.txt
     t0=$(date +%s.%N); mpirun --bind-to none -np "$NP" sh "$SD/pin_rank.sh" "$@"; local rc=$?; t1=$(date +%s.%N)
     uptime >> load.txt
-    python3 -c "print('arm=$ARM case=$CASE N=$N L=$L ranks=$NP cores=$CMP_CORES segment=$SEG rc=$rc wall=%.3f' % ($t1-$t0))" | tee wall.txt
+    python3 -c "print('arm=$ARM case=$CASE N=$N L=$L ranks=$NP cores=$CMP_CORES segment=$SEG rc=$rc dt=$DT law=${CMP_DT:-capillary} wall=%.3f' % ($t1-$t0))" | tee wall.txt
 }
 case $ARM in bas*)
     FL=""; TOL=1e-4; DTM=0
     [ $ARM = basc ] && FL="-DCONSERVING=1"
     [ $ARM = bast ] && TOL=1e-6
-    [ $ARM = basd ] && DTM=$DT
+    [ $ARM = basd ] && DTM=$LADDER
     cp "$ROOT/cases/basilisk/droplet3D/droplet3D.c" "$D/"; cd "$D" || exit 1
     CC99='mpicc -std=c99 -D_GNU_SOURCE=1' qcc -D_MPI=1 -disable-dimensions -O3 $FL droplet3D.c -o droplet3D -lm > log.qcc 2>&1 || { cat log.qcc; exit 1; }
     timed ./droplet3D $CASE $L $N $TEND $TOL $DTM $SNAP $([ "$SEG" != 0 ] && echo $SEG) > log.basilisk 2>&1

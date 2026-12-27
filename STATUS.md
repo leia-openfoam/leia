@@ -14893,6 +14893,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | ifh | 13.1, 13.7 | 8.265 | 7e-11 | 3544 | 1757 | 3.90 |
      The rate and the period of slf PASS, the volume drift FAILS (30 times bas). The Basilisk run in 9.6 mm has the same six peaks within
      0.02 % and rate(1,6) within 0.003 1/s: the 4.8 mm box is wide enough at 10 %. slf has the peaks of fvOSC (item 87).
+   - DECIDED (supervisor, 2026-12-27): the three solvers run with the SAME TIME STEP, the capillary limit of Basilisk: "We should be able to run
+     as large time steps as basilisk ... Of course time steps should be the same". The runs at the ladder step stay as the FIRST SET (osc10 of all
+     arms; osc5 and stat of slf); no further SLLS or `ifh` run starts at that step, so the first set has no slf row for trans.
+   - THE SECOND SET, PRE-REGISTERED (2026-12-27, before any run at this step). dt = sqrt(rho_m h^3/(pi sigma)), rho_m the mean density: 3.0373e-5 s
+     at h = 75 um, 4.31 times the ladder step; 4.6762e-5 s at h = 100 um. Basilisk applies the same limit itself (its first steps are smaller),
+     so `bas` stays as it is; `ifr` applies it through maxCapillaryNum 1. Runs k_<arm>_<case> (R/h = 13.33) and c_<arm>_<case> (R/h = 10), the
+     metrics, the reading and the timing rules unchanged. `ifh` and `ifr` start now. slb and slf wait for the stability test of item 98 and for
+     the faster build (items 92 to 94); nothing is known yet about SLLS at this step. The timing repeats run at this step too.
+     PREDICTIONS (HYPOTHESIS): ifh completes, rate(1,6) at 10 % within 3 1/s of 13.7, wall clock 3.5 to 4.3 times lower than in the first set.
+     slf, if it is stable: rate(1,6) within 0.5 1/s of the first set, period within 0.3 %. FALSIFIED if an arm diverges, or if the rate moves by more
+     than twice these bounds; the time error is then part of the comparison and is reported as such.
+     basd (Basilisk at the ladder step) stays: it shows what the time step does to Basilisk itself.
    (Item 88, the droplet comparison with Basilisk and interFlow, and item 90, the rising bubble, are written by their own agents.)
 89. **The new default and the final setup in 2D: PRE-REGISTERED** (2026-12-27; supervisor: decisions 1 and 3 of `docs/sl-amr/roadmap.md`).
    - THE DEFAULT. `ADDED_MASS_MOMENTUM true` in `cases/default.parameter`; every two-phase case renders `system/fvOptions` with

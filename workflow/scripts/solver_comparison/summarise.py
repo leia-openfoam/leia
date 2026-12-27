@@ -2,7 +2,8 @@
 """The tables of the three-solver droplet comparison (STATUS.md 11.49 item 88) from the finished runs.
 
 Usage: summarise.py <runs dir> <out dir>
-Reads metrics.json, wall.txt and the solver log of every run <runs dir>/{m,w,c}_<arm>_<case>; writes
+Reads metrics.json, wall.txt and the solver log of every run <runs dir>/{m,w,c,k}_<arm>_<case> (m: the first set, w: the wall check, k: the common
+capillary time step, c: R/h = 10); writes
   solver_comparison_errors.csv   one row per run, the metrics of droplet_metrics.py
   solver_comparison_cost.csv     one row per run: ranks, wall clock, CPU hours, steps, s per step, cell steps
 and prints both. rateLS: the slope of ln(E_peak) over all peaks by least squares, divided by -2 (the peaks of Basilisk
@@ -12,7 +13,7 @@ import csv, glob, json, os, re, sys
 import numpy as np
 runs, out = sys.argv[1:3]
 E, K = [], []
-for d in sorted(glob.glob(os.path.join(runs, "[mwc]_*"))):
+for d in sorted(glob.glob(os.path.join(runs, "[mwck]_*"))):
     if not os.path.isfile(os.path.join(d, "wall.txt")):
         continue
     w = dict(re.findall(r"(\w+)=(\S+)", open(os.path.join(d, "wall.txt")).read()))
