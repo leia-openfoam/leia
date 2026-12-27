@@ -64,6 +64,10 @@ PREDICTION: oscillating: decay rate within 0.05 1/s and every energy peak within
 1e-8 m/s or less; translating: every error at most 5 % above the baseline.
 FALSIFIED if one of them fails: gradientLine is then not the one locator for all cases."""
 
+FOCAL = LINE.replace("the trace point at the end of the line of grad(psi) (VE_TRACE_LOCATOR gradientLine)",
+                     "the band ends at the focal points (VE_TRACE_LOCATOR interfaceCellQuadricFocal)").replace("`Line`", "`Focal`")
+FOCAL = FOCAL.replace("gradientLine is then", "interfaceCellQuadricFocal is then")
+
 
 def main():
     names = []
@@ -102,16 +106,18 @@ def main():
         v3.write(name, case, SOLVER, np_, "parallel", axes, NEWTON, runtime=runtime, setfields="-alphaName alpha.water")
         names.append(name)
     # STATUS 11.49 item 97: the gradient-line locator on the droplets: a smoke on 4 ranks and the full horizon.
-    for tag, smoke in (("Trans", True), ("Osc10", False), ("Stat", False), ("Trans", False)):
+    # The same three runs with interfaceCellQuadricFocal, the other candidate for the one locator of every case.
+    for arm, tag, smoke in (("Line", "Trans", True), ("Line", "Osc10", False), ("Line", "Stat", False), ("Line", "Trans", False),
+                            ("Focal", "Osc10", False), ("Focal", "Stat", False), ("Focal", "Trans", False)):
         case, problem = CASES[tag]
         axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS="60"), adapted=True)
-        axes.update(FINAL, VE_TRACE_LOCATOR="gradientLine")
+        axes.update(FINAL, VE_TRACE_LOCATOR={"Line": "gradientLine", "Focal": "interfaceCellQuadricFocal"}[arm])
         np_, runtime = SIZE[("Amr", 60)]
         if smoke:
             axes.update(END_TIME="3.3e-4", WRITE_INTERVAL="3.3e-4")
             np_, runtime = 4, 30
-        name = f"ppv4Line{'Smoke' if smoke else ''}{tag}AmrN60"
-        v3.write(name, case, SOLVER, np_, "parallel", axes, short % "smoke on 4 ranks, item 97" if smoke else LINE,
+        name = f"ppv4{arm}{'Smoke' if smoke else ''}{tag}AmrN60"
+        v3.write(name, case, SOLVER, np_, "parallel", axes, short % "smoke on 4 ranks, item 97" if smoke else LINE if arm == "Line" else FOCAL,
                  runtime=runtime, setfields="-alphaName alpha.water")
         names.append(name)
     print(" ".join(names))

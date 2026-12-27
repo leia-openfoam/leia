@@ -15238,3 +15238,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - E5, the droplets with the SAME settings: `config/slAmr/ppv4Line{Osc10,Stat,Trans}AmrN60.yaml` (header: prediction). They start after E1 to E3.
    - DECISION RULE: the method has one locator for every case. If E4 and E5 pass, `gradientLine` is proposed as that locator, and the
      droplet ladders of the pre-print are run again with it. If E5 fails, it is not used for the bubble alone.
+   - AMENDMENT BEFORE ANY RESULT of E1 to E5 (2026-12-27; supervisor: "Do we need to really worry about |grad psi| ... the method does not
+     really care about steepness"; "Losing a few % of volume while being 2% away from rise velocity for a bubble is also OK").
+     DERIVED (`docs/sl-amr/analysis/steepness_or_smoothness.py`, one sphere, psi times a factor f, fit of the method, exact input):
+     | f | range of grad psi at the interface | L2 error of the curvature, R/h = 8, 16, 32 |
+     |---|---|---|
+     | 1 or 10 | 1 or 10 | round-off |
+     | smooth, 16 times over the drop | 0.25 to 4.1 | 4.6 %, 2.3 %, 1.2 % |
+     | kink at the interface, 1 against 1.4 | 1.17 to 1.24 | 15 %, 27 %, 53 % |
+     | from cell to cell, 5 % | 0.97 to 1.03 | 8.6 %, 18 %, 37 % |
+     The steepness does not matter. A change of it within one or two cells matters, and it gets worse with refinement.
+     I WAS WRONG to use the range 0.3 to 3 of |grad psi| as the pass criterion of the bubble (items 90, 95, 97): the range cannot tell the
+     harmless case from the harmful one. It stays in the tables as a diagnostic.
+     NEW CRITERION of E4 and of every bubble run: rise velocity within about 2 % of the reference and a volume error of a few percent
+     (supervisor; read here as at most 5 %), an interface in one piece, and the sphericity reported next to Basilisk and interFlow on the same mesh.
+     By it the arm interfaceCellQuadricFocal, 1000 layers, case B, N = 32 is at the limit in the velocity (+2.2 %) and inside in the volume (4.0 %).
+     E3: T1 and T2 test the mechanism of item 96, not the accuracy. In this flow the raw velocity keeps psi a quadratic, so the arm
+     without an extension is exact whatever its |grad psi| is. T3 (shape and volume) decides between the locators.
+     E5 now has a second set, `ppv4Focal{Osc10,Stat,Trans}AmrN60`: both locators are candidates for the one locator of every case.
