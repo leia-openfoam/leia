@@ -15053,6 +15053,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      common step. FIELD FORMAT: all runs of this item start from binary fields. MEASURED (SLLS at rest, 1000 steps, only the format changed): ascii with 8 digits
      4.5e-8 m/s, binary 7.3e-13 m/s; the 1e-8 m/s of items 85 to 87 is the rounding of the initial psi. psi of a sphere is exactly quadratic here, a favourable case.
      DATA: `docs/sl-amr/sl-amr-technical-report/data/tables/solver_comparison_{errors,cost}.csv` (every run, dt mean, min and max); figure: plot_comparison.py.
+   - ON HOLD (2026-12-27): no SLLS run of this item starts. Items 91 and 116 measure that the final setup is unstable at rest at the common step: the false
+     velocity grows over 100 ms and is still below 1e-6 m/s at 25 ms. The 25 ms of this item would hide it. The value of `slf, first set` at rest
+     (9e-13 m/s, 25 ms, 0.232 of the step) is therefore NO evidence of stability and stays interim. The 25 ms also limit the statement for the other
+     solvers: "bounded" means bounded over 25 ms for `bas`, `ifd` and `ifh`; no longer run exists here.
    - SLLS AT THE COMMON STEP, TWO ARMS: `slf1` and `slf2`, one and two outer iterations, two pressure correctors, locator `gradientLineExact` (item 109), the
      rest as `slf`. The number of outer iterations is an open decision of the supervisor, so the tables show both. They wait for the commit after the bubble gate.
      DECIDED since (supervisor, item 112): the common step and two outer iterations are the default of SLLS, so `slf2` is the arm of the tables.
