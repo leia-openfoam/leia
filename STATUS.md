@@ -15407,7 +15407,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      N = 104 (L2 norm: 104 and 265), on the adapted mesh 69 and 113 1/s (L2: 12 and 84); no growth at N = 60. The rate rises under refinement, the mechanism is OPEN. 25 ms is too short to show where the growth stops.
      The small end values hide it: at 270 1/s the velocity grows by a factor of 15 in 10 ms. A run to a longer time decides if it saturates.
    - LONG RUNS (`config/slAmr/statLong*.yaml`, 100 ms, time-step rule): THE PREDICTION HOLDS, the growth does not saturate at a harmless level (MEASURED). Uniform N = 80: 7.5e-7, 1.2e-5, 4.2e-4, 1.4e-2, 1.1e-1 m/s at 25, 40, 60, 80, 100 ms;
-     the shape error rises from 5.4e-7 to 1.1e-5 m. Adapted N = 80: 3.1e-7, 1.6e-6, 1.4e-5, 1.2e-4, 1.0e-3 m/s. Uniform N = 104 (still running): 1.2e-4 m/s at 40 ms. The curvature error on the force faces grows at the same rate
+     the shape error rises from 5.4e-7 to 1.1e-5 m. Adapted N = 80: 3.1e-7, 1.6e-6, 1.4e-5, 1.2e-4, 1.0e-3 m/s. Uniform N = 104: 2.5e-6, 1.2e-4, 2.0e-2, 5.2e-1 m/s at 25, 40, 60, 80 ms, then DIVERGED at 85 ms (step 4159). The curvature error on the force faces grows at the same rate
      (N = 104: 2.1e-5, 1.6e-3, 7.3e-2 1/m at 1, 25, 40 ms). At N = 104 the centroid stays within 4e-12 m, so this is not the drift of the whole drop of item 81.
      THE FINAL SETUP DOES NOT HOLD A DROPLET AT REST beyond about 25 ms at N = 80 and 104. The pass at 25 ms (item 87 and this item, N = 60) does not show it.
 
@@ -15971,3 +15971,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - VERDICT: stable at twice the limit of Basilisk at N = 60 and 80 in the sense of no divergence; the cost is +0.6 and +0.4 1/s in the decay rate, a time error. The factor in the rule stays 1.
 
 116. **Which part of the final setup makes the resting droplet unstable: PRE-REGISTERED** (2026-12-27, from item 91). `config/slAmr/statGrow{NoExt,Interp,KappaExact,V3}.yaml`, uniform N = 80, 60 ms; predictions in the headers.
+   - RESULT OF THREE ARMS (MEASURED, V3 still runs). Largest velocity in m/s; growth is the slope of its logarithm.
+     | arm | 1 ms | 10 ms | 20 ms | 30 ms | 40 ms | 60 ms | growth |
+     |---|---|---|---|---|---|---|---|
+     | base (final setup) | 3.5e-8 | 8.3e-8 | 3.6e-7 | 1.9e-6 | 1.2e-5 | 4.2e-4 | 180 1/s (30 to 60 ms) |
+     | KappaExact | 3.8e-11 | 1.2e-10 | 1.1e-10 | 1.2e-10 | 1.1e-10 | 6.6e-11 | none |
+     | Interp | 1.7e-7 | 9.0e-7 | 2.1e-5 | 2.7e-4 | 3.4e-3 | 2.0e-1 | 220 1/s (30 to 60 ms) |
+     | NoExt | 1.8e-8 | 1.2e-6 | 4.7e-4 | 1.5 | DIVERGED at 31 ms | | 620 1/s (10 to 25 ms) |
+     KappaExact: AS PREDICTED. The balance of forces, the momentum equation and the transport do not grow by themselves; the loop needs the computed curvature. Interp: AS PREDICTED, the mean density makes the growth slower.
+     NoExt: MY PREDICTION IS FALSIFIED. Without the extension the growth is 3.5 times faster at this step, so the extension damps this instability and is not its cause. Item 79 measured the opposite for a seed with the curvature
+     per cell; the curvature with the Hessian at the interface point changes the sign of that effect or the large step does. NOT SEPARATED: the arm has the large step, and V3 differs in the step as well.
