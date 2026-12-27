@@ -33,6 +33,17 @@
 #       volume error in percentage points) at the end and at the peak.
 #   PREDICTION: both pass in case A; in case B the exact line can miss at the end, because the bubble has a thin rim there and two or three outer iterations differ by 1.7 %.
 #   READ-OUT also: wall clock, steps of all lines, rounds. N = 64 (and N = 48 again) waits for the result; the coordinator chooses the locator.
+# PRE-REGISTRATION, 2026-12-27, before the evaluation: WHERE DOES THE VOLUME ERROR OF CASE B ARISE? (STATUS.md 11.49 item 90; post-processing, no solver run)
+#   Script: workflow/scripts/rising_bubble/volume_source.py, runs B_slls_line_32_dtc (N = 32) and B_slls_lad_48 (N = 48), pairs of written fields 0.1 apart from t = 1.5 on.
+#   METHOD: the written psi at t1 is carried to t2 along the written velocity (backward characteristics, Runge-Kutta, velocity linear in time and cubic in space).
+#     The difference between the gas volume of the written psi at t2 and of the carried psi, cell by cell next to the interface, is the volume that the solver made or lost there.
+#     Each cell gets the thickness of the gas and of the liquid along the normal of its interface: the distance to the next sheet of psi = 0.
+#     THIN: thickness below 3 h, the width of the quadratic fit, so the fit of an interface cell reads psi behind the ridge between the two sheets.
+#   CHECK (else the evaluation is void): over t > 2 the volume of the carried psi changes by less than 20 % of the volume change of the solver, and the sum over the cells is the change of the solver minus it.
+#   READ-OUT: S = share of the net volume source for t > 2 in the THIN cells, and their share of the interface cells.
+#   S >= 70 %: the error arises at the skirt and the rim, where the bubble is thinner than the fit. S <= 30 %: it arises on the resolved interface, and the thin skirt is NOT the reason.
+#     Between: both, no verdict. If the share of the interface cells is about as large as S, the thin cells are not special, whatever S is.
+#   PREDICTION: S >= 70 % at both meshes (the rim is thinner than 3 h from t = 2 on), and the thin part starts later at N = 48.
 study_name: caseB3D
 case: risingBubble3D
 mesh: hex
