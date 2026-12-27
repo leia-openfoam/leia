@@ -9,6 +9,8 @@ workflow is unchanged: only the profile differs (`profiles/container48`,
 - The image: `leia-openfoam-v2606.def` (Ubuntu 24.04, OpenFOAM-v2606 of openfoam.com,
   Open MPI, Snakemake 9.23.1 and the packages of `requirements.txt` in `/opt/leia-venv`).
   `/opt/leia-image.txt` in the image records the package versions.
+- `solver-comparison.def`: that image plus upstream Basilisk, for the three-solver droplet comparison (STATUS.md 11.49
+  item 88; `workflow/scripts/solver_comparison/`).
 - The code: the leia clone and the blastAMR clone on the host disk. Both are built INSIDE
   the image into their own `platforms/` folders, so a code change needs no new image.
 - blastAMR: `$HOME/OpenFOAM/blastAMR-v2606` as seen inside the image (the default of

@@ -1,0 +1,51 @@
+# The image of the three-solver droplet comparison (STATUS.md 11.49 item 88): OpenFOAM-v2606,
+# Open MPI and Python from leia-openfoam-v2606.sif, plus the unmodified upstream Basilisk.
+#
+# interFlow (TwoPhaseFlow) and the leia solver are NOT in the image. They are built in this image or in its
+# base from their trees on the host disk, and the trees are bind-mounted at run time. Every solver of the
+# comparison runs with the same compiler release, the same Open MPI and the same system libraries.
+#
+# Basilisk has no numbered releases. The build reads the tarball of basilisk.fr that lies next to the image:
+#   https://basilisk.fr/basilisk/basilisk.tar.gz, downloaded 2026-12-27, Last-Modified 2026-10-25 17:53:50 GMT,
+#   sha256 below. No local patch. The darcs history of basilisk.fr showed later patches of 2026-10-26 (layered
+#   solver) and 2026-11-02 (web server, two patches); the tarball does not hold them.
+#
+# Build, in the folder that holds leia-openfoam-v2606.sif and basilisk-20261025.tar.gz (no root rights):
+#   apptainer build solver-comparison.sif solver-comparison.def
+Bootstrap: localimage
+From: leia-openfoam-v2606.sif
+
+%files
+    basilisk-20261025.tar.gz /opt/basilisk.tar.gz
+
+%post
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    # flex, bison and gawk: the parser generator and the build scripts of Basilisk. numactl: placement.
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends build-essential flex bison gawk numactl
+    rm -rf /var/lib/apt/lists/*
+    cd /opt
+    echo "ab82d30e2825e9632580b7870e6be390fab656962a1667ccc0baac27d36261a5  basilisk.tar.gz" | sha256sum -c -
+    tar xzf basilisk.tar.gz && rm -f basilisk.tar.gz
+    cd /opt/basilisk/src
+    ln -sf config.gcc config
+    # The GPU grids do not build without their libraries, and the qcc link races with ast/libast.a: -k, then qcc.
+    make -k -j16 > /opt/basilisk-make.log 2>&1 || true
+    make qcc
+    test -x qcc
+    chmod -R a+rX /opt/basilisk
+    {
+        echo "built $(date -u +%FT%TZ)"
+        echo "basilisk tarball of 2026-10-25, sha256 ab82d30e2825e9632580b7870e6be390fab656962a1667ccc0baac27d36261a5"
+        gcc --version | head -1; mpirun --version | head -1
+    } > /opt/solver-comparison-image.txt
+
+%environment
+    export BASILISK=/opt/basilisk/src
+    export PATH=/opt/basilisk/src:$PATH
+    export OMP_NUM_THREADS=1
+
+%test
+    test -x /opt/basilisk/src/qcc
+    test -r /opt/basilisk/src/grid/multigrid3D.h

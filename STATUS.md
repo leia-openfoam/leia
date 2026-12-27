@@ -14849,6 +14849,41 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      anything equal to or below Basilisk." The criterion T5 (twice our own baseline) is SUPERSEDED: hxSTAT, hySTAT, hmSTAT, fbSTAT and
      fvSTAT (4.9e-8 to 5.9e-8 m/s) PASS. The yardstick of the droplet cases is Basilisk on the same case; its numbers follow from the
      direct comparison (item 88).
+88. **The direct comparison with Basilisk and interFlow in one image: PRE-REGISTERED** (2026-12-27; supervisor: "Prepare a direct
+   comparison in Basilisk for these cases with the latest Basilisk release ... then in the same apptainer direct comparison with interFlow with
+   height functions as well, across error metrics we have but also computational efficiency ... with the same number of ranks used").
+   - IMAGE. `etc/apptainer/solver-comparison.def`: OpenFOAM-v2606, gcc and Open MPI of the image that built the leia and TwoPhaseFlow trees,
+     plus the unmodified upstream Basilisk (tarball Last-Modified 2026-10-25, sha256 ab82d30e..., downloaded 2026-12-27; Basilisk has no
+     numbered releases; the darcs history shows three later patches, by their titles for the layered solver and the web server).
+     Harness: `workflow/scripts/solver_comparison/`; Basilisk case: `cases/basilisk/droplet3D/droplet3D.c`.
+   - ONE SETUP FOR ALL SOLVERS. Water in air (rho 998.2, 1.19; nu 1e-6, 1.53e-5; sigma 0.07274; R = 1 mm; no gravity). Uniform mesh of
+     64^3 = 262144 cells in a cubic box of 4.8 mm: h = 75 um, R/h = 13.33. 8 MPI ranks: `multigrid3D` in a cubic box takes 1, 8, 27 or 64
+     ranks (source and test), and 27 do not fit in one NUMA node. Free-slip walls (item 50: slip and noSlip agree).
+     Cases: stat (sphere at rest, 25 ms), osc5 and osc10 (l = 2, 5 and 10 %, 25 ms), trans (sphere in a stream of 0.05 m/s, inflow and
+     outflow, 20 ms, from x = 1.875 to 2.875 mm). Difference from item 76: a uniform mesh in 4.8 mm, not an adaptive one in 6 mm.
+     SECOND RESOLUTION: 64^3 in 6.4 mm, h = 100 um, R/h = 10. WALL CHECK, Basilisk only: 128^3 in 9.6 mm, h = 75 um.
+   - ARMS (one method setup per arm for all cases, problem data apart): `slb` SLLS baseline of items 72 to 87 (without
+     `addedMassMomentum`, the default since item 89); `slf` SLLS final setup of item 87; `ifh` interFlow
+     (plicRDF, height function, the schemes, PIMPLE loop and time step of item 49); `ifr` the same with the controls of the TwoPhaseFlow
+     reference case (Euler, linear convection, one outer iteration, its own time-step control, maxCapillaryNum 1); `bas` Basilisk centered.h,
+     two-phase.h, tension.h, TOLERANCE 1e-4, no filter, its own time step; `basc` with conserving.h; `bast` TOLERANCE 1e-6; `basd` the time
+     step of SLLS. `bas` is the yardstick; the best Basilisk arm is reported next to it. SLLS and `ifh`: 7.05443e-6 s (1.0861e-5 at R/h 10).
+   - METRICS, one script for all solvers (`droplet_metrics.py`, definitions in its header) from alpha, U and p every 0.1 ms: max and L2 of
+     U - U0, pressure jump, volume drift, shape error, centroid; the kinetic-energy peaks, rate(1,3), rate(1,6), period. Checks before the runs:
+     the kinetic energy of an SLLS segment equals the solver's own in 7 digits; the exact volume fraction of the sphere sums to its volume
+     within 4e-7. KNOWN OFFSET: the initial liquid volume is 0.42 % (Basilisk) and 0.52 % (leiaSetFields, SLLS and interFlow) below the exact
+     sphere, because both cut it with linear pieces; the shape error is measured against the sphere of the run's own volume.
+   - COST: wall clock of the whole mpirun and of the time loop, CPU hours = ranks x wall clock, steps, s per step, cell steps per second and rank,
+     share of the output. One run at a time per NUMA node, the same 8 cores of a node for every solver (0,1,2,8,9,10,16,17 or 24 cores higher),
+     one rank per core, load recorded, two repeats of a segment for the noise. The per-step diagnostics of SLLS cannot be switched off
+     and are part of its cost. Segments before this entry (one sample, s per step): bas 0.05, ifh 0.5, slb 0.6, slf 1.1 (osc10), 1.7 (trans).
+   - READING. PASS for a metric: `slf` equal to or below `bas`; equal = within 5 %. Stationary velocities of the order of 1e-8 m/s pass
+     (decision in item 87). Oscillation: the distance of rate(1,6) and of the period from Lamb (5.0 1/s, 8.2325 ms) at most that of `bas`, or
+     within 0.25 1/s and 0.25 % of it. Values of max |U - U0| are reported; no order is read from them.
+   - PREDICTIONS. P-stat: slf passes by orders of magnitude. P-trans: slf below bas in max and L2 of U - U0. P-osc: bas 4.3 1/s at 10 % (relayed,
+     9.6 mm box), slf 5.6, ifh 12.8; slf within 0.25 1/s of the distance of bas. P-wall: the wall check changes rate(1,6) of bas by less than 0.5 1/s
+     and its period by less than 1 %; FALSIFIED above 1 1/s, then the 4.8 mm box is too small for a comparison with Lamb. P-cost: slf costs
+     30 to 150 times the CPU time of bas.
    (Item 88, the droplet comparison with Basilisk and interFlow, and item 90, the rising bubble, are written by their own agents.)
 89. **The new default and the final setup in 2D: PRE-REGISTERED** (2026-12-27; supervisor: decisions 1 and 3 of `docs/sl-amr/roadmap.md`).
    - THE DEFAULT. `ADDED_MASS_MOMENTUM true` in `cases/default.parameter`; every two-phase case renders `system/fvOptions` with
