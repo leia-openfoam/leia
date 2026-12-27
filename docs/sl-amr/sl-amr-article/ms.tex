@@ -427,7 +427,7 @@ set $\dt$ from the Courant number of \OF{}, $(|v_1| + |v_2| + |v_3|)\dt/h$ on a 
 bounds $\Co$ from above.
 
 \paragraph{What does not work}
-Three parts of this update fail with the default of the code. First, a cell at the domain
+Four parts of this update fail with the default of the code. First, a cell at the domain
 boundary has neighbors on one side only. Its data occupy two positions in the wall-normal
 direction and do not determine the second derivative of $\ls$ normal to the wall, and the
 extrapolation to a departure point outside of these data amplifies the error. Second, the fit
@@ -435,7 +435,9 @@ gives the curvature of the level set of $\Pc$ through $\xc$, which differs from 
 of the interface by an error of first order in $h$. The parallel-surface correction removes this
 error only if $\ls$ is a signed distance, which the transport does not keep. Third, on an
 adapted mesh, the stencil of a cell at a change of the cell size holds cells of two sizes, and
-every mesh change creates cells without a value.
+every mesh change creates cells without a value. Fourth, the velocity of a two-phase flow has a
+kink at the interface, because the viscosity jumps there. If every cell moves with its own velocity,
+$\|\gradls\|$ develops a kink at the interface, and a quadratic polynomial does not reproduce it.
 
 \paragraph{How we solve it}
 For the first part, the values of $\ls$ at the centers of the boundary faces, on the boundary
@@ -446,7 +448,9 @@ quadratic level-set function, which the fit reproduces, and evaluate the curvatu
 the foot point of the cell center on its zero set (\cref{sec:geometry}). For the third part, the
 cells that the surface-tension force reads stay in a band of the finest cells, and the fit at a
 change of the cell size and the transfer of $\ls$ to new cells reproduce a quadratic $\ls$
-(\cref{sec:amr}).
+(\cref{sec:amr}). For the fourth part, every cell moves with the velocity of the interface at the
+point of the interface closest to the cell (\cref{sec:interface-velocity}). In the tests with a
+prescribed velocity, the velocity is smooth, and every cell moves with its own velocity.
 
 \paragraph{What else is needed}
 The flow solver needs the volume fractions, which we compute from a plane that is fitted to $\ls$
@@ -470,7 +474,9 @@ uses.
     fit in the interior & least squares per cell & unit-cube operator, \cref{eq:unit} \\
     fit at a wall & least squares with boundary data & tensor interpolant, boundary unknowns (\cref{sec:walls}) \\
     departure point & Gauss gradient of the velocity & least-squares gradient, \cref{eq:lsgrad} \\
-    curvature & cell center, parallel-surface correction & foot point of the cell center (\cref{sec:curvature}) \\
+    curvature & cell center, parallel-surface correction & foot point, interpolated Hessian (\cref{sec:curvature}) \\
+    two-phase flow: velocity & of the cell & of the interface (\cref{sec:interface-velocity}) \\
+    two-phase flow: face density & mean of the inverse & arithmetic mean (\cref{sec:coupling}) \\
     volume fraction & \citet{detrixhe2016} & \citet{detrixhe2016} \\
     band of finest cells & --- & stencils of the force, guard, wall zone, \cref{eq:band} \\
     fit at a level edge & cells of both sizes & data of its own level, \cref{eq:restricted-row} \\
@@ -1082,7 +1088,22 @@ a tolerance of $10^{-6}$ of the stencil radius, the largest distance of a stenci
 $\xc$ ($\sqrt{3}\,h$ for $26$ neighbors), and a foot point farther than this radius from $\xc$
 is rejected. If $\ls$ is quadratic in the stencil, the fit reproduces
 it, and $\kappa_c(\dvec_\Interface)$ is the curvature of the interface at the foot point, up to
-the tolerance of the iteration. In a wall cell, the curvature uses the least-squares fit of
+the tolerance of the iteration.
+
+For any other $\ls$, the Hessian $\Hfit$ belongs to the cell center and not to the foot point. It
+differs from the Hessian of $\ls$ at $\x_\Interface$ by a term of first order in $h$, and it
+responds to a change of $\ls$ at the cell center that leaves the interface in its place. We
+therefore replace $\Hfit$ in \cref{eq:kappa-fit} by the trilinear interpolation
+\begin{equation}
+  \mathbf{H}_\Interface := \sum_{a=1}^{8} w_a(\x_\Interface)\,\mathbf{H}_a
+  \label{eq:hessian-foot}
+\end{equation}
+of the fitted Hessians $\mathbf{H}_a$ of the eight cells whose centers enclose $\x_\Interface$, and we
+keep the gradient $\gfit + \Hfit\,\dvec_\Interface$ of the fit of the cell. The weights $w_a$ are
+not negative and reproduce a linear function, so that the error of first order vanishes. For
+a quadratic $\ls$, the eight Hessians are equal, and \cref{eq:hessian-foot} changes nothing.
+
+In a wall cell, the curvature uses the least-squares fit of
 \cref{eq:lsq} and not the interpolant of \cref{sec:walls}, and it is not exact there. The
 evaluation uses only the zero set of $\Pc$, so that a quadratic level-set function can replace
 the signed distance.
@@ -1384,12 +1405,13 @@ balanced-force method of \citet{francois2006}. The cell velocity is corrected wi
 reconstruction of the face fluxes of the pressure gradient and of $F_{\Sigma,f}$, as in
 \texttt{interFoam}.
 
-Five parts differ from \texttt{interFoam}. First, $\ls$ replaces the volume fraction as the
+Seven parts differ from \texttt{interFoam}. First, $\ls$ replaces the volume fraction as the
 transported unknown. The semi-Lagrangian step of \cref{alg:transport} advances $\ls$, and the
 volume fractions of \cref{sec:volume-fraction} follow from it, which gives the density and the
 viscosity of \cref{eq:indicator}. Second, the face curvature $\kappa_f$ in \cref{eq:face-force}
 interpolates linearly the two cell curvatures at the foot points of the cell centers
-(\cref{sec:curvature}). Third, in the first outer iteration, the departure point uses the cell velocity $\v_c$ reconstructed from the face fluxes and
+(\cref{sec:curvature}). Third, every cell moves with the velocity of the interface of
+\cref{sec:interface-velocity}. In the first outer iteration, the departure point uses the cell velocity $\v_c$ reconstructed from the face fluxes and
 its gradient of \cref{eq:lsgrad} (\cref{sec:transport}), extrapolated to $\tnn$ from the two
 previous time levels,
 $\v^{n+1,*} = \v^n + (\dt^n/\dt^{n-1})(\v^n - \v^{n-1})$ with $\dt^n := \tnn - \tn$, and in every further outer iteration
@@ -1399,12 +1421,54 @@ the mass flux in the convective term of the momentum equation follows the method
 equation for the density, $\partial_t\rho + \nabla\cdot(\rho_f\,\v_f) = 0$, with the
 same mass flux, so that the density in the time derivative and the mass flux in the convective
 term are consistent. The face density takes the plane of the upwind cell, the density equation
-uses BDF2, and the density is clipped to $[\rho^+, \rho^-]$ after the solve, so that the
-consistency holds up to the clipped amount. Fifth, on an adapted mesh, the first outer iteration of a time step
+uses BDF2, and the density is clipped to $[\rho^+, \rho^-]$ after the solve. Fifth, the clipping adds
+the mass $r := \partial_t\rho + \nabla\cdot(\rho_f\,\v_f)$ per volume and time to a cell, and the
+momentum equation would give this mass the velocity zero, which acts as the false force $-r\,\v$ on
+every cell with a moving interface. We add the source $r\,\v^n$ to the momentum equation, so
+that a uniform velocity is again a solution for every density. Sixth, the pressure equation uses
+the inverse of the arithmetic mean of the two cell densities at a face, as Basilisk
+\citep{popinet2009} does, so that the force of \cref{eq:face-force} and the inertia act on the same
+faces, and the cell velocity is corrected with the accelerations of its faces. Seventh, on an adapted mesh, the first outer iteration of a time step
 adapts the mesh before the level-set step (\cref{alg:amr}), transfers the velocity with
 \cref{eq:transfer}, sets the face velocities of the changed cells from the new cell values, and
 makes the fluxes divergence-free with a pressure correction on the new mesh.
 
+\subsection{The velocity of the interface}\label{sec:interface-velocity}
+
+The transport of \cref{sec:transport} needs one velocity per cell, and only the velocity on the
+interface moves the interface. We give every cell the velocity at the point $\x_\Interface(\xc)$ of
+the interface closest to its center, so that the velocity is constant along the normal of the
+interface and the transport does not change $\|\gradls\|$ across it. The closest point lies on the zero
+set of the fit of an \emph{interface cell}, a cell with a face across which $\ls$ changes its sign.
+Every cell uses the interface cell whose center is nearest to its closest point, which a
+search over the face neighbors finds.
+
+The surface-tension force does its work on the face fluxes $F_f := \v_f\cdot\Sf$, whereas the velocity
+at a point is interpolated from cell velocities reconstructed from them. The two speeds of
+the interface differ slightly in size and in phase, and the difference in phase turns the
+surface tension into a source of energy. We therefore take the normal speed from the fluxes. The part of a
+cut cell $\Cell{j}$ in $\Omega^-$ is a closed volume of a divergence-free flow, so that the
+wetted fractions $\alpha_f$ of its faces give the area-weighted normal and the mean normal speed of its
+interface,
+\begin{equation}
+  \mathbf{N}_j = -\sum_f \alpha_f\,\Sf,
+  \qquad
+  s_j = -\frac{1}{\|\mathbf{N}_j\|}\sum_f \alpha_f\,F_f,
+  \label{eq:flux-speed}
+\end{equation}
+with $\Sf$ and $F_f$ directed out of the cell. The cell $\Cell{c}$ then moves with
+\begin{equation}
+  \v_\Interface(\xc) = \v(\x_\Interface) + \delta(\x_\Interface)\,\nSigma,
+  \qquad
+  \delta \approx s_j - \frac{\mathbf{N}_j}{\|\mathbf{N}_j\|}\cdot\v(\x_j),
+  \label{eq:interface-velocity}
+\end{equation}
+where $\x_j$ is the centroid of the interface in $\Cell{j}$, and $\delta$ is a linear function along the
+interface, fitted to the cut cells closer than $2h$ to $\x_\Interface$. The fit acts on the difference
+of the two speeds, which vanishes for a uniform velocity, and keeps the accuracy of the
+interpolated velocity.
+
+\paragraph{Time step and solver settings}
 The droplets of \cref{sec:droplets} use three outer iterations per time step, a fixed time step
 $\dt = c_t\,(h/h_{\mathrm{ref}})^{3/2}$ with $c_t = \SI{0.010861}{s}$ and $h_{\mathrm{ref}} = \SI{0.01}{m}$, which is about
 one third of the capillary time-step limit of \citet{brackbill1992} on every mesh, and the
