@@ -14790,3 +14790,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - ARMS (tree `leia-amr-ve8`, no code): fvTR = fbTR with `fullVector`, 852 steps, 8 ranks. PREDICTION: volume error at step 852 at most
      2e-5 (hyTRMF 1.06e-4), the other numbers as fbTR. If it passes: fvOSC5 (5 %, 25 ms) and fvOSC (10 %, 25 ms) replace the arms with
      `normalSpeed` as the candidate, with the read-out of item 86.
+   - RESULT fvTR (MEASURED 2026-12-27, COMPLETED 852 steps): PASSES. The volume error is 1.9e-9, 1.0e-8, 4.0e-8, 1.15e-7 at the steps 213,
+     426, 639, 852 (normal speed: 2.7e-5, 5.3e-5, 8.0e-5, 1.06e-4); shape 5.43e-7 m, constant; centroid 1.3e-9 m. The derivation holds
+     in size and in cause. WATCH: maxMagUPrime grows, 1.0e-6, 1.4e-5, 5.1e-5, 1.1e-4 m/s at these steps (the default has 2e-2).
+   - RESULT fbR3 (item 86, the owed check, COMPLETED): PASSES. With a reach of 3 cells the capillary work of the first half period is -0.19
+     against -0.33 1/s and the second peak 0.7981 against 0.7983 nJ. The reach is no parameter of the result.
+   - THE CANDIDATE SETUP (all inert options, one setup for every case): velocityExtension `closestPointTrace` (locator
+     `interfaceCellQuadric`, layers 10 or unlimited; sampler `fluxBalance`; projection `fullVector`), geometryFit
+     `cubicLatticeHessianConvex`, pressureFaceCoefficient `meanDensity`, fvOption `addedMassMomentum`.
+     ARMS, PRE-REGISTERED: fvOSC5 and fvOSC (5 and 10 %, 25 ms), fvSTAT (stationary, 1000 steps), fvTRF (translating, 2835 steps, P3).
+     READ-OUT: the acceptance table, section 7 of `docs/sl-amr/plan-overdamping.md`. PREDICTION: the oscillating droplets as fb5L and
+     fbOSC within 0.5 1/s, with a volume error at most equal.
