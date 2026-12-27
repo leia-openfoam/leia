@@ -1426,7 +1426,7 @@ ADDED_MASS_MOMENTUM   true;
 PRESSURE_FACE_COEFFICIENT interpolatedCellCoefficient;
 // VE_TRACE_*: read only when VELOCITY_EXTENSION is closestPointTrace or movingClosestPointTrace. Layers 1000 = no width
 // (every cell with a closest point; MEASURED equal to 10 and 12 layers). Samplers: cellPoint,
-// fluxBalance. Projections: normalSpeed, fullVector.
+// fluxBalance, forceConjugate (item 117). Projections: normalSpeed, fullVector.
 // Locators: interfaceCellQuadric, interfaceCellQuadricNewton (item 93: Newton's method, the band ends at
 // the radius of curvature), interfaceCellQuadricFocal (item 95: the band ends at a focal point), offInterfaceCellQuadric, uncutCellQuadric,
 // gradientLine (item 97: the end of the line of grad(psi), no width).

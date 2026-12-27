@@ -25,6 +25,7 @@ closestPointTrace/exactGradientLineLocator.C
 closestPointTrace/tracePointSampler.C
 closestPointTrace/cellPointTraceSampler.C
 closestPointTrace/fluxBalanceTraceSampler.C
+closestPointTrace/forceConjugateTraceSampler.C
 closestPointTrace/traceProjection.C
 closestPointTrace/closestPointTrace.C
 closestPointTrace/movingClosestPointTrace.C

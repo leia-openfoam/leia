@@ -1,0 +1,65 @@
+# STATUS 11.49 item 117: the sampler forceConjugate (the interface speed on which the capillary force does its work, one quadratic fit along the interface).
+# One change against the final setup: VE_TRACE_SAMPLER fluxBalance -> forceConjugate. One setting for every case.
+# PREDICTION, at rest (uniform N = 80, 100 ms): growth of the largest velocity from 30 to 60 ms below 30 1/s (fluxBalance 179, cellPoint 124); L2 at 100 ms below
+#   8.4e-5 m/s (Basilisk at the same time). FALSIFIED if the growth is 124 1/s or more. Between: the conjugate speed helps and a second source remains.
+# PREDICTION, oscillating 10 %, 25 ms: the peaks of the kinetic energy give a rate within 0.5 1/s of the same setup with fluxBalance (control in the same set).
+# WRONG REASON TO PASS: a sampler that damps the long waves; the oscillating droplet and its control show it. CHECK: the log line forceConjugate has 0 points without a fit.
+study_name: fcStatN80Np4
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 720
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['staticMesh']
+  PROFILE: ['quadraticSphere']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.001']
+  WRITE_INTERVAL: ['0.02']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LOCATOR: ['interfaceCellQuadric']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
