@@ -1,9 +1,18 @@
 // Initialise pressure from the same integrated capillary face flux used by
 // PIMPLE. This is the sole production surface-tension delivery path.
+//
+// GRAVITY (2026-12-27, STATUS 11.49 item 90): the face force of the momentum
+// equation is the sum of the capillary force and of -ghf snGrad(rho), and the
+// initial pressure balances the sum. Without the second part a fluid at rest
+// under gravity started with an unbalanced force of (rho1 - rho2) g h at the
+// interface, and step 1 made a real flow: MEASURED max|u| = 9.6e-2 for the flat
+// interface at density ratio 1000 (interFlow 2.8e-4). No case had gravity
+// before; for g = 0 the added flux is zero in every face.
 surfaceScalarField fSigmaInitialFlux
 (
     "fSigmaInitialFlux",
     fSigma->faceSurfaceTensionForceFlux()
+  - ghf*fvc::snGrad(rho)*mesh.magSf()
 );
 // snGrad-based fluxes are owner-oriented even though the generic model field is
 // not necessarily tagged as such.

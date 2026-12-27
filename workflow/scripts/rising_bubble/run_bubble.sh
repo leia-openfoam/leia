@@ -17,7 +17,7 @@
 #       basb         CONTROL: gravity as a body force (the default form of rising.c)
 #       bast         CONTROL: TOLERANCE 1e-6       basd   CONTROL: the time step of slls as the upper limit
 # BUBBLE_CORES: the core of each rank (comma list). SNAP: the interval of the field output of Basilisk (default 0.1, the
-# value of system/bubbleFunctions).
+# value of system/bubbleFunctions). BUBBLE_SET: tokens of a diagnostic run, "TOKEN=value TOKEN=value" (its name says so).
 set -u
 ARM=$1; CASE=$2; N=$3; D=$4; TEND=${5:-}
 ROOT=$(pwd); NP=$(echo "$BUBBLE_CORES" | tr ',' '\n' | wc -l)
@@ -39,6 +39,7 @@ import json;print(json.load(open('$1/case_params.json'))['tokens']['$2'])"; }
 SET=(--set "N_CELLS=$N")
 [ $MODE = rest ] && SET+=(--set GRAVITY_Y=0)
 [ $MODE = flat ] && SET+=(--set SIGMA=0)
+for t in ${BUBBLE_SET:-}; do SET+=(--set "$t"); done
 [ -n "$TEND" ] && SET+=(--set "END_TIME=$TEND")
 case $ARM in
 bas*)

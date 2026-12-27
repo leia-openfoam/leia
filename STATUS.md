@@ -14929,7 +14929,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      not an order. N = 96 is not possible for `multigrid3D` of Basilisk with 16 ranks. Ranks: 16 for every solver (2 x 4 x 2 blocks; a box
      1 x 2 x 1 takes 2, 16 or 128 ranks in Basilisk), one NUMA node, one rank per core. The droplets of item 88 use 8 ranks in a cubic box.
    - ARMS (`run_bubble.sh`). `slls`: the method. `ifhf`: interFlow, plicRDF and height function, momentum schemes, outer loop and pressure loop
-     of the published runs, the time step of SLLS: THE COMPARISON ARM. `bas`: Basilisk centered.h, two-phase.h, tension.h, reduced.h
+     of the published 2D case (3 outer iterations as in SLLS; the published 3D case has 1), the time step of SLLS: THE COMPARISON ARM. `bas`: Basilisk centered.h, two-phase.h, tension.h, reduced.h
      (gravity as an interface force, the counterpart of p_rgh), TOLERANCE 1e-4, its own time step, FILTERED in case 2 as in its own test
      rising.c. `basc` (case B): with conserving.h. Diagnostics, never a method: `sllslu` (SLLS with linearUpwind momentum convection), `ifhfm`
      (interFlow with our momentum schemes), `basb` (gravity as a body force), `bast` (TOLERANCE 1e-6), `basd` (the time step of SLLS).
@@ -14959,6 +14959,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (5) The mean velocity over the gas weights with alpha, the finite-element references with a sharp domain. (6) The reference curves of A
      differ by more than the errors we want to resolve in the rise (DROPS 0.9710, NaSt3DGPF 0.9664, Turek 0.9727 at t = 3).
    - COST is recorded (wall clock of the mpirun, CPU hours, steps, ranks, load) and not optimised.
+   - RESULT G0 (MEASURED 2026-12-27, FE host): PASSES. The oscillating droplet fvOSC with the final setup, 40 steps, 8 ranks, is byte-identical
+     with and without the fix of the density bound. For rho1 > rho2 the bounds are equal, so G0 also covers the droplet runs of item 91
+     (commit e962eb7c, before the fix).
+   - RESULT G2: FAILED FIRST, A SECOND DEFECT, NOW PASSES. The first run of our solver with gravity: the flat interface at rest had max |u| = 9.6e-2 after
+     step 1 at density ratio 1000 (4.1e-5 at ratio 10; interFlow 2.8e-4 and 5.4e-8), falling to 6e-4 at t = 0.15 (N = 32, 4 ranks). Cause:
+     `YoungLaplaceEqn.H` made the initial pressure from the capillary force alone, so step 1 saw the unbalanced force (rho1 - rho2) g h.
+     Ten outer iterations do not remove it (1.1e-1), interpolatedCellCoefficient is worse (4.0e-1), addedMassMomentum has no part. FIX: the
+     initial pressure balances the sum of the capillary force and -ghf snGrad(rho), the face force of the momentum equation. With it max |u| = 1.2e-8
+     after step 1 and 9e-10 later (B), below 1.3e-10 (A). For g = 0 the added flux is zero: the droplet of G0 is again byte-identical.
+   - RESULT G4 (N = 64, 4 ranks): PASSES. Velocity at t = 0.02: A 0.02288 (DROPS 0.02294, NaSt3DGPF 0.02288), B 0.03086 (DROPS 0.0303 with no-slip
+     walls; published interFlow with slip walls 0.03076). The start defect changed B by 3 % in step 1 and 0.4 % at t = 0.04, A by less than 1e-6.
 91. **The droplets of the pre-print, version 4, and a profile of the oscillating droplet: PRE-REGISTERED 2026-12-27** (supervisor: "yes,
    start the droplet runs and rewrite the droplet part"; "investigate performance bottlenecks with HPCToolkit on the oscillating
    droplet case and report"). 21 droplet studies and 2 static curvature studies, `config/slAmr/ppv4*.yaml`, written by

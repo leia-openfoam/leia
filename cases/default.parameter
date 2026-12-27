@@ -1414,8 +1414,8 @@ VE_TRACE_LAYERS       1000;
 VE_TRACE_SAMPLER      cellPoint;
 VE_TRACE_PROJECTION   normalSpeed;
 // THE REFERENCE SOLVER interFlow in cases/interFlowRisingBubble{2D,3D} (2026-12-27, STATUS.md 11.49 item 90), not a setting
-// of our method: the values of the published interFlow runs of the Hysing benchmark (L. Gamet, 3D archive). A control arm
-// with the momentum schemes of the level-set solver sets backward and upwind in its config.
+// of our method: the schemes of the published interFlow case of the Hysing benchmark (L. Gamet). Outer iterations: 3 as in
+// the published 2D case and as in our solver; the published 3D case has 1. A control arm sets backward and upwind.
 IF_DDT_SCHEME         CrankNicolson 0.9;
 IF_DIV_SCHEME         limitedLinearV 1;
 IF_OUTER_CORRECTORS   3;
