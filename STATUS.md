@@ -15026,6 +15026,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the liquid has no band edge. PREDICTION: F10 fails at nearly the time of C10, because its band still ends 10 cells away in the liquid; Fall keeps the L2 error
      below 0.3 until t = 1.2. If F10 keeps |grad psi| between 0.3 and 3 until t = 1.5, the gaps at the rim are the cause and not the edge. If Fall fails like
      C10, the band edge is not the cause and H4 is FALSIFIED. RISK in Fall: the extended velocity is not zero at the walls.
+   - RESULT OF THE LOCATOR ARMS (MEASURED 2026-12-27, tree `leia-bubble90c` built at 1ec0cfdc, Allwmake rc = 0; 4 ranks, not 8 as registered; a second control
+     Call = the old locator with 1000 layers was added and equals `slls` in every read-out below):
+     | arm | |grad psi| in the band leaves 0.3 to 3 (solver CSV) | L2 error passes 0.3 | volume error, largest to t = 1.1 | cells without a point at t = 0.16, 0.76 | end |
+     |---|---|---|---|---|---|
+     | C10, old locator, 10 layers | t = 0.87 | 0.76 | 2.1 % | 2609, 2288 | t = 1.5, broken |
+     | F10, focal locator, 10 layers | t = 0.95 | 0.99 | 3.7 % | 20, 0 | stops at t = 1.19 |
+     | Fall, focal locator, 1000 layers | not until the last row, 1.09 (0.535 to 1.56 there) | not | 1.6 % | 20, 0 | stops at t = 1.12 |
+     WHERE FIRST (`first_exit.py`: cells with a sign change and one more layer; written times): C10 and F10 at the TOP, on the LIQUID side (range 0.3 to 3: 66 of 71 cells at
+     t = 0.90, 50 of 50 at 0.995). With the narrower range 0.7 to 1.4 also top and liquid, at 0.60 (C10) and 0.80 (F10). Fall leaves 0.7 to 1.4 at t = 0.90
+     at another place: the RIM on the GAS side (46 of 46 cells; 193 of 213 at 1.10), and its smallest value falls: 0.73, 0.52, 0.42, 0.32 at t = 0.8, 0.9, 1.0, 1.1.
+     READING. (1) Item 95: its pass criterion is MISSED. F10 leaves the range at 0.95 and has no smaller volume error. It does not fail at the same time either, so the
+     registered falsification does not hold literally. The gaps are filled and the bubble still breaks, at the same place: the gaps at the rim are not the first cause.
+     (2) My prediction for F10 ("nearly the time of C10") holds for the exit (+0.08) and not for the L2 error (+0.23). HYPOTHESIS: the old locator ends its band at about R = 8 cells,
+     F10 at 10, and the front needs longer. (3) The END OF THE BAND IN THE LIQUID is the first cause: without it (Fall) the top stays intact and the L2 error is 0.186 at t = 1.1
+     against 1.34. H4 holds in this corrected form. (4) A SECOND defect remains: |grad psi| decays at the rim in the gas. It has the place that item 96 derives
+     (cells inside the rim keep a part of the strain). Fall was near 0.3 when it stopped, so Fall is NOT shown to be correct until 1.5.
+     (5) The volume error of Fall is hardly smaller than in C10: the gradient does not explain the volume error.
+   - F10 AND Fall STOP WITH A FLOATING POINT EXCEPTION in `newtonCellQuadricLocator::footOn`, Fall with a normal flow (Courant number 0.26, max|U| 0.63). A defect
+     of the code, not a divergence of the method; the classifier says DIVERGED. Which operation raises it is not measured (candidates: the iterate l grows without a bound, or a
+     very small slope passes the test against VSMALL).
    - KNOWN OFFSET of the start state at N = 64: `leiaSetFields` gives SLLS and interFlow 0.36 % less gas than the exact sphere, Basilisk has 0.29 % less;
      the sphericity of the exact sphere reads 1.0026 on the first and 0.9997 on the second. The shape is read with this offset in mind.
 91. **The droplets of the pre-print, version 4, and a profile of the oscillating droplet: PRE-REGISTERED 2026-12-27** (supervisor: "yes,
