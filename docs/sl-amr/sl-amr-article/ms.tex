@@ -3,7 +3,7 @@
 % ONE file: the sections, the TikZ sketches, the macros and the tables are in it; the figures are
 % files in this folder. Build: latexmk -pdf ms.tex. Tables: python3 sync_tables.py (they are
 % generated into data/tables/ by workflow/scripts/make_sl_amr_v3_tables.py). arXiv: make_arxiv_package.sh.
-\documentclass[preprint,3p,10pt]{elsarticle}
+\documentclass[preprint,3p,11pt]{elsarticle}
 
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,bm}
@@ -126,11 +126,11 @@ meshes, every cell that the surface-tension force reads stays in a band of the f
 translation through an outflow boundary is exact to the precision of the written fields, and the
 shape error in a shear flow through the boundary converges with second order. Coupled with
 the two-phase Navier--Stokes equations in \OF{}, every cell moves with the velocity of the
-interface. An oscillating water droplet in air then decays at a rate close to that of the viscous
-theory, and the shape and curvature errors of a translating droplet converge. A
-droplet at rest stays at rest for $\SI{25}{ms}$ with velocities below $\SI{2e-6}{m/s}$, but on the finer meshes this velocity
-grows exponentially in longer runs. We trace the growth to the interface velocity and the surface-tension force, which
-are not evaluated consistently with each other, and one common fit along the interface removes it for the droplet at rest. The implementation is available at \url{https://github.com/leia-openfoam/leia}.
+interface. An oscillating water droplet in air then decays at a rate close to the viscous theory,
+and the shape error of a translating droplet converges. In long runs, however, the
+parasitic currents of a droplet at rest grow on the finer meshes. A linear analysis shows the reason: the velocity of the
+interface and the surface-tension force are not evaluated with the same operator. One common fit along the interface removes
+this growth for the droplet at rest, but not yet for a translating droplet. The implementation is available at \url{https://github.com/leia-openfoam/leia}.
 \end{abstract}
 
 \begin{keyword}
@@ -227,13 +227,12 @@ follow from this statement:
     the walls the fit at a change of the cell size and the transfer of $\ls$ and of the
     velocity to new cells are exact for quadratic fields.
   \item[(iv)] Coupled with the two-phase Navier--Stokes equations in \OF{}, every cell moves with
-    the velocity of the interface at its closest point, and the normal speed follows from the face
-    fluxes on which the surface-tension force does its work. The decay rate of an oscillating
-    water droplet in air is then within $15\,\%$ of the theory of \citet{lamb1932} on the finest mesh, and
-    the adapted mesh reproduces it within $4\,\%$ of the uniform mesh of its finest cells.
-  \item[(v)] A linear analysis of the coupled step shows when a droplet at rest is unstable, and one
-    least-squares fit along the interface for both the velocity and the curvature removes the
-    growth at rest.
+    the velocity of the interface at its closest point, and the normal speed follows from the volumetric
+    fluxes through the faces. The decay rate of an oscillating water droplet in air then agrees with the theory
+    of \citet{lamb1932} within $15\,\%$ on the finest mesh.
+  \item[(v)] A linear analysis of the coupled time step explains why the parasitic currents of a droplet at rest
+    grow in long runs. A single least-squares fit along the interface, used for the velocity of
+    the interface and for the curvature in the force, removes this growth.
 \end{enumerate}
 
 For the sake of conciseness, this work covers meshes of cubes, static and adapted, for
@@ -456,7 +455,9 @@ cells that the surface-tension force reads stay in a band of the finest cells, a
 change of the cell size and the transfer of $\ls$ to new cells reproduce a quadratic $\ls$
 (\cref{sec:amr}). For the fourth part, every cell moves with the velocity of the interface at the
 point of the interface closest to the cell (\cref{sec:interface-velocity}). In the tests with a
-prescribed velocity, the velocity is smooth, and every cell moves with its own velocity.
+prescribed velocity, the velocity is smooth, and every cell moves with its own velocity. A droplet that stays at rest over a
+long time needs one more step: the velocity of the interface and the curvature in the force must
+pass through the same operator (\cref{sec:common-fit}).
 
 \paragraph{What else is needed}
 The flow solver needs the volume fractions, which we compute from a plane that is fitted to $\ls$
@@ -1123,9 +1124,20 @@ foot point of the face center. A cell then evaluates its quadratic at a differen
 zero set for each of its faces, and the curvature of a quadric varies along it, so that the
 face values of one cell differ by the variation of the curvature of its fit.
 
-For a signed distance, the level sets are parallel surfaces of the interface, and a closed-form
-\emph{parallel-surface correction} maps $\kappa_c$ to the interface \citep{slamr_tr}. A quadratic level-set function does not have
-this property, and we use the foot point.
+For a signed distance, the level sets are parallel surfaces of the interface, and a principal
+curvature $k_i$ of the interface becomes $k_i/(1 + d\,k_i)$ at the signed distance $d$.
+Inverted for $\kappa = k_1 + k_2$, this relation gives the \emph{parallel-surface correction}
+\begin{equation}
+  \kappa_{\Interface,c} = \frac{\kappa_c - 2K_c\,d_c}{1 - d_c\,\kappa_c + K_c\,d_c^2},
+  \qquad
+  K_c := \frac{\gfit\cdot\operatorname{cof}(\Hfit)\,\gfit}{\|\gfit\|^4},
+  \label{eq:parallel-inverse}
+\end{equation}
+where $K_c$ is the Gaussian curvature of the level set of $\Pc$ through $\xc$,
+$\operatorname{cof}(\Hfit)$ is the cofactor matrix of $\Hfit$, and $d_c$ is the signed offset of
+$\xc$ from its foot point along $\gfit$. The correction holds only if the level sets of $\ls$
+are parallel surfaces of the interface. A quadratic level-set function does not have this property,
+and we therefore evaluate the curvature at the foot point.
 % Curvature at the cell center and at the interface (\cref{sec:curvature}). TikZ only, no
 % external data. Two parallel circular arcs about the center (0,-\RS): the interface
 % (radius \RS) and the level set through x_c (radius \RS + \dc); x_c and the foot point at
@@ -1463,38 +1475,47 @@ interface, fitted to the cut cells closer than $2h$ to $\x_\Interface$. The fit 
 of the two speeds, which vanishes for a uniform velocity, and keeps the accuracy of the
 interpolated velocity.
 
-\paragraph{One fit for the velocity and the force}
-The speed $s_j$ of \cref{eq:flux-speed} is not exactly the speed on which the force of
-\cref{eq:face-force} does its work. The force on a face $f$ between the cells $P$ and $N$ is
-$\sigma\kappa_f(\alpha_N - \alpha_P)$ per unit area, and $\kappa_f$ is the mean of the two cell curvatures. We
-collect its power by cells,
+\subsection{A common fit for the velocity and the force}\label{sec:common-fit}
+
+The surface-tension force must take the energy from the interface that the flow gains, and
+return it when the flow deforms the interface. This holds only if the interface moves with
+the speed on which the force does its work. The speed $s_j$ of \cref{eq:flux-speed} is close to this speed but not
+equal to it, and in long runs the difference feeds the parasitic currents (\cref{sec:rest-long}). We therefore derive the
+speed from the work of the force.
+
+On a face $f$ between the cells $\Cell{i}$ and $\Cell{k}$ of the finest mesh, the force of \cref{eq:face-force} acts with
+$\sigma\kappa_f(\alpha_k - \alpha_i)$ per unit area, and $\kappa_f$ is the mean of $\kappa_i$ and $\kappa_k$. Half of the work on the face
+thus belongs to each of the two cells, and the sum over all faces becomes a sum over the cells,
 \begin{equation}
-  \sum_f \sigma\,\kappa_f\,(\alpha_N - \alpha_P)\,F_f = \sigma\sum_c \kappa_c\,\|\mathbf{M}_c\|\,w_c,
+  \sum_f \sigma\,\kappa_f\,(\alpha_k - \alpha_i)\,F_f = \sigma\sum_c \kappa_c\,\|\mathbf{G}_c\|\,u_c,
   \quad
-  \mathbf{M}_c := \sum_{f}\frac{\alpha_{n} - \alpha_c}{2}\,\Sf,
+  \mathbf{G}_c := \sum_{f\in F_c}\frac{\alpha_{n} - \alpha_c}{2}\,\Sf,
   \quad
-  w_c := \frac{1}{\|\mathbf{M}_c\|}\sum_{f}\frac{\alpha_{n} - \alpha_c}{2}\,F_f,
+  u_c := \frac{1}{\|\mathbf{G}_c\|}\sum_{f\in F_c}\frac{\alpha_{n} - \alpha_c}{2}\,F_f.
   \label{eq:conjugate}
 \end{equation}
-where the sums over $f$ in $\mathbf{M}_c$ and $w_c$ run over the faces of $\Cell{c}$, $\alpha_n$ is the volume
-fraction of the neighbor across $f$, and $\Sf$ and $F_f$ point out of $\Cell{c}$. If the interface at the foot point
-of $\Cell{c}$ moves with the normal speed $w_c$, the power of the force is the rate of change of the
-surface energy. This holds for a single cell, but the update of $\ls$ needs the velocity at every point
-of the interface, i.e., an operator $L$ that spreads the cell values along the interface. The power of the force
-keeps its sign for a disturbance of the interface only if the force acts through the same operator. We therefore
-define $L$ once, as the weighted least-squares fit of a quadratic polynomial in the two tangential
-coordinates to the values at the foot points closer than $3h$, with the weights
-$\|\mathbf{M}_c\|(1 - r^2/(3h)^2)^2$ at the distance $r$, and use it twice,
+Here, $F_c$ is the set of the faces of $\Cell{c}$, $\alpha_n$ is the volume
+fraction of the neighbor across $f$, and $\Sf$ and $F_f$ point out of $\Cell{c}$. The sum
+$\mathbf{G}_c$ is the area-weighted normal of the interface in $\Cell{c}$ and points into $\Omega^-$. If the interface at the
+foot point of $\Cell{c}$ moves with the speed $u_c$ in the direction of $\mathbf{G}_c$, the power of the
+force in \cref{eq:conjugate} is the rate at which the surface energy decreases.
+
+The update of $\ls$ needs the velocity at every point of the interface and not only at the foot points. This requires an operator
+$\mathcal{T}$ that extends the values of the cells along the interface. If only the velocity passes through $\mathcal{T}$, the interface
+no longer moves with the speed on which the force does its work. The curvature in the force must therefore pass through $\mathcal{T}$ as well. We
+define $\mathcal{T}$ as the weighted least-squares fit of a quadratic polynomial in the two tangential
+coordinates to the values at the foot points $\x_{\Interface,q}$ of the cells $\Cell{q}$ closer than $3h$. The weights are
+$\|\mathbf{G}_q\|(1 - \varrho_q^2)^2$, where $\varrho_q < 1$ is the distance divided by $3h$. The \emph{common fit} uses $\mathcal{T}$ twice,
 \begin{equation}
-  \v_\Interface(\xc) = \bigl(L\,\hat{\v}\bigr)(\x_\Interface(\xc)),
+  \v_\Interface(\xc) = \bigl(\mathcal{T}\hat{\v}\bigr)(\x_\Interface(\xc)),
   \qquad
-  \kappa_f = \frac{1}{2}\Bigl((L\,\kappa)_P + (L\,\kappa)_N\Bigr),
+  \kappa_f = \frac{(\mathcal{T}\kappa)_i + (\mathcal{T}\kappa)_k}{2},
   \label{eq:one-fit}
 \end{equation}
-where $\hat{\v}_c$ is the interpolated velocity at the foot point with its normal component replaced by the one of $w_c$.
-The fit reproduces a constant, so that a uniform velocity and the balance of a sphere at rest remain exact.
-\Cref{sec:rest-long} shows why both uses are necessary. This variant is marked as \emph{one fit}, and all other results
-use \cref{eq:interface-velocity}.
+where $\hat{\v}_q$ is the interpolated velocity at the foot point of $\Cell{q}$, with its component along $\mathbf{G}_q$ replaced by $u_q$, and
+$(\mathcal{T}\kappa)_i$ is the value at the foot point of $\Cell{i}$. The fit reproduces a constant, so that a uniform velocity and the
+balance of a sphere at rest remain exact. The common fit replaces \cref{eq:interface-velocity} in the
+runs of \cref{sec:rest-long} that name it. All other results use \cref{eq:interface-velocity}.
 
 \paragraph{Time step and solver settings}
 The droplets of \cref{sec:droplets} use three outer iterations per time step, a fixed time step
@@ -1902,11 +1923,10 @@ run, except the period and the decay rate of the oscillation, which follow from 
 The droplet starts as a sphere at rest at the center of the closed cube with no-slip walls, with the
 level-set function of \cref{eq:quadratic-sphere}, and the run ends at $t = \SI{0.025}{s}$. The exact
 solution is the sphere at rest with the pressure jump $2\sigma/R$.
-The curvature error stays below $5\times10^{-8}$ and the $L_2$ norm of the velocity below
-$\SI{e-8}{m/s}$ on all adapted meshes (\cref{tab:droplets}), and at $N_f = 60$ both are at round-off. The
-pressure-jump error is below $10^{-4}$. $E_R$ converges with second order, but it is the error
-of the linear interpolation of the zero crossings, which is already present at $t = 0$. On the two finer meshes, the velocity is
-small and not constant in time, and \cref{sec:rest-long} continues these runs.
+The curvature error and the parasitic currents are negligible at the end of the run on
+all meshes (\cref{tab:droplets}), and at $N_f = 60$ they are at round-off. $E_R$ converges with second order, but it only measures
+the linear interpolation of the zero crossings, which is already present at $t = 0$. On the two finer meshes, the
+parasitic currents increase during the run, which \cref{sec:rest-long} examines over a longer time.
 
 \paragraph{Translating droplet}
 The droplet starts as a sphere $\SI{1.5}{mm}$ upstream of the center, in a uniform stream of
@@ -1916,12 +1936,10 @@ $t = \SI{0.02}{s}$, after a travel of one radius. The level-set function has no 
 the flow enters, and the wall treatment keeps the boundary values there (\cref{sec:walls}). The exact
 solution is the sphere that moves with the stream, so that every velocity relative to the
 stream is an error.
-$E_R$ converges with the order $2.3$ and the volume error with $1.8$. The $L_2$ norm of
-the velocity error decreases from $7.5\times10^{-5}$ to $\SI{2.5e-6}{m/s}$, i.e., to $5\times10^{-5}$ of the stream
-velocity, and the curvature error from $4.6\times10^{-4}$ to $1.9\times10^{-5}$. Both decrease faster than with
-second order, so that these three meshes do not show an asymptotic order. The adapted mesh at $N_f = 60$ has $88\,\%$
-of the cells of the uniform mesh, because its band reaches the inflow wall and the wall zone then refines all walls. At
-$N_f = 104$ it has $40\,\%$.
+The shape error converges with second order and the volume error with an order close to two (\cref{tab:droplets}). The errors of the
+velocity and of the curvature decrease faster than that, so that these three meshes do not show an asymptotic
+order for them. The adapted mesh saves few cells at $N_f = 60$, because its band reaches the inflow wall and the wall
+zone then refines all walls. The saving increases with the resolution.
 
 \paragraph{Oscillating droplet}
 The droplet starts at rest as an ellipsoid with the volume of the sphere and the level-set function of
@@ -1943,19 +1961,19 @@ least-squares slope of $-\ln|a_2|$ at its peaks between successive zero crossing
 most demanding one, because the decay rate is small. In one period, the droplet loses
 $8\,\%$ of its energy, and an error of the surface tension that is small in every time step
 accumulates over the whole run.
-The period is within $0.8\,\%$ of $T_L$ on all meshes. For the amplitude of $10\,\%$, the decay rate
-decreases with the resolution, from $7.2$ to $6.2$ and $\SI{5.7}{1/s}$, which is within $15\,\%$ of $\lambda_L$ on
-the finest mesh. For $5\,\%$, it is $5.1$, $4.4$ and $\SI{4.6}{1/s}$, i.e., within $12\,\%$ of $\lambda_L$, but not
-monotone. The rates on these three meshes therefore do not show a convergence to $\lambda_L$. The theory holds for
-a small amplitude and neglects the air, and the rate for the smaller amplitude is closer to it on every mesh.
-The volume error stays below $1.2\times10^{-4}$. An earlier configuration, in which every cell moves with its own velocity, the curvature uses the Hessian of the cell, and
-the pressure equation the mean of the inverse densities, gave $\lambda = \SI{20.0}{1/s}$ on the finest mesh \citep{slamr_tr}.
+
+
+The period agrees with the theory within $1\,\%$ on all meshes (\cref{tab:droplets}). For the larger amplitude, the decay rate approaches
+$\lambda_L$ from above and reaches it within $15\,\%$ on the finest mesh. For the smaller amplitude, the rate is closer to $\lambda_L$ on every mesh, but
+it is not monotone, so that we cannot conclude a convergence to $\lambda_L$ from these three meshes. The theory holds for
+a small amplitude and neglects the air. An earlier configuration decays four times faster than the theory on the finest mesh
+\citep{slamr_tr}. In that configuration, every cell moves with its own velocity, the curvature uses the Hessian of the cell, and the pressure
+equation uses the mean of the inverse densities.
 
 \paragraph{Adapted and uniform mesh}
-On the adapted mesh, $E_R$ is within $0.2\,\%$ and the $L_2$ norm of the velocity error of the
-moving droplets within $0.7\,\%$ of the uniform mesh of the finest cells. The decay rate differs by at most $4\,\%$. Values close to
-zero differ more, namely the period error and the volume error of the oscillating droplet at $N_f = 80$ and the
-curvature error of the droplet at rest.
+The adapted mesh reproduces the shape error of the droplets within $0.2\,\%$ and the decay rate within $4\,\%$ of the uniform mesh of the
+finest cells (\cref{tab:droplets}). Larger relative differences occur only for quantities that are close to zero, i.e., the period error and the volume error of the
+oscillating droplet at $N_f = 80$ and the curvature error of the droplet at rest.
 
 \begin{table}[tb]
   \centering
@@ -2035,25 +2053,31 @@ adapted & $104$ & $-0.0078$ & $4.6$ & $4.75\times10^{-5}$ & $1.29\times10^{-3}$ 
 
 \subsection{The droplet at rest over a long time}\label{sec:rest-long}
 
-A run of $\SI{25}{ms}$ is short compared with the time $R^2/(5\nu^-) = \SI{0.2}{s}$ in which viscosity
-damps the second mode. We therefore continue the droplet at rest to $\SI{0.1}{s}$, with the larger time step of
-\cref{sec:coupling}. With \cref{eq:interface-velocity}, the droplet does not stay at rest (\cref{fig:rest}). From
-$10^{-8}\,\si{m/s}$, the largest velocity grows exponentially, at about $\SI{180}{1/s}$ for $N_f = 80$, faster for
-$N_f = 104$ and more slowly on the adapted mesh. With the exact curvature in the force, the velocity stays below
-$\SI{e-10}{m/s}$, so that the growth needs the computed curvature. A liquid with ten times the viscosity
-damps it, and with a tenth of the viscosity the rate doubles.
+A droplet at rest must stay at rest for as long as the simulated process takes, and not only for a few
+milliseconds. The relevant time is $R^2/(5\nu^-) = \SI{0.2}{s}$, in which viscosity damps the second mode. We therefore continue the droplet at rest
+to $\SI{0.1}{s}$, with the larger time step of \cref{sec:coupling}, and answer two questions: do the parasitic currents remain small, and if not, which
+part of the method feeds them?
+
+\paragraph{Growth of the parasitic currents}
+With \cref{eq:interface-velocity}, the parasitic currents grow exponentially (\cref{fig:rest}, red lines), faster on the finer mesh and more
+slowly on the adapted mesh. The run at $N_f = 104$ diverges. If the force uses the exact curvature, the
+currents stay below $\SI{e-10}{m/s}$. The growth therefore needs the computed curvature, and neither the balance of the pressure
+gradient and the force nor the transport causes it alone. A more viscous liquid damps the growth. \citet{tolle2020} report
+the same behavior for a hybrid level set / front tracking method, namely growing parasitic currents with the
+computed curvature and none with the exact one.
 
 \paragraph{Linear analysis}
-We linearize one step for a sphere at rest, without viscosity. A disturbance of the curvature gives a force, the projection
-gives the divergence-free flux of this force, the flux gives the velocity of the interface, and the level-set step and the fit return
-the change of the curvature. The composition of these maps is a matrix. A real negative eigenvalue is an oscillation of constant
-amplitude, and any other eigenvalue gives a growth rate. \Cref{tab:growth} lists the largest rate
-at $N_f = 80$. For \cref{eq:interface-velocity} it is $\SI{458}{1/s}$, which is the upper bound for vanishing viscosity of
-the measured rates, $\SI{180}{1/s}$ for water and $\SI{340}{1/s}$ with a tenth of its viscosity. The common fit in the velocity alone makes
-the droplet far more unstable, as does a fit in the force alone. Only the fit in both, \cref{eq:one-fit}, brings the rate down to
-$\SI{13}{1/s}$, and it leaves the frequency of the second mode at the value of \citet{lamb1932}. Between the reaches $2.5h$ and $4h$ of the fit, the
-largest rate of the fully symmetric disturbances stays between $6$ and $\SI{47}{1/s}$, so that the reach is not a tuned value.
-At $N_f = 104$, the largest rate falls from $605$ to $\SI{118}{1/s}$. The latter belongs to short waves, which the viscosity of water damps, and the coupled run decays.
+The analysis answers whether one time step amplifies a small disturbance of the sphere. A disturbance of the curvature changes the
+force, the pressure projection turns the force into a divergence-free flux, the flux moves the interface, and the moved interface has a
+new curvature. Without viscosity, the product of these four linear maps is a matrix that gives the second time derivative of the disturbance. A real negative eigenvalue
+$-\omega^2$ is an oscillation with a constant amplitude, as it should be. Every other eigenvalue is a disturbance that grows.
+
+\Cref{tab:growth} gives the largest growth rate. With \cref{eq:interface-velocity}, disturbances grow. The rate lies above the rates measured in the coupled
+runs, $\SI{180}{1/s}$ for water and $\SI{340}{1/s}$ for a liquid with a tenth of its viscosity, as expected for an analysis without viscosity. If the
+fit $\mathcal{T}$ acts on the velocity alone, the growth is ten times faster, and a fit of the curvature alone has a similar effect. Only the common fit, which acts on
+both, removes nearly the whole growth, and it keeps the frequency of the second mode. The remaining rate is small compared with
+that of \cref{eq:interface-velocity} for every reach of the fit between $2.5h$ and $4h$. The analysis holds for a sphere at rest. It does not cover a droplet that moves
+through the mesh.
 
 \begin{table}[tb]
   \centering
@@ -2066,23 +2090,22 @@ At $N_f = 104$, the largest rate falls from $605$ to $\SI{118}{1/s}$. The latter
     \toprule
     velocity of the interface & curvature in the force & growth (\si{1/s}) & $\omega_2$ (\si{rad/s}) \\
     \midrule
-    interpolated & cell value & $388$ & $764.8$ \\
+    interpolated at the closest point & cell value & $388$ & $764.8$ \\
     \cref{eq:interface-velocity} & cell value & $458$ & $762.8$ \\
-    fit $L$ & cell value & $\ge 4671$ & $756.3$ \\
-    fit $L$ & fit $L$ & $13$ & $762.5$ \\
+    fit $\mathcal{T}$ & cell value & $\ge 4671$ & $756.3$ \\
+    fit $\mathcal{T}$ & fit $\mathcal{T}$ (common fit) & $13$ & $762.5$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\paragraph{One fit in the coupled solver}
-With \cref{eq:one-fit}, the exponential growth disappears (\cref{fig:rest,tab:one-fit}). At $\SI{0.1}{s}$, the largest velocity is
-$\SI{4.0e-7}{m/s}$ on the uniform and $\SI{4.7e-7}{m/s}$ on the adapted mesh at $N_f = 80$, instead of $\SI{0.11}{m/s}$ and
-$\SI{1.0e-3}{m/s}$. The remaining velocity grows in proportion to time, because the droplet as a whole
-drifts, by $2\times10^{-5}R$ in $\SI{0.1}{s}$. For the translating droplet, the
-largest velocity error at $\SI{20}{ms}$ is ten times smaller and its $L_2$ norm $1.7$ times. This error still grows, by a factor of three
-from $20$ to $\SI{30}{ms}$, so that the common fit does not remove every growth. Moreover,
-the oscillating droplet decays by $1.6$ to $\SI{2.1}{1/s}$ faster. The difference does not decrease with
-the amplitude and changes little with the reach of the fit, and its cause is open.
+\paragraph{Common fit in the coupled solver}
+With the common fit, the exponential growth of the droplet at rest disappears (\cref{fig:rest}, blue lines). After $\SI{0.1}{s}$, the largest velocity is five
+orders of magnitude smaller than with \cref{eq:interface-velocity} (\cref{tab:one-fit}). The remaining velocity at $N_f = 80$ increases in
+proportion to time, because the droplet as a whole drifts by a small fraction of a cell.
+
+However, the common fit does not solve the problem for a droplet that moves. For the translating droplet at $N_f = 80$, the velocity error is smaller than with
+\cref{eq:interface-velocity} at $\SI{20}{ms}$, but it continues to grow, and after $\SI{30}{ms}$ the run becomes unstable. The oscillating droplet decays
+faster than with \cref{eq:interface-velocity}, for both amplitudes. We have not found the causes yet.
 
 \begin{figure}[tb]
   \centering
@@ -2105,29 +2128,29 @@ the amplitude and changes little with the reach of the fit, and its cause is ope
 \addplot[restA, dotted] coordinates {(0.02,9.744e-09) (1.66,2.241e-08) (3.30,2.196e-08) (4.94,2.405e-08) (6.58,2.724e-08) (8.22,3.031e-08) (9.86,4.103e-08) (11.50,6.503e-08) (13.13,1.139e-07) (14.77,1.845e-07) (16.41,2.872e-07) (18.05,4.375e-07) (19.69,6.606e-07) (21.33,9.960e-07) (22.97,1.504e-06) (24.61,2.277e-06) (26.25,3.456e-06) (27.89,5.261e-06) (29.53,8.032e-06) (31.17,1.228e-05) (32.81,1.877e-05) (34.45,2.874e-05) (36.09,4.402e-05) (37.72,6.742e-05) (39.36,1.032e-04) (41.00,1.580e-04) (42.64,2.420e-04) (44.28,3.708e-04) (45.92,5.683e-04) (47.56,8.711e-04) (49.20,1.336e-03) (50.84,2.048e-03) (52.48,3.143e-03) (54.12,4.825e-03) (55.76,7.408e-03) (57.40,1.123e-02) (59.04,1.635e-02) (60.67,2.312e-02) (62.31,3.153e-02) (63.95,4.135e-02) (65.59,5.174e-02) (67.23,6.069e-02) (68.87,8.580e-02) (70.51,2.023e-01) (72.15,3.213e-01) (73.79,3.992e-01) (75.43,4.858e-01) (77.07,5.855e-01) (78.71,4.538e-01) (80.35,6.142e-01) (81.99,9.409e-01) (83.62,1.451e+00) (85.06,1.010e+01)};
 \addlegendentry{uniform, $N_f = 104$}
 \addplot[restB] coordinates {(0.03,3.577e-09) (1.55,1.176e-08) (3.07,1.655e-08) (4.59,2.073e-08) (6.10,2.908e-08) (7.62,3.472e-08) (9.14,3.991e-08) (10.66,4.764e-08) (12.18,5.145e-08) (13.70,5.854e-08) (15.22,6.518e-08) (16.74,6.939e-08) (18.25,7.637e-08) (19.77,8.204e-08) (21.29,8.759e-08) (22.81,9.515e-08) (24.33,9.958e-08) (25.85,1.060e-07) (27.37,1.133e-07) (28.88,1.176e-07) (30.40,1.243e-07) (31.92,1.307e-07) (33.44,1.360e-07) (34.96,1.425e-07) (36.48,1.480e-07) (38.00,1.541e-07) (39.51,1.607e-07) (41.03,1.653e-07) (42.55,1.721e-07) (44.07,1.785e-07) (45.59,1.833e-07) (47.11,1.902e-07) (48.63,1.960e-07) (50.15,2.016e-07) (51.66,2.082e-07) (53.18,2.136e-07) (54.70,2.198e-07) (56.22,2.261e-07) (57.74,2.315e-07) (59.26,2.378e-07) (60.78,2.438e-07) (62.29,2.496e-07) (63.81,2.559e-07) (65.33,2.618e-07) (66.85,2.677e-07) (68.37,2.740e-07) (69.89,2.798e-07) (71.41,2.859e-07) (72.92,2.920e-07) (74.44,2.978e-07) (75.96,3.040e-07) (77.48,3.101e-07) (79.00,3.160e-07) (80.52,3.222e-07) (82.04,3.281e-07) (83.56,3.342e-07) (85.07,3.404e-07) (86.59,3.463e-07) (88.11,3.524e-07) (89.63,3.585e-07) (91.15,3.645e-07) (92.67,3.707e-07) (94.19,3.767e-07) (95.70,3.828e-07) (97.22,3.890e-07) (98.74,3.950e-07) (99.96,3.999e-07)};
-\addlegendentry{one fit, uniform, $N_f = 80$}
+\addlegendentry{common fit, uniform, $N_f = 80$}
 \addplot[restB, densely dashed] coordinates {(0.03,3.252e-09) (1.55,1.238e-08) (3.07,1.930e-08) (4.59,2.449e-08) (6.10,3.327e-08) (7.62,4.036e-08) (9.14,4.594e-08) (10.66,5.573e-08) (12.18,6.103e-08) (13.70,6.841e-08) (15.22,7.685e-08) (16.74,8.293e-08) (18.25,8.926e-08) (19.77,9.717e-08) (21.29,1.039e-07) (22.81,1.112e-07) (24.33,1.180e-07) (25.85,1.251e-07) (27.37,1.328e-07) (28.88,1.394e-07) (30.40,1.463e-07) (31.92,1.536e-07) (33.44,1.613e-07) (34.96,1.680e-07) (36.48,1.747e-07) (38.00,1.825e-07) (39.51,1.892e-07) (41.03,1.956e-07) (42.55,2.039e-07) (44.07,2.102e-07) (45.59,2.169e-07) (47.11,2.250e-07) (48.63,2.314e-07) (50.15,2.385e-07) (51.66,2.461e-07) (53.18,2.527e-07) (54.70,2.600e-07) (56.22,2.673e-07) (57.74,2.740e-07) (59.26,2.815e-07) (60.78,2.885e-07) (62.29,2.954e-07) (63.81,3.030e-07) (65.33,3.099e-07) (66.85,3.170e-07) (68.37,3.244e-07) (69.89,3.313e-07) (71.41,3.385e-07) (72.92,3.458e-07) (74.44,3.528e-07) (75.96,3.601e-07) (77.48,3.672e-07) (79.00,3.743e-07) (80.52,3.817e-07) (82.04,3.887e-07) (83.56,3.959e-07) (85.07,4.033e-07) (86.59,4.103e-07) (88.11,4.176e-07) (89.63,4.249e-07) (91.15,4.320e-07) (92.67,4.393e-07) (94.19,4.465e-07) (95.70,4.537e-07) (97.22,4.611e-07) (98.74,4.683e-07) (99.96,4.741e-07)};
-\addlegendentry{one fit, adapted, $N_f = 80$}
+\addlegendentry{common fit, adapted, $N_f = 80$}
 \addplot[restB, dotted] coordinates {(0.02,6.226e-09) (1.66,3.392e-09) (3.30,1.624e-09) (4.94,1.894e-09) (6.58,1.413e-09) (8.22,8.288e-10) (9.86,6.160e-10) (11.50,8.547e-10) (13.13,8.281e-10) (14.77,9.922e-10) (16.41,5.852e-10) (18.05,5.015e-10) (19.69,4.330e-10) (21.33,5.815e-10) (22.97,7.089e-10) (24.61,5.276e-10) (26.25,4.587e-10) (27.89,2.448e-10) (29.53,2.994e-10) (31.17,4.333e-10) (32.81,4.898e-10) (34.45,4.149e-10) (36.09,4.286e-10) (37.72,3.397e-10) (39.36,3.340e-10) (41.00,3.035e-10) (42.64,3.109e-10) (44.28,2.608e-10) (45.92,3.680e-10) (47.56,3.940e-10) (49.20,2.199e-10) (50.84,2.831e-10) (52.48,2.303e-10) (54.12,3.134e-10) (55.35,3.755e-10)};
-\addlegendentry{one fit, uniform, $N_f = 104$}
+\addlegendentry{common fit, uniform, $N_f = 104$}
 % END GENERATED TABLE rest_velocity
     \end{semilogyaxis}
   \end{tikzpicture}
   \caption{Droplet at rest over a long time: the largest velocity with \cref{eq:interface-velocity} (red) and
-    with one fit for the velocity and the force, \cref{eq:one-fit} (blue), $N_f = 80$ and $104$. The uniform run at
-    $N_f = 104$ with \cref{eq:interface-velocity} diverges at $\SI{85}{ms}$.}
+    with the common fit of \cref{eq:one-fit} (blue), on the uniform mesh at $N_f = 80$ (solid lines), the adapted mesh at $N_f = 80$ (dashed lines) and the uniform
+    mesh at $N_f = 104$ (dotted lines). The run at $N_f = 104$ with \cref{eq:interface-velocity} diverges at $\SI{85}{ms}$.}
   \label{fig:rest}
 \end{figure}
 
 \begin{table}[tb]
   \centering
-  \caption{\Cref{eq:interface-velocity} against one fit for the velocity and the force, \cref{eq:one-fit}, at $N_f = 80$ with two outer
+  \caption{Droplets with \cref{eq:interface-velocity} and with the common fit of \cref{eq:one-fit} at $N_f = 80$, with two outer
     iterations and the larger time step. The decay rate follows here from the peaks of the kinetic energy over three periods.}
   \label{tab:one-fit}
   \footnotesize
   \begin{tabular}{llrr}
     \toprule
-    droplet & quantity & \cref{eq:interface-velocity} & one fit \\
+    droplet & quantity & \cref{eq:interface-velocity} & common fit \\
     \midrule
     at rest, uniform & largest velocity at \SI{0.1}{s} (\si{m/s}) & $1.1\times10^{-1}$ & $4.0\times10^{-7}$ \\
     at rest, adapted & largest velocity at \SI{0.1}{s} (\si{m/s}) & $1.0\times10^{-3}$ & $4.7\times10^{-7}$ \\
@@ -2140,19 +2163,19 @@ the amplitude and changes little with the reach of the fit, and its cause is ope
 \end{table}
 
 \draftnote{The common fit is one day old. It is kept as a reconstruction (decision of 27 December), but it is not in
-\cref{tab:method} yet. Still running: half the time step and $N_f = 104$ for the extra decay, the translating droplet over
-$\SI{60}{ms}$, and the blue curve at $N_f = 104$. If the extra decay is understood, \cref{tab:droplets} is repeated with \cref{eq:one-fit}.}
+\cref{tab:method}, because it fails for the translating droplet at $\SI{32}{ms}$. A run of the same case with \cref{eq:interface-velocity} beyond $\SI{20}{ms}$ does not
+exist yet and is computing now, with half the time step and $N_f = 104$ for the oscillating droplet.}
 
 \subsection{Rising bubble}\label{sec:bubble}
 
-The rising bubble adds gravity, a large deformation and a moving interface over many cells. A sphere of gas with the diameter $0.5$ rises
+The droplets move by a few cells and hardly deform. The rising bubble adds gravity, a large deformation and an interface that travels over many cells. A sphere of gas with the diameter $0.5$ rises
 in the closed box $[0,1]\times[0,2]\times[0,1]$ with no-slip walls, with the density and viscosity ratio $10$, the
-Eötvös number $10$ and the Reynolds number $35$, until $t = 3$ in the units of the benchmark. The reference is the finest mesh of
-\citet{turek2019}. \Cref{tab:bubble} lists the relative errors on uniform meshes with $N$ cells per unit length.
-The rise velocity at $t = 3$ is $0.6\,\%$ below the reference on the finest mesh, and the sphericity is within
-$0.1\,\%$. The method does not conserve the volume, and the bubble loses $3.4\,\%$ of it. This error converges
-with the orders $1.3$ and $1.2$. The coarsest mesh has $R/h = 8$ only, and the error of the rise
-velocity at $t = 3$ changes its sign, so that we give no order for it.
+E\"otv\"os number $\mathrm{Eo} = 10$ and the Reynolds number $\mathrm{Re} = 35$ of the benchmark, until $t = 3$ in its units. The reference is the solution on the finest mesh of
+\citet{turek2019}, and we use uniform meshes with $N$ cells per unit length.
+
+On the finest mesh, the rise velocity agrees with the reference within $1\,\%$ and the sphericity within $0.5\,\%$ (\cref{tab:bubble}). The method does not conserve the
+volume, and the bubble loses $3.4\,\%$ of it. This error decreases with an order slightly above one. The coarsest mesh resolves the
+radius with eight cells only, and the error of the rise velocity at $t = 3$ changes its sign, so that we give no order for it.
 
 \begin{table}[tb]
   \centering
@@ -2194,23 +2217,25 @@ On adapted meshes, the band of the finest cells holds every cell that the surfac
 reads, and away from the walls the fit at a change of the cell size and the transfer to new cells
 reproduce a quadratic level-set function. Coupled with the two-phase Navier--Stokes equations, the
 adapted mesh reproduces the shape error of the droplets within $0.2\,\%$ and the decay rate within
-$4\,\%$ of the uniform mesh of the finest cells. With the velocity of the interface, the interpolated Hessian and
+$4\,\%$ of the uniform mesh of the finest cells. Coarsening raises the error at the end of a reversed
+deformation flow. With the velocity of the interface, the interpolated Hessian and
 the arithmetic mean density, the decay rate of an oscillating water droplet is close to the theory. A rising bubble meets the rise velocity of the benchmark within
 $1\,\%$ on the finest mesh, but loses $3.4\,\%$ of its volume.
 
-A droplet at rest is a stricter test than it seems. Its velocity is negligible after $\SI{25}{ms}$ and then grows on the
-finer meshes. The surface tension feeds disturbances of a few cell sizes if the force and the velocity of the interface are not evaluated with
-the same operator. One quadratic fit along the interface for both removes the growth at rest. It does not remove the
-slower growth of the velocity error of a translating droplet, and the oscillating droplet decays faster with it. Both causes are open.
+In long runs, the parasitic currents of a droplet at rest grow on the finer meshes, because the velocity of the interface and the curvature
+in the surface-tension force are not evaluated with the same operator. A common fit along the interface for both removes this
+growth for the droplet at rest. It does not make the translating droplet stable in long runs, and the oscillating
+droplet decays faster with it. The causes are open.
 
 These results hold within the following bounds. The guard of the band is a measured value without
 a derivation. The unit-cube operator and the wall treatment require cubic cells, and where the flow
 enters without a prescribed value of $\ls$, the interface must start several cells away from that
-boundary.  The stability statements are numerical evaluations for sampled
+boundary. In a wall cell, the transfer and the curvature use the least-squares fit, which is not
+exact for a quadratic function. The stability statements are numerical evaluations for sampled
 Courant numbers and flow directions, and the droplets run below the evaluated Courant numbers. The
 deformation flow is not in the asymptotic range on the tested meshes.
 
-In future work, we investigate these two effects of the common fit, reduce the volume error of the rising bubble, develop a coarsening that keeps the fine-scale information
+In future work, we extend the linear analysis to a moving droplet and correct the common fit accordingly, reduce the volume error of the rising bubble, develop a coarsening that keeps the fine-scale information
 of the level-set function under strain, evaluate the curvature and the transfer of the wall cells with the tensor
 interpolant, and formulate the wall treatment for general unstructured cells and for a prescribed
 contact angle.
@@ -2227,7 +2252,8 @@ input data, the output and the post-processing are archived on FigShare,
 \url{https://doi.org/10.6084/m9.figshare.XXXXXXXX}. The adaptive mesh refinement uses blastAMR
 \citep{blastamr} with a change of six lines that updates the mesh once per time index, in the
 branch \path{fix/update-once-per-time-index} of the fork \url{https://github.com/tmaric/blastAMR}
-(commit \texttt{e0c8e00}). The scripts \path{workflow/scripts/make_sl_amr_v3_configs.py} and
+(commit \texttt{e0c8e00}), which the repository also holds as the patch
+\path{etc/blastAMR/0001-adaptiveFvMesh-update-once-per-time-index.patch}. The scripts \path{workflow/scripts/make_sl_amr_v3_configs.py} and
 \path{make_sl_amr_v4_configs.py} write the configuration files, each with the expected outcome before the run, and the corresponding scripts
 \path{make_sl_amr_v3_tables.py} and \path{make_sl_amr_v4_tables.py} generate the error tables. The code names the level-set function \texttt{psi}.
 
