@@ -15110,7 +15110,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | B, 32 | 4.981e-2 | 0.28, 0.41 | 0.33 | 0.56 |
      CASE A: Basilisk runs at the capillary limit; the common step is that limit. CASE B: BASILISK DOES NOT RUN AT THE CAPILLARY LIMIT. Its Courant limit of 0.5 binds from t = 0.2, because the
      surface tension is small (Eo = 125). At the capillary limit `ifhf` would have a Courant number of about 1.6 at N = 32 (DERIVED: 4.3055 times the measured 0.38) and 1.2 at N = 64 (the
-     Courant number of this law falls with the square root of h). So case B needs another common step; the decision is open. `MAX_CO` does nothing in our cases (`adjustTimeStep no`, fixed step), so it does not protect a run.
+     Courant number of this law falls with the square root of h). So case B needs another common step (next paragraph). `MAX_CO` does nothing in our cases (`adjustTimeStep no`, fixed step), so it does not protect a run.
+     RULE FOR EVERY CASE (coordinator, 2026-12-27; the supervisor can still change it): dt = min(capillary limit, 0.5 h/u_max), constant over the run, equal for the three solvers; Basilisk
+     is held to it by its upper limit DT. u_max is problem data: the largest FACE velocity of the case in the Basilisk run with its own step, u_max = 0.5 h/min(dt), because Basilisk
+     takes the largest face velocity in `timestep()`. Case B, N = 64: u_max = 1.20 at t = 2.20 (min dt = 0.416 h). The largest CELL velocity is only 1.01 (t = 0.46) and would give 0.496 h, a
+     step that Basilisk could not hold at t = 2.2. One value for all meshes of case B: dt = 0.41667 h: 1.302e-2, 6.510e-3, 3.255e-3 at N = 32, 64, 128 (`CAPILLARY_DT_COEFF` 2.357023, 3.333333,
+     4.714045). N = 32 alone gives u_max = 1.11; the finer run decides. Case A: 0.5 h/0.76 = 0.66 h is above the capillary limit (0.47 h, 0.33 h), so that limit stays.
+     Control: `bas` with its own variable step. PREDICTION for case B: `basd` at the constant step differs from `bas` by less than 0.5 % of the reference in the rise speed at t = 3.5; the mean dt
+     of the three solvers agrees within 2 % after the start-up of Basilisk.
      RUNS NOW: `ifhf` in case A at the common step, N = 32 and 64 (names `_dtc`). PREDICTION: the errors of the rise speed and of the sphericity at t = 3 change by less than 1 % of the reference
      against the small step. No SLLS run at the common step before the result of item 98.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
