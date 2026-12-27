@@ -15498,3 +15498,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      item 99, the translating droplet. The Eulerian solver (`sdplsRdivDroplet2D`, first case) against the tree of commit 34e1fd76, which closes the open point of item 99.
      PASS: CSV equal at tolerance 0, all fields equal in their bytes, no stop by the new check.
    - PREDICTION (DERIVED): adapted 20 to 30 % less wall clock; uniform 0 to 2 % (it has one level and no transfer). FALSIFIED below 12 % on the adapted mesh.
+
+103. **The linear solver of the pressure: PRE-REGISTERED** (2026-12-27; from item 101; `workflow/scripts/pressure_solver_arms.sbatch`, no change of the code).
+   - Arms on copies of `ppv4ProfDtBOut2Osc10{Uni,Amr}N80` (201 steps, 16 ranks, one node per mesh, same tolerance 1e-9 and relTol): `gamgDIC` (now), `gamgDICGaussSeidel`,
+     `pcgGAMG` (conjugate gradients, one V-cycle of GAMG with DIC as the preconditioner).
+   - PREDICTION: `pcgGAMG` needs at most 45 iterations per step on the uniform mesh (now 76) and 10 to 15 % less wall clock there, 0 to 6 % on the adapted mesh.
+   - PASS: less wall clock on both meshes (more than 5 % on the uniform one, the noise of one sample), and every metric of the CSV within 1e-3 relative at every step where it is above
+     the solver tolerance; the others are listed. FALSIFIED if the iterations do not fall or the wall clock does not.
