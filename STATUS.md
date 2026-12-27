@@ -14978,3 +14978,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    Runs on Lichtenberg, own clone, after a smoke on 4 ranks. The profile (HPCToolkit 2025.0.1, CPU time sampling) uses the
    same case at $N$ = 80, uniform and adapted, 16 ranks, about 100 steps; it is a measurement without a prediction, and its time
    per step is compared with the same binary without the profiler (overhead at most 10 %, else the profile is repeated).
+   - RESULT, profile (MEASURED 2026-12-27; table `profile_item91.txt` of the technical report): the velocity extension takes 62 % of the
+     time on the uniform mesh and 61 % on the adapted mesh. The pressure solve takes 10 and 5 %, the transport of the level set 8 and
+     7 %, the curvature 5 and 5 %, and the transfer after a change of the mesh 14 % (adapted mesh). Inside the extension:
+     (a) the search of the closest points, 38 and 33 %. It runs in each of the three outer iterations with the same level set
+     $\psi^n$: the reports of the three searches are identical in 201 of 201 steps. Two of three searches are redundant, 25 and 22 % of the time;
+     (b) the velocity at these points, 24 and 28 %;
+     (c) waiting. MPI takes 46 and 38 % of the time of all ranks. The interface lies on some of the ranks only: the slowest rank
+     computes 3.0 times (uniform) and 1.6 times (adapted) the mean in the search, and the search has one global sum in each of its 23 to 28 sweeps.
+     The band has 69178 cells (13.5 % of the uniform mesh), because `VE_TRACE_LAYERS 1000` sets no limit; item 82 measured the same result with 10 layers.
+     The overhead of the profiler is below the spread of 5 % between two nodes: PASS. NO CODE CHANGED: efficiency is step R7 of the roadmap.
+   - LAUNCH NOTES (MEASURED 2026-12-27): the smoke runs on shared nodes took 32 s per step, because the 4 cores of a job were
+     scattered and two ranks shared a core; `workflow/scripts/bind_rank.sh` pins every rank (2 to 4 s per step). The first smoke and static runs are `_VOID_launch_20261227`.

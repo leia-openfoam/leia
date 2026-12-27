@@ -1,0 +1,104 @@
+# STATUS 11.49 item 91: HPCToolkit 2025.0.1 profile (REALTIME, 5 ms), oscillating droplet 10 %, N = 80, 16 ranks, one dedicated node (Lichtenberg, i02, 104 cores), 201 steps,
+# commit e962eb7c, -O3 -g; configs ppv4ProfOsc10{Uni,Amr}N80. Text by workflow/hpctoolkit/hpcdb_report.py, cut to functions above 0.7 %.
+# s/step without / with the profiler: uniform 1.97 / 1.88, adapted 1.32 / 1.25 (last 100 steps): the overhead is below the 5 % spread between nodes.
+
+=== Uni
+  main threads: 16   sum of their time: 5904.64 s   mean: 369.04 s
+-- parts of the solver (incl s, %, excl s)
+   3667.42  62.11     0.01  | | Foam::closestPointTrace::extendTrace(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> const&.
+    590.77  10.01     0.00  | | Foam::fvMatrix<double>::solve(Foam::dictionary const&)  {leiaSemiLagrangianLevelSetTwoPhaseFoam}
+    477.70   8.09     0.00  | | Foam::slAdvection::advect(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>&, Foam::Geometric.
+    268.46   4.55     0.01  | | Foam::slAdvection::meanCurvatureNoExtension(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>.
+    116.11   1.97     0.02  | | Foam::meanDensityFaceCoefficient::cellVelocityCorrection(Foam::GeometricField<double, Foam::fvPatchField, F.
+     69.92   1.18     0.01  | | Foam::fvm::laplacian<double, double>(Foam::GeometricField<double, Foam::fvsPatchField, Foam::surfaceMesh> c.
+     55.94   0.95     0.01  | | Foam::meanDensityFaceCoefficient::cellForce(Foam::fvMatrix<Foam::Vector<double> > const&, Foam::GeometricFi.
+     55.10   0.93     0.00  | | Foam::fvc::snGrad<double>(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> const&)  {leiaSemi
+     50.24   0.85     0.00  | | main::{lambda()#3}::operator()() const  {leiaSemiLagrangianLevelSetTwoPhaseFoam}
+     46.00   0.78     0.00  | | Foam::immiscibleIncompressibleTwoPhaseMixture::correct()  {leiaSemiLagrangianLevelSetTwoPhaseFoam}
+     45.67   0.77     0.00  | | Foam::solve<Foam::Vector<double> >(Foam::tmp<Foam::fvMatrix<Foam::Vector<double> > > const&)  {leiaSemiLagra
+     44.76   0.76     0.00  | | Foam::fvm::laplacian<Foam::Vector<double>, double>(Foam::GeometricField<double, Foam::fvsPatchField, Foam::.
+-- inside the extension
+   2225.09  37.68    36.78  | | | Foam::interfaceCellQuadricLocator::locate(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> 
+   1295.39  21.94     0.02  | | | | Foam::PstreamDetail::allReduce<void>(void*, int, ompi_datatype_t*, ompi_op_t*, int, Foam::UPstream::Requ
+   1295.37  21.94     0.06  | | | | | PMPI_Allreduce  {libmpi.so.40.30.8}
+   1295.30  21.94     0.01  | | | | | | ompi_coll_tuned_allreduce_intra_dec_fixed  {mca_coll_tuned.so}
+    640.70  10.85    41.63  | | | | Foam::interfaceCellQuadricLocator::locate(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh
+    556.25   9.42   116.91  | | | | | Foam::interfaceCellQuadricLocator::footOn(Foam::Vector<double> const&, double, Foam::Vector<double> co
+    121.31   2.05   121.31  | | | | | | Foam::operator&<double>(Foam::SymmTensor<double> const&, Foam::Vector<double> const&)  {libleiaVeloc
+    101.08   1.71   101.08  | | | | | | Foam::operator*<double>(double const&, Foam::Vector<double> const&)  {libleiaVelocityExtension.so}
+     61.21   1.04     5.59  | | | | | | Foam::mag<Foam::Vector<double>, double, (unsigned char)3>(Foam::VectorSpace<Foam::Vector<double>, do
+     48.64   0.82     0.00  | | | | | | Foam::operator/<Foam::Vector<double>, double, (unsigned char)3>(Foam::VectorSpace<Foam::Vector<doubl
+     93.77   1.59     0.13  | | | | Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update(Foam::GeometricField<double, Foam:
+     71.73   1.21     7.30  | | | | | Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell(int)  {libleiaSemiLagrangian.so
+   1442.24  24.43     0.64  | | | Foam::closestPointTrace::extend(Foam::word const&, Foam::GeometricField<Foam::Vector<double>, Foam::fvPatc
+   1436.79  24.33    19.28  | | | | Foam::fluxBalanceTraceSampler::sample(Foam::GeometricField<Foam::Vector<double>, Foam::fvPatchField, Foa
+   1049.86  17.78     3.14  | | | | | Foam::cellPointTraceSampler::sample(Foam::GeometricField<Foam::Vector<double>, Foam::fvPatchField, Foa
+    516.41   8.75     0.00  | | | | | | Foam::globalIndex::globalIndex(int, int, bool)  {libleiaVelocityExtension.so}
+    198.95   3.37     0.59  | | | | | | Foam::polyMesh::pointInCell(Foam::Vector<double> const&, int, Foam::polyMesh::cellDecomposition) con
+    146.29   2.48     0.00  | | | | | | Foam::Pstream::listCombineReduce<Foam::Vector<double>, Foam::plusEqOp<Foam::Vector<double> > >(Foam:
+    113.28   1.92     0.28  | | | | | | Foam::polyMesh::findCell(Foam::Vector<double> const&, Foam::polyMesh::cellDecomposition) const  {lib
+    162.40   2.75     0.00  | | | | | Foam::reduce<double, Foam::sumOp<double> >(double&, Foam::sumOp<double>, int, int)  {libleiaVelocityEx
+    162.39   2.75     0.00  | | | | | | Foam::UPstream::mpiAllReduce<double>(double*, int, Foam::UPstream::opCodes, int)  {libleiaVelocityEx
+    147.06   2.49     3.52  | | | | | Foam::fluxBalanceTraceSampler::cutCells()  {libleiaVelocityExtension.so}
+     85.05   1.44     0.02  | | | | | | Foam::fvc::reconstruct<double>(Foam::GeometricField<double, Foam::fvsPatchField, Foam::surfaceMesh> 
+-- search, computing part per rank [s]
+[  79.82    1.03    7.11   71.44  118.38    0.33   25.96   52.59    9.91   59.54   75.71    2.33    8.75   49.64   69.35    8.81]
+-- MPI
+== 4. Time below the MPI library (outermost MPI function on each call path) ==
+  total: 2712.14 s = 45.93 % of the time of the main threads  [  96.92  237.86  228.05  112.80   39.63  236.70  193.98  145.11  226.15  137.83  112.33  236.98  222.63  141.84  117.67  225.68]
+  share per rank [%]:  26.27  64.44  61.79  30.56  10.74  64.12  52.56  39.34  61.27  37.34  30.45  64.20  60.35  38.44  31.90  61.16
+  -- by MPI function
+    1582.12  26.79  PMPI_Allreduce  [  51.88  143.41  137.58   62.99   10.56  144.14  117.10   84.86  133.75   76.89   59.58  142.20  133.10   85.36   64.78  133.96]
+     530.45   8.98  PMPI_Allgather  [  16.27   48.88   48.31   18.56    0.03   48.81   40.81   26.37   47.53   24.30   19.04   48.81   48.44   25.52   21.49   47.27]
+     354.09   6.00  PMPI_Waitall  [  18.68   23.62   22.82   20.75   22.67   22.43   24.57   23.27   25.81   19.77   21.02   23.89   19.95   19.40   20.46   24.97]
+      74.48   1.26  PMPI_Bcast  [   0.71    5.51    4.52    4.96    0.97    1.74    1.34    5.68    0.81   11.66    6.72    7.41    4.86    5.40    5.14    7.04]
+
+=== Amr
+  main threads: 16   sum of their time: 3949.71 s   mean: 246.86 s
+-- parts of the solver (incl s, %, excl s)
+   2410.31  61.03     0.00  | | Foam::closestPointTrace::extendTrace(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> const&.
+    486.04  12.31     0.08  | | Foam::slQuadraticFitMeshTransfer::storeAverage(Foam::GeometricField<Foam::Vector<double>, Foam::fvPatchFiel.
+    261.35   6.62     0.01  | | Foam::slAdvection::advect(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>&, Foam::Geometric.
+    199.08   5.04     0.02  | | Foam::slAdvection::meanCurvatureNoExtension(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh>.
+    193.24   4.89     0.00  | | Foam::fvMatrix<double>::solve(Foam::dictionary const&)  {leiaSemiLagrangianLevelSetTwoPhaseFoam}
+     64.24   1.63     0.06  | | Foam::slQuadraticFitMeshTransfer::store(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> con.
+     29.90   0.76     0.01  | | Foam::meanDensityFaceCoefficient::cellVelocityCorrection(Foam::GeometricField<double, Foam::fvPatchField, F.
+-- inside the extension
+   1288.71  32.63    19.85  | | | Foam::interfaceCellQuadricLocator::locate(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh> 
+    626.79  15.87    42.49  | | | | Foam::interfaceCellQuadricLocator::locate(Foam::GeometricField<double, Foam::fvPatchField, Foam::volMesh
+    538.77  13.64   112.71  | | | | | Foam::interfaceCellQuadricLocator::footOn(Foam::Vector<double> const&, double, Foam::Vector<double> co
+    118.21   2.99   118.21  | | | | | | Foam::operator&<double>(Foam::SymmTensor<double> const&, Foam::Vector<double> const&)  {libleiaVeloc
+     98.80   2.50    98.80  | | | | | | Foam::operator*<double>(double const&, Foam::Vector<double> const&)  {libleiaVelocityExtension.so}
+     58.96   1.49     5.35  | | | | | | Foam::mag<Foam::Vector<double>, double, (unsigned char)3>(Foam::VectorSpace<Foam::Vector<double>, do
+     47.15   1.19     0.00  | | | | | | Foam::operator/<Foam::Vector<double>, double, (unsigned char)3>(Foam::VectorSpace<Foam::Vector<doubl
+     34.39   0.87     0.00  | | | | | | Foam::operator-<Foam::Vector<double>, double, (unsigned char)3>(Foam::VectorSpace<Foam::Vector<doubl
+     29.05   0.74     0.00  | | | | | | Foam::magSqr<Foam::Vector<double>, double, (unsigned char)3>(Foam::VectorSpace<Foam::Vector<double>,
+    442.90  11.21     0.02  | | | | Foam::PstreamDetail::allReduce<void>(void*, int, ompi_datatype_t*, ompi_op_t*, int, Foam::UPstream::Requ
+    442.89  11.21     0.05  | | | | | PMPI_Allreduce  {libmpi.so.40.30.8}
+    442.82  11.21     0.00  | | | | | | ompi_coll_tuned_allreduce_intra_dec_fixed  {mca_coll_tuned.so}
+    133.37   3.38     0.33  | | | | Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update(Foam::GeometricField<double, Foam:
+     48.03   1.22     0.00  | | | | | Foam::extendedCentredCellToCellStencil::collectData<Foam::Tensor<double> >(Foam::GeometricField<Foam::
+     48.03   1.22    40.51  | | | | | | Foam::extendedCellToFaceStencil::collectData<Foam::Tensor<double> >(Foam::mapDistribute const&, Foam
+     46.36   1.17     8.84  | | | | | Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell(int)  {libleiaSemiLagrangian.so
+   1121.49  28.39     0.30  | | | Foam::closestPointTrace::extend(Foam::word const&, Foam::GeometricField<Foam::Vector<double>, Foam::fvPatc
+   1119.11  28.33    19.76  | | | | Foam::fluxBalanceTraceSampler::sample(Foam::GeometricField<Foam::Vector<double>, Foam::fvPatchField, Foa
+    926.76  23.46     2.78  | | | | | Foam::cellPointTraceSampler::sample(Foam::GeometricField<Foam::Vector<double>, Foam::fvPatchField, Foa
+    278.45   7.05     0.00  | | | | | | Foam::globalIndex::globalIndex(int, int, bool)  {libleiaVelocityExtension.so}
+    245.04   6.20     0.75  | | | | | | Foam::polyMesh::pointInCell(Foam::Vector<double> const&, int, Foam::polyMesh::cellDecomposition) con
+    195.88   4.96     0.00  | | | | | | Foam::Pstream::listCombineReduce<Foam::Vector<double>, Foam::plusEqOp<Foam::Vector<double> > >(Foam:
+    147.71   3.74     0.18  | | | | | | Foam::polyMesh::findCell(Foam::Vector<double> const&, Foam::polyMesh::cellDecomposition) const  {lib
+     32.66   0.83     0.01  | | | | | | Foam::interpolationCellPoint<Foam::Vector<double> >::interpolate(Foam::Vector<double> const&, int, i
+     63.22   1.60     0.00  | | | | | Foam::reduce<double, Foam::sumOp<double> >(double&, Foam::sumOp<double>, int, int)  {libleiaVelocityEx
+     63.22   1.60     0.00  | | | | | | Foam::UPstream::mpiAllReduce<double>(double*, int, Foam::UPstream::opCodes, int)  {libleiaVelocityEx
+     54.09   1.37     1.27  | | | | | Foam::fluxBalanceTraceSampler::cutCells()  {libleiaVelocityExtension.so}
+-- search, computing part per rank [s]
+[  13.53   64.62   14.45   64.12   21.72   56.80   21.71   56.89   21.67   56.88   21.57   56.62   55.95   22.35   56.43   21.49]
+-- MPI
+== 4. Time below the MPI library (outermost MPI function on each call path) ==
+  total: 1481.36 s = 37.51 % of the time of the main threads  [ 139.14   49.47  135.66   50.92  132.18   55.17  130.76   53.69  132.55   52.49  131.13   52.31   52.68  128.14   53.51  131.57]
+  share per rank [%]:  56.36  20.04  54.98  20.64  53.55  22.34  52.97  21.75  53.71  21.26  53.12  21.19  21.34  51.91  21.68  53.29
+  -- by MPI function
+     618.18  15.65  PMPI_Allreduce  [  67.39    9.10   64.27   12.13   60.49   19.04   58.37   17.70   59.74   17.07   59.60   17.97   19.99   57.45   18.56   59.31]
+     288.53   7.31  PMPI_Waitall  [  10.20   25.15    9.25   25.07   11.23   25.38   11.93   26.13   12.33   25.35   10.53   25.28   23.97   10.12   24.96   11.64]
+     284.20   7.20  PMPI_Allgather  [  34.06    1.01   34.33    0.09   32.96    2.89   32.89    2.57   33.01    2.54   33.13    2.44    2.66   33.01    3.64   32.99]
+     118.32   3.00  PMPI_Recv  [  21.78    0.00   13.97    0.00   20.17    0.00   19.98    0.00   21.51    0.00   20.50    0.00    0.25    0.00    0.17    0.00]
