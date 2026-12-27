@@ -15857,6 +15857,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - EVIDENCE (items 98, 100): the final setup in 3D on hexahedra only. NOT MEASURED at this step: 2D, polyhedra, the density ratio 1 of Popinet, the default curvature model. The 2D gate is the next test.
    - KNOWN COST: the decay rate of the oscillating droplet changes by +0.82, +0.39 and +0.14 1/s at N = 60, 80 and 104.
    - A study without its own value for the token gets the new step when it is rendered again. The commit of the old result gives the old step.
+   - RESULT IN 2D: FALSIFIED WITH THE DEFAULT MODELS (MEASURED 2026-12-27, `config/slAmr/step2D*`, commit b53f5269, jobs 59921079 to 59921084): all nine runs with the new step diverged (stationary, translating,
+     oscillating; N = 100, 142, 200) after 21 to 209 steps. The largest false velocity of the stationary droplet at N = 100 is 4.9e-4, 1.8e-2 and 4.2e-1 m/s after steps 1, 2 and 3. With the old step and three
+     outer iterations it is 2e-4 to 6e-4 m/s over 219 steps. My evidence for the default came from the final setup in 3D only, and I recommended it for every case. That was wrong.
+   - The control runs with the old step are stopped after they passed the time of the divergence: three cases of four ranks in one job had all their ranks on the same four cores (`bind_rank.sh` counts the ranks of
+     one case only), 4 s per step. Rule: a study with several parallel cases in one job needs `JOBS=1`.
+   - DIAGNOSTIC, PRE-REGISTERED: `config/slAmr/step2DDiag{Dt3,Out2,FS1,Def3D}.yaml` (header): is it the step, the number of outer iterations, the default models, or two dimensions?
 
 113. **A wall zone for each wall: PRE-REGISTERED** (2026-12-27; supervisor: "yes, build the per-wall zone"; route (a) of 11.47 S6).
    - MEASURED (log of the translating droplet, N = 80): the droplet starts with its edge 0.5 mm from the INFLOW wall. The finest band reaches the zone of that wall only (228 of 3904 zone cells of the base mesh).
@@ -15865,3 +15871,6 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      wall of the translation (S2) and the walls of the shear flow (S7) were unstable with a level edge; a wall without flow through it had no event (S5). CORRECTION: route (a) and my message to the
      supervisor named the outflow wall only. The inflow wall is included, because S7 does not separate the two.
    - TESTS: `config/slAmr/wallFlow{Translation3D,Shear3D}.yaml` (kinematic, both bands in one study) and `ppv4SpeedDtBOut2ExactFlow*` (coupled). The headers hold the prediction, the criteria and what falsifies.
+
+114. **What is left of the cost of the translating droplet** (2026-12-27; supervisor: "Why does the translating droplet cost so much, is it the wall boundary treatment that has not yet been updated?"). A
+   measurement without a prediction: HPCToolkit, `config/slAmr/ppv4ProfDtBOut2FlowTransAmrN80.yaml` (201 steps, wall zone of item 113, present locator), next to the profile of item 111.

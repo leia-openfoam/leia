@@ -1,0 +1,70 @@
+# STATUS 11.49 item 112, DIAGNOSTIC (2026-12-27): why all nine 2D runs step2D*New diverged. Their largest false velocity grew 20 to
+# 40 times per step from step 1 (stationary, N = 100: 4.9e-4, 1.8e-2, 4.2e-1 m/s); with the old step it stays at 2 to 6e-4 m/s.
+# Stationary droplet, N = 100, 3 ms (64 steps of the large step). One change per arm against step2DStationaryNew:
+#   Dt3   three outer iterations at the large step        -> stable: the number of outer iterations is the cause
+#   Out2  two outer iterations at the old step            -> unstable: the number of outer iterations is the cause
+#   FS1   the final setup of the 3D droplets (config/candidates/FS1.yaml) at the large step, two outer iterations
+#         -> stable: the large step needs the final setup, not three dimensions
+#   Def3D the default models in 3D (N = 60, uniform mesh) at the large step, two outer iterations
+#         -> unstable: the default models are the cause, not two dimensions
+# PREDICTION: Dt3 unstable, Out2 stable, FS1 stable, Def3D unstable. UNSTABLE = divergence or a largest velocity above 1e-2 m/s.
+study_name: step2DDiagDef3D
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+axes_override:
+  DOMAIN_LENGTH:
+  - '0.006'
+  N_CELLS:
+  - '60'
+  MASS_FLUX:
+  - rhoLENT
+  MASS_FLUX_ALPHAF_SOURCE:
+  - donorPlane
+  MASS_FLUX_ALPHAF_TIME_LEVEL:
+  - new
+  MASS_FLUX_BOUND_RHO:
+  - 'true'
+  MASS_FLUX_PROJECT:
+  - 'false'
+  MOMENTUM_DDT_SCHEME:
+  - backward
+  RHO_DDT_SCHEME:
+  - backward
+  MOMENTUM_DIV_SCHEME:
+  - upwind
+  VISCOSITY_FACE_MODEL:
+  - alg_lin
+  N_OUTER_CORRECTORS:
+  - '2'
+  PSI_OUTER_CORRECTORS:
+  - 'yes'
+  CAPILLARY_FORCE_CENTRING:
+  - endStep
+  SURFACE_TENSION_FORCE:
+  - reconstructedCurvature
+  CURVATURE_INVERSE_GAUSSIAN:
+  - 'yes'
+  CAPILLARY_DT_COEFF:
+  - 'capillaryWaveLimit'
+  PSI_FILTER:
+  - none
+  VOLUME_CORRECTION:
+  - noVolumeCorrection
+  END_TIME:
+  - '0.003'
+  SL_RECONSTRUCTION:
+  - uncachedQuadraticWeightedLeastSquares
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  PURGE_WRITE:
+  - '2'
+collapse_other_axes: true
+export_slides: false
+setfields_args: -alphaName alpha.water
+keep_fields: last
+studies_dir: studies/slAmr
