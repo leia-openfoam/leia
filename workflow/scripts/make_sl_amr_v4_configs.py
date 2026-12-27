@@ -97,6 +97,12 @@ translating: velocity, centroid, volume and shape error at most 1.2 times; wall 
 FALSIFIED by a growth of the velocity at any N, or by a rate that differs by more than 0.5 1/s."""
 
 
+EXACT = """STATUS 11.49 item 109, gate (4): the locator gradientLineExact (one search for droplets and bubble) at the capillary time
+step of Basilisk with 2 outer iterations, adapted mesh. Baseline: ppv4SpeedDtBOut2* at the same N (locator interfaceCellQuadric).
+PASS: oscillating: decay rate within 0.05 1/s; stationary: 1e-8 m/s or less (N = 60), 1e-6 m/s or less (N = 80, baseline 3e-7);
+translating: velocity, centroid, volume and shape error at most 1.1 times. Wall clock is reported, not a criterion.
+FALSIFIED as the one search for all cases if any of them fails."""
+
 CORR = """STATUS 11.49 item 100: where the pressure solves of a step go, at the capillary time step of Basilisk, adapted mesh.
 Now: two pressure correctors in every outer iteration, each with two solves (one non-orthogonal corrector, which the
 refined mesh needs). Arms: Out1C3, Out1C4 = one outer iteration with three or four correctors; Out2C1 = two outer
@@ -229,6 +235,15 @@ def main():
         np_, runtime = SIZE[("Amr", n)]
         name = f"ppv4SpeedDtBOut{outer}Mov{tag}AmrN{n}"
         v3.write(name, case, SOLVER, np_, "parallel", axes, MOV, runtime=runtime, setfields="-alphaName alpha.water")
+        names.append(name)
+    for tag, n in (("Osc10", 60), ("Stat", 60), ("Trans", 60), ("Osc10", 80), ("Stat", 80), ("Trans", 80)):
+        case, problem = CASES[tag]
+        axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=True)
+        axes.update(FINAL)
+        axes.update(arms["DtBOut2"], VE_TRACE_LOCATOR="gradientLineExact")
+        np_, runtime = SIZE[("Amr", n)]
+        name = f"ppv4SpeedDtBOut2Exact{tag}AmrN{n}"
+        v3.write(name, case, SOLVER, np_, "parallel", axes, EXACT, runtime=runtime, setfields="-alphaName alpha.water")
         names.append(name)
     # STATUS 11.49 item 101: the profile of the candidate setting, about 200 steps of the step of Basilisk.
     for mesh in ("Uni", "Amr"):
