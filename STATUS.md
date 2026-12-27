@@ -14715,3 +14715,32 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      of the translating droplet was a CONSEQUENCE of the false force. THE MEAN DENSITY PASSES THE TRANSLATING DROPLET with the term: the
      verdicts of the items 76 and 77 against it were caused by the bound of the density.
    - ARM hyTRMF, PRE-REGISTERED: XH, 10 layers + term, the full 2835 steps (20 ms), 16 ranks, the criterion P3 of item 76.
+   - FIRST HALF PERIOD OF hmOSC (MEASURED, the run goes on): peaks 3.185 and 3.102 nJ, smooth capillary part -4.06, capillary work on the
+     face flux -3.94 1/s against -3.95 of hyOSC. H-mass is FALSIFIED: the false force of the density bound is not a part of the
+     source of the oscillating droplet.
+86. **The source is the mismatch between the flux that receives the force and the motion of the interface: MEASURED; the interface
+   speed from the flux balance: PRE-REGISTERED** (2026-12-27; stage 2, arm A of `docs/sl-amr/plan-overdamping.md`).
+   - DERIVED. The work of the smooth part of the CSF force with the l = 2 moment k2 is sigma k2 Dc, Dc = sum_f P2_f phi_f (alpha_N -
+     alpha_P) = - sum_f phi_f mean(alpha)_f (P2_N - P2_P) for div(phi) = 0: the rate that M2 = sum_c V alpha_c P2(x_c) would have if
+     the averaged alpha moved with the flux. The work is conservative if Dc is the true rate dM2/dt.
+   - MEASURED on stored fields (`interface_speed_phase.py`, fit c eps' + e eps, the source is the half difference of e/c, 5 %):
+     | velocity | N = 80: c, e (1/s) | N = 60: c, e (1/s) |
+     |---|---|---|
+     | Dc, conjugate to the force | 1.014, -3.30 | 1.025, -5.23 |
+     | Dg, the flux through the wetted faces (donor plane) | 1.017, -3.95 | 1.032, -6.44 |
+     | dM2/dt, the true motion of alpha | 1.001, +0.08 | 1.007, -0.17 |
+     | the point speed of the extension | 1.012, -0.18 | 1.023, -0.53 |
+     The mismatch is worth -1.6 1/s and the lag of the curvature -0.84 1/s (N = 80): -2.5 of the measured -2.6 1/s in the first half
+     period. THE SOURCE IS EXPLAINED at N = 80. A FALSIFIED idea on the way: the point speed averaged over the support of the force
+     (hat kernels of 0.5 to 2 cells) makes the mismatch larger (-1.4 to -2.9 1/s).
+   - THE SPEED FROM THE FLUX BALANCE (`flux_speed_phase.py`, 45 states to 6.5 ms, equation (1) of the plan): with a linear fit along the
+     interface c 1.003, e -4.6 against 1.007, -0.93 of the point speed in the same read-out; its grid-scale difference to the point
+     speed is 3.5e-5 m/s, 0.3 % of the speed.
+   - THE CODE, a new strategy of the family `traceSampler`: `fluxBalance`, derived from `cellPoint`. It adds to the point value the
+     correction (s_j - n_j . U(x_j)) n, s_j = - sum_f alpha_f phi_f/A_j of the cut cells j, as an area-weighted linear fit along the
+     interface over the cut cells whose centre is within the 27-cell neighbourhood of the point. No parameter. The transport, the fit and the curvature stay.
+   - GATES. F0 inert: hyOSC-type run without the strategy byte-identical (142 steps). F1 rest: the sphere with the gauge and the wrinkle
+     seed in the 48^3 box, 600 steps: no growth above XH (E at most 3 times). F2: 4 against 8 ranks, 40 steps, max|U| equal to 1e-6. F3
+     oscillating, 5 %, N = 80, to 10.5 ms, then 25 ms at 10 %: PREDICTION: the capillary work on the face flux rises from -2.6 to
+     between -1 and +1 1/s, and the rate from 2.8 to 4 to 5.5 1/s. FALSIFIED if the capillary work stays below -2 1/s.
+     F4 the translating and the stationary droplet, the limits of A2 and T5.
