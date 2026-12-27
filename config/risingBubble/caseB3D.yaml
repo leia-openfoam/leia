@@ -1,6 +1,17 @@
 # RISING BUBBLE, CASE B (3D test case 2: density ratio 1000, viscosity ratio 100, Eo = 125, Re = 35, T = 3.5) with SLIP side
 # walls and no-slip bottom and top, the setup of the published interFlow, interIsoFoam and interFoam runs of L. Gamet; the
 # semi-Lagrangian level-set solver with the final setup of STATUS.md 11.49 item 87. Pre-registration: item 90.
+# PRE-REGISTRATION, 2026-12-27, before the runs: the locator `gradientLine` over the FULL HORIZON (item 97, E4 continued; build 34e1fd76).
+#   VE_TRACE_LOCATOR gradientLine, VE_TRACE_LAYERS 1000, N = 32 (R/h = 8), 4 ranks, 3 outer iterations. Two runs:
+#     B_slls_line_32      the small step, CAPILLARY_DT_COEFF 2.094006 (ONE change against B_slls_foc_32: the locator)
+#     B_slls_line_32_dtc  the common step, CAPILLARY_DT_COEFF 2.357023 (0.5 h/u_max = 0.41667 h, u_max = 1.20) (ONE change against the run above: the step)
+#   READ-OUT at the END time only: rise speed against the reference, largest volume error, pieces of the gas; next to them the sphericity of
+#   Basilisk and interFlow on the same mesh, the smoothness number, the trapped cells and the rounds of the exchange of the log.
+#   PASS: |error of the rise speed at t = 3.5| <= 2.5 % ("about 2 %"), largest volume error over the run <= 5 %, one piece of gas.
+#   PREDICTION: both runs pass; the two rise speeds at the end differ by less than 1 % of the reference; no more than 100 rounds in any search.
+#   FALSIFIED: a run misses one of the three limits. Then the velocity along the gradient lines does not remove the second defect
+#   (rim, gas side), and `gradientLine` is not the locator for the bubble. More than 100 rounds: the change of 34e1fd76 does not hold.
+#   LIMIT OF THE TEST: one mesh, no order. The log has only the total of the cells without a point, not their distance from the interface.
 study_name: caseB3D
 case: risingBubble3D
 mesh: hex

@@ -15128,7 +15128,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | A, 3.0 (end, COMPLETED) | -19.1 % | -15.2 % | -14.7 % | 15 | 0.329 |
      | B, 1.5 | +2.2 % | +8.2 % | +4.0 % | 1 | 0.185 |
      | B, 2.0 | | | +9.7 % | 1 | 0.228 |
-     | B, 3.0 (not yet at the end, 3.5) | +11.5 % | | +35 % | 6 | 0.381 |
+     | B, 3.0 | +11.5 % | | +35 % | 6 | 0.381 |
+     | B, 3.5 (end, COMPLETED) | +33.9 % | | +35 % | 14 | 0.402 |
      Case A leaves 0.3 to 3 first at t = 1.9, at the rim on the gas side (16 of 16 cells); the map shows two horns at the rim at t = 2.0. So the second defect alone, without a band edge in the liquid,
      destroys the bubble later. The values of case B at t = 1.5, which looked acceptable, were a point on a growing curve. A run is judged at its END TIME only.
      `gradientLine`, case A: smoothness 0.065 and 0.067, one piece at t = 1.0 and 1.3; rise speed at t = 1 -1.7 %. The run is nearly stopped at t = 1.35 (183 log lines with more than 999 rounds
@@ -15138,6 +15139,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      predicted 0.5 %. Mean dt after t = 0.3: 1.300e-2 (`basd`), 1.302e-2 (`ifhf`): inside 2 %.
    - CORRECTION OF A SIGN: the column `phaseVolumeRelError` of the solver CSV has no sign. The plus signs of the volume errors in the table of the diagnostic arms above (sigma = 0 and the
      following rows) have no meaning. The other tables of item 90 take the sign from `series.csv`.
+   - VERDICT ON THE FOCAL LOCATOR AND RETRACTION (2026-12-27): `interfaceCellQuadricFocal` is OUT for the bubble, with and without a limit of the layers. RETRACTED: my reading of its
+     case B at t = 1.5 (+2.2 %, 4.0 %) as "at the limit" or as a candidate; the errors grow to the end. The end values are in the table above.
+   - `gradientLine` WITH THE CHANGE OF 34e1fd76, FULL HORIZON: PRE-REGISTERED in the headers of `config/risingBubble/caseA3D.yaml` and `caseB3D.yaml` (small step and common step, both cases).
+     The run `A_slls_grad_32` of the old locator build was stopped at t = 1.38 (coordinator), `B_slls_grad_32` was not started.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |

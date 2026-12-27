@@ -37,7 +37,7 @@ The rules are in [CLAUDE.md](https://github.com/leia-openfoam/leia/blob/8867581/
 | decision | [[decisions/process-gates-2d-first-and-no-best-yaml]] | settled | 2D before 3D; no best.yaml; METHOD.md in the same commit |
 | decision | [[decisions/mesh-family-hexahedral]] | settled | hexahedral production; polyhedral as the amplification rung |
 | decision | [[decisions/non-orthogonal-correction-on-refined-meshes]] | settled | a refined, perturbed or polyhedral mesh gets the non-orthogonal correction; the renderer refuses fewer than 1 corrector (2026-12-01) |
-| case | [[cases/benchmark-cases]], [[cases/exact-1d-stretch]] | settled | every case in one table; the 1D arm |
+| case | [[cases/benchmark-cases]], [[cases/exact-1d-stretch]], [[cases/rising-bubble]] | settled | every case in one table; the 1D arm |
 | index | [[decision-log]], [[retraction-log]] | settled | the two logs |
 
 ## Open, in order

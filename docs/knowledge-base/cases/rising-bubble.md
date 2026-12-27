@@ -1,0 +1,32 @@
+---
+title: "The rising bubble"
+description: "3D bubble of Hysing/Turek type against Basilisk and interFlow; the level set breaks at the bubble with two of three locators of the velocity extension."
+aliases: [rising bubble, risingBubble3D, Hysing benchmark]
+kind: case
+status: open
+part: surface-tension
+tags: [case, part/surface-tension]
+date: 2026-12-27
+decided_by: [config/risingBubble/caseA3D.yaml, config/risingBubble/caseB3D.yaml]
+code: [cases/risingBubble3D, cases/interFlowRisingBubble3D, cases/basilisk/risingBubble/risingBubble.c, workflow/scripts/rising_bubble]
+sources: [STATUS 11.49 items 90 95 96 97]
+---
+# The rising bubble
+
+> Verdict (2026-12-27, N = 32 for SLLS, one mesh, no order). OPEN. Basilisk and interFlow give a correct bubble on the coarse mesh. The semi-Lagrangian level set does not, with the locators `interfaceCellQuadric` and `interfaceCellQuadricFocal` of the velocity extension. The locator `gradientLine` keeps a smooth psi to t = 1.5; its end state is not known. Numbers: [STATUS 11.49 item 90](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
+
+## What it is
+
+A sphere of diameter 0.5 rises in a box of 1 x 2 x 1. Case A: density ratio 10, Eo = 10, no-slip walls, T = 3, reference Turek et al. 2017. Case B: density ratio 1000, Eo = 125, slip side walls, T = 3.5, reference the published interFlow and interIsoFoam runs at N = 320. The three solvers use the same mesh and the same time step.
+
+## Findings
+
+1. The failure is kinematic: it is the same without surface tension.
+2. First cause: the end of the band of the velocity extension in the liquid. Second defect: the rim on the gas side, which [[concepts/level-set-gradient-jump]] relates to the velocity along the normal.
+3. Refinement does not remove the failure of the first locator (N = 32 and 64 break at nearly the same time).
+4. The common time step is the smaller of the capillary limit and 0.5 h/u_max of Basilisk. In case B the Courant limit decides.
+5. A run is judged at its end time: rise speed about 2 %, volume error at most 5 %, one piece of gas.
+
+## Log
+
+- 2026-12-27: case, gates G0 to G5, coarse runs, diagnostic arms, focal locator negative, common step; `gradientLine` over the full horizon pre-registered.
