@@ -15073,6 +15073,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      CRITERION: no growth over the second half. FAIL if the slope minus 2 standard errors is above zero; the size of the slope is reported next to the verdict.
      PREDICTION (HYPOTHESIS): no arm grows. `bas`: slope below 0, L2 at 200 ms below 5.2e-5 m/s. `ifd`: a level state, slope between -3 and 3 1/s, L2 2e-4 to 3e-4 m/s. `ifh` at 0.232:
      slope below 0, L2 at 200 ms below 2e-5 m/s. FALSIFIED for an arm outside its range.
+   - ONE MORE ARM AT REST TO 0.2 s: PRE-REGISTERED (2026-12-27; ADDED AFTER the 25 ms results and after the 100 ms results of `bas` and `ifd` were read): `ifh` at 0.5 of the common step,
+     ll50_ifh_stat. REASON: over 25 ms its L2 at rest (1.2e-4 m/s) was below that of `ifd` at the common step (2.2e-4), and the 10 % case took 875 s against 1837 s at 0.232. The rule that
+     selected 0.232 compares `ifh` with itself; the height function quoted only at 0.232 can make interFlow look slower than it has to be. QUESTION: does 0.5 stay bounded to 0.2 s?
+     Read-out and criterion as for the other three arms. For all four arms the largest L2 over 3 to 25 ms and over 100 to 200 ms is printed too, because a slope does not show bursts.
+     PREDICTION (HYPOTHESIS): no growth, slope between -3 and 3 1/s; the velocity stays in bursts, L2 at 200 ms 5e-5 to 2e-4 m/s. FALSIFIED outside. The arm of 0.232 runs on.
    - SLLS AT THE COMMON STEP, TWO ARMS: `slf1` and `slf2`, one and two outer iterations, two pressure correctors, locator `gradientLineExact` (item 109), the
      rest as `slf`. The number of outer iterations is an open decision of the supervisor, so the tables show both. They wait for the commit after the bubble gate.
      DECIDED since (supervisor, item 112): the common step and two outer iterations are the default of SLLS, so `slf2` is the arm of the tables.
