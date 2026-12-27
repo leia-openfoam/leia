@@ -15216,6 +15216,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      counter of steps, t = 3.0, A, N = 32: the 31358 lines that end at a critical point take on average 2582 steps and 98.3 % of all steps; a line that finds the interface takes 37 (three
      iterations: 23149 lines, 1377 steps, 92.8 %). So almost the whole search is spent on cells that get no point. The step near a critical point is 0.25 |g|/|H|, so it goes to zero with |g|,
      and the line stops only at |g| below 1e-10 of its size. A lower count of steps for these lines is a change of the locator; it is reported and not made here.
+     At N = 48 (A, 16 ranks) the same defect stops the scaling: 1.7 s per step at t = 1.93, 18 s at 2.05, 27 s at 2.20. Replica at t = 2.20: 72443 lines to critical points, 5673 steps each, 98.1 %
+     of all steps, and three of the 16 ranks do 94 % of the work, because the lines run into a few cells next to the four walls, where |psi| has a minimum. DERIVED: the eigenvalues of H there
+     are about 0.0003, 0.002 and 0.025 (cell units), so along the flat direction |g| falls by about 0.3 % per step of 0.25 |g|/|H|, and the stop is at 1e-10.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
