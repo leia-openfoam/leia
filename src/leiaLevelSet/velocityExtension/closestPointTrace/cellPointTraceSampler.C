@@ -27,6 +27,9 @@ License
 #include "interpolationCellPoint.H"
 #include "globalIndex.H"
 #include "DynamicList.H"
+#include "indexedOctree.H"
+#include "treeDataCell.H"
+#include "treeBoundBox.H"
 #include <cstring>
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -87,6 +90,34 @@ void Foam::cellPointTraceSampler::place
     // points hangs the run (STATUS 11.49 item 94, the deadlock of 2026-12-27).
     (void)mesh.tetBasePtIs();
 
+    // The test of polyMesh::pointInCell builds the tetrahedra of the cell. The
+    // box of the cell (with a margin for round-off) comes first: it rejects
+    // almost all cells that do not hold the point.
+    List<treeBoundBox> box(C.size());
+    const labelListList& cp = mesh.cellPoints();
+    forAll(box, c)
+    {
+        treeBoundBox& b = box[c];
+        for (const label p : cp[c]) { b.add(mesh.points()[p]); }
+        b.grow(1e-6*b.mag());
+    }
+    auto holds = [&](const point& x, const label c)
+    {
+        return box[c].contains(x) && mesh.pointInCell(x, c, polyMesh::CELL_TETS);
+    };
+    // polyMesh::findCell(x, CELL_TETS): the same leaf of the same tree in the
+    // same order, with the test above
+    auto find = [&](const point& x) -> label
+    {
+        if (!mesh.nCells()) { return -1; }
+        for (const label i : mesh.cellTree().findIndices(x))
+        {
+            const label c = mesh.cellTree().shapes().objectIndex(i);
+            if (holds(x, c)) { return c; }
+        }
+        return -1;
+    };
+
     // 1. the points in the cells of this rank
     const labelListList& cc = mesh.cellCells();
     DynamicList<label> ownCell, missCell;
@@ -100,7 +131,7 @@ void Foam::cellPointTraceSampler::place
         bool here = false;
         for (label it = 0; it < 64; ++it)
         {
-            if (mesh.pointInCell(x, cur, polyMesh::CELL_TETS)) { here = true; break; }
+            if (holds(x, cur)) { here = true; break; }
             // step to the cell-cell neighbour whose centre is closest
             label best = -1;
             scalar dBest = magSqr(x - C[cur]);
@@ -114,7 +145,7 @@ void Foam::cellPointTraceSampler::place
         }
         if (!here)
         {
-            cur = mesh.findCell(x, polyMesh::CELL_TETS);
+            cur = find(x);
             here = (cur >= 0);
         }
         if (here) { ownCell.append(c); ownPlace_.emplace_back(mesh, x, cur); }
@@ -134,7 +165,7 @@ void Foam::cellPointTraceSampler::place
     List<DynamicList<label>> held(nProcs);
     forAll(allP, i)
     {
-        const label hc = mesh.findCell(allP[i], polyMesh::CELL_TETS);
+        const label hc = find(allP[i]);
         if (hc < 0) { continue; }
         const label asks = gi.whichProcID(i);
         servePlace_[asks].emplace_back(mesh, allP[i], hc);

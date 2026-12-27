@@ -10,6 +10,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "cubicLatticeQuadraticWeightedLeastSquaresReconstruction.H"
+#include "cubicLatticeFitCache.H"
 #include "addToRunTimeSelectionTable.H"
 #include "zeroGradientFvPatchFields.H"
 #include "calculatedFvPatchFields.H"
@@ -564,6 +565,20 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::build()
         << "; cubes: " << nCube << "; cells with the 26 cells of their own"
         << " level around them: " << nSlot << endl;
     built_ = true;
+
+    // FNV-1a over the kept entries
+    stencilKey_ = 0;
+    if (excludeBoundaryFaces_)
+    {
+        uint64_t k = 14695981039346656037ull;
+        auto add = [&k](const label v) { k = (k ^ uint64_t(v))*1099511628211ull; };
+        for (const labelList& l : keep_)
+        {
+            add(l.size());
+            for (const label i : l) { add(i); }
+        }
+        stencilKey_ = k;
+    }
 }
 
 
@@ -876,6 +891,7 @@ cubicLatticeQuadraticWeightedLeastSquaresReconstruction
         zeroGradientFvPatchTensorField::typeName
     ),
     built_(false),
+    stencilKey_(0),
     haveP_(false),
     cube_(),
     slot_(),
@@ -949,6 +965,15 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update
     collectStencil(psiOld);
     if (!built_) { build(); }
 
+    // -- the fit of the same data by another object of this mesh
+    const auto& cache = cubicLatticeFitCache::New(mesh_);
+    scalarField values(cubicLatticeFitCache::valuesOf(psiOld));
+    if (cache.get(values, stencilKey_, coeffFld_.primitiveFieldRef(), order_))
+    {
+        computeLimiters();
+        return;
+    }
+
     // -- restriction: the mean of the children of every parent
     if (maxLevel_ > 0)
     {
@@ -1007,6 +1032,7 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update
             << returnReduce(nMixed_, sumOp<label>()) << endl;
         reported_ = true;
     }
+    cache.put(std::move(values), stencilKey_, coeffFld_.primitiveField(), order_);
 
     computeLimiters();
 }

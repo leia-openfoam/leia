@@ -54,6 +54,13 @@ Description
     found. Without it the line is in a valley of |psi|. It goes on as long as
     |P| falls from one turn to the next, and is trapped otherwise.
 
+    A LINE INTO A MINIMUM OF |psi|. If H_k is definite with the sign of P, the
+    line runs into the critical point x* of P and gets there in thousands of
+    small steps. It is stopped at once if P has the same sign at x* and the
+    ellipsoid |P| <= |P(x)| around x* lies inside the cell: |P| falls along the
+    line, so the line cannot leave the ellipsoid, the cell or the sign of P.
+    The result is that of the full line (item 106).
+
     A cell has no point if its line meets a physical or cyclic patch, is
     trapped, or ends at a critical point of psi, or if the last cell has no
     quadratic. There
@@ -128,6 +135,10 @@ class gradientLineLocator
     labelList order_;
     scalarField size_;
 
+    //- The critical point of a definite quadratic with |P| > 0 there, inside
+    //  its cell: the largest |P| of an ellipsoid inside the cell; else 0
+    scalarField sink_;
+
     //- Counts of the last locate (global)
     label nBand_, nWithout_, nRounds_;
     labelList count_;
@@ -138,6 +149,9 @@ class gradientLineLocator
 
     //- grad(P)/|grad(P)|^2 of the cell k at x. False: a critical point
     bool slope(const label k, const point& x, vector& dir) const;
+
+    //- Fill sink_
+    void findSinks(const scalarField& psi);
 
     //- The next segment of the line. Returns ON_WAY or the reason to stop
     lineState nextSegment(const volScalarField& psi, tracer& t, const scalar maxLength) const;

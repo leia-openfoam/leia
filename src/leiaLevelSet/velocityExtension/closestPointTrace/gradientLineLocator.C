@@ -96,6 +96,50 @@ void Foam::gradientLineLocator::prepare(const volScalarField& psi)
             size_[nei[f]] = min(size_[nei[f]], 2*mag((Cf[f] - C[nei[f]]) & n));
         }
     }
+    findSinks(psi.primitiveField());
+}
+
+
+void Foam::gradientLineLocator::findSinks(const scalarField& psi)
+{
+    const vectorField& C = mesh_.cellCentres();
+    const vectorField& Cf = mesh_.faceCentres();
+    const vectorField& Sf = mesh_.faceAreas();
+    const labelList& own = mesh_.faceOwner();
+    const Vector<label>& sD = mesh_.solutionD();
+    sink_.setSize(C.size());
+    sink_ = 0;
+    forAll(sink_, k)
+    {
+        if (order_[k] < 2) { continue; }
+        // A = sign(psi_k) H, positive definite (an empty direction is closed)
+        const scalar s = sign(psi[k]);
+        symmTensor A(s*H_[k]);
+        const scalar a = tr(A);
+        if (!(a > 0)) { continue; }
+        if (sD.x() < 0) { A.xx() += a; }
+        if (sD.y() < 0) { A.yy() += a; }
+        if (sD.z() < 0) { A.zz() += a; }
+        const scalar m2 = A.xx()*A.yy() - sqr(A.xy());
+        const scalar m3 = det(A);
+        if (!(A.xx() > 0 && m2 > 0 && m3 > 1e-12*pow3(a))) { continue; }
+        const symmTensor B(inv(A));
+        const vector d(-(B & (s*g_[k])));
+        const scalar P0 = s*psi[k] + 0.5*s*(g_[k] & d);     // |P| at x*
+        if (!(P0 > 1e-10*mag(psi[k]))) { continue; }
+
+        // The ellipsoid P0 + y.A.y/2 = Q reaches sqrt(2 (Q - P0) n.B.n) along
+        // n: the largest Q for which it stays behind every face plane
+        scalar rise = GREAT;
+        for (const label f : mesh_.cells()[k])
+        {
+            const vector n((own[f] == k ? 1 : -1)*Sf[f]/max(mag(Sf[f]), VSMALL));
+            const scalar gap = ((Cf[f] - C[k] - d) & n) - 1e-6*size_[k];
+            if (gap <= 0) { rise = 0; break; }
+            rise = min(rise, sqr(gap)/max(2*(n & (B & n)), VSMALL));
+        }
+        if (rise > 0) { sink_[k] = P0 + rise; }
+    }
 }
 
 
@@ -141,6 +185,8 @@ Foam::gradientLineLocator::lineState Foam::gradientLineLocator::nextSegment
         if (mag(P) >= t.turn) { return TRAPPED; }
         t.turn = mag(P);
     }
+    // see "A line into a minimum of |psi|"
+    if (mag(P) < sink_[k] && P*psi[k] > 0) { return CRITICAL; }
     t.way = way;
     t.P = P;
 

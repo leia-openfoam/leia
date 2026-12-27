@@ -15596,3 +15596,37 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the flux balance on the level set of the iteration before (`velocityExtension::newLevelSet`, inert in the base class). No second search.
    - TEST 1 (kinematic): `config/slAmr/rimStrainDt{54,107,214}{None,Fix,Mov}.yaml`, N = 80, three time steps. TEST 2 (coupled, read only if test 1 passes): `ppv4SpeedDtBOut{1,2}Mov*`.
      Predictions and what falsifies them are in the headers.
+   - RESULT, TEST 1 (MEASURED 2026-12-27, tree `leia-mov` at 7f56c661, N = 80; relative volume error at t = 0.4 for 54, 107, 214 steps):
+     | arm | 54 | 107 | 214 | shape error (L2/R) |
+     |---|---|---|---|---|
+     | `closestPointTrace` | +9.125e-4 | +2.993e-3 | +3.894e-3 | 2.475e-3, 2.155e-3, 2.052e-3 |
+     | `movingClosestPointTrace` | +4.800e-3 | +4.843e-3 | +4.964e-3 | 1.867e-3, 1.909e-3, 1.942e-3 |
+     The differences of the present class are -2.08e-3 and -9.0e-4, derived -1.80e-3 and -9.2e-4: the derivation HOLDS (O1 PASS). The repaired class changes by -4.3e-5 (2.4 % of the derived
+     value) and -1.21e-4 (13 %): the limit of 10 % is MISSED at the second pair. By the header the repair is therefore FALSIFIED as pre-registered (O2 FAIL). The change over the three steps is still 19 times smaller (1.6e-4 against 3.0e-3). O3 PASS.
+     NEW FINDING: without an extension the volume error is zero and the shape error is 5e-7 to 7e-6. The extension therefore leaves a volume error of about +4.9e-3 and a shape error of 1.9e-3 that do
+     not depend on the time step. In the present class the time error has the other sign and hides a part of it. The cause is OPEN (sampler `cellPoint`, position of the points, end of the band).
+   - RESULT, TEST 2 (the plan was to read it only after a pass of test 1; it is given for information; MEASURED, oscillating droplet at the step of Basilisk; relative volume change at 25 ms, N = 60): one outer iteration -9.4e-5 (before -3.5e-4), two -1.0e-4 (before +3.3e-6), small
+     step -3.4e-5. Prediction met for one, MISSED for two (distance 6.9e-5, predicted 5e-5 at most). Decay rate over the peaks 1 to 6 at N = 60: 7.56 and 7.76 1/s (before 7.49 and 7.84); N = 80: 5.87
+     and 5.98 (before 5.82 and 6.00). One and two outer iterations agree better; the rate does not improve. Stationary droplet N = 60: 5.9e-11 m/s at the end. Translating N = 60: every error within 3 % of the present class.
+   - STATE: the class stays available and is NOT the default. The decision is the supervisor's.
+
+105. **Profiles of the proposed setting (step of Basilisk, two outer iterations)** (MEASURED 2026-12-27, HPCToolkit, N = 80, 201 steps, 16 ranks, tree `leia-eff2` at af249399):
+     | share of the run | adapted, `interfaceCellQuadric` | adapted, `gradientLine` | uniform, `interfaceCellQuadric` |
+     |---|---|---|---|
+     | wall clock with the profiler | 96.8 s | 129.5 s | 175 s |
+     | velocity extension | 43 % | 57 % | 37 % |
+     | of it: search | 26.8 % | 13.9 % | 25.5 % |
+     | of it: `cellPointTraceSampler::place` | 11.3 % | 39.1 % | 6.5 % |
+     | pressure | 14.9 % | 11.4 % | 33.4 % |
+     | quadratic fits of psi, all objects | 17.2 % | 12.8 % | 5.9 % |
+   - The line search is cheaper than the search over the interface cells. The run is slower because its points are placed by the octree and `polyMesh::pointInCell`, which builds every tetrahedron of a
+     cell (`findTet` alone 16.8 %), on few ranks, and the other ranks wait (16.2 % in the exchange).
+   - The bubble in case A, N = 48: 98 % of the steps of the lines belong to lines that end in a minimum of |psi| next to a wall, up to 5673 steps for each (replica on the written psi, item 90).
+
+106. **Three changes with the same bits: PRE-REGISTERED** (2026-12-27; from item 105).
+   - (a) `cellPointTraceSampler`: the box of the cell is tested before its tetrahedra. The order of the octree stays, so the cell of a point stays.
+   - (b) `gradientLineLocator`: a line stops when it enters the ellipsoid |P| <= Q around a minimum of |P| and this ellipsoid lies inside the cell. |P| falls along the line, so the line cannot leave it.
+   - (c) `cubicLatticeFitCache`: a fit of the same values with the same stencil entries is copied from the last two fits on the mesh.
+   - GATE: CSV at tolerance 0 and all field files equal in their bytes against `leia-eff2`: oscillating uniform and adapted, small step and step of Basilisk, translating, and oscillating with `gradientLine`
+     (uniform and adapted); then case A of the bubble at N = 32.
+   - PREDICTION (wall clock): adapted with `gradientLine` -25 % or more, adapted with `interfaceCellQuadric` -10 to -15 %, uniform -5 %. FALSIFIED if the adapted `gradientLine` run gains less than 15 %.

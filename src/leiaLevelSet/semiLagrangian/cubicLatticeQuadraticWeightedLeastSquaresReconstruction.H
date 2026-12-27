@@ -100,6 +100,9 @@ class cubicLatticeQuadraticWeightedLeastSquaresReconstruction
 
     bool built_;
 
+    //- A sum over keep_: the stencil entries that are data (0: all)
+    uint64_t stencilKey_;
+
     //- The unit operator: 9 coefficients (in lattice coordinates) from the 26
     //  lattice data, row-major 9 x 26. Built in the constructor (3D only).
     scalar P_[9*26];
