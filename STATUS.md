@@ -15089,6 +15089,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      selected 0.232 compares `ifh` with itself; the height function quoted only at 0.232 can make interFlow look slower than it has to be. QUESTION: does 0.5 stay bounded to 0.2 s?
      Read-out and criterion as for the other three arms. For all four arms the largest L2 over 3 to 25 ms and over 100 to 200 ms is printed too, because a slope does not show bursts.
      PREDICTION (HYPOTHESIS): no growth, slope between -3 and 3 1/s; the velocity stays in bursts, L2 at 200 ms 5e-5 to 2e-4 m/s. FALSIFIED outside. The arm of 0.232 runs on.
+   - CONTROL OF THE YARDSTICK AT REST TO 0.2 s: PRE-REGISTERED (2026-12-27; ADDED AFTER `bas` was read at 0.2 s: its L2 grows with 6.5 +- 2.0 1/s over 100 to 200 ms, so it FAILS the criterion).
+     `bast` = `bas` with TOLERANCE 1e-6 instead of 1e-4 and no other change, ll_bast_stat. QUESTION: does the growth come from the tolerance of this harness? Same read-out and criterion.
+     If `bast` does not grow, the tolerance is the cause and `bast` is the yardstick at rest; if it grows too, the growth belongs to Basilisk in this setup. PREDICTION (HYPOTHESIS): it grows too.
    - SLLS AT THE COMMON STEP, TWO ARMS: `slf1` and `slf2`, one and two outer iterations, two pressure correctors, locator `gradientLineExact` (item 109), the
      rest as `slf`. The number of outer iterations is an open decision of the supervisor, so the tables show both. They wait for the commit after the bubble gate.
      DECIDED since (supervisor, item 112): the common step and two outer iterations are the default of SLLS, so `slf2` is the arm of the tables.
