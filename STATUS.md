@@ -15045,3 +15045,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      its bytes. PREDICTION B: every metric within 1e-4 relative after 201 steps; the clock falls by 5 % or more against step A.
    - TEST B, full horizon: `ppv4Newton{Osc10,Stat,Trans}AmrN60` (read-out in the headers).
    - FALSIFIED: A by one different bit; B by a read-out of the headers. The default changes only by a decision of the supervisor.
+
+94. **The place of each closest point is found once per time step: PRE-REGISTERED** (2026-12-27; roadmap step R7, the next cost of the profile of
+   item 91; supervisor question: can the tracker of the particle library do this search?).
+   - PROBLEM: `cellPointTraceSampler::sample` finds the rank and the cell of every point six times per step (two time levels, three outer
+     iterations). The points are the same six times. Every point that its rank does not hold goes to all ranks each time. The
+     function takes 17.8 % of the time of item 91 (uniform mesh); the global gather is 8.75 % and the global reduction 2.5 %, mostly waiting.
+   - CHANGE: the sampler keeps the rank, the cell and the interpolation weights of every point. A call with the same mesh, mask and points (bit for bit
+     on every rank) uses them, and only the asking and the holding ranks exchange the values. No new token, no change of the method.
+   - THE PARTICLE TRACKER (basic/particle of OpenFOAM): it can find the place, but not the closest point itself. A particle that
+     follows the gradient of psi arrives at the closest point only if psi is a distance function. With this change the first search
+     per step is the only one left; the tracker, or a start of the walk at the interface cell, is a candidate for that one.
+   - TEST: `search_once_gate.sbatch`, the tree of item 93 step A against the same tree with this change, default locator, N = 80, 16 ranks, 201
+     steps, both meshes, one node; the smoke cases TransAmr and StatUni on 4 ranks.
+   - PREDICTION: every CSV equal at tolerance 0, every field equal in its bytes. The clock falls by 6 to 18 % (uniform); the upper bound is
+     five of six searches; the lower bound allows for waiting that moves to the next exchange. FALSIFIED by one different bit.
