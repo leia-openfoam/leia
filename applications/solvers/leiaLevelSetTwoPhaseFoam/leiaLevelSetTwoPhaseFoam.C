@@ -62,6 +62,7 @@ Description
 #include "redistancer.H"
 #include "sdplsSource.H"
 #include "surfaceTensionForce.H"
+#include "fluxReconstruction.H"   // updateFaceDensity.H
 #include "narrowBand.H"
 #include "volumeCorrection.H"
 #include "velocityExtension.H"

@@ -15417,6 +15417,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the curvature of alpha, which no leia class reads (complete call if alpha has a contact-angle patch).
    - TEST: `search_once_gate.sbatch`, tree of commit 34e1fd76 against this change, N = 80, 16 ranks: oscillating droplet uniform and adapted (201 steps), and NEW the translating
      droplet adapted (100 steps), where some ranks have no interface cell. PASS: CSV equal at tolerance 0, all fields equal in their bytes, and no hang.
+   - DEFECT of commit 2bc2f305, found by the first build: the Eulerian two-phase solver shares `updateFaceDensity.H` and did not compile (missing include). Fixed. The solver of the
+     gates was built. The Eulerian solver needs its own identity run before the next use.
    - PREDICTION (DERIVED from the profile): 10 to 16 % less wall clock on the uniform mesh, 6 to 12 % on the adapted one. FALSIFIED below 5 % on the uniform mesh.
 
 100. **Where the pressure solves of a step go: PRE-REGISTERED** (2026-12-27; `config/slAmr/ppv4SpeedDtB{Out1C3,Out1C4,Out2C1}*.yaml`, header: arms, prediction, what falsifies).
