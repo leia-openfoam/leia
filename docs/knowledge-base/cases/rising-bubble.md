@@ -13,7 +13,7 @@ sources: [STATUS 11.49 items 90 95 96 97]
 ---
 # The rising bubble
 
-> Verdict (2026-12-27, N = 32 for SLLS, one mesh, no order). OPEN. Basilisk and interFlow give a correct bubble on the coarse mesh. The semi-Lagrangian level set does not, with the locators `interfaceCellQuadric` and `interfaceCellQuadricFocal` of the velocity extension. The locator `gradientLine` brings the bubble to the end time in both cases, but no run passes at N = 32: the volume error is 3.4 to 10 % and the rise speed is 1.3 to 4.7 % off. Numbers: [STATUS 11.49 item 90](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
+> Verdict (2026-12-27). OPEN. Basilisk and interFlow give a correct bubble on the coarse mesh. The semi-Lagrangian level set needs the locator `gradientLine` of the velocity extension: the bubble breaks up with `interfaceCellQuadric` and `interfaceCellQuadricFocal`. With `gradientLine` and the common time step case A passes at N = 48 (rise speed -2.2 %, volume error 4.8 %, one piece of gas), near both limits. No run passes at N = 32. Case B at N = 48 and both cases at N = 64 are open. Numbers: [STATUS 11.49 item 90](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md).
 
 ## What it is
 
@@ -33,3 +33,4 @@ A sphere of diameter 0.5 rises in a box of 1 x 2 x 1. Case A: density ratio 10, 
 - 2026-12-27: `gradientLine` over the full horizon, N = 32: no run passes. In case A the volume error is of about first order in the time step, and the small step gives facets along the mesh. Basilisk and interFlow at N = 64 with the common step are done; the semi-Lagrangian solver at N = 64 is open.
 - 2026-12-27: gate G3 of case A passes (jump 195.9996 of 196, largest velocity 3.6e-10), so all gates pass. The cells without a point of `gradientLine` are far from the interface: in case A with the common step there are none within 6 cells, so they do not cause its volume error of -8.2 %; in case B 1.7 to 3.5 % of the cells within 3 cells at the end. The mesh ladder N = 32, 48, 64 is pre-registered.
 - 2026-12-27: mesh ladder, build 605497b4: run 0 is byte-identical to the earlier run. Two outer iterations equal three to about 1 % in the rise speed (A 0.75 %, B 0.46 % at the end), with the same volume error. 93 to 98 % of the steps of the line search belong to lines that end at a critical point and give no point.
+- 2026-12-27: case A passes at N = 48 with `gradientLine` and the common step: rise speed -2.2 %, volume error 4.8 %, one piece. The volume error falls with order 1.3 from N = 32. Case B with two outer iterations at N = 32 ends in 9 pieces.

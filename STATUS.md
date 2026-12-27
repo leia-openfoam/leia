@@ -15252,6 +15252,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      At N = 48 (A, 16 ranks) the same defect stops the scaling: 1.7 s per step at t = 1.93, 18 s at 2.05, 27 s at 2.20. Replica at t = 2.20: 72443 lines to critical points, 5673 steps each, 98.1 %
      of all steps, and three of the 16 ranks do 94 % of the work, because the lines run into a few cells next to the four walls, where |psi| has a minimum. DERIVED: the eigenvalues of H there
      are about 0.0003, 0.002 and 0.025 (cell units), so along the flat direction |g| falls by about 0.3 % per step of 0.25 |g|/|H|, and the stop is at 1e-10.
+   - THE MESH LADDER, CASE A AT N = 48: PASSES (MEASURED 2026-12-27, build 605497b4, `gradientLine`, common step 8.04e-3, 3 outer iterations, 16 ranks, 373 steps to t = 3.0).
+     Rise speed -2.24 % (limit 2.5 %), largest volume error 4.83 % (limit 5 %, reached at the end), one piece of gas. Both numbers are near their limits. Error against the reference:
+
+     | quantity | N = 32 (R/h = 8) | N = 48 (R/h = 12) | order |
+     |---|---|---|---|
+     | rise speed, t = 1 | -1.63 % | -1.12 % | 0.93 |
+     | rise speed, t = 3 | +1.34 % | -2.24 % | none (sign change) |
+     | centroid, t = 1 / t = 3 (of the rise) | -4.05 / -3.18 % | -2.20 / -2.42 % | 1.50 / 0.67 |
+     | sphericity, t = 1 / t = 3 | +0.48 / -1.08 % | +0.40 / +0.98 % | 0.45 / none (sign change) |
+     | volume error, largest | 8.16 % | 4.83 % | 1.29 |
+
+     N = 32 is below our rule R/h >= 10, so these are orders of two meshes with one below the rule: an indication only. The small error of the rise speed at N = 32 is a cancellation: at N = 48 the error is
+     larger and has the other sign. The jump of |grad psi| between interface cells falls from 0.083 to 0.058 at t = 3. Replica at t = 3.0: 116838 cells have no point, none of the 11000 cells within 3 cells of the interface.
+     COST: 4340 s wall clock, 19.3 CPU h (8 other busy processes on the cores 72 to 79), of which 3990 s after t = 1.93 because of the lines into minima of |psi| (above). N = 64 waits for the faster search.
+     Case B with two outer iterations at N = 32 breaks into 9 pieces at the end (8 cells outside the largest piece); with three iterations it is one piece.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
