@@ -14971,6 +14971,88 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      ARM `ifd` = the RDF curvature with the fix. `ifu` = the same with the build `TwoPhaseFlowHF`, whose RDF.C has no fix, for stat and osc10 at
      h = 75 um only: it shows what the fix changes. The RDF runs of the scan above had no fix. If `ifd` fails its check at the common step,
      its step follows the rule of the height function (25 ms at rest at 0.5, 0.333 and 0.232).
+   - RESULTS OF BASILISK AND interFlow (MEASURED 2026-12-27; FE host, one image, 8 ranks, 262144 cells, all runs COMPLETED). SLLS AT THE COMMON STEP IS MISSING:
+     its runs wait for the settings after items 109 and 113. `step`: factor of the common step (3.0373e-5 s at R/h = 13.33, 4.6762e-5 s at R/h = 10).
+     `late`: mean over the second half of the run; U in m/s, U - U0 for trans; dp error and volume drift are relative. `ifd`: RDF curvature with
+     the fix (item 63). `ifh`: height function. `slf, first set` has another step, stands here for information and is not for the comparison.
+     CHECK OF THE STEP: `bas`, `ifd` and `ifh` (common) have 0.999 to 1.000 of the common step (PASS). `ifr` has 0.42 to 0.53 (FAIL, its maxCo 0.5 cuts the
+     step at 20 to 30 m/s); `ifh` is the run with the fixed step that the rule asks for. `ifr` is in the CSV files only; it is unstable too.
+     TIMING NOISE (three repeats of a segment per solver): below 1 %. Output: below the noise for interFlow, 4 to 9 % of the run for Basilisk.
+
+     R/h = 13.33 (h = 75 um):
+
+     | case | arm | step | L2 of U, late | max U, late | dp error | shape error, end [m] | centroid error, end [m] | volume drift | steps | wall clock [s] | CPU h |
+     |---|---|---|---|---|---|---|---|---|---|---|---|
+     | stat | bas | common | 5.2e-05 | 0.000444 | 0.00771 | 2.59e-07 | 2.65e-07 | 1.67e-06 | 834 | 38.9 | 0.0864 |
+     | stat | ifd | common | 0.00022 | 0.0193 | 6.32e-05 | 3.99e-07 | 2.75e-08 | 2.9e-11 | 823 | 392.0 | 0.871 |
+     | stat | ifh | 0.232 | 3.33e-05 | 0.00042 | 0.00243 | 2.36e-07 | 4.21e-08 | 1.3e-10 | 3548 | 1391.2 | 3.09 |
+     | stat | ifh, added | 0.5 | 0.000116 | 0.0244 | 0.00478 | 3.14e-07 | 1.45e-06 | 4.05e-11 | 1646 | 760.2 | 1.69 |
+     | stat | ifh, unstable | common | 0.138 | 8.67 | 0.0276 | 1.08e-05 | 0.000163 | 2.5e-06 | 823 | 600.0 | 1.33 |
+     | stat | slf, first set | 0.232 | 9.35e-13 | 6.93e-12 | 1.7e-13 | 1.33e-07 | 2.53e-16 | 1.87e-14 | 3544 | 3264.3 | 7.25 |
+     | trans | bas | common | 0.000218 | 0.0104 | 0.00699 | 3.17e-07 | 4.12e-06 | 5.31e-06 | 669 | 36.0 | 0.0799 |
+     | trans | ifd | common | 0.00172 | 0.0604 | 0.00106 | 3.71e-07 | 3.9e-05 | 8.59e-11 | 658 | 338.2 | 0.751 |
+     | trans | ifh | 0.232 | 0.000559 | 0.0773 | 0.00232 | 3.68e-07 | 5.86e-06 | 2.02e-10 | 2838 | 1272.4 | 2.83 |
+     | trans | ifh, added | 0.5 | 0.000576 | 0.0855 | 0.00232 | 3.67e-07 | 5.2e-06 | 3.13e-10 | 1317 | 619.8 | 1.38 |
+     | trans | ifh, unstable | common | 0.143 | 10.8 | 0.0541 | 1.44e-05 | 0.000362 | 6.72e-11 | 658 | 414.6 | 0.921 |
+
+     | case | arm | step | rate(1,3) [1/s] | rate(1,6) [1/s] | period [ms] | volume drift | steps | wall clock [s] | CPU h |
+     |---|---|---|---|---|---|---|---|---|---|
+     | osc5 | bas | common | 5.41 | 5.83 | 8.276 | 5.37e-06 | 834 | 42.7 | 0.095 |
+     | osc5 | ifd | common | 14.8 | 15.1 | 8.226 | 2.19e-11 | 823 | 439.5 | 0.977 |
+     | osc5 | ifh | 0.232 | 15.3 | 16.2 | 8.27 | 5.07e-11 | 3548 | 1722.8 | 3.83 |
+     | osc5 | ifh, added | 0.5 | 16.5 | 17.4 | 8.265 | 1.29e-11 | 1646 | 860.7 | 1.91 |
+     | osc5 | ifh, unstable | common | no meaning | no meaning | no meaning | 1.92e-07 | 823 | 638.3 | 1.42 |
+     | osc5 | slf, first set | 0.232 | 4.72 | 4.5 | 8.218 | 5.69e-05 | 3544 | 4100.1 | 9.11 |
+     | osc10 | bas | common | 4.1 | 4.54 | 8.249 | 3.4e-06 | 834 | 43.5 | 0.0967 |
+     | osc10 | ifd | common | 15.3 | 15.5 | 8.249 | 6.56e-11 | 823 | 444.0 | 0.987 |
+     | osc10 | ifh | 0.232 | 13.1 | 13.7 | 8.265 | 7.41e-11 | 3548 | 1836.9 | 4.08 |
+     | osc10 | ifh, added | 0.5 | 14.2 | 14.9 | 8.261 | 4.21e-11 | 1646 | 874.5 | 1.94 |
+     | osc10 | ifh, unstable | common | no meaning | no meaning | no meaning | 1.32e-07 | 823 | 595.8 | 1.32 |
+     | osc10 | slf, first set | 0.232 | 5.69 | 5.5 | 8.236 | 0.000107 | 3544 | 4079.0 | 9.06 |
+
+     R/h = 10 (h = 100 um):
+
+     | case | arm | step | L2 of U, late | max U, late | dp error | shape error, end [m] | centroid error, end [m] | volume drift | steps | wall clock [s] | CPU h |
+     |---|---|---|---|---|---|---|---|---|---|---|---|
+     | stat | bas | common | 0.00117 | 0.0367 | 0.014 | 1.49e-06 | 7.72e-05 | 7.06e-06 | 545 | 27.9 | 0.0619 |
+     | stat | ifd | common | 0.0008 | 0.0455 | 0.00175 | 7.9e-07 | 5.83e-12 | 5.24e-11 | 535 | 250.8 | 0.557 |
+     | stat | ifh | 0.232 | 0.000246 | 0.034 | 0.00427 | 4.18e-07 | 6.2e-06 | 5.25e-11 | 2304 | 916.4 | 2.04 |
+     | stat | ifh, unstable | common | 0.0941 | 7.36 | 0.0191 | 2.02e-05 | 0.000211 | 7.57e-11 | 535 | 372.9 | 0.829 |
+     | trans | bas | common | 0.000687 | 0.0142 | 0.0136 | 5.95e-07 | 3.56e-05 | 6.65e-06 | 438 | 24.2 | 0.0538 |
+     | trans | ifd | common | 0.00132 | 0.0558 | 0.001 | 6.96e-07 | 3.52e-05 | 9.22e-11 | 428 | 206.7 | 0.459 |
+     | trans | ifh | 0.232 | 0.00121 | 0.128 | 0.00428 | 6.27e-07 | 4.15e-05 | 7.94e-12 | 1844 | 806.3 | 1.79 |
+     | trans | ifh, unstable | common | 0.0911 | 7 | 0.0141 | 1.71e-05 | 0.000343 | 3.53e-11 | 428 | 244.2 | 0.543 |
+
+     | case | arm | step | rate(1,3) [1/s] | rate(1,6) [1/s] | period [ms] | volume drift | steps | wall clock [s] | CPU h |
+     |---|---|---|---|---|---|---|---|---|---|
+     | osc5 | bas | common | 6.85 | 7.28 | 8.322 | 1.42e-06 | 545 | 30.4 | 0.0676 |
+     | osc5 | ifd | common | 20.9 | 20.7 | 8.267 | 2.3e-11 | 535 | 260.8 | 0.58 |
+     | osc5 | ifh | 0.232 | 24.3 | 25.3 | 8.205 | 5.07e-11 | 2304 | 1040.8 | 2.31 |
+     | osc5 | ifh, unstable | common | no meaning | no meaning | no meaning | 3.28e-09 | 535 | 382.9 | 0.851 |
+     | osc10 | bas | common | 4.99 | 5.33 | 8.292 | 2.6e-06 | 545 | 30.6 | 0.068 |
+     | osc10 | ifd | common | 21 | 21.1 | 8.275 | 2.82e-11 | 535 | 265.9 | 0.591 |
+     | osc10 | ifh | 0.232 | 20.4 | 20.9 | 8.314 | 1.27e-10 | 2304 | 1038.9 | 2.31 |
+     | osc10 | ifh, unstable | common | no meaning | no meaning | no meaning | 1.07e-10 | 535 | 373.6 | 0.83 |
+
+     READING. (1) DAMPING: at R/h = 13.33 interFlow damps the oscillation with 13.7 to 17.4 1/s, with both curvature models and at every step that is bounded; Basilisk with 4.5 to 5.8
+     (Lamb 5.0). The curvature model and the step are not the main cause. At R/h = 10 interFlow has 20.7 to 25.3, Basilisk 5.3 to 7.3. Periods: all within 1.1 %.
+     (2) AT REST: at 0.232 of the step `ifh` is BETTER than Basilisk (L2 3.3e-5 against 5.2e-5 m/s; pressure jump 0.24 against 0.77 %). At the common step
+     `ifd` has 4.2 times the L2 of Basilisk at R/h = 13.33 and 0.7 times at R/h = 10. The L2 of `ifd` does not fall after 9 ms.
+     (3) TRANSLATING: Basilisk has the smallest false velocity at both resolutions; `ifh` 2.6 and `ifd` 7.9 times more at R/h = 13.33, 1.8 and 1.9 times at 10.
+     The centroid error of `ifd` at R/h = 13.33 is 39 um, of Basilisk 4.1 um and of `ifh` 5.9 um.
+     (4) VOLUME: interFlow at most 3.2e-10 in the bounded runs, Basilisk 1e-6 to 7e-6 (`bast`, TOLERANCE 1e-6: at most 2e-7).
+     (5) COST at the same step: `ifd` takes 8.5 to 10.3 times the wall clock of Basilisk; `ifh` at its bounded step takes 33 to 42 times.
+     CHECK OF `ifd`: PASS, L2 of U over 20 to 25 ms 2.4e-4 m/s (limit 5.7e-3). The limit came from the scan without the fix and is loose; the L2 falls from 6.4e-4 at
+     3 ms and then stays level. PREDICTION FALSIFIED: it is below 5.2e-4; the centroid does not drift (0.03 um).
+     WHAT THE FIX OF RDF.C CHANGES (`ifu` against `ifd`, h = 75 um, common step): at rest the L2 of U is 1.85e-3 against 2.2e-4 m/s (8.4 times), the error of the
+     pressure jump 5.0 against 0.006 %, the centroid error 90 against 0.03 um; at 10 % the period is 8.75 against 8.25 ms. This agrees with item 63.
+     A run of the droplet at rest with the build of 7564767 (x23r) gives a byte-identical series.csv to the older build (x23) over the full 25 ms.
+     INSTABILITY OF THE HEIGHT FUNCTION at the common step: `ifd` has the same face densities, the same step and the same loop and stays bounded, so the
+     interpolation of 1/rho to the faces alone is not the cause. HYPOTHESIS, not tested: the response of the height-function curvature to the shortest waves.
+     PREDICTIONS. P-wall: PASS in all four cases. `ifh` at the common step: FALSIFIED (unstable). P-stat, P-trans, P-osc and P-cost for `slf`: open until the runs at the
+     common step. FIELD FORMAT: all runs of this item start from binary fields. MEASURED (SLLS at rest, 1000 steps, only the format changed): ascii with 8 digits
+     4.5e-8 m/s, binary 7.3e-13 m/s; the 1e-8 m/s of items 85 to 87 is the rounding of the initial psi. psi of a sphere is exactly quadratic here, a favourable case.
+     DATA: `docs/sl-amr/sl-amr-technical-report/data/tables/solver_comparison_{errors,cost}.csv` (every run, dt mean, min and max); figure: plot_comparison.py.
    - SLLS AT THE COMMON STEP, TWO ARMS: `slf1` and `slf2`, one and two outer iterations, two pressure correctors, locator `gradientLineExact` (item 109), the
      rest as `slf`. The number of outer iterations is an open decision of the supervisor, so the tables show both. They wait for the commit after the bubble gate.
      DECIDED since (supervisor, item 112): the common step and two outer iterations are the default of SLLS, so `slf2` is the arm of the tables.
