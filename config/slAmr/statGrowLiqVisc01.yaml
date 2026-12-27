@@ -1,0 +1,67 @@
+# STATUS 11.49 item 116, DIAGNOSTIC: the growth at rest against the viscosity of the liquid (base statLongUniN80, uniform N = 80, 60 ms).
+# LiqVisc10 nu of the water 1e-5 m^2/s (La = sigma D/(rho nu^2) about 1.5e3); LiqVisc01 nu 1e-7 m^2/s (La about 1.5e7); base 1e-6 (La about 1.5e5).
+# WHY: Fig. 13 of SAAMPLE (Tolle, Bothe, Maric, arXiv:2001.09775) shows the same kind of growth for a front tracking method with a computed curvature, faster
+# for a larger La and for a finer mesh, and no growth with the exact curvature (Fig. 11). Two of our runs fit a rate nu/h^2 (178 1/s at N = 80, 300 at 104).
+# PREDICTION: the viscosity damps the growth, as in SAAMPLE: LiqVisc10 below 90 1/s, LiqVisc01 between 150 and 360 1/s (base 179 1/s, slope of ln(largest velocity), 30 to 60 ms).
+# FALSIFIED if LiqVisc10 grows faster than the base. A rate proportional to nu (about 1800 and 18 1/s) would mean that the viscous term feeds the growth.
+# CHECK: the same time step in all three (3.0373e-5 s). Problem data only; no setting of the method changes.
+study_name: statGrowLiqVisc01
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 32
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 720
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['staticMesh']
+  PROFILE: ['quadraticSphere']
+  DOMAIN_LENGTH: ['0.006']
+  NU1: ['1e-07']
+  END_TIME: ['0.06']
+  WRITE_INTERVAL: ['0.02']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LOCATOR: ['interfaceCellQuadric']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['fluxBalance']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

@@ -25,14 +25,14 @@ phases (water air);
 water
 {
     transportModel  Newtonian;
-    nu              1e-06;
+    nu              @!NU1!@;
     rho             @!RHO1!@;
 }
 
 air
 {
     transportModel  Newtonian;
-    nu              1.53e-05;
+    nu              @!NU2!@;
     rho             @!RHO2!@;
 }
 
