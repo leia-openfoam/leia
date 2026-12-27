@@ -14,6 +14,8 @@ For every pair of written instants t1, t2 (about 0.1 apart):
      of psi (march with 0.25 h, up to 8 h). Class THIN: the smaller of the two is below 3 h.
 Printed in % of the initial volume: the change of the solver from the volume fraction, the change of the written psi, the change of the carried psi (0 for an exact method: the
 error of this evaluation), the source, and its parts in the classes of thickness. <out prefix>.csv has the same table.
+EXPLORATORY, not part of the pre-registration: the parts of the source by the direction of the interface, n_y of the unit normal into the liquid: top
+(n_y > 0.5), side (|n_y| <= 0.5), bottom (n_y < -0.5), and the cells of each class at the interface.
 """
 import json
 import os
@@ -186,19 +188,25 @@ def main(t0, t1, d, out=None):
         v = 100/V0
         part = [v*src[c][(T[c] >= a) & ((T[c] < b) | np.isinf(b))].sum() for a, b in zip(EDGES, EDGES[1:])]
         thin = T[c] < 3
+        gr = np.gradient(B["psi"])
+        ny = (gr[1]/np.maximum(np.sqrt(sum(a*a for a in gr)), 1e-12))
+        face = [ny > 0.5, np.abs(ny) <= 0.5, ny < -0.5]
+        way = [v*src[c][f[c]].sum() for f in face] + [float((f & cut).sum())/cut.sum() for f in face]
         row = [A["t"], B["t"], v*(B["g"].sum() - A["g"].sum()), v*(fB.sum() + full - fA), v*(fC.sum() + full - fA), v*src.sum()] + part \
-            + [v*src[c][thin & (side[c] == 1)].sum(), v*src[c][thin & (side[c] == 2)].sum(), ((T < 3) & cut).sum()/cut.sum()]
+            + way + [v*src[c][thin & (side[c] == 1)].sum(), v*src[c][thin & (side[c] == 2)].sum(), ((T < 3) & cut).sum()/cut.sum()]
         rows.append(row)
-        print("%5.2f %5.2f %+8.3f %+8.3f %+8.3f %+8.3f |" % tuple(row[:6]) + "".join("%+8.3f" % q for q in part) + " | %+.3f %+.3f  %.3f" % tuple(row[-3:]), flush=True)
+        print("%5.2f %5.2f %+8.3f %+8.3f %+8.3f %+8.3f |" % tuple(row[:6]) + "".join("%+8.3f" % q for q in part) + " | %+.3f %+.3f  %.3f" % tuple(row[-3:])
+              + " | top %+.3f side %+.3f bottom %+.3f" % tuple(way[:3]), flush=True)
         A = B
     R = np.array(rows)
     for nm, w in (("t < 2", R[:, 1] < 2.05), ("t > 2", R[:, 0] > 1.95)):
         if w.any():
             z = R[w].sum(0)
-            print("SUM %s: alpha %+.3f psi %+.3f carried %+.3f source %+.3f | thin (< 3 h) %+.3f = %.0f %% of the source (gas %+.3f, liquid %+.3f), mean share of the interface cells %.0f %%; carried/alpha %.0f %%"
-                  % (nm, z[2], z[3], z[4], z[5], z[6:9].sum(), 100*z[6:9].sum()/z[5], z[-3], z[-2], 100*R[w][:, -1].mean(), 100*z[4]/z[2]))
+            print(("SUM %s: alpha %+.3f psi %+.3f carried %+.3f source %+.3f | thin (< 3 h) %+.3f = %.0f %% of the source (gas %+.3f, liquid %+.3f), mean share of the interface cells %.0f %%; carried/alpha %.0f %%"
+                  + "; EXPLORATORY top %+.3f side %+.3f bottom %+.3f, share of the interface cells %.0f %.0f %.0f %%")
+                  % (nm, z[2], z[3], z[4], z[5], z[6:9].sum(), 100*z[6:9].sum()/z[5], z[-3], z[-2], 100*R[w][:, -1].mean(), 100*z[4]/z[2], *z[12:15], *(100*R[w][:, 15:18].mean(0))))
     if out:
-        np.savetxt(out + ".csv", R, delimiter=",", fmt="%.6g", comments="", header="t1,t2,alpha,psi,carried,source," + ",".join("T" + x for x in lab) + ",thinGas,thinLiquid,thinCellShare")
+        np.savetxt(out + ".csv", R, delimiter=",", fmt="%.6g", comments="", header="t1,t2,alpha,psi,carried,source," + ",".join("T" + x for x in lab) + ",top,side,bottom,topCells,sideCells,bottomCells,thinGas,thinLiquid,thinCellShare")
 
 
 if __name__ == "__main__":
