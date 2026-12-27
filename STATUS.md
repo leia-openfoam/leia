@@ -15267,6 +15267,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      larger and has the other sign. The jump of |grad psi| between interface cells falls from 0.083 to 0.058 at t = 3. Replica at t = 3.0: 116838 cells have no point, none of the 11000 cells within 3 cells of the interface.
      COST: 4340 s wall clock, 19.3 CPU h (8 other busy processes on the cores 72 to 79), of which 3990 s after t = 1.93 because of the lines into minima of |psi| (above). N = 64 waits for the faster search.
      Case B with two outer iterations at N = 32 breaks into 9 pieces at the end (8 cells outside the largest piece); with three iterations it is one piece.
+   - THE FASTER LINE SEARCHES AT N = 32 (MEASURED 2026-12-27, build 4d12db60, common step, 3 outer iterations, four runs of 4 ranks at the same time; pre-registered in the case headers):
+     `gradientLine` with the box stop of item 107: PASSES, byte-identical to the earlier runs in A (203 steps) and B (269 steps). Wall clock A 121 s (before 248 s), B 209 s (before 360 s, other load).
+     `gradientLineExact` of item 109, case A: FAILS the limit of the rise speed (0.517 % at the end, 0.512 % at the peak, limit 0.5 %) and passes the one of the volume (0.18 points). Wall clock 99 s,
+     1.5e6 instead of 6.3e6 steps of all lines in the last search. Case B: floating point exception in `exactGradientLineLocator::advance` after t = 1.914, a defect of the code (overflow next to a maximum
+     of |psi|, fixed in 350527be), not an instability; to t = 1.80 the rise speed differs by 0.10 % at most. The repeat with the fix is queued.
+     SIZE AND START OF THE DIFFERENCE IN A: rise speed of the exact line minus the one of the Runge-Kutta line in % of the reference: below 0.002 to t = 1.4, 0.005 at 1.5, 0.26 at 2.2, -0.52 at 3.0. The
+     change from N = 32 to 48 is -3.58 % at the end, 7 times larger; two against three outer iterations gives -0.75 % with the same time course. The first minima of |psi| appear at t = 0.41 without an effect; the difference
+     starts when the lines into critical points rise from 5300 to 15200 (t = 1.2 to 1.4). The data do not separate this cause from the sensitivity of the coarse bubble after t = 2.
+     THE LADDER keeps ONE locator, `gradientLine` (coordinator, 2026-12-27): B at N = 48 and both cases at N = 64 run with build 4d12db60.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
