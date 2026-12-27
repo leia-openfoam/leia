@@ -24,8 +24,9 @@ Update it in the commit that closes a step.
 | R4 | The extension in the kinematic solver, advection regression set | main session | needed by the kinematic arms of the gates | open |
 | R5 | Method gate 2D, then 3D, on Lichtenberg | main session | R1, R4 | open |
 | R6 | The final setup becomes the default (METHOD.md) | supervisor | R2, R3, R5 | open |
-| R6b | The pre-print is finalized with Lamb's oscillating droplet as the LAST case (supervisor, 2026-12-27); the rising bubble is not in it | main session | the droplet ladders with the final setup | scope to confirm |
+| R6b | The pre-print is finalized with Lamb's oscillating droplet as the LAST case (supervisor, 2026-12-27); since the message of the same day the rising bubble IS in it: one method, same settings, for droplets and bubble | main session | the droplet ladders with the final setup | scope to confirm |
 | R7 | Computational efficiency: profile of SLLS against the two solvers, the largest costs first | to assign | R2 and R3 comparable or better; only where SLLS is slower | profile done (item 91, 2026-12-27): the velocity extension takes 62 %; item 92, one search per step in place of three: byte-identical, 23.5 % (uniform) and 18 % (adapted) less time; items 93 A and 94, only updated cells and the place of each point once per step: byte-identical; the three together 39 % (uniform) and 33 % (adapted) less time; next: a new profile |
+| R8 | The trace point at the end of the line of grad(psi), own cell-to-cell tracking (item 97): exact test, strain test at a sharp rim, bubble, then the droplets with the same settings | main session; bubble agent for the bubble | the bubble is correct and the droplets are not worse; then it is the one locator of every case | started 2026-12-27 |
 
 ## Open points that no step above owns
 

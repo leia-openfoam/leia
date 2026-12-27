@@ -57,6 +57,14 @@ One difference: the locator. PREDICTION: oscillating: decay rate within 0.05 1/s
 FALSIFIED if one of them fails: the points near the interface or the end of the band then matter more than the replica shows."""
 
 
+LINE = """STATUS 11.49 item 97: the trace point at the end of the line of grad(psi) (VE_TRACE_LOCATOR gradientLine), N = 60,
+adapted mesh. Baseline: the study of the same name without `Line`. One difference: the locator; no width in both.
+WHY: one method for every case (supervisor, 2026-12-27). A locator that the rising bubble needs must keep the droplets.
+PREDICTION: oscillating: decay rate within 0.05 1/s and every energy peak within 0.5 % of the baseline; stationary:
+1e-8 m/s or less; translating: every error at most 5 % above the baseline.
+FALSIFIED if one of them fails: gradientLine is then not the one locator for all cases."""
+
+
 def main():
     names = []
     for tag, (case, problem) in CASES.items():
@@ -92,6 +100,19 @@ def main():
         np_, runtime = SIZE[("Amr", 60)]
         name = f"ppv4Newton{tag}AmrN60"
         v3.write(name, case, SOLVER, np_, "parallel", axes, NEWTON, runtime=runtime, setfields="-alphaName alpha.water")
+        names.append(name)
+    # STATUS 11.49 item 97: the gradient-line locator on the droplets: a smoke on 4 ranks and the full horizon.
+    for tag, smoke in (("Trans", True), ("Osc10", False), ("Stat", False), ("Trans", False)):
+        case, problem = CASES[tag]
+        axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS="60"), adapted=True)
+        axes.update(FINAL, VE_TRACE_LOCATOR="gradientLine")
+        np_, runtime = SIZE[("Amr", 60)]
+        if smoke:
+            axes.update(END_TIME="3.3e-4", WRITE_INTERVAL="3.3e-4")
+            np_, runtime = 4, 30
+        name = f"ppv4Line{'Smoke' if smoke else ''}{tag}AmrN60"
+        v3.write(name, case, SOLVER, np_, "parallel", axes, short % "smoke on 4 ranks, item 97" if smoke else LINE,
+                 runtime=runtime, setfields="-alphaName alpha.water")
         names.append(name)
     print(" ".join(names))
 

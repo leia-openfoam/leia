@@ -61,7 +61,7 @@ velocityModel
     radius 0.1666666666667;
     strainAmplitude @!OSC_STRAIN_A!@;
     axis (1 0 0);
-    oscillation on;
+    oscillation @!OSC_STRAIN_OSCILLATION!@;   // on (default) | off: the steady strain, one way (item 97)
     tau @!OSC_STRAIN_TAU!@;
     fluxProjection @!FLUX_PROJECTION!@;   // none | helmholtz (polyhedral meshes, STATUS 11.25)
 }
@@ -111,6 +111,15 @@ levelSet
     redistancer 
     {
         type noRedistancing;
+    }
+
+    // Velocity extension of the trace (item 97): none (default) | closestPointTrace
+    velocityExtension
+    {
+        type            @!VELOCITY_EXTENSION!@;
+        traceLocator    { type @!VE_TRACE_LOCATOR!@; layers @!VE_TRACE_LAYERS!@; }
+        traceSampler    { type @!VE_TRACE_SAMPLER!@; }
+        traceProjection { type @!VE_TRACE_PROJECTION!@; }
     }
 
     sdplsSource

@@ -15203,3 +15203,23 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      limit at a radius of curvature; the lines end only where grad(psi) = 0.
    - OPEN: the cost of the path (up to the width of the band in cells), the accuracy of the path integration, and the behaviour at the
      minimum of psi in the bubble.
+
+97. **The trace point at the end of the line of grad(psi), own tracking: PRE-REGISTERED** (2026-12-27; supervisor: "yes, build the grad(psi)-tracing
+   locator and run both tests, but using our own implementation that we have control over, not the cloud class"; "stick to the goal of a
+   monolithic method - we don't change algorithms or settings between cases"; the bubble case is needed for the pre-print).
+   - LOCATOR `gradientLine` (`gradientLineLocator.{H,C}`, not the default). One point per cell moves along grad(P)/|grad(P)|^2 of the quadratic fit
+     of the cell that holds it, with Runge-Kutta steps of at most half a cell and a quarter of |grad P|/|H|, from face to face; at a processor
+     face it goes to the next rank. The point and the normal go back to the rank of the cell. No width, no limit at a radius of curvature.
+     The limits 1/2 and 1/4 set the error of the integration only; E1 measures it.
+   - HOOK: `leiaSemiLagrangeLevelSetFoam` gives the pair of trace velocities to a model that acts on the trace (`extendTrace`), as the two-phase
+     solver does. This is the first part of roadmap step R4. Not possible there yet: `fluxBalance`, which needs the face fraction.
+   - E1, exact points (`leiaTestGradientLine`, quadratic ellipsoids, N = 60 and 80): PASS if the largest difference is at most 1e-3 h on lines of
+     at most 10 cells, with no cell without a point within 3 cells, and if 4 ranks give the serial sum of the points to 1e-9 relative.
+   - E2, inertness of the hook: the strain case without an extension, old and new solver, 8 ranks: byte-identical.
+   - E3, prescribed strain at a sharp rim: `config/slAmr/rimStrain*.yaml` (header: arms, T1 to T3, what falsifies). N = 60, 80, 104, 136.
+   - E4, the rising bubble, case B, N = 32, 4 ranks, the arm of item 95 with one change, the locator, 1000 layers. PREDICTION: |grad psi| at the
+     interface stays in 0.5 to 2 to t = 1.5 and at the rim on the gas side it does not fall below 0.7. FALSIFIED if it leaves 0.3 to 3 before
+     t = 1.5. No prediction for the volume error: item 95 does not explain it.
+   - E5, the droplets with the SAME settings: `config/slAmr/ppv4Line{Osc10,Stat,Trans}AmrN60.yaml` (header: prediction). They start after E1 to E3.
+   - DECISION RULE: the method has one locator for every case. If E4 and E5 pass, `gradientLine` is proposed as that locator, and the
+     droplet ladders of the pre-print are run again with it. If E5 fails, it is not used for the bubble alone.

@@ -371,6 +371,7 @@ TRANSLATION_WRITE_INTERVAL 0.1; // controlDict writeInterval of 3Dtranslation (t
 // 0.0734 equals |m2|/R at t = 0 of the 10 % oscillating droplet. The time step is FIXED and a whole
 // number of steps per tau (576 at N = 80, the step count per period of the coupled N_f = 80 run).
 OSC_STRAIN_A 0.115296;          // A0 [1/s]
+OSC_STRAIN_OSCILLATION on;      // on | off: steady strain u = A0 (2x, -y, -z), one way (item 97)
 OSC_STRAIN_TAU 1;               // tau [s]: the velocity reverses at t = tau, 3 tau, ...
 OSC_STRAIN_DT 1.736111111111e-3; // deltaT = tau/576
 OSC_STRAIN_WRITE_STEPS 144;     // writeInterval in steps = tau/4
@@ -1410,7 +1411,8 @@ PRESSURE_FACE_COEFFICIENT interpolatedCellCoefficient;
 // (every cell with a closest point; MEASURED equal to 10 and 12 layers). Samplers: cellPoint,
 // fluxBalance. Projections: normalSpeed, fullVector.
 // Locators: interfaceCellQuadric, interfaceCellQuadricNewton (item 93: Newton's method, the band ends at
-// the radius of curvature), interfaceCellQuadricFocal (item 95: the band ends at a focal point), offInterfaceCellQuadric, uncutCellQuadric.
+// the radius of curvature), interfaceCellQuadricFocal (item 95: the band ends at a focal point), offInterfaceCellQuadric, uncutCellQuadric,
+// gradientLine (item 97: the end of the line of grad(psi), no width).
 VE_TRACE_LOCATOR      interfaceCellQuadric;
 VE_TRACE_LAYERS       1000;
 VE_TRACE_SAMPLER      cellPoint;
