@@ -15120,6 +15120,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      of the three solvers agrees within 2 % after the start-up of Basilisk.
      RUNS NOW: `ifhf` in case A at the common step, N = 32 and 64 (names `_dtc`). PREDICTION: the errors of the rise speed and of the sphericity at t = 3 change by less than 1 % of the reference
      against the small step. No SLLS run at the common step before the result of item 98.
+   - THE FOCAL LOCATOR WITHOUT A LIMIT OVER THE FULL HORIZON (MEASURED 2026-12-27, tree `leia-bubble90e` at 8b961802, N = 32, 4 ranks, small step): IT FAILS IN BOTH CASES.
+     | case, time | rise speed | sphericity | volume error | pieces of gas | smoothness (0.065 at t = 0) |
+     |---|---|---|---|---|---|
+     | A, 1.0 | -1.8 % | +0.5 % | 0.5 % | 1 | 0.068 |
+     | A, 2.0 | | | 0.4 % | 1 | 0.188 |
+     | A, 3.0 (end, COMPLETED) | -19.1 % | -15.2 % | -14.7 % | 15 | 0.329 |
+     | B, 1.5 | +2.2 % | +8.2 % | +4.0 % | 1 | 0.185 |
+     | B, 2.0 | | | +9.7 % | 1 | 0.228 |
+     | B, 3.0 (not yet at the end, 3.5) | +11.5 % | | +35 % | 6 | 0.381 |
+     Case A leaves 0.3 to 3 first at t = 1.9, at the rim on the gas side (16 of 16 cells); the map shows two horns at the rim at t = 2.0. So the second defect alone, without a band edge in the liquid,
+     destroys the bubble later. The values of case B at t = 1.5, which looked acceptable, were a point on a growing curve. A run is judged at its END TIME only.
+     `gradientLine`, case A: smoothness 0.065 and 0.067, one piece at t = 1.0 and 1.3; rise speed at t = 1 -1.7 %. The run is nearly stopped at t = 1.35 (183 log lines with more than 999 rounds
+     of the exchange), so it says nothing about the end.
+   - COMMON STEP, N = 32 (MEASURED 2026-12-27): `ifhf` case A, t = 3: rise speed +0.34 % (small step +0.76 %), sphericity +0.05 % (-0.26 %), 203 steps in place of 875: THE PREDICTION HOLDS.
+     `ifhf` case B, t = 3.5: +0.08 % (+0.15 %). Basilisk case B with the constant step 1.302e-2: rise speed at t = 3.5 -2.86 % against -3.33 % with its own step: 0.47 %, just inside the
+     predicted 0.5 %. Mean dt after t = 0.3: 1.300e-2 (`basd`), 1.302e-2 (`ifhf`): inside 2 %.
+   - CORRECTION OF A SIGN: the column `phaseVolumeRelError` of the solver CSV has no sign. The plus signs of the volume errors in the table of the diagnostic arms above (sigma = 0 and the
+     following rows) have no meaning. The other tables of item 90 take the sign from `series.csv`.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |

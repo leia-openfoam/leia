@@ -105,7 +105,7 @@ def load(d):
 def value(r, q, t):
     if q in ("rise", "cy"):
         h = r["hist"]
-        return float(np.interp(t, h["t"], h[q], right=np.nan)) if t <= h["t"][-1] + 1e-6 else np.nan
+        return float(np.interp(t, h["t"], h[q])) if t <= h["t"][-1] + 0.02 else np.nan   # a fixed step can end just before t
     from scipy.interpolate import CubicSpline
     s = r["series"]
     if t > s["t"][-1] + 0.02 or len(s["t"]) < 4:
@@ -127,35 +127,40 @@ def main():
     pub = published(a.case, a.ref)
     ref = reference(a.case, pub)
     runs = [load(d) for d in a.runs]
+    for r in runs:                      # two runs can have the same arm and mesh (locator, time step): the name tells them apart
+        r["name"] = os.path.basename(r["dir"].rstrip("/"))
     rows = []
     for r in runs:
         for t, qs in ref.items():
             for q, (v0, u) in qs.items():
                 v = value(r, q, t)
                 scale = v0 - 0.5 if q == "cy" else v0
-                rows.append(dict(arm=r["arm"], N=r["N"], ranks=r["ranks"], t=t, quantity=q, value=v, reference=v0, error=v - v0,
+                rows.append(dict(run=r["name"], arm=r["arm"], N=r["N"], ranks=r["ranks"], t=t, quantity=q, value=v, reference=v0, error=v - v0,
                                  percent=100*(v - v0)/scale, u_ref_percent=100*u/scale))
     with open(a.out + "_values.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, list(rows[0]))
         w.writeheader()
         w.writerows({k: ("%.6g" % x if isinstance(x, float) else x) for k, x in r.items()} for r in rows)
     print("error in % of the reference (centroid: of the rise)")
-    print("%-8s %4s %5s" % ("arm", "N", "t") + "".join("%12s" % q for q in ("rise", "cy", "sphericity", "dy", "dx")))
+    print("%-20s %4s %5s" % ("run", "N", "t") + "".join("%12s" % q for q in ("rise", "cy", "sphericity", "dy", "dx")))
     for r in runs:
         for t in ref:
-            e = {x["quantity"]: x["percent"] for x in rows if x["arm"] == r["arm"] and x["N"] == r["N"] and x["t"] == t}
-            print("%-8s %4d %5.1f" % (r["arm"], r["N"], t) + "".join("%12.3f" % e.get(q, np.nan) for q in ("rise", "cy", "sphericity", "dy", "dx")))
-    print("cost: " + "; ".join("%s N=%d: %d steps, %d ranks, %.0f s, %.2f CPU h" %
-                               (r["arm"], r["N"], r["steps"], r["ranks"], r["wall"], r["ranks"]*r["wall"]/3600) for r in runs))
-    print("volume change at the end: " + "; ".join("%s N=%d %+.1e" % (r["arm"], r["N"], r["series"]["volErr"][-1]) for r in runs))
-    for N in sorted({r["N"] for r in runs}):
-        E = {(x["arm"], x["t"], x["quantity"]): x for x in rows if x["N"] == N}
-        for (arm, t, q), x in E.items():
-            if arm == "slls":
-                o = [abs(E[k, t, q]["percent"]) for k in ("bas", "ifhf") if (k, t, q) in E]
-                if o and np.isfinite(x["percent"]):
-                    ok = abs(x["percent"]) <= max(1.05*min(o), x["u_ref_percent"])
-                    print(f"N {N} t {t} {q}: slls {x['percent']:+.3f} %, best other {min(o):.3f} %, u_ref {x['u_ref_percent']:.3f} %: {'PASS' if ok else 'FAIL'}")
+            e = {x["quantity"]: x["percent"] for x in rows if x["run"] == r["name"] and x["t"] == t}
+            print("%-20s %4d %5.1f" % (r["name"], r["N"], t) + "".join("%12.3f" % e.get(q, np.nan) for q in ("rise", "cy", "sphericity", "dy", "dx")))
+    print("%-20s %9s %8s %5s %10s %7s %6s %9s %8s %10s %10s" % ("run", "cells", "h", "R/h", "mean dt", "steps", "ranks", "wall s", "CPU h",
+                                                                "vol. end", "vol. max"))
+    for r in runs:
+        t = r["hist"]["t"]
+        late = t > 0.3                  # after the start-up of Basilisk
+        n = r["N"]**r["dims"]*2
+        v = r["series"]["volErr"]
+        print("%-20s %9d %8.5f %5.1f %10.3e %7d %6d %9.1f %8.2f %+10.1e %+10.1e" % (r["name"], n, 1/r["N"], 0.25*r["N"], np.diff(t[late]).mean(), r["steps"], r["ranks"],
+              r["wall"], r["ranks"]*r["wall"]/3600, v[-1], v[np.argmax(np.abs(v))]))
+    # the criterion of 2026-12-27 (STATUS 11.49 item 90): rise speed about 2 %, volume error at most 5 %
+    for r in runs:
+        if r["arm"] == "slls":
+            e = [x["percent"] for x in rows if x["run"] == r["name"] and x["quantity"] == "rise"]
+            print("%s: rise speed errors in %% %s, largest volume error %.1f %%" % (r["name"], " ".join("%+.1f" % x for x in e), 100*np.abs(r["series"]["volErr"]).max()))
     figure(a, pub, ref, runs)
 
 
@@ -197,7 +202,7 @@ def figure(a, pub, ref, runs):
             s, h = r["series"], r["hist"]
             x, y = (h["t"], h[q]) if q in h else (s["t"], s[q])
             p.plot(x, y, color=COLOR[r["arm"]], lw=2 if r["N"] == Nmax else 1.4, ls="-" if r["N"] == Nmax else (0, (4, 2)),
-                   label=f"{LABEL[r['arm']]}, N = {r['N']}", zorder=3)
+                   label=f"{LABEL[r['arm']]}, N = {r['N']}" + (f" ({r['name']})" if sum((o["arm"], o["N"]) == (r["arm"], r["N"]) for o in runs) > 1 else ""), zorder=3)
         if a.case == "A" and q in TUREK[1.0]:
             p.plot(list(TUREK), [TUREK[t][q] for t in TUREK], "o", ms=8, mfc="white", mec=INK, mew=1.6, label="Turek et al. 2017, Table 2", zorder=4)
         p.set_title(NAMES[q], loc="left", fontsize=11)
