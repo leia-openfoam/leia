@@ -14573,6 +14573,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      7.3, 8.2, 9.0 ms (XH with 6 layers: 0.012, 0.040, 0.096, 0.080). The other bins stay at 0.0019 to 0.0047. max|U| at 9.0 ms is
      0.035 m/s (XH 0.082): the first burst is gone. hzOSC (12 layers) equals hyOSC in all printed digits to 8.2 ms (peaks 3.185, 3.102
      nJ, volume 2.5e-4). THE EDGE OF THE BAND IS THE CAUSE of the pole defect. V2 to V4 follow at 25 ms.
+   - FINAL RESULT, 25 ms (MEASURED 2026-12-27, both COMPLETED 3544 steps; table `extension_band_item82.txt` of the technical report).
+     | | 10 layers | 12 layers | 6 layers (XH) | baseline | Lamb |
+     |---|---|---|---|---|---|
+     | peaks, nJ | 3.185, 3.102, 2.998, 2.917, 2.821, 2.747 | the same to 1e-4 | 3.185 ... 2.261 | 2.972 ... 1.049 | 3.181, 3.053, 2.930, 2.811, 2.698, 2.589 |
+     | rate(1,3), rate(1,6), 1/s | 3.61, 3.57 | 3.61, 3.57 | 7.1, 8.2 | 31.2, 26.6 | 5.0 |
+     | period from the peaks | +0.6 % | +0.6 % | +2.0 % | -4.9 % | 0 |
+     | largest max|U|, m/s | 0.067 | 0.067 | 0.196 | 0.090 | |
+     | largest volume error | 6.0e-4 | 6.0e-4 | 2.4e-3 | 2.5e-3 | 0 |
+     V2 PASSES (no burst). V4 PASSES: the width drops out once the band is wide enough. T2: the rate is below Lamb, as predicted.
+     T4: period (peaks) and volume pass; the period from the zero crossings is +1.8 %. T1 FAILS NARROWLY: the curvature residual at 20
+     ms is 1.61 times its value at 5 ms (limit 1.5); it is 0.014, 0.012, 0.020, 0.020, 0.023, 0.025, 0.027 at 5, 10, 15, 17.5, 20, 22.5,
+     24.5 ms. T3 FAILS as predicted: the capillary work on the face flux is -4.0, -2.4, -3.3, -2.5, -3.4 1/s per half period, all of
+     it in the smooth part (-3.11; grid-scale part +0.02). Dissipation 5.23 (reference 5.4), convective 1.81: regular in all periods.
+   - ARMS, PRE-REGISTERED (2026-12-27). hyINF: hyOSC with `layers 1000`, so the band has no width and holds every cell with a closest
+     point; PASS if the peaks equal hyOSC within 0.5 % and rate(1,6) within 0.2 1/s. The number is then no parameter of the method.
+     hySTAT: hxSTAT with 10 layers (8 ranks), the criterion T5. PREDICTION: hySTAT as hxSTAT, because the sphere does not travel.
 83. **The capillary source that remains: MEASURED at 5 %; its order in h: PRE-REGISTERED** (2026-12-27).
    - hxOSC5 (5 % amplitude, XH, 6 layers, COMPLETED 25 ms). Peaks 0.849, 0.827, 0.812, 0.794, 0.781, 0.767 nJ, monotone; rate(1,3)
      2.61, rate(1,6) 2.46 1/s; period 8.27 ms (+0.5 % from the peaks, +1.3 % from the crossings); max|U| 0.036 m/s, no burst; volume
