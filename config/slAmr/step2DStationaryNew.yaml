@@ -1,0 +1,69 @@
+# STATUS 11.49 item 112: the step of Basilisk with two outer iterations (New, the default since 2026-12-27) against 0.2323 of
+# it with three outer iterations (Old, the default before) in 2D, with the settings of the baseline of methodGate2D and the
+# default curvature model. The new default was measured in 3D with the setup FS1 only.
+# PRE-REGISTERED (before the run). PREDICTION: the explicit capillary force amplifies short waves at a rate that grows with
+# the step, so the false velocity of New is larger than that of Old on the stationary and the translating droplet; the size is
+# not known. PASS: every New run completes, and at the finest rung the L2 of the false velocity, the volume error, the shape
+# error and the damping error are at most 1.2 times those of Old. FALSIFIED as a default for 2D with this curvature model if a New run
+# diverges, or if its velocity grows where that of Old does not. The supervisor then decides.
+# Source of the tokens: the baseline that workflow/scripts/render_gate_configs.py renders from config/gates/methodGate2D.yaml.
+study_name: step2DStationaryNew
+case: stationaryDroplet2D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 600
+axes_override:
+  N_CELLS:
+  - '100'
+  - '142'
+  - '200'
+  MASS_FLUX:
+  - rhoLENT
+  MASS_FLUX_ALPHAF_SOURCE:
+  - donorPlane
+  MASS_FLUX_ALPHAF_TIME_LEVEL:
+  - new
+  MASS_FLUX_BOUND_RHO:
+  - 'true'
+  MASS_FLUX_PROJECT:
+  - 'false'
+  MOMENTUM_DDT_SCHEME:
+  - backward
+  RHO_DDT_SCHEME:
+  - backward
+  MOMENTUM_DIV_SCHEME:
+  - upwind
+  VISCOSITY_FACE_MODEL:
+  - alg_lin
+  N_OUTER_CORRECTORS:
+  - '2'
+  PSI_OUTER_CORRECTORS:
+  - 'yes'
+  CAPILLARY_FORCE_CENTRING:
+  - endStep
+  SURFACE_TENSION_FORCE:
+  - reconstructedCurvature
+  CURVATURE_INVERSE_GAUSSIAN:
+  - 'yes'
+  CAPILLARY_DT_COEFF:
+  - 'capillaryWaveLimit'
+  PSI_FILTER:
+  - none
+  VOLUME_CORRECTION:
+  - noVolumeCorrection
+  END_TIME:
+  - '0.1'
+  SL_RECONSTRUCTION:
+  - uncachedQuadraticWeightedLeastSquares
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  PURGE_WRITE:
+  - '2'
+collapse_other_axes: true
+export_slides: false
+setfields_args: -alphaName alpha.water
+keep_fields: last
+studies_dir: studies/slAmr
