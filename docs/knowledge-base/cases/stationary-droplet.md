@@ -111,3 +111,6 @@ Created from the SL article sections on the stationary droplet and the static re
 - 2026-12-27 · The 1e-12 m/s of the solver comparison is a small start (binary fields) and a short run (25 ms): its curvature error already grows at 157 to 181 1/s. The energy comes from the change of psi that is not a displacement constant along the normal · STATUS 11.49 item 116
 - 2026-12-27 · End time: the viscous time D^2/nu, 4 s for the water drop of 2 mm. 25 ms was 0.6 % of it, 100 ms 2.5 % · STATUS 11.49 item 116
 - 2026-12-27 · End time changed to 0.2 s, the damping time R^2/(5 nu) of mode 2; it replaces the 4 s · STATUS 11.49 item 116
+
+### 2026-12-27 (which step of the level-set update feeds the growth)
+MEASURED (STATUS 11.49 item 116): the sampling of the velocity at the interface point. The change of psi per step equals the sampled velocity (correlation 1.0000), so the foot point and the fit add nothing. Above 14 h the level set moves with the face flux; between 4 and 6 h it moves against it with `fluxBalance` (-0.76 to -0.95) and without relation to it with `cellPoint`. 98 % of the power goes in below about 4 h. See [[concepts/level-set-gradient-jump]].

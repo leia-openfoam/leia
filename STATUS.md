@@ -16135,6 +16135,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - THE SAME CURVES IN SAAMPLE (Tolle, Bothe, Maric, arXiv:2001.09775; pointed out by the supervisor, 2026-12-27). Fig. 13: with the computed curvature the largest velocity of the droplet at rest grows, faster for a larger Laplace number and for the finer
      mesh. Fig. 11 and Table 5: with the exact curvature it falls to 1e-13 or lower. Our runs agree: with the exact curvature no growth (6.6e-11 m/s at 60 ms). Their explanation, given as possible: the front is finer than the velocity field (8 to 9 triangles per
      cell), so small perturbations of the front collect and come back through the curvature. Table 5 covers densities 1 only and the paper does not test water in air.
+   - THE START FROM BINARY FILES TO 100 ms (MEASURED, `statLongBinUniN80`, COMPLETED): 9.7e-10, 5.7e-9, 3.1e-8, 1.8e-7, 1.0e-6, 6.1e-6, 3.6e-5 m/s at 40, 50, ..., 100 ms, about 178 1/s. AS PREDICTED (1e-6 to 1e-4 m/s at 100 ms). A cleaner start delays the growth and does not remove it.
+   - WHICH STEP OF THE LEVEL-SET UPDATE FEEDS THE GROWTH (MEASURED; ten steps from the grown state with the recorded update velocity, `workflow/scripts/record_update_steps.sbatch`, `workflow/scripts/resting_droplet_analysis/`). ANSWER: THE SAMPLING OF THE VELOCITY AT THE INTERFACE POINT.
+     (1) The change of psi in one step equals the recorded velocity times the gradient: correlation 1.0000 in every layer of cells to 3 h. The foot point and the quadratic fit of the transport add nothing.
+     (2) Long waves are correct: above 14 h the level set moves with the face flux (correlation 0.98 to 1.00) and the curvature takes energy out.
+     (3) Short waves are wrong. Correlation of the update velocity with the face flux on which the force does its work (spherical harmonics), and share of the power that goes into the flow:
+     | wavelength | final setup (`fluxBalance`): correlation, power | without the correction (`cellPoint`, its own growing state): correlation, power |
+     |---|---|---|
+     | 14 to 28 h and longer | 0.98 to 1.00, -0.11 | 0.95 to 1.00, -0.11 |
+     | 8.4 to 12 h (l = 7 to 10) | +0.15, 0.00 | +0.64, -0.02 |
+     | 6.4 to 7.6 h (l = 11 to 13) | -0.76, +0.01 | +0.19, -0.01 |
+     | 5.2 to 6.0 h (l = 14 to 16) | -0.92, +0.04 | +0.01, -0.01 |
+     | 4.2 to 4.9 h (l = 17 to 20) | -0.95, +0.08 | -0.33, -0.01 |
+     | 2.8 to 4.0 h | (-0.83), +0.32 | (-0.70), +0.24 |
+     | below 2.8 h | -, +0.66 | -, +0.92 |
+     The correlations in brackets are not a result: the sum over the force faces does not resolve these waves (checked with the level-set speed itself). The bands l = 14 to 20 are damped by this sum, their sign is right in the check (0.85 and 0.66).
+     (4) The flux-balance correction turns the sign: with the SAME velocity field the plain interpolation has +0.63, +0.86, +0.83 for l = 11 to 20 and the corrected value -0.76, -0.92, -0.95.
+     (5) The correction is not the only source: without it the setup grows too (124 1/s), from the part below 4 h. It was introduced against the over-damping (item 86), where it acts on long waves.
+     VOID: my first check of (1) used the field `Uext`, which is the plain cell velocity with this extension; the unexplained factor of 30 of the offline test came from there or from the offline interpolation (NOT SEPARATED).
+     HYPOTHESIS: in a cut face the tangential velocity changes across the interface, so alpha_f phi_f is not the flux of the liquid, and the balance of a cut cell turns this into a wrong normal speed at the cell size.
+     NEXT: a sampler that keeps the long waves of the flux balance and has no part of the wrong sign below 6 h, derived from the pairing with the force, no filter. Decision of the supervisor before the code.
    - THE VISCOSITY OF THE LIQUID: PRE-REGISTERED, `config/slAmr/statGrowLiqVisc{10,01}.yaml` (new use of the tokens `NU1`, `NU2` in the case; the defaults render the text of before).
    - END TIME OF THE DROPLET AT REST: DECISION (supervisor, 2026-12-27: "stationary droplet verification case should calculate long enough"). The viscous time D^2/nu of the liquid, the end time of Popinet's test (`src/test/spurious.c` of Basilisk; the text of
      Popinet 2009 itself was not read). Water, D = 2 mm: 4 s, 382 capillary times sqrt(rho D^3/sigma); 25 ms was 0.6 % of it, 100 ms 2.5 %. Applied: `config/slAmr/ppv4RuleStat*.yaml` (six configs, not started) now end at 4 s. PASS: no growth of the
