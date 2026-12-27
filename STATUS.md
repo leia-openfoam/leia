@@ -15001,3 +15001,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      4 ranks COMPLETED with 30 steps. The projected cost from the first 100 steps is about 1500 CPU hours, the longest run 5.5 h. The static
      ellipsoid is COMPLETED (relative L2 error of the curvature per face 1.5e-9 at N = 128). The static sphere stopped twice at the
      lookup of phi, because its config had `inflowOnly`; the config has `include` now, and the run is repeated (59906157).
+
+92. **One search of the closest points per time step: PRE-REGISTERED** (2026-12-27; supervisor: "yes, search once per step"; first change of
+   roadmap step R7, from the profile of item 91).
+   - CHANGE: `closestPointTrace::extendTrace` keeps a copy of the input of the last search (psi in the cells and on the patches, the cell
+     centres). It skips the search if the input of this call has the same bits on EVERY rank (one global reduction). A change of the mesh, a new
+     distribution of the cells or a new level set starts a search. The method and its settings do not change; there is no new token.
+   - TEST: two trees, e962eb7c and e962eb7c with this change only. (a) The two cases of the profile (N = 80, 16 ranks, 201 steps, uniform
+     and adapted), both solvers one after the other on one dedicated node (`workflow/scripts/search_once_gate.sbatch`). (b) The smoke
+     cases TransAmr and StatUni on 4 ranks (30 steps). The null arm exists: two runs of the old solver are equal at tolerance 0.
+   - PREDICTION: every metrics CSV equal at tolerance 0 (without the clock columns), every field of the last time equal in its bytes, 402
+     of 603 searches reused. The clock falls by 20 to 25 % (uniform) and by 17 to 22 % (adapted); the upper bounds are the shares of item 91.
+   - FALSIFIED if one value differs (the change is then rejected), or if the clock falls by less than 10 % (the profile was then misread).
