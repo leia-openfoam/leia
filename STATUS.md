@@ -15264,7 +15264,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - DERIVED: our step is `CAPILLARY_DT_COEFF` 0.010861, for N = 60 1.086e-5 s; Basilisk's limit sqrt(rho_m h^3/(pi sigma)) is 4.68e-5 s, 4.3 times
      larger. Each step has three outer iterations with the transport, the curvature, the momentum and the pressure; Basilisk has one projection.
      Upper bound of the two together: 12 times.
-   - STUDIES `config/slAmr/ppv4Speed{Dt2,Dt4,Out2,Out1,Dt4Out2}{Osc10,Stat,Trans}AmrN60.yaml` (15 runs, header: criteria). About 130 CPU h at most.
+   - STUDIES `config/slAmr/ppv4Speed{Dt2,DtB,Out2,Out1,DtBOut2}{Osc10,Stat,Trans}AmrN60.yaml` (15 runs, header: criteria). About 130 CPU h at most.
+     DtB is exactly the capillary step of Basilisk, `CAPILLARY_DT_COEFF` 0.046762 for these fluids (supervisor, before any result: "We should be
+     able to run as large time steps as basilisk ... Of course time steps should be the same"). It replaces an arm with 4 times our step.
+     In the comparison of item 88 the three solvers then use the same step.
    - PROFILE: the case of item 91, uniform N = 80, 16 ranks, with items 92 to 94. A measurement without a prediction.
    - RULE: a step of this size was forbidden while the false velocities grew (guide, "No partial solutions"). The final setup removed that
-     growth, so the reason for the small step is tested again here. A growth that comes back at Dt2 or Dt4 closes the route.
+     growth, so the reason for the small step is tested again here. A growth that comes back at Dt2 or DtB closes the route.

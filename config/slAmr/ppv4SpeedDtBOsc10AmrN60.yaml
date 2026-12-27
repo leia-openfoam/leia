@@ -6,16 +6,17 @@
 # The method tokens below are METHOD_SL (+ METHOD_KIN, METHOD_AMR or METHOD_STATIC, or
 # METHOD_NS) of the script; only problem data and the named arm tokens differ per study.
 # STATUS 11.49 item 98: the time step and the outer iterations as a cost (supervisor, 2026-12-27: "we cannot be so slow"),
-# N = 60, adapted mesh. Baseline: the study of the same name without `Speed<arm>`. Arms: Dt2, Dt4 = the capillary time step
-# times 2 and 4 (Basilisk's limit is 4.3 times ours), Out2, Out1 = 2 and 1 outer iterations in place of 3, Dt4Out2 = both.
+# N = 60, adapted mesh. Baseline: the study of the same name without `Speed<arm>`. Arms: Dt2 = the capillary time step
+# times 2, DtB = the step of Basilisk, sqrt(rho_m h^3/(pi sigma)), rho_m = (rho_1 + rho_2)/2 (4.31 times ours; supervisor: "time
+# steps should be the same"), Out2, Out1 = 2 and 1 outer iterations in place of 3, DtBOut2 = both.
 # The Dt arms have MAX_CO 0.5 in place of 0.1, so that the Courant number does not set the step.
 # A setting that passes becomes a candidate for EVERY case, never for one case.
 # PASS (all three droplets): oscillating: COMPLETED, decay rate within 0.25 1/s and period within 0.2 % of the baseline, volume
 # error at most 2 times; stationary: 1e-8 m/s or less at the end; translating: velocity, centroid, volume and shape error at
-# most 1.2 times the baseline. NOT KNOWN: the stability at Dt4 (explicit capillary limit, no margin) and at one outer iteration.
+# most 1.2 times the baseline. NOT KNOWN: the stability at DtB (explicit capillary limit, no margin) and at one outer iteration.
 # ============================================================================
-study_name: ppv4SpeedDt4Out2StatAmrN60
-case: stationaryDroplet3D
+study_name: ppv4SpeedDtBOsc10AmrN60
+case: oscillatingDroplet3D
 mesh: hex
 mode: parallel
 np: 16
@@ -47,10 +48,10 @@ axes_override:
   MOMENTUM_DDT_SCHEME: ['backward']
   RHO_DDT_SCHEME: ['backward']
   MOMENTUM_DIV_SCHEME: ['upwind']
-  N_OUTER_CORRECTORS: ['2']
+  N_OUTER_CORRECTORS: ['3']
   PSI_OUTER_CORRECTORS: ['yes']
   CAPILLARY_FORCE_CENTRING: ['endStep']
-  CAPILLARY_DT_COEFF: ['0.043444']
+  CAPILLARY_DT_COEFF: ['0.046762']
   PSI_FILTER: ['none']
   VISCOSITY_FACE_MODEL: ['geo_lin']
   CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
@@ -63,7 +64,7 @@ axes_override:
   AMR_BALANCE: ['yes']
   AMR_ALLOWABLE_IMBALANCE: ['0.2']
   REFINE_LEVELS: ['2']
-  PROFILE: ['quadraticSphere']
+  PROFILE: ['quadraticEllipsoid']
   DOMAIN_LENGTH: ['0.006']
   END_TIME: ['0.025']
   WRITE_INTERVAL: ['0.0025']
