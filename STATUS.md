@@ -15197,6 +15197,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      there is no such cell within 6 cells at the five instants read (t = 0.1 to 3.0): so missing points do NOT cause that volume error. In case B a few cells near the interface lose their
      point from t = 2 to 2.5 on, 1.7 % (common step) and 3.5 % (small step) of the near cells at the end; the volume error grows in the same period. That is a
      coincidence in time, not a proof of a cause (HYPOTHESIS). LIMIT: the script counts missing points; it does not test if a point that was found is the right one.
+   - THE MESH LADDER OF `gradientLine`, RUNS 0 AND 1 (MEASURED 2026-12-27, build 605497b4, N = 32, common step, 4 ranks each, the three runs at the same
+     time; 16 other busy processes in the core range 72-95). Pre-registration: headers of `config/risingBubble/caseA3D.yaml`, `caseB3D.yaml`.
+     RUN 0, IDENTITY: PASSES. `A_slls_lad0_32` equals `A_slls_line_32_dtc` of build 34e1fd76 at tolerance 0 in all 78 columns and 203 rows, and the history
+     of the rise speed and the centroid is byte-identical. Wall clock 248 s against 284 s (the load was not the same).
+     RUN 1, TWO OUTER ITERATIONS AGAINST THREE:
+
+     | case | outer | rise speed at the end, error | largest volume error | rounds of the exchange, largest | wall clock |
+     |---|---|---|---|---|---|
+     | A | 3 | +1.34 % | 8.16 % | 268 | 248 s |
+     | A | 2 | +0.59 % | 8.17 % | 45 | 349 s |
+     | B | 3 | +3.9 % | 8.71 % | 269 | 360 s |
+     | B | 2 | +4.3 % | 9.07 % | 103 | 285 s |
+
+     The prediction was: rise speed within 0.5 % and volume within 0.5 percentage points. The volume holds in both cases and the rise speed in B (0.46 %). It MISSES in
+     A (0.75 %; largest difference during the run 1.1 % in A and 1.7 % in B). So two equal three only to about 1 % for the bubble, and the third iteration does not reduce the volume error.
+   - COST OF `gradientLine` (MEASURED 2026-12-27, cause of the longer run above): the run with two iterations needs 7 s per step at the end and 0.7 s at t = 1. `trace_replica.py` with a
+     counter of steps, t = 3.0, A, N = 32: the 31358 lines that end at a critical point take on average 2582 steps and 98.3 % of all steps; a line that finds the interface takes 37 (three
+     iterations: 23149 lines, 1377 steps, 92.8 %). So almost the whole search is spent on cells that get no point. The step near a critical point is 0.25 |g|/|H|, so it goes to zero with |g|,
+     and the line stops only at |g| below 1e-10 of its size. A lower count of steps for these lines is a change of the locator; it is reported and not made here.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |

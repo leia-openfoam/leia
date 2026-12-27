@@ -120,6 +120,7 @@ def main():
     ap.add_argument("--ref", required=True)
     ap.add_argument("--out")
     ap.add_argument("--title", default="")
+    ap.add_argument("--orders", action="store_true", help="observed order between two consecutive meshes of the same arm (give one run per mesh)")
     ap.add_argument("runs", nargs="+")
     a = ap.parse_args()
     if a.gate5:
@@ -161,7 +162,24 @@ def main():
         if r["arm"] == "slls":
             e = [x["percent"] for x in rows if x["run"] == r["name"] and x["quantity"] == "rise"]
             print("%s: rise speed errors in %% %s, largest volume error %.1f %%" % (r["name"], " ".join("%+.1f" % x for x in e), 100*np.abs(r["series"]["volErr"]).max()))
+    if a.orders:
+        orders(runs, rows, ref)
     figure(a, pub, ref, runs)
+
+
+def orders(runs, rows, ref):
+    """ln(|e1|/|e2|)/ln(h1/h2) of the error against the reference; no order where the error changes its sign. The volume: exact reference 0."""
+    print("observed order between two meshes (error against the reference)")
+    for arm in dict.fromkeys(r["arm"] for r in runs):
+        g = sorted((r for r in runs if r["arm"] == arm), key=lambda r: r["N"])
+        lines = [("%s t %.1f" % (q, t), [next(x["error"]/(x["reference"] - 0.5*(q == "cy")) for x in rows
+                                              if (x["run"], x["quantity"], x["t"]) == (r["name"], q, t)) for r in g])
+                 for t in ref for q in ref[t] if q in ("rise", "cy", "sphericity")]
+        lines += [("volume error, end", [r["series"]["volErr"][-1] for r in g]),
+                  ("volume error, largest", [r["series"]["volErr"][np.argmax(np.abs(r["series"]["volErr"]))] for r in g])]
+        for nm, e in lines:
+            o = ["%5.2f" % (np.log(e[i]/e[i + 1])/np.log(g[i + 1]["N"]/g[i]["N"])) if e[i]*e[i + 1] > 0 else " sign" for i in range(len(g) - 1)]
+            print("  %-5s %-22s" % (arm, nm) + " ".join("N=%d %+8.3f %%" % (r["N"], 100*x) for r, x in zip(g, e)) + "   order " + " ".join(o))
 
 
 def gate5(ref, d):
