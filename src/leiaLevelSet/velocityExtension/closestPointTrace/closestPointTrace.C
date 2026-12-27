@@ -24,6 +24,7 @@ License
 
 #include "closestPointTrace.H"
 #include "addToRunTimeSelectionTable.H"
+#include <cstring>
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -111,7 +112,10 @@ Foam::closestPointTrace::closestPointTrace(const fvMesh& mesh)
         (
             strategyDict(velExtDict_, "traceProjection", "normalSpeed")
         )
-    )
+    ),
+    lastCentres_(),
+    lastPsi_(),
+    located_(false)
 {
     Info<< "closestPointTrace: locator " << locator_->type()
         << ", sampler " << sampler_->type()
@@ -119,6 +123,44 @@ Foam::closestPointTrace::closestPointTrace(const fvMesh& mesh)
 }
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
+
+bool Foam::closestPointTrace::locate(const volScalarField& psi)
+{
+    const vectorField& C = psi.mesh().C().primitiveField();
+
+    label n = psi.primitiveField().size();
+    forAll(psi.boundaryField(), p) { n += psi.boundaryField()[p].size(); }
+    scalarField now(n);
+    n = 0;
+    for (const scalar v : psi.primitiveField()) { now[n++] = v; }
+    forAll(psi.boundaryField(), p)
+    {
+        for (const scalar v : psi.boundaryField()[p]) { now[n++] = v; }
+    }
+
+    // bits, not values: 0 and -0 are different inputs, a NaN is not
+    auto sameBits = [](const auto& a, const auto& b)
+    {
+        return
+            a.size() == b.size()
+         && (
+                a.empty()
+             || !std::memcmp(a.cdata_bytes(), b.cdata_bytes(), a.size_bytes())
+            );
+    };
+    const bool same =
+        located_ && sameBits(now, lastPsi_) && sameBits(C, lastCentres_);
+
+    // one decision for all ranks: the search communicates
+    if (returnReduceAnd(same)) { return false; }
+
+    locator_->locate(psi);
+    lastPsi_.transfer(now);
+    lastCentres_ = C;
+    located_ = true;
+    return true;
+}
+
 
 void Foam::closestPointTrace::extendTrace
 (
@@ -130,7 +172,7 @@ void Foam::closestPointTrace::extendTrace
 )
 {
     // one search for the two slots: both belong to the same level set
-    locator_->locate(psi);
+    const bool searched = locate(psi);
 
     boolList extN, extO;
     tUnew = extend("UtraceNewExt", Unew, locator_(), sampler_(), projection_(), extN);
@@ -142,6 +184,7 @@ void Foam::closestPointTrace::extendTrace
         << (lostN + sampler_->nNotFound()) << " points not found by the sampler ("
         << sampler_->nRemote() << " on another rank); ";
     locator_->report(Info);
+    if (!searched) { Info<< "; points of the last search reused"; }
     Info<< endl;
 }
 

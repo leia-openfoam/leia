@@ -97,6 +97,17 @@ class closestPointTrace
     autoPtr<tracePointSampler> sampler_;
     autoPtr<traceProjection> projection_;
 
+    //- The input of the last search: the cell centres, and psi in the cells
+    //  and on the patches. The search depends on nothing else.
+    vectorField lastCentres_;
+    scalarField lastPsi_;
+    bool located_;
+
+    //- Search the closest points of psi, unless psi and the mesh are, on
+    //  every rank, bit for bit those of the last search (the outer iterations
+    //  of one step start from the same psi^n). Collective. True: searched.
+    bool locate(const volScalarField& psi);
+
     //- A sub-dictionary of velocityExtension with a default type
     static dictionary strategyDict
     (
