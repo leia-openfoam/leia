@@ -14909,6 +14909,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      slf, if it is stable: rate(1,6) within 0.5 1/s of the first set, period within 0.3 %. FALSIFIED if an arm diverges, or if the rate moves by more
      than twice these bounds; the time error is then part of the comparison and is reported as such.
      basd (Basilisk at the ladder step) stays: it shows what the time step does to Basilisk itself.
+   - interFlow FAILS AT THE COMMON STEP (MEASURED 2026-12-27; all runs COMPLETED, but the droplet at rest has 5 m/s after 3 steps). The setup check:
+     an untimed scan of the droplet at rest to 3 ms (z_ifh_*: factors 0.5, 0.333, 0.232, 0.1 of the common step; RDF curvature; 1 rank).
+     DECIDED (supervisor's session): interFlow is reported twice, at the common step and at the largest scanned step at which the droplet at rest
+     stays bounded. CRITERION, fixed before the scan was read: the mean L2 of U over 2 to 3 ms is at most 2 times that of the factor 0.1.
+     SCAN (MEASURED; mean over 2 to 3 ms, limit 3.69e-4 m/s in L2):
+
+     | curvature | factor of the common step | L2 of U [m/s] | max U [m/s] | verdict |
+     |---|---|---|---|---|
+     | height function (`ifh`) | 0.1 | 1.84e-4 | 2.5e-3 | reference |
+     | height function | 0.232 (ladder step) | 1.85e-4 | 2.5e-3 | bounded |
+     | height function | 0.333 | 1.93e-4 | 6.8e-3 | bounded |
+     | height function | 0.5 | 3.00e-4 | 2.3e-2 | bounded by the criterion |
+     | height function | 1 | 0.151 | 11.4 | fails |
+     | height function, `ifr` controls | 0.232 | 1.82e-4 | 2.4e-3 | bounded |
+     | height function, `ifr` controls | 0.5 | 2.82e-4 | 2.2e-2 | bounded by the criterion |
+     | height function, `ifr` controls | 1 | 0.045 | 2.2 | fails |
+     | RDF | 0.232 | 2.85e-3 | 6.8e-2 | bounded, 15 times the level of the height function |
+     | RDF | 1 | 2.72e-3 | 6.6e-2 | the same level as at 0.232 |
+
+     The serial run has the same Courant numbers as the run on 8 ranks in 5 digits over the first 8 steps and fails too: it is not a parallel error.
+     With the RDF curvature interFlow does not fail at the common step within 3 ms: the failure needs the height function AND the long step.
+     THE CRITERION PASSES 0.5, BUT THE WINDOW IS SHORT: the L2 of U at 0.5 rises again at 2.9 ms (5.6e-4), at 0.333 it does not (1.8e-4).
+     RULE FOR THE FULL RUNS, fixed before they start: x50, x33 and x23_ifh_stat run the droplet at rest to 25 ms at 0.5, 0.333 and 0.232. The step of
+     the second interFlow arm is the largest one with a mean L2 of U over 20 to 25 ms of at most 2 times that of 0.232 (0.232 is the reference
+     because it equals 0.1 within 0.2 % in the scan). The other three cases then run at that factor, timed as every other arm.
    (Item 88, the droplet comparison with Basilisk and interFlow, and item 90, the rising bubble, are written by their own agents.)
 89. **The new default and the final setup in 2D: PRE-REGISTERED** (2026-12-27; supervisor: decisions 1 and 3 of `docs/sl-amr/roadmap.md`).
    - THE DEFAULT. `ADDED_MASS_MOMENTUM true` in `cases/default.parameter`; every two-phase case renders `system/fvOptions` with

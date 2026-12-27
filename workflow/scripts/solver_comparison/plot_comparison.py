@@ -13,24 +13,31 @@ ARMS = [("slb", "#257de0", "SLLS baseline"), ("slf", "#f47230", "SLLS final setu
         ("ifh", "#f2a600", "interFlow, height function"), ("bas", "#ee7fac", "Basilisk")]
 plt.rcParams.update({"font.size": 11, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
                      "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False, "text.color": INK})
+def run(arm, case):
+    """The run at the common capillary step (k_; Basilisk has it by itself, m_); an SLLS run of the first set (ladder
+    step, 4.3 times smaller) stands in only where the common-step run does not exist, and the legend says so."""
+    k = os.path.join(runs, "k_%s_%s" % (arm, case)); m = os.path.join(runs, "m_%s_%s" % (arm, case))
+    return m if arm == "bas" or (arm.startswith("sl") and not os.path.exists(k)) else k
+def note(arm):
+    return " (4.3 x smaller dt)" if arm.startswith("sl") and "/m_" in run(arm, "osc10") else ""
 def series(arm, case):
-    f = os.path.join(runs, "m_%s_%s" % (arm, case), "series.csv")
+    f = os.path.join(run(arm, case), "series.csv")
     return np.genfromtxt(f, delimiter=",", names=True) if os.path.exists(f) else None
 def metric(arm, case, k):
-    f = os.path.join(runs, "m_%s_%s" % (arm, case), "metrics.json")
+    f = os.path.join(run(arm, case), "metrics.json")
     return json.load(open(f)).get(k) if os.path.exists(f) else None
 def wall(arm, case):
-    f = os.path.join(runs, "m_%s_%s" % (arm, case), "wall.txt")
+    f = os.path.join(run(arm, case), "wall.txt")
     return float(re.search(r"wall=(\S+)", open(f).read()).group(1)) if os.path.exists(f) else None
 beta = 5e-6/1e-6; om = np.sqrt(24*0.07274/((3*998.2 + 2*1.19)*1e-9)); t = np.linspace(0, 0.025, 2000)
-fig = plt.figure(figsize=(12, 12.5)); G = fig.add_gridspec(3, 2, height_ratios=[1.15, 1, 1], hspace=0.42, wspace=0.24)
+fig = plt.figure(figsize=(12, 12.5)); G = fig.add_gridspec(3, 2, height_ratios=[1.15, 1, 1], hspace=0.5, wspace=0.24)
 a = fig.add_subplot(G[0, :]); a.axhline(0, color=GRID, lw=0.8)
 a.plot(t*1e3, np.exp(-beta*t)*np.cos(om*t), color=INK, lw=1.5, ls=(0, (5, 3)), label="Lamb (5.0 1/s)")
 for k, c, n in ARMS:
     s = series(k, "osc10")
-    if s is not None: a.plot(s["t"]*1e3, s["eps"]/s["eps"][0], color=c, lw=2, label=n)
+    if s is not None: a.plot(s["t"]*1e3, s["eps"]/s["eps"][0], color=c, lw=2, label=n + note(k))
 a.set(title="Oscillating droplet, 10 %: amplitude of the l = 2 mode over its initial value", xlabel="time, ms", xlim=(0, 25))
-a.legend(ncol=5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=10)
+a.legend(ncol=3, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=10)
 for i, (case, ttl) in enumerate((("stat", "Droplet at rest"), ("trans", "Translating droplet, 0.05 m/s"))):
     a = fig.add_subplot(G[1, i]); a.grid(axis="y", color=GRID, lw=0.6)
     for k, c, n in ARMS:

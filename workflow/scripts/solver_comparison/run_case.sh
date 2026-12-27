@@ -32,6 +32,8 @@ LADDER=$(python3 -c "print('%.9g' % (7.05443e-6*(($L/$N)/7.5e-5)**1.5))")
 DT=$LADDER
 [ "${CMP_DT:-capillary}" = capillary ] && \
     DT=$(python3 -c "print('%.9g' % (((998.2 + 1.19)/2*($L/$N)**3/(3.141592653589793*0.07274))**0.5))")
+# CMP_DTFRAC multiplies the step (the scan and the x* runs of interFlow); CMP_STF replaces interFlow's curvature model (the scan only).
+FRAC=${CMP_DTFRAC:-1}; [ "$FRAC" != 1 ] && DT=$(python3 -c "print('%.9g' % ($DT*$FRAC))")
 rm -rf "$D"; mkdir -p "$D"
 timed() {  # the wall clock of the whole mpirun, the same measure for every solver
     local t0 t1; uptime > load.txt
@@ -89,7 +91,7 @@ runTimeModifiable no;
 adjustTimeStep  no;
 maxCo           0.5;
 maxAlphaCo      0.5;
-maxCapillaryNum 1;
+maxCapillaryNum $FRAC;
 maxDeltaT       1;
 functions {}
 EOF
@@ -114,6 +116,7 @@ if [ "${ARM#if}" != "$ARM" ]; then
     rm -f system/fvOptions                      # the level-set fvOption is unknown to interFlow
     cp $S system/fvSolution.levelSet
     bash "$SD/interflow_dicts.sh" $ARM
+    [ -n "${CMP_STF:-}" ] && set_ surfaceForces.surfaceTensionForceModel $CMP_STF constant/transportProperties
 fi
 decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }
 timed $EXE -parallel > log.$EXE 2>&1

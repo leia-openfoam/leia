@@ -3,19 +3,22 @@
 
 Usage: summarise.py <runs dir> <out dir>
 Reads metrics.json, wall.txt and the solver log of every run <runs dir>/{m,w,c,k}_<arm>_<case> (m: the first set, w: the wall check, k: the common
-capillary time step, c: R/h = 10); writes
+capillary time step, c: R/h = 10,
+x50, x33, x23: interFlow at 0.5, 0.333, 0.232 of the common step,
+s1 to s3: timing repeats of a segment without output, o1: the same with snapshots); writes
   solver_comparison_errors.csv   one row per run, the metrics of droplet_metrics.py
   solver_comparison_cost.csv     one row per run: ranks, wall clock, CPU hours, steps, s per step, cell steps
 and prints both. rateLS: the slope of ln(E_peak) over all peaks by least squares, divided by -2 (the peaks of Basilisk
 alternate, so a rate between one odd and one even peak carries the alternation). Loop time: Basilisk's own timer; for
-OpenFOAM ClockTime(last) - ClockTime(first step), scaled by n/(n - 1). The wall clock is that of the whole mpirun.
+OpenFOAM ClockTime(last) - ClockTime(first step), scaled by n/(n - 1) (ExecutionTime for less than
+400 steps). The wall clock is that of the whole mpirun.
 dt: the differences of the solver's own time values after the first 5 % of the time; dtMeanOverCapillary: the mean over
 the common step sqrt(rho_m h^3/(pi sigma)). Two arms have the same step if this ratio is within 2 % of 1."""
 import csv, glob, json, os, re, sys
 import numpy as np
 runs, out = sys.argv[1:3]
 E, K = [], []
-for d in sorted(glob.glob(os.path.join(runs, "[mwck]_*"))):
+for d in sorted(glob.glob(os.path.join(runs, "[mwcksox]*_*"))):
     if not os.path.isfile(os.path.join(d, "wall.txt")):
         continue
     w = dict(re.findall(r"(\w+)=(\S+)", open(os.path.join(d, "wall.txt")).read()))
@@ -31,6 +34,8 @@ for d in sorted(glob.glob(os.path.join(runs, "[mwck]_*"))):
         tm = [float(x) for x in re.findall(r"^Time = (\S+)", log, flags=re.M)]
         if len(ct) < 2:
             continue
+        if len(ct) < 400:      # ClockTime has a resolution of 1 s; the pinned ranks wait actively, so CPU time = wall clock
+            ct = [float(x) for x in re.findall(r"ExecutionTime = (\S+) s", log)]
         steps, tEnd, io = len(ct), tm[-1], float("nan")
         loop = (ct[-1] - ct[0])*steps/(steps - 1); tt = np.array([0.0] + tm)
     name = os.path.basename(d); h = float(w["L"])/int(w["N"])
