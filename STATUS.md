@@ -14940,6 +14940,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      over 20 to 25 ms is at most 5.7e-3 m/s, 2 times the level of the RDF run at the step 0.232 over 2 to 3 ms. If it fails, `ifd` is reported as unstable too.
      PREDICTION (HYPOTHESIS): the check passes; at rest the L2 of U is at least 10 times that of `bas` (5.2e-5 m/s) and does not fall with time, so the
      centroid drifts and the kinetic energy has a floor. FALSIFIED if the L2 of U over 20 to 25 ms is below 5.2e-4 m/s.
+   - THE interFlow BUILD: PRE-REGISTERED (2026-12-27; supervisor: "Use height functions with interFlow, use the latest version of teh TwoPhaseFlow
+     project, double check this. Also run interFlow with RDF curvature model as well for comparison."). Latest = upstream master of
+     DLR-RY/TwoPhaseFlow, ba107021f5d09f6fa1c098c05213e08647f0851b (2026-09-08, still the head on 2026-12-27). NEW build `TwoPhaseFlowBa1`: `git archive`
+     of src, solver, Allwmake, Allwclean without a change (sha256 of the tar d06dd219...; of the sorted file hashes f82bcf72...). The runs so far used
+     `TwoPhaseFlowHF` = 865555a with plicRDF.C AND heightFunction.C of ba10702. MEASURED (diff of both sources): in the code that interFlow links they
+     are the same; they differ in the contact-angle conditions (not linked) and in movingFrameFlow (an addition of ours).
+     TEST: osc10, height function, 60 steps, 8 ranks, a snapshot every 0.1 ms, both builds; all fields compared at tolerance 0. PREDICTION: equal bits;
+     the finished interFlow runs then stay valid. If not, they are void for the table and run again. Every new interFlow run uses ba10702 and
+     writes build.txt (sha256 of the solver and of the two libraries that were loaded, and the curvature model from the log).
+     THE RDF ARM `ifd` = ba10702 plus the one-line fix 7564767 of RDF.C (item 63: upstream overwrites the processor patches of the cell normal, so
+     its curvature depends on the decomposition; the fix is in the supervisor's fork). `ifu` = ba10702 as it is, for stat and osc10 at
+     h = 75 um only: it shows what the fix changes. The RDF runs of the scan above used the code without the fix. If `ifd` fails its check at the
+     common step, its step follows the same rule as for the height function (25 ms at rest at 0.5, 0.333 and 0.232).
    - SLLS AT THE COMMON STEP, TWO ARMS: `slf1` and `slf2`, one and two outer iterations, two pressure correctors, locator `gradientLineExact` (item 109), the
      rest as `slf`. The number of outer iterations is an open decision of the supervisor, so the tables show both. They wait for the commit after the bubble gate.
    (Item 88, the droplet comparison with Basilisk and interFlow, and item 90, the rising bubble, are written by their own agents.)

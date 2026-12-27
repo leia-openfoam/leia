@@ -11,7 +11,8 @@
 #        at the interface point, meanDensity, addedMassMomentum)
 #   ifh  interFlow, isoAdvector with plicRDF, height function; schemes, PIMPLE loop and time step of item 49
 #   slf1, slf2  slf with one and two outer iterations and the locator gradientLineExact (item 109; CMP_LOCATOR, CMP_LAYERS)
-#   ifd  ifh with the RDF curvature (surfaceTensionForceModel RDF) and nothing else changed
+#   ifd  ifh with the RDF curvature (surfaceTensionForceModel RDF), upstream ba10702 plus the fix 7564767 of RDF.C (launch.sh)
+#   ifu  ifd without the fix
 #   ifr  interFlow, the same advection and curvature, with the settings of the TwoPhaseFlow reference case as in
 #        cases/interFlowDroplet3D (Euler, linear convection, one outer iteration, four pressure corrections) and
 #        its own time-step control (maxCapillaryNum 1, the same capillary limit; maxCo 0.5)
@@ -120,10 +121,13 @@ if [ "${ARM#if}" != "$ARM" ]; then
     rm -f system/fvOptions                      # the level-set fvOption is unknown to interFlow
     cp $S system/fvSolution.levelSet
     bash "$SD/interflow_dicts.sh" $ARM
-    [ $ARM = ifd ] && CMP_STF=RDF
+    case $ARM in ifd|ifu) CMP_STF=RDF;; esac
     [ -n "${CMP_STF:-}" ] && set_ surfaceForces.surfaceTensionForceModel $CMP_STF constant/transportProperties
 fi
 decomposePar -force > log.decomposePar 2>&1 || { echo "decomposePar failed"; exit 1; }
 timed $EXE -parallel > log.$EXE 2>&1
+if [ $EXE = interFlow ]; then     # which build ran, and which curvature model it selected
+    X=$(command -v interFlow); { sha256sum $X; ldd $X | awk '/libVoF|libsurfaceForces/{print $3}' | xargs sha256sum; grep -i "Selecting.*surfaceTension\|heightFunction\|RDF" log.$EXE | sort | uniq -c | head -5; } > build.txt 2>&1
+fi
 bash "$ROOT/workflow/scripts/foam_log_state.sh" log.$EXE
 cat wall.txt
