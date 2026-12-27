@@ -42,7 +42,7 @@ const bool traceFromFlux = (slTraceVelocity == "projectedFlux");
 //   physical  (default) reconstruct(phi), byte-identical to every earlier run;
 //   extension reconstruct(phiExt) of the selected velocityExtension model, so a
 //             velocity extension enters the semi-Lagrangian trace.
-// This solver uses a velocity extension ONLY through `traceFlux extension`.
+// A model that acts on the trace itself does not need this switch (see extendsTrace below).
 const word slTraceFlux
 (
     static_cast<const fvSolution&>(mesh).subDict("levelSet")
@@ -61,25 +61,33 @@ if (traceFluxExtension && !traceFromFlux)
     FatalErrorInFunction
         << "traceFlux extension needs traceVelocity projectedFlux." << exit(FatalError);
 }
-if
-(
-    !traceFluxExtension
- && static_cast<const fvSolution&>(mesh).subDict("levelSet")
-        .subOrEmptyDict("velocityExtension")
-        .getOrDefault<word>("type", "none") != "none"
-)
-{
-    WarningInFunction
-        << "levelSet.velocityExtension selects a model, but this solver uses a"
-        << " velocity extension only with levelSet.semiLagrangian.traceFlux"
-        << " extension: the model does NOT enter this run." << nl << endl;
-}
 autoPtr<velocityExtension> velExtPtr;
 if (traceFluxExtension)
 {
     velExtPtr = velocityExtension::New(mesh);
     velExtPtr->correct();
 }
+else if
+(
+    static_cast<const fvSolution&>(mesh).subDict("levelSet")
+        .subOrEmptyDict("velocityExtension")
+        .getOrDefault<word>("type", "none") != "none"
+)
+{
+    velExtPtr = velocityExtension::New(mesh);
+    if (!velExtPtr->actsOnTrace())
+    {
+        WarningInFunction
+            << "levelSet.velocityExtension selects a model that acts on the flux, but"
+            << " this solver uses such a model only with levelSet.semiLagrangian.traceFlux"
+            << " extension: the model does NOT enter this run." << nl << endl;
+        velExtPtr.clear();
+    }
+}
+// A model that acts on the trace itself (velocityExtension::extendTrace, as in the
+// two-phase solver) gets the pair of trace velocities of every advection (2026-12-27,
+// STATUS 11.49 item 97). Without such a model nothing changes.
+const bool extendsTrace = (velExtPtr && velExtPtr->actsOnTrace());
 autoPtr<volVectorField> UtracePtr;
 autoPtr<volVectorField> UtraceOldPtr;
 if (traceFromFlux)

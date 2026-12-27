@@ -52,6 +52,11 @@
         velExtPtr = velocityExtension::New(mesh);
         velExtPtr->correct();
     }
+    else if (extendsTrace)
+    {
+        velExtPtr.clear();
+        velExtPtr = velocityExtension::New(mesh);
+    }
     if (traceFromFlux)
     {
         UtracePtr.reset(new volVectorField("Utrace", fvc::reconstruct(phi)));

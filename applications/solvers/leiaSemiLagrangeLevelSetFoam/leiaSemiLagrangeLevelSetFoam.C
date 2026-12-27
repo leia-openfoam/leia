@@ -233,7 +233,15 @@ int main(int argc, char *argv[])
         }
 
         // Semi-Lagrangian update: psi holds psi^n on entry, psi^{n+1} on exit.
-        if (traceFromFlux)
+        if (extendsTrace)
+        {
+            const volVectorField& uNew = traceFromFlux ? UtracePtr() : U;
+            const volVectorField& uOld = traceFromFlux ? UtraceOldPtr() : Uold;
+            tmp<volVectorField> tNew, tOld;
+            velExtPtr->extendTrace(psi, uNew, uOld, tNew, tOld);
+            slAdv->advect(psi, tNew(), tOld());
+        }
+        else if (traceFromFlux)
         {
             slAdv->advect(psi, UtracePtr(), UtraceOldPtr());
         }
