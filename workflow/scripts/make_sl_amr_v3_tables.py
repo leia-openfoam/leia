@@ -257,10 +257,10 @@ def table_kinematic_ladders(sd, out):
     return True
 
 
-def table_static_geometry(sd, out, curv):
+def table_static_geometry(sd, out, curv, studies=("qvCurvatureSphere", "qvCurvatureEllipsoid")):
     model = CURV_ROW[curv]
     recs = []
-    for shape, st in (("sphere", "qvCurvatureSphere"), ("ellipsoid", "qvCurvatureEllipsoid")):
+    for shape, st in zip(("sphere", "ellipsoid"), studies):
         for c in cases(sd, st):
             t = tok(c)
             n = m1.n_cells(t)
@@ -308,7 +308,7 @@ def table_static_geometry(sd, out, curv):
             r"\multicolumn{2}{c}{sphere}", r"\multicolumn{2}{c}{ellipsoid}"],
            ["$N$", r"$E_\kappa^{L_1}$", r"$E_\kappa^{L_2}$", r"$E_\kappa^{L_1}$", r"$E_\kappa^{L_2}$",
             r"$\Ev$", r"$\mathcal{O}$", r"$\Ev$", r"$\mathcal{O}$"]], body,
-          f"Studies qvCurvatureSphere, qvCurvatureEllipsoid; rows {model}/0 of {m1.CURV_CSV}, "
+          f"Studies {', '.join(studies)}; rows {model}/0 of {m1.CURV_CSV}, "
           f"relative to KAPPA_EXACT; volume from {m1.INIT_CSV}.",
           cmid=r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}")
     return True
@@ -493,18 +493,26 @@ def table_droplet_decision(sd, out):
     return True
 
 
-def table_droplets(sd, out, curv_tag):
+def v3_droplet_study(tag, mesh, n, curv_tag):
+    return f"qvDrop{tag}N80{curv_tag}" if (mesh, n) == ("Amr", 80) else f"qvDrop{tag}{mesh}N{n}"
+
+
+V3_DROPLETS = (("Stat", "stationary", "stationary"), ("Osc", "oscillating", "oscillating"),
+               ("Trans", "translating", "translating"))
+
+
+def table_droplets(sd, out, curv_tag, study=v3_droplet_study, flows=V3_DROPLETS, uniform=(60, 80)):
+    """flows: (tag of the study name, flow of METRICS, name of the table)."""
     recs, written = [], 0
-    for tag, flow in (("Stat", "stationary"), ("Osc", "oscillating"), ("Trans", "translating")):
+    for tag, flow, table in flows:
         ms = METRICS[flow]
         A, U = {}, {}
         for n in (60, 80, 104):
-            st = f"qvDrop{tag}N80{curv_tag}" if n == 80 else f"qvDrop{tag}AmrN{n}"
-            cc = [c for c in cases(sd, st) if completed(c, TP)]
+            cc = [c for c in cases(sd, study(tag, "Amr", n, curv_tag)) if completed(c, TP)]
             if cc:
                 A[n] = drop_metrics(cc[0])
-            if n in (60, 80):
-                cc = [c for c in cases(sd, f"qvDrop{tag}UniN{n}") if completed(c, TP)]
+            if n in uniform:
+                cc = [c for c in cases(sd, study(tag, "Uni", n, curv_tag)) if completed(c, TP)]
                 if cc:
                     U[n] = drop_metrics(cc[0])
         if not A:
@@ -513,7 +521,7 @@ def table_droplets(sd, out, curv_tag):
         hs = {n: 0.006 / n for n in A}
         for n in sorted(A):
             body.append(["adapted", f"${n}$"] + [fmt(m, A[n].get(m)) for m in ms])
-            recs.append(dict(flow=flow, mesh="adapted", N=n, **{m: A[n].get(m) for m in ms},
+            recs.append(dict(flow=table, mesh="adapted", N=n, **{m: A[n].get(m) for m in ms},
                              cells=A[n]["cells"], wall_clock=A[n]["wall_clock"]))
         if len(A) >= 2:
             o = []
@@ -542,12 +550,12 @@ def table_droplets(sd, out, curv_tag):
                         + [ratio(A[n].get(m), U[n].get(m), 4)
                            if (U[n].get(m) is not None and abs(U[n][m]) >= FLOOR) else m1.EMDASH
                            for m in ms])
-            recs.append(dict(flow=flow, mesh="uniform", N=n, **{m: U[n].get(m) for m in ms},
+            recs.append(dict(flow=table, mesh="uniform", N=n, **{m: U[n].get(m) for m in ms},
                              cells=U[n]["cells"], wall_clock=U[n]["wall_clock"]))
-        write(out, f"droplets_{flow}", sorted({k for r in recs for k in r}),
-              [r for r in recs if r["flow"] == flow], "ll" + "r" * len(ms),
+        write(out, f"droplets_{table}", sorted({k for r in recs for k in r}),
+              [r for r in recs if r["flow"] == table], "ll" + "r" * len(ms),
               [["mesh", "$N_f$"] + [TEXHEAD[m] for m in ms]], body,
-              f"Studies qvDrop{tag}*; curvature {curv_tag}; metrics at T (make_gate_summary)."
+              f"Studies {study(tag, 'Amr', 60, curv_tag)[:-6]}*; curvature {curv_tag}; metrics at T (make_gate_summary)."
               f" Order: least-squares slope over the adapted rungs. No ratio and no order for a value"
               f" below {FLOOR:g} (round-off).")
         written += 1

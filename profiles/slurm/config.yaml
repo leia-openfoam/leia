@@ -138,4 +138,4 @@ config:
 #
 # So there is no LD_PRELOAD here and no wrapper on PATH. If pMesh ever aborts
 # again, check which cfMesh is installed before reaching for an allocator.
-  - "env_preamble=module purge; module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core; module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv; export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_mtl=^ofi,psm2; source $HOME/OpenFOAM/OpenFOAM-v2606/etc/bashrc"
+  - "env_preamble=module purge; module use /shared/spmodules_2026_01/linux-rhel9-x86_64/Core; module load gcc/11.5.0-z7mc openmpi/4.1.8-6xzv; export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_mtl=^ofi,psm2; export LEIA_BLASTAMR_DIR=$HOME/OpenFOAM/blastAMR-v2606-fix; source $HOME/OpenFOAM/OpenFOAM-v2606/etc/bashrc"
