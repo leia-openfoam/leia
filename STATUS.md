@@ -14990,3 +14990,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      The overhead of the profiler is below the spread of 5 % between two nodes: PASS. NO CODE CHANGED: efficiency is step R7 of the roadmap.
    - LAUNCH NOTES (MEASURED 2026-12-27): the smoke runs on shared nodes took 32 s per step, because the 4 cores of a job were
      scattered and two ranks shared a core; `workflow/scripts/bind_rank.sh` pins every rank (2 to 4 s per step). The first smoke and static runs are `_VOID_launch_20261227`.
+   - RUNS STARTED 2026-12-27 (commit e962eb7c, node type i02, jobs 59905940 to 59905966): the 21 droplet studies. The three smoke runs on
+     4 ranks COMPLETED with 30 steps. The projected cost from the first 100 steps is about 1500 CPU hours, the longest run 5.5 h. The static
+     ellipsoid is COMPLETED (relative L2 error of the curvature per face 1.5e-9 at N = 128). The static sphere stopped twice at the
+     lookup of phi, because its config had `inflowOnly`; the config has `include` now, and the run is repeated (59906157).
