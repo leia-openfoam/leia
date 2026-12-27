@@ -15899,7 +15899,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - BUILT: `leiaSetTimeStep` (after `leiaSetFields`; `system/timeStepRule`, tokens `TIME_STEP_RULE`, `TIME_STEP_CAPILLARY_FACTOR`, `TIME_STEP_COURANT`, `TIME_STEP_REFERENCE_SPEED`; the default rule `none` keeps the
      step of the case). dt = min(factor sqrt((rho1+rho2) h^3/(2 pi sigma)), 0.5 h/u), h the finest cell that the dynamic refinement can make, u the largest face velocity of the initial field or the expected speed.
      TEST (utility only, three rendered cases): rule `none` changes nothing; factor 1 gives 4.67618e-5 s for the 3D droplets at N = 60, the step of the token `capillaryWaveLimit`; an expected speed of 1.2 m/s makes
-     the advective limit bind (0.5 h/u). NOT TESTED: a run of the workflow with the rule switched on.
+     the advective limit bind (0.5 h/u). the workflow test follows.
+   - WORKFLOW TEST: PASS (MEASURED, `config/slAmr/timeStepRule{Off,On}.yaml`, commit dcb61192, 43 steps, 16 ranks): with the rule on, the utility replaces the step 0.2323 dt_B of the case by 4.67618e-5 s, and every
+     column of the metrics is equal at tolerance 0 to the run with the token `capillaryWaveLimit`. NOT TESTED in a run: the advective limit.
    - RESULT AT N = 60 (MEASURED, final setup, two outer iterations): factors 1.5 and 2 complete, the stationary droplet ends at 2.7e-10 and 1.0e-10 m/s; factor 3 diverges for both droplets.
      Decay rate (peaks 1 to 6) 7.84, 8.18, 8.46 1/s and wall clock 153, 113, 92 s at factors 1, 1.5, 2 (clean nodes, 16 ranks).
    - RESULT AT N = 80 (MEASURED): factors 1.5 and 2 complete. Decay rate 6.00, 6.21, 6.41 1/s, volume error 1.2e-4, 1.5e-4, 2.0e-4, wall clock 418, 305, 246 s at factors 1, 1.5, 2. Stationary droplet: largest
