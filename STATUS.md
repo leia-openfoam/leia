@@ -14592,3 +14592,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      and the limits of hxTR. The band then reaches into the first coarser cells (the finest layers are 9). PREDICTION: no large
      change of maxMagUPrime (1.56), because the pole defect needs an interface that comes back to the edge, and the failure came
      with the mean density in the items 76 and 77 without any extension.
+   - RESULT N = 60 (h5N60, MEASURED, COMPLETED 2302 steps, 25 ms). Peaks 0.846, 0.818, 0.808, 0.775, 0.769, 0.735 nJ; rate(1,3) 2.74,
+     rate(1,6) 3.39 1/s; period 8.35 ms. Budget over five half periods, 1/s: dissipation 5.1, convective 1.34 (N = 80: 0.99), smooth
+     capillary part -2.56 (-1.7, -3.8, -0.6, -6.0, -1.0: irregular between the prolate and the oblate half), grid-scale part -0.02.
+     THE SOURCE DOES NOT FALL from N = 60 to 80 (-2.6 to -3.3). No verdict on its order before N = 104.
+   - THE PHASE OF THE CAPILLARY WORK (post hoc, `workflow/scripts/capillary_phase_split.py` on the budget tables): the l = 2 part of the
+     face-flux velocity on the force faces is u2/R = c eps' + e eps with c = 1.051 and 1.033 and e = -2.9 and -3.3 1/s (N = 60, 80 at
+     5 %): a part in phase with the displacement, worth e/(2c) = -1.4 and -1.6 1/s. The lag of the curvature moment is worth +1.2 and
+     -0.9 1/s. At 10 % (hxOSC) -3.7 and -1.0. So about half of the source is a phase error between the velocity that receives the
+     force and the motion of the interface (property P2 of the plan), 0.4 % of the velocity.
+     HYPOTHESIS: the force acts over the two to three cells of the support of grad(alpha), where the normal velocity has its
+     viscous boundary layers (0.05 mm water, 0.2 mm air, h = 0.075 mm); the interface moves with the value at one point.
