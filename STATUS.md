@@ -15092,6 +15092,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - CONTROL OF THE YARDSTICK AT REST TO 0.2 s: PRE-REGISTERED (2026-12-27; ADDED AFTER `bas` was read at 0.2 s: its L2 grows with 6.5 +- 2.0 1/s over 100 to 200 ms, so it FAILS the criterion).
      `bast` = `bas` with TOLERANCE 1e-6 instead of 1e-4 and no other change, ll_bast_stat. QUESTION: does the growth come from the tolerance of this harness? Same read-out and criterion.
      If `bast` does not grow, the tolerance is the cause and `bast` is the yardstick at rest; if it grows too, the growth belongs to Basilisk in this setup. PREDICTION (HYPOTHESIS): it grows too.
+   - AT REST TO 0.2 s: RESULT (MEASURED 2026-12-27, h = 75 um, 64^3 cells, 8 ranks, all COMPLETED). L2 / largest value of U in m/s, each the mean over the period of mode 2 that ends at
+     the time. Growth: slope of ln(mean L2 per period), 12 periods, 101 to 200 ms, +- its standard error. FAIL if the slope minus 2 standard errors is above zero.
+
+     | arm | 25 ms | 50 ms | 100 ms | 150 ms | 200 ms | growth [1/s] | criterion |
+     |---|---|---|---|---|---|---|---|
+     | `bas`, common step | 4.9e-5 / 4.2e-4 | 5.5e-5 / 7.0e-4 | 7.3e-5 / 4.3e-4 | 7.8e-5 / 1.4e-3 | 1.8e-4 / 3.3e-3 | 6.5 +- 2.0 | FAIL |
+     | `bast`, TOLERANCE 1e-6 | 4.9e-5 / 5.6e-4 | 6.2e-5 / 6.9e-4 | 8.7e-5 / 6.4e-4 | 1.2e-4 / 1.1e-3 | 1.8e-4 / 1.5e-3 | 7.2 +- 2.9 | FAIL |
+     | `ifd`, common step | 2.3e-4 / 2.2e-2 | 3.4e-4 / 4.3e-2 | 4.6e-4 / 3.0e-2 | 4.0e-4 / 3.7e-2 | 9.0e-4 / 1.3e-1 | 3.4 +- 3.2 | PASS, with bursts |
+     | `ifh`, 0.5 | 1.1e-4 / 2.3e-2 | 1.1e-4 / 2.3e-2 | 3.5e-4 / 4.1e-2 | 3.3e-4 / 2.7e-2 | 7.3e-4 / 1.1e-1 | 4.0 +- 2.1 | PASS by 0.1 1/s, with bursts |
+     | `ifh`, 0.232 | 2.5e-5 / 3.2e-4 | 2.6e-6 / 3.1e-5 | 1.2e-6 / 8.4e-6 | 1.4e-6 / 3.6e-5 | 9.6e-7 / 6.3e-5 | -2.0 +- 4.1 | PASS |
+
+     | arm | largest L2, 3 to 25 ms / 100 to 200 ms [m/s] | pressure-jump error at 200 ms | volume drift at 200 ms | centroid error at 200 ms [um] | steps | wall clock [s] | CPU h |
+     |---|---|---|---|---|---|---|---|
+     | `bas` | 1.2e-4 / 2.2e-4 | 0.73 % | -1.8e-6 | 17 | 6595 | 287 | 0.64 |
+     | `bast` | 1.2e-4 / 2.0e-4 | 0.76 % | -4.9e-8 | 6.9 | 6595 | 333 | 0.74 |
+     | `ifd` | 6.4e-4 / 2.2e-3 | 0.04 % | -9.8e-11 | 53 | 6585 | 3283 | 7.30 |
+     | `ifh`, 0.5 | 5.6e-4 / 1.8e-3 | 0.30 % | 3.1e-10 | 28 | 13170 | 5652 | 12.6 |
+     | `ifh`, 0.232 | 2.2e-4 / 2.6e-6 | 0.25 % | -4.7e-10 | 0.24 | 28383 | 10095 | 22.4 |
+
+     READING. (1) BASILISK DOES NOT MEET "NO GROWTH" at 0.2 s: its L2 grows by a factor of 1.9 per 100 ms and reaches 1.8e-4 m/s. `bast` grows too, so the tolerance of this harness is not the
+     cause (the control answers its question; its prediction holds). This growth is 25 times slower than the 180 1/s of SLLS (item 116). (2) `ifh` at 0.232 is the best arm: its L2 at
+     200 ms is 180 times below Basilisk. (3) `ifh` at 0.5 and `ifd` pass the criterion, but this is NOT evidence that they are stable: `ifh` at 0.5 passes by 0.1 1/s, its level rises from 1.1e-4 to 7.3e-4
+     between 25 and 200 ms, and the largest L2 of both arms in the second half is 3.2 and 3.5 times that of 3 to 25 ms. The rule of the 100 ms runs (at most 2 times) would fail both.
+     SO THE ANSWER FOR 0.5: it does not diverge, but it is not shown to be bounded, and at 200 ms it is 4 times above Basilisk. (4) COST of 0.2 s against `bas`: `ifd` 11.4, `ifh` 19.7 at 0.5 and 35.2 at 0.232.
+     LIMITS. The L2 of Basilisk carries slow waves of tens of ms, so its slope depends on the place of the window, and the standard error assumes independent periods and is too small; one mesh only.
+     The verdicts that lie near the limit (`bas`, `bast`, `ifh` at 0.5) are weak. The cause of the growth of Basilisk is not examined.
+     PREDICTIONS: `ifh` at 0.232 holds; `bas`, `ifd` and `ifh` at 0.5 are FALSIFIED (slope and level). CONTROL PASS: to 100 ms the series are byte-identical to those of the 100 ms runs.
+     OPEN DECISION: item 116 asks SLLS for "no growth" and "a level at or below Basilisk". Basilisk does not meet the first part itself.
+     DATA: solver_comparison_rest_{uMax,uL2}.csv next to the tables; `rest_growth.py`; the plot by `plot_max_velocity.py`.
    - SLLS AT THE COMMON STEP, TWO ARMS: `slf1` and `slf2`, one and two outer iterations, two pressure correctors, locator `gradientLineExact` (item 109), the
      rest as `slf`. The number of outer iterations is an open decision of the supervisor, so the tables show both. They wait for the commit after the bubble gate.
      DECIDED since (supervisor, item 112): the common step and two outer iterations are the default of SLLS, so `slf2` is the arm of the tables.
