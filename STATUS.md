@@ -14744,3 +14744,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      oscillating, 5 %, N = 80, to 10.5 ms, then 25 ms at 10 %: PREDICTION: the capillary work on the face flux rises from -2.6 to
      between -1 and +1 1/s, and the rate from 2.8 to 4 to 5.5 1/s. FALSIFIED if the capillary work stays below -2 1/s.
      F4 the translating and the stationary droplet, the limits of A2 and T5.
+   - RESULT F1 AND F2 (MEASURED 2026-12-27, tree `leia-amr-ve8` built from 71bee471, Allwmake rc = 0, all COMPLETED). F1 PASSES: gauge
+     seed, largest energy 6.5e-15 J at 4.2 ms (XH 5.8e-15), largest max|U| 7.1e-4 m/s; wrinkle seed, the energy falls from 3.8e-13 to
+     7.8e-15 J (-406 1/s; XH -415). F2 PASSES: 4 and 8 ranks agree within 1e-9 relative in max|U| after 40 steps of the 10 % droplet;
+     3352 cut cells, 53089 corrected points, rms correction 1.5e-4 m/s. F0: my arm v8P0 ran on 8 ranks against a run on 16, so it is no
+     test of byte identity (equal within 1e-9); it is repeated on 16 ranks before F3.
