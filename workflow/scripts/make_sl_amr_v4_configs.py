@@ -80,6 +80,15 @@ error at most 2 times; stationary: 1e-8 m/s or less at the end; translating: vel
 most 1.2 times the baseline. NOT KNOWN: the stability at DtB (explicit capillary limit, no margin) and at one outer iteration."""
 
 
+COMMON = """STATUS 11.49 item 98, SECOND PART: the mesh ladder at the capillary time step of Basilisk with 2 outer iterations,
+adapted mesh, N = 60 (ppv4SpeedDtBOut2*), 80, 104 (R/h = 10, 13.3, 17.3). dt = sqrt(rho_m h^3/(pi sigma)) falls with h^1.5.
+WHY: at N = 60 this step raises the decay rate of the oscillating droplet from 7.04 to 7.84 1/s (criterion 0.25 1/s: FAILED).
+PREDICTION: the difference to the runs at the small step (ppv4*AmrN80, N104) falls with the step: at most 0.65 1/s at N = 80 and
+0.5 1/s at N = 104; period within 0.2 %; volume error at most 2 times. FALSIFIED if the difference does not fall: then the
+time error is not a matter of resolution and the larger step needs a repair before it is used.
+stationary: 1e-8 m/s or less. translating: velocity, centroid, volume and shape error at most 1.2 times the small step."""
+
+
 def main():
     names = []
     for tag, (case, problem) in CASES.items():
@@ -144,6 +153,16 @@ def main():
             np_, runtime = SIZE[("Amr", 60)]
             name = f"ppv4Speed{arm}{tag}AmrN60"
             v3.write(name, case, SOLVER, np_, "parallel", axes, SPEED, runtime=runtime, setfields="-alphaName alpha.water")
+            names.append(name)
+    for n in (80, 104):
+        for tag in ("Osc10", "Stat", "Trans"):
+            case, problem = CASES[tag]
+            axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=True)
+            axes.update(FINAL)
+            axes.update(arms["DtBOut2"])
+            np_, runtime = SIZE[("Amr", n)]
+            name = f"ppv4SpeedDtBOut2{tag}AmrN{n}"
+            v3.write(name, case, SOLVER, np_, "parallel", axes, COMMON, runtime=runtime, setfields="-alphaName alpha.water")
             names.append(name)
     print(" ".join(names))
 

@@ -15305,6 +15305,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      at most 3.5e-5 h; the largest difference of a normal is 2.7e-5; 4 ranks give the serial errors to 8 digits and the same counts. The sum of the points is zero by
      symmetry, so its criterion of 1e-9 relative has no meaning; the errors replace it.
    - RESULT E2 (MEASURED 2026-12-27): PASSES. CSV equal at tolerance 0, 16 fields equal in their bytes, 8 ranks.
+   - DEFECT FOUND BY E4 (rising bubble, item 90) AND CHANGE (2026-12-27): up to 77603 rounds of the exchange, up to 4753 lines at the limit of the steps, and up to 9213
+     lines "beyond" 1000 cells. DERIVED: psi has a different quadratic in each cell. In a valley of |psi| two neighbour cells send a line to each other without end. CHANGE: a line that
+     turns back (negative product of two directions in sequence) with a change of the sign of psi is on the interface. Without the change of sign it is `trapped` if |psi| did not fall
+     since the last turn. No new setting. That this is the cause in the bubble is a HYPOTHESIS until the bubble runs again.
+     GATE, PRE-REGISTERED: `leiaTestGradientLine -valley`, psi = 0.3 + |x - x0|: every cell without a point, none at a limit; E1 again with the same errors.
    - AMENDMENT BEFORE ANY RESULT of E1 to E5 (2026-12-27; supervisor: "Do we need to really worry about |grad psi| ... the method does not
      really care about steepness"; "Losing a few % of volume while being 2% away from rise velocity for a bubble is also OK").
      DERIVED (`docs/sl-amr/analysis/steepness_or_smoothness.py`, one sphere, psi times a factor f, fit of the method, exact input):
@@ -15340,3 +15345,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      growth, so the reason for the small step is tested again here. A growth that comes back at Dt2 or DtB closes the route.
    - NOTE: the six runs with 4 times our step had started when DtB replaced them (configs in commit 4239c984); they are kept as `Dt4` and `Dt4Out2`.
      The translating runs of the first launch hung (item 94) and are repeated in a new tree.
+   - INTERIM, N = 60 (MEASURED 2026-12-27, Lichtenberg, 16 ranks; read-out `docs/sl-amr/analysis/speed_runs_readout.py`; translating droplet: no run yet, item 94):
+     | arm | steps | wall clock osc, stat, s | rate(1,6), 1/s | period, ms | volume error osc | stationary max U at the end, m/s |
+     |---|---|---|---|---|---|---|
+     | small step, 3 outer (item 91, code before items 92 to 94) | 2302 | 2563, 2098 | 7.035 | 8.2917 | 2.67e-4 | 1.9e-10 |
+     | step of Basilisk, 3 outer | 535 | 403, 282 | 7.834 | 8.2791 | 2.96e-4 | 4.7e-11 |
+     | step of Basilisk, 2 outer | 535 | 270, 214 | 7.835 | 8.2792 | 2.97e-4 | 4.8e-11 |
+     No growth at the capillary limit. The second and the third outer iteration give the same peaks. 9.5 times less wall clock for the oscillating
+     droplet, 2.8 times of it per step (faster code and fewer outer iterations; one sample). THE RATE FAILS THE CRITERION: +0.80 1/s, allowed 0.25. The
+     period passes (-0.15 %). The larger step is thus a time error of the rate at this resolution, and not yet a setting.
+   - SECOND PART, PRE-REGISTERED: the same setting at N = 80 and 104, `config/slAmr/ppv4SpeedDtBOut2{Osc10,Stat,Trans}AmrN{80,104}.yaml` (header: prediction).
+   - The time steps of a comparison (supervisor: "Make sure that interFlow also uses the same time step length of course and we have comparable resolutions as
+     well"): the same mesh and the same constant step for the three solvers, the smaller one of the capillary limit and of Basilisk's Courant limit 0.5. The second one binds in case B of the bubble only.
