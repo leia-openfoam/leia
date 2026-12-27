@@ -113,3 +113,45 @@ h5N60 rc=0
    curvature response: k0 R = 1.9922 (2), ca = 4.0217 (4), caa = -5.34, cv = -8.462e-06 s, rms of the fit 1.48e-03; kRms R = 0.002
    predicted from the curvature: period -0.27 % against omega0 (measured +2.66 %); damping omega0^2 cv/8 = -0.62 1/s; gamma_m - omega0^2 cv/8 = 3.81 1/s
 KEB80 h5N60 DONE 2026-12-27T01:29:19Z
+
+# h5N80 (5 %, 10 layers), hyINF to 9.2 ms, hyTR (600 steps, rows: ve5TRANSb, hxTR, hyTR), hySTAT, 2026-12-27
+== h5N80: 3544 steps to 25.0009 ms
+  peaks (ms: 1e-9 J): 2.123:0.8486 6.201:0.8265 10.462:0.8104 14.518:0.7920 18.772:0.7768 22.814:0.7618
+  rate(1,3) = 2.76 1/s
+  rate(1,last) = 2.61 1/s over 6 peaks; period = 8.2763 ms; peaks fall monotonically: True
+  largest max|U| = 0.0362 m/s at 6.088 ms; largest |volume error| = 1.724e-04
+== hyINF: 1311 steps to 9.2484 ms
+  peaks (ms: 1e-9 J): 2.173:3.1853 6.201:3.1020
+  rate(1,last) = 3.29 1/s over 2 peaks; period = 8.0562 ms; peaks fall monotonically: True
+  largest max|U| = 0.0672 m/s at 6.060 ms; largest |volume error| = 2.487e-04
+== h5N104: 936 steps to 4.4547 ms
+  peaks (ms: 1e-9 J): 2.113:0.8482
+  largest max|U| = 0.0359 m/s at 2.156 ms; largest |volume error| = 1.159e-05
+h5N80 t=1.00 ms E=3.817e-10 maxU=0.027 kErrForce=62.81 vol=7.9e-06
+h5N80 t=2.00 ms E=8.416e-10 maxU=0.036 kErrForce=9.08 vol=1.8e-05
+h5N80 t=3.01 ms E=5.214e-10 maxU=0.030 kErrForce=51.59 vol=1.0e-05
+h5N80 t=4.01 ms E=1.490e-11 maxU=0.011 kErrForce=83.33 vol=3.5e-06
+TRANS to step 600: maxUp 1.978e-02 kErr 2.06 shape 5.240e-07 centroid 6.16e-08 vol 1.36e-05 largest 5.67e-05
+TRANS to step 600: maxUp 3.085e-02 kErr 4.15 shape 5.061e-07 centroid 1.58e-08 vol 4.37e-05 largest 5.21e-05
+TRANS to step 600: maxUp 3.085e-02 kErr 4.15 shape 5.061e-07 centroid 1.58e-08 vol 4.38e-05 largest 5.21e-05
+hySTAT 200: 3.56e-08
+hySTAT 400: 3.91e-08
+hySTAT 600: 4.19e-08
+hySTAT 800: 4.55e-08
+hySTAT 1000: 4.93e-08
+   mode: omega_m = 754.76 rad/s (period 8.325 ms, +1.39 % against omega0), gamma_m = 2.59 1/s; eps(first) = +0.0010
+   decay rate of E_k at the crossings, -(1/2) d ln E_k/dt = 2.59 1/s; sum of the rates -dE_k/(4 int E_k dt) = 2.62 1/s
+   (i)  W_sigma,face + dE_s (face flux)   = +1.0524e-10 J  (-1.202 of dM, rate   -3.15 1/s)
+   (i) smooth curvature l <= 4            = +1.0408e-10 J  (-1.189 of dM, rate   -3.11 1/s)
+   (i) rest of the curvature              = +1.1553e-12 J  (-0.013 of dM, rate   -0.03 1/s)
+   W_visc                                 = -1.7290e-10 J  (+1.974 of dM, rate   +5.17 1/s)
+   W_conv                                 = -3.2736e-11 J  (+0.374 of dM, rate   +0.98 1/s)
+     dissipation 2 mu D:D       W  +4.35  I  +0.56  A1  +0.17  A2  +0.14   all  +5.22 1/s
+     per half period: mean E_k (1e-9 J), then rates -P/(4 E_k) for W_visc, W_conv, (i), (ii), and Phi_I, Phi_W, Phi_A1:
+        0.423    +5.23  +1.01   -2.60  +0.49    +0.56  +4.41  +0.18
+        0.404    +5.03  +0.95   -3.24  +0.47    +0.56  +4.24  +0.17
+        0.407    +5.23  +0.99   -3.10  +0.49    +0.55  +4.41  +0.18
+        0.387    +5.09  +0.95   -3.32  +0.49    +0.58  +4.24  +0.17
+        0.393    +5.29  +0.99   -3.52  +0.49    +0.57  +4.42  +0.18
+   curvature response: k0 R = 1.9953 (2), ca = 4.0260 (4), caa = -5.76, cv = -2.086e-05 s, rms of the fit 5.74e-04; kRms R = 0.001
+

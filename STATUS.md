@@ -14619,3 +14619,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      force and the motion of the interface (property P2 of the plan), 0.4 % of the velocity.
      HYPOTHESIS: the force acts over the two to three cells of the support of grad(alpha), where the normal velocity has its
      viscous boundary layers (0.05 mm water, 0.2 mm air, h = 0.075 mm); the interface moves with the value at one point.
+   - RESULT N = 80 (h5N80, 10 layers, MEASURED, COMPLETED 25 ms). Peaks 0.849, 0.827, 0.810, 0.792, 0.777, 0.762 nJ; rate(1,3) 2.76,
+     rate(1,6) 2.61 1/s; period +0.5 %. Budget, 1/s: dissipation 5.2, convective 0.98, smooth capillary part -3.11, grid-scale -0.03.
+     The control PASSES: 6 layers gave 2.46 1/s and -3.26 (within 0.3).
+   - hySTAT (stationary, 10 layers, 1000 steps COMPLETED): 3.6e-8 ... 4.9e-8 m/s, equal to hxSTAT: T5 FAILS as predicted.
+   - hyTR (translating, 10 layers, 600 steps COMPLETED): equal to hxTR in the printed digits (maxMagUPrime 1.56, curvature error 2.0,
+     shape 0.97, centroid 0.26, largest volume error 0.92 of the default). FAILS as predicted. The disturbance follows the
+     lattice (period 213 steps). AT STEP 20 the curvature error is that of the default (0.43 against 0.40 1/m) and maxMagUPrime is
+     0.0098 against 0.0041 m/s: the mean density makes the disturbance here, not the curvature.
