@@ -120,6 +120,14 @@ against 840 s at N = 80) while the oscillating and the stationary droplet take t
 PREDICTION: the extra cost of the line search comes from the zone cells far from the interface, so with the smaller zone the two
 locators agree within 10 % in wall clock. FALSIFIED if the difference stays above 10 %. The errors: as in ppv4SpeedDtBOut2ExactFlow*."""
 
+LIMIT = """STATUS 11.49 item 115: the capillary limit of OUR scheme with the final setup, as a multiple of the limit of Basilisk
+dt_B = sqrt(rho_m h^3/(pi sigma)). Arms: 1.5, 2 and 3 times dt_B, N = 60, adapted mesh, 2 outer iterations.
+DERIVED: the shortest wave k = pi/h has omega dt_B = pi/sqrt(2) = 2.2; an explicit two-level scheme is stable up to 2. A curvature
+from a fit over 27 cells damps this wave, so the limit of the scheme can be larger.
+PREDICTION: 1.5 is stable, 3 is not. STABLE = the run completes, the stationary droplet ends at 1e-8 m/s or less, and the
+decay rate of the oscillating droplet differs by at most 1 1/s from 7.8 (the value at dt_B). The rule of the time step may
+take a factor above 1 only if both droplets are stable at it at N = 60 AND 80."""
+
 CORR = """STATUS 11.49 item 100: where the pressure solves of a step go, at the capillary time step of Basilisk, adapted mesh.
 Now: two pressure correctors in every outer iteration, each with two solves (one non-orthogonal corrector, which the
 refined mesh needs). Arms: Out1C3, Out1C4 = one outer iteration with three or four correctors; Out2C1 = two outer
@@ -303,6 +311,15 @@ def main():
     v3.write(name, case, SOLVER, 16, "parallel", axes, short % "the profile of STATUS 11.49 item 111", runtime=30,
              setfields="-alphaName alpha.water")
     names.append(name)
+    for tagf, fac in (("15", 1.5), ("20", 2.0), ("30", 3.0)):
+        for tag in ("Osc10", "Stat"):
+            case_l, problem_l = CASES[tag]
+            axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem_l, N_CELLS="60"), adapted=True)
+            axes.update(FINAL)
+            axes.update(arms["DtBOut2"], CAPILLARY_DT_COEFF="%.7g" % (fac*0.0467617674))
+            name = f"ppv4StepLimit{tagf}{tag}AmrN60"
+            v3.write(name, case_l, SOLVER, 16, "parallel", axes, LIMIT, runtime=60, setfields="-alphaName alpha.water")
+            names.append(name)
     # STATUS 11.49 item 114: what is left of the cost of the translating droplet with the wall zone for each wall.
     axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS="80"), adapted=True)
     axes.update(FINAL, END_TIME="6.1e-3", WRITE_INTERVAL="6.1e-3")

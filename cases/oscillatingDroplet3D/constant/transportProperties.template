@@ -26,16 +26,16 @@ water
 {
     transportModel  Newtonian;
     nu              1e-06;
-    rho             998.2;
+    rho             @!RHO1!@;
 }
 
 air
 {
     transportModel  Newtonian;
     nu              1.53e-05;
-    rho             1.19;
+    rho             @!RHO2!@;
 }
 
-sigma           0.07274;
+sigma           @!SIGMA!@;
 
 // ************************************************************************* //

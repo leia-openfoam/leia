@@ -15862,9 +15862,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      outer iterations it is 2e-4 to 6e-4 m/s over 219 steps. My evidence for the default came from the final setup in 3D only, and I recommended it for every case. That was wrong.
    - The control runs with the old step are stopped after they passed the time of the divergence: three cases of four ranks in one job had all their ranks on the same four cores (`bind_rank.sh` counts the ranks of
      one case only), 4 s per step. Rule: a study with several parallel cases in one job needs `JOBS=1`.
+   - DEFECT OF THIS CHANGE, repaired: the 3D droplet cases had their fluids in a plain `transportProperties`, the workflow drops tokens that no template names, and `capillaryWaveLimit` then stopped the
+     rendering ("needs RHO1"). Every 3D droplet study with the inherited step failed at its first rule from b53f5269 on. My check had called the function with the tokens by hand. Now
+     `transportProperties.template` with `RHO1`, `RHO2`, `SIGMA`; checked with the rule `generate_case` on four studies, the rendered file is equal to the old one.
    - DECISION (supervisor, 2026-12-27: "yes, restore the old time step in the 2D cases"): the 2D droplets, the 2D bubble, the 2D case of Popinet and the 2D method gate have the step and the three outer iterations
      from before again (`N_OUTER_CORRECTORS` in the case files). The 3D cases keep the new default. The step of 2D is open again when the final setup works in 2D.
    - DIAGNOSTIC, PRE-REGISTERED: `config/slAmr/step2DDiag{Dt3,Out2,FS1,Def3D}.yaml` (header): is it the step, the number of outer iterations, the default models, or two dimensions?
+   - RESULT OF THE DIAGNOSTIC (MEASURED, stationary droplet, N = 100, 2D, 3 ms): the large step with three outer iterations diverges (2.5 m/s at step 3); the old step with two outer iterations is stable (1e-4 to 6e-4
+     m/s); the final setup FS1 at the large step with two outer iterations is stable: 4.7e-3 m/s at step 17, 3.5e-3 at step 64. So the step is the cause, and the stable step depends on the models. `Def3D` failed to
+     render (defect above) and is repeated.
 
 113. **A wall zone for each wall: PRE-REGISTERED** (2026-12-27; supervisor: "yes, build the per-wall zone"; route (a) of 11.47 S6).
    - MEASURED (log of the translating droplet, N = 80): the droplet starts with its edge 0.5 mm from the INFLOW wall. The finest band reaches the zone of that wall only (228 of 3904 zone cells of the base mesh).
@@ -15876,3 +15882,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 
 114. **What is left of the cost of the translating droplet** (2026-12-27; supervisor: "Why does the translating droplet cost so much, is it the wall boundary treatment that has not yet been updated?"). A
    measurement without a prediction: HPCToolkit, `config/slAmr/ppv4ProfDtBOut2FlowTransAmrN80.yaml` (201 steps, wall zone of item 113, present locator), next to the profile of item 111.
+
+115. **A pre-processor for the time step: PRE-REGISTERED** (2026-12-27; supervisor: "we need a pre-processor calculating the time-step with a rule for our method, taking into account stability of the scheme, and the
+   capillary time step restriction from Basilisk and we take the larger time step").
+   - READING: a step has to satisfy every limit, so the rule takes the largest step that all limits allow, the smallest limit. The advective limit of a droplet at rest is infinite, so the larger of the two would
+     be no bound. "Larger" applies between two capillary limits: if the scheme is stable above the limit of Basilisk, the rule can use the limit of the scheme. The arms `ppv4StepLimit*` measure it (header).
