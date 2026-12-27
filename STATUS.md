@@ -16101,4 +16101,5 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - END TIME OF THE DROPLET AT REST: DECISION (supervisor, 2026-12-27: "stationary droplet verification case should calculate long enough"). The viscous time D^2/nu of the liquid, the end time of Popinet's test (`src/test/spurious.c` of Basilisk; the text of
      Popinet 2009 itself was not read). Water, D = 2 mm: 4 s, 382 capillary times sqrt(rho D^3/sigma); 25 ms was 0.6 % of it, 100 ms 2.5 %. Applied: `config/slAmr/ppv4RuleStat*.yaml` (six configs, not started) now end at 4 s. PASS: no growth of the
      velocity and of the curvature error over the second half, level at or below Basilisk at the same time. The shorter runs of this file, and the arms of the method gates (25 ms), are screens: they can fail a method and cannot pass one.
-     COST, DERIVED from 267 s for 823 steps (N = 80, adapted, 16 ranks): 131700 steps, about 12 h and 190 CPUh.
+     FLUIDS: water in air, density ratio 839, real viscosities, La = 1.45e5 (supervisor, 2026-12-27: "aim at water-air droplet, realistic density ratios, and have them run long enough"); a run with equal densities or a very
+     viscous liquid, as in Popinet's test, does not count as a pass. COST, DERIVED from 267 s for 823 steps (N = 80, adapted, 16 ranks): 131700 steps, about 12 h and 190 CPUh.
