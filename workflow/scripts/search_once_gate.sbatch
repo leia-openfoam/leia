@@ -10,6 +10,7 @@
 #SBATCH -o ppv4-once.%x.%j.out
 # STATUS 11.49 item 92: the same prepared case with the solver of two trees, one after the other on one node.
 #   sbatch -J ppv4-once-<mesh> --export=ALL,OLD=<tree before>,NEW=<tree with the change>,MESH=<Uni|Amr> search_once_gate.sbatch
+# NEWTON=1 adds a third run: the new tree with the locator interfaceCellQuadricNewton (item 93).
 # Read-out: the metrics CSV (tolerance 0) and the fields of the last time (bytes), then the clock.
 S=leiaSemiLagrangianLevelSetTwoPhaseFoam; : "${OLD:?}" "${NEW:?}" "${MESH:?}"
 module purge
@@ -25,16 +26,23 @@ run() (   # tree, name: a subshell, so that the two environments stay apart
     source "$HOME/OpenFOAM/OpenFOAM-v2606/etc/bashrc"; . ./etc/leia-env.sh || exit 1
     [ -e "$R/$n" ] && { echo "refuse: $R/$n exists"; exit 1; }
     cp -r "$SRC" "$R/$n" && cd "$R/$n" || exit 1
+    if [ "${n%Newton}" != "$n" ]; then
+        sed -i -E 's/\binterfaceCellQuadric;/interfaceCellQuadricNewton;/' system/fvSolution
+        echo "$n: $(grep -c interfaceCellQuadricNewton system/fvSolution) locator entries changed"
+    fi
     echo "$n solver $(command -v $S)"
     srun --ntasks=16 --overlap --cpu-bind=none --kill-on-bad-exit=1 $S -parallel > log.$S 2>&1
     echo "$n rc=$? $(bash "$t/workflow/scripts/foam_log_state.sh" log.$S) $(grep ClockTime log.$S | tail -1)"
     echo "$n searches: $(grep -c '^closestPointTrace: .*sweeps' log.$S), reused: $(grep -c 'points of the last search reused' log.$S)"
 )
 hostname; run "$OLD" "${MESH}Old"; run "$NEW" "${MESH}New"
+[ "${NEWTON:-0}" = 1 ] && run "$NEW" "${MESH}Newton"
 cd "$R" || exit 1
 python3 "$NEW/workflow/scripts/compare_metrics_csv.py" "${MESH}Old/$S.csv" "${MESH}New/$S.csv" --tol 0 --skip ELAPSED_CPU_TIME,ELAPSED_CLOCK_TIME | tail -3
 T=$(ls "${MESH}Old/processor0" | grep -E '^[0-9]' | sort -g | tail -1); n=0; d=0
 while read -r f; do n=$((n+1)); cmp -s "${MESH}Old/$f" "${MESH}New/$f" || { d=$((d+1)); [ $d -le 5 ] && echo "DIFFERS $f"; }
 done < <(cd "${MESH}Old" && find processor*/"$T" -type f -not -path '*/uniform/*')
 echo "fields at t=$T: $n files, $d differ"
+[ "${NEWTON:-0}" = 1 ] && { echo "Newton against new:"
+python3 "$NEW/workflow/scripts/compare_metrics_csv.py" "${MESH}New/$S.csv" "${MESH}Newton/$S.csv" --tol 1e-4 --skip ELAPSED_CPU_TIME,ELAPSED_CLOCK_TIME; }
 echo "ONCE_GATE_DONE $MESH"

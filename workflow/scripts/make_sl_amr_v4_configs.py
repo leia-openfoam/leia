@@ -50,6 +50,13 @@ SIZE = {("Amr", 60): (16, 360), ("Amr", 80): (16, 720), ("Amr", 104): (32, 900),
 SOLVER = "leiaSemiLagrangianLevelSetTwoPhaseFoam"
 
 
+NEWTON = """STATUS 11.49 item 93: the closest-point search with Newton's method (VE_TRACE_LOCATOR
+interfaceCellQuadricNewton), N = 60, adapted mesh. Baseline: the study of the same name without `Newton`.
+One difference: the locator. PREDICTION: oscillating: decay rate within 0.05 1/s and every energy peak within
+0.2 % of the baseline; stationary: 1e-8 m/s or less; translating: every error within 5 % of the baseline.
+FALSIFIED if one of them fails: the points near the interface or the end of the band then matter more than the replica shows."""
+
+
 def main():
     names = []
     for tag, (case, problem) in CASES.items():
@@ -76,6 +83,15 @@ def main():
         axes.update(FINAL, END_TIME=t_end, WRITE_INTERVAL=t_end)
         name = f"ppv4{'Smoke' if np_ == 4 else 'Prof'}{tag}{mesh}N{n}"
         v3.write(name, case, SOLVER, np_, "parallel", axes, short % why, runtime=30, setfields="-alphaName alpha.water")
+        names.append(name)
+    # STATUS 11.49 item 93: the full horizon with the Newton locator, against ppv4{Osc10,Stat,Trans}AmrN60.
+    for tag in ("Osc10", "Stat", "Trans"):
+        case, problem = CASES[tag]
+        axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS="60"), adapted=True)
+        axes.update(FINAL, VE_TRACE_LOCATOR="interfaceCellQuadricNewton")
+        np_, runtime = SIZE[("Amr", 60)]
+        name = f"ppv4Newton{tag}AmrN60"
+        v3.write(name, case, SOLVER, np_, "parallel", axes, NEWTON, runtime=runtime, setfields="-alphaName alpha.water")
         names.append(name)
     print(" ".join(names))
 

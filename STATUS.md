@@ -15021,3 +15021,23 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      layers the values are 0.003 % and 6 %. A fixed width is therefore NOT universal. The equal results of 10, 12 and 1000 layers
      (item 82) hold for a droplet that moves by one or two cells. The rule without a width (every cell that has a closest point) stays.
      CORRECTION to item 91: the band of 69178 cells is a sphere of about 12 layers outside the interface; 10 layers save about 24 % of the cells.
+
+93. **A cheaper search of the closest points with the same width: PRE-REGISTERED** (2026-12-27; supervisor: "yes, make the sweeps visit only
+   the updated cells. Definitely work towards making the search cheaper and keeping the width").
+   - COUNTS (DERIVED data, replica on one rank, `docs/sl-amr/analysis/closest_point_search_replica.cpp`, 10 % mode 2 shape, R/h = 13.3): the
+     search solves 425362 closest-point problems, 6.3 per band cell. One problem needs 73 iterations of the fixed-point method on average, and
+     14.7 % of them stop at the limit of 200. In the profile of item 91 (uniform mesh) these solves are 87 % of the computing time of the search.
+     The visits of faces without news are cheap, so step A below alone saves little.
+   - CORRECTION to items 82 and 92: the band does not hold "every cell with a closest point". The fixed-point method diverges where the distance
+     to the interface is larger than the radius of curvature. This sets the end of the band (about 12 layers at R/h = 13.3).
+   - STEP A (byte-identical): only a cell whose quadratic changed in the sweep before offers it. Replica: 5.48e6 offers become 0.81e6, and
+     every bit of the result is equal.
+   - STEP B (new locator `interfaceCellQuadricNewton`, token `VE_TRACE_LOCATOR`, NOT the default): Newton's method for the one scalar equation,
+     and the end of the band as an explicit rule: distance smaller than the radius of curvature at the closest point. No new parameter. Replica:
+     5.2 iterations; the points of the 28811 cells within 6 h of the interface move by 2e-14 h at most; the band has 5.6 % more
+     cells; at R/h = 8 one of 11519 cells takes another interface cell (1.1e-2 h). Steps A and B: 0.82 s become 0.16 s.
+   - TEST A and B (`search_once_gate.sbatch`, NEWTON=1, N = 80, 16 ranks, 201 steps, both meshes, one node for the three runs): the tree of item 92,
+     the tree with step A, and the same tree with the Newton locator. PREDICTION A: every CSV equal at tolerance 0, every field equal in
+     its bytes. PREDICTION B: every metric within 1e-4 relative after 201 steps; the clock falls by 5 % or more against step A.
+   - TEST B, full horizon: `ppv4Newton{Osc10,Stat,Trans}AmrN60` (read-out in the headers).
+   - FALSIFIED: A by one different bit; B by a read-out of the headers. The default changes only by a decision of the supervisor.

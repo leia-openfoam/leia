@@ -1409,6 +1409,8 @@ PRESSURE_FACE_COEFFICIENT interpolatedCellCoefficient;
 // VE_TRACE_*: read only when VELOCITY_EXTENSION is closestPointTrace. Layers 1000 = no width
 // (every cell with a closest point; MEASURED equal to 10 and 12 layers). Samplers: cellPoint,
 // fluxBalance. Projections: normalSpeed, fullVector.
+// Locators: interfaceCellQuadric, interfaceCellQuadricNewton (item 93: Newton's method, the band ends at
+// the radius of curvature), offInterfaceCellQuadric, uncutCellQuadric.
 VE_TRACE_LOCATOR      interfaceCellQuadric;
 VE_TRACE_LAYERS       1000;
 VE_TRACE_SAMPLER      cellPoint;
