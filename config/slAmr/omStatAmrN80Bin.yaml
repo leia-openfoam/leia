@@ -1,0 +1,73 @@
+# STATUS 11.49 item 118: omStat* with ONE change, WRITE_FORMAT binary (the initial psi without rounding to 8 digits).
+# WHY: at N = 80 the droplet at rest moves with a constant acceleration (L2 1e-8 m/s at 10 ms). MEASURED in the initial psi of the band: 1654, 1530 and 1352 of 6828 mirrored pairs of cells differ in x, y, z (mean 2.2e-8, 2.0e-8, 1.6e-8 h,
+# the ratio of the drift velocities 2.5, 2.3, 2.0e-7 m/s); at N = 104 no pair differs and there is no drift. The exact values at N = 80 end in 5 at the ninth digit, and round-off decides the direction of the rounding.
+# PREDICTION: L2 norm at 100 ms below 1e-11 m/s and no growth from 100 to 200 ms. FALSIFIED if it is above 1e-9 m/s at 100 ms.
+study_name: omStatAmrN80Bin
+case: stationaryDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 720
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  WRITE_FORMAT: ['binary']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticSphere']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.2']
+  WRITE_INTERVAL: ['0.02']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  CURVATURE_TRACE: ['tangentialFit']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
