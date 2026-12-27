@@ -15014,6 +15014,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      at N = 32: PREDICTION: the L2 error passes 0.3 earlier than `slls` (t = 0.77), and earlier with 3 than with 5. FALSIFIED if it is not earlier with 3.
      (b) `slls` at N = 64 to t = 1.2: PREDICTION: it passes 0.3 before t = 0.95. FALSIFIED if it stays below 0.3 until 1.2: then it is a question of resolution.
      (c) the fields of psi every 0.1: the place where |grad psi| leaves 0.7 to 1.3 first, core and top or rim, against the cells without a point.
+   - RESULT H4 (a) AND (c) (MEASURED 2026-12-27): THE PREDICTION HOLDS. The L2 error of |grad psi| passes 0.3 at t = 0.45 with 3 layers, 0.70 with 5 layers and
+     0.77 without a limit. The map of |grad psi| (`plot_psi.py`, run with fields every 0.1) shows where it starts. A ring in the LIQUID at a distance of
+     about R from the interface, the end of the band: above the bubble psi is compressed there at t = 0.2, below it is stretched. The ring gets stronger, makes
+     stripes of too large and too small |grad psi|, and these reach the interface at the top at t = 0.7. Shells of psi/h: the deviation at 5 to 8 cells outside is
+     0.18, 0.38, 0.59, 0.96 at t = 0.4, 0.5, 0.6, 0.8, at 0 to 1.5 cells 0.004, 0.011, 0.040, 0.164. CORRECTION OF H4: I named the core as the first suspect. The
+     core has a defect too, but the liquid side reaches the interface first. Cause (DERIVED): inside the band the psi moves with the
+     bubble (0.37), outside with the liquid (about 0), so the band edge is a jump of the velocity that acts on psi for the whole rise of 6 to 30 cells.
+   - ARMS WITH THE LOCATOR OF ITEM 95, PRE-REGISTERED (case B, N = 32, t = 1.5, 8 ranks, one new build): C10 interfaceCellQuadric with 10 layers (control), F10
+     interfaceCellQuadricFocal with 10 layers (the arm of item 95), Fall the same with 1000 layers: a convex interface has no focal point in the liquid, so
+     the liquid has no band edge. PREDICTION: F10 fails at nearly the time of C10, because its band still ends 10 cells away in the liquid; Fall keeps the L2 error
+     below 0.3 until t = 1.2. If F10 keeps |grad psi| between 0.3 and 3 until t = 1.5, the gaps at the rim are the cause and not the edge. If Fall fails like
+     C10, the band edge is not the cause and H4 is FALSIFIED. RISK in Fall: the extended velocity is not zero at the walls.
    - KNOWN OFFSET of the start state at N = 64: `leiaSetFields` gives SLLS and interFlow 0.36 % less gas than the exact sphere, Basilisk has 0.29 % less;
      the sphericity of the exact sphere reads 1.0026 on the first and 0.9997 on the second. The shape is read with this offset in mind.
 91. **The droplets of the pre-print, version 4, and a profile of the oscillating droplet: PRE-REGISTERED 2026-12-27** (supervisor: "yes,
