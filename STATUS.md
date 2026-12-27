@@ -14749,3 +14749,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      7.8e-15 J (-406 1/s; XH -415). F2 PASSES: 4 and 8 ranks agree within 1e-9 relative in max|U| after 40 steps of the 10 % droplet;
      3352 cut cells, 53089 corrected points, rms correction 1.5e-4 m/s. F0: my arm v8P0 ran on 8 ranks against a run on 16, so it is no
      test of byte identity (equal within 1e-9); it is repeated on 16 ranks before F3.
+   - F0 PASSES (v8P016, 16 ranks, 40 steps): byte-identical to hmOSC without the strategy.
+   - hmSTAT (A4 of item 85, stationary, 1000 steps COMPLETED): 3.56e-8 to 4.93e-8 m/s, equal to hySTAT: T5 FAILS as before; the added
+     mass has no effect at rest, as derived.
+   - RESULT F3, FIRST HALF PERIOD (fbOSC5, 5 %, N = 80, MEASURED to 6.8 ms, the run goes on; table `flux_balance_speed_item86.txt`):
+     | 5 %, first half period, 1/s | point speed (h5N80) | flux balance (fbOSC5) | reference |
+     |---|---|---|---|
+     | capillary work on the face flux | -2.6 | -0.33 | 0 |
+     | dissipation | 5.2 | 5.3 | 5.4 |
+     | convective | 1.0 | 1.0 | 0, upwind |
+     | rate from the crossings; from the peaks | 2.9 (first two peaks) | 5.50; 5.44 | 5.0 (Lamb), 5.4 (two fluids) |
+     | period | +1.4 % | +0.8 % | 0 |
+     PREDICTION HOLDS (capillary work between -1 and +1, rate 4 to 5.5 1/s). Peaks 0.834 and 0.798 nJ. The phase read-out confirms
+     the mechanism: Dc has e = +0.26, dM2/dt has -0.75 1/s and c agrees within 0.1 % (before: -3.30 against +0.08, 1.3 %). THE SOURCE
+     WAS THE MISMATCH BETWEEN THE FLUX AND THE INTERFACE MOTION, and the flux-balance speed removes it. One half period; the
+     25 ms runs decide.
+   - ARMS, PRE-REGISTERED: fb5L (5 %, 25 ms), fbOSC (10 %, 25 ms), fbSTAT (stationary, 1000 steps), fb5N60 (N = 60, 25 ms), fb5N104 (N =
+     104, 10.5 ms). READ-OUT: T1 to T5; the capillary work within 1 1/s of zero in EACH half period; total rate within 1 1/s of the
+     reference 5.4 + convective work; the ladder as in item 83.
+     OWED: the reach of the fit (2 cells) must not matter: a run with 3 cells (needs one dictionary entry).
