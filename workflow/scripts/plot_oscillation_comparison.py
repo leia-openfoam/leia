@@ -50,7 +50,7 @@ A.plot(tb*1e3, m2b/m2b[0], color=C["cell"], lw=2, label="SLLS, per-cell curvatur
 NEW = os.path.exists(os.path.join(dat, "osc_hyOSC.csv"))      # item 82: the arm that completes 25 ms
 if NEW:
     tx, ekx, m2x = cols(os.path.join(dat, "osc_hyOSC.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")
-    A.plot(tx*1e3, m2x/m2x[0], color=C["ext"], lw=2.6, label="SLLS, extension + curvature at the interface point + mean density (3.6 1/s)")
+    A.plot(tx*1e3, m2x/m2x[0], color=C["ext"], lw=2.6, label="SLLS, new combination (3.6 1/s)")
 elif os.path.exists(os.path.join(dat, "osc_ve4BASEhr.csv")):
     tbh, ekbh, m2bh = cols(os.path.join(dat, "osc_ve4BASEhr.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")
     tx, ekx, m2x = cols(os.path.join(dat, "osc_ve4EXThr16.csv"), "TIME", "kineticEnergy", "m2CosCoefficient")
@@ -78,7 +78,7 @@ else:
 B.set_ylabel("kinetic energy (nJ)"); B.set_xlabel("time (ms)"); B.set_xlim(0, 25); B.set_ylim(0, 3.5)
 B.grid(axis="y", color=GRID, lw=0.6); A.grid(axis="y", color=GRID, lw=0.6)
 B.text(0.995, 0.96, "Lamb: excess surface energy of the initial spheroid (3.25 nJ) x exp(-2 beta t) sin^2(omega t)", transform=B.transAxes, ha="right", va="top", fontsize=9, color=INK2)
-fig.tight_layout(rect=(0, 0, 1, 0.84))
+fig.tight_layout(rect=(0, 0, 1, 0.88))
 fig.savefig(os.path.join(out, "oscillation_our_case_N80.png"), dpi=140)
 # the kinetic-energy peaks, for the text
 def peaks(tt, ee, W):
