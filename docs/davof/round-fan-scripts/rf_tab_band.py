@@ -124,17 +124,35 @@ for case, co, ksrc, _ in CASES:
         if v:
             lo, hi = min(v.values()), max(v.values())
             band[row] = (lo, hi, len(v))
-            rows.append([row, len(v)] + [f(v.get(n), 8) for n in (1, 2, 4, 8)] + [f(lo, 8), f(hi, 8), f((hi - lo) / lo, 4), ratio(hi, Pl["E"] if Pl else None, 4)])
+            mean = sum(v.values()) / len(v)
+            sd = (sum((x - mean) ** 2 for x in v.values()) / (len(v) - 1)) ** 0.5 if len(v) > 1 else None
+            band[row] = (lo, hi, len(v), mean)
+            rows.append([row, len(v)] + [f(v.get(n), 8) for n in (1, 2, 4, 8)] + [f(lo, 8), f(hi, 8), f((hi - lo) / lo, 4), f(mean, 8), ratio(sd, mean, 3), ratio(hi, Pl["E"] if Pl else None, 4)])
         else:
-            rows.append([row, 0] + ["-"] * 8)
-    md += table(["row", "rank counts", "E_shape 1 rank", "2 ranks", "4 ranks", "8 ranks", "min", "max", "spread (max - min) / min", "band max / plicRDF"], rows)
+            rows.append([row, 0] + ["-"] * 10)
+    md += table(["row", "rank counts", "E_shape 1 rank", "2 ranks", "4 ranks", "8 ranks", "min", "max", "spread (max - min) / min", "mean", "sample standard deviation / mean", "band max / plicRDF"], rows)
     fk = " / ".join(ratio((R[("F", n)] or {}).get("E"), (R[("K", n)] or {}).get("E"), 5) for n in (1, 2, 4, 8))
     pk = " / ".join(ratio((R[("F", n)] or {}).get("planes"), (R[("K", n)] or {}).get("planes"), 4) for n in (1, 2, 4, 8))
     gap = "-"
     if "K" in band and "F" in band:
         lo = max(band["K"][0], band["F"][0]); hi = min(band["K"][1], band["F"][1])
         gap = "overlap" if lo <= hi else f((lo - hi) / hi, 4)
-    md += table(["F / K E_shape at 1 / 2 / 4 / 8 ranks", "F / K planes at 1 / 2 / 4 / 8 ranks", "gap between the bands, relative to the lower band's upper end"], [[fk, pk, gap]])
+    mk = ratio(band["F"][3], band["K"][3], 5) if "K" in band and "F" in band else "-"
+    md += table(["F / K E_shape at 1 / 2 / 4 / 8 ranks", "F / K of the means", "F / K planes at 1 / 2 / 4 / 8 ranks", "gap between the bands, relative to the lower band's upper end"], [[fk, mk, pk, gap]])
+    # where the two solver logs on 1 rank first differ (text read-out)
+    a, b = find("%s_K_np1" % case), find("%s_F_np1" % case)
+    if a and b:
+        def lines(d, pat):
+            return [l for l in open(d + "/log.davofAdvectorFoam", errors="replace") if re.search(pat, l)]
+        ia, ib = lines(a, r"^davof: \d+ interface cells"), lines(b, r"^davof: \d+ interface cells")
+        ca, cb = [l.split()[1] for l in ia], [l.split()[1] for l in ib]
+        first = next((i + 1 for i, (x, y) in enumerate(zip(ca, cb)) if x != y), None)
+        ba, bb = lines(a, "After conservative bounding"), lines(b, "After conservative bounding")
+        fb = next((i + 1 for i, (x, y) in enumerate(zip(ba, bb)) if x != y), None)
+        nd = sum(1 for x, y in zip(ba, bb) if x != y)
+        md.append("Logs of K and F on 1 rank: the number of interface cells is equal in the first %s of %d lines `davof: <n> interface cells` (one per step and two of the initialisation. First difference in line %s: K %s, F %s). The line `After conservative bounding` (one per step) first differs at step %s (K: `%s`, F: `%s`) and differs in %d of %d steps.\n" % (
+            (first - 1) if first else len(ca), len(ca), first if first else "-", ca[first - 1] if first else "-", cb[first - 1] if first else "-",
+            fb if fb else "-", re.sub(r".*bounding: ", "", ba[fb - 1]).strip() if fb else "-", re.sub(r".*bounding: ", "", bb[fb - 1]).strip() if fb else "-", nd, len(ba)))
 
 open(OUT, "w").write("\n".join(md) + "\n")
 print("wrote", OUT, len(md), "lines")
