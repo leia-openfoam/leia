@@ -1339,6 +1339,9 @@ SL_STENCIL_BOUNDARY_FACES include;
 // translating smoke not at all -- the correction converges in the first pass. Token name shared
 // with the IST 2D templates (materialize.py knows it). INERT default: 1.
 N_NON_ORTHOGONAL_CORRECTORS 1;
+// PIMPLE.nCorrectors of the 3D droplet and bubble cases (token since 2026-12-27, STATUS 11.49 item 100). INERT
+// default: 2, the value before.
+N_PRESSURE_CORRECTORS 2;
 SKEW_LINEAR linear;     // the linear interpolation of the flow terms of translatingDroplet3D
                         // (interpolationSchemes default, Gauss gradients of U and p_rgh, the
                         // viscous div term): linear (the text before 2026-12-01) |

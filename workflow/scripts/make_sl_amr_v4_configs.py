@@ -97,6 +97,19 @@ translating: velocity, centroid, volume and shape error at most 1.2 times; wall 
 FALSIFIED by a growth of the velocity at any N, or by a rate that differs by more than 0.5 1/s."""
 
 
+CORR = """STATUS 11.49 item 100: where the pressure solves of a step go, at the capillary time step of Basilisk, adapted mesh.
+Now: two pressure correctors with two solves each (one non-orthogonal corrector) in every outer iteration.
+Arms: Out1C4N0 = one outer iteration, four correctors with one solve each (as many solves as Out1); Out1C6N0 = six;
+Out2C2N0 = two outer iterations, two correctors with one solve each (half the solves of Out2).
+WHY: with one outer iteration the false velocity of the translating droplet is 2.3e-4 m/s after the first step, with two
+4.3e-6, at the small step with three 5e-10: the pressure lags behind the force that moves with the interface. A corrector
+repeats the pressure and the velocity without the transport, the extension and the curvature.
+PREDICTION: false velocity of the translating droplet after 1 and 20 steps, Out1C4N0 at least 5 times below Out1, Out1C6N0 below
+Out1C4N0; Out2C2N0 within a factor of 2 of Out2. FALSIFIED if Out1C6N0 is not below Out1 by a factor of 5: then the error comes
+from the lag of the transport or of the momentum matrix, and one outer iteration is not enough.
+PASS as in item 98 (all three droplets). The non-orthogonal faces at a change of the mesh level are corrected once per corrector."""
+
+
 def main():
     names = []
     for tag, (case, problem) in CASES.items():
@@ -182,6 +195,18 @@ def main():
             np_, runtime = SIZE[("Amr", n)]
             name = f"ppv4SpeedDtBOut1{tag}AmrN{n}"
             v3.write(name, case, SOLVER, np_, "parallel", axes, ONE, runtime=runtime, setfields="-alphaName alpha.water")
+            names.append(name)
+    for arm, change in (("Out1C4N0", {"N_OUTER_CORRECTORS": "1", "N_PRESSURE_CORRECTORS": "4", "N_NON_ORTHOGONAL_CORRECTORS": "0"}),
+                        ("Out1C6N0", {"N_OUTER_CORRECTORS": "1", "N_PRESSURE_CORRECTORS": "6", "N_NON_ORTHOGONAL_CORRECTORS": "0"}),
+                        ("Out2C2N0", {"N_OUTER_CORRECTORS": "2", "N_PRESSURE_CORRECTORS": "2", "N_NON_ORTHOGONAL_CORRECTORS": "0"})):
+        for tag, n in (("Osc10", 60), ("Stat", 60), ("Trans", 60), ("Trans", 80)):
+            case, problem = CASES[tag]
+            axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=True)
+            axes.update(FINAL)
+            axes.update(arms["DtB"], **change)
+            np_, runtime = SIZE[("Amr", n)]
+            name = f"ppv4SpeedDtB{arm}{tag}AmrN{n}"
+            v3.write(name, case, SOLVER, np_, "parallel", axes, CORR, runtime=runtime, setfields="-alphaName alpha.water")
             names.append(name)
     print(" ".join(names))
 

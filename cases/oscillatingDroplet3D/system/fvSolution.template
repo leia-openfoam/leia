@@ -187,7 +187,7 @@ PIMPLE
     // empty (the switch then follows mesh.dynamic()).
     #include "@!PIMPLE_CORRECT_PHI_FILE!@"
 
-    nCorrectors         2;
+    nCorrectors         @!N_PRESSURE_CORRECTORS!@;
     nNonOrthogonalCorrectors @!N_NON_ORTHOGONAL_CORRECTORS!@;   // polyhedral meshes: see default.parameter
     pRefCell            0;
     pRefValue           0;
