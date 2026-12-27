@@ -15256,3 +15256,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      E3: T1 and T2 test the mechanism of item 96, not the accuracy. In this flow the raw velocity keeps psi a quadratic, so the arm
      without an extension is exact whatever its |grad psi| is. T3 (shape and volume) decides between the locators.
      E5 now has a second set, `ppv4Focal{Osc10,Stat,Trans}AmrN60`: both locators are candidates for the one locator of every case.
+
+98. **The time step and the outer iterations as a cost, and a new profile: PRE-REGISTERED** (2026-12-27; supervisor: "yes the current locator is OK
+   but we cannot be so slow").
+   - STATE (item 88, before items 92 to 94): 94 times the wall clock of Basilisk on the oscillating droplet, 22 times per step and 4.25 times
+     the steps; 2.3 times that of interFlow with the same step. Items 92 to 94 take about a third off the time per step.
+   - DERIVED: our step is `CAPILLARY_DT_COEFF` 0.010861, for N = 60 1.086e-5 s; Basilisk's limit sqrt(rho_m h^3/(pi sigma)) is 4.68e-5 s, 4.3 times
+     larger. Each step has three outer iterations with the transport, the curvature, the momentum and the pressure; Basilisk has one projection.
+     Upper bound of the two together: 12 times.
+   - STUDIES `config/slAmr/ppv4Speed{Dt2,Dt4,Out2,Out1,Dt4Out2}{Osc10,Stat,Trans}AmrN60.yaml` (15 runs, header: criteria). About 130 CPU h at most.
+   - PROFILE: the case of item 91, uniform N = 80, 16 ranks, with items 92 to 94. A measurement without a prediction.
+   - RULE: a step of this size was forbidden while the false velocities grew (guide, "No partial solutions"). The final setup removed that
+     growth, so the reason for the small step is tested again here. A growth that comes back at Dt2 or Dt4 closes the route.
