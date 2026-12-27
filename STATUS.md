@@ -15838,6 +15838,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      the steps of the lines through it was my second candidate. WITHDRAWN before a test (DERIVED): the parts of a step run one after the other, and each part ends with its slowest rank, so the time of a step is the sum
      over the parts of max over the ranks. Cells that move to balance the search take the balance from the other 60 to 75 % of the step. One partition cannot balance both. HYPOTHESIS: the wait is small on 8 ranks
      that cut the droplet into 8 equal octants, which is the decomposition of the comparison of item 88.
+   - CLEAN TIMING (MEASURED 2026-12-27, one exclusive node for each run, 16 ranks, step of Basilisk, two outer iterations, whole horizon; one sample each; wall clock in s):
+     | case | N = 60: present locator | exact line | N = 80: code before items 106 and 107 | present locator | exact line |
+     |---|---|---|---|---|---|
+     | oscillating | 153 | 153 | 494 | 418 | 399 |
+     | stationary | 96 | 102 | 341 | 267 | 260 |
+     | translating | 263 | 322 | 943 | 840 | 998 |
+     The physics of the old and the new code is equal in every printed digit. Items 106 and 107 save 15, 22 and 11 % at N = 80.
+     CORRECTION: item 109 has gains of 36 to 60 % for the exact line. Those runs were on shared nodes and had items 106 and 107 in addition. On exclusive nodes `gradientLineExact` is equal within 6 % for the
+     oscillating and the stationary droplet and SLOWER for the translating one, by 22 % (N = 60) and 19 % (N = 80).
 
 112. **The time step of Basilisk and two outer iterations are the default of the two-phase cases** (DECISION of the supervisor, 2026-12-27: "make Basilisk's time step default").
    - RULE: dt = sqrt(rho_m h^3/(pi sigma)), rho_m = (rho1 + rho2)/2. The word `capillaryWaveLimit` of `CAPILLARY_DT_COEFF` computes it from `RHO1`, `RHO2`, `SIGMA` and h in `materialize.py`; missing
