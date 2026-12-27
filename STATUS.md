@@ -15096,6 +15096,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      its bytes. PREDICTION B: every metric within 1e-4 relative after 201 steps; the clock falls by 5 % or more against step A.
    - TEST B, full horizon: `ppv4Newton{Osc10,Stat,Trans}AmrN60` (read-out in the headers).
    - FALSIFIED: A by one different bit; B by a read-out of the headers. The default changes only by a decision of the supervisor.
+   - RESULT A (MEASURED 2026-12-27, 201 steps, N = 80, 16 ranks, one node per mesh): PASSES. Every CSV equal at tolerance 0, all 288 and 496 fields equal
+     in their bytes. The clock falls from 296 to 284 s (uniform) and from 203 to 194 s (adapted), 4 %; one run each, and the spread
+     between two nodes is about 5 %.
+   - RESULT B: FAILS as written. (1) The clock does not fall: 282 against 284 s (uniform), 194 against 194 s (adapted); predicted was 5 % or
+     more. After item 92 and step A the search is a small part of the time, and the band has more cells for the sampler. (2) Six (adapted)
+     and four (uniform) columns differ by more than 1e-4 relative: the residual of the mass (2.0e-3), the mode 2 of the phase (5.0e-4), the error
+     of the centroid (1.6e-4) and the clipped density (1.6e-4).
+   - DECISION OF THE SESSION: the full-horizon runs `ppv4Newton*` are not started. Their purpose was a faster default, and the band rule of this locator is
+     replaced by that of item 95. The locator stays as the base class of `interfaceCellQuadricFocal`.
 
 94. **The place of each closest point is found once per time step: PRE-REGISTERED** (2026-12-27; roadmap step R7, the next cost of the profile of
    item 91; supervisor question: can the tracker of the particle library do this search?).
