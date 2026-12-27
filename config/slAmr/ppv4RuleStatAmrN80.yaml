@@ -20,7 +20,7 @@ mode: parallel
 np: 16
 solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
 theme: sl-amr
-solve_runtime: 720
+solve_runtime: 1440
 setfields_args: "-alphaName alpha.water"
 axes_override:
   ADVECTION: ['semiLagrangian']
@@ -64,8 +64,8 @@ axes_override:
   REFINE_LEVELS: ['2']
   PROFILE: ['quadraticSphere']
   DOMAIN_LENGTH: ['0.006']
-  END_TIME: ['0.025']
-  WRITE_INTERVAL: ['0.0025']
+  END_TIME: ['4.0']
+  WRITE_INTERVAL: ['0.4']
   N_CELLS: ['80']
   GEOMETRY_FIT: ['cubicLatticeHessianConvex']
   VELOCITY_EXTENSION: ['closestPointTrace']

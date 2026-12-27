@@ -16098,3 +16098,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      does positive work on the flow. (2) 93 % (base) and 96 % (Sampler) of this work comes from the part of the change of psi that is not a displacement constant along the normal; this part also holds displacements rougher than the cell size.
      FALSIFIED on the way: the velocity of the spots is missing in the fluxes (it is in both); the interpolation turns tangential into normal velocity (the scalar normal speed gives the same feedback); the rough part of the velocity changes sign from step to step
      (correlation of two steps +1.000). VOID: a first test of smoother samplers, a factor 1/h was missing. OPEN: where the part (2) is made.
+   - END TIME OF THE DROPLET AT REST: DECISION (supervisor, 2026-12-27: "stationary droplet verification case should calculate long enough"). The viscous time D^2/nu of the liquid, the end time of Popinet's test (`src/test/spurious.c` of Basilisk; the text of
+     Popinet 2009 itself was not read). Water, D = 2 mm: 4 s, 382 capillary times sqrt(rho D^3/sigma); 25 ms was 0.6 % of it, 100 ms 2.5 %. Applied: `config/slAmr/ppv4RuleStat*.yaml` (six configs, not started) now end at 4 s. PASS: no growth of the
+     velocity and of the curvature error over the second half, level at or below Basilisk at the same time. The shorter runs of this file, and the arms of the method gates (25 ms), are screens: they can fail a method and cannot pass one.
+     COST, DERIVED from 267 s for 823 steps (N = 80, adapted, 16 ranks): 131700 steps, about 12 h and 190 CPUh.
