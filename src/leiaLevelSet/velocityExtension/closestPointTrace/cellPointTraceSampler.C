@@ -81,6 +81,12 @@ void Foam::cellPointTraceSampler::place
      && sameBits(C, lastCentres_);
     if (returnReduceAnd(same)) { return; }
 
+    // Every rank builds the base points of the cell tetrahedra here. The first
+    // call after a change of the mesh communicates, and pointInCell makes that
+    // call only on a rank that has a point: without this line a rank without
+    // points hangs the run (STATUS 11.49 item 94, the deadlock of 2026-12-27).
+    (void)mesh.tetBasePtIs();
+
     // 1. the points in the cells of this rank
     const labelListList& cc = mesh.cellCells();
     DynamicList<label> ownCell, missCell;
