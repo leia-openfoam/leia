@@ -15448,6 +15448,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      Share S of the net source after t = 2 in cells where the gas or the liquid is thinner than 3 h, the width of the quadratic fit: 93 % at N = 32, 35 % at N = 48; these cells are 24 % and 18 % of the interface cells. By the registered rule: at N = 32 the error
      arises at the thin rim; at N = 48 NO VERDICT. The prediction (S >= 70 % at both) is FALSIFIED at N = 48: about two thirds of the gas is gained where the bubble is thicker than 3 h, and the gain runs from t = 1.5 to 2.0 with only 1 % of it in thin cells. So a thin rim alone does not explain the failure.
      Before t = 2 the evaluation error is 29 to 36 % of the change, so the numbers of that period are an indication only.
+   - THE MESH LADDER, CASE B AT N = 64: FAILS IN THE VOLUME (MEASURED 2026-12-27, build 4d12db60, `gradientLine`, step 0.41667 h = 6.510e-3, 3 outer iterations, 16 ranks, 538 steps, 5095 s, 22.7 CPU h, 8 other
+     busy processes on the cores 72 to 79). Rise speed +1.28 % at t = 3.5 (limit 2.5 %), largest volume error 9.24 % (limit 5 %), one piece of gas at the end (two pieces, 4 cells, at t = 1.5). Case B fails at all three meshes.
+
+     | quantity | N = 32 | N = 48 | N = 64 | orders |
+     |---|---|---|---|---|
+     | rise speed, t = 1 / 1.5 | +1.21 / +2.53 % | +0.70 / +1.36 % | +0.45 / +0.77 % | 1.37, 1.56 / 1.54, 1.97 |
+     | rise speed, t = 3 / 3.5 | +2.87 / +3.94 % | +2.66 / +1.97 % | +1.25 / +1.28 % | 0.19, 2.62 / 1.71, 1.48 |
+     | centroid, t = 1 / 1.5 (of the rise) | -2.83 / -2.41 % | -1.42 / -1.07 % | -0.98 / -0.53 % | 1.70, 1.29 / 2.00, 2.48 |
+     | centroid, t = 3.5 | -1.78 % | -1.35 % | -1.43 % | 0.68, -0.19 |
+     | sphericity, t = 1 / 1.5 | +3.19 / +8.36 % | +2.57 / +3.62 % | +2.40 / +2.23 % | 0.54, 0.23 / 2.06, 1.68 |
+     | volume error, largest | +8.71 % | +11.23 % | +9.24 % | none |
+
+     THE THREE SOLVERS AT N = 64 WITH THE SAME STEP, t = 3.5: rise speed SLLS +1.28 %, Basilisk -1.24 %, interFlow +0.08 %; centroid -1.43 / -1.43 / +0.66 %; sphericity at t = 1.5 +2.23 / +0.56 / +1.50 %; volume error 9.24 / 0.05 / 0.00 %;
+     wall clock 5095 / 108 / 640 s; 22.7 / 0.48 / 2.8 CPU h. In the rise speed and the centroid SLLS is comparable to Basilisk; in the volume it is not.
+     Volume error at N = 64, signed, t = 0.5 / 0.75 / 1 / 1.25 / 1.5 / 2 / 2.5 / 3 / 3.5: -0.57 / -1.07 / -1.34 / -2.32 / -3.15 / -0.34 / +3.07 / +6.19 / +9.23 % (the two other meshes in the table above). At t = 1 the error converges (orders 0.94 and 1.46). The gain starts
+     later on a finer mesh (minimum near t = 1.0, 1.25 and 1.5), but its rate does not fall: +6.5, +9.7 and +9.6 % from t = 2 to 3.5. So refinement stops helping when the gain starts, between t = 1.0 and 1.5. The step is proportional to h, so
+     neither the mesh nor the step reduces the gain in this range.
+     WHERE (registered evaluation, now also N = 64; check: evaluation error -7 %, passes): S after t = 2 is 93, 35 and 35 % at N = 32, 48, 64, thin cells are 24, 18 and 19 % of the interface cells. N = 64 gives NO VERDICT, as N = 48 does.
+     EXPLORATORY, not registered: by the direction of the interface the bottom of the bubble (normal into the liquid with n_y < -0.5, 25 to 28 % of the interface cells) gives +18.1, +11.4 and +10.6 % of the +6.7, +9.5 and +10.6 % net source after t = 2; at N = 64 the top and
+     the sides cancel (-0.7 and +0.6 %). So at N = 64 the gas is gained at the concave bottom, not at the thin rim alone. The cause there is OPEN; |grad psi| at the interface spreads there to 2.4, which is a coincidence and not a proof.
    - COARSE RUNS OF ALL SOLVERS (MEASURED 2026-12-27, error in % of the reference, full horizon; the SLLS rows are the broken runs with the old locator, one
      resolution of SLLS, no order; `bas` 2 ranks, `ifhf` and `ifhfm` 4, SLLS 8 in A and 4 in B: the costs are NOT comparable and are not quoted here):
      | case A | N | rise speed, t = 1 | t = 3 | sphericity, t = 1 | t = 3 | volume change at the end |
