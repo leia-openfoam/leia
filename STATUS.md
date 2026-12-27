@@ -14884,6 +14884,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      9.6 mm box), slf 5.6, ifh 12.8; slf within 0.25 1/s of the distance of bas. P-wall: the wall check changes rate(1,6) of bas by less than 0.5 1/s
      and its period by less than 1 %; FALSIFIED above 1 1/s, then the 4.8 mm box is too small for a comparison with Lamb. P-cost: slf costs
      30 to 150 times the CPU time of bas.
+   - INTERIM, osc10 at R/h = 13.33 (MEASURED 2026-12-27, FE host, all COMPLETED; the other cases run):
+     | | rate(1,3), rate(1,6), 1/s | period, ms | largest volume drift | steps | wall clock, s | CPU h |
+     |---|---|---|---|---|---|---|
+     | bas | 4.10, 4.54 | 8.249 | 3.4e-6 | 834 | 43.5 | 0.097 |
+     | slf | 5.69, 5.50 | 8.236 | 1.1e-4 | 3544 | 4079 | 9.06 |
+     | slb | 31.3, 26.7 | 7.83 | 2.5e-3 | 3544 | 1941 | 4.31 |
+     | ifh | 13.1, 13.7 | 8.265 | 7e-11 | 3544 | 1757 | 3.90 |
+     The rate and the period of slf PASS, the volume drift FAILS (30 times bas). The Basilisk run in 9.6 mm has the same six peaks within
+     0.02 % and rate(1,6) within 0.003 1/s: the 4.8 mm box is wide enough at 10 %. slf has the peaks of fvOSC (item 87).
    (Item 88, the droplet comparison with Basilisk and interFlow, and item 90, the rising bubble, are written by their own agents.)
 89. **The new default and the final setup in 2D: PRE-REGISTERED** (2026-12-27; supervisor: decisions 1 and 3 of `docs/sl-amr/roadmap.md`).
    - THE DEFAULT. `ADDED_MASS_MOMENTUM true` in `cases/default.parameter`; every two-phase case renders `system/fvOptions` with
