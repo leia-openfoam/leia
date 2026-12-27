@@ -15394,6 +15394,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      places, snGrad and Laplacian corrections 4 %, curvature of alpha that nothing uses 1.3 %. MPI 36 % (Allreduce 19 %, Waitall 11 %).
      DERIVED, cost per cell, step and rank: 3.6e-5 s, Basilisk 1.6e-6 s (item 88, other machine). Almost all work repeats for each outer iteration.
    - THIRD PART, PRE-REGISTERED: one outer iteration at the step of Basilisk, `config/slAmr/ppv4SpeedDtBOut1{Osc10,Stat,Trans}AmrN{60,80,104}.yaml` (header: prediction).
+   - TRANSLATING DROPLET, N = 60, whole horizon 20 ms (MEASURED 2026-12-27, tree of commit 0eb7c79e; the small step is the run of item 91):
+     | arm | steps | wall clock, s | max U', m/s | L2 U', m/s | centroid, m | volume error | shape L2, m |
+     |---|---|---|---|---|---|---|---|
+     | small step, 3 outer | 1841 | 2836 | 2.555e-3 | 7.540e-5 | 9.38e-7 | 3.90e-5 | 1.067e-6 |
+     | step of Basilisk, 3 outer | 428 | 513 | 2.428e-3 | 7.440e-5 | 8.75e-7 | 3.05e-5 | 1.055e-6 |
+     | step of Basilisk, 2 outer | 428 | 443 | 2.426e-3 | 7.445e-5 | 8.76e-7 | 3.17e-5 | 1.055e-6 |
+     | step of Basilisk, 1 outer | 428 | 326 | 3.181e-3 | 1.068e-4 | 1.59e-6 | 5.98e-5 | 1.291e-6 |
+     The larger step does not harm this case, and two outer iterations equal three. One outer iteration is worse in every column.
+   - RATE AT N = 80 (rate(1,3); the runs are still on their way to 25 ms): 6.109 1/s at the step of Basilisk with two outer iterations against 5.716 at the small step, +0.39, allowed 0.65: PASS so far.
+     At N = 60 the difference is +0.82, so it falls under refinement as predicted. N = 104 is open.
+   - THE RATE ERROR IS CLOSE TO LINEAR IN THE TIME STEP (MEASURED, N = 60, rate(1,3) minus the value at the small step): +0.32 at 2 times the step, +0.76 at 4 times, +0.82 at 4.31 times.
+     Momentum uses BDF2, and two outer iterations equal three, so the lag of the coupling is not the source. HYPOTHESIS: a term that scales with dt in the face flux of the pressure
+     equation. Not tested.
 
 99. **Work that a step did more than once, or for cells that nobody reads: PRE-REGISTERED** (2026-12-27; from the profile of item 98). Every change must keep the bits.
    - (a) `fluxBalance`: the correction of a point depends on the flux and the level set, not on the velocity. The solver samples two velocities per outer iteration and

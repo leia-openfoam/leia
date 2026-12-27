@@ -1,5 +1,3 @@
-"""Read-out of the runs of STATUS 11.49 item 98 on Lichtenberg: decay rate and period from the peaks of the kinetic energy
-(parabola through three points; rate = ln(E_i/E_j)/(2 (t_j - t_i)); T = 2 (t_6 - t_1)/5), velocities, volume and shape errors."""
 import csv,glob,math,os,sys
 W="/work/scratch/tm83tomy/"; F="leiaSemiLagrangianLevelSetTwoPhaseFoam.csv"
 def rows(d):
@@ -37,13 +35,22 @@ def trans(n,d):
     if not r: print(n,"no csv"); return
     q=r[-1]
     print(f"{n:26s} t_end {q['TIME']*1e3:6.2f} ms rows {len(r):5d} maxU' {q['maxMagUPrime']:.3e} l2U' {q['l2MagUPrime']:.3e} centroid {q['centroidError']:.3e} vol {q['phaseVolumeRelError']:.3e} shapeL2 {q['zeroSetRadialL2']:.3e} kErrL2 {q['kErrL2Band']:.3e}")
-for tag,fn in (("Osc10",osc),("Stat",stat),("Trans",trans)):
-    print("==",tag)
-    L=[("baseline item 91",W+f"leia-ppv4/studies/slAmr/ppv4{tag}AmrN60"),("baseline fixed tree",W+f"leia-line2/studies/slAmr/ppv4{tag}AmrN60")]
-    for c in ("leia-line","leia-line2"):
-        for a in ("SpeedDt2","SpeedDt4","SpeedDtB","SpeedOut2","SpeedOut1","SpeedDt4Out2","SpeedDtBOut2","Focal","Line"):
-            L.append((a+" "+c[5:],W+f"{c}/studies/slAmr/ppv4{a}{tag}AmrN60"))
-    for n,d in L:
-        if os.path.isdir(d):
-            try: fn(n,d)
-            except Exception as x: print(n,"error",x)
+import subprocess
+def clock(d):
+    f=glob.glob(d+"/*_00000/log.leiaSemiL*")
+    if not f: return ""
+    t=subprocess.run(["tail","-c","20000",f[0]],capture_output=True,text=True).stdout
+    c=[l for l in t.split("\n") if "ClockTime" in l]
+    return (c[-1].split("ClockTime =")[1].strip() if c else "")+(" End" if "\nEnd" in t else " running")
+N=sys.argv[1:] or ["60","80","104"]
+for n in N:
+  for tag,fn in (("Osc10",osc),("Stat",stat),("Trans",trans)):
+    print("==",tag,"N",n)
+    L=[("small step item 91",W+f"leia-ppv4/studies/slAmr/ppv4{tag}AmrN{n}"),("small step fixed tree",W+f"leia-line2/studies/slAmr/ppv4{tag}AmrN{n}")]
+    for c in ("leia-line","leia-line2","leia-line3","leia-eff"):
+        for a in ("SpeedDt2","SpeedDt4","SpeedDtB","SpeedOut2","SpeedOut1","SpeedDt4Out2","SpeedDtBOut2","SpeedDtBOut1","SpeedDtBOut2C1","SpeedDtBOut1C3","SpeedDtBOut1C4","Focal","Line"):
+            L.append((a+" "+c[5:],W+f"{c}/studies/slAmr/ppv4{a}{tag}AmrN{n}"))
+    for k,d in L:
+        if os.path.isdir(d) and glob.glob(d+"/*_00000/"+F):
+            try: print(f"{clock(d):18s}",end=" "); fn(k,d)
+            except Exception as x: print(k,"error",x)
