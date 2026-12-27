@@ -26,6 +26,7 @@ closestPointTrace/cellPointTraceSampler.C
 closestPointTrace/fluxBalanceTraceSampler.C
 closestPointTrace/traceProjection.C
 closestPointTrace/closestPointTrace.C
+closestPointTrace/movingClosestPointTrace.C
 
 leiaStamp_leiaVelocityExtension.C
 

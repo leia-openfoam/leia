@@ -101,6 +101,9 @@ class fluxBalanceTraceSampler
     boolList corrected_;
     bool inSet_, haveCorrection_;
 
+    //- Replaces the registered level set if it is set
+    const volScalarField* psiPtr_;
+
     //- Fill the three lists (collective)
     void cutCells();
 
@@ -112,6 +115,8 @@ public:
     fluxBalanceTraceSampler(const fvMesh& mesh, const dictionary& dict);
 
     virtual ~fluxBalanceTraceSampler() = default;
+
+    virtual void setLevelSet(const volScalarField* psi) { psiPtr_ = psi; }
 
     virtual void beginSet() { inSet_ = true; haveCorrection_ = false; }
     virtual void endSet() { inSet_ = false; haveCorrection_ = false; }

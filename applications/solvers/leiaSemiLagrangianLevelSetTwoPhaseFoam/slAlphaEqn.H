@@ -156,6 +156,7 @@
             // momentum+pressure solve left at u^{n+1,(k-1)} -- so the kernel's
             // documented (u^{n+1}, u^n) slots are finally both genuine: NO
             // extrapolation, arrival-centred foot with the actual iterate.
+            slVelExt->newLevelSet(psi);   // the flux and alphaf belong to it
             psi == psiN;
 
             if (Foam::getEnv("SL_FREEZE_INTERFACE").empty())

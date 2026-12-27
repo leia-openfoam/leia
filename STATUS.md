@@ -15537,6 +15537,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      item 99, the translating droplet. The Eulerian solver (`sdplsRdivDroplet2D`, first case) against the tree of commit 34e1fd76, which closes the open point of item 99.
      PASS: CSV equal at tolerance 0, all fields equal in their bytes, no stop by the new check.
    - PREDICTION (DERIVED): adapted 20 to 30 % less wall clock; uniform 0 to 2 % (it has one level and no transfer). FALSIFIED below 12 % on the adapted mesh.
+   - RESULT: PASS (MEASURED 2026-12-27, tree `leia-eff2` at af249399 against `leia-eff` at 36924d52, jobs 59915073 to 59915077, one node per pair): every CSV equal at tolerance 0, every field file
+     equal in its bytes (496 files adapted, 288 uniform). No stop by the new check.
+     | case, N = 80, 16 ranks | before | after | |
+     |---|---|---|---|
+     | oscillating, adapted, small step, 3 outer (201 steps) | 125 s | 91 s | -27 % |
+     | oscillating, adapted, step of Basilisk, 2 outer (201 steps) | 125 s | 95 s | -24 % |
+     | translating, adapted (101 steps) | 126 s | 89 s | -29 % |
+     | oscillating, uniform (201 steps) | 173 s | 170 s | -2 % |
+     Eulerian two-phase solver, 1667 steps, 8 ranks, tree of 34e1fd76 against this change: `leiaLevelSetFoam.csv`, `capillaryFluxResidual.csv` and 120 field files equal. This closes the open point
+     of item 99. (The gate script looked for a CSV with the name of the solver, which this solver does not write; the comparison was made by hand on the files of the same runs.)
+     With item 99: adapted 161 to 91 s (-43 %), uniform 247 to 170 s (-31 %), with the same bits.
 
 103. **The linear solver of the pressure: PRE-REGISTERED** (2026-12-27; from item 101; `workflow/scripts/pressure_solver_arms.sbatch`, no change of the code).
    - Arms on copies of `ppv4ProfDtBOut2Osc10{Uni,Amr}N80` (201 steps, 16 ranks, one node per mesh, same tolerance 1e-9 and relTol): `gamgDIC` (now), `gamgDICGaussSeidel`,
@@ -15544,3 +15555,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PREDICTION: `pcgGAMG` needs at most 45 iterations per step on the uniform mesh (now 76) and 10 to 15 % less wall clock there, 0 to 6 % on the adapted mesh.
    - PASS: less wall clock on both meshes (more than 5 % on the uniform one, the noise of one sample), and every metric of the CSV within 1e-3 relative at every step where it is above
      the solver tolerance; the others are listed. FALSIFIED if the iterations do not fall or the wall clock does not.
+   - RESULT: FAIL, NOT ADOPTED (MEASURED 2026-12-27, jobs 59915128, 59915129). `pcgGAMG` against `gamgDIC`: uniform 47.3 iterations per step (now 76.3; predicted 45 at most), 158 s against 170 s (-7 %);
+     adapted 35.8 against 47.4, 124 s against 125 s (no gain). `gamgDICGaussSeidel` is slower (190 s, 129 s). 14 and 15 columns differ by more than 1e-3; these are quantities at the level of the solver
+     tolerance (mass residuals, divergence in the band, centroid 1e-10, phase of a mode of size 1e-11). The largest velocity, the kinetic energy and the volume error at the end agree to 1e-5.
+     An iteration of the preconditioned solver costs about as much as the V-cycle that it saves.
+
+104. **The velocity extension is first order in time: DERIVED, and the repair is PRE-REGISTERED** (2026-12-27; from the volume error of the rising bubble, item 90).
+   - DERIVATION. `closestPointTrace` samples both velocities at the closest point p of psi^n. The point that arrives at the interface at t^{n+1} thus takes u^{n+1} at the distance dt u_n behind it (u_n = u.n):
+     u^{n+1}(p) = u^{n+1} - dt u_n du/dn. In the foot x_d = x - dt u^{n+1} + dt^2/2 ((u^{n+1} - u^n)/dt + u.grad u) the first term gives + dt^2 u_n du/dn; the difference quotient at the fixed p
+     and the gradient of the extended velocity, which is zero along n, miss dt^2/2 u_n du/dn. Sum: the interface moves by - dt^2/2 u_n du_n/dn too far in every step. Volume:
+     dV/dt = -dt/2 oint u_n du_n/dn dS. It is zero for a translation. For the steady strain of item 97: -0.4906 1/s dt over 0.4 s.
+   - FROM THE SECOND OUTER ITERATION with the sampler `fluxBalance`: the flux and the face fractions belong to t^{n+1} and the planes to psi^n, so the correction contains the missing part, but the
+     sampler adds it to the old velocity too. The same error then has the opposite sign.
+   - EVIDENCE BEFORE ANY NEW RUN (MEASURED, not a test: it was read before this text). Oscillating droplet, N = 60, relative volume change at 25 ms: one outer iteration -1.08e-4 at 10.9 us and -3.44e-4 at
+     46.8 us; two -3.4e-5 and +3.3e-6: the slope has the other sign and is 6 times smaller. Strain at N = 60, 80, 104, 136, focal arm: -2.2e-3, -1.4e-3, -1.3e-3, -0.95e-3; derived -2.5e-3, -1.8e-3,
+     -1.4e-3, -1.1e-3 (the measured values contain the mesh error).
+   - REPAIR: `VELOCITY_EXTENSION movingClosestPointTrace` (new class, NOT the default). Old slot: u^n at p, from the first outer iteration of the step. New slot: the new velocity at p + dt u_n n, with
+     the flux balance on the level set of the iteration before (`velocityExtension::newLevelSet`, inert in the base class). No second search.
+   - TEST 1 (kinematic): `config/slAmr/rimStrainDt{54,107,214}{None,Fix,Mov}.yaml`, N = 80, three time steps. TEST 2 (coupled, read only if test 1 passes): `ppv4SpeedDtBOut{1,2}Mov*`.
+     Predictions and what falsifies them are in the headers.

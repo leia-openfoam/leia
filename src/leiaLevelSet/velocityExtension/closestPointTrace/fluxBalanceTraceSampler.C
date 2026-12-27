@@ -60,7 +60,8 @@ Foam::fluxBalanceTraceSampler::fluxBalanceTraceSampler
     levelSetName_(dict.getOrDefault<word>("levelSet", "psi")),
     reach_(dict.getOrDefault<scalar>("reach", 2)),
     inSet_(false),
-    haveCorrection_(false)
+    haveCorrection_(false),
+    psiPtr_(nullptr)
 {}
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
@@ -70,7 +71,8 @@ void Foam::fluxBalanceTraceSampler::cutCells()
     const fvMesh& mesh = mesh_;
     const auto& phi = mesh.lookupObject<surfaceScalarField>(fluxName_);
     const auto& alphaf = mesh.lookupObject<surfaceScalarField>(fractionName_);
-    const auto& psi = mesh.lookupObject<volScalarField>(levelSetName_);
+    const auto& psi =
+        psiPtr_ ? *psiPtr_ : mesh.lookupObject<volScalarField>(levelSetName_);
 
     // N_j and b_j = -sum_f alpha_f phi_f
     vectorField N(mesh.nCells(), Zero);

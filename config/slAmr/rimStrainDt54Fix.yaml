@@ -1,0 +1,63 @@
+# ============================================================================
+# THE TIME ORDER OF THE VELOCITY EXTENSION (2026-12-27, STATUS 11.49 item 104). WRITTEN BY
+# workflow/scripts/make_rim_strain_configs.py -- edit the script, not this file.
+# The steady strain of rimStrain* (u = A0 (2x, -y, -z), A0 = -1 1/s, t = 0 to 0.4 s, R = 1/6, quadratic psi) at N = 80
+# with 54 steps. The volume is constant. ARMS: closestPointTrace.
+# DERIVED: closestPointTrace takes u^{n+1} at the interface of t^n; the volume then drifts by
+#   dV/V = -dt/2 oint (u.n) d(u.n)/dn dS / V, integrated over the ellipsoids to 0.4 s: -0.4906 1/s * dt.
+#   Steps 54, 107, 214 (dt 7.407, 3.738, 1.869 ms): V(54) - V(107) = -1.80e-3, V(107) - V(214) = -9.2e-4.
+# READ-OUT: rim_strain_readout.py, column volume; differences between time steps, so the mesh error cancels.
+# PRE-REGISTERED: O1 closestPointTrace: both differences within 20 % of the derived ones.
+#   O2 movingClosestPointTrace: both below 10 % of them in size. O3 the shape error is not larger than that of
+#   closestPointTrace at any step. FALSIFIED if O1 fails (the derivation is wrong) or O2 fails (the repair is).
+#   WRONG REASON: cells keep the raw velocity. Check: "one of the two points" and "without a point" in the log; the
+#   arm without extension is of second order and has no such drift.
+# ============================================================================
+study_name: rimStrainDt54Fix
+case: oscillatingStrain3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 60
+setfields_args: "-alphaName alpha"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  DYNAMIC_MESH: ['staticMesh']
+  SL_MESH_TRANSFER: ['none']
+  N_CELLS: ['80']
+  END_TIME: ['0.4']
+  BC: ['zeroGradient']
+  END_REFERENCE: ['none']
+  PROFILE: ['quadraticSphere']
+  OSC_STRAIN_DT: ['7.407407407407e-03']
+  OSC_STRAIN_WRITE_STEPS: ['54']
+  PURGE_WRITE: ['0']
+  REPORT_WRITE_ONLY: ['true']
+  OSC_STRAIN_A: ['-1']
+  OSC_STRAIN_OSCILLATION: ['off']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['cellPoint']
+  VE_TRACE_PROJECTION: ['fullVector']
+  VE_TRACE_LOCATOR: ['interfaceCellQuadricFocal']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr

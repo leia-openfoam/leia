@@ -98,6 +98,10 @@ public:
     virtual void beginSet() {}
     virtual void endSet() {}
 
+    //- The level set of the present flux and face fractions, where it is not
+    //  the registered one; nullptr: the registered one. Base: not read.
+    virtual void setLevelSet(const volScalarField* psi) {}
+
     //- Global counts of the last sample: points held by another rank, and
     //  points that no rank holds
     virtual label nRemote() const = 0;

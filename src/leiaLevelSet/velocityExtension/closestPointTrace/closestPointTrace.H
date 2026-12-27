@@ -93,6 +93,8 @@ class closestPointTrace
 :
     public velocityExtension
 {
+protected:
+
     autoPtr<tracePointLocator> locator_;
     autoPtr<tracePointSampler> sampler_;
     autoPtr<traceProjection> projection_;

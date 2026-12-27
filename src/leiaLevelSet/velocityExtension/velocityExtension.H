@@ -157,6 +157,11 @@ public:
             tmp<volVectorField>& tUold
         );
 
+        //- The solver calls this before an outer iteration that advects psi^n
+        //  again: psiNew is the level set of the iteration before, to which
+        //  the present flux and face fractions belong. Base: nothing.
+        virtual void newLevelSet(const volScalarField& psiNew) {}
+
         //- True if the model changes the pair in extendTrace. A solver asks
         //  this to report where the extension enters the transport; it does
         //  not test the name of the model. Base "none": false.

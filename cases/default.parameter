@@ -1410,7 +1410,7 @@ ADDED_MASS_MOMENTUM   true;
 // PRESSURE_FACE_COEFFICIENT: interpolatedCellCoefficient (the form of interFoam) | meanDensity
 // (the form of Basilisk).
 PRESSURE_FACE_COEFFICIENT interpolatedCellCoefficient;
-// VE_TRACE_*: read only when VELOCITY_EXTENSION is closestPointTrace. Layers 1000 = no width
+// VE_TRACE_*: read only when VELOCITY_EXTENSION is closestPointTrace or movingClosestPointTrace. Layers 1000 = no width
 // (every cell with a closest point; MEASURED equal to 10 and 12 layers). Samplers: cellPoint,
 // fluxBalance. Projections: normalSpeed, fullVector.
 // Locators: interfaceCellQuadric, interfaceCellQuadricNewton (item 93: Newton's method, the band ends at

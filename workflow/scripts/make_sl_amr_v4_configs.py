@@ -111,6 +111,18 @@ PASS as in item 98 (all three droplets).
 AMENDED before any solver ran: the first arms had no non-orthogonal corrector; materialize.py refuses that on a refined mesh."""
 
 
+MOV = """STATUS 11.49 item 104: each trace velocity at the interface of its own time (VELOCITY_EXTENSION movingClosestPointTrace) at
+the capillary time step of Basilisk, adapted mesh, one or two outer iterations. Baseline: ppv4SpeedDtB{Out1,Out2}* at the
+same N. One difference: the class of the extension.
+WHY: closestPointTrace takes u^{n+1} at the interface of t^n: a normal error dt^2/2 (u.n) d(u.n)/dn per step, first order in time.
+MEASURED before (oscillating, N = 60, relative volume change at 25 ms): one outer iteration -1.08e-4 at 10.9 us and -3.44e-4 at
+46.8 us; two -3.4e-5 and +3.3e-6.
+PREDICTION: oscillating, one outer iteration, N = 60: the volume change at 25 ms lies within 1.0e-4 of the small-step value
+-3.4e-5 (now 3.1e-4 away); two outer iterations: within 5e-5 of it. Rate and period within 0.25 1/s and 0.2 % of the
+baseline. Stationary: 1e-8 m/s or less. Translating: every error at most 1.1 times the baseline (u.n is constant along n).
+FALSIFIED if the distance of the arm with one outer iteration falls by less than a factor of 2: the drift then has another cause."""
+
+
 def main():
     names = []
     for tag, (case, problem) in CASES.items():
@@ -209,6 +221,15 @@ def main():
             name = f"ppv4SpeedDtB{arm}{tag}AmrN{n}"
             v3.write(name, case, SOLVER, np_, "parallel", axes, CORR, runtime=runtime, setfields="-alphaName alpha.water")
             names.append(name)
+    for tag, n, outer in (("Osc10", 60, 1), ("Osc10", 60, 2), ("Osc10", 80, 1), ("Osc10", 80, 2), ("Stat", 60, 2), ("Trans", 60, 2)):
+        case, problem = CASES[tag]
+        axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=True)
+        axes.update(FINAL)
+        axes.update(arms["DtB"], N_OUTER_CORRECTORS=str(outer), VELOCITY_EXTENSION="movingClosestPointTrace")
+        np_, runtime = SIZE[("Amr", n)]
+        name = f"ppv4SpeedDtBOut{outer}Mov{tag}AmrN{n}"
+        v3.write(name, case, SOLVER, np_, "parallel", axes, MOV, runtime=runtime, setfields="-alphaName alpha.water")
+        names.append(name)
     # STATUS 11.49 item 101: the profile of the candidate setting, about 200 steps of the step of Basilisk.
     for mesh in ("Uni", "Amr"):
         case, problem = CASES["Osc10"]
