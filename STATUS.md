@@ -16091,3 +16091,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | CellHess | 684 | - | DIVERGED at 29 ms |
      Sampler: MY PREDICTION IS FALSIFIED (a factor of 2 or more; measured 1.4 from 30 to 60 ms). The flux balance makes the growth faster but does not cause it. CellHess: AS PREDICTED. NoAddMass: AS PREDICTED. No arm grows
      slower than 30 1/s, so no single part of the final setup causes the instability. The growth is fastest where the curvature is taken from data off the interface, so the curvature remains the first suspect (HYPOTHESIS).
+   - THE 1e-12 m/s OF ITEM 88 IS NOT STABILITY (MEASURED, series of that run: final setup, 0.232 of the common step, binary start, 25 ms). Curvature error on the force faces 2.1e-10, 3.0e-10, 5.7e-10, 1.25e-9, 3.1e-9 1/m at 5, 10, 15, 20, 25 ms:
+     growth 127, 157, 181 1/s in the last three intervals, the rate of the other runs. Largest velocity 1.5e-12, 3.0e-12, 1.7e-11 m/s at 15, 20, 25 ms. The binary start only makes the first error smaller by four orders.
+   - THE SAME START TO 100 ms: PRE-REGISTERED, `config/slAmr/statLongBinUniN80.yaml` (new token `WRITE_FORMAT`, default `ascii`, renders the text of before).
+   - THE MECHANISM, OFFLINE ON THE SAVED FIELDS (MEASURED; a replica of the curvature agrees with the solver, correlation 1.000). (1) The curvature error on the force faces does not follow the displacement of the interface (correlation -0.02); it
+     does positive work on the flow. (2) 93 % (base) and 96 % (Sampler) of this work comes from the part of the change of psi that is not a displacement constant along the normal; this part also holds displacements rougher than the cell size.
+     FALSIFIED on the way: the velocity of the spots is missing in the fluxes (it is in both); the interpolation turns tangential into normal velocity (the scalar normal speed gives the same feedback); the rough part of the velocity changes sign from step to step
+     (correlation of two steps +1.000). VOID: a first test of smoother samplers, a factor 1/h was missing. OPEN: where the part (2) is made.

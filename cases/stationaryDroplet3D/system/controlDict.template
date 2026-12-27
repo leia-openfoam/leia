@@ -43,7 +43,7 @@ writeInterval   @!WRITE_INTERVAL!@;
 
 purgeWrite      @!PURGE_WRITE!@;
 
-writeFormat     ascii;
+writeFormat     @!WRITE_FORMAT!@;
 writePrecision  8;
 writeCompression off;
 

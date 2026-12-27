@@ -359,6 +359,7 @@ PROFILE signedDistance;  // levelSet.profile.type of the 3D droplet templates (2
                          // set PROFILE in their own .parameter keep their value.
 PSI_SURFACE signedDistanceEllipse; // implicitSurface.type for the ellipse/ellipsoid gate cases
 WRITE_INTERVAL 0.02;    // controlDict writeInterval [s] (runTime write control)
+WRITE_FORMAT ascii;      // controlDict writeFormat of stationaryDroplet3D: ascii (8 digits) | binary (the initial psi without rounding)
 WRITE_CONTROL runTime;  // controlDict writeControl of 3Dtranslation (2026-12-01): runTime (the
                         // text the template had) | timeStep (write every step; a diagnostic
                         // of the outflow wall, config/slAmr/wallTransitionDiagnostic3D.yaml)
