@@ -1,0 +1,36 @@
+# RISING BUBBLE, CASE A (3D test case 1 of Adelsberger et al. 2014: no-slip walls, density and viscosity ratio 10,
+# Eo = 10, Re = 35, T = 3), the semi-Lagrangian level-set solver with the FINAL SETUP of STATUS.md 11.49 item 87.
+# The pre-registration (reference data, metrics, thresholds, what could be wrong) is STATUS.md 11.49 item 90.
+# The method tokens below are those of the droplet runs fvOSC5, fvOSC, fvTRF; one setup for every case.
+# Arms made with workflow/scripts/render_study.py --set: MOMENTUM_DIV_SCHEME="linearUpwind gradU" (DIAGNOSTIC of the
+# first-order convection, never the setup), GRAVITY_Y=0 (the bubble at rest).
+study_name: caseA3D
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  N_CELLS: ['64', '128']
+  # the final setup (item 87)
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LOCATOR: ['interfaceCellQuadric']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['fluxBalance']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/risingBubble

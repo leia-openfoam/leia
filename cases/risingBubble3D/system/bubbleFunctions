@@ -1,0 +1,95 @@
+// The metrics of the rising bubble, the SAME for the level-set solver and for interFlow (no solver-specific code):
+//   bubbleMeans    <- alpha.gas-weighted volume averages of U (the rise velocity) and of the position (the centroid)
+//   bubbleVolume   <- the volume integral of alpha.gas
+//   bubbleArea     <- area of the iso-surface alpha.gas = 0.5, the definition of the published interFlow data
+//   maxU           <- the largest velocity magnitude
+//   stateOut       <- alpha.gas, U and p_rgh for workflow/scripts/rising_bubble/bubble_metrics.py, the ONE shape metric of all solvers
+functions
+{
+    cellPosition
+    {
+        type            exprField;
+        libs            (fieldFunctionObjects);
+        field           cellPosition;
+        action          new;
+        expression      "pos()";
+        dimensions      [0 1 0 0 0 0 0];
+        autowrite       false;
+        store           true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    none;
+    }
+
+    bubbleMeans
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      all;
+        operation       weightedVolAverage;
+        weightField     alpha.gas;
+        fields          (U cellPosition);
+        writeFields     false;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             false;
+    }
+
+    bubbleVolume
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      all;
+        operation       volIntegrate;
+        fields          (alpha.gas);
+        writeFields     false;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             false;
+    }
+
+    bubbleArea
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects sampling);
+        regionType      sampledSurface;
+        name            bubbleSurface;
+        sampledSurfaceDict
+        {
+            type            isoSurface;
+            isoField        alpha.gas;
+            isoValue        0.5;
+            regularise      diagcell;
+        }
+        operation       areaAverage;
+        writeArea       true;
+        fields          (alpha.gas);
+        surfaceFormat   none;
+        writeFields     false;
+        writeControl    timeStep;
+        writeInterval   10;
+        log             false;
+    }
+
+    maxU
+    {
+        type            fieldMinMax;
+        libs            (fieldFunctionObjects);
+        mode            magnitude;
+        fields          (U);
+        location        true;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             false;
+    }
+
+    stateOut
+    {
+        type            writeObjects;
+        libs            (utilityFunctionObjects);
+        objects         (alpha.gas U p_rgh);
+        writeOption     anyWrite;
+        writeControl    runTime;
+        writeInterval   0.1;
+    }
+}

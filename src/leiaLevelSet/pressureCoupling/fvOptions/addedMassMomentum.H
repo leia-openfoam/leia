@@ -30,7 +30,7 @@ Description
     THE DEFECT. The momentum equation uses the density of the auxiliary mass
     equation, ddt(rho) + div(rhoPhi) = 0, so that a uniform velocity is a
     solution of ddt(rho U) + div(rhoPhi U) = 0. The bound of that density
-    (massFlux.boundRho: rho2 <= rho <= rho1) adds the mass
+    (massFlux.boundRho: min(rho1, rho2) <= rho <= max) adds the mass
 
         r = ddt(rho) + div(rhoPhi)          [kg/(m^3 s)]
 

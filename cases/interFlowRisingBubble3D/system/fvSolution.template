@@ -1,0 +1,107 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// The linear solvers are those of the published interFlow runs of this benchmark (L. Gamet), written here in our words.
+
+solvers
+{
+    "alpha.*"
+    {
+        advectionScheme      isoAdvection;
+        reconstructionScheme plicRDF;
+        vof2IsoTol           1e-8;
+        surfCellTol          1e-6;
+        isoFaceTol           1e-6;
+        nAlphaBounds         3;
+        snapTol              1e-12;
+        clip                 true;
+        nAlphaSubCycles      1;
+        nAlphaCorr           2;
+        cAlpha               1;
+        writeVTK             false;
+        writeIsoFaces        false;
+    }
+
+    "pcorr.*"
+    {
+        solver          GAMG;
+        smoother        DIC;
+        tolerance       1e-10;
+        relTol          0;
+    }
+
+    p_rgh
+    {
+        solver          GAMG;
+        smoother        DIC;
+        tolerance       1e-07;
+        relTol          0.001;
+    }
+
+    p_rghFinal
+    {
+        $p_rgh;
+        tolerance       1e-8;
+        relTol          0;
+    }
+
+    "U.*"
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-07;
+        relTol          0;
+    }
+}
+
+// read by leiaSetFields only: the same start volume fraction as the level-set solver
+levelSet
+{
+    profile
+    {
+        type    @!PROFILE!@;
+        limit   0.1;
+    }
+
+    implicitSurface
+    {
+        type    implicitSphere;
+        center  (0 @!BUBBLE_CENTRE_Y!@ 0);
+        radius  @!BUBBLE_RADIUS!@;
+    }
+
+    phaseIndicator
+    {
+        type    detrixheAslam;
+    }
+
+    narrowBand
+    {
+        type    signChange;
+    }
+}
+
+PIMPLE
+{
+    momentumPredictor        yes;
+    nOuterCorrectors         @!IF_OUTER_CORRECTORS!@;
+    nCorrectors              @!IF_CORRECTORS!@;
+    nNonOrthogonalCorrectors 0;
+    pRefCell                 0;
+    pRefValue                0;
+}
+
+// ************************************************************************* //

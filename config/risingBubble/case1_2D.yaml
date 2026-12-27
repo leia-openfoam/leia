@@ -1,0 +1,32 @@
+# RISING BUBBLE IN 2D, test case 1 of Hysing et al. 2009 (slip side walls), the semi-Lagrangian level-set solver with the final
+# setup of STATUS.md 11.49 item 87. NOT TO BE RUN before the gate S3 of item 89 (the final setup in 2D) has passed.
+study_name: case1_2D
+case: risingBubble2D
+mesh: hex
+mode: parallel
+np: 8
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  N_CELLS: ['64', '128']
+  # the final setup (item 87)
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LOCATOR: ['interfaceCellQuadric']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['fluxBalance']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/risingBubble

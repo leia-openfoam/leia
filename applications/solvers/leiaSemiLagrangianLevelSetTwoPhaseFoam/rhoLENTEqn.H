@@ -36,8 +36,11 @@
     {
         scalarField& rhoIn = rho.primitiveFieldRef();
         const scalarField& Vc = mesh.V();
-        const scalar rMin = rho2.value();
-        const scalar rMax = rho1.value();
+        // The lighter phase is either one: rho1 belongs to psi < 0, the inside of a droplet (rho1 > rho2) or of a
+        // bubble (rho1 < rho2). Until 2026-12-27 the bounds were rho2 and rho1 without the order, and a bubble got
+        // min(max(rho, rho2), rho1) = rho1 in EVERY cell (STATUS 11.49 item 90).
+        const scalar rMin = Foam::min(rho1.value(), rho2.value());
+        const scalar rMax = Foam::max(rho1.value(), rho2.value());
         scalar clipVol = 0;
         label nClipped = 0;
         forAll(rhoIn, celli)

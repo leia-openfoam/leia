@@ -1,0 +1,23 @@
+# interFlow (plicRDF, HEIGHT-FUNCTION curvature) on the 2D test case 2 (config/risingBubble/case2_2D.yaml). The numerics are those of the published
+# runs (cases/default.parameter, IF_*); the time step is that of the level-set run. The control arm with OUR momentum schemes:
+# render_study.py --set IF_DDT_SCHEME=backward --set IF_DIV_SCHEME=upwind. Pre-registration: STATUS.md 11.49 item 90.
+study_name: case2_2D_interFlow
+case: interFlowRisingBubble2D
+mesh: hex
+mode: parallel
+np: 8
+solver: interFlow
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  N_CELLS: ['64', '128']
+  PROFILE: ['quadraticSphere']      # leiaSetFields: the start volume fraction of the level-set run
+  # problem data (cases/risingBubble2D.parameter derives them)
+  RHO1: ['1']
+  NU1: ['0.1']
+  SIGMA: ['1.96']
+  CAPILLARY_DT_COEFF: ['2.094006']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/risingBubble

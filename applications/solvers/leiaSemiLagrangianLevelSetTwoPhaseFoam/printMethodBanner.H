@@ -120,7 +120,7 @@
     row("massFlux boundRho",
         (get(mfD, "type", "geometricFaceDensity") == "rhoLENT")
           ? (mfD.getOrDefault<bool>("boundRho", false)
-               ? "true  (rho clipped to [rho2,rho1]; clip is REPORTED)" : "false")
+               ? "true  (rho clipped to [min,max] of the two phases; clip is REPORTED)" : "false")
           : "n/a (no density equation)");
     row("massFlux massResidualDiag",
         mfD.getOrDefault<bool>("massResidualDiagnostic", false) ? "on" : "off");

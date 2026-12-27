@@ -1,0 +1,47 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// The FIRST phase is the inside of psi < 0: the gas of the bubble (RHO1, NU1). nu = mu/rho.
+// The density is ascending here (RHO1 < RHO2), the opposite of the droplet cases.
+
+phases (gas liquid);
+
+gas
+{
+    transportModel  Newtonian;
+    nu              @!NU1!@;
+    rho             @!RHO1!@;
+}
+
+liquid
+{
+    transportModel  Newtonian;
+    nu              @!NU2!@;
+    rho             @!RHO2!@;
+}
+
+sigma           @!SIGMA!@;
+
+// interFlow (TwoPhaseFlow): the gravity model reads constant/g.
+surfaceForces
+{
+    sigma                     @!SIGMA!@;
+    surfaceTensionForceModel  @!STF_MODEL!@;
+    accelerationForceModel    gravity;
+    deltaFunctionModel        alphaCSF;
+}
+
+// ************************************************************************* //

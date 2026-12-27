@@ -1,0 +1,47 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     interFlow;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         @!END_TIME!@;
+
+// FIXED time step with the capillary law of the droplet cases: MAX_DELTA_T = CAPILLARY_DT_COEFF/nRef^1.5,
+// CAPILLARY_DT_COEFF = @!CAPILLARY_DT_COEFF!@ on the box CAPILLARY_REF_LENGTH = @!CAPILLARY_REF_LENGTH!@ (both comments
+// are load-bearing: the renderer derives MAX_DELTA_T only if a template names the two tokens; FIXED_DELTA_T =
+// @!FIXED_DELTA_T!@ overrides it when > 0). cases/risingBubble3D.parameter derives the value.
+deltaT          @!MAX_DELTA_T!@;
+adjustTimeStep  no;
+maxCo           @!MAX_CO!@;      // inert with adjustTimeStep no
+maxAlphaCo      @!MAX_CO!@;      // inert
+maxCapillaryNum 1;               // inert (read by interFlow)
+maxDeltaT       @!MAX_DELTA_T!@; // inert
+
+writeControl    runTime;
+writeInterval   @!WRITE_INTERVAL!@;
+purgeWrite      @!PURGE_WRITE!@;
+writeFormat     binary;
+writePrecision  12;
+writeCompression off;
+timeFormat      general;
+timePrecision   10;
+runTimeModifiable no;
+
+#include "bubbleFunctions"
+
+// ************************************************************************* //

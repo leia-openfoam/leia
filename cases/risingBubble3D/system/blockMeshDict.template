@@ -1,0 +1,87 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// RISING BUBBLE: the box [-0.5, 0.5] x [0, 2] x [-0.5, 0.5] of the 3D version of the Hysing benchmark
+// (Adelsberger et al. 2014; Hysing et al. 2009 in 2D). y is the rise direction. Cubic cells: N_CELLS per
+// unit length, 2 N_CELLS in y.
+
+scale   1;
+
+n_cells   @!N_CELLS_BASE!@;     // = N_CELLS = @!N_CELLS!@ on a uniform mesh
+n_cells_y #eval{ 2*$n_cells };
+domain    @!DOMAIN_LENGTH!@;
+half      #eval{ 0.5*$domain };
+mhalf     #eval{ -0.5*$domain };
+height    #eval{ 2*$domain };
+half_z  $half;
+mhalf_z  #eval{ -1*$half_z };
+
+vertices
+(
+    ($mhalf 0       $mhalf_z)
+    ($half  0       $mhalf_z)
+    ($half  $height $mhalf_z)
+    ($mhalf $height $mhalf_z)
+    ($mhalf 0       $half_z )
+    ($half  0       $half_z )
+    ($half  $height $half_z )
+    ($mhalf $height $half_z )
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) ($n_cells $n_cells_y $n_cells) simpleGrading (1 1 1)
+);
+
+edges ();
+
+boundary
+(
+    left
+    {
+        type wall;
+        faces ( (0 4 7 3) );   // x-min
+    }
+    right
+    {
+        type wall;
+        faces ( (2 6 5 1) );   // x-max
+    }
+    bottom
+    {
+        type wall;
+        faces ( (1 5 4 0) );   // y-min
+    }
+    top
+    {
+        type wall;
+        faces ( (3 7 6 2) );   // y-max
+    }
+    front
+    {
+        type wall;
+        faces ( (4 5 6 7) );   // z-max
+    }
+    back
+    {
+        type wall;
+        faces ( (0 3 2 1) );   // z-min
+    }
+);
+
+mergePatchPairs ();
+
+// ************************************************************************* //

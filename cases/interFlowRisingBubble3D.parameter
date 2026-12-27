@@ -1,0 +1,46 @@
+// interFlow (TwoPhaseFlow) on the case of cases/risingBubble3D.parameter: the same problem data.
+//
+// RISING BUBBLE, 3D: a sphere of light fluid, R = 0.25, starts at rest at height 0.5 in the box 1 x 2 x 1 and rises.
+// Problem data only (dimensionless, consistent units). No method setting.
+//
+// The values below are CASE A = test case 1 of Adelsberger, Esser, Griebel, Gross, Klitz, Ruettgers, "3D incompressible
+// two-phase flow benchmark computations for rising droplets" (WCCM XI, 2014; IGPM report 393), the 3D version of test case 1
+// of Hysing et al. (Int. J. Numer. Meth. Fluids 60, 1259-1288, 2009): all walls no-slip, T = 3. Reference values that are
+// converged in mesh and time step: Turek, Mierka, Baeumler, Ergebnisbericht 580, TU Dortmund, 2017 (Table 2).
+// CASE B = test case 2 (rho 1000:1, mu 100:1, sigma 1.96, T = 3.5) with SLIP side walls, the setup of the published interFlow
+// runs of L. Gamet: config/risingBubble/caseB3D.yaml sets its values as axes.
+// Eo = rho_l g D^2/sigma = 10 (A), 125 (B); Re = rho_l sqrt(g D) D/mu_l = 35 in both.
+//
+// Phase 1 is the INSIDE of psi < 0 = the gas: RHO1, NU1. nu = mu/rho: gas A 1/100 = 0.01, B 0.1/1 = 0.1; liquid 10/1000.
+//
+// CAPILLARY_DT_COEFF: the time-step law of the droplet cases, not a new number: dt = 0.32847 dt_sigma,
+// dt_sigma = sqrt((rho1 + rho2) h^3/(4 pi sigma)) (0.010861 of 0.0330656 there, cases/oscillatingDroplet3D.parameter).
+// A: sqrt(1100/(4 pi 24.5)) 0.32847 = 0.620872; B: sqrt(1001/(4 pi 1.96)) 0.32847 = 2.094006 (box length 1).
+values
+{
+    solver ( interFlow );
+
+    DOMAIN_LENGTH ( 1 );
+    CAPILLARY_REF_LENGTH ( 1 );
+    CAPILLARY_DT_COEFF ( 0.620872 );
+    MAX_CO ( 0.1 );
+
+    N_CELLS ( 64 128 );
+    END_TIME ( 3 );
+    WRITE_INTERVAL ( 0.5 );
+
+    BUBBLE_RADIUS ( 0.25 );
+    BUBBLE_CENTRE_Y ( 0.5 );
+    SIDE_WALLS ( noSlip );
+
+    GRAVITY_Y ( -0.98 );
+    RHO1 ( 100 );
+    NU1 ( 0.01 );
+    RHO2 ( 1000 );
+    NU2 ( 0.01 );
+    SIGMA ( 24.5 );
+
+    // The curvature model of interFlow: heightFunction | RDF | fitParaboloid. The other settings of the REFERENCE SOLVER
+    // (IF_DDT_SCHEME, IF_DIV_SCHEME, IF_OUTER_CORRECTORS, IF_CORRECTORS) are in cases/default.parameter.
+    STF_MODEL ( heightFunction );
+}

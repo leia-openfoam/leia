@@ -1,0 +1,18 @@
+# interFlow (plicRDF, HEIGHT-FUNCTION curvature) on rising bubble CASE A (config/risingBubble/caseA3D.yaml). The numerics are those of the published
+# runs (cases/default.parameter, IF_*); the time step is that of the level-set run. The control arm with OUR momentum schemes:
+# render_study.py --set IF_DDT_SCHEME=backward --set IF_DIV_SCHEME=upwind. Pre-registration: STATUS.md 11.49 item 90.
+study_name: caseA3D_interFlow
+case: interFlowRisingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: interFlow
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  N_CELLS: ['64', '128']
+  PROFILE: ['quadraticSphere']      # leiaSetFields: the start volume fraction of the level-set run
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/risingBubble
