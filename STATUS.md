@@ -14910,3 +14910,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      flux-balance fit works (128 to 504 corrected points), but not every curvature comes from the interface-point Hessian: 116 of 124
      at N = 64, 168 of 196 at N = 100, 352 of 388 at N = 200 (oscillating droplet, R/h = 6.4, 10, 20). In 3D it is 6960 of 6960. The
      fallback is the form that grows with the extension (item 79), so FS1 DOES NOT GO TO THE 2D GATE before the cause is found.
+91. **The droplets of the pre-print, version 4, and a profile of the oscillating droplet: PRE-REGISTERED 2026-12-27** (supervisor: "yes,
+   start the droplet runs and rewrite the droplet part"; "investigate performance bottlenecks with HPCToolkit on the oscillating
+   droplet case and report"). 21 droplet studies and 2 static curvature studies, `config/slAmr/ppv4*.yaml`, written by
+   `workflow/scripts/make_sl_amr_v4_configs.py`: the method of version 3 plus the final setup of item 87, one method for every
+   case. The read-out is in the config headers. NOT KNOWN before: the oscillating droplet with the final setup on an adapted mesh.
+   Runs on Lichtenberg, own clone, after a smoke on 4 ranks. The profile (HPCToolkit 2025.0.1, CPU time sampling) uses the
+   same case at $N$ = 80, uniform and adapted, 16 ranks, about 100 steps; it is a measurement without a prediction, and its time
+   per step is compared with the same binary without the profiler (overhead at most 10 %, else the profile is repeated).

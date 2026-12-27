@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""The study configs of the droplet and curvature tests of the pre-print, version 4 (2026-12-27): the method
+of version 3 (make_sl_amr_v3_configs.py) plus the final setup of STATUS 11.49 item 87. ONE method for every case.
+
+    python3 workflow/scripts/make_sl_amr_v4_configs.py
+
+Writes config/slAmr/ppv4*.yaml. Problem data only vary: case, resolution, amplitude, adapted or uniform mesh.
+The kinematic tests of version 3 keep their configs: the prescribed-velocity solver has no momentum equation, and the
+transport step (fit, foot, walls, mesh transfer) is unchanged by the final setup (byte-identical when it is not selected)."""
+import os
+import make_sl_amr_v3_configs as v3
+
+FINAL = {
+    "CURVATURE_EXTENSION": "cellFootPointEvaluatedFace",
+    "GEOMETRY_FIT": "cubicLatticeHessianConvex",
+    "VELOCITY_EXTENSION": "closestPointTrace",
+    "VE_TRACE_LOCATOR": "interfaceCellQuadric",
+    "VE_TRACE_LAYERS": "1000",
+    "VE_TRACE_SAMPLER": "fluxBalance",
+    "VE_TRACE_PROJECTION": "fullVector",
+    "PRESSURE_FACE_COEFFICIENT": "meanDensity",
+    "ADDED_MASS_MOMENTUM": "true",
+}
+HEAD = """PRE-PRINT, VERSION 4: droplets with the final setup (STATUS 11.49 items 78 to 87, 91), 2026-12-27.
+Supervisor: "yes, start the droplet runs and rewrite the droplet part"; Lamb's droplet is the last case.
+PRE-REGISTERED READ-OUT (before the runs):
+  stationary: PASS at the order of 1e-8 m/s (supervisor, 2026-12-27) on every mesh.
+  translating: velocity error, curvature error, centroid and volume at most the values of version 3 at every
+    rung; the orders of the shape and the volume error are reported.
+  oscillating: decay rate within 1.5 1/s of Lamb's 5.0 at N_f = 80 and 104 for both amplitudes (item 87, uniform
+    N = 80: 4.5 and 5.5); period within 1 %; volume error below version 3 (2.1e-3 to 2.4e-3).
+  adapted against uniform: every metric above 1e-7 within 1 % (version 3: 0.1 %). NOT KNOWN before: the oscillating
+    droplet with the final setup never ran on an adapted mesh. FALSIFIED if the decay rate differs by more than 0.5 1/s.
+How it could pass for a wrong reason: the capillary source of about 1 1/s and the upwind work cancel in part at 5 %
+(item 86); the budget of one run per amplitude is reported with the rate."""
+CASES = {
+    "Stat": ("stationaryDroplet3D", {"PROFILE": "quadraticSphere", "DOMAIN_LENGTH": "0.006", "END_TIME": "0.025",
+                                     "WRITE_INTERVAL": "0.0025"}),
+    "Trans": ("translatingDroplet3D", {"PROFILE": "quadraticSphere", "DROPLET_OFFSET_X": "-1.5e-3", "DOMAIN_LENGTH": "0.006",
+                                       "END_TIME": "0.02", "WRITE_INTERVAL": "0.002", "TRANSLATION_SPEED": "0.05"}),
+    "Osc10": ("oscillatingDroplet3D", {"PROFILE": "quadraticEllipsoid", "DOMAIN_LENGTH": "0.006", "END_TIME": "0.025",
+                                       "WRITE_INTERVAL": "0.0025"}),
+    "Osc05": ("oscillatingDroplet3D", {"PROFILE": "quadraticEllipsoid", "DOMAIN_LENGTH": "0.006", "END_TIME": "0.025",
+                                       "WRITE_INTERVAL": "0.0025", "DROPLET_AXIS_X": "1.05e-3",
+                                       "DROPLET_AXIS_Y": "0.9759001e-3", "DROPLET_AXIS_Z": "0.9759001e-3"}),
+}
+# ranks and minutes: from item 82 (uniform N = 80, 16 ranks: 1.9 h; N = 104: 2206 steps in 2.6 h), with a margin
+SIZE = {("Amr", 60): (16, 360), ("Amr", 80): (16, 720), ("Amr", 104): (32, 900),
+        ("Uni", 60): (16, 360), ("Uni", 80): (32, 720), ("Uni", 104): (48, 1200)}
+SOLVER = "leiaSemiLagrangianLevelSetTwoPhaseFoam"
+
+
+def main():
+    names = []
+    for tag, (case, problem) in CASES.items():
+        for mesh in ("Amr", "Uni"):
+            if tag == "Osc05" and mesh == "Uni":
+                continue                      # the 5 % arm on uniform meshes is measured in items 83, 86, 87
+            for n in (60, 80, 104):
+                axes = v3.ns(FINAL["CURVATURE_EXTENSION"], dict(problem, N_CELLS=str(n)), adapted=(mesh == "Amr"))
+                axes.update(FINAL)
+                np_, runtime = SIZE[(mesh, n)]
+                name = f"ppv4{tag}{mesh}N{n}"
+                v3.write(name, case, SOLVER, np_, "parallel", axes, HEAD, runtime=runtime,
+                         setfields="-alphaName alpha.water")
+                names.append(name)
+    print(" ".join(names))
+
+
+if __name__ == "__main__":
+    main()
