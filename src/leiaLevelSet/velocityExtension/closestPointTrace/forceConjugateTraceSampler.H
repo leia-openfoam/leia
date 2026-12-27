@@ -53,10 +53,14 @@ Description
     U_phi = reconstruct(phi), so N_c . v_c = b_c for the present flux, and a
     uniform stream is exact. THE VALUE AT ANY POINT x is the least-squares
     polynomial of degree 2 in the two tangential coordinates through the v_c
-    within the reach, weights |N_c| (1 - r^2/rho^2)^2. There is no part
+    (tangentialInterfaceFit). There is no part
     outside the fit. Degree 2: the curved interface in a linear velocity field
     is exact to third order. A fit that is not determined falls back to degree
     1 and to the mean, and the log counts these points.
+
+    NEEDS THE CURVATURE TRACE tangentialFit: the force has to act through the
+    same fit. With the sampler alone the droplet at rest grows ten times
+    faster than with fluxBalance (MEASURED, item 117).
 
     The data of the support cells of all ranks are gathered (a surface, not a
     volume), so the result does not depend on the decomposition.
@@ -66,8 +70,8 @@ Description
         {
             type            forceConjugate;
             flux            phi;
-            reach           2;     // cells; the smallest that covers two tangential directions
-            degree          2;     // 0, 1: research only
+            degree          2;
+            reach           3;     // cells (tangentialInterfaceFit)
         }
     The phase fraction is that of the first phase of transportProperties, as in
     the solver.
@@ -81,6 +85,7 @@ SourceFiles
 #define forceConjugateTraceSampler_H
 
 #include "cellPointTraceSampler.H"
+#include "tangentialInterfaceFit.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -92,36 +97,16 @@ class forceConjugateTraceSampler
     public cellPointTraceSampler
 {
     word fluxName_;
-    scalar reach_;
-    label degree_;
-
+    tangentialInterfaceFit fit_;
     bool inSet_, haveSet_;
 
-    //- The support cells of this rank and their conjugate area vectors
+    //- The support cells of this rank and (b_c - N_c . U_phi(x_c)) N_c/|N_c|^2
+    //  of the present flux
     labelList cells_;
-    vectorField N_;
-
-    //- (b_c - N_c . U_phi(x_c)) N_c/|N_c|^2 of the present flux
     vectorField corr_;
 
-    //- The rows of the fit: for every masked cell the support cells (index in
-    //  the gathered list) and their weights in the value
-    labelList rowCell_, rowStart_, rowIndex_;
-    scalarField rowWeight_;
-    label nQuadratic_, nLinear_, nMean_, nNone_;
-
-    void support();
-    void rows
-    (
-        const boolList& mask,
-        const pointField& points,
-        const pointField& x,
-        const vectorField& N
-    );
-
-    //- The values of the support cells of all ranks, in the order of the ranks
-    template<class Type>
-    static Field<Type> gathered(const UList<Type>& mine);
+    //- The masked cells: the targets of the fit
+    labelList maskCells_;
 
 
 public:

@@ -16190,3 +16190,28 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      through these values (reach 2 cells as before). There is no part outside the fit, because the point value alone feeds the growth below 4 cells (item 116).
    - NOT PROVEN: the discrete curvature is not checked for symmetry, and the fit is not exactly the adjoint. The runs decide.
    - RUNS, PRE-REGISTERED: `config/slAmr/fcStatN80.yaml` (100 ms), `fcOsc10N80.yaml` with the control `fcOsc10N80Control.yaml`; first `fcStatN80Np{4,32}.yaml` (1 ms, equal results on 4 and 32 ranks). Predictions in the headers.
+   - **RESULT, the sampler alone: FALSIFIED** (MEASURED, N = 80, 32 ranks, jobs 59937422 to 59937426). At rest the largest velocity is 2.2e-6 m/s at 5 ms, 2.2e-4 at 10 ms and 0.59 at 20 ms (`fluxBalance` 4.7e-8, 8.3e-8, 3.6e-7).
+     The oscillating droplet diverged at step 637; its control with `fluxBalance` completed. The derivation left out that the curvature operator gives a positive power only for smooth disturbances.
+   - **LINEAR ANALYSIS OF THE WHOLE LOOP** (`workflow/scripts/resting_droplet_analysis/linear_growth.py`, no solver, no viscosity; force, projection, sampler, curvature as in the code; exact sphere, R = 13.33 h, mean face density).
+     Largest growth rate in 1/s, over all patterns with the mirror symmetries of the mesh (sectors 000, 100, 110, 111):
+
+     | velocity of the interface | curvature of the force | largest growth | l = 2 mode (Lamb 762.5 rad/s) |
+     |---|---|---|---|
+     | `cellPoint` | cell value | 388 | 764.8 |
+     | `fluxBalance` | cell value | 458 | 762.8 |
+     | conjugate speed, fit of degree 2, reach 2 | cell value | 2908 | |
+     | conjugate speed, fit of degree 0, reach 2 | cell value | 4259 | |
+     | conjugate speed, fit of degree 0, reach 2 | transpose of the fit | 40 | 753.1 |
+     | conjugate speed, fit of degree 0, reach 2 | the same fit | 48 | 753.5 |
+     | conjugate speed, fit of degree 2, reach 2 | the same fit | 111 | 764.6 |
+     | **conjugate speed, fit of degree 2, reach 3** | **the same fit** | **13** | **762.5** |
+     | `fluxBalance` | fit of degree 1, reach 2 | 3026 | 749.3 |
+     | `cellPoint` | fit of degree 1, reach 2 | 3078 | 738.7 |
+
+     The analysis agrees with the runs that it did not use: 329 to 348 1/s MEASURED for `fluxBalance` with a tenth of the viscosity (item 116), and the fast growth of the sampler alone. Sector 000 for the reach of the quadratic fit: 47 (2.5 cells), 12 (3), 6 (3.5), 14 (4);
+     the l = 2 frequency 761.3, 762.5, 768.1, 758.5 rad/s. The reach is thus not a tuned number; 3 cells is the smallest whole number with a stable quadratic fit.
+   - DERIVED. With the speeds w on which the force does its work, the areas A, the fit P and the curvature operator K, the force with the plain curvature gives the power w^T A K P w, which has no sign. With the transpose of P on the force side it is
+     (P w)^T A K (P w), which has the sign of K for the smooth speeds P w. The fit P itself in the place of its transpose keeps a constant curvature constant to round-off (the balance of the sphere), and A P is nearly symmetric. One side alone is worse than none.
+   - THE CODE. `tangentialInterfaceFit` (one operator); a new family `curvatureTrace` (`none` default, `tangentialFit`), read by the delivery `cellFootPointEvaluatedFace`; token `CURVATURE_TRACE none`; the sampler `forceConjugate` uses the same operator, its default reach is now 3.
+   - A QUESTION FOR THE SUPERVISOR: the fit along the interface also acts on the curvature. It is a reconstruction with the same operator as the velocity and has no strength to tune, but it removes waves below about 4 cells from the force. The rule "no filtering in the production method" has to be read for it. No default changes.
+   - RUNS, PRE-REGISTERED: `config/slAmr/fctStatN80.yaml`, `fctStatN104.yaml`, `fctStatAmrN80.yaml` (100 ms), `fctOsc10N80.yaml` (control `fcOsc10N80Control.yaml`, also the tolerance-0 check of the inert default), `fctTransN80.yaml`, `fctStatN80Np{4,32}.yaml`.

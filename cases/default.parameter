@@ -1430,6 +1430,9 @@ PRESSURE_FACE_COEFFICIENT interpolatedCellCoefficient;
 // Locators: interfaceCellQuadric, interfaceCellQuadricNewton (item 93: Newton's method, the band ends at
 // the radius of curvature), interfaceCellQuadricFocal (item 95: the band ends at a focal point), offInterfaceCellQuadric, uncutCellQuadric,
 // gradientLine (item 97: the end of the line of grad(psi), no width).
+// CURVATURE_TRACE (item 117): none | tangentialFit. The sampler forceConjugate needs tangentialFit: the force and
+// the interface velocity then use the same fit along the interface. Read by cellFootPointEvaluatedFace only.
+CURVATURE_TRACE       none;
 VE_TRACE_LOCATOR      interfaceCellQuadric;
 VE_TRACE_LAYERS       1000;
 VE_TRACE_SAMPLER      cellPoint;

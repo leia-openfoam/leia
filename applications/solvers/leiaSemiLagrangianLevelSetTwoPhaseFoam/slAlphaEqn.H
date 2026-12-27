@@ -454,7 +454,8 @@
             (
                 mesh, psi, alpha1, kappa,
                 slAdv->reconstruction(),
-                kappaStableFootFace
+                kappaStableFootFace,
+                &curvTrace()
             );
         }
         else if (fittedEllipsoidFaceExtension)

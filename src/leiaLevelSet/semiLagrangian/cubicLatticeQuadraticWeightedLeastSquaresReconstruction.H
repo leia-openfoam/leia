@@ -334,6 +334,20 @@ public:
         const point& p,
         bool& ok
     ) const override;
+
+    virtual point interfacePoint
+    (
+        const label c,
+        const point& p,
+        bool& ok
+    ) const
+    {
+        const point& xc = mesh_.C()[c];
+        vector s(Zero), g(Zero);
+        symmTensor H(Zero);
+        ok = footPoint(c, p - xc, 0.0, s, g, H);
+        return xc + s;
+    }
 };
 
 } // End namespace Foam

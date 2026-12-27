@@ -317,7 +317,8 @@ int main(int argc, char *argv[])
         (
             mesh, psi, alpha1, kappa,
             slAdv->reconstruction(),
-            kappaStableFootFace
+            kappaStableFootFace,
+            &curvTrace()
         );
     }
     else if (fittedEllipsoidFaceExtension)

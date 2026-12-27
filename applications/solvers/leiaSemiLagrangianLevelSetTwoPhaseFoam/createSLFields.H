@@ -291,6 +291,24 @@ const bool footPointEvaluatedFaceExtension =
 // (measured 112x apart at N=256 on the exact-SDF circle, WP8.1 driver split).
 const bool cellFootPointEvaluatedFaceExtension =
     (curvatureExtensionType == "cellFootPointEvaluatedFace");
+// How the curvatures of the support cells enter the force (STATUS 11.49 item 117):
+// curvatureExtension.trace { type none | tangentialFit; }, read by the delivery above only.
+const autoPtr<curvatureTrace> curvTrace
+(
+    curvatureTrace::New
+    (
+        mesh,
+        mesh.solutionDict().subDict("levelSet").subOrEmptyDict("curvatureExtension")
+    )
+);
+Info<< "curvatureTrace: " << curvTrace->type() << endl;
+if (curvTrace->active() && !cellFootPointEvaluatedFaceExtension)
+{
+    FatalErrorInFunction
+        << "curvatureExtension.trace " << curvTrace->type()
+        << " needs curvatureExtension type cellFootPointEvaluatedFace"
+        << exit(FatalError);
+}
 // ORACLE, a diagnostic (fittedEllipsoidCurvature.H, STATUS 11.49 item 54): the exact
 // curvature of the ellipsoid with the second moments of alpha, per support cell.
 const bool fittedEllipsoidFaceExtension =

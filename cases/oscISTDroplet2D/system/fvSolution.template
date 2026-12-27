@@ -297,6 +297,7 @@ levelSet
         // integralSurfaceTension computes curvature geometrically at the psi=0
         // crossings, so no reconstruction/FVM kappa fill is needed.
         type    @!CURVATURE_EXTENSION!@;
+        trace   { type @!CURVATURE_TRACE!@; }
         relax   @!CURVATURE_EXTENSION_RELAX!@;
         estimator                 @!CURVATURE_ESTIMATOR!@;
         geometrySource             @!CURVATURE_GEOMETRY_SOURCE!@;

@@ -52,6 +52,7 @@
 #define stabilizedFootPointFaceCurvature_H
 
 #include "slReconstruction.H"
+#include "curvatureTrace.H"
 #include "syncTools.H"
 
 namespace Foam
@@ -451,7 +452,8 @@ inline void computeCellFootPointEvaluatedFaceCurvature
     const volScalarField& alpha,
     const volScalarField& kappa,
     const slReconstruction& recon,
-    surfaceScalarField& kappaFace
+    surfaceScalarField& kappaFace,
+    const curvatureTrace* trace = nullptr   // nullptr or none: every cell its own value
 )
 {
     const surfaceScalarField snA(fvc::snGrad(alpha));
@@ -490,6 +492,10 @@ inline void computeCellFootPointEvaluatedFaceCurvature
     scalarField& kcIn = kappaCell.primitiveFieldRef();
     const vectorField& CIn = mesh.C().primitiveField();
 
+    const bool traced = (trace && trace->active());
+    boolList has(traced ? mesh.nCells() : 0, false);
+    pointField xi(traced ? CIn : vectorField());
+
     label nSupport = 0, nSet = 0, nFail = 0;
     forAll(kcIn, c)
     {
@@ -500,7 +506,14 @@ inline void computeCellFootPointEvaluatedFaceCurvature
         const scalar kc = recon.curvatureAtFootPoint(c, CIn[c], ok);
         if (ok) { kcIn[c] = kc; ++nSet; }
         else    { ++nFail; }   // keep the cell-centre value
+        if (ok && traced)
+        {
+            bool found = false;
+            xi[c] = recon.interfacePoint(c, CIn[c], found);
+            has[c] = found;
+        }
     }
+    if (traced) { trace->apply(alpha, has, xi, kcIn); }
 
     // Halo swap: the coupled patch fields must carry the neighbouring rank's
     // UPDATED cell values before the interpolation.

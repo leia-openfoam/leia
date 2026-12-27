@@ -548,6 +548,19 @@ public:
             return 0;
         }
 
+        //- The foot point itself: the closest point of p on the zero set of
+        //  the fit of cell c. ok = false: not provided, or no foot.
+        virtual point interfacePoint
+        (
+            const label c,
+            const point& p,
+            bool& ok
+        ) const
+        {
+            ok = false;
+            return p;
+        }
+
         //- Mean curvature of the cell's own fit evaluated AT THE FOOT POINT of
         //  an arbitrary query point p: the closest point of p on the fit's
         //  zero set (same stabilized foot-point algorithm as

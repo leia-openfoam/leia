@@ -393,6 +393,7 @@ levelSet
     curvatureExtension
     {
         type    @!CURVATURE_EXTENSION!@;
+        trace   { type @!CURVATURE_TRACE!@; }
         // Gaussian-curvature term of the parallel-surface inverse (cellCentreInverse
         // only; inert for every other type). yes = the K-aware inverse, the default
         // and byte-identical to every previous run. no forces K == 0, i.e. runs 3D
