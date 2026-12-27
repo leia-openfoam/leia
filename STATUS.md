@@ -14703,3 +14703,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      curvature +1.2, -0.8, -0.85. FALSIFIED as a discretization error that vanishes: the source does not fall with h between R/h = 10
      and 17.3 (caution: one half period; N = 60 is irregular). All other terms converge to their references. The ladder ran with the
      false force of item 85, so it is repeated with the term if hmOSC shows an effect.
+   - RESULT A2 PASSES (MEASURED 2026-12-27, own curvature, adaptive mesh, 600 steps, COMPLETED). Means over the steps 100 to 600; the
+     centroid at step 600; the largest volume error of the window:
+     | arm | maxMagUPrime, m/s | energy, J | curvature error, 1/m | shape | centroid, m | volume |
+     |---|---|---|---|---|---|---|
+     | default | 1.98e-02 | 3.3e-14 | 2.06 | 5.240e-07 | 6.2e-08 | 5.7e-05 |
+     | XH, 10 layers | 3.08e-02 | 2.7e-13 | 4.15 | 5.061e-07 | 1.6e-08 | 5.2e-05 |
+     | default + term | 7.80e-06 | 5.9e-19 | 0.01 | 5.163e-07 | 3.7e-09 | 5.8e-05 |
+     | XH, 10 layers + term | 1.08e-05 | 4.0e-17 | 0.03 | 5.031e-07 | 3.5e-09 | 5.6e-05 |
+     Every limit of 1.2 times the default holds with a wide margin; the volume error is at the level of the default. The curvature error
+     of the translating droplet was a CONSEQUENCE of the false force. THE MEAN DENSITY PASSES THE TRANSLATING DROPLET with the term: the
+     verdicts of the items 76 and 77 against it were caused by the bound of the density.
+   - ARM hyTRMF, PRE-REGISTERED: XH, 10 layers + term, the full 2835 steps (20 ms), 16 ranks, the criterion P3 of item 76.

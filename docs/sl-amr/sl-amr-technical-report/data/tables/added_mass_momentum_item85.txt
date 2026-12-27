@@ -18,3 +18,8 @@ kcNoPred RUN DONE 2026-12-27T03:15:15Z COMPLETED steps=107 age=0 nprocs=8
 kcCorr RUN DONE 2026-12-27T03:17:13Z COMPLETED steps=107 age=0 nprocs=8
 kcRho RUN DONE 2026-12-27T03:24:34Z DIVERGED steps=98 age=0 nprocs=8
 kcDT2 RUN DONE 2026-12-27T03:27:51Z COMPLETED steps=214 age=0 nprocs=8
+# gate A2: translating droplet, own curvature, adaptive mesh, means over the steps 100 to 600
+ve5TRANSb to step 600: maxUp 1.978e-02 E 3.28e-14 kErr 2.06 shape 5.240e-07 centroid 6.16e-08 vol 1.36e-05 largest 5.67e-05
+hyTR to step 600: maxUp 3.085e-02 E 2.71e-13 kErr 4.15 shape 5.061e-07 centroid 1.58e-08 vol 4.38e-05 largest 5.21e-05
+tbM to step 600: maxUp 7.801e-06 E 5.91e-19 kErr 0.01 shape 5.163e-07 centroid 3.70e-09 vol 2.48e-05 largest 5.75e-05
+hyTRM to step 600: maxUp 1.082e-05 E 4.05e-17 kErr 0.03 shape 5.031e-07 centroid 3.54e-09 vol 4.98e-05 largest 5.61e-05
