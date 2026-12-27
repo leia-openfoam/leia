@@ -15194,7 +15194,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - DEFECT FIXED: both focal arms stopped with a floating point exception in `newtonCellQuadricLocator::footOn`. The iteration now stops when
      an iterate has no meaning (gradient below 1e-10 of that of the fit; offset above 1e10 cells or radii of curvature). Test with 4e6
      extreme inputs and the traps on (`docs/sl-amr/analysis/newton_locator_fpe_test.cpp`): 5804 exceptions before, 0 after; no decision and
-     no accepted point changes. That the fix removes the exception of the two runs is not measured yet.
+     no accepted point changes.
+   - THE TWO RUNS REPEATED WITH THE FIX (MEASURED 2026-12-27 by the bubble agent, item 90): both complete to t = 1.5, and their CSVs equal those of the
+     stopped runs in all 94 complete rows. The exception was in `footOn`. Without a limit of the layers the gradient stays in 0.31 to 1.81
+     at t = 1.5 and the interface stays intact, but the volume grows by 4.0 % and the sphericity is 8.2 % above the reference
+     (Basilisk 2.6 %, interFlow 2.1 %, same mesh). 331 of the 415 cells with a gradient outside 0.7 to 1.4 are at the rim. This run is the
+     baseline of test E4 of item 97.
 
 96. **The velocity from the end of the gradient line in place of the closest point: DERIVED, not implemented** (2026-12-27; from the question
    of the supervisor: can the search be a kinematic problem, one particle per cell, with the tracker of the particle library?).
