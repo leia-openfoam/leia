@@ -27,6 +27,7 @@ License
 #include "interpolationCellPoint.H"
 #include "globalIndex.H"
 #include "DynamicList.H"
+#include <cstring>
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -51,30 +52,40 @@ Foam::cellPointTraceSampler::cellPointTraceSampler
 :
     tracePointSampler(mesh, dict),
     nRemote_(0),
-    nNotFound_(0)
+    nNotFound_(0),
+    placed_(false)
 {}
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-void Foam::cellPointTraceSampler::sample
+void Foam::cellPointTraceSampler::place
 (
-    const volVectorField& U,
     const boolList& mask,
-    const pointField& points,
-    vectorField& values,
-    boolList& found
+    const pointField& points
 )
 {
     const fvMesh& mesh = mesh_;
     const vectorField& C = mesh.C().primitiveField();
-    values.setSize(mesh.nCells());
-    found.setSize(mesh.nCells());
-    found = false;
 
-    const interpolationCellPoint<vector> Uint(U);
+    auto sameBits = [](const auto& a, const auto& b)
+    {
+        return
+            a.size() == b.size()
+         && (
+                a.empty()
+             || !std::memcmp(a.cdata_bytes(), b.cdata_bytes(), a.size_bytes())
+            );
+    };
+    const bool same =
+        placed_ && sameBits(mask, lastMask_) && sameBits(points, lastPoints_)
+     && sameBits(C, lastCentres_);
+    if (returnReduceAnd(same)) { return; }
+
+    // 1. the points in the cells of this rank
     const labelListList& cc = mesh.cellCells();
-    DynamicList<label> missCell;
+    DynamicList<label> ownCell, missCell;
     DynamicList<point> missPt;
+    ownPlace_.clear();
     forAll(C, c)
     {
         if (!mask[c]) { continue; }
@@ -84,6 +95,7 @@ void Foam::cellPointTraceSampler::sample
         for (label it = 0; it < 64; ++it)
         {
             if (mesh.pointInCell(x, cur, polyMesh::CELL_TETS)) { here = true; break; }
+            // step to the cell-cell neighbour whose centre is closest
             label best = -1;
             scalar dBest = magSqr(x - C[cur]);
             for (const label nb : cc[cur])
@@ -99,37 +111,102 @@ void Foam::cellPointTraceSampler::sample
             cur = mesh.findCell(x, polyMesh::CELL_TETS);
             here = (cur >= 0);
         }
-        if (here) { values[c] = Uint.interpolate(x, cur); found[c] = true; }
+        if (here) { ownCell.append(c); ownPlace_.emplace_back(mesh, x, cur); }
         else { missCell.append(c); missPt.append(x); }
     }
-    // the points that this rank does not hold: every rank looks them up
+    ownCell_.transfer(ownCell);
+
+    // 2. the points that this rank does not hold: every rank looks them up,
+    //    and a rank that holds one tells the rank that asks
+    const label nProcs = UPstream::nProcs();
     const globalIndex gi(missPt.size());
     List<point> allP;
     gi.gather(missPt, allP);
     Pstream::broadcast(allP);
-    List<vector> allV(allP.size(), Zero);
-    labelList allN(allP.size(), Zero);
+    servePlace_.clear();
+    servePlace_.setSize(nProcs);
+    List<DynamicList<label>> held(nProcs);
     forAll(allP, i)
     {
         const label hc = mesh.findCell(allP[i], polyMesh::CELL_TETS);
-        if (hc >= 0) { allV[i] = Uint.interpolate(allP[i], hc); allN[i] = 1; }
+        if (hc < 0) { continue; }
+        const label asks = gi.whichProcID(i);
+        servePlace_[asks].emplace_back(mesh, allP[i], hc);
+        held[asks].append(gi.toLocal(asks, i));
     }
-    Pstream::listCombineReduce(allV, plusEqOp<vector>());
-    Pstream::listCombineReduce(allN, plusEqOp<label>());
-    nRemote_ = 0; nNotFound_ = 0;
-    forAll(missCell, k)
+    labelListList send(nProcs);
+    forAll(send, r) { send[r].transfer(held[r]); }
+    askCell_.clear();
+    Pstream::exchange<labelList, label>(send, askCell_);
+
+    nHolders_.setSize(C.size());
+    nHolders_ = 0;
+    askSize_.setSize(nProcs);
+    forAll(askCell_, r)
     {
-        const label i = gi.localStart() + k;
-        if (allN[i] > 0)
-        {
-            values[missCell[k]] = allV[i]/scalar(allN[i]);
-            found[missCell[k]] = true;
-            ++nRemote_;
-        }
-        else { ++nNotFound_; }
+        askSize_[r] = askCell_[r].size();
+        for (label& k : askCell_[r]) { k = missCell[k]; ++nHolders_[k]; }
+    }
+    nRemote_ = 0; nNotFound_ = 0;
+    for (const label c : missCell)
+    {
+        if (nHolders_[c] > 0) { ++nRemote_; } else { ++nNotFound_; }
     }
     reduce(nRemote_, sumOp<label>());
     reduce(nNotFound_, sumOp<label>());
+
+    lastMask_ = mask;
+    lastPoints_ = points;
+    lastCentres_ = C;
+    placed_ = true;
+}
+
+
+void Foam::cellPointTraceSampler::sample
+(
+    const volVectorField& U,
+    const boolList& mask,
+    const pointField& points,
+    vectorField& values,
+    boolList& found
+)
+{
+    values.setSize(mesh_.nCells());
+    found.setSize(mesh_.nCells());
+    found = false;
+
+    place(mask, points);
+
+    const interpolationCellPoint<vector> Uint(U);
+    forAll(ownCell_, i)
+    {
+        values[ownCell_[i]] = Uint.interpolate(ownPlace_[i]);
+        found[ownCell_[i]] = true;
+    }
+
+    // the values for the other ranks, and those from the other ranks
+    const label nProcs = UPstream::nProcs();
+    List<vectorField> send(nProcs), recv(nProcs);
+    forAll(send, r)
+    {
+        const std::vector<cellPointWeight>& places = servePlace_[r];
+        send[r].setSize(label(places.size()));
+        forAll(send[r], i) { send[r][i] = Uint.interpolate(places[i]); }
+    }
+    Pstream::exchange<vectorField, vector>(send, askSize_, recv);
+
+    forAll(askCell_, r)
+    {
+        for (const label c : askCell_[r]) { values[c] = Zero; found[c] = true; }
+    }
+    forAll(askCell_, r)
+    {
+        forAll(askCell_[r], i) { values[askCell_[r][i]] += recv[r][i]; }
+    }
+    forAll(nHolders_, c)
+    {
+        if (nHolders_[c] > 0) { values[c] /= scalar(nHolders_[c]); }
+    }
 }
 
 // ************************************************************************* //

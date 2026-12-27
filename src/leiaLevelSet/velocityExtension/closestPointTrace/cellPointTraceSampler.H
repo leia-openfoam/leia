@@ -37,6 +37,12 @@ Description
     the value (a point on a processor face: the mean of the two equal
     values).
 
+    The place of every point (rank, cell, weights in its tetrahedron) is kept.
+    A call with the same mesh, mask and points, bit for bit on every rank, uses
+    the kept places, and only the ranks that hold a point and the ranks that
+    ask for it exchange the values (STATUS 11.49 item 94). The two time levels
+    and the outer iterations of one step have the same points.
+
     Dictionary:
         type    cellPoint;
 
@@ -49,6 +55,8 @@ SourceFiles
 #define cellPointTraceSampler_H
 
 #include "tracePointSampler.H"
+#include "cellPointWeight.H"
+#include <vector>
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -60,6 +68,28 @@ class cellPointTraceSampler
     public tracePointSampler
 {
     label nRemote_, nNotFound_;
+
+    //- The input of the last search for the places
+    boolList lastMask_;
+    pointField lastPoints_;
+    vectorField lastCentres_;
+    bool placed_;
+
+    //- The points that this rank holds itself: cell of the trace, weights
+    labelList ownCell_;
+    std::vector<cellPointWeight> ownPlace_;
+
+    //- The points of other ranks that this rank holds, per asking rank
+    List<std::vector<cellPointWeight>> servePlace_;
+
+    //- The values that arrive per holding rank: the cells of the trace and
+    //  the number of ranks that hold the point
+    labelListList askCell_;
+    labelList askSize_;
+    labelList nHolders_;
+
+    //- Find the places, unless the input is that of the last search
+    void place(const boolList& mask, const pointField& points);
 
 
 public:
