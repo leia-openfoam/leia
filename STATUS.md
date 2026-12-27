@@ -15021,6 +15021,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      layers the values are 0.003 % and 6 %. A fixed width is therefore NOT universal. The equal results of 10, 12 and 1000 layers
      (item 82) hold for a droplet that moves by one or two cells. The rule without a width (every cell that has a closest point) stays.
      CORRECTION to item 91: the band of 69178 cells is a sphere of about 12 layers outside the interface; 10 layers save about 24 % of the cells.
+   - RESULT (MEASURED 2026-12-27, Lichtenberg, commit e962eb7c with 5dce8d15): PASSES. 201 steps, N = 80, 16 ranks, both solvers on one
+     node: every metrics CSV equal at tolerance 0, all 288 (uniform) and 496 (adapted) fields equal in their bytes, 402 of 603 searches
+     reused. The clock falls from 392 to 300 s (23.5 %, uniform) and from 259 to 212 s (18 %, adapted), inside the predicted ranges.
+     The smoke cases TransAmr and StatUni on 4 ranks are equal at tolerance 0 (the clock: 119 to 91 s and 65 to 48 s).
 
 93. **A cheaper search of the closest points with the same width: PRE-REGISTERED** (2026-12-27; supervisor: "yes, make the sweeps visit only
    the updated cells. Definitely work towards making the search cheaper and keeping the width").
