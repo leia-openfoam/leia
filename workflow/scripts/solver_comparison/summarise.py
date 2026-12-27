@@ -4,7 +4,7 @@
 Usage: summarise.py <runs dir> <out dir>
 Reads metrics.json, wall.txt and the solver log of every run <runs dir>/{m,w,c,k}_<arm>_<case> (m: the first set, w: the wall check, k: the common
 capillary time step, c: R/h = 10,
-x50, x33, x23: interFlow at 0.5, 0.333, 0.232 of the common step (y50 ...: the same at R/h = 10),
+x50, x33, x23: interFlow at 0.5, 0.333, 0.232 of the common step (y50 ...: the same at R/h = 10), l, l23: at rest to 100 ms,
 s1 to s3: timing repeats of a segment without output, o1: the same with snapshots); writes
   solver_comparison_errors.csv   one row per run, the metrics of droplet_metrics.py
   solver_comparison_cost.csv     one row per run: ranks, wall clock, CPU hours, steps, s per step, cell steps
@@ -18,7 +18,7 @@ import csv, glob, json, os, re, sys
 import numpy as np
 runs, out = sys.argv[1:3]
 E, K = [], []
-for d in sorted(glob.glob(os.path.join(runs, "[mwcksoxy]*_*"))):
+for d in sorted(glob.glob(os.path.join(runs, "[mwcksoxyl]*_*"))):
     if not os.path.isfile(os.path.join(d, "wall.txt")):
         continue
     w = dict(re.findall(r"(\w+)=(\S+)", open(os.path.join(d, "wall.txt")).read()))

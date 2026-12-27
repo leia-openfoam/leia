@@ -15057,6 +15057,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      velocity grows over 100 ms and is still below 1e-6 m/s at 25 ms. The 25 ms of this item would hide it. The value of `slf, first set` at rest
      (9e-13 m/s, 25 ms, 0.232 of the step) is therefore NO evidence of stability and stays interim. The 25 ms also limit the statement for the other
      solvers: "bounded" means bounded over 25 ms for `bas`, `ifd` and `ifh`; no longer run exists here.
+   - AT REST TO 100 ms: PRE-REGISTERED (2026-12-27). Items 91 and 116 judge SLLS at rest over 100 ms, so the other solvers get the same horizon. The droplet at rest,
+     h = 75 um, the same image, 8 ranks, a snapshot every 0.1 ms: `bas` and `ifd` at the common step (l_bas_stat, l_ifd_stat), `ifh` at 0.232 of it (l23_ifh_stat).
+     READ-OUT: largest and L2 value of U at 25, 50, 75 and 100 ms, each the mean over the 1 ms before that time, because the values oscillate; the slope of
+     ln(L2) over 50 to 100 ms by least squares. CONTROL: up to 25 ms each run gives the series of the 25 ms run.
+     STABLE if the slope is below 14 1/s (less than a factor 2 in 50 ms) AND the largest L2 over 50 to 100 ms is at most 2 times the largest over 3 to 25 ms. Otherwise UNSTABLE.
+     PREDICTION (HYPOTHESIS): all three are stable. `bas`: slope at or below 0, L2 at 100 ms below 5.2e-5 m/s. `ifd`: level, slope between -5 and 5 1/s, L2 2e-4 to
+     3e-4 m/s. `ifh`: slope below 0, L2 at 100 ms below 3.3e-5 m/s. FALSIFIED for an arm outside its range. For comparison: SLLS grows with 180 1/s (item 116).
    - SLLS AT THE COMMON STEP, TWO ARMS: `slf1` and `slf2`, one and two outer iterations, two pressure correctors, locator `gradientLineExact` (item 109), the
      rest as `slf`. The number of outer iterations is an open decision of the supervisor, so the tables show both. They wait for the commit after the bubble gate.
      DECIDED since (supervisor, item 112): the common step and two outer iterations are the default of SLLS, so `slf2` is the arm of the tables.

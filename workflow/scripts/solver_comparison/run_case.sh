@@ -27,6 +27,7 @@ ARM=$1; CASE=$2; N=$3; L=$4; D=$5; SEG=${6:-0}
 ROOT=$(pwd); SD=$ROOT/workflow/scripts/solver_comparison
 NP=$(echo "$CMP_CORES" | tr ',' '\n' | wc -l)
 TEND=0.025; [ "$CASE" = trans ] && TEND=0.02
+TEND=${CMP_TEND:-$TEND}     # the long runs at rest (l_*): 0.1
 SNAP=${CMP_SNAP:-1e-4}; [ "$SEG" != 0 ] && SNAP=${CMP_SEGSNAP:-0}
 # CMP_DT = capillary (default): the capillary limit of Basilisk's tension.h for every solver,
 #   dt = sqrt(rho_m h^3/(pi sigma)), rho_m = (rho_w + rho_a)/2: 3.0373e-5 s at h = 75 um (supervisor, 2026-12-27).
