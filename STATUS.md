@@ -14801,3 +14801,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      ARMS, PRE-REGISTERED: fvOSC5 and fvOSC (5 and 10 %, 25 ms), fvSTAT (stationary, 1000 steps), fvTRF (translating, 2835 steps, P3).
      READ-OUT: the acceptance table, section 7 of `docs/sl-amr/plan-overdamping.md`. PREDICTION: the oscillating droplets as fb5L and
      fbOSC within 0.5 1/s, with a volume error at most equal.
+   - RESULT OF fb5L, fbOSC (25 ms) AND fb5N104 (10.5 ms), flux balance with the normal speed (MEASURED 2026-12-27, all COMPLETED).
+     | | 5 %, N = 80 | 10 %, N = 80 | 5 %, N = 104 |
+     |---|---|---|---|
+     | rate(1,3), rate(1,6), 1/s | 4.77, 4.58 | 5.73, 5.59 | 4.72 (two peaks) |
+     | capillary work on the face flux per half period, 1/s | -0.33, -1.45, -0.94, -1.35, -1.70 | -1.20, -0.38, -1.47, -0.37, -1.37 | -1.04, -1.37 |
+     | its mean; the mean with the point speed | -1.14; -3.15 | -0.96; -3.10 | -1.20; -2.79 (first) |
+     | dissipation; convective | 5.23; 0.95 | 5.22; 1.75 | 5.26; 0.73 |
+     | period, peaks; crossings | -0.2 %; +0.7 % | +0.1 %; +1.2 % | -; +0.35 % |
+     | largest volume error | 7.1e-5 | 2.8e-4 | 3.2e-5 |
+     AGAINST THE ACCEPTANCE TABLE of the plan: completed, period (peaks), viscous work and volume PASS. THE CAPILLARY WORK FAILS the
+     limit of 1 1/s in EACH half period: it reaches -1.70 and -1.47 (the older limit T3 of 2 1/s passes). THE TOTAL RATE FAILS its
+     limit: 4.6 against 6.4 (5.4 + 0.95) at 5 % and 5.6 against 7.2 at 10 %, 1.8 and 1.6 below. So a source of about 1 1/s remains, a
+     third of the one before, and it does not fall from N = 80 to 104. AT 5 % IT CANCELS THE UPWIND WORK (0.95), so the closeness of the
+     rate to Lamb's 5.0 is in part this cancellation. The lag of the curvature moment (item 83, -0.85 1/s at N = 80 and 104) has the
+     size of the rest (HYPOTHESIS: it is the rest).
+   - fvSTAT (stationary, full vector, 1000 steps COMPLETED): equal to fbSTAT in all printed digits, 5.85e-8 m/s: T5 FAILS.
