@@ -15185,6 +15185,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      496 fields equal in their bytes; the smoke cases on 4 ranks are equal at tolerance 0. The clock falls from 288 to 239 s (17 %, uniform; predicted 6
      to 18 %) and from 202 to 173 s (14 %, adapted). Items 92, 93 A and 94 together, against the solver of item 91 on other nodes of the same
      type: 392 to 239 s (39 %) and 259 to 173 s (33 %), with byte-identical results.
+   - DEFECT OF THIS CHANGE, FOUND AND FIXED (MEASURED 2026-12-27): the translating droplet on 16 ranks hangs in the first step, in 7 of 7 runs of item 98. Stack
+     traces: the ranks with points wait in `polyMesh::tetBasePtIs` (a collective call at its first use), called by `pointInCell`; a rank without a
+     point is already in the gather. The code before this change made the call on every rank, in the constructor of `interpolationCellPoint`.
+     The tests above could not find it: a centred droplet, or 4 ranks, gives every rank a band cell. The rule "include a rank without band
+     cells" (deadlock of 2026-12-01) was known, and I did not apply it. Now every rank makes the call before the search. A result of
+     a run that completed is not affected. GATE of the fix: `ppv4TransAmrN60` (16 ranks, 1841 steps) equal at tolerance 0 to the run of item 91.
 
 95. **The end of the band at the focal points: PRE-REGISTERED as an arm of the rising bubble** (2026-12-27; from the report of the bubble agent: on
    the coarse mesh the bubble fails from t = 0.6, also with sigma = 0, and it has cells without a closest point).
@@ -15250,6 +15256,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - E5, the droplets with the SAME settings: `config/slAmr/ppv4Line{Osc10,Stat,Trans}AmrN60.yaml` (header: prediction). They start after E1 to E3.
    - DECISION RULE: the method has one locator for every case. If E4 and E5 pass, `gradientLine` is proposed as that locator, and the
      droplet ladders of the pre-print are run again with it. If E5 fails, it is not used for the bubble alone.
+   - RESULT E1 (MEASURED 2026-12-27): PASSES. N = 60 and 80, half axes (4.5, 14.9, 14.9) and (6, 9.6, 15) cells at N = 60: every cell has a point; largest error 1.2e-4 h, rms
+     at most 3.5e-5 h; the largest difference of a normal is 2.7e-5; 4 ranks give the serial errors to 8 digits and the same counts. The sum of the points is zero by
+     symmetry, so its criterion of 1e-9 relative has no meaning; the errors replace it.
+   - RESULT E2 (MEASURED 2026-12-27): PASSES. CSV equal at tolerance 0, 16 fields equal in their bytes, 8 ranks.
    - AMENDMENT BEFORE ANY RESULT of E1 to E5 (2026-12-27; supervisor: "Do we need to really worry about |grad psi| ... the method does not
      really care about steepness"; "Losing a few % of volume while being 2% away from rise velocity for a bubble is also OK").
      DERIVED (`docs/sl-amr/analysis/steepness_or_smoothness.py`, one sphere, psi times a factor f, fit of the method, exact input):
@@ -15283,3 +15293,5 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PROFILE: the case of item 91, uniform N = 80, 16 ranks, with items 92 to 94. A measurement without a prediction.
    - RULE: a step of this size was forbidden while the false velocities grew (guide, "No partial solutions"). The final setup removed that
      growth, so the reason for the small step is tested again here. A growth that comes back at Dt2 or DtB closes the route.
+   - NOTE: the six runs with 4 times our step had started when DtB replaced them (configs in commit 4239c984); they are kept as `Dt4` and `Dt4Out2`.
+     The translating runs of the first launch hung (item 94) and are repeated in a new tree.
