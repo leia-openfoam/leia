@@ -27,8 +27,10 @@ values
     CAPILLARY_REF_LENGTH ( 0.0025 );
     END_TIME ( 0.01443375673 );
     MAX_CO ( 0.1 );
-    // The capillary limit of Basilisk, sqrt(rho_m h^3/(pi sigma)), for the fluids above (supervisor, 2026-12-27;
-    // a number, because this case names its density POPINET_RHO). Before: 0.004729265146 = 0.2323 of it.
-    CAPILLARY_DT_COEFF ( 0.020358438 );
+    CAPILLARY_DT_COEFF ( 0.004729265146 );
+    // The step and the three outer iterations from before 2026-12-27 (supervisor): with the capillary step of Basilisk
+    // and two outer iterations the default models diverge, in 3D as in 2D (STATUS 11.49 item 112). The final setup
+    // FS1 is stable there; its studies set both tokens themselves.
+    N_OUTER_CORRECTORS ( 3 );
     SL_RECONSTRUCTION ( uncachedQuadraticWeightedLeastSquares );
 }

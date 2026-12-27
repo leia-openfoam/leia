@@ -88,12 +88,12 @@ twoPhaseCoupling: &twoPhaseCoupling
   # VISCOSITY_FACE_MODEL and VOLUME_CORRECTION are not tokens of the 3D droplet templates.
   # OPEN (2026-09-27): without the entry the solver default is geo_lin, not the 2D best
   # alg_lin; the 3D templates need the token before this gate runs.
-  N_OUTER_CORRECTORS: 2               # default since 2026-12-27
+  N_OUTER_CORRECTORS: 3
   PSI_OUTER_CORRECTORS: "yes"         # 2026-08-28: psi re-advected on every outer corrector
   CAPILLARY_FORCE_CENTRING: endStep   # midpoint is spectrally identical for the linear oscillator
   SURFACE_TENSION_FORCE: reconstructedCurvature
   CURVATURE_INVERSE_GAUSSIAN: "yes"   # K-aware inverse: h^1.95 on the 3D sphere, against h^1.02
-  CAPILLARY_DT_COEFF: capillaryWaveLimit  # sqrt(rho_m h^3/(pi sigma)), the step of Basilisk, since 2026-12-27 (before: 0.2323 of it)
+  CAPILLARY_DT_COEFF: 0.010861        # dt = 0.2323 of the Brackbill limit at every rung
   PSI_FILTER: none                    # no filtering in production
   # PHASE_INDICATOR is written into the droplet templates (detrixheAslam), not a token.
 

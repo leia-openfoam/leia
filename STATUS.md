@@ -15866,12 +15866,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      rendering ("needs RHO1"). Every 3D droplet study with the inherited step failed at its first rule from b53f5269 on. My check had called the function with the tokens by hand. Now
      `transportProperties.template` with `RHO1`, `RHO2`, `SIGMA`; checked with the rule `generate_case` on four studies, the rendered file is equal to the old one.
    - DECISION (supervisor, 2026-12-27: "yes, restore the old time step in the 2D cases"): the 2D droplets, the 2D bubble, the 2D case of Popinet and the 2D method gate have the step and the three outer iterations
-     from before again (`N_OUTER_CORRECTORS` in the case files). The 3D cases keep the new default. The step of 2D is open again when the final setup works in 2D.
+     from before again (`N_OUTER_CORRECTORS` in the case files). The step is open again when the final setup is the default. (The 3D droplets followed, below.)
    - DIAGNOSTIC, PRE-REGISTERED: `config/slAmr/step2DDiag{Dt3,Out2,FS1,Def3D}.yaml` (header): is it the step, the number of outer iterations, the default models, or two dimensions?
    - RESULT OF THE DIAGNOSTIC (MEASURED, stationary droplet, N = 100, 2D, 3 ms): the large step with three outer iterations diverges (2.5 m/s at step 3); the old step with two outer iterations is stable (1e-4 to 6e-4
      m/s); the final setup FS1 at the large step with two outer iterations is stable: 4.7e-3 m/s at step 17, 3.5e-3 at step 64. So the step is the cause, and the stable step depends on the models. `Def3D` failed to
      render (defect above) and was repeated: the default models in 3D (N = 60, uniform mesh) diverge at the large step as well (4.9e-4, 1.4e-2, 4.1e-1 m/s after steps 1 to 3). The cause is the set of default
-     models, not two dimensions. The 3D droplet cases still have the new step with the default models, so a study of them without FS1 diverges. OPEN, decision of the supervisor.
+     models, not two dimensions. The 3D droplet cases still have the new step with the default models, so a study of them without FS1 diverges.
+   - DECISION (supervisor, 2026-12-27: "yes, restore the old time step in the 3D droplet cases too"): the 3D droplet cases (stationary, translating, oscillating, Popinet, with the polyhedral ones) and the 3D method
+     gate have the step and the three outer iterations from before again. A study of the final setup sets both tokens itself. `risingBubble3D` keeps the new step and two outer iterations; it is NOT MEASURED with
+     the default models at this step.
 
 113. **A wall zone for each wall: PRE-REGISTERED** (2026-12-27; supervisor: "yes, build the per-wall zone"; route (a) of 11.47 S6).
    - MEASURED (log of the translating droplet, N = 80): the droplet starts with its edge 0.5 mm from the INFLOW wall. The finest band reaches the zone of that wall only (228 of 3904 zone cells of the base mesh).
@@ -15880,9 +15883,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      wall of the translation (S2) and the walls of the shear flow (S7) were unstable with a level edge; a wall without flow through it had no event (S5). CORRECTION: route (a) and my message to the
      supervisor named the outflow wall only. The inflow wall is included, because S7 does not separate the two.
    - TESTS: `config/slAmr/wallFlow{Translation3D,Shear3D}.yaml` (kinematic, both bands in one study) and `ppv4SpeedDtBOut2ExactFlow*` (coupled). The headers hold the prediction, the criteria and what falsifies.
+   - RESULT SO FAR (MEASURED, commit b53f5269, exact line locator; the shear flow still runs): translating droplet, old zone against the zone for each wall: N = 60 322 -> 184 s, N = 80 998 -> 542 s (16 ranks),
+     N = 104 1613 -> 952 s (32 ranks). Errors at N = 104: L2 of the velocity disturbance 2.813e-6 -> 2.833e-6 m/s, centroid 4.233e-8 -> 4.236e-8 m, volume 1.382e-5 both, shape 3.070e-7 both. The oscillating and the
+     stationary droplet are bit-identical, the kinematic translation through the outflow wall agrees within 1 %. No false sign change in any run.
 
 114. **What is left of the cost of the translating droplet** (2026-12-27; supervisor: "Why does the translating droplet cost so much, is it the wall boundary treatment that has not yet been updated?"). A
    measurement without a prediction: HPCToolkit, `config/slAmr/ppv4ProfDtBOut2FlowTransAmrN80.yaml` (201 steps, wall zone of item 113, present locator), next to the profile of item 111.
+   - RESULT (MEASURED, 201 steps, 16 ranks, 114 s): velocity extension 37 % (closest-point search 25 %, of which 12 % is the wait in one global sum per search, a load imbalance), linear solvers 12 %, curvature 10 %,
+     mesh update, transfer of the fields and flux correction 15 %, transport 4 %. The treatment of the walls is a part of the transport and is not the cost.
 
 115. **A pre-processor for the time step: PRE-REGISTERED** (2026-12-27; supervisor: "we need a pre-processor calculating the time-step with a rule for our method, taking into account stability of the scheme, and the
    capillary time step restriction from Basilisk and we take the larger time step").
@@ -15892,4 +15900,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      step of the case). dt = min(factor sqrt((rho1+rho2) h^3/(2 pi sigma)), 0.5 h/u), h the finest cell that the dynamic refinement can make, u the largest face velocity of the initial field or the expected speed.
      TEST (utility only, three rendered cases): rule `none` changes nothing; factor 1 gives 4.67618e-5 s for the 3D droplets at N = 60, the step of the token `capillaryWaveLimit`; an expected speed of 1.2 m/s makes
      the advective limit bind (0.5 h/u). NOT TESTED: a run of the workflow with the rule switched on.
-   - RESULT AT N = 60 (MEASURED, final setup, two outer iterations): factors 1.5 and 2 complete, the stationary droplet ends at 2.7e-10 and 1.0e-10 m/s; factor 3 diverges for both droplets. The decay rates and N = 80 are open.
+   - RESULT AT N = 60 (MEASURED, final setup, two outer iterations): factors 1.5 and 2 complete, the stationary droplet ends at 2.7e-10 and 1.0e-10 m/s; factor 3 diverges for both droplets.
+     Decay rate (peaks 1 to 6) 7.84, 8.18, 8.46 1/s and wall clock 153, 113, 92 s at factors 1, 1.5, 2 (clean nodes, 16 ranks).
+   - RESULT AT N = 80 (MEASURED): factors 1.5 and 2 complete. Decay rate 6.00, 6.21, 6.41 1/s, volume error 1.2e-4, 1.5e-4, 2.0e-4, wall clock 418, 305, 246 s at factors 1, 1.5, 2. Stationary droplet: largest
+     velocity at 25 ms 3.1e-7, 3.7e-7, 4.1e-7 m/s, L2 7.9e-9, 8.1e-9, 8.5e-9 m/s, wall clock 267, 180, 137 s. The criterion "1e-8 m/s or less" FAILS at N = 80 at every factor, factor 1 included. This is not an
+     effect of the step: with 0.2323 of the limit the velocity is 2.0e-7 m/s, on the uniform mesh 7.4e-7 m/s, and it grows slowly from 4e-8 m/s at 1 ms in all five runs. The cause of this slow growth is OPEN.
+   - VERDICT: stable at twice the limit of Basilisk at N = 60 and 80 in the sense of no divergence; the cost is +0.6 and +0.4 1/s in the decay rate, a time error. The factor in the rule stays 1.

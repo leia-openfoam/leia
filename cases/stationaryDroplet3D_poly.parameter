@@ -58,10 +58,11 @@ values
 
     END_TIME ( 0.1 );
     MAX_CO ( 0.1 );
-    // The step of every two-phase case since 2026-12-27 (supervisor): the capillary limit of Basilisk,
-    // sqrt(rho_m h^3/(pi sigma)), computed from RHO1, RHO2, SIGMA and h (workflow/scripts/materialize.py).
-    // Before: 0.010861 = 0.2323 of it. Measured: STATUS 11.49 items 98, 100, 112.
-    CAPILLARY_DT_COEFF ( capillaryWaveLimit );
+    CAPILLARY_DT_COEFF ( 0.010861 );
+    // The step and the three outer iterations from before 2026-12-27 (supervisor): with the capillary step of Basilisk
+    // and two outer iterations the default models diverge, in 3D as in 2D (STATUS 11.49 item 112). The final setup
+    // FS1 is stable there; its studies set both tokens themselves.
+    N_OUTER_CORRECTORS ( 3 );
     // ---- POLYHEDRAL mesh (mesh: poly -> cfMesh pMesh) ---------------------
     // This file REPLACES stationaryDroplet3D.parameter for mesh: poly studies
     // (workflow/Snakefile PARAM_FILE), so it carries every hex value above plus
