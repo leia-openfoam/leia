@@ -15013,3 +15013,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PREDICTION: every metrics CSV equal at tolerance 0 (without the clock columns), every field of the last time equal in its bytes, 402
      of 603 searches reused. The clock falls by 20 to 25 % (uniform) and by 17 to 22 % (adapted); the upper bounds are the shares of item 91.
    - FALSIFIED if one value differs (the change is then rejected), or if the clock falls by less than 10 % (the profile was then misread).
+   - THE WIDTH OF THE BAND (supervisor: "try to find a universal width that is satisfactory and deterministic"). DERIVED
+     (`docs/sl-amr/analysis/extension_band_width.py`): the curvature reads 3 cell layers. The extended velocity keeps a point at its offset
+     from the interface, so an error at the edge of the band reaches the interface through the interpolation only. This error does not
+     stop at a fixed layer: it moves inward with the path that the interface travels. For a jump of the velocity at the edge, Courant number
+     0.05 and 10 layers, the layers 0 to 3 receive 2 % of the outer error after a path of 5 cells and 20 % after 80 cells. With 16
+     layers the values are 0.003 % and 6 %. A fixed width is therefore NOT universal. The equal results of 10, 12 and 1000 layers
+     (item 82) hold for a droplet that moves by one or two cells. The rule without a width (every cell that has a closest point) stays.
+     CORRECTION to item 91: the band of 69178 cells is a sphere of about 12 layers outside the interface; 10 layers save about 24 % of the cells.
