@@ -49,6 +49,7 @@ slAdvection.C
 meshTransfer/slMeshTransfer.C
 meshTransfer/slQuadraticFitMeshTransfer.C
 meshTransfer/slQuadraticFitSignPreservingMeshTransfer.C
+meshTransfer/slQuadraticFitInteriorExtendedMeshTransfer.C
 meshTransfer/slRefinementBand.C
 meshTransfer/slCoarseningRule.C
 meshTransfer/slDetailCoarseningRule.C

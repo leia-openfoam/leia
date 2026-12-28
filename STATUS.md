@@ -16338,3 +16338,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      and N_0 comes from ONE point; 248 of 561261 pairs of one sheet are left out, with at most 1.2e-3 of the weight at a target. With the normal of the level set as N_0 no pair is left out. The inertness gate FAILS as registered.
    - RESULT, N = 32 (MEASURED): case B gains +10.32 % at t = 3 with `sheet same`, +9.88 % without: FALSIFIED at this mesh. Case A: -0.679 % in both. The wrong points are too light to hide an effect of a third (DERIVED). N = 48 still runs.
    - THE HALF STEP, case B, N = 32 (MEASURED, `mvBubbleBN32HalfDt`): +10.27 % at t = 3 against +9.88 %: the gain is NOT a time error. It is an error of the mesh, of the fit or of the topology of the rim. OPEN.
+   - RESULT, N = 48 (MEASURED): +6.50 % at t = 2.5 with `sheet same`, +6.54 % without: FALSIFIED at both meshes.
+
+121. **The adapted translating droplet grows after 40 ms: the merge of the outflow cells loses the Hessian. PRE-REGISTERED** (2026-12-28).
+   - CORRECTION: item 118 quotes `isTransAmrN60` as steady to 49 ms, and I reported the adapted mesh as repaired. I read the values at 40 ms. At 50 ms the L2 velocity error is 4.3e-5 m/s (`mvTransAmrN60` and `isTransAmrN60`), 141 times the uniform mesh (3.1e-7); N = 80: 6.1e-6. The growth starts at 41 ms.
+   - MEASURED (`workflow/scripts/adapted_velocity_error.py`, `mvTransAmrN80`): all wall cells change to the coarse size at 17.8 ms. The rms error of psi in the two layers at the outflow rises from 5.5e-5 (12 ms) to 1.2e-2 cell sizes (18 ms). It travels upstream as a short wave: 4 to 8 cells from the outflow at 24 ms, 8 to 12 at 30 ms,
+     12 to 20 at 36 ms, the front of the droplet at 40 ms, where the largest velocity error is then found.
+   - DERIVED: the fit of the transfer has no datum beyond the outflow, so it is linear there (the log counts N^2 cells) and its Hessian is zero. A merge corrects the mean of the children by -(h_c^2/8) tr(H); half of the children have H = 0, so the error is (h^2/8)(3/R)/2 = 1.4e-2 h at N = 80. This agrees with the measured 1.2e-2.
+   - REPAIR: transfer `quadraticFitInteriorExtended`: a cell with a linear fit takes the Taylor polynomial of its face neighbours with a quadratic fit. Exact for a quadratic, no parameter, compact. `quadraticFit` is unchanged.
+   - ARMS (new tree `leia-eff17`): `ixTransNp4`, `ixStatAmrN60Bin`, `ixOsc10AmrN60` (must equal the arms mv* at tolerance 0), `ixTransAmrN60/80/104`. Predictions in the headers.
+

@@ -9,7 +9,9 @@ from compare_bubble import TUREK
 print("%-24s %6s | %8s %8s | %8s %8s | %8s %8s | %8s %8s %6s" % ("run", "t_end", "rise 1", "rise 3", "cy 1", "cy 3", "spher 1", "spher 3", "vol max", "vol end", "steps"))
 for a in sys.argv[1:]:
     n, d = a.split("=", 1); s = np.genfromtxt(d + "/series.csv", delimiter=",", names=True); s = np.atleast_1d(s)
-    h = np.array([[float(x) for x in re.sub(r"[()]", " ", l).split()] for l in open(sorted(glob.glob(d + "/postProcessing/bubbleMeans/0/*.dat"))[0]) if not l.startswith("#")])
+    m = sorted(glob.glob(d + "/postProcessing/bubbleMeans/0/*.dat"))
+    h = np.array([[float(x) for x in re.sub(r"[()]", " ", l).split()] for l in open(m[0]) if not l.startswith("#")]) if m else \
+        np.stack([s["t"], s["t"], s["rise"], s["t"], s["t"], s["cy"]], 1)   # Basilisk: the snapshots, every 0.1
     e = []
     for q in ("rise", "cy", "sphericity"):
         for t in (1.0, 3.0):

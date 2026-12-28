@@ -61,12 +61,17 @@ class slQuadraticFitMeshTransfer
 {
     autoPtr<slReconstruction> fit_;
 
-    //- Registered fields that the mesh maps.
+protected:
+
+    //- Registered fields that the mesh maps (a derived class may complete them
+    //  at the end of its store).
     volVectorField grad_;
     volSymmTensorField hess_;
     volVectorField centre_;
     volScalarField level_;
     volScalarField size_;
+
+private:
 
     bool stored_;
 
