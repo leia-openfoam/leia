@@ -1,0 +1,40 @@
+# STATUS 11.49 item 119. DIAGNOSTIC, never the setup (the supervisor keeps Gauss upwind): ONE CHANGE to mvBubbleAN48, the convection scheme of the momentum is linearUpwind.
+# PURPOSE: complete data for a decision. PREDICTION: at rest equal to upwind (level 1e-11 m/s in L2); translating within a factor of 2 in L2, no growth; decay rate at 5 % between 5.2 and 6.2 1/s;
+# bubble: rise-velocity error at t = 3 smaller than with upwind (N = 48: -1.82 %), volume error below 1 %. AGAINST linearUpwind: growth at rest or in translation, or a volume error of the bubble above 1.5 %.
+study_name: mvBubbleAN48DiagLinearUpwind
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  MOMENTUM_DIV_SCHEME: ['linearUpwind gradU']
+  CURVATURE_TRACE: ['tangentialFit']
+  N_CELLS: ['48']
+  # the time step of the pre-processor leiaSetTimeStep (supervisor, 2026-12-27; STATUS 11.49 item 115):
+  # min(capillary limit, 0.5 h/u), u the largest expected face velocity of the case, problem data (item 90)
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['0.76']
+  N_OUTER_CORRECTORS: ['2']
+  # the final setup (item 87)
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
