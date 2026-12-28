@@ -16502,3 +16502,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - OPEN before a default: at rest uniform (runs), translating N = 104 and bubble N = 64 (run), other meshes than cubic cells, the 2D gate. The default does not change; decision of the supervisor.
    - INTERRUPTION (2026-12-28, 06:06): the login nodes of Lichtenberg close ("System is going down"). State of the runs there UNKNOWN: `kzStatUniN80Bin` (at 71 of 100 ms at 05:57), `kzOsc05AmrN136DiagLinearUpwind`, `kzTransAmrN104`, `kzBubbleAN64`. `kzStatAmrN80BinLong` (200 ms) was not confirmed as submitted and runs on the FE host in a new tree with the same code
      (`leia-kz1`, commit a2437346, 16 ranks), with `kzOsc05AmrN60` as the check of the machine (5.44 1/s on Lichtenberg).
+   - THE CLUSTER IS BACK (06:36). The compute jobs were not affected, all runs are COMPLETE:
+     - 5 %, linearUpwind, N = 136: 5.39 1/s (predicted 5.25 to 5.40: MET). Ladder 4.75, 5.02, 5.27, 5.39: the steps fall (0.27, 0.25, 0.12), the last value is 0.15 above the exact 5.24. Whether it settles there is OPEN.
+     - AT REST, uniform, N = 80, 100 ms: windows of 20 ms from 20 to 100 ms: largest 2.2e-10, mean L2 1.1e-11 m/s in every window, equal to the present setup: PASS.
+     - TRANSLATING, N = 104, 50 ms: L2 8.70e-7 (8.54e-7) m/s, shape, volume and pressure jump equal within 1 %, curvature error on the force faces 0.96e-2 (0.78e-2): PASS with the same cost in the curvature.
+     - BUBBLE A, N = 64 (rise 1|3, centre 1|3, sphericity 1|3, volume, %): -1.19|-1.38, -1.29|-1.23, 0.46|0.46, -0.10 (present -1.12|-1.33, -1.20|-1.15, 0.41|0.47, -0.10): PASS.
+     - CHECK OF THE FE HOST: `kzOsc05AmrN60` 5.44 1/s on both machines.
+   - NEXT, PRE-REGISTERED: 10 % at N = 136 with and without the correction.

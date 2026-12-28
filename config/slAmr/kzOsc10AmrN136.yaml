@@ -1,0 +1,70 @@
+# STATUS 11.49 item 132. FOURTH MESH at 10 %, N = 136, with (mv*) and without (kz*) the flux correction. MEASURED at N = 60, 80, 104: kz 6.57, 6.49, 6.29; mv 8.19, 7.40, 6.85 1/s; exact 5.24 (small amplitude).
+# PREDICTION: kz 6.05 to 6.20, mv 6.40 to 6.55 1/s; the difference falls with second order (0.56 at N = 104, 0.33 at N = 136). AGAINST THE CANDIDATE: kz above 6.29 or above mv.
+study_name: kzOsc10AmrN136
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 48
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  CURVATURE_TRACE: ['tangentialFit']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward; ddt(U) backward 0']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  N_CELLS: ['136']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
