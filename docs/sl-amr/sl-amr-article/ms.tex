@@ -2221,7 +2221,9 @@ The decay rate of the oscillating droplet and the rise velocity of the bubble ha
 together, and keep the level-set method, the surface-tension force, the meshes and the time steps. These are separate computations. All other tables of this work use the upwind scheme and the flux correction.
 
 \paragraph{Upwind scheme}
-The upwind scheme for the convective flux is first-order accurate and adds a numerical viscosity proportional to the cell size. We replace it by the second-order accurate linear-upwind scheme. With the flux correction, this
+The upwind scheme for the convective flux is first-order accurate and adds the numerical viscosity $|\v|h/2$. At $N_f = 80$ and the largest velocity of the droplet that oscillates with the amplitude of $5\,\%$, about $\SI{0.036}{m/s}$, this is $1.35$ times the viscosity of
+water. We replace it by the second-order accurate linear-upwind scheme, which extrapolates the velocity of the upwind cell to the face with the central gradient of this cell. On a uniform mesh, this is the face value that Basilisk uses, without the terms proportional to the time step in the
+scheme of \citet{bell1989}. With the flux correction, this
 removes about two thirds of the excess of the decay rate over $\lambda_\mathrm{ref}$ for the amplitude of $10\,\%$ and $44\,\%$ of it for the amplitude of $5\,\%$ (\cref{tab:decay-variants}). For the rising bubble on the finest mesh,
 the error of the rise velocity falls from $-1.12\,\%$ to $0.21\,\%$ at $t = 1$ and from $-1.33\,\%$ to $-0.02\,\%$ at $t = 3$ (\cref{tab:scheme-cases}). The largest volume error rises from $0.10\,\%$ to $0.18\,\%$. The droplet at rest does not change, because its
 convective flux vanishes. For the translating droplet, the $L_2$ velocity error grows by $27\,\%$, and the largest velocity error grows by a factor of $16$ to $\SI{1.1e-4}{m/s}$, which is $0.2\,\%$ of the speed of the stream.
@@ -2237,6 +2239,12 @@ at most $0.13$ percentage points.
 With the linear-upwind scheme and without the flux correction, the decay rates at $N_f = 80$ and $104$ are $5.14$ and $\SI{5.17}{1/s}$ for the amplitude of $10\,\%$, and $5.02$ and $\SI{5.27}{1/s}$ for the amplitude of $5\,\%$, against
 $\lambda_\mathrm{ref} = \SI{5.24}{1/s}$. The two amplitudes differ by at most $\SI{0.12}{1/s}$. The larger excess for the larger amplitude in \cref{tab:droplets} is therefore an effect of the upwind scheme. For the amplitude of $5\,\%$, the rate rises from $4.75$ to $\SI{5.39}{1/s}$ over the four meshes and
 passes $\lambda_\mathrm{ref}$, so that these meshes do not show its limit. We have computed only the oscillating droplet with both changes.
+
+\paragraph{Velocity gradient at the interface}
+The linear-upwind scheme reads the velocity gradient of the upwind cell. The tangential stress is continuous at the interface and the viscosities differ, so that the gradient jumps there. How large is the resulting error of the convected velocity? We evaluate it, without a
+flow solver, for the exact shear flow of water and air along a plane interface at $20\,000$ random angles and positions in square cells. The cells hold the mass-weighted mean of the velocity, and the reference is the mass-weighted mean on the face. The root mean square of the
+error over the faces near the interface, weighted with the density on the face and divided by the product of the velocity gradient of the liquid and $h$, is $1.4$ for the upwind scheme and $7.3$ for the linear-upwind scheme. It falls to $0.6$ with two least-squares gradients, one for each phase, that read only the
+face neighbors with mostly this phase and are weighted with the share of the phase in the mass flux through the face. This test has one linear velocity profile in each phase. It ranks the gradients and does not predict the error of a droplet, and no computation of this work uses the two gradients.
 
 \begin{table}[tb]
   \centering
@@ -2358,7 +2366,7 @@ exact for a quadratic function. The stability statements are numerical evaluatio
 Courant numbers and flow directions, and the droplets run below the evaluated Courant numbers. The
 deformation flow is not in the asymptotic range on the tested meshes.
 
-In future work, we test the linear-upwind scheme together with the coupling without the history of the face flux on all cases, examine bubbles with thin rims at the density ratio of water and air, for which the volume error is still large, develop a coarsening that keeps the fine-scale information
+In future work, we test the linear-upwind scheme together with the coupling without the history of the face flux on all cases, use one velocity gradient for each phase at the interface, examine bubbles with thin rims at the density ratio of water and air, for which the volume error is still large, develop a coarsening that keeps the fine-scale information
 of the level-set function under strain, evaluate the curvature of the wall cells with the tensor
 interpolant, and formulate the wall treatment for general unstructured cells and for a prescribed
 contact angle.
