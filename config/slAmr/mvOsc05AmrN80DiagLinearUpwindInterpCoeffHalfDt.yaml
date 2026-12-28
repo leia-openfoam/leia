@@ -1,0 +1,78 @@
+# STATUS 11.49 item 130. DIAGNOSTIC, never the setup. QUESTION: which part of the coupling makes the damping that is proportional to the time step?
+# MEASURED (item 129, 5 %, N = 80, linearUpwind): 6.09 1/s at the time step of the rule, 5.74 at half of it. S = rate(dt) - rate(dt/2) = 0.35 1/s. DERIVED: BDF2 with the trapezoidal departure point gives a damping of third order in dt, below 0.01 1/s.
+# ONE CHANGE per arm to mvOsc05AmrN80DiagLinearUpwind, each at dt and at dt/2 (HalfDt): NoAddedMass (the source r v^n off) | AlphafTrapezoid (face density at the middle of the step) | InterpCoeff (face coefficient of interFoam) |
+#   StaticTrace (both velocities read at the foot point of the old interface) | Midpoint (force at the middle of the step). Controls: QuarterDt (is the error linear? expected 5.56 +- 0.04), UpwindHalfDt (is S the same with the scheme of the setup?), Amp01HalfDt.
+# READ-OUT: S of the arm. PREDICTION: the part that makes the error has S below 0.10; the others have S between 0.25 and 0.45. Candidate (HYPOTHESIS): the added mass gets the velocity of the OLD time level, r v^n instead of r v^(n+1), an error r dt dv/dt.
+# WRONG REASON FOR A PASS: an arm that changes the rate at both time steps by the same amount changes a spatial error; only S counts.
+study_name: mvOsc05AmrN80DiagLinearUpwindInterpCoeffHalfDt
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 720
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  TIME_STEP_CAPILLARY_FACTOR: ['0.5']
+  CURVATURE_TRACE: ['tangentialFit']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['linearUpwind gradU']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  DROPLET_AXIS_X: ['1.05e-3']
+  DROPLET_AXIS_Y: ['0.9759001e-3']
+  DROPLET_AXIS_Z: ['0.9759001e-3']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['interpolatedCellCoefficient']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

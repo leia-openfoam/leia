@@ -16444,3 +16444,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      0 to 10, 10 to 20 and 20 to 40 ms, and they are 24, 30, 37 % and 42, 55, 56 % of the steps. The error rises by the same 0.1 % per step before and after a change. The map of the pressure and the new face velocities (item 126) are therefore not the likely cause. The level is 2 to 3 orders below Basilisk; the search stops here.
 
 129. **What makes the rest of the excess damping?** (2026-12-28, PRE-REGISTERED in the config headers.) With linearUpwind the droplet at 5 % and N = 80 decays with 6.09 1/s, 0.85 above the exact 5.24. Five arms, one change each: Gauss linear, half the time step, 4 outer iterations, harmonic face viscosity, amplitude 1 %.
+   - RESULT (MEASURED, trees `leia-eff15`, 16 ranks, `ke_peaks_rate.py`; base 6.09 1/s, exact 5.24):
+
+     | arm | rate (1/s) | change of the excess | predicted |
+     |---|---|---|---|
+     | Gauss linear | 5.96 | -15 % | -0.1 to -0.3 1/s: met |
+     | half the time step | 5.74 | -41 % | below 0.01 1/s: FALSIFIED |
+     | 4 outer iterations | 6.09 | 0 | below 0.08: met |
+     | harmonic face viscosity | 6.12 | +4 % | -0.1 to -0.5: FALSIFIED |
+     | amplitude 1 % | 6.44 | +41 % | below 0.05: FALSIFIED |
+
+   - THE TIME STEP IS A CAUSE: the damping has a part proportional to dt (if linear, 5.39 1/s for a vanishing step, 0.15 above the exact value). BDF2 with the trapezoidal departure point cannot make it (DERIVED, third order in dt), and more outer iterations do not change it: it is in the equations of the converged step.
+   - THE EXCESS IS LARGER AT A SMALLER AMPLITUDE (1 %: the interface moves 0.13 h). A comparison at 5 % is therefore not the limit of a small amplitude. OPEN.
+   - This does not contradict the negative line of 2026-12-15 (half the step changes the excess by 6 %): that was the per-cell foot-point curvature with an excess of 17 1/s.
+
+130. **Which part of the coupling makes the damping that is proportional to the time step?** (2026-12-28, PRE-REGISTERED.) Five parts, one change each, at dt and dt/2; read-out S = rate(dt) - rate(dt/2), 0.35 1/s for the base. Candidate (HYPOTHESIS): `addedMassMomentum` gives the added mass the velocity of the old time level, r v^n instead of r v^(n+1).
