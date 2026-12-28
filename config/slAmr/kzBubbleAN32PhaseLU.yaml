@@ -1,0 +1,40 @@
+# STATUS 11.49 item 140. BOTH CHANGES TOGETHER on the cases that lack them: no correction of the predicted flux AND a second-order convection scheme (linearUpwind, or phaseLinearUpwind with one gradient per phase). Predictions and limits in item 140.
+study_name: kzBubbleAN32PhaseLU
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  PHASE_INDICATOR: ['detrixheAslam']
+  MOMENTUM_DIV_SCHEME: ['phaseLinearUpwind gradU alphaf']
+  MOMENTUM_DDT_SCHEME: ['backward; ddt(U) backward 0']
+  CURVATURE_TRACE: ['tangentialFit']
+  N_CELLS: ['32']
+  # the time step of the pre-processor leiaSetTimeStep (supervisor, 2026-12-27; STATUS 11.49 item 115):
+  # min(capillary limit, 0.5 h/u), u the largest expected face velocity of the case, problem data (item 90)
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['0.76']
+  N_OUTER_CORRECTORS: ['2']
+  # the final setup (item 87)
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
