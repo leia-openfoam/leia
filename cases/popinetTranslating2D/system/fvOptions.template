@@ -19,7 +19,7 @@ FoamFile
 // a droplet in a uniform stream of 0.05 m/s gets 0.044 m/s of false velocity.
 addedMassMomentum
 {
-    type            addedMassMomentum;
+    type            @!ADDED_MASS_MOMENTUM_MODEL!@;
     active          @!ADDED_MASS_MOMENTUM!@;
     fields          (U);
     rhoPhi          rhoPhi;

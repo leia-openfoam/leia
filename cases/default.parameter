@@ -1421,6 +1421,9 @@ SL_BLEND_RIM_LAYERS   2;
 // ADDED_MASS_MOMENTUM: the fvOption addedMassMomentum, DEFAULT true since 2026-12-27
 // (supervisor): the mass that the density bound adds gets the velocity of its cell.
 ADDED_MASS_MOMENTUM   true;
+// ADDED_MASS_MOMENTUM_MODEL: addedMassMomentum (the mass gets v^n, the default since 2026-12-27) |
+// addedMassMomentumExtrapolated (v^(n+1) from two levels, second order in dt; STATUS 11.49 item 130).
+ADDED_MASS_MOMENTUM_MODEL addedMassMomentum;
 // PRESSURE_FACE_COEFFICIENT: interpolatedCellCoefficient (the form of interFoam) | meanDensity
 // (the form of Basilisk).
 PRESSURE_FACE_COEFFICIENT interpolatedCellCoefficient;
