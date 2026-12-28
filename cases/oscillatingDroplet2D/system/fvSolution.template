@@ -595,6 +595,7 @@ levelSet
         // config said, so a trace sweep here produced arms that differed in
         // NOTHING -- caught by the 4-rank gate reporting "axes={} -> 1
         // variations" instead of two arms.
+        footPointReach      @!SL_FOOT_POINT_REACH!@;   // stencil (inert) | forceSupport
         traceVelocity       @!SL_TRACE_VELOCITY!@;
         // Which face flux the projectedFlux trace reconstructs (2026-09-26):
         //   physical  : reconstruct(phi); the default, byte-identical to every earlier run.

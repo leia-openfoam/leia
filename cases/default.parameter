@@ -1458,3 +1458,7 @@ PSI_BOUNDARY zeroGradient;
 // most solves do no iteration and the same residual accelerates the droplet in every step (2.5e-7 m/s after 0.1 s).
 P_RGH_MIN_ITER 0;
 P_RGH_TOLERANCE 1e-09; // absolute tolerance of p_rgh in fvSolution of translatingDroplet3D (2026-12-28, STATUS 11.49 item 124): the default is the value that the template had; another value is a diagnostic
+// FOOT_POINT_REACH: the largest distance from the cell centre at which the interface-point curvature accepts its point.
+// stencil (default, inert) = radius of the stencil; forceSupport = at least the farthest vertex of a face neighbour
+// (derived bound of every cell that the force reads). In 2D the first is 1.41 h and too short. STATUS 11.49 item 135.
+SL_FOOT_POINT_REACH stencil;

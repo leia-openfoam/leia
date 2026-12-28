@@ -912,8 +912,16 @@ cubicLatticeQuadraticWeightedLeastSquaresReconstruction
     fpAlphaMax_(slDict_.getOrDefault<scalar>("footPointAlphaMax", 20)),
     fpCycles_(slDict_.getOrDefault<label>("footPointCycles", 10)),
     fpSurfIters_(slDict_.getOrDefault<label>("footPointSurfIters", 20)),
-    offsetBeta_(slDict_.getOrDefault<scalar>("offsetBeta", 0.25))
+    offsetBeta_(slDict_.getOrDefault<scalar>("offsetBeta", 0.25)),
+    fpReach_(slDict_.getOrDefault<word>("footPointReach", "stencil")),
+    reach_()
 {
+    if (fpReach_ != "stencil" && fpReach_ != "forceSupport")
+    {
+        FatalIOErrorInFunction(slDict_)
+            << "footPointReach must be stencil or forceSupport, not "
+            << fpReach_ << exit(FatalIOError);
+    }
     if
     (
         fpTolRel_ <= 0 || fpAlphaMax_ <= 0 || fpCycles_ < 1 || fpSurfIters_ < 1
@@ -964,6 +972,10 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update
 {
     collectStencil(psiOld);
     if (!built_) { build(); }
+    if (fpReach_ == "forceSupport" && reach_.size() != mesh_.nCells())
+    {
+        buildReach();
+    }
 
     // -- the fit of the same data by another object of this mesh
     const auto& cache = cubicLatticeFitCache::New(mesh_);
@@ -1118,6 +1130,66 @@ Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::curvatureOffset
 }
 
 
+void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::buildReach()
+{
+    const labelListList& cellPoints = mesh_.cellPoints();
+    const pointField& points = mesh_.points();
+    const vectorField& C = mesh_.cellCentres();
+    const labelUList& own = mesh_.faceOwner();
+    const labelUList& nei = mesh_.faceNeighbour();
+    const Vector<label>& gD = mesh_.geometricD();
+
+    // The largest distance from x to a vertex of the cell, in the solved
+    // directions
+    const auto farthest = [&](const point& x, const label cell) -> scalar
+    {
+        scalar d2 = 0;
+        for (const label p : cellPoints[cell])
+        {
+            vector d(points[p] - x);
+            for (direction k = 0; k < 3; ++k)
+            {
+                if (gD[k] == -1) { d[k] = 0; }
+            }
+            d2 = max(d2, magSqr(d));
+        }
+        return Foam::sqrt(d2);
+    };
+
+    reach_.setSize(mesh_.nCells());
+    forAll(reach_, c) { reach_[c] = farthest(C[c], c); }
+    forAll(nei, f)
+    {
+        reach_[own[f]] = max(reach_[own[f]], farthest(C[own[f]], nei[f]));
+        reach_[nei[f]] = max(reach_[nei[f]], farthest(C[nei[f]], own[f]));
+    }
+
+    // A coupled face: the other side measures its own cell from the centre of
+    // this cell and sends the distance back.
+    const label nInt = mesh_.nInternalFaces();
+    pointField otherC;
+    syncTools::swapBoundaryCellPositions(mesh_, C, otherC);
+    scalarField dist(mesh_.nBoundaryFaces(), Zero);
+    for (const polyPatch& pp : mesh_.boundaryMesh())
+    {
+        if (!pp.coupled()) { continue; }
+        for (label f = pp.start(); f < pp.start() + pp.size(); ++f)
+        {
+            dist[f - nInt] = farthest(otherC[f - nInt], own[f]);
+        }
+    }
+    syncTools::swapBoundaryFaceList(mesh_, dist);
+    for (const polyPatch& pp : mesh_.boundaryMesh())
+    {
+        if (!pp.coupled()) { continue; }
+        for (label f = pp.start(); f < pp.start() + pp.size(); ++f)
+        {
+            reach_[own[f]] = max(reach_[own[f]], dist[f - nInt]);
+        }
+    }
+}
+
+
 bool Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::footPoint
 (
     const label c,
@@ -1204,8 +1276,11 @@ bool Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::footPoint
         dpi = dpn;
     }
 
-    // Trust region: the fit holds only where the stencil has data.
-    if (!converged || Foam::mag(dpi) > radius) { return false; }
+    // Trust region: the fit holds only where the stencil has data. With
+    // footPointReach forceSupport it also holds in the face neighbours
+    // (header: FOOT POINT REACH).
+    const scalar trust = reach_.size() ? max(radius, reach_[c]) : radius;
+    if (!converged || Foam::mag(dpi) > trust) { return false; }
 
     gFoot = gradG(dpi);
     if (Foam::mag(gFoot) < SMALL) { return false; }

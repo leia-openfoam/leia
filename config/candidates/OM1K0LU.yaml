@@ -19,6 +19,10 @@
 # FALSIFIED if a case diverges, if the false velocity at rest grows, or if the rate is more than 0.5 1/s below Lamb at the
 #   finest rung (then the scheme gives energy to the flow).
 # DECISION RULE: the 3D runs with both changes start only if this candidate passes L1 to L5 against OM1.
+# CORRECTION 2026-12-29, before the second start of the gate: SL_FOOT_POINT_REACH forceSupport. The first start is stopped and
+#   has NO VERDICT: in 2D the interface-point search ended at the stencil radius (1.41 h), 1 of 8 support cells had no point, and
+#   OM1 at rest had 1.7e-3 m/s (3D: 5e-12). The new reach is derived (1.58 h), the same for all OM1 candidates, and changes
+#   nothing on equal cubes in 3D. Limits and predictions stay as registered, except: OM1 at rest below 1e-8 m/s, no growth.
 candidate: OM1K0LU
 line: semiLagrangian
 description: "the one method without the correction of the predicted flux, linearUpwind gradU"
@@ -33,6 +37,7 @@ tokens:
   GEOMETRY_FIT: cubicLatticeHessianConvex
   CURVATURE_EXTENSION: cellFootPointEvaluatedFace
   CURVATURE_TRACE: tangentialFit
+  SL_FOOT_POINT_REACH: forceSupport
   FACE_CURVATURE_SOURCE: registered
   PRESSURE_FACE_COEFFICIENT: meanDensity
   ADDED_MASS_MOMENTUM: "true"

@@ -165,6 +165,23 @@ class cubicLatticeQuadraticWeightedLeastSquaresReconstruction
     label fpSurfIters_;
     scalar offsetBeta_;
 
+    //- FOOT POINT REACH, `semiLagrangian { footPointReach stencil; }`: the
+    //  largest distance from the cell centre at which footPoint accepts a point.
+    //    stencil      (default) the radius of the stencil: 1.41 h on squares,
+    //                 1.73 h on cubes;
+    //    forceSupport at least the largest distance to a vertex of the cell or
+    //                 of a face neighbour. The capillary force reads the
+    //                 curvature of a cell only if the cell or one of its face
+    //                 neighbours holds the interface, so no such cell can have
+    //                 an interface point farther away. 1.58 h on squares, 1.66 h
+    //                 on cubes: on equal cubes the stencil radius is larger and
+    //                 nothing changes. No parameter; any polyhedral mesh; the
+    //                 value does not depend on the decomposition.
+    //  (STATUS 11.49 item 135, 2026-12-29)
+    const word fpReach_;
+    scalarField reach_;
+    void buildReach();
+
     //- Signed offset from the cell centre to the zero set of the fit along
     //  the normal ray: the stable root d = 2 psi/(|g| + sqrt(D)),
     //  D = |g|^2 - 2 psi h_nn, while D >= offsetBeta |g|^2; psi/|g| otherwise.

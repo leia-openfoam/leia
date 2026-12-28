@@ -60,13 +60,13 @@ methodTokens: [NARROW_BAND, VELOCITY_EXTENSION, HL_RADIUS_CELLS, HL_M, HL_BETA, 
                VE_TRACE_LOCATOR, VE_TRACE_LAYERS, VE_TRACE_SAMPLER, VE_TRACE_PROJECTION, PRESSURE_FACE_COEFFICIENT,
                ADDED_MASS_MOMENTUM, GEOMETRY_FIT, PROFILE, CURVATURE_EXTENSION, FACE_CURVATURE_SOURCE,
                # the one method of the 3D droplet and bubble runs (candidates OM1*, 2026-12-28, STATUS 11.49 item 135)
-               CURVATURE_TRACE, SL_FOOT_INTEGRATOR, TIME_STEP_RULE,
+               CURVATURE_TRACE, SL_FOOT_INTEGRATOR, TIME_STEP_RULE, SL_FOOT_POINT_REACH,
                MOMENTUM_DDT_SCHEME, MOMENTUM_DIV_SCHEME, VISCOSITY_FACE_MODEL, N_OUTER_CORRECTORS]
 # Tokens of the droplet arms only (PROFILE: the quadratic profile needs the ellipsoid of the droplets): a
 # candidate that sets them runs the kinematic arms without them, and render_gate_configs.py says so. Remove a token here when the kinematic solver gets it.
 twoPhaseTokens: [VE_TRACE_LOCATOR, VE_TRACE_LAYERS, VE_TRACE_SAMPLER, VE_TRACE_PROJECTION, PRESSURE_FACE_COEFFICIENT,
                  ADDED_MASS_MOMENTUM, GEOMETRY_FIT, PROFILE, CURVATURE_EXTENSION, FACE_CURVATURE_SOURCE,
-                 CURVATURE_TRACE, SL_FOOT_INTEGRATOR, TIME_STEP_RULE,
+                 CURVATURE_TRACE, SL_FOOT_INTEGRATOR, TIME_STEP_RULE, SL_FOOT_POINT_REACH,
                  MOMENTUM_DDT_SCHEME, MOMENTUM_DIV_SCHEME, VISCOSITY_FACE_MODEL, N_OUTER_CORRECTORS]
 # Tokens of the block twoPhaseCoupling below that a candidate may REPLACE (2026-12-28). Without this key a candidate
 # token that an arm sets too is refused. The renderer prints every replacement. The baseline does not change.

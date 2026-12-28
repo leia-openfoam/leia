@@ -564,6 +564,7 @@ levelSet
         // the enclosed volume only when the tracing velocity is solenoidal,
         // which phi is after the pressure correction and the cell-centred
         // velocity is not.
+        footPointReach      @!SL_FOOT_POINT_REACH!@;   // stencil (inert) | forceSupport
         traceVelocity       @!SL_TRACE_VELOCITY!@;
         // Which face flux the projectedFlux trace reconstructs (2026-09-26):
         //   physical  : reconstruct(phi); the default, byte-identical to every earlier run.

@@ -17,6 +17,10 @@
 # PREDICTION: all cases complete. Oscillating: rate 6.4 to 7.6, 5.7 to 6.6, 5.2 to 6.0 1/s at R/h = 10, 14.2, 20 (3D at
 #   10 %: excess 2.95, 2.16, 1.61 1/s at R/h = 10, 13.3, 17.3). At rest: above the 3D level (5e-12 m/s) because of (c).
 # FALSIFIED as a 2D reference if a case does not complete: then no verdict on the two others exists (criterion 1 of the gate).
+# CORRECTION 2026-12-29, before the second start of the gate: SL_FOOT_POINT_REACH forceSupport. The first start is stopped and
+#   has NO VERDICT: in 2D the interface-point search ended at the stencil radius (1.41 h), 1 of 8 support cells had no point, and
+#   OM1 at rest had 1.7e-3 m/s (3D: 5e-12). The new reach is derived (1.58 h), the same for all OM1 candidates, and changes
+#   nothing on equal cubes in 3D. Limits and predictions stay as registered, except: OM1 at rest below 1e-8 m/s, no growth.
 candidate: OM1
 line: semiLagrangian
 description: "the one method of the 3D runs (item 119 and later) as it is, Gauss upwind, with the flux correction"
@@ -31,6 +35,7 @@ tokens:
   GEOMETRY_FIT: cubicLatticeHessianConvex
   CURVATURE_EXTENSION: cellFootPointEvaluatedFace
   CURVATURE_TRACE: tangentialFit
+  SL_FOOT_POINT_REACH: forceSupport
   FACE_CURVATURE_SOURCE: registered
   PRESSURE_FACE_COEFFICIENT: meanDensity
   ADDED_MASS_MOMENTUM: "true"
