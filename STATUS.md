@@ -16563,3 +16563,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      The serial and the parallel numbers agree to 13 digits or better, except the round-off error 2.1e-14.
    - RUNS (`config/slAmr/*PhaseLU.yaml`; prediction and limits in the headers; each differs from its linearUpwind or upwind arm in the scheme only): translating N = 80; bubble A N = 32, 48; oscillating 5 % N = 60, 80 and 10 % N = 80.
    - The default stays Gauss upwind.
+
+137. **The comments of the supervisor on version 4 of the pre-print are in the pre-print** (2026-12-28; 19 highlights, 17 with a text; annotated PDF of the supervisor).
+   - TEXT. The verification starts with the static test. The abstract and the conclusions list the cases in the order of complexity with the positive findings, and the open questions are in the outlook.
+     The velocity of the transport has its established name, velocity extension, with (n . grad) v_ext = 0. Section 8.2 (common fit) is longer, with a figure, the exchange of energy and an algorithm.
+     The speed from the wetted faces (`fluxBalance`) and the column of the code defaults are no longer in the paper. The supervisor lifted the limit of 35 pages for the common fit and the figures.
+   - PROVEN (comment 11, "can we prove this with Lean"): for a velocity along a mesh axis and 0 <= Co <= 1, the interior update of the 26-point fit amplifies no Fourier mode, |G| <= 1. The symbol follows from the fit in exact rational
+     arithmetic (`docs/analysis-amplification-sl/sympy/axis_symbol_bound.py`, PASS), and Lean 4.34.0 with Mathlib checks the bound without `sorry` (`formal/SlTransportProofs/SlTransportProofs/AxisSymbol.lean`).
+     The bound is sharp: |G|^2 - 1 = Co^2 (Co^2 - 1)(1 - cos theta_1)^2 for theta_2 = theta_3 = 0. NOT PROVEN: every other direction, the walls, the common fit.
+   - CORRECTED in the paper: the capillary limit is the smaller one for bubble A too (5.2210e-3 s against 1.03e-2 s at N = 64), so the text that the second limit bounds the Courant number of the bubble was wrong.
+     The Courant number |v| dt/h of the bubble with the reference speed 0.76 is 0.36, 0.29, 0.25 at N = 32, 48, 64 (DERIVED from the rule of item 115).
+   - FIGURES. Droplet at rest against Basilisk and interFlow (`make_sl_amr_rest_figure.py`). Interfaces of the shear flow and the deformation flow (`extract_interface_block.py`, `make_sl_amr_interface_figure.py`, studies `qvShear`, `qvDeformation`):
+     t = 0 and T are computed, T/2 is the exact interface.
+   - OPEN. The computed fields at T/2 were not kept (`purgeWrite`, reconstruction), so a figure at T/2 for each mesh needs new runs. A figure of the bubble needs the fields of `mvBubbleAN64` on Lichtenberg, which was not reachable.

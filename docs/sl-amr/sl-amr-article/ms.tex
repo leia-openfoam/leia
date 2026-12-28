@@ -118,19 +118,20 @@ The level-set method describes the interface of a two-phase flow as the zero lev
 function $\ls$. We propose a semi-Lagrangian transport of $\ls$ for the unstructured finite
 volume method that evaluates, at the departure point of each cell center, a quadratic polynomial
 fitted by weighted least squares to the $26$ point neighbors of the cell. On cubic cells, the fit
-is one fixed matrix. The polynomial reproduces a quadratic $\ls$, and its derivatives at the foot
-point on the interface give the curvature, so that a quadratic level-set function can replace the
-signed distance and we solve no reinitialization equation. At the domain boundary, we transport
+is one fixed matrix. The derivatives of the same polynomial give the curvature of the interface, so that a quadratic level-set
+function can replace the signed distance and we solve no reinitialization equation. At the domain boundary, we transport
 the values of $\ls$ on the boundary faces, edges and corners as additional unknowns. On adapted
-meshes, every cell that the surface-tension force reads stays in a band of the finest cells. The
-translation through an outflow boundary is exact to the precision of the written fields, and the
-shape error in a shear flow through the boundary converges with second order. Coupled with
-the two-phase Navier--Stokes equations in \OF{}, every cell moves with the velocity of the
-interface at its closest point, evaluated at the new time level, and one least-squares fit along the interface supplies both this
-velocity and the curvature in the surface-tension force. All droplets and the rising bubble use the same method with the same
-settings. The parasitic currents of a water droplet at rest in air stay at round-off for \SI{0.2}{s}. The velocity error of a droplet that translates over $2.5$ radii stays below $\SI{e-6}{m/s}$ in the $L_2$ norm, and the decay rate of a droplet that oscillates with an amplitude of $10\,\%$ converges to the viscous theory with first order. A rising bubble
-loses $0.1\,\%$ of its volume on the finest mesh. At the same cell size, the parasitic currents are orders of magnitude
-smaller than those of Basilisk and interFlow, while Basilisk is closer to the decay rate of the oscillating droplet and the rise velocity of the bubble. Both differences come mostly from the upwind scheme for the momentum and the coupling of the face flux. The implementation is available at \url{https://github.com/leia-openfoam/leia}.
+meshes, every cell that the surface-tension force reads stays in a band of the finest cells. For
+the two-phase Navier--Stokes equations in \OF{}, a velocity extension transports $\ls$ with the velocity of the interface, extended as a
+constant along the interface normal, and one least-squares fit along the interface supplies both this
+velocity and the curvature of the force-balanced surface-tension force.
+We verify the method in the order of increasing complexity. The curvature at the face centers is exact for a
+sphere and converges for an ellipsoid with a mean order above two. The translation of a sphere, also through the outflow boundary, is
+exact. The error of a rigid rotation decreases with second order in the time step, and the shape error in a shear flow through the boundary converges with second
+order in space. The coupled tests use the same method with the same settings. A water droplet at rest in air keeps its parasitic currents at round-off for \SI{0.2}{s}, orders of magnitude below those of
+Basilisk and interFlow at the same cell size. The velocity error of a droplet that translates over $2.5$ radii stays below $\SI{e-6}{m/s}$ in the $L_2$ norm,
+and the decay rate of a droplet that oscillates with an amplitude of $10\,\%$ approaches the viscous theory with first order. A rising bubble meets the rise velocity of
+a benchmark within $1.3\,\%$ and keeps its volume within $0.1\,\%$ on the finest mesh. The implementation is available at \url{https://github.com/leia-openfoam/leia}.
 \end{abstract}
 
 \begin{keyword}
@@ -222,8 +223,8 @@ follow from this statement:
   \setlength{\itemsep}{0pt}
   \item[(i)] On a mesh of cubes, the least-squares fit of the polynomial is one fixed
     $9\times 26$ matrix for all interior cells, the \emph{unit-cube operator}. The fit
-    reproduces a quadratic $\ls$, so that the translation of a quadratic $\ls$ is exact up to
-    round-off, and the gradient and the Hessian of the fit give the curvature. For a velocity along a mesh axis and a Courant number of at most one, we prove that the update
+    reproduces a quadratic $\ls$, so that the translation of a quadratic $\ls$ is \emph{exact} at every resolution, also through an
+    outflow boundary with the wall treatment of (ii), and the gradient and the Hessian of the fit give the curvature. For a velocity along a mesh axis and a Courant number of at most one, we prove that the update
     amplifies no Fourier mode in the interior. A numerical evaluation finds no amplified mode for the other sampled velocities, and it
     locates the growth in the cells at the domain boundary.
   \item[(ii)] A wall treatment gives these cells the missing data. The values of $\ls$ on
@@ -252,7 +253,7 @@ In \cref{sec:model} we state the mathematical model, and in \cref{sec:overview} 
 overview of the method. \Cref{sec:transport,sec:walls} detail the transport in the interior
 of the mesh and at the walls, and \cref{sec:geometry} the volume fractions and the
 curvature. \Cref{sec:amr} extends the method to adapted meshes, and \cref{sec:coupling}
-couples it with the Navier--Stokes equations. \Cref{sec:verification} verifies the method, and
+couples it with the Navier--Stokes equations. \Cref{sec:verification} verifies the method in the order of increasing complexity, and
 \cref{sec:conclusions} gives the conclusions and the outlook.
 % Section 2: the mathematical model that the solver solves. Every statement on the solver was
 % checked against applications/solvers/leiaLevelSetTwoPhaseFoam/{UEqn,pEqn}.H (shared by
@@ -438,7 +439,7 @@ set $\dt$ from the Courant number of \OF{}, $(|v_1| + |v_2| + |v_3|)\dt/h$ on a 
 bounds $\Co$ from above.
 
 \paragraph{What does not work}
-Four parts of this update fail with the default of the code. First, a cell at the domain
+A direct implementation of this update fails in four parts. First, a cell at the domain
 boundary has neighbors on one side only. Its data occupy two positions in the wall-normal
 direction and do not determine the second derivative of $\ls$ normal to the wall, and the
 extrapolation to a departure point outside of these data amplifies the error. Second, the fit
@@ -469,34 +470,34 @@ pass through the same operator (\cref{sec:common-fit}).
 The flow solver needs the volume fractions, which we compute from a plane that is fitted to $\ls$
 in every cell at the interface \citep{detrixhe2016}. The coupling with the flow solver uses the
 pressure-velocity algorithm of \OF{} and adds the level-set step, the curvature and a consistent
-mass flux (\cref{sec:coupling}). \Cref{tab:method} summarizes the parts of the method, the
-default of the code and the choice of this work, which every test of \cref{sec:verification}
-uses.
+mass flux (\cref{sec:coupling}). \Cref{tab:method} summarizes the parts of the method. Every test of \cref{sec:verification}
+uses this one configuration.
 
 \begin{table}[tb]
   \centering
-  \caption{The parts of the method: the default of the code and this work. Every test of
-    \cref{sec:verification} uses the column of this work.}
+  \caption{The parts of the method. Every test of
+    \cref{sec:verification} uses this configuration.}
   \label{tab:method}
-  \footnotesize\setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lll}
+  \footnotesize
+  \begin{tabular}{ll}
     \toprule
-    part & default & this work \\
+        part & choice \\
     \midrule
-    level-set function & signed distance & quadratic, \cref{eq:quadratic-sphere,eq:quadratic-ellipsoid} \\
-    fit in the interior & least squares per cell & unit-cube operator, \cref{eq:unit} \\
-    fit at a wall & least squares with boundary data & tensor interpolant, boundary unknowns (\cref{sec:walls}) \\
-    departure point & Gauss gradient of the velocity & least-squares gradient, \cref{eq:lsgrad} \\
-    curvature & parallel-surface correction & foot point, interpolated Hessian (\cref{sec:curvature}) \\
-    velocity (two-phase) & of the cell & velocity extension, \cref{eq:extension} \\
-    velocity and curvature & value per cell & common fit along the interface, \cref{eq:one-fit} \\
-    face density & mean of the inverse & arithmetic mean (\cref{sec:coupling}) \\
-    volume fraction & \citet{detrixhe2016} & \citet{detrixhe2016} \\
-    band of finest cells & --- & stencils of the force, guard, wall zone, \cref{eq:band} \\
-    fit at a level edge & cells of both sizes & data of its own level, \cref{eq:restricted-row} \\
-    new cells & parent value, mean of children & quadratic fit, \cref{eq:transfer} \\
-    time step & --- & prescribed velocity: $\Co \le 0.3$, coupled: \cref{eq:time-step} \\
-    adapted mesh & --- & two levels, $n_k = 1$, $n_g = 5$, coarsening, load balancing \\
+    level-set function & quadratic, \cref{eq:quadratic-sphere,eq:quadratic-ellipsoid} \\
+    fit in the interior & unit-cube operator, \cref{eq:unit} \\
+    fit at a wall & tensor interpolant, boundary unknowns (\cref{sec:walls}) \\
+    departure point & \cref{eq:departure} with the least-squares gradient, \cref{eq:lsgrad} \\
+    velocity of the transport (two-phase) & velocity extension, \cref{eq:extension} \\
+    curvature & at the foot point, interpolated Hessian, \cref{eq:kappa-fit,eq:hessian-foot} \\
+    velocity extension and curvature & common fit along the interface, \cref{eq:one-fit} \\
+    surface-tension force & force-balanced CSF model, \cref{eq:face-force} \\
+    face density & arithmetic mean (\cref{sec:coupling}) \\
+    volume fraction & \citet{detrixhe2016} (\cref{sec:volume-fraction}) \\
+    band of finest cells & stencils of the force, guard, wall zone, \cref{eq:band} \\
+    fit at a level edge & data of its own level, \cref{eq:restricted-row} \\
+    new cells & quadratic fit, \cref{eq:transfer} \\
+    time step & prescribed velocity: $\Co \le 0.3$, coupled: \cref{eq:time-step} \\
+    adapted mesh & two levels, $n_k = 1$, $n_g = 5$, coarsening, load balancing \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1151,10 +1152,7 @@ needs the curvature at the faces, where the pressure gradient is discretized. Ev
 the volume fraction changes evaluates $\kappa_c(\dvec_\Interface)$ at the foot point of its own
 center, and a face interpolates linearly between the values of its two cells. A cell in which
 the Newton iteration does not converge keeps $\kappa_c$. The face curvature is therefore the linear
-interpolation of a cell field. The alternative evaluates, for every face, the fit of each of its two cells at the
-foot point of the face center. A cell then evaluates its quadratic at a different point of its
-zero set for each of its faces, and the curvature of a quadric varies along it, so that the
-face values of one cell differ by the variation of the curvature of its fit.
+interpolation of a cell field.
 
 For a signed distance, the level sets are parallel surfaces of the interface, and a principal
 curvature $k_i$ of the interface becomes $k_i/(1 + d\,k_i)$ at the signed distance $d$.
@@ -1754,8 +1752,10 @@ from $\ls^n$ in the cells and at the boundary points.
 
 \section{Verification}\label{sec:verification}
 
-Each part of the method is verified against an exact solution, from the simplest test to the
-most complex, on meshes of cubes with $N$ cells per unit length, $h = 1/N$. Every test uses the
+Each part of the method is verified in the order of increasing complexity, on meshes of cubes with $N$ cells per unit length, $h = 1/N$: the curvature and
+the volume fraction of a static sphere and a static ellipsoid, a translation, a rotation, a shear flow and a deformation flow with a prescribed
+velocity (\cref{fig:cases}), the same transport on adapted meshes, and the coupled method for a droplet at rest, a translating droplet, an oscillating droplet and a rising bubble.
+The reference is an exact solution, except for the rising bubble, for which it is a benchmark solution. Every test uses the
 configuration of \cref{tab:method}, with a quadratic level-set function and without
 reinitialization, slope limiter or clipping to the range of the stencil values (the wide safety
 cap of \cref{sec:properties} stays active), and only the problem data change between the tests.
@@ -1765,6 +1765,101 @@ $N_f$ of the finest cells per unit length, or per edge of the domain of the drop
 them with the exact solution and with the uniform mesh of the finest cells. All runs use \OF{}
 v2606. The technical report \citep{slamr_tr} names the machine of every run and gives the
 comparison runs, the controls and the provenance of every table.
+
+% Test cases (\cref{sec:verification}). TikZ only, no external data; boxes drawn to scale within a row where it matters.
+\begin{figure}[tb]
+  \centering
+  \colorlet{casea}{blue!65!black}
+  \begin{tikzpicture}[>={Stealth[length=1.5mm,width=1.2mm]}, line cap=round, line join=round, font=\footnotesize,
+      dom/.style={thin}, wall/.style={line width=1.3pt}, itf/.style={semithick, fill=black!10}, end/.style={semithick, densely dashed, fill=black!4},
+      vel/.style={->, casea, line width=0.8pt}, ttl/.style={anchor=north, align=center}]
+    % --- upper row: prescribed interface or velocity
+    \begin{scope}
+      \draw[dom] (0,0) rectangle (3,3);
+      \draw[itf] (0.95,1.9) circle [radius=0.45];
+      \draw[itf] (1.95,1.0) ellipse [x radius=0.63, y radius=0.36];
+      \draw[->, very thin] (0.95,1.9) -- ++(35:0.45); \node at (1.62,2.32) {$R$};
+      \node at (0.95,1.72) {$\Omega^-$};
+      \draw[<->, very thin] (1.32,0.45) -- (2.58,0.45) node[midway, anchor=north, inner sep=1.5pt] {$2a_1$};
+      \node[anchor=north west, inner sep=2pt] at (0,3) {$\v = \mathbf{0}$};
+      \node[ttl] at (1.5,-0.15) {(a) static sphere\\[-1pt]and ellipsoid};
+    \end{scope}
+    \begin{scope}[xshift=3.55cm, yshift=0.55cm]
+      \draw[dom] (0,0) rectangle (3.8,1.9);
+      \begin{scope}\clip (0,0) rectangle (3.8,1.9); \draw[end] (3.8,0.95) circle [radius=0.285]; \end{scope}
+      \draw[itf] (0.95,0.95) circle [radius=0.285];
+      \draw[vel] (1.35,0.95) -- (2.35,0.95) node[midway, anchor=south, inner sep=2pt] {$\v$};
+      \node[anchor=south, rotate=90, inner sep=2pt] at (0,0.95) {inflow};
+      \node[anchor=north, rotate=90, inner sep=2pt] at (3.8,0.95) {outflow};
+      \node[ttl] at (1.9,-0.70) {(b) translation through\\[-1pt]the outflow boundary};
+    \end{scope}
+    \begin{scope}[xshift=8.4cm]
+      \draw[dom] (0,0) rectangle (3,3);
+      \draw[itf] (1.5,2.25) circle [radius=0.45];
+      \fill (1.5,1.5) circle (1.2pt); \node[anchor=north, inner sep=3pt] at (1.5,1.5) {$\boldsymbol{\omega}$};
+      \draw[vel] ($(1.5,1.5)+(-58:0.95)$) arc[start angle=-58, end angle=58, radius=0.95];
+      \draw[vel] ($(1.5,1.5)+(122:0.95)$) arc[start angle=122, end angle=238, radius=0.95];
+      \node[ttl] at (1.5,-0.15) {(c) rigid rotation\\[-1pt]along the walls};
+    \end{scope}
+    \begin{scope}[xshift=12.15cm]
+      \draw[dom] (0,0) rectangle (3,3);
+      % exact streamlines sin(pi x) sin(pi y) = c of the first two components of the shear flow
+      \foreach \c in {0.2,0.45,0.75} {
+        \pgfmathsetmacro{\xa}{asin(\c)/180}
+        \draw[casea!55, very thin] plot[domain=\xa:1-\xa, samples=40] ({3*\x},{3*asin(min(1,\c/sin(180*\x)))/180})
+          plot[domain=\xa:1-\xa, samples=40] ({3*\x},{3-3*asin(min(1,\c/sin(180*\x)))/180});
+      }
+      \draw[itf] (1.05,2.25) circle [radius=0.45];
+      \draw[vel] (2.12,2.5) -- (1.62,2.62);
+      \draw[vel] (0.9,0.48) -- (1.4,0.36);
+      \node[anchor=base] at (1.75,1.42) {$\v_0\cos\frac{\pi t}{T}$};
+      \node[ttl] at (1.5,-0.15) {(d) shear and\\[-1pt]deformation flow};
+    \end{scope}
+    % --- lower row: coupled cases
+    \begin{scope}[yshift=-4.75cm]
+      \draw[wall] (0,0) rectangle (3,3);
+      \draw[itf] (1.5,1.5) circle [radius=0.5];
+      \node at (1.5,1.5) {water}; \node at (0.5,2.7) {air};
+      \draw[<->, very thin] (0,0.35) -- (3,0.35) node[midway, anchor=south, inner sep=1.5pt] {$6R$};
+      \node[ttl] at (1.5,-0.22) {(e) droplet at rest};
+    \end{scope}
+    \begin{scope}[xshift=4.0cm, yshift=-4.75cm]
+      \draw[dom] (0,0) rectangle (3,3); \draw[wall] (0,0) -- (3,0) (0,3) -- (3,3);
+      \draw[end] (2.0,1.5) circle [radius=0.5];
+      \draw[itf] (0.75,1.5) circle [radius=0.5];
+      \foreach \y in {0.5,1.5,2.5} \draw[vel] (-0.45,\y) -- (-0.05,\y);
+      \node[casea, anchor=south] at (-0.25,2.52) {$\v_\infty$};
+      \draw[<->, very thin] (0.75,0.72) -- (2.0,0.72) node[midway, anchor=north, inner sep=1.5pt] {$2.5R$};
+      \node[anchor=north, rotate=90, inner sep=2pt] at (3,1.5) {outflow};
+      \node[ttl] at (1.5,-0.22) {(f) translating droplet};
+    \end{scope}
+    \begin{scope}[xshift=8.4cm, yshift=-4.75cm]
+      \draw[wall] (0,0) rectangle (3,3);
+      \draw[itf] (1.5,1.5) ellipse [x radius=0.66, y radius=0.42];
+      \draw[semithick, densely dashed] (1.5,1.5) ellipse [x radius=0.44, y radius=0.56];
+      \draw[<->, casea, line width=0.8pt] (2.2,1.5) -- (2.65,1.5);
+      \draw[<->, casea, line width=0.8pt] (1.5,2.13) -- (1.5,2.53);
+      \node[ttl] at (1.5,-0.22) {(g) oscillating droplet};
+    \end{scope}
+    \begin{scope}[xshift=12.9cm, yshift=-4.75cm]
+      \draw[wall] (0,0) rectangle (1.5,3);
+      \draw[itf] (0.75,0.75) circle [radius=0.375];
+      \draw[end] (0.35,1.72) .. controls (0.30,2.02) and (0.55,2.12) .. (0.75,2.12) .. controls (0.95,2.12) and (1.20,2.02) .. (1.15,1.72)
+        .. controls (1.13,1.58) and (0.95,1.66) .. (0.75,1.66) .. controls (0.55,1.66) and (0.37,1.58) .. (0.35,1.72);
+      \draw[vel] (0.75,1.2) -- (0.75,1.58);
+      \node at (0.75,0.75) {gas};
+      \draw[->, line width=0.7pt] (1.85,1.0) -- (1.85,0.45) node[anchor=west, inner sep=2pt] {$\g$};
+      \draw[<->, very thin] (0,-0.12) -- (1.5,-0.12) node[pos=1, anchor=west, inner sep=2pt] {$1$};
+      \draw[<->, very thin] (-0.14,0) -- (-0.14,3) node[midway, anchor=east, inner sep=1.5pt] {$2$};
+      \node[ttl] at (0.75,-0.30) {(h) rising bubble};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{The test cases on a slice through the domain, in the order of increasing complexity, with the initial interface (gray) and a later interface (dashed). The upper row prescribes the
+    interface or the velocity: (a) static sphere and ellipsoid, (b) translation in a box of the length $2$ until the sphere crosses the outflow boundary, (c) rotation about the axis
+    $\boldsymbol{\omega}$ normal to the slice, and (d) flows that are reversed in time, drawn with streamlines of the shear flow. The lower row solves the
+    Navier--Stokes equations: (e) to (g) a water droplet of the radius $R$ in air in a cube with the edge length $6R$, and (h) a gas bubble that rises in a closed box. Thick lines are walls.}
+  \label{fig:cases}
+\end{figure}
 
 \paragraph{Error measures}
 For a set $S$ of cells and $p \in \{1, 2\}$, the errors of the volume fractions, of $\ls$
@@ -1800,24 +1895,71 @@ $\mathcal{O} := \ln(E_1/E_2)/\ln(h_1/h_2)$, for the $L_1$ and the $L_2$ norm onl
 tables give instead the least-squares slope of $\ln E$ over $\ln h$ on three meshes, and only for
 a sequence that decreases monotonically.
 
-\subsection{Translation through the outflow boundary}\label{sec:translation}
+\subsection{Static sphere and ellipsoid}\label{sec:static}
 
-This test isolates the exactness of the transport step with the wall treatment, because for
-a constant velocity the departure point is exact, and the fit and the wall interpolant
-reproduce a quadratic $\ls$ (\cref{sec:properties,sec:walls}). The level-set function
+This test isolates the evaluation of \cref{sec:geometry}, because $\ls$ is set exactly and
+is not advected. The sphere with the radius $R = 0.15$ has the quadratic level-set function
 \begin{equation}
-  \ls(\x, 0) = \frac{\|\x - \x_0\|^2 - R^2}{2R}
+  \ls(\x) = \frac{\|\x - \x_0\|^2 - R^2}{2R},
   \label{eq:quadratic-sphere}
 \end{equation}
-of the sphere with $R = 0.15$ about $\x_0 = (0.5, 0.5, 0.5)$, which is not a signed
-distance, is translated with $\v = (1, 0, 0)$ in $\Omega = [0,2]\times[0,1]^2$ until
+which is not a signed distance, and the ellipsoid with the semi-axes
+$(a_1, a_2, a_3) = (0.21, 0.15, 0.107)$ has the quadratic level-set function
+\begin{equation}
+  \ls(\x) = \frac{R_e}{2}\Bigl(\sum_{i=1}^{3}\frac{(x_i - x_{0,i})^2}{a_i^2} - 1\Bigr),
+  \qquad R_e := (a_1 a_2 a_3)^{1/3},
+  \label{eq:quadratic-ellipsoid}
+\end{equation}
+which is \cref{eq:quadratic-sphere} for $a_1 = a_2 = a_3 = R$. Both are centered at
+$\x_0 = (0.35, 0.35, 0.35)$ in $\Omega = [0,1]^3$, with $N \in (32, 50, 80, 128)$.
+As expected for a plane in every cell of the narrow band (\cref{eq:plane}), the volume error
+$\Ev$ against the exact volume converges with second order for both interfaces
+(\cref{tab:static}). The fit reproduces a quadratic function, so that the curvature at the
+foot point of every cell center is exact. \emph{For the sphere, whose curvature is constant, the curvature at the face centers
+is therefore exact}, with relative errors below $5\times10^{-12}$. For the ellipsoid, the linear interpolation between
+the foot points of the two cells of a face adds an error of second order, because the curvature varies along the
+interface. From $N = 32$ to $N = 128$, this error decreases with the mean order $2.2$ in the $L_1$ norm and $2.6$ in the $L_2$ norm, and the order between two consecutive meshes
+lies between $1.6$ and $3.7$.
+
+\begin{table}[htb]\centering\caption{Static sphere and ellipsoid: errors $\Ekappa$
+  (\cref{eq:Epsi}) of the face curvature of \cref{sec:curvature}, and volume error $\Ev$ (\cref{eq:Eg}) of the volume fractions against the exact
+  volume, with the observed orders.}\label{tab:static}\footnotesize
+% BEGIN GENERATED TABLE static_geometry (data/tables/static_geometry.tex)
+% Generated by workflow/scripts/make_sl_amr_v4_tables.py; do not edit. Studies ppv4CurvatureSphere, ppv4CurvatureEllipsoid; rows solverCellFootEvalFace/0 of leiaTestFaceCurvature.csv, relative to KAPPA_EXACT; volume from leiaSetFields.csv.
+\begin{tabular}{rcccccccc}
+\toprule
+ & \multicolumn{4}{c}{curvature, relative} & \multicolumn{4}{c}{volume} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+ & \multicolumn{2}{c}{sphere} & \multicolumn{2}{c}{ellipsoid} & \multicolumn{2}{c}{sphere} & \multicolumn{2}{c}{ellipsoid} \\
+$N$ & $E_\kappa^{L_1}$ & $E_\kappa^{L_2}$ & $E_\kappa^{L_1}$ & $E_\kappa^{L_2}$ & $\Ev$ & $\mathcal{O}$ & $\Ev$ & $\mathcal{O}$ \\
+\midrule
+$32$ & $8.71\times10^{-13}$ & $1.20\times10^{-12}$ & $9.88\times10^{-3}$ & $3.28\times10^{-2}$ & $3.96\times10^{-2}$ & --- & $4.54\times10^{-2}$ & --- \\
+$50$ & $1.65\times10^{-12}$ & $2.10\times10^{-12}$ & $3.29\times10^{-3}$ & $6.36\times10^{-3}$ & $1.63\times10^{-2}$ & $1.98$ & $1.90\times10^{-2}$ & $1.95$ \\
+$80$ & $1.92\times10^{-12}$ & $2.49\times10^{-12}$ & $1.12\times10^{-3}$ & $1.87\times10^{-3}$ & $6.33\times10^{-3}$ & $2.02$ & $7.34\times10^{-3}$ & $2.02$ \\
+$128$ & $3.54\times10^{-12}$ & $4.67\times10^{-12}$ & $4.79\times10^{-4}$ & $8.99\times10^{-4}$ & $2.47\times10^{-3}$ & $2.00$ & $2.87\times10^{-3}$ & $2.00$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE static_geometry
+\end{table}
+
+\subsection{Exact translation through the outflow boundary}\label{sec:translation}
+
+\emph{The method translates a sphere exactly: through the interior, through the outflow boundary and across process
+boundaries, at every resolution.} The reason is that for
+a constant velocity the departure point is exact, and the fit and the wall interpolant
+reproduce a quadratic $\ls$ (\cref{sec:properties,sec:walls}). The transport step then has no truncation error, neither in space nor in time.
+
+The sphere of \cref{eq:quadratic-sphere} with $R = 0.15$ about $\x_0 = (0.5, 0.5, 0.5)$
+is translated with $\v = (1, 0, 0)$ in $\Omega = [0,2]\times[0,1]^2$ until
 $T = 1.6$, with $\Co = 0.3$ and $N \in (32, 64)$, on one process and on four processes.
 The exact $\ls$ is prescribed on the inflow boundary $x = 0$, and the sphere crosses the
 outflow boundary $x = 2$. At $T$, the errors $\Epsi^{L_1}$ and $\Epsi^{L_2}$ over all cells and
-over the wall cells are below $10^{-9}$ for both $N$, which is the precision of the $12$
-significant digits of the written fields, and they are equal on one and on four processes in
-every printed digit \citep{slamr_tr}. Hence, the interior fit, the wall interpolant and the
-update of the boundary unknowns are exact for a quadratic $\ls$, also at inflow, at outflow and
+over the wall cells are below $10^{-9}$ for both $N$ \citep{slamr_tr}. This is no discretization error. It is the precision of the $12$
+significant digits of the written fields, it does not depend on the mesh, and it is equal on one and on four processes in
+every printed digit. While the sphere leaves the domain, the outflow boundary cuts it, and the wall cells transport the cut interface with
+the same exactness as the interior. An interface that leaves the domain through a boundary is a case in which one-sided stencils extrapolate and lose accuracy or stability (\cref{sec:walls}).
+Here, the interior fit, the wall interpolant and the
+update of the boundary unknowns are all exact for a quadratic $\ls$, at inflow, at outflow and
 across process boundaries.
 
 
@@ -1914,6 +2056,16 @@ $\x_0 = (0.35, 0.35, 0.35)$, are
 \end{align}
 with $r := \sqrt{(x - 0.5)^2 + (y - 0.5)^2}$ and $R_0 = 0.5$.
 
+\begin{figure}[tb]
+  \centering
+  % Generated by workflow/scripts/make_sl_amr_interface_figure.py from data/figures/interface_blocks (studies qvShear, qvDeformation).
+  \includegraphics[width=\linewidth]{data/figures/interfaces.png}
+  \caption{Interfaces of the shear flow (top) and of the deformation flow (bottom). From left to right: the initial sphere in the unit cube, the exact interface at $T/2$, which is
+    the sphere moved along the characteristics of the flow, and the computed interface at $T$ for three meshes, enlarged and colored by the distance from the
+    initial sphere relative to $R$. At $T$, the exact interface is the initial sphere, so that every color other than gray is an error. In the shear flow, the error is no longer visible at $N = 128$ on this scale. In the deformation flow, the sheet at $T/2$ is thinner than a cell, the computed interface tears there, and the slit closes with refinement.}
+  \label{fig:interfaces}
+\end{figure}
+
 The exact solution of these tests is known at every time $t \in [0, T]$, and at $T$ it
 equals the initial $\ls$. The flow over $[0, t]$ is the flow of the steady field $\v_0$ over the
 time $s(t) := (T/\pi)\sin(\pi t/T)$, and $\ls$ is constant along the characteristics, so
@@ -1935,7 +2087,7 @@ we prescribe \cref{eq:exact-characteristics} on the boundary faces, so that $\ls
 where the flow enters. The velocity of the deformation flow vanishes on $\partial\Omega$.
 Both flows are computed with $N \in (32, 64, 128, 256)$.
 
-In the shear flow, the shape error converges with second order at $T/2$
+\Cref{fig:interfaces} shows the interfaces at $t = 0$, $T/2$ and $T$. In the shear flow, the shape error converges with second order at $T/2$
 (\cref{tab:kinematic-ladders}). At $T$, the observed orders exceed two, because the reversal
 cancels most of the error of $T/2$. With the zero-gradient value of $\ls$ read as a datum where
 the flow enters, the shape error grows with the resolution. With the kept values of
@@ -1976,51 +2128,6 @@ $256$ & $9.35\times10^{-2}$ & $1.91$ & $1.75\times10^{-2}$ & $1.73$ & $9.64\time
 \bottomrule
 \end{tabular}
 % END GENERATED TABLE kinematic_ladders
-\end{table}
-
-\subsection{Static sphere and ellipsoid}\label{sec:static}
-
-This test isolates the evaluation of \cref{sec:geometry}, because $\ls$ is set exactly and
-is not advected. The sphere with $R = 0.15$ has the level-set function of
-\cref{eq:quadratic-sphere}, and the ellipsoid with the semi-axes
-$(a_1, a_2, a_3) = (0.21, 0.15, 0.107)$ has the quadratic level-set function
-\begin{equation}
-  \ls(\x) = \frac{R_e}{2}\Bigl(\sum_{i=1}^{3}\frac{(x_i - x_{0,i})^2}{a_i^2} - 1\Bigr),
-  \qquad R_e := (a_1 a_2 a_3)^{1/3},
-  \label{eq:quadratic-ellipsoid}
-\end{equation}
-which is \cref{eq:quadratic-sphere} for $a_1 = a_2 = a_3 = R$. Both are centered at
-$\x_0 = (0.35, 0.35, 0.35)$ in $\Omega = [0,1]^3$, with $N \in (32, 50, 80, 128)$.
-As expected for a plane in every cell of the narrow band (\cref{eq:plane}), the volume error
-$\Ev$ against the exact volume converges with second order for both interfaces
-(\cref{tab:static}). The fit reproduces a quadratic function, so that the curvature at the
-foot point of every cell center is exact. For the sphere, whose curvature is constant, the face
-curvature is therefore exact to round-off. For the ellipsoid, the linear interpolation between
-the foot points of the two cells of a face adds an error, because the curvature varies along the
-interface. This error converges, with observed orders between $1.6$ and $3.7$ in the $L_2$ norm on
-these meshes. The evaluation at the foot point of the face center avoids this interpolation and
-keeps the error of the ellipsoid below $3\times10^{-8}$, but it diverges in the coupled runs of
-\cref{sec:droplets}.
-
-\begin{table}[htb]\centering\caption{Static sphere and ellipsoid: errors $\Ekappa$
-  (\cref{eq:Epsi}) of the face curvature of \cref{sec:curvature}, and volume error $\Ev$ (\cref{eq:Eg}) of the volume fractions against the exact
-  volume, with the observed orders.}\label{tab:static}\footnotesize
-% BEGIN GENERATED TABLE static_geometry (data/tables/static_geometry.tex)
-% Generated by workflow/scripts/make_sl_amr_v4_tables.py; do not edit. Studies ppv4CurvatureSphere, ppv4CurvatureEllipsoid; rows solverCellFootEvalFace/0 of leiaTestFaceCurvature.csv, relative to KAPPA_EXACT; volume from leiaSetFields.csv.
-\begin{tabular}{rcccccccc}
-\toprule
- & \multicolumn{4}{c}{curvature, relative} & \multicolumn{4}{c}{volume} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
- & \multicolumn{2}{c}{sphere} & \multicolumn{2}{c}{ellipsoid} & \multicolumn{2}{c}{sphere} & \multicolumn{2}{c}{ellipsoid} \\
-$N$ & $E_\kappa^{L_1}$ & $E_\kappa^{L_2}$ & $E_\kappa^{L_1}$ & $E_\kappa^{L_2}$ & $\Ev$ & $\mathcal{O}$ & $\Ev$ & $\mathcal{O}$ \\
-\midrule
-$32$ & $8.71\times10^{-13}$ & $1.20\times10^{-12}$ & $9.88\times10^{-3}$ & $3.28\times10^{-2}$ & $3.96\times10^{-2}$ & --- & $4.54\times10^{-2}$ & --- \\
-$50$ & $1.65\times10^{-12}$ & $2.10\times10^{-12}$ & $3.29\times10^{-3}$ & $6.36\times10^{-3}$ & $1.63\times10^{-2}$ & $1.98$ & $1.90\times10^{-2}$ & $1.95$ \\
-$80$ & $1.92\times10^{-12}$ & $2.49\times10^{-12}$ & $1.12\times10^{-3}$ & $1.87\times10^{-3}$ & $6.33\times10^{-3}$ & $2.02$ & $7.34\times10^{-3}$ & $2.02$ \\
-$128$ & $3.54\times10^{-12}$ & $4.67\times10^{-12}$ & $4.79\times10^{-4}$ & $8.99\times10^{-4}$ & $2.47\times10^{-3}$ & $2.00$ & $2.87\times10^{-3}$ & $2.00$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE static_geometry
 \end{table}
 % Verification on adapted meshes (version 3). Table bodies: data/tables/{amr_translation,
 % amr_deformation,droplet_decision,droplets_*}.tex, generated by
@@ -2273,8 +2380,8 @@ milliseconds. We therefore continue the adapted run at $N_f = 80$ to $R^2/(5\nu^
 A linear analysis then answers which part of the coupled time step feeds the parasitic currents.
 
 \paragraph{Comparison with Basilisk and interFlow}
-The parasitic currents of our method stay at round-off during the whole run (\cref{fig:rest}). At $\SI{0.2}{s}$, the largest velocity on the adapted mesh is
-$\SI{1.0e-10}{m/s}$, while it is $\SI{1.5e-3}{m/s}$ with Basilisk and $\SI{1.2e-5}{m/s}$ with interFlow in its most accurate configuration at rest, with $0.23$ of the time step. \Cref{sec:comparison} gives the settings of
+The parasitic currents of our method stay at round-off during the whole run (\cref{fig:rest}). The largest velocity on the adapted mesh is $\SI{1.0e-10}{m/s}$ at $\SI{0.2}{s}$ and
+does not grow. With Basilisk, it varies between $\SI{2.8e-4}{m/s}$ and $\SI{4.3e-2}{m/s}$ after $\SI{50}{ms}$, and with interFlow in its most accurate configuration at rest, with $0.23$ of the time step, between $\SI{2.1e-6}{m/s}$ and $\SI{3.6e-4}{m/s}$. \Cref{sec:comparison} gives the settings of
 both solvers. The initial level-set function must have full precision for our result. Rounded to eight digits, it makes the droplet drift by a small fraction of a cell, and the
 largest velocity then increases in proportion to time, to $\SI{4.7e-7}{m/s}$ at $\SI{0.1}{s}$, which is still below that of the other two solvers.
 
@@ -2285,7 +2392,7 @@ largest velocity then increases in proportion to time, to $\SI{4.7e-7}{m/s}$ at 
     \begin{semilogyaxis}[
         width=0.95\linewidth, height=0.46\linewidth,
         xlabel={$t$ (\si{ms})}, ylabel={largest velocity (\si{m/s})},
-        xmin=0, xmax=202, ymin=5e-12, ymax=1e-1,
+        xmin=0, xmax=202, ymin=5e-12, ymax=2e-1,
         ymajorgrids, grid style={black!10}, tick label style={font=\footnotesize},
         label style={font=\small},
         restOwn/.style={line width=0.9pt, serOwn}, restBas/.style={line width=0.9pt, serBas}, restIfl/.style={line width=0.9pt, serIfl},
@@ -2299,13 +2406,13 @@ largest velocity then increases in proportion to time, to $\SI{4.7e-7}{m/s}$ at 
 \addlegendentry{this work, adapted, $N_f = 80$}
 \addplot[restOwn, dotted] coordinates {(0.02,4.006e-09) (1.56,5.994e-11) (3.09,5.902e-11) (4.63,2.913e-11) (6.17,2.495e-11) (7.71,2.059e-11) (9.24,6.090e-11) (10.78,5.817e-11) (12.31,7.392e-11) (13.85,5.248e-11) (15.39,2.935e-11) (16.93,7.809e-11) (18.46,4.597e-11) (20.00,2.195e-11) (21.54,7.138e-11) (23.07,5.026e-11) (24.61,6.224e-11) (26.15,2.002e-11) (27.68,1.869e-11) (29.22,5.813e-11) (30.76,3.961e-11) (32.29,2.236e-11) (33.83,4.599e-11) (35.37,1.652e-11) (36.91,4.556e-11) (38.44,3.713e-11) (39.98,3.298e-11) (41.52,1.625e-11) (43.05,5.229e-11) (44.59,3.687e-11) (46.13,4.526e-11) (47.66,1.495e-11) (49.20,1.380e-11) (50.74,1.539e-11) (52.27,1.402e-11) (53.81,1.306e-11) (55.35,2.624e-11) (56.88,2.868e-11) (58.42,3.704e-11) (59.96,1.145e-11) (61.49,1.217e-11) (63.03,1.151e-11) (64.57,3.966e-11) (66.11,4.761e-11) (67.64,3.663e-11) (69.18,1.189e-11) (70.72,1.670e-11) (72.25,1.361e-11) (73.79,1.413e-11) (75.33,4.040e-11) (76.86,3.362e-11) (78.40,3.338e-11) (79.94,3.533e-11) (81.47,5.254e-11) (83.01,1.616e-11) (84.55,1.638e-11) (86.08,3.067e-11) (87.62,3.048e-11) (89.16,1.837e-11) (90.69,1.852e-11) (92.23,3.474e-11) (93.77,3.452e-11) (95.31,3.883e-11) (96.84,3.852e-11) (98.38,3.888e-11) (99.92,2.667e-11)};
 \addlegendentry{this work, uniform, $N_f = 104$}
-\addplot[restBas] coordinates {(0.51,7.430e-03) (2.52,1.186e-03) (4.53,8.227e-04) (6.53,7.247e-04) (8.50,4.092e-04) (10.02,4.796e-04) (12.03,7.295e-04) (14.00,1.842e-04) (15.52,1.886e-04) (17.53,5.731e-04) (19.53,3.314e-04) (21.50,4.044e-04) (23.02,5.127e-04) (25.03,4.289e-04) (27.00,3.408e-04) (28.52,1.131e-03) (30.52,4.306e-04) (32.53,2.521e-04) (34.50,5.182e-04) (36.02,4.723e-04) (38.03,3.002e-04) (40.00,4.792e-04) (41.52,8.217e-04) (43.52,4.666e-04) (45.53,5.450e-04) (47.50,6.800e-04) (49.02,6.282e-04) (51.03,6.808e-04) (53.00,8.528e-04) (54.52,7.084e-04) (56.52,7.289e-04) (58.53,8.875e-04) (60.50,7.619e-04) (62.02,7.653e-04) (64.03,6.940e-04) (66.03,6.977e-04) (68.00,5.906e-04) (69.52,6.636e-04) (71.53,2.890e-04) (73.50,4.279e-04) (75.02,7.210e-04) (77.03,4.396e-04) (79.03,4.431e-04) (81.00,6.664e-04) (82.52,2.920e-04) (84.53,5.356e-04) (86.50,5.055e-04) (88.02,2.883e-04) (90.02,2.864e-04) (92.03,3.175e-04) (94.00,3.362e-04) (95.52,3.484e-04) (97.53,3.920e-04) (99.50,4.059e-04) (102.51,5.895e-04) (105.51,1.222e-03) (108.52,6.943e-04) (111.53,6.838e-04) (115.02,7.026e-04) (118.03,9.260e-04) (121.52,9.434e-04) (124.53,1.812e-03) (128.02,7.104e-04) (131.03,5.855e-04) (134.52,4.453e-04) (137.53,5.038e-04) (141.02,5.024e-04) (144.03,4.648e-04) (147.52,8.926e-04) (150.53,4.029e-03) (154.02,1.311e-03) (157.03,1.554e-03) (160.52,1.626e-03) (163.53,1.516e-03) (167.02,1.551e-03) (170.03,1.653e-03) (173.52,8.172e-04) (176.53,8.683e-04) (180.02,7.726e-04) (183.03,1.246e-03) (186.52,8.174e-04) (189.53,4.622e-03) (193.02,9.767e-04) (196.03,1.118e-03) (199.52,2.562e-03) (200.00,1.480e-03)};
+\addplot[restBas] coordinates {(0.51,7.430e-03) (1.01,2.619e-03) (1.52,1.570e-03) (2.00,1.894e-03) (2.52,1.186e-03) (3.01,1.141e-03) (3.52,1.214e-03) (4.01,8.852e-04) (4.53,8.227e-04) (5.01,1.100e-03) (5.53,4.678e-04) (6.01,7.011e-04) (6.53,7.247e-04) (7.02,3.557e-04) (7.50,7.614e-04) (8.02,9.060e-04) (8.50,4.092e-04) (9.02,6.130e-04) (9.51,7.847e-04) (10.02,4.796e-04) (10.51,6.587e-04) (11.03,5.444e-04) (11.51,4.283e-04) (12.03,7.295e-04) (12.51,4.444e-04) (13.03,5.625e-04) (13.52,6.792e-04) (14.00,1.842e-04) (14.52,5.450e-04) (15.00,7.157e-04) (15.52,1.886e-04) (16.01,5.732e-04) (16.52,5.286e-04) (17.01,2.844e-04) (17.53,5.731e-04) (18.01,4.991e-04) (18.53,3.212e-04) (19.01,6.366e-04) (19.53,3.314e-04) (20.02,4.308e-04) (20.50,5.547e-04) (21.02,2.327e-04) (21.50,4.044e-04) (22.02,5.369e-04) (22.51,1.432e-04) (23.02,5.127e-04) (23.51,4.963e-04) (24.02,2.128e-04) (24.51,4.804e-04) (25.03,4.289e-04) (25.51,1.078e-03) (26.03,7.111e-04) (26.52,2.849e-04) (27.00,3.408e-04) (27.52,4.512e-04) (28.00,1.308e-03) (28.52,1.131e-03) (29.01,5.413e-04) (29.52,1.777e-04) (30.01,4.786e-04) (30.52,4.306e-04) (31.01,1.353e-03) (31.53,4.671e-04) (32.01,5.088e-04) (32.53,2.521e-04) (33.02,4.441e-04) (33.50,1.263e-03) (34.02,4.385e-04) (34.50,5.182e-04) (35.02,2.506e-04) (35.51,3.555e-04) (36.02,4.723e-04) (36.51,1.279e-03) (37.02,5.239e-04) (37.51,5.135e-04) (38.03,3.002e-04) (38.51,4.571e-04) (39.03,3.887e-04) (39.51,4.043e-04) (40.00,4.792e-04) (40.52,3.694e-04) (41.00,4.117e-04) (41.52,8.217e-04) (42.01,1.463e-03) (42.52,4.518e-04) (43.01,6.137e-04) (43.52,4.666e-04) (44.01,5.613e-04) (44.53,1.435e-03) (45.01,7.509e-04) (45.53,5.450e-04) (46.01,4.890e-04) (46.50,5.384e-04) (47.02,6.797e-04) (47.50,6.800e-04) (48.02,6.045e-04) (48.51,5.466e-04) (49.02,6.282e-04) (49.51,7.388e-04) (50.02,7.332e-04) (50.51,7.105e-04) (51.03,6.808e-04) (51.51,6.543e-04) (52.03,7.787e-04) (52.51,8.453e-04) (53.00,8.528e-04) (53.52,7.361e-04) (54.00,6.842e-04) (54.52,7.084e-04) (55.00,7.874e-04) (55.52,9.135e-04) (56.01,8.209e-04) (56.52,7.289e-04) (57.01,7.576e-04) (57.53,7.937e-04) (58.01,8.895e-04) (58.53,8.875e-04) (59.01,7.707e-04) (59.50,7.489e-04) (60.02,7.481e-04) (60.50,7.619e-04) (61.02,8.492e-04) (61.50,8.033e-04) (62.02,7.653e-04) (62.51,6.469e-04) (63.02,6.489e-04) (63.51,7.191e-04) (64.03,6.940e-04) (64.51,6.636e-04) (65.03,6.166e-04) (65.51,5.915e-04) (66.03,6.977e-04) (66.52,1.357e-03) (67.00,7.296e-04) (67.52,6.468e-04) (68.00,5.906e-04) (68.52,4.505e-04) (69.01,4.967e-04) (69.52,6.636e-04) (70.01,6.260e-04) (70.53,4.832e-04) (71.01,3.897e-04) (71.53,2.890e-04) (72.01,5.477e-04) (72.53,5.894e-04) (73.02,5.030e-04) (73.50,4.279e-04) (74.02,3.952e-04) (74.50,4.671e-04) (75.02,7.210e-04) (75.51,5.652e-04) (76.02,5.003e-04) (76.51,4.537e-04) (77.03,4.396e-04) (77.51,6.006e-04) (78.03,6.965e-04) (78.51,6.022e-04) (79.03,4.431e-04) (79.52,4.108e-04) (80.00,4.390e-04) (80.52,5.323e-04) (81.00,6.664e-04) (81.52,5.225e-04) (82.01,5.126e-04) (82.52,2.920e-04) (83.01,1.084e-03) (83.52,1.710e-03) (84.01,1.016e-03) (84.53,5.356e-04) (85.01,4.022e-04) (85.53,2.895e-04) (86.02,3.730e-04) (86.50,5.055e-04) (87.02,2.784e-04) (87.50,2.759e-04) (88.02,2.883e-04) (88.51,2.821e-04) (89.02,3.132e-04) (89.51,2.820e-04) (90.02,2.864e-04) (90.51,3.072e-04) (91.03,3.392e-04) (91.51,3.229e-04) (92.03,3.175e-04) (92.52,3.069e-04) (93.00,3.107e-04) (93.52,3.125e-04) (94.00,3.362e-04) (94.52,9.577e-04) (95.01,6.113e-04) (95.52,3.484e-04) (96.01,3.497e-04) (96.52,3.628e-04) (97.01,3.804e-04) (97.53,3.920e-04) (98.01,3.806e-04) (98.53,4.544e-04) (99.01,4.178e-04) (99.50,4.059e-04) (100.02,4.392e-04) (100.50,7.109e-04) (101.02,4.122e-04) (101.51,4.072e-04) (102.02,4.357e-04) (102.51,5.895e-04) (103.02,5.055e-04) (103.51,8.888e-04) (104.03,6.593e-04) (104.51,7.028e-04) (105.03,1.335e-03) (105.51,1.222e-03) (106.00,7.260e-04) (106.52,1.526e-03) (107.00,9.504e-04) (107.52,8.602e-04) (108.01,8.206e-04) (108.52,6.943e-04) (109.01,1.276e-03) (109.52,9.081e-04) (110.01,6.480e-04) (110.53,8.418e-04) (111.01,7.718e-04) (111.53,6.838e-04) (112.01,9.760e-04) (112.50,1.133e-03) (113.02,7.584e-04) (113.50,9.782e-04) (114.02,1.060e-03) (114.50,7.525e-04) (115.02,7.026e-04) (115.51,6.524e-04) (116.02,7.072e-04) (116.51,6.725e-04) (117.03,7.754e-04) (117.51,9.239e-04) (118.03,9.260e-04) (118.51,7.500e-04) (119.00,1.002e-03) (119.52,5.501e-04) (120.00,5.144e-04) (120.52,1.172e-03) (121.00,3.522e-03) (121.52,9.434e-04) (122.01,7.405e-04) (122.52,7.082e-04) (123.01,6.238e-04) (123.53,9.111e-04) (124.01,7.180e-04) (124.53,1.812e-03) (125.01,1.032e-03) (125.53,6.677e-04) (126.02,7.470e-04) (126.50,7.470e-04) (127.02,6.255e-04) (127.50,6.863e-04) (128.02,7.104e-04) (128.51,6.465e-04) (129.02,6.700e-04) (129.51,6.068e-04) (130.03,5.614e-04) (130.51,5.944e-04) (131.03,5.855e-04) (131.51,5.432e-04) (132.03,3.953e-03) (132.52,2.831e-03) (133.00,1.601e-03) (133.52,5.124e-04) (134.00,5.242e-04) (134.52,4.453e-04) (135.01,4.395e-04) (135.52,1.466e-03) (136.01,1.061e-03) (136.53,5.243e-04) (137.01,5.184e-04) (137.53,5.038e-04) (138.01,5.113e-04) (138.53,7.385e-04) (139.02,1.505e-03) (139.50,5.324e-04) (140.02,4.868e-04) (140.50,7.030e-04) (141.02,5.024e-04) (141.51,5.431e-04) (142.02,4.697e-04) (142.51,4.838e-04) (143.02,5.501e-04) (143.51,4.561e-04) (144.03,4.648e-04) (144.51,7.157e-04) (145.03,3.379e-04) (145.52,5.862e-04) (146.00,6.875e-04) (146.52,7.739e-04) (147.00,4.999e-04) (147.52,8.926e-04) (148.01,1.551e-03) (148.52,8.968e-04) (149.01,6.953e-03) (149.52,2.203e-03) (150.01,3.945e-03) (150.53,4.029e-03) (151.01,1.143e-03) (151.53,1.025e-03) (152.02,1.041e-03) (152.50,9.801e-04) (153.02,1.204e-03) (153.50,1.248e-03) (154.02,1.311e-03) (154.51,1.315e-03) (155.02,1.421e-03) (155.51,1.233e-03) (156.02,1.463e-03) (156.51,1.520e-03) (157.03,1.554e-03) (157.51,1.508e-03) (158.03,1.657e-03) (158.51,1.633e-03) (159.00,1.706e-03) (159.52,1.709e-03) (160.00,1.722e-03) (160.52,1.626e-03) (161.01,1.660e-03) (161.52,1.638e-03) (162.01,1.683e-03) (162.52,1.645e-03) (163.01,1.595e-03) (163.53,1.516e-03) (164.01,1.670e-03) (164.53,1.702e-03) (165.01,1.569e-03) (165.50,1.611e-03) (166.02,1.503e-03) (166.50,1.512e-03) (167.02,1.551e-03) (167.51,1.440e-03) (168.02,1.488e-03) (168.51,1.398e-03) (169.02,1.355e-03) (169.51,1.303e-03) (170.03,1.653e-03) (170.51,1.417e-03) (171.03,1.258e-03) (171.51,1.247e-03) (172.00,1.194e-03) (172.52,1.287e-03) (173.00,1.665e-03) (173.52,8.172e-04) (174.00,8.142e-04) (174.52,8.207e-04) (175.01,8.384e-04) (175.52,8.771e-04) (176.01,1.288e-03) (176.53,8.683e-04) (177.01,8.502e-04) (177.53,2.454e-03) (178.01,1.674e-03) (178.50,1.171e-03) (179.02,1.219e-03) (179.50,7.420e-04) (180.02,7.726e-04) (180.50,7.888e-04) (181.02,1.327e-03) (181.51,2.135e-03) (182.02,2.606e-03) (182.51,9.317e-04) (183.03,1.246e-03) (183.51,2.768e-03) (184.03,3.008e-03) (184.51,1.083e-03) (185.03,1.469e-03) (185.52,8.795e-04) (186.00,8.391e-04) (186.52,8.174e-04) (187.00,1.239e-02) (187.52,2.087e-02) (188.01,4.339e-02) (188.52,7.694e-03) (189.01,1.622e-02) (189.53,4.622e-03) (190.01,4.711e-03) (190.53,1.774e-03) (191.01,2.203e-03) (191.53,1.167e-03) (192.02,1.007e-03) (192.50,1.016e-03) (193.02,9.767e-04) (193.50,1.193e-03) (194.02,1.004e-03) (194.51,9.213e-04) (195.02,1.095e-03) (195.51,1.194e-03) (196.03,1.118e-03) (196.51,1.167e-03) (197.03,1.436e-03) (197.51,9.473e-03) (198.03,1.536e-02) (198.52,3.627e-03) (199.00,9.693e-03) (199.52,2.562e-03) (200.00,1.480e-03)};
 \addlegendentry{Basilisk}
-\addplot[restIfl] coordinates {(0.50,1.902e-02) (2.00,3.177e-03) (3.50,2.249e-03) (5.00,1.505e-03) (6.50,1.396e-03) (8.00,1.515e-03) (9.50,1.052e-03) (11.00,1.119e-03) (12.50,8.466e-04) (14.00,8.495e-04) (15.50,5.180e-04) (17.00,7.182e-04) (18.50,3.383e-04) (20.00,2.071e-04) (21.50,3.733e-04) (23.00,2.205e-04) (24.50,2.614e-04) (26.00,1.695e-04) (27.50,1.636e-04) (29.00,1.105e-04) (30.50,9.582e-05) (32.00,7.610e-05) (33.50,7.211e-05) (35.00,8.458e-05) (36.50,6.937e-05) (38.00,5.690e-05) (39.50,4.206e-05) (41.00,3.633e-05) (42.50,2.976e-05) (44.00,2.653e-05) (45.50,1.927e-05) (47.00,2.175e-05) (48.50,2.021e-05) (50.00,1.074e-04) (51.50,1.324e-05) (53.00,1.002e-05) (54.50,3.426e-05) (56.00,8.229e-06) (57.50,7.366e-05) (59.00,7.592e-06) (60.50,1.302e-05) (62.00,1.821e-05) (63.50,5.198e-05) (65.00,1.289e-04) (66.50,2.467e-05) (68.00,3.778e-05) (69.50,2.124e-05) (71.00,2.587e-05) (72.50,1.224e-05) (74.00,1.161e-05) (75.50,1.308e-05) (77.00,1.188e-05) (78.50,1.244e-05) (80.00,1.035e-05) (81.50,6.774e-06) (83.00,5.562e-06) (84.50,4.295e-06) (86.00,7.830e-06) (87.50,3.531e-06) (89.00,4.429e-06) (90.50,4.911e-06) (92.00,5.531e-06) (93.50,6.972e-06) (95.00,7.608e-06) (96.50,8.856e-06) (98.00,1.023e-05) (99.50,1.094e-05) (102.50,1.135e-05) (105.50,1.155e-05) (108.50,1.223e-05) (111.50,1.040e-05) (114.50,8.305e-06) (117.50,7.184e-06) (120.50,4.896e-06) (123.50,2.581e-04) (126.50,4.378e-06) (129.50,9.589e-06) (132.50,1.215e-05) (135.50,1.627e-05) (138.50,8.485e-05) (141.50,4.130e-05) (144.50,5.351e-05) (147.50,1.898e-05) (150.50,7.660e-06) (153.50,3.579e-06) (156.50,7.094e-06) (159.50,9.715e-06) (162.50,1.185e-05) (165.50,1.348e-05) (168.50,1.488e-05) (171.50,1.416e-05) (174.50,1.275e-05) (177.50,1.122e-05) (180.50,9.314e-06) (183.50,6.409e-06) (186.50,3.256e-06) (189.50,9.998e-06) (192.50,6.269e-06) (195.50,4.919e-05) (198.50,2.607e-04) (200.00,1.200e-05)};
+\addplot[restIfl] coordinates {(0.50,1.902e-02) (1.00,4.734e-03) (1.50,4.281e-03) (2.00,3.177e-03) (2.50,1.889e-03) (3.00,3.983e-03) (3.50,2.249e-03) (4.00,2.757e-03) (4.50,1.659e-03) (5.00,1.505e-03) (5.50,1.763e-03) (6.00,1.705e-03) (6.50,1.396e-03) (7.00,2.002e-03) (7.50,9.191e-04) (8.00,1.515e-03) (8.50,1.258e-03) (9.00,8.657e-04) (9.50,1.052e-03) (10.00,1.050e-03) (10.50,8.932e-04) (11.00,1.119e-03) (11.50,6.563e-04) (12.00,6.760e-04) (12.50,8.466e-04) (13.00,5.321e-04) (13.50,7.604e-04) (14.00,8.495e-04) (14.50,6.229e-04) (15.00,6.013e-04) (15.50,5.180e-04) (16.00,3.498e-04) (16.50,5.007e-04) (17.00,7.182e-04) (17.50,5.835e-04) (18.00,3.928e-04) (18.50,3.383e-04) (19.00,3.330e-04) (19.50,3.482e-04) (20.00,2.071e-04) (20.50,3.560e-04) (21.00,2.214e-04) (21.50,3.733e-04) (22.00,3.002e-04) (22.50,1.926e-04) (23.00,2.205e-04) (23.50,2.190e-04) (24.00,1.522e-04) (24.50,2.614e-04) (25.00,2.461e-04) (25.50,2.206e-04) (26.00,1.695e-04) (26.50,1.345e-04) (27.00,1.621e-04) (27.50,1.636e-04) (28.00,1.515e-04) (28.50,1.707e-04) (29.00,1.105e-04) (29.50,1.255e-04) (30.00,1.201e-04) (30.50,9.582e-05) (31.00,1.193e-04) (31.50,9.282e-05) (32.00,7.610e-05) (32.50,1.090e-04) (33.00,7.816e-05) (33.50,7.211e-05) (34.00,7.952e-05) (34.50,6.212e-05) (35.00,8.458e-05) (35.50,7.325e-05) (36.00,4.723e-05) (36.50,6.937e-05) (37.00,5.452e-05) (37.50,4.473e-05) (38.00,5.690e-05) (38.50,5.355e-05) (39.00,5.640e-05) (39.50,4.206e-05) (40.00,3.300e-05) (40.50,4.600e-05) (41.00,3.633e-05) (41.50,2.902e-05) (42.00,4.110e-05) (42.50,2.976e-05) (43.00,3.535e-05) (43.50,3.070e-05) (44.00,2.653e-05) (44.50,3.023e-05) (45.00,2.435e-05) (45.50,1.927e-05) (46.00,2.870e-05) (46.50,2.503e-05) (47.00,2.175e-05) (47.50,1.980e-05) (48.00,1.622e-05) (48.50,2.021e-05) (49.00,1.773e-05) (49.50,1.280e-05) (50.00,1.074e-04) (50.50,1.335e-05) (51.00,1.306e-05) (51.50,1.324e-05) (52.00,7.905e-05) (52.50,1.254e-05) (53.00,1.002e-05) (53.50,7.306e-06) (54.00,1.192e-05) (54.50,3.426e-05) (55.00,3.531e-05) (55.50,1.005e-04) (56.00,8.229e-06) (56.50,1.903e-04) (57.00,8.912e-05) (57.50,7.366e-05) (58.00,1.795e-04) (58.50,9.648e-06) (59.00,7.592e-06) (59.50,1.055e-05) (60.00,1.784e-05) (60.50,1.302e-05) (61.00,1.021e-05) (61.50,9.987e-06) (62.00,1.821e-05) (62.50,6.128e-05) (63.00,9.842e-05) (63.50,5.198e-05) (64.00,3.130e-05) (64.50,2.747e-05) (65.00,1.289e-04) (65.50,6.472e-05) (66.00,2.800e-05) (66.50,2.467e-05) (67.00,1.470e-05) (67.50,1.623e-05) (68.00,3.778e-05) (68.50,1.684e-05) (69.00,1.828e-05) (69.50,2.124e-05) (70.00,1.589e-05) (70.50,2.191e-05) (71.00,2.587e-05) (71.50,2.111e-05) (72.00,1.517e-05) (72.50,1.224e-05) (73.00,1.336e-05) (73.50,1.276e-05) (74.00,1.161e-05) (74.50,1.133e-05) (75.00,1.273e-05) (75.50,1.308e-05) (76.00,1.352e-05) (76.50,1.246e-05) (77.00,1.188e-05) (77.50,1.170e-05) (78.00,1.139e-05) (78.50,1.244e-05) (79.00,1.643e-05) (79.50,1.531e-05) (80.00,1.035e-05) (80.50,6.957e-06) (81.00,7.187e-06) (81.50,6.774e-06) (82.00,6.127e-06) (82.50,5.405e-06) (83.00,5.562e-06) (83.50,5.025e-06) (84.00,4.615e-06) (84.50,4.295e-06) (85.00,7.734e-06) (85.50,4.682e-06) (86.00,7.830e-06) (86.50,5.349e-06) (87.00,3.822e-06) (87.50,3.531e-06) (88.00,2.769e-06) (88.50,3.304e-06) (89.00,4.429e-06) (89.50,5.141e-06) (90.00,5.166e-06) (90.50,4.911e-06) (91.00,4.548e-06) (91.50,5.424e-06) (92.00,5.531e-06) (92.50,6.012e-06) (93.00,6.646e-06) (93.50,6.972e-06) (94.00,7.159e-06) (94.50,7.465e-06) (95.00,7.608e-06) (95.50,7.835e-06) (96.00,8.153e-06) (96.50,8.856e-06) (97.00,9.677e-06) (97.50,1.013e-05) (98.00,1.023e-05) (98.50,1.003e-05) (99.00,1.052e-05) (99.50,1.094e-05) (100.00,1.124e-05) (100.50,1.163e-05) (101.00,1.156e-05) (101.50,1.190e-05) (102.00,1.202e-05) (102.50,1.135e-05) (103.00,1.167e-05) (103.50,1.142e-05) (104.00,1.180e-05) (104.50,1.164e-05) (105.00,1.125e-05) (105.50,1.155e-05) (106.00,1.160e-05) (106.50,1.137e-05) (107.00,1.149e-05) (107.50,1.154e-05) (108.00,1.209e-05) (108.50,1.223e-05) (109.00,1.160e-05) (109.50,1.176e-05) (110.00,1.124e-05) (110.50,1.047e-05) (111.00,1.066e-05) (111.50,1.040e-05) (112.00,1.023e-05) (112.50,9.347e-06) (113.00,8.907e-06) (113.50,8.807e-06) (114.00,8.621e-06) (114.50,8.305e-06) (115.00,7.863e-06) (115.50,7.654e-06) (116.00,7.988e-06) (116.50,7.740e-06) (117.00,7.356e-06) (117.50,7.184e-06) (118.00,6.805e-06) (118.50,7.108e-06) (119.00,6.467e-06) (119.50,6.173e-06) (120.00,5.167e-06) (120.50,4.896e-06) (121.00,4.552e-06) (121.50,4.001e-06) (122.00,8.060e-05) (122.50,7.615e-05) (123.00,1.230e-04) (123.50,2.581e-04) (124.00,6.166e-06) (124.50,4.300e-06) (125.00,3.885e-06) (125.50,4.681e-06) (126.00,4.069e-06) (126.50,4.378e-06) (127.00,3.906e-06) (127.50,5.369e-06) (128.00,7.926e-06) (128.50,1.115e-05) (129.00,7.536e-06) (129.50,9.589e-06) (130.00,7.832e-06) (130.50,8.065e-06) (131.00,1.135e-05) (131.50,8.013e-06) (132.00,9.142e-06) (132.50,1.215e-05) (133.00,2.103e-05) (133.50,1.457e-05) (134.00,1.210e-05) (134.50,1.429e-05) (135.00,1.791e-05) (135.50,1.627e-05) (136.00,7.621e-05) (136.50,7.070e-05) (137.00,2.610e-05) (137.50,4.711e-05) (138.00,7.309e-05) (138.50,8.485e-05) (139.00,2.553e-05) (139.50,2.149e-05) (140.00,7.227e-05) (140.50,1.002e-04) (141.00,3.381e-05) (141.50,4.130e-05) (142.00,5.571e-05) (142.50,7.331e-05) (143.00,5.358e-05) (143.50,2.347e-05) (144.00,3.621e-05) (144.50,5.351e-05) (145.00,6.656e-05) (145.50,6.208e-05) (146.00,5.314e-05) (146.50,2.200e-05) (147.00,1.007e-05) (147.50,1.898e-05) (148.00,3.844e-05) (148.50,2.752e-05) (149.00,1.451e-05) (149.50,9.984e-06) (150.00,6.065e-06) (150.50,7.660e-06) (151.00,1.054e-05) (151.50,1.159e-05) (152.00,1.282e-05) (152.50,7.035e-06) (153.00,2.822e-06) (153.50,3.579e-06) (154.00,4.477e-06) (154.50,5.427e-06) (155.00,6.126e-06) (155.50,6.534e-06) (156.00,6.792e-06) (156.50,7.094e-06) (157.00,7.274e-06) (157.50,7.444e-06) (158.00,8.289e-06) (158.50,8.610e-06) (159.00,8.725e-06) (159.50,9.715e-06) (160.00,9.571e-06) (160.50,1.010e-05) (161.00,1.069e-05) (161.50,1.083e-05) (162.00,1.109e-05) (162.50,1.185e-05) (163.00,1.239e-05) (163.50,1.250e-05) (164.00,1.258e-05) (164.50,1.270e-05) (165.00,1.261e-05) (165.50,1.348e-05) (166.00,1.454e-05) (166.50,1.413e-05) (167.00,1.406e-05) (167.50,1.369e-05) (168.00,1.419e-05) (168.50,1.488e-05) (169.00,1.446e-05) (169.50,1.411e-05) (170.00,1.359e-05) (170.50,1.373e-05) (171.00,1.437e-05) (171.50,1.416e-05) (172.00,2.761e-05) (172.50,1.334e-05) (173.00,2.312e-04) (173.50,1.436e-05) (174.00,1.401e-05) (174.50,1.275e-05) (175.00,1.262e-05) (175.50,1.317e-05) (176.00,1.329e-05) (176.50,1.252e-05) (177.00,1.231e-05) (177.50,1.122e-05) (178.00,1.118e-05) (178.50,1.074e-05) (179.00,9.986e-06) (179.50,9.832e-06) (180.00,9.688e-06) (180.50,9.314e-06) (181.00,8.410e-06) (181.50,7.941e-06) (182.00,7.262e-06) (182.50,6.299e-06) (183.00,6.569e-06) (183.50,6.409e-06) (184.00,6.249e-06) (184.50,5.817e-06) (185.00,5.184e-06) (185.50,4.923e-06) (186.00,4.181e-06) (186.50,3.256e-06) (187.00,2.617e-06) (187.50,2.612e-06) (188.00,2.682e-06) (188.50,2.141e-06) (189.00,5.178e-06) (189.50,9.998e-06) (190.00,4.458e-06) (190.50,4.136e-06) (191.00,6.978e-05) (191.50,3.412e-04) (192.00,2.158e-05) (192.50,6.269e-06) (193.00,8.656e-06) (193.50,1.553e-05) (194.00,1.884e-05) (194.50,1.860e-04) (195.00,3.558e-04) (195.50,4.919e-05) (196.00,8.748e-06) (196.50,1.306e-05) (197.00,9.629e-06) (197.50,7.179e-06) (198.00,1.110e-04) (198.50,2.607e-04) (199.00,1.020e-05) (199.50,1.713e-05) (200.00,1.200e-05)};
 \addlegendentry{interFlow}
 % END GENERATED TABLE rest_velocity
-      \node[font=\footnotesize, anchor=south] at (axis cs:120,4e-3) {Basilisk};
-      \node[font=\footnotesize, anchor=north] at (axis cs:112,3e-6) {interFlow};
+      \node[font=\footnotesize, anchor=south] at (axis cs:112,6e-3) {Basilisk};
+      \node[font=\footnotesize, anchor=north] at (axis cs:112,1.6e-6) {interFlow};
       \node[font=\footnotesize, anchor=south] at (axis cs:140,2.5e-10) {this work};
     \end{semilogyaxis}
   \end{tikzpicture}
@@ -2505,33 +2612,33 @@ rising bubble & rise velocity at $t = 3$, error (\si{\percent}) & $-1.33$ & $-0.
 
 A single compact quadratic polynomial per cell, fitted by weighted least squares to the point
 neighbors of the cell, transports the level-set function and provides its gradient and Hessian.
-On cubic cells, the fit is one fixed matrix. A quadratic level-set function can therefore replace the signed distance, and the curvature of the fit at the
-foot point is exact for it. Boundary values on the faces, edges and corners of the domain,
-transported as additional unknowns, make the translation through an outflow boundary exact up to
-the precision of the written fields and the error of a rotation along the walls second order in
-the time step.
+On cubic cells, the fit is one fixed matrix, and for a velocity along a mesh axis we prove that it amplifies no Fourier mode up to the Courant number one. A quadratic level-set function can
+replace the signed distance, and no reinitialization is needed. The velocity extension and the curvature of the force-balanced
+surface-tension force pass through one least-squares fit along the interface.
 
-On adapted meshes, the band of the finest cells holds every cell that the surface-tension force
-reads, and away from the walls the fit at a change of the cell size and the transfer to new cells
-reproduce a quadratic level-set function. Coupled with the two-phase Navier--Stokes equations, the
-adapted mesh reproduces the results of the uniform mesh of the finest cells for the droplets, with a difference of the decay rate below $0.1\,\%$. Coarsening raises the error at the end of a reversed
-deformation flow.
+The tests support the following statements, in the order of increasing complexity. The curvature at the face centers is exact for a
+static sphere and converges for a static ellipsoid with a mean order above two. The translation of a sphere is exact, also through the outflow
+boundary. The error of a rigid rotation along the walls is of second order in the time step, and the shape error in a shear flow through the boundary
+converges with second order. On adapted meshes, the transport in a uniform motion has the error of the uniform mesh, and the droplets reproduce its decay rate within $0.1\,\%$.
+The parasitic currents of a water droplet at rest in air stay at round-off for \SI{0.2}{s}, and the velocity error of a
+translating droplet stays below $\SI{e-6}{m/s}$ in the $L_2$ norm over $2.5$ radii. At the same cell size, the parasitic currents of Basilisk and interFlow are larger by orders of magnitude in both cases. The decay rate
+of a droplet that oscillates with an amplitude of $10\,\%$ approaches the viscous theory with first order. A rising bubble meets the rise velocity of the benchmark within
+$1.3\,\%$ and keeps its volume within $0.1\,\%$ on the finest mesh.
 
-The coupling uses one least-squares fit along the interface for the velocity of the interface and for the curvature in the surface-tension force, and it reads the velocity at the new time level. With
-different operators for the two, the parasitic currents of a droplet at rest grow in long runs. With the common fit, they stay at round-off for the whole computed time of \SI{0.2}{s}, and the
-translating droplet keeps its small velocity error over $2.5$ radii. The decay rate of the oscillating droplet lies above the viscous theory and converges to it with first order for the amplitude of $10\,\%$. On the two finest meshes, the upwind scheme for the momentum causes about two thirds of the excess for this amplitude and $44\,\%$ of it for the amplitude of $5\,\%$. A rising bubble meets the rise velocity of the benchmark within $1.3\,\%$ and its volume within $0.1\,\%$ on the finest mesh. At the same cell size, Basilisk and interFlow
-have parasitic currents that are larger by orders of magnitude for the droplets at rest and in translation, while Basilisk is closer to the reference for the decay rate of the oscillating droplet and the rise velocity of the bubble. The linear-upwind scheme for the momentum reduces the error of the rise velocity to at most $0.21\,\%$ on the finest mesh. If the face flux also
-keeps no history, the decay rate at $N_f = 80$ is closer to the reference than that of Basilisk for both amplitudes. This combination is computed for the oscillating droplet only.
+\paragraph{Outlook}
+The following questions are open. The first one is the momentum equation. The decay rate of the oscillating droplet and the rise velocity of the bubble have the largest errors of
+the coupled cases, and Basilisk is closer to the reference in both. On the two finest meshes, the upwind scheme causes about two thirds of the excess of the decay rate for the amplitude of $10\,\%$ and $44\,\%$ of it for the amplitude of $5\,\%$. The linear-upwind scheme
+reduces the error of the rise velocity to at most $0.21\,\%$ on the finest mesh, and without the history of the face flux, the decay rate at $N_f = 80$ is closer to the reference than that of
+Basilisk for both amplitudes. In future work, we test both changes together on all cases, use one velocity gradient for each phase at the interface, and examine bubbles with thin rims at the density ratio of water and air, for which the volume error is still large.
 
-These results hold within the following bounds. The guard of the band is a measured value without
-a derivation. The unit-cube operator and the wall treatment require cubic cells, and where the flow
+The second question is the stability. The bound along a mesh axis is a proof, but the statements for other directions, for the walls and for the common fit are numerical evaluations at sampled directions, modes
+and Courant numbers. A proof for all directions and a sharp capillary time step for the coupled method are missing.
+
+The third question is the mesh. The unit-cube operator and the wall treatment require cubic cells. The guard of the band is a measured value without
+a derivation. Coarsening raises the error at the end of a reversed deformation flow, which is not in the asymptotic range on the tested meshes. Where the flow
 enters without a prescribed value of $\ls$, the interface must start several cells away from that
-boundary. In a wall cell, the curvature uses the least-squares fit, which is not
-exact for a quadratic function. The stability statements are numerical evaluations for sampled
-Courant numbers and flow directions, and the droplets run below the evaluated Courant numbers. The
-deformation flow is not in the asymptotic range on the tested meshes.
-
-In future work, we test the linear-upwind scheme together with the coupling without the history of the face flux on all cases, use one velocity gradient for each phase at the interface, examine bubbles with thin rims at the density ratio of water and air, for which the volume error is still large, develop a coarsening that keeps the fine-scale information
+boundary, and the curvature of a wall cell uses the least-squares fit, which is not
+exact there. In future work, we develop a coarsening that keeps the fine-scale information
 of the level-set function under strain, evaluate the curvature of the wall cells with the tensor
 interpolant, and formulate the wall treatment for general unstructured cells and for a prescribed
 contact angle.
@@ -2552,7 +2659,7 @@ branch \path{fix/update-once-per-time-index} of the fork \url{https://github.com
 (commit \texttt{e0c8e00}), which the repository also holds as the patch
 \path{etc/blastAMR/0001-adaptiveFvMesh-update-once-per-time-index.patch}. The script \path{workflow/scripts/two_fluid_droplet_mode.py} computes $\lambda_\mathrm{ref}$. The scripts \path{workflow/scripts/make_sl_amr_v3_configs.py} and
 \path{make_sl_amr_v4_configs.py} write the configuration files, each with the expected outcome before the run, and the corresponding scripts
-\path{make_sl_amr_v3_tables.py}, \path{make_sl_amr_v4_tables.py}, \path{make_sl_amr_v5_tables.py} and \path{make_sl_amr_comparison_table.py} generate the error tables. The code names the level-set function \texttt{psi}.
+\path{make_sl_amr_v3_tables.py}, \path{make_sl_amr_v4_tables.py}, \path{make_sl_amr_v5_tables.py} and \path{make_sl_amr_comparison_table.py} generate the error tables. The Lean proof of the bound of \cref{eq:axis-symbol} is in \path{formal/SlTransportProofs}. The code names the level-set function \texttt{psi}.
 \end{sloppypar}
 
 \section*{Declaration of generative AI and AI-assisted technologies in the writing process}
