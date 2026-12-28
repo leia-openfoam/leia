@@ -59,7 +59,7 @@ def tex(v, kind):
     if kind == 1:
         m, e = f"{v:.1e}".split("e")
         return rf"${m}\times10^{{{int(e)}}}$"
-    return f"${v:.1f}$" if kind == 2 else f"${v:+.2f}$"
+    return f"${v:.1f}$" if kind == 2 else "$0.00$" if abs(v) < 0.005 else f"${v:+.2f}$"
 
 
 if __name__ == "__main__":

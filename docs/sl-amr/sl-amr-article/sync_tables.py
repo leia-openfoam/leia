@@ -38,6 +38,8 @@ def repl(m):
 
 new = pat.sub(repl, text)
 n = len(pat.findall(text))
+if text.count("% BEGIN GENERATED TABLE ") != n:   # e.g. BEGIN directly followed by END, without a line between them
+    sys.exit("sync_tables: %d BEGIN lines but %d complete blocks" % (text.count("% BEGIN GENERATED TABLE "), n))
 if check:
     print("sync_tables: %d blocks, %d differ from their file%s%s" % (
         n, len(changed), (": " + " ".join(changed)) if changed else "",

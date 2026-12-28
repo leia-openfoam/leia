@@ -16369,3 +16369,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - READING: case A is the control: Q is up to 1.6 above dV/dt there, the error of this evaluation. In case B dV/dt is 3 to 6 ABOVE Q after t = 1.5 at N = 48 and 64. So the larger part of the gain is not in the velocity of the interface but in the transport of psi with it (MEASURED within the offset of the control).
    - HYPOTHESIS: at the thin rim and the concave bottom, psi and the extended velocity have a kink on the surface that is equally far from two parts of the interface; the quadratic fit and the interpolation at the departure point smooth the minimum of |psi| there. NEXT DISCRIMINATOR: the share of the source of `volume_source.py` in cells whose 27-point stencil holds that kink.
 
+123. **Case A of the bubble with the one method, three meshes** (2026-12-28; MEASURED, tree `leia-eff15`, `mvBubbleAN32/48/64`; errors relative to Turek et al. in %, `rising_bubble/bubble_case_a_errors.py`).
+
+     | N | rise t = 1 / 3 | center of mass t = 1 / 3 | sphericity t = 1 / 3 | volume |
+     |---|---|---|---|---|
+     | 32 | -2.34 / -2.77 | -2.81 / -2.65 | +0.65 / +1.03 | -0.68 |
+     | 48 | -1.54 / -1.82 | -1.70 / -1.63 | +0.63 / +0.58 | -0.51 |
+     | 64 | -1.12 / -1.33 | -1.20 / -1.15 | +0.41 / +0.47 | -0.10 |
+     | 32, linearUpwind (DIAGNOSTIC) | +0.34 / -0.09 | -0.62 / -0.22 | +0.53 / +0.25 | -0.74 |
+     | 48, linearUpwind (DIAGNOSTIC) | +0.26 / -0.04 | -0.22 / -0.00 | +0.14 / +0.08 | -0.67 |
+
+   - The volume loss with the interface velocity at the old time level was 9.7 / 5.6 / 3.4 %. At N = 64 the volume error is of the size of Basilisk (+0.17 %); interFlow with height functions conserves it. The rise velocity at t = 3 is still farther from the reference than Basilisk (-0.26 %) and interFlow (+0.12 %).
+   - The rise error falls with about first order (t = 3: 2.77, 1.82, 1.33). With linearUpwind it is below 0.4 % on both meshes: the upwind scheme of the momentum makes most of the rise error (one change). The prediction for N = 32 (below 1 % at t = 1, below 1.5 % at t = 3) holds. N = 64 runs. The supervisor keeps Gauss upwind; this is data for the decision, not a change.
+   - The droplet at rest with linearUpwind equals the upwind run (no convection); the oscillating droplet, 10 %, N = 80 / 104: 6.04 / 5.75 1/s against 7.40 / 6.85 1/s.
+
