@@ -5,6 +5,8 @@ Rates of the volume of the trilinear psi in % of the initial volume per unit of 
   true     the body moves with Uext: psi at x - e Uext(x) for every sub-point (trilinear psi and Uext)
   others   psi_t = -Uext.g at the cell centres, with g from: central (6 neighbours); fit (26 neighbours, weights 1/|d|^2); fit4 (weights 1/|d|^4);
            sheet (the fit over the neighbours on the same side of a kink: neighbour n is left out if its own central gradient points against that of the cell, g_n.g_c < 0);
+           best7, best27 (the polynomial with the smallest misfit among the cell and its 6 face or 26 point neighbours, its gradient at the cell centre g_n + H_n (x_c - x_n):
+           exact for a quadratic, no parameter); upw7 (the same among the cell and the face neighbours on the upstream side, Uext.o < 0);
            comp (component-wise: per axis the one-sided second-order difference with the smaller second difference, ENO-2)
 fit - true split by the misfit r of the quadratic polynomial (weighted rms over the 26 neighbours, in cells, divided by |g|): r < 0.003, 0.003-0.03, > 0.03, with the shares of the area."""
 import os, sys
@@ -38,7 +40,17 @@ for t in map(float, sys.argv[2:]):
     for a in range(3):
         z = [P[tuple(slice(2 + (j if b == a else 0), P.shape[b] - 2 + (j if b == a else 0)) for b in range(3))] for j in (-2, -1, 0, 1, 2)]; dm, d0, dq = z[0] - 2*z[1] + z[2], z[1] - 2*z[2] + z[3], z[2] - 2*z[3] + z[4]
         mm = lambda x, y: np.where(np.abs(x) < np.abs(y), x, y); left = z[2] - z[1] + .5 * mm(dm, d0); right = z[3] - z[2] - .5 * mm(d0, dq); eno[..., a] = np.where(u[..., a] > 0, left, right)
-    R = {"central": rate(gc), "fit": rate(np.stack(c[:3], -1)), "fit4": rate(g4), "sheet": rate(gs), "eno": rate(eno)}
+    G0 = np.stack(c[:3], -1); Hs = np.stack([np.stack([c[3], c[6], c[7]], -1), np.stack([c[6], c[4], c[8]], -1), np.stack([c[7], c[8], c[5]], -1)], -2)
+    pd = lambda F: np.pad(F, ((1, 1),) * 3 + ((0, 0),) * (F.ndim - 3), mode="edge"); rp, Gp, Hp = pd(res), pd(G0), pd(Hs)
+    def best(cand, up=False):
+        b, g = res.copy(), G0.copy()
+        for o in cand:
+            m = nb(rp, o) < b
+            if up: m &= (u * o).sum(-1) < 0
+            g[m] = (nb(Gp, o) - np.einsum("...ij,j->...i", nb(Hp, o), o.astype(float)))[m]; b[m] = nb(rp, o)[m]
+        return g
+    face = O[(O**2).sum(1) == 1]
+    R = {"best7": rate(best(face)), "best27": rate(best(O)), "upw7": rate(best(face, True)), "central": rate(gc), "fit": rate(np.stack(c[:3], -1)), "fit4": rate(g4), "sheet": rate(gs), "eno": rate(eno)}
     ar = np.abs(sum(H(p - .1, q) - H(p + .1, q) for p, q in base)); r = res[I]; cl = [r < .003, (r >= .003) & (r < .03), r >= .03]; ex = R["fit"] - tr
     print("t %.2f true %+.2f | %s | fit - true by misfit: %s (area %s) | cells without a sheet fit %d" % (run.times[k], f * tr.sum(), "  ".join("%s %+.2f" % (n, f * v.sum()) for n, v in R.items()),
           " ".join("%+.2f" % (f * ex[m].sum()) for m in cl), " ".join("%.0f%%" % (100 * ar[m].sum() / ar.sum()) for m in cl), bad), flush=True)

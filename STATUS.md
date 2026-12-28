@@ -16405,4 +16405,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - ALTERNATIVES FOR g IN THE REPLAY (rate, N = 48, t = 1.5 / 2 / 2.5 / 3; exact +0.9 / +0.9 / -0.6 / -1.1): weights 1/|d|^4: +4.8 / +6.7 / +5.9 / +3.7; the fit without the neighbours whose gradient points against that of the cell: +5.9 / +6.7 / +2.1 / -3.1; ENO-2 per axis: +0.7 / -2.0 / -9.0 / -20.2. None is a repair.
    - WHY IT DOES NOT FALL WITH THE MESH (HYPOTHESIS): the rim gets thinner with the mesh, so there are always cells with a kink of psi inside the stencil.
    - NOT IN THE PRE-PRINT (supervisor: case B stays out). The pre-print names thin rims as a limit. OPEN: an operator that is exact for a quadratic, stable, and does not read across the kink.
+   - CANDIDATE, NEGATIVE (the polynomial with the smallest misfit among the cell and its face neighbours; exact for a quadratic, no parameter). Replay, N = 48, t = 1.5 / 2 / 2.5 / 3: -1.3 / -2.9 / -3.9 / -4.0, exact +0.9 / +0.9 / -0.6 / -1.1, fit +6.1 / +8.1 / +6.9 / +4.5; case A unchanged.
+     STABILITY (DERIVED, growth factor of one step over all wave numbers, `workflow/scripts/neighbour_polynomial_growth.py`), Co = 0.02 / 0.1 / 0.3: the polynomial of a downstream neighbour 1.08 / 1.42 / 2.38: unstable. Upstream neighbour, anchored at the value of the cell: 1.02 / 1.08 / 1.23: unstable.
+     Upstream neighbour with its own value: 1.000 / 1.000 / 1.02, but then the value of the cell is replaced in every step, also for a vanishing step; and the upstream choice loses up to 17 % per unit of time in the replay. Not implemented.
 
