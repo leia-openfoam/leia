@@ -1413,7 +1413,8 @@ pressure corrections, as the solver \texttt{interFoam} does. The momentum equati
 discretized with the second-order backward differentiation formula (BDF2) in time, the
 convective flux of momentum with the upwind scheme, and the viscous term with the face
 viscosity $\mu_f$ and the face-normal gradient of the velocity, plus its explicit transposed
-part. The surface-tension force enters the pressure equation as a face flux,
+part. The face viscosity is $\mu_f := \alpha_f\,\mu^- + (1 - \alpha_f)\,\mu^+$, where $\alpha_f$ is the fraction of the face in $\Omega^-$ under the
+interface plane that also gives the face density $\rho_f$ below. The surface-tension force enters the pressure equation as a face flux,
 \begin{equation}
   F_{\Sigma,f} = \sigma\,\kappa_f\,(\nabla\alpha)_f\cdot\Sf,
   \label{eq:face-force}
@@ -1545,7 +1546,7 @@ interface, fitted to the cut cells closer than $2h$ to $\x_\Interface$. The forc
 equal to it.
 
 \paragraph{Time step and solver settings}
-All coupled runs use two outer iterations per time step and the time step
+All coupled runs use two outer iterations per time step, two pressure corrections per outer iteration, each with one further solve for the non-orthogonal faces at a change of the cell size, and the time step
 \begin{equation}
   \dt = \min\left(\sqrt{\frac{(\rho^- + \rho^+)\,h^3}{2\pi\sigma}},\; \frac{h}{2\,\|\v\|_{\max}}\right)
   \label{eq:time-step}
