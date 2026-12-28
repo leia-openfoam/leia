@@ -16468,11 +16468,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 131. **Is the limiter of `ddtCorr` the source of the damping proportional to dt?** (2026-12-28, PRE-REGISTERED, derivation in the config headers.) OpenFOAM multiplies the flux correction ddtCorr(U, phi, Uf) by K = 1 - min(|phi^n - <U^n>.S|/|phi^n|, 1). HYPOTHESIS: with K < 1 the flux that moves the interface leads the momentum by c dt, which
      damps with omega^2 c dt/2, independent of the amplitude; the measured 0.70 1/s needs c = 0.08. Arms: K = 1 and K = 0 ("backward 1", "backward 0") at dt and dt/2, and K = 1 with the upwind scheme.
      LAUNCH FAILURE, no result (05:10): the first five arms (`...Ddt1`, `...Ddt0`, `...UpwindDdt1`) stopped at step 0, because the banner of the solver (`printMethodBanner.H`) reads `default` as one word. The arms with the suffix `b` keep `default backward` and set the entry of the correction only: `ddt(U) backward <K>`.
-   - RESULT (MEASURED, runs not complete at 05:19: 4 | 3 and 4 | 2 peaks): K = 1: 7.57 | 7.19; K = 0: 5.05 | 4.96; default (limited K) 6.09 | 5.74; exact 5.24. Upwind with K = 1: 8.18 (6.76).
+   - RESULT (MEASURED, complete, 6 peaks, 5 %, N = 80, linearUpwind, rates at dt | dt/2): K = 1: 7.54 | 7.29; K = 0: 5.02 | 4.91; default (limited K) 6.09 | 5.74, and 5.49 at dt/4; exact 5.24. Upwind with K = 1: 8.22 (6.76).
+   - CORRECTION of item 129: "if linear, 5.39 1/s for a vanishing step" does not hold: the differences 0.35 and 0.25 between dt, dt/2 and dt/4 fall slower than linear, and no limit can be given.
    - VERDICT: the pre-registered direction is FALSIFIED: K = 1 raises the rate and K = 0 lowers it. The correction itself makes the damping, and the limiter reduces it.
    - WHY (DERIVED): the force does the work a_f phi_f on the face flux, and the cells gain a_f <u>_f, because the cell correction of `meanDensity` is the adjoint of the face mean. Both are equal if phi = <u>. With K > 0 the flux keeps its own history, and phi - <u> does not vanish with dt: the work of the interface is not
      the energy that the flow gets. With K = 0, phi - <u> = dt (a - <C a>), a small damping of first order in dt.
 
 132. **CANDIDATE for the one method: no correction of the predicted flux, `ddt(U) backward 0`, with the upwind scheme** (2026-12-28, PRE-REGISTERED in the headers of `kz*`). Basilisk has the same form. No parameter. All cases with one change to the final setup: oscillating 5 and 10 % at N = 60, 80, 104, at rest at N = 80
-     (adapted and uniform, 100 ms), translating at N = 60, 80 (50 ms), bubble A at N = 32, 48, and 4 ranks. RISK: a pressure decoupled from the velocity.
+     (adapted and uniform, 100 ms), translating at N = 60, 80 (50 ms), bubble A at N = 32, 48, and 4 ranks. RISK: a pressure decoupled from the velocity.   - RESULT, COMPLETE RUNS (MEASURED at 05:36; present setup in parentheses; exact 5.24 1/s):
 
+     | case | N = 60 | N = 80 | N = 104 |
+     |---|---|---|---|
+     | 5 % | 5.44 (7.26) | 5.70 (6.76) | 5.84 (6.48) |
+     | 10 % | 6.57 (8.19) | 6.49 (7.40) | running (6.85) |
+
+     4 ranks and 16 ranks at 10 %, N = 60: 6.57 and 6.57. Bubble A (rise 1|3, centre 1|3, volume, %): N = 32: -2.47|-2.89, -3.01|-2.81, -0.66 (-2.34|-2.77, -2.81|-2.65, -0.68); N = 48: -1.63|-1.89, -1.83|-1.74, -0.49 (-1.54|-1.82, -1.70|-1.63, -0.51): PASS.
+   - PREDICTION at N = 80 MET (5 %: 5.6 to 5.9; 10 %: 6.0 to 6.5). PREDICTION of the order NOT MET: at 5 % the rate RISES with the mesh, away from the exact value. HYPOTHESIS: a source of energy that falls with h hides a part of the upwind damping on coarse meshes. Tests: N = 136 with both forms, linearUpwind at N = 60 and 104, amplitude 1 %.
