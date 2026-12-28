@@ -16525,3 +16525,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      At N = 80 this is 0.75 of the viscosity of water for |u| = 0.02 m/s and 1.35 for 0.036 m/s, the largest velocity of the 5 % case. The half-step terms change the slope part by the Courant number: 0.015 (oscillating droplet), 0.02 (translating), 0.12 (bubble, for |u| = 0.35).
    - `conserving.h`: transports f rho1 u and (1 - f) rho2 u with the VOF flux. The gradient of each phase reads only cells with at least one half of that phase, one-sided at the interface, zero without such a neighbour (`vof_concentration_gradient`).
    - READING: linearUpwind and no flux correction together give the structure of Basilisk: the same face value, and a face velocity without a history of its own. CANDIDATE for later (HYPOTHESIS, not tested): a gradient from the cells of the same phase for linearUpwind, because the gradient of U jumps at the interface (`cases/default.parameter`, MOMENTUM_DIV_SCHEME). The time terms of `bcg.h` do not fit the implicit BDF2 scheme.
+
+134. **Which cell gradient may linearUpwind read next to the interface?** (2026-12-28; question of the supervisor; exact two-fluid shear flow along a plane interface at random angles and positions, `workflow/scripts/phase_gradient_face_value.py`, no solver run; EXPLORATORY, not pre-registered).
+   - ERROR of the convected face velocity against the mass-weighted exact face value, root mean square weighted by the face density, in units of (liquid gradient) x h, faces near the interface:
+
+     | gradient at the upwind cell C | water and air: all | C mostly liquid | C mostly gas | bubble A: all |
+     |---|---|---|---|---|
+     | none (upwind) | 1.44 | 0.40 | 2.85 | 1.41 |
+     | all neighbours (`Gauss linear`, linearUpwind now) | 7.27 | 3.75 | 13.2 | 1.04 |
+     | least squares, weight = volume fraction | 12.5 | 0.22 | 25.4 | 1.56 |
+     | least squares, same phase by volume (rule of `conserving.h`, without its phase fluxes) | 12.9 | 0.22 | 26.2 | 1.58 |
+     | least squares, weight = mass fraction | 0.90 | 0.38 | 1.70 | 0.77 |
+     | one gradient per phase, each with its share of the mass flux | 0.61 | 0.08 | 1.24 | 0.32 |
+
+   - READING: the weight by the volume fraction repairs the cells that are mostly liquid. A cell that is mostly gas still sends liquid through its wetted faces, with nearly all of the momentum, and the gradient of the gas is 55 times that of the liquid. So the gradient must follow the phase that crosses the face, not the phase of the cell.
+   - CANDIDATE (not built): g_f = m_f g_l + (1 - m_f) g_g, m_f = alpha_f rho_l / rho_f, g_k = least squares over the face neighbours of phase k with the value of C as anchor, zero in a direction without a neighbour of phase k. No parameter, exact for one linear velocity except where the neighbours of a phase are missing, compact, only values of coupled patches in parallel.
+   - LIMIT of the test: one linear profile per phase and the full jump of the gradient. It gives the ranking of the forms, not the error of a droplet run.
