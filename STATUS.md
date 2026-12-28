@@ -16433,3 +16433,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - ERRORS AT h = 75 um: this work +2.2 (10 %) and +1.5 (5 %), Basilisk -0.7 and +0.6, interFlow +9.6 and +12.2 1/s.
    - END OF THE DIAGNOSTICS OF ITEM 124: pressure tolerance 1e-11, L2 of U' at 50 ms: N = 60 3.74e-7 (3.76e-7), N = 80 5.54e-7 (5.75e-7): FALSIFIED as the cause.
      4 non-orthogonal correctors instead of 1, N = 80: 3.76e-7 at 20 ms (4.31e-7) and 4.75e-7 at 50 ms (5.75e-7; uniform 2.54e-7). The prediction (below 2.5e-7 at 20 ms) is NOT MET, and the change of 13 % is above the limit of 10 % for "no effect": the non-orthogonal correction is a part of the rise, not the main one. No change of the setup.
+
+128. **`mvStatUniN104Bin` is complete** (2026-12-28, MEASURED, 100 ms, 48 ranks, 4880 steps): the droplet at rest on the uniform mesh at N = 104 ends at 4.4e-11 m/s (largest) and 7.0e-12 m/s (L2).
+   - Prediction of item 119 (L2 below 1e-10 m/s at 100 ms, no growth from 50 to 100 ms): L2 PASS. Mean of L2 over 40 to 50 ms 3.7e-12, over 90 to 100 ms 4.8e-12 m/s; the largest velocity in the same windows 5.2e-11 and 5.0e-11 m/s.
+   - NO GROWTH: PASS for the largest velocity, NOT CLEAR for L2. The mean of L2 falls from 5.5e-12 (0 to 10 ms) to 3.6e-12 (50 to 60 ms) and rises to 4.8e-12 m/s (90 to 100 ms), 30 % above 40 to 50 ms and below its first value. The run ends at 100 ms, so the
+     criterion of the supervisor (no growth from 100 to 200 ms) is tested on the N = 80 adapted mesh only.
+   - Compared with Basilisk at the cell size of N = 80 at 100 ms: 4.39e-4 (largest) and 8.56e-5 m/s (L2).
+   - The rest figure and the stationary table of the pre-print now hold the full ladder.
