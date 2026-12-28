@@ -16431,4 +16431,4 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - THE SHARE OF THE UPWIND SCHEME (item 126) against 5.24: 10 %: 63 % (N = 80) and 68 % (N = 104); 5 %: 44 % and 44 %. The excess at 10 % is 2.95, 2.16, 1.61 1/s at N = 60, 80, 104 (orders 1.08 and 1.12), at 5 % 2.02, 1.52, 1.24 (0.99 and 0.78).
    - ERRORS AT h = 75 um: this work +2.2 (10 %) and +1.5 (5 %), Basilisk -0.7 and +0.6, interFlow +9.6 and +12.2 1/s.
    - END OF THE DIAGNOSTICS OF ITEM 124: pressure tolerance 1e-11, L2 of U' at 50 ms: N = 60 3.74e-7 (3.76e-7), N = 80 5.54e-7 (5.75e-7): FALSIFIED as the cause.
-
+     4 non-orthogonal correctors instead of 1, N = 80: 3.76e-7 at 20 ms (4.31e-7) and 4.75e-7 at 50 ms (5.75e-7; uniform 2.54e-7). The prediction (below 2.5e-7 at 20 ms) is NOT MET, and the change of 13 % is above the limit of 10 % for "no effect": the non-orthogonal correction is a part of the rise, not the main one. No change of the setup.
