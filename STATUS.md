@@ -16500,3 +16500,5 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - THE REST OF THE VECTOR, translating: shape and pressure jump equal to 4 digits, volume 5.1e-7 (6.3e-7) and 3.0e-5 (3.0e-5), curvature error on the force faces 1.30e-2 (0.99e-2) and 0.92e-2 (0.72e-2): 30 % WORSE. Oscillating: volume at most 1.1e-4 (1.6e-4).
    - AGAINST BASILISK at N = 80, distance to 5.24: 5 % +0.46 (Basilisk +0.61), 10 % +1.25 (-0.73). The present setup: +1.52 and +2.16.
    - OPEN before a default: at rest uniform (runs), translating N = 104 and bubble N = 64 (run), other meshes than cubic cells, the 2D gate. The default does not change; decision of the supervisor.
+   - INTERRUPTION (2026-12-28, 06:06): the login nodes of Lichtenberg close ("System is going down"). State of the runs there UNKNOWN: `kzStatUniN80Bin` (at 71 of 100 ms at 05:57), `kzOsc05AmrN136DiagLinearUpwind`, `kzTransAmrN104`, `kzBubbleAN64`. `kzStatAmrN80BinLong` (200 ms) was not confirmed as submitted and runs on the FE host in a new tree with the same code
+     (`leia-kz1`, commit a2437346, 16 ranks), with `kzOsc05AmrN60` as the check of the machine (5.44 1/s on Lichtenberg).
