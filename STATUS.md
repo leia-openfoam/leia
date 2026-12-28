@@ -16509,3 +16509,5 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      - BUBBLE A, N = 64 (rise 1|3, centre 1|3, sphericity 1|3, volume, %): -1.19|-1.38, -1.29|-1.23, 0.46|0.46, -0.10 (present -1.12|-1.33, -1.20|-1.15, 0.41|0.47, -0.10): PASS.
      - CHECK OF THE FE HOST: `kzOsc05AmrN60` 5.44 1/s on both machines.
    - NEXT, PRE-REGISTERED: 10 % at N = 136 with and without the correction.
+   - AT REST TO 200 ms (`kzStatAmrN80BinLong`, adapted, N = 80, FE host, 6585 steps, COMPLETE): mean L2 6.69e-12 m/s over 80 to 100 ms and 6.73e-12 over 180 to 200 ms, ratio 1.007 (limit 1.5): PASS. Largest velocity after the first 20 ms 3.1e-10, at the end 1.4e-10 m/s; volume error 2.2e-13. The criterion of the supervisor (no growth from 100 to 200 ms,
+     level at or below Basilisk: 4.39e-4 and 8.56e-5 m/s at 100 ms) is MET.
