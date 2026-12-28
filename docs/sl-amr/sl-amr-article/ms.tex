@@ -130,7 +130,7 @@ interface at its closest point, evaluated at the new time level, and one least-s
 velocity and the curvature in the surface-tension force. All droplets and the rising bubble use the same method with the same
 settings. The parasitic currents of a water droplet at rest in air stay at round-off for \SI{0.2}{s}. The velocity error of a droplet that translates over $2.5$ radii stays below $\SI{e-6}{m/s}$ in the $L_2$ norm, and the decay rate of a droplet that oscillates with an amplitude of $10\,\%$ converges to the viscous theory with first order. A rising bubble
 loses $0.1\,\%$ of its volume on the finest mesh. At the same cell size, the parasitic currents are orders of magnitude
-smaller than those of Basilisk and interFlow, while Basilisk is closer to the decay rate of the oscillating droplet and the rise velocity of the bubble. The implementation is available at \url{https://github.com/leia-openfoam/leia}.
+smaller than those of Basilisk and interFlow, while Basilisk is closer to the decay rate of the oscillating droplet and the rise velocity of the bubble. Both differences come mostly from the upwind scheme for the momentum and the coupling of the face flux. The implementation is available at \url{https://github.com/leia-openfoam/leia}.
 \end{abstract}
 
 \begin{keyword}
@@ -1993,14 +1993,8 @@ accumulates over the whole run.
 
 The error of the period falls to $0.4\,\%$ and $0.6\,\%$ on the finest mesh (\cref{tab:droplets}). The decay rate lies above $\lambda_\mathrm{ref}$ on all meshes and falls with refinement. For the larger amplitude, the
 excess over $\lambda_\mathrm{ref}$ decreases with first order, from $\SI{3.0}{1/s}$ to $\SI{1.6}{1/s}$, and a straight line through the two finest meshes gives $\SI{5.0}{1/s}$ for a vanishing cell size. For the smaller
-amplitude, this line gives $\SI{5.5}{1/s}$. The first order points to the upwind scheme for the momentum. In separate computations on the adapted meshes at $N_f = 80$ and $104$, the linear-upwind scheme lowers the decay rate from $7.4$ and $\SI{6.9}{1/s}$ to
-$6.0$ and $\SI{5.8}{1/s}$ for the amplitude of $10\,\%$, and from $6.8$ and $\SI{6.5}{1/s}$ to $6.1$ and $\SI{5.9}{1/s}$ for the amplitude of $5\,\%$. The upwind scheme therefore causes about two thirds of the excess for the larger and $44\,\%$ of it for the smaller amplitude. We keep the upwind scheme for all cases of this work. The reference holds for a small amplitude.
-
-A second part of the excess comes from the correction of the predicted face flux with the previous time levels (\cref{sec:coupling}). The surface-tension force does its work on the face flux, whereas the momentum is stored in the cells, and the
-two agree only if the face flux does not keep a history of its own. Basilisk \citep{popinet2009} computes the face velocity without such a correction. In separate computations with the upwind scheme and without the correction, the decay rate on the adapted meshes at $N_f = 60$, $80$, $104$ and $136$ is $6.6$, $6.5$, $6.3$ and $\SI{6.1}{1/s}$ for the amplitude of
-$10\,\%$, and $5.4$, $5.7$, $5.8$ and $\SI{5.8}{1/s}$ for the amplitude of $5\,\%$. With the correction, it is $6.4$ and $\SI{6.2}{1/s}$ at $N_f = 136$. For the smaller amplitude, the rate without the correction rises with refinement up to $N_f = 104$. The small excess on the coarsest mesh is therefore partly a cancellation of errors. Without the correction, the velocity of the droplet at rest on the adapted mesh at $N_f = 80$ stays below
-$\SI{4e-10}{m/s}$ for $\SI{0.2}{s}$ and does not grow. The $L_2$ velocity error of the translating droplet changes by at most $7\,\%$, the error of its curvature is $23$ to $31\,\%$ larger, and the errors of the rise velocity and of the volume of the bubble of \cref{sec:bubble} change by
-at most $0.13$ percentage points. All tables of this work use the correction.
+amplitude, this line gives $\SI{5.5}{1/s}$. The first order points to the upwind scheme for the momentum. The reference holds for a small amplitude.
+\Cref{sec:variants} separates the two causes of the excess, the upwind scheme and the correction of the face flux.
 
 \paragraph{Adapted and uniform mesh}
 The adapted mesh reproduces the decay rate within $0.1\,\%$ and the period error within $0.2\,\%$ of its value on the uniform mesh of the finest cells, with $24$ to
@@ -2221,6 +2215,79 @@ halving the time step at $N = 48$ halves this loss.
   \end{tabular}
 \end{table}
 
+\subsection{Upwind scheme and flux correction}\label{sec:variants}
+
+The decay rate of the oscillating droplet and the rise velocity of the bubble have the largest errors of our coupled cases. Which part of the discretization of the momentum causes them? We change two parts, one at a time and then
+together, and keep the level-set method, the surface-tension force, the meshes and the time steps. These are separate computations. All other tables of this work use the upwind scheme and the flux correction.
+
+\paragraph{Upwind scheme}
+The upwind scheme for the convective flux is first-order accurate and adds a numerical viscosity proportional to the cell size. We replace it by the second-order accurate linear-upwind scheme. With the flux correction, this
+removes about two thirds of the excess of the decay rate over $\lambda_\mathrm{ref}$ for the amplitude of $10\,\%$ and $44\,\%$ of it for the amplitude of $5\,\%$ (\cref{tab:decay-variants}). For the rising bubble on the finest mesh,
+the error of the rise velocity falls from $-1.12\,\%$ to $0.21\,\%$ at $t = 1$ and from $-1.33\,\%$ to $-0.02\,\%$ at $t = 3$ (\cref{tab:scheme-cases}). The largest volume error rises from $0.10\,\%$ to $0.18\,\%$. The droplet at rest does not change, because its
+convective flux vanishes. For the translating droplet, the $L_2$ velocity error grows by $27\,\%$, and the largest velocity error grows by a factor of $16$ to $\SI{1.1e-4}{m/s}$, which is $0.2\,\%$ of the speed of the stream.
+
+\paragraph{Flux correction}
+The second cause is the correction of the predicted face flux with the previous time levels (\cref{sec:coupling}). The surface-tension force does its work on the face flux, whereas the momentum is stored in the cells, and the
+two agree only if the face flux does not keep a history of its own. Basilisk \citep{popinet2009} computes the face velocity without such a correction. Without it and with the upwind scheme, the decay rate falls on every mesh, and the difference
+decreases with second order. For the amplitude of $5\,\%$, the rate then rises with refinement up to $N_f = 104$, so that the small excess on the coarsest mesh is partly a cancellation of errors. The velocity of the droplet at rest on the adapted mesh at $N_f = 80$ stays below
+$\SI{4e-10}{m/s}$ for $\SI{0.2}{s}$ and does not grow. The $L_2$ velocity error of the translating droplet changes by at most $7\,\%$, the error of its curvature is $23$ to $31\,\%$ larger, and the errors of the rise velocity and of the volume of the bubble change by
+at most $0.13$ percentage points.
+
+\paragraph{Both changes}
+With the linear-upwind scheme and without the flux correction, the decay rates at $N_f = 80$ and $104$ are $5.14$ and $\SI{5.17}{1/s}$ for the amplitude of $10\,\%$, and $5.02$ and $\SI{5.27}{1/s}$ for the amplitude of $5\,\%$, against
+$\lambda_\mathrm{ref} = \SI{5.24}{1/s}$. The two amplitudes differ by at most $\SI{0.12}{1/s}$. The larger excess for the larger amplitude in \cref{tab:droplets} is therefore an effect of the upwind scheme. For the amplitude of $5\,\%$, the rate rises from $4.75$ to $\SI{5.39}{1/s}$ over the four meshes and
+passes $\lambda_\mathrm{ref}$, so that these meshes do not show its limit. We have computed only the oscillating droplet with both changes.
+
+\begin{table}[tb]
+  \centering
+  \caption{Decay rate $\lambda$ of the oscillating droplet in \si{1/s} on the adapted meshes, with the upwind or the linear-upwind scheme for the momentum and with or without the correction of the face flux. The
+    exact linear solution gives $\lambda_\mathrm{ref} = \SI{5.24}{1/s}$. A dash marks a combination that we did not compute.}
+  \label{tab:decay-variants}
+  \footnotesize
+% BEGIN GENERATED TABLE decay_variants (data/tables/decay_variants.tex)
+% Generated by workflow/scripts/make_sl_amr_variants_table.py from momentum_variants.csv; do not edit.
+\begin{tabular}{lllrrrr}
+\toprule
+amplitude & flux correction & scheme & $N_f = 60$ & $N_f = 80$ & $N_f = 104$ & $N_f = 136$ \\
+\midrule
+$10\,\%$ & with & upwind & $8.19$ & $7.40$ & $6.85$ & $6.43$ \\
+$10\,\%$ & with & linear-upwind & --- & $6.04$ & $5.75$ & --- \\
+$10\,\%$ & without & upwind & $6.57$ & $6.49$ & $6.29$ & $6.11$ \\
+$10\,\%$ & without & linear-upwind & --- & $5.14$ & $5.17$ & --- \\
+\midrule
+$5\,\%$ & with & upwind & $7.26$ & $6.76$ & $6.48$ & $6.22$ \\
+$5\,\%$ & with & linear-upwind & --- & $6.09$ & $5.93$ & --- \\
+$5\,\%$ & without & upwind & $5.44$ & $5.70$ & $5.84$ & $5.83$ \\
+$5\,\%$ & without & linear-upwind & $4.75$ & $5.02$ & $5.27$ & $5.39$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE decay_variants
+\end{table}
+
+\begin{table}[tb]
+  \centering
+  \caption{Upwind and linear-upwind scheme for the momentum, both with the flux correction: droplets on the adapted mesh at $N_f = 80$ and rising bubble at $N = 64$. The errors of the bubble are relative to
+    \citet{turek2019}.}
+  \label{tab:scheme-cases}
+  \footnotesize
+% BEGIN GENERATED TABLE scheme_cases (data/tables/scheme_cases.tex)
+% Generated by workflow/scripts/make_sl_amr_variants_table.py from momentum_variants.csv; do not edit.
+\begin{tabular}{llrr}
+\toprule
+case & quantity & upwind & linear-upwind \\
+\midrule
+at rest & $\|\v\|_{L_2}$ at \SI{0.1}{s} (\si{m/s}) & $5.0\times10^{-12}$ & $5.0\times10^{-12}$ \\
+translating & $\|\v\|_{L_2}$ at \SI{0.05}{s} (\si{m/s}) & $5.8\times10^{-7}$ & $7.3\times10^{-7}$ \\
+ & largest velocity at \SI{0.05}{s} (\si{m/s}) & $6.6\times10^{-6}$ & $1.1\times10^{-4}$ \\
+rising bubble & rise velocity at $t = 1$, error (\si{\percent}) & $-1.12$ & $+0.21$ \\
+ & rise velocity at $t = 3$, error (\si{\percent}) & $-1.33$ & $-0.02$ \\
+ & center of mass at $t = 3$, error (\si{\percent}) & $-1.15$ & $+0.07$ \\
+ & volume, largest error (\si{\percent}) & $-0.10$ & $-0.18$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE scheme_cases
+\end{table}
+
 \subsection{Comparison with Basilisk and interFlow}\label{sec:comparison}
 
 We compare the method with two established solvers at the same cell size and, if the solver permits, the same time step. Basilisk \citep{popinet2009} is a geometric Volume-of-Fluid solver, used here as released upstream in
@@ -2230,7 +2297,8 @@ halve its step for the droplets. With $0.23$ of the step, its $L_2$ velocity err
 
 For the droplets at rest and in translation, the velocity error of our method is smaller by at least three orders of magnitude than those of the other two solvers (\cref{tab:comparison}). For the oscillating droplet, the decay rate
 of our method lies above the theory and that of Basilisk below it for the larger amplitude, and Basilisk is closer to the theory at both amplitudes. The decay rate of interFlow is about three times the theoretical one. For the rising
-bubble, both solvers have a smaller error of the rise velocity. The volume error of our method, which does not conserve the volume, is of the size of that of Basilisk, and interFlow conserves the volume. We do not compare the computational cost here.
+bubble, both solvers have a smaller error of the rise velocity. These two differences come mostly from the discretization of the momentum (\cref{sec:variants}). With the linear-upwind scheme, our error of the rise velocity is $-0.02\,\%$ at $t = 3$, and it is $-0.26\,\%$ with Basilisk, while Basilisk is
+closer at $t = 1$, with $0.12\,\%$ against $0.21\,\%$. With the linear-upwind scheme and without the flux correction, our decay rates at $N_f = 80$ deviate from the theory by $0.1$ and $\SI{0.2}{1/s}$ for the amplitudes of $10\,\%$ and $5\,\%$, and those of Basilisk by $0.7$ and $\SI{0.6}{1/s}$. The volume error of our method, which does not conserve the volume, is of the size of that of Basilisk, and interFlow conserves the volume. We do not compare the computational cost here.
 
 \begin{table}[tb]
   \centering
@@ -2279,7 +2347,8 @@ deformation flow.
 The coupling uses one least-squares fit along the interface for the velocity of the interface and for the curvature in the surface-tension force, and it reads the velocity at the new time level. With
 different operators for the two, the parasitic currents of a droplet at rest grow in long runs. With the common fit, they stay at round-off for the whole computed time of \SI{0.2}{s}, and the
 translating droplet keeps its small velocity error over $2.5$ radii. The decay rate of the oscillating droplet lies above the viscous theory and converges to it with first order for the amplitude of $10\,\%$. On the two finest meshes, the upwind scheme for the momentum causes about two thirds of the excess for this amplitude and $44\,\%$ of it for the amplitude of $5\,\%$. A rising bubble meets the rise velocity of the benchmark within $1.3\,\%$ and its volume within $0.1\,\%$ on the finest mesh. At the same cell size, Basilisk and interFlow
-have parasitic currents that are larger by orders of magnitude for the droplets at rest and in translation, while Basilisk is closer to the reference for the decay rate of the oscillating droplet and the rise velocity of the bubble.
+have parasitic currents that are larger by orders of magnitude for the droplets at rest and in translation, while Basilisk is closer to the reference for the decay rate of the oscillating droplet and the rise velocity of the bubble. The linear-upwind scheme for the momentum reduces the error of the rise velocity to at most $0.21\,\%$ on the finest mesh. If the face flux also
+keeps no history, the decay rate at $N_f = 80$ is closer to the reference than that of Basilisk for both amplitudes. This combination is computed for the oscillating droplet only.
 
 These results hold within the following bounds. The guard of the band is a measured value without
 a derivation. The unit-cube operator and the wall treatment require cubic cells, and where the flow
@@ -2289,7 +2358,7 @@ exact for a quadratic function. The stability statements are numerical evaluatio
 Courant numbers and flow directions, and the droplets run below the evaluated Courant numbers. The
 deformation flow is not in the asymptotic range on the tested meshes.
 
-In future work, we replace the upwind scheme for the momentum, test the coupling without the history of the face flux on all cases, examine bubbles with thin rims at the density ratio of water and air, for which the volume error is still large, develop a coarsening that keeps the fine-scale information
+In future work, we test the linear-upwind scheme together with the coupling without the history of the face flux on all cases, examine bubbles with thin rims at the density ratio of water and air, for which the volume error is still large, develop a coarsening that keeps the fine-scale information
 of the level-set function under strain, evaluate the curvature of the wall cells with the tensor
 interpolant, and formulate the wall treatment for general unstructured cells and for a prescribed
 contact angle.
