@@ -16409,10 +16409,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      STABILITY (DERIVED, growth factor of one step over all wave numbers, `workflow/scripts/neighbour_polynomial_growth.py`), Co = 0.02 / 0.1 / 0.3: the polynomial of a downstream neighbour 1.08 / 1.42 / 2.38: unstable. Upstream neighbour, anchored at the value of the cell: 1.02 / 1.08 / 1.23: unstable.
      Upstream neighbour with its own value: 1.000 / 1.000 / 1.02, but then the value of the cell is replaced in every step, also for a vanishing step; and the upstream choice loses up to 17 % per unit of time in the replay. Not implemented.
 
-126. **CORRECTION: the share of the upwind scheme in the damping** (2026-12-28).
-   - I quoted 6.04 / 5.75 1/s (items 119, 123) for linearUpwind at 10 % beside 7.40 / 6.85 1/s for upwind as one change. The runs are `omOsc10Amr*DiagLinearUpwind` (tree `leia-eff14`): they also read the velocity of the interface at the old time level and have other wall values. The script `ke_peaks_rate.py` gives 6.10 / 5.78 1/s for them.
-   - CLEAN PAIRS, 5 % (MEASURED, `mvOsc05Amr*`, one change): N = 80: 6.76 to 6.09, N = 104: 6.48 to 5.93 1/s: 38 and 37 % of the excess over 5.0 1/s. The statement "more than half of the excess" does not hold for 5 %.
-   - RUNNING: `mvOsc10AmrN80/N104DiagLinearUpwind`, one change, for 10 %. The pre-print gets the clean numbers.
+126. **The share of the upwind scheme in the damping, both amplitudes** (2026-12-28; MEASURED, adapted mesh, one change: linearUpwind for the momentum; rates of `ke_peaks_rate.py`).
+
+     | amplitude | N | upwind | linearUpwind | part of the excess over 5.0 1/s |
+     |---|---|---|---|---|
+     | 10 % | 80 | 7.40 | 6.04 | 57 % |
+     | 10 % | 104 | 6.85 | 5.75 | 59 % |
+     | 5 % | 80 | 6.76 | 6.09 | 38 % |
+     | 5 % | 104 | 6.48 | 5.93 | 37 % |
+
+   - RETRACTED (written here in e56667c0, 03:09): "the runs for 10 % quoted in items 119 and 123 are `omOsc10*` and have two changes". WRONG. The values 6.04 / 5.75 are from `mvOsc10Amr*DiagLinearUpwind` (jobs 59942389, 59942390). The rendered fvSolution, controlDict, dynamicMeshDict and transportProperties equal those of `mvOsc10Amr*`,
+     and fvSchemes differs in the line of div(rhoPhi,U) only. I had computed the rates of `omOsc10*` (6.10 / 5.78) and taken them for the source. The jobs 59945931 and 59945937 found the finished runs and computed nothing.
+   - "More than half of the excess" holds for 10 %, and not for 5 %. The pre-print states both.
    - THE REST OF THE ADAPTED TRANSLATING DROPLET (item 124, MEASURED): pressure tolerance 1e-11: N = 60 3.74e-7 (3.76e-7), N = 80 at 40 ms 6.50e-7 (6.78e-7): -4 %; 4 non-orthogonal correctors, N = 80 at 15 ms: 3.72e-7 (4.20e-7): -11 %. Both are small parts.
      The mesh is refined 153 / 323 / 748 times in the run at N = 60 / 80 / 104. HYPOTHESIS: the first-order transfer of the velocity to new cells adds up.
 
