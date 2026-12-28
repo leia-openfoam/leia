@@ -16440,3 +16440,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      criterion of the supervisor (no growth from 100 to 200 ms) is tested on the N = 80 adapted mesh only.
    - Compared with Basilisk at the cell size of N = 80 at 100 ms: 4.39e-4 (largest) and 8.56e-5 m/s (L2).
    - The rest figure and the stationary table of the pre-print now hold the full ladder.
+   - THE EXTRA VELOCITY ERROR OF THE ADAPTED TRANSLATING DROPLET DOES NOT COME IN JUMPS AT THE MESH CHANGES (MEASURED, `ixTransAmrN80`, `ixTransAmrN104`): the steps with a change carry 12, 48 and 47 % (N = 80) and 29, 43 and 40 % (N = 104) of the rise of the squared error in
+     0 to 10, 10 to 20 and 20 to 40 ms, and they are 24, 30, 37 % and 42, 55, 56 % of the steps. The error rises by the same 0.1 % per step before and after a change. The map of the pressure and the new face velocities (item 126) are therefore not the likely cause. The level is 2 to 3 orders below Basilisk; the search stops here.
+
+129. **What makes the rest of the excess damping?** (2026-12-28, PRE-REGISTERED in the config headers.) With linearUpwind the droplet at 5 % and N = 80 decays with 6.09 1/s, 0.85 above the exact 5.24. Five arms, one change each: Gauss linear, half the time step, 4 outer iterations, harmonic face viscosity, amplitude 1 %.

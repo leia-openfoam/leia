@@ -1,0 +1,78 @@
+# STATUS 11.49 item 129. DIAGNOSTIC, never the setup (the supervisor keeps Gauss upwind). QUESTION: what makes the part of the excess damping that the upwind scheme does not explain?
+# BASE: mvOsc05AmrN80DiagLinearUpwind, 6.09 1/s at 5 %, excess 0.85 over the exact linear solution 5.24 1/s (item 127). ONE CHANGE per arm to the base:
+#   Linear: div(rhoPhi,U) Gauss linear | HalfDt: TIME_STEP_CAPILLARY_FACTOR 0.5 | Outer4: 4 outer iterations | Harm: harmonic face viscosity geo_harm | Amp01: amplitude 1 % instead of 5 %.
+# READ-OUT: ke_peaks_rate.py, lambda = ln(E1/E6)/(2 (t6 - t1)). PREDICTION: a cause lowers the excess by more than 0.25 1/s (30 %); below 0.08 1/s (10 %) the arm is no cause.
+#   Linear: explicit second-order error of linearUpwind, expected 0.1 to 0.3. HalfDt: BDF2 damping, DERIVED (omega dt)^3 omega/4 per second with omega dt = 0.0165: below 0.01 1/s. Outer4: below 0.08. Harm: lowers the rate (less viscous stress in the cut cells), 0.1 to 0.5.
+#   Amp01: the effect of a finite amplitude is quadratic, so 5 % and 1 % differ by less than 0.05.
+# WRONG REASON FOR A PASS: Gauss linear is not bounded; its rate counts only if L2 of the velocity of the droplet at rest is not raised and the peaks fall smoothly.
+study_name: mvOsc05AmrN80DiagLinearUpwindHarm
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 720
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  CURVATURE_TRACE: ['tangentialFit']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['linearUpwind gradU']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_harm']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  DROPLET_AXIS_X: ['1.05e-3']
+  DROPLET_AXIS_Y: ['0.9759001e-3']
+  DROPLET_AXIS_Z: ['0.9759001e-3']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
