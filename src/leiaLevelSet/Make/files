@@ -35,6 +35,8 @@ velocityModel/prescribedVelocityModels.C
 velocityModel/fluxCorrection.C
 velocityModel/interfaceMarkers.C
 
+schemes/phaseLinearUpwind/phaseLinearUpwind.C
+
 fluxReconstruction.C
 leiaVersionRegistry.C
 leiaStamp_leiaCore.C

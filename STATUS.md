@@ -16549,3 +16549,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - THE GATE DOES NOT HOLD ALL OF THE ONE METHOD (from the code, before the run): (a) the wall class `cubicLatticeWallTensorInteriorStart` needs 27 points around a cube and has no 2D form, and the 2D cases do not render the tokens of the patch faces and of the profile of psi at the boundary: the transport fit of the gate stays, the wall and patch treatment is NOT TESTED;
      (b) no adaptive mesh; (c) the curvature class falls back for about 10 % of the curvatures in 2D (item 89, cause OPEN); (d) `exact1D` and `shear` have no momentum equation, so the two changes have no effect there.
    - GATE FILES: `methodGate2D.yaml` lists seven more method tokens and the new key `candidateReplaces` (tokens of the coupling block that a candidate replaces, printed by the renderer; without the key they are refused as before). CHECK: the rendered configs of `baseline` and `FS1` are identical to those before the change.
+136. **`phaseLinearUpwind`: linearUpwind with one velocity gradient per phase. BUILT; exact test PASSED; droplet and bubble runs PRE-REGISTERED** (2026-12-28; supervisor: "build the two-gradient scheme now, use FE machine to test it"; the candidate of item 134).
+   - THE SCHEME (`src/leiaLevelSet/schemes/phaseLinearUpwind`, in `libleiaCore`, selected only by `div(rhoPhi,U) Gauss phaseLinearUpwind gradU alphaf`): U_f = U_C + (x_f - x_C) & (m_f G_1 + (1 - m_f) G_2), m_f = alpha_f rho_1 / (alpha_f rho_1 + (1 - alpha_f) rho_2). G_k is the least-squares gradient over the face neighbours that hold mostly phase k, with the value of the upwind cell C as the anchor. In a direction without a neighbour of phase k, G_k is zero. If all face neighbours hold mostly the same phase, the scheme is linearUpwind. The implicit part is upwind.
+   - ONE BOUND, stated here because it is a number in the code: the fit drops a direction whose eigenvalue is below 0.1 of the largest one. On cubic cells the ratio is 0 or at least 1/2, so the bound decides nothing. On refined and polyhedral cells its effect is NOT MEASURED.
+   - EXACT TEST (`cases/phaseLinearUpwind3D/Allrun`, `leiaTestPhaseLinearUpwind`, 16^3 cells; FE host, serial and 4 ranks, both PASS), root mean square error of the face velocity in units of (liquid gradient) x h:
+
+     | test | upwind | linearUpwind | phaseLinearUpwind |
+     |---|---|---|---|
+     | one phase, random velocity: faces that differ from linearUpwind | - | - | 0 |
+     | plane interface on cell faces, linear velocity in each phase | 12.4 | 1.59 | 2.1e-14 |
+     | 12 tilted planes through the cells, mass-weighted | 0.994 | 3.88 | 0.563 |
+
+     The serial and the parallel numbers agree to 13 digits or better, except the round-off error 2.1e-14.
+   - RUNS (`config/slAmr/*PhaseLU.yaml`; prediction and limits in the headers; each differs from its linearUpwind or upwind arm in the scheme only): translating N = 80; bubble A N = 32, 48; oscillating 5 % N = 60, 80 and 10 % N = 80.
+   - The default stays Gauss upwind.

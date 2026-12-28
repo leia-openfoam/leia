@@ -1,0 +1,11 @@
+#!/bin/sh
+# Exact-solution gate of the convection scheme phaseLinearUpwind: serial and on 4 ranks.
+# The test numbers of both runs must agree. Exit code 1 on a failure.
+cd "${0%/*}" || exit 1
+blockMesh > log.blockMesh 2>&1 || exit 1
+leiaTestPhaseLinearUpwind > log.serial 2>&1; s=$?
+decomposePar -force > log.decomposePar 2>&1 || exit 1
+${LEIA_MPIRUN:-mpirun -np 4} leiaTestPhaseLinearUpwind -parallel > log.parallel 2>&1; p=$?
+echo "serial (exit $s):";   grep '^[123]\.\|^PASS\|^FAIL' log.serial
+echo "4 ranks (exit $p):";  grep '^[123]\.\|^PASS\|^FAIL' log.parallel
+[ $s = 0 ] && [ $p = 0 ]
