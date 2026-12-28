@@ -16563,7 +16563,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      The serial and the parallel numbers agree to 13 digits or better, except the round-off error 2.1e-14.
    - RUNS (`config/slAmr/*PhaseLU.yaml`; prediction and limits in the headers; each differs from its linearUpwind or upwind arm in the scheme only): translating N = 80; bubble A N = 32, 48; oscillating 5 % N = 60, 80 and 10 % N = 80.
    - INERT: the default setup is bit-identical in the old and the new build (`kzOsc05AmrN60`, FE host, tolerance 0, all steps).
-   - RESULTS (2026-12-28, FE host, 16 ranks, MEASURED; 10 % N = 80 not finished). The upwind and linearUpwind values are those of item 132 and of the config headers (Lichtenberg).
+   - RESULTS (2026-12-28, FE host, 16 ranks, MEASURED). The upwind and linearUpwind values are those of item 132 and of the config headers (Lichtenberg).
 
      | quantity | upwind | linearUpwind | phaseLinearUpwind | prediction |
      |---|---|---|---|---|
@@ -16574,10 +16574,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | bubble A volume, N = 32, 48, % | -0.68, -0.51 | -0.74, -0.67 | -0.75, -0.68 | MISSED by 0.01 |
      | oscillating 5 %, N = 60, rate 1/s (exact 5.24) | 5.44 | 4.75 | 4.42 | MISSED (0.33 below linearUpwind, 0.3 allowed) |
      | oscillating 5 %, N = 80, rate 1/s | 5.70 | 5.02 | 4.91 | met |
+     | oscillating 10 %, N = 80, rate 1/s | 6.49 | 5.14 | 4.90 | met |
 
    - LIMIT CROSSED: the rate at N = 60 is 0.82 1/s below the exact value, and 0.4 was the limit. linearUpwind crosses it too (0.49). At N = 80 both are inside.
    - READING: the hypothesis of item 134 is supported for the L2 error: the fit by phase removes 58 % of the excess over upwind at 50 ms. The rest has another cause, OPEN. LIMIT: one instant, and the velocity fluctuates in time (L2 7.22e-7 at 40 ms, 6.40e-7 at 50 ms). The two reference runs are repeated on the FE host to compare the time means.
    - The default stays Gauss upwind.
+   - NEXT, PRE-REGISTERED: `kzOsc05AmrN104PhaseLU`, the third mesh of the 5 % oscillation (prediction 5.05 to 5.30 1/s; against the candidate: farther than 0.3 1/s from 5.24).
 
 137. **The comments of the supervisor on version 4 of the pre-print are in the pre-print** (2026-12-28; 19 highlights, 17 with a text; annotated PDF of the supervisor).
    - TEXT. The verification starts with the static test. The abstract and the conclusions list the cases in the order of complexity with the positive findings, and the open questions are in the outlook.
