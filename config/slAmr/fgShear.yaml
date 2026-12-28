@@ -1,0 +1,42 @@
+# STATUS 11.49 item 138. FIGURE RUN of the pre-print (comment 19 of the supervisor on version 4): the study of the paper with the fields kept at T/2 and T. No new method, no new claim.
+# CHECK: the shape and volume errors agree with the paper table (qvShear, qvDeformation) in every printed digit. If not, the figure is not used and the difference is explained first.
+study_name: fgShear
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  DYNAMIC_MESH: ['staticMesh']
+  SL_MESH_TRANSFER: ['none']
+  BC: ['characteristicProfile']
+  N_CELLS: ['32', '64', '128']
+  END_TIME: ['3.0']
+  PROFILE: ['quadraticSphere']
+  END_REFERENCE: ['characteristic']
+  SL_RESCALE_EVENTS: ['0']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
