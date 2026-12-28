@@ -148,6 +148,18 @@ protected:
     List<sink> sinks_;
     labelList sinkOf_;      // cell to sink, -1: none
 
+    //- The step from x on the line of P in the cell k (k1 from slope), at most
+    //  half a cell; last: it ends at P = 0. False: a critical point
+    virtual bool advance
+    (
+        const label k,
+        const point& x,
+        const scalar P,
+        const vector& k1,
+        vector& step,
+        bool& last
+    ) const;
+
 
 private:
 
@@ -169,18 +181,6 @@ private:
 
     //- The next segment of the line. Returns ON_WAY or the reason to stop
     lineState nextSegment(const volScalarField& psi, tracer& t, const scalar maxLength) const;
-
-    //- The step from x on the line of P in the cell k (k1 from slope), at most
-    //  half a cell; last: it ends at P = 0. False: a critical point
-    virtual bool advance
-    (
-        const label k,
-        const point& x,
-        const scalar P,
-        const vector& k1,
-        vector& step,
-        bool& last
-    ) const;
 
     //- Move x along its segment through the cells of this rank. Returns the
     //  processor patch face (mesh index) where it leaves the rank, -1 at the

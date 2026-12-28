@@ -75,6 +75,9 @@ class exactGradientLineLocator
     mutable List<tensor> e_;
     mutable boolList have_;
 
+
+protected:
+
     virtual void prepare(const volScalarField& psi);
 
     virtual bool advance
