@@ -21,7 +21,9 @@ FLOWS = (("Stat", "stationary", "stationary"), ("Trans", "translating", "transla
 
 def namer(prefix, sd):
     def study(tag, mesh, n, _curv):
-        base = f"{prefix}{tag}{mesh}N{n}"
+        # the adapted translating droplet: the runs with the transfer of item 121 (every other run is bit-identical with it)
+        ix = f"ix{tag}{mesh}N{n}"
+        base = ix if (tag, mesh) == ("Trans", "Amr") and os.path.isdir(os.path.join(sd, ix)) else f"{prefix}{tag}{mesh}N{n}"
         for name in ((base + "BinT100", base + "Bin") if tag == "Stat" else (base,)):
             if os.path.isdir(os.path.join(sd, name)):
                 return name
