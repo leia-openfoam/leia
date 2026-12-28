@@ -16511,3 +16511,5 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - NEXT, PRE-REGISTERED: 10 % at N = 136 with and without the correction.
    - AT REST TO 200 ms (`kzStatAmrN80BinLong`, adapted, N = 80, FE host, 6585 steps, COMPLETE): mean L2 6.69e-12 m/s over 80 to 100 ms and 6.73e-12 over 180 to 200 ms, ratio 1.007 (limit 1.5): PASS. Largest velocity after the first 20 ms 3.1e-10, at the end 1.4e-10 m/s; volume error 2.2e-13. The criterion of the supervisor (no growth from 100 to 200 ms,
      level at or below Basilisk: 4.39e-4 and 8.56e-5 m/s at 100 ms) is MET.
+   - 10 % AT N = 136 (COMPLETE, 1824 steps each): without the correction 6.11 1/s (predicted 6.05 to 6.20: MET), with it 6.43 1/s (predicted 6.40 to 6.55: MET). Ladder without the correction 6.57, 6.49, 6.29, 6.11, falling on every mesh; with it 8.19, 7.40, 6.85, 6.43. The difference, 1.62, 0.91, 0.56, 0.32 1/s, falls with second order.
+     The excess over the exact 5.24 (small amplitude) is 0.87 1/s at N = 136. Basilisk at the cell size of N = 80 is 0.73 below: at 10 % the candidate does NOT beat Basilisk.
