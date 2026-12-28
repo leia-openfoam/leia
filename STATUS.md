@@ -16354,3 +16354,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - ONE METHOD, CHECKED ON THE RENDERED FILES: fvSolution and fvSchemes of `mvOsc10UniN80`, `mvTransUniN80` and `mvBubbleAN64` differ in problem data only (names, geometry, reference speed); the key `curvature 1000` is read by the constant-curvature force only and `valueBound fromClipSwitch` resolves to none.
    - AT REST, 200 ms (MEASURED, `mvStatAmrN80Bin`): 1.0e-10 / 5.5e-12 m/s (largest / L2), 9.2e-11 / 5.0e-12 at 100 ms, 1.1e-10 / 5.6e-12 at 20 ms: no growth, PASS of the stricter criterion.
 
+122. **Case B of the bubble: the transport of psi makes most of the volume gain** (2026-12-28; EXPLORATORY, not pre-registered; `workflow/scripts/rising_bubble/volume_flux_split.py`, no solver run).
+   - FINAL VALUES of case B at t = 3 (MEASURED): `mvBubbleB*` N = 32 / 48 / 64: +9.88 / +9.17 / +9.29 %; the gain does not fall with the mesh. `sheet same`, N = 48: +8.52 % (less than 10 % change: FALSIFIED, item 120).
+   - QUESTION: does the velocity of the interface make the volume, Q = the integral of Uext.n over the zero level set, or the transport of psi? Rates in % of the volume per unit of time, dV/dt from the solver CSV:
+
+     | t | A, N = 48: dV/dt / Q | B, N = 48: dV/dt / Q | B, N = 64: dV/dt / Q |
+     |---|---|---|---|
+     | 1.0 | -0.07 / +1.16 | -2.32 / -0.87 | +0.16 / +1.20 |
+     | 1.5 | +0.04 / +1.59 | +5.45 / +2.13 | +0.12 / -2.15 |
+     | 2.0 | -0.51 / +0.69 | +6.74 / +3.51 | +7.21 / +3.22 |
+     | 2.5 | -0.38 / +0.84 | +6.07 / +2.81 | +7.24 / +3.15 |
+     | 3.0 | -0.22 / +0.97 | +4.74 / +0.90 | +8.22 / +1.92 |
+
+   - READING: case A is the control: Q is up to 1.6 above dV/dt there, the error of this evaluation. In case B dV/dt is 3 to 6 ABOVE Q after t = 1.5 at N = 48 and 64. So the larger part of the gain is not in the velocity of the interface but in the transport of psi with it (MEASURED within the offset of the control).
+   - HYPOTHESIS: at the thin rim and the concave bottom, psi and the extended velocity have a kink on the surface that is equally far from two parts of the interface; the quadratic fit and the interpolation at the departure point smooth the minimum of |psi| there. NEXT DISCRIMINATOR: the share of the source of `volume_source.py` in cells whose 27-point stencil holds that kink.
+
