@@ -1,0 +1,50 @@
+# CANDIDATE OM1K0PLU: OM1K0LU with ONE CHANGE, the convection scheme phaseLinearUpwind gradU alphaf: linearUpwind with one
+#   velocity gradient per phase, each with its share of the mass flux of the face (STATUS 11.49 item 136).
+#   What the 2D gate does not hold: header of OM1.yaml.
+# STATUS 11.49 item 135. PRE-REGISTERED 2026-12-29, before any run of this gate.
+# MECHANISM: Gauss linear takes the velocity gradient across the interface, where it jumps by the ratio of the viscosities. The
+#   fit by phase does not. MEASURED in 3D (item 136): the L2 of the translating droplet is 1.11 times upwind (linearUpwind 1.27),
+#   the decay rate is 0.03 to 0.33 1/s below that of linearUpwind (10 %, N = 80: 4.90 against 5.14 and upwind 6.49, exact 5.24).
+# FIRST RUN IN 2D: the smoke on 4 ranks must show that the scheme computes with the empty patches, before the ladder.
+# VERDICT AGAINST OM1 (the present method on the same commit, binaries, mesh and step), not against `baseline`; the
+#   automatic verdict against `baseline` is reported next to it and does not decide. Limits:
+#   L1 every case of OM1 and of this candidate COMPLETED (else no verdict, or FAIL if only the candidate does not complete);
+#   L2 rule of the gate: at the finest rung no L2 or L1 error of the vector is more than 10 % above OM1, and no order is more
+#      than 0.3 lower. Floors, below which a ratio is round-off: false velocity 1e-8 m/s (supervisor, 2026-12-27), relative
+#      volume error and phase bounds 1e-6. A value below its floor passes and its order is not scored;
+#   L3 droplet at rest: the L2 of the false velocity at T is at most 1.2 times the one at T/2, or below 1e-8 m/s;
+#   L4 decay rate: see TARGET;
+#   L5 seam: np 1 and np 4 equal to the tolerance of the gate.
+# TARGET (L4): as OM1K0LU: |decay rate - Lamb| at the finest rung at most 0.5 times that of OM1, and the rate at most 0.5 1/s
+#   below Lamb.
+# PREDICTION: the rate is 0.1 to 0.4 1/s below that of OM1K0LU at the coarsest rung and within 0.2 of it at the finest.
+#   Translating: the L2 of the false velocity is below that of OM1K0LU and 1.0 to 1.15 times that of OM1, so it can FAIL the
+#   limit of 1.10. At rest and in the volume: as OM1K0LU.
+# FALSIFIED if a case diverges, if the false velocity at rest grows, if the rate is more than 0.5 1/s below Lamb at the finest
+#   rung, or, as an improvement of OM1K0LU, if the L2 of the translating droplet is not below that of OM1K0LU at the finest rung.
+candidate: OM1K0PLU
+line: semiLagrangian
+description: "the one method without the correction of the predicted flux, phaseLinearUpwind gradU alphaf"
+tokens:
+  PROFILE: quadraticEllipsoid
+  SL_FOOT_INTEGRATOR: taylorCellGradient
+  VELOCITY_EXTENSION: movingClosestPointTrace
+  VE_TRACE_LOCATOR: gradientLine
+  VE_TRACE_LAYERS: 1000
+  VE_TRACE_SAMPLER: forceConjugate
+  VE_TRACE_PROJECTION: fullVector
+  GEOMETRY_FIT: cubicLatticeHessianConvex
+  CURVATURE_EXTENSION: cellFootPointEvaluatedFace
+  CURVATURE_TRACE: tangentialFit
+  FACE_CURVATURE_SOURCE: registered
+  PRESSURE_FACE_COEFFICIENT: meanDensity
+  ADDED_MASS_MOMENTUM: "true"
+  VISCOSITY_FACE_MODEL: geo_lin
+  N_OUTER_CORRECTORS: 2
+  TIME_STEP_RULE: smallestLimit
+  MOMENTUM_DDT_SCHEME: "backward; ddt(U) backward 0"
+  MOMENTUM_DIV_SCHEME: phaseLinearUpwind gradU alphaf
+target:
+  metric: dampingError
+  ratioToBaselineAtFinest: 0.5
+  arms: [oscillating]
