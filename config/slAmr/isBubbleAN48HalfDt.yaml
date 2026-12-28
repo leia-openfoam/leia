@@ -1,0 +1,40 @@
+# STATUS 11.49 item 118. DIAGNOSTIC of the volume loss of the bubble (case A, N = 48: -5.55 %, N = 64: -3.44 %; Basilisk 0.17 % at N = 64). Not a setup.
+# ONE change: half the time step (both limits of the rule). READ-OUT: volume error at t = 3. If it falls to -3.3 % or less in size, the loss is a time error (first order); if it stays within 0.8 points of the arm isBubbleAN48, it is a space error.
+study_name: isBubbleAN48HalfDt
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  TIME_STEP_CAPILLARY_FACTOR: ['0.5']
+  TIME_STEP_COURANT: ['0.25']
+  CURVATURE_TRACE: ['tangentialFit']
+  N_CELLS: ['48']
+  # the time step of the pre-processor leiaSetTimeStep (supervisor, 2026-12-27; STATUS 11.49 item 115):
+  # min(capillary limit, 0.5 h/u), u the largest expected face velocity of the case, problem data (item 90)
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['0.76']
+  N_OUTER_CORRECTORS: ['2']
+  # the final setup (item 87)
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['closestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
