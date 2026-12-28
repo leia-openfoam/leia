@@ -3,7 +3,7 @@
 #   LEADS the momentum by c dt, which damps with omega^2 c dt/2 (omega = 762 rad/s: the measured 0.70 1/s at dt = 30 us needs c = 0.08). The limiter is of degree zero in U, so the damping does not depend on the amplitude: S = 0.35 (5 %) and 0.33 (1 %), as measured in item 130.
 # ARMS (one change: the ddt scheme "backward <K>"): Ddt1 K = 1 everywhere; Ddt0 K = 0 (opposite direction). Each at dt and dt/2. PREDICTION: Ddt1: S below 0.10 and the rate at dt at or below 5.8 1/s; Ddt0: S above 0.35.
 # FALSIFIED if S of Ddt1 is above 0.25. RISK of K = 1: a decoupled flux and cell velocity (noise); the rate counts only with monotone peaks and a pressure without oscillation. At rest and in translation K = 1 has to be tested before any proposal.
-study_name: mvOsc05AmrN80DiagUpwindDdt1
+study_name: mvOsc05AmrN80DiagLinearUpwindDdt0b
 case: oscillatingDroplet3D
 mesh: hex
 mode: parallel
@@ -34,9 +34,9 @@ axes_override:
   MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
   MASS_FLUX_BOUND_RHO: ['true']
   MASS_FLUX_PROJECT: ['false']
-  MOMENTUM_DDT_SCHEME: ['backward 1']
+  MOMENTUM_DDT_SCHEME: ['backward; ddt(U) backward 0']
   RHO_DDT_SCHEME: ['backward']
-  MOMENTUM_DIV_SCHEME: ['upwind']
+  MOMENTUM_DIV_SCHEME: ['linearUpwind gradU']
   N_OUTER_CORRECTORS: ['2']
   PSI_OUTER_CORRECTORS: ['yes']
   CAPILLARY_FORCE_CENTRING: ['endStep']

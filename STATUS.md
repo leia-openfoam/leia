@@ -16462,3 +16462,4 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 
 131. **Is the limiter of `ddtCorr` the source of the damping proportional to dt?** (2026-12-28, PRE-REGISTERED, derivation in the config headers.) OpenFOAM multiplies the flux correction ddtCorr(U, phi, Uf) by K = 1 - min(|phi^n - <U^n>.S|/|phi^n|, 1). HYPOTHESIS: with K < 1 the flux that moves the interface leads the momentum by c dt, which
      damps with omega^2 c dt/2, independent of the amplitude; the measured 0.70 1/s needs c = 0.08. Arms: K = 1 and K = 0 ("backward 1", "backward 0") at dt and dt/2, and K = 1 with the upwind scheme.
+     LAUNCH FAILURE, no result (05:10): the first five arms (`...Ddt1`, `...Ddt0`, `...UpwindDdt1`) stopped at step 0, because the banner of the solver (`printMethodBanner.H`) reads `default` as one word. The arms with the suffix `b` keep `default backward` and set the entry of the correction only: `ddt(U) backward <K>`.
