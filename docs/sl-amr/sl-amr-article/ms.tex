@@ -151,42 +151,51 @@ The level-set method describes the interface $\Interface(t)$ between two immisci
 as the zero level set of a function $\ls(\x,t)$ \citep{osher1988,sussman1994}. A two-phase
 flow solver computes the curvature of the interface from the second derivatives of $\ls$,
 and the curvature enters the surface-tension force. An error of the curvature is therefore
-an error of a force, and it drives the so-called \emph{parasitic currents}
-\citep{francois2006,popinet2018}. In our assessment, four difficulties arise on an
+an error of a force. In a force-balanced formulation of the Continuum Surface Force (CSF) model
+\citep{brackbill1992,renardy2002,francois2006,popinet2009}, this error drives the so-called
+\emph{parasitic currents} \citep{francois2006,popinet2018}. In our assessment, four difficulties arise on an
 unstructured finite volume mesh. The transport does not keep $\ls$ a signed distance. A
 \emph{reinitialization} that restores the signed distance adds a differential equation with its own
-parameters and can displace the zero level set. An Eulerian transport scheme of order
-higher than two needs cells beyond the face neighbors, also at domain and process
+parameters and can displace the zero level set. An Eulerian transport scheme of an order
+higher than two is needed for a curvature that converges while the interface moves
+\citep{coquerelle2016}, and it reads cells beyond the face neighbors, also at domain and process
 boundaries. Finally, the interface is a surface, so that a uniform mesh spends most of its
 cells far from it, and a mesh that is refined near the interface changes the cell size in the
 stencils of the transport and of the curvature.
 
-\citet{osher1988} introduce the level-set method, and \citet{sussman1994} apply it to
+\citet{osher1988} introduced the level-set method, and \citet{sussman1994} applied it to
 incompressible two-phase flows, with an iteration that maintains $\ls$ as the signed
-distance to the interface, to which \citet{sussman1999} add a constraint.
-\citet{gibou2018} review the later developments. Other authors modify the transport equation
-itself. \citet{fricke2022} add a source term that preserves $\|\gradls\|$ on
+distance to the interface, to which \citet{sussman1999} added a constraint.
+\citet{gibou2018} have reviewed the later developments. \citet{coquerelle2016} have computed the
+curvature with fourth-order accuracy from the closest points of the interface, and they have concluded that an accurate surface-tension force in a dynamic flow needs a high-order transport. \citet{henri2022} have used closest
+points for a geometric reinitialization. Other authors modify the transport equation
+itself. \citet{adalsteinsson1999} constructed an extension of the velocity of the interface that keeps the
+signed distance, and \citet{fricke2022} have added a source term that preserves $\|\gradls\|$ on
 the interface. For the continuous equations, \citet{BotheFrickeSoga2024} prove that a class
 of such modifications does not change the zero level set, and \citet{BotheSoga2026} prove
 that the velocity extension method provides the local signed distance.
 
 Semi-Lagrangian schemes follow the characteristics of the transport equation backward in
 time and interpolate the transported function at the departure point
-\citep{staniforth1991}. \citet{strain1999} combines them with the level-set method, and
-\citet{strain1999tree} extends this combination to quadtree meshes with frequent
-redistancing. \citet{min2007} propose a second-order accurate semi-Lagrangian level-set
+\citep{staniforth1991}. \citet{strain1999} combined them with the level-set method, and
+\citet{strain1999tree} extended this combination to quadtree meshes with frequent
+redistancing. \citet{min2007} proposed a second-order accurate semi-Lagrangian level-set
 transport on non-graded quadtree and octree grids, together with a reinitialization scheme.
-\citet{nave2010} transport the gradient of $\ls$ together with $\ls$ on a regular grid,
-which confines the stencil to a single grid cell, and \citet{bockmann2014} formulate this
-gradient-augmented method for unstructured grids. For the flow solver,
-\citet{detrixhe2016} compute volume fractions from a level-set function at second-order
-accuracy, and \citet{francois2006} discretize the surface-tension force
-\citep{brackbill1992} and the pressure gradient so that they balance exactly, which leaves
-the error of the curvature as the source of the parasitic currents of a static droplet.
+\citet{nave2010} transported the gradient of $\ls$ together with $\ls$ on a regular grid,
+which confines the stencil to a single grid cell, and \citet{bockmann2014} have formulated this
+gradient-augmented method for unstructured grids.
+
+The flow solver needs volume fractions and a surface-tension force.
+\citet{detrixhe2016} have computed volume fractions from a level-set function at second-order
+accuracy. \citet{brackbill1992} introduced the CSF model. To our knowledge, \citet{renardy2002} were the first to
+define its force-balanced formulation, in which the surface-tension force and the pressure gradient use the
+same discrete gradient, and \citet{francois2006} and \citet{popinet2009} developed it further. For the exact
+curvature, the two then balance exactly, so that the error of the curvature remains as the source of the
+parasitic currents of a static droplet.
 
 Adaptive meshes concentrate the cells at the interface. \citet{strain1999tree} and
-\citet{min2007} transport the level-set function on quadtree and octree grids, and
-\citet{popinet2009} combines an octree discretization with a balanced-force surface tension
+\citet{min2007} transported the level-set function on quadtree and octree grids, and
+\citet{popinet2009} combined an octree discretization with a force-balanced surface tension
 model and a height-function curvature for the Volume-of-Fluid method. In \OF{}, hexahedral cells
 are refined into eight children, and the library blastAMR \citep{blastamr}, extracted from
 blastFoam \citep{blastfoam}, adds the redistribution of the cells among the processes, i.e.,
@@ -194,10 +203,10 @@ dynamic load balancing.
 
 However, the semi-Lagrangian level-set methods above use the index structure of a regular
 or a tree-based grid, or they store the gradient as an additional unknown, and
-\citet{strain1999tree} and \citet{min2007} keep the reinitialization. The unstructured
+\citet{strain1999tree} and \citet{min2007} kept the reinitialization. The unstructured
 finite volume method stores one value of $\ls$ per cell, and a cell at the domain boundary
 has neighbors on one side only. These boundary cells must also transport an interface that
-touches a wall, as at a contact line. On an adapted mesh, the stencil of a cell at a change of the cell
+touches a wall at a contact line. On an adapted mesh, the stencil of a cell at a change of the cell
 size holds cells of two sizes, and every mesh change creates cells without a value. Can such
 cell-centered values be transported on a compact stencil without amplification, up to the
 domain boundary and across a change of the cell size? Does the curvature of the transported
@@ -214,9 +223,8 @@ follow from this statement:
   \item[(i)] On a mesh of cubes, the least-squares fit of the polynomial is one fixed
     $9\times 26$ matrix for all interior cells, the \emph{unit-cube operator}. The fit
     reproduces a quadratic $\ls$, so that the translation of a quadratic $\ls$ is exact up to
-    round-off, and the gradient and the Hessian of the fit give the curvature. A numerical
-    evaluation of the Fourier symbol of the update finds no amplified mode in the
-    interior for the sampled velocities and Courant numbers from $0.0164$ to $0.95$, and it
+    round-off, and the gradient and the Hessian of the fit give the curvature. For a velocity along a mesh axis and a Courant number of at most one, we prove that the update
+    amplifies no Fourier mode in the interior. A numerical evaluation finds no amplified mode for the other sampled velocities, and it
     locates the growth in the cells at the domain boundary.
   \item[(ii)] A wall treatment gives these cells the missing data. The values of $\ls$ on
     the boundary faces, edges and corners are transported as unknowns, and a wall cell
@@ -226,17 +234,16 @@ follow from this statement:
     follows from the stencils of the surface-tension force and a measured guard, and away from
     the walls the fit at a change of the cell size and the transfer of $\ls$ and of the
     velocity to new cells are exact for quadratic fields.
-  \item[(iv)] Coupled with the two-phase Navier--Stokes equations in \OF{}, every cell moves with
-    the velocity of the interface at its closest point. Evaluating this velocity at the position of the interface at the new time level
+  \item[(iv)] For the coupling with the two-phase Navier--Stokes equations in \OF{}, a velocity extension supplies the
+    velocity of the transport. Evaluating the extended velocity at the position of the interface at the new time level
     removes a first-order error of the volume, which reduces the volume error of a rising bubble by more than a factor of ten.
   \item[(v)] A linear analysis of the coupled time step explains why the parasitic currents of a droplet at rest
-    grow in long runs if the velocity of the interface and the curvature are evaluated with different operators. A single least-squares fit along the interface, used for both, removes this growth, and
+    grow in long runs if the extended velocity and the curvature are evaluated with different operators. A single least-squares fit along the interface, used for both, removes this growth, and
     the same method with the same settings computes the droplets at rest, in translation and in oscillation and the rising bubble.
 \end{enumerate}
 
 For the sake of conciseness, this work covers meshes of cubes, static and adapted, for
-Courant numbers below one in the analysis and $\Co \le 0.3$ in all runs, except the time-step
-study of the rotation, whose largest Courant number is $0.36$. The unit-cube
+Courant numbers below one in the analysis and at most $0.36$ in the runs. The unit-cube
 operator and the wall treatment require cubic cells, and their formulation for general
 unstructured meshes is future work. The method is implemented in the module \texttt{leia} \citep{leia_repo} for \OF{}
 v2606 \citep{weller1998,openfoam_v2606}.
@@ -352,7 +359,7 @@ phases. The single-field Navier--Stokes equations for the two-phase system are
 \end{align}
 where $\v$ is the velocity, $\x$ is the position, $\g$ is the gravitational acceleration, and
 $p$ is the modified pressure, which gives the total pressure as $P = p + \rho\,\g\cdot\x$. We
-model the surface tension as a continuum surface force \citep{brackbill1992},
+model the surface tension with the CSF model \citep{brackbill1992},
 \begin{equation}
   \fSigma = -\sigma\kappa\,\nSigma\,\delta_\Interface = \sigma\kappa\,\nabla\chi,
   \label{eq:csf}
@@ -440,7 +447,7 @@ of the interface by an error of first order in $h$. The parallel-surface correct
 error only if $\ls$ is a signed distance, which the transport does not keep. Third, on an
 adapted mesh, the stencil of a cell at a change of the cell size holds cells of two sizes, and
 every mesh change creates cells without a value. Fourth, the velocity of a two-phase flow has a
-kink at the interface, because the viscosity jumps there. If every cell moves with its own velocity,
+kink at the interface, because the viscosity jumps there. If the transport uses the velocity of each cell,
 $\|\gradls\|$ develops a kink at the interface, and a quadratic polynomial does not reproduce it.
 
 \paragraph{How we solve it}
@@ -452,10 +459,10 @@ quadratic level-set function, which the fit reproduces, and evaluate the curvatu
 the foot point of the cell center on its zero set (\cref{sec:geometry}). For the third part, the
 cells that the surface-tension force reads stay in a band of the finest cells, and the fit at a
 change of the cell size and the transfer of $\ls$ to new cells reproduce a quadratic $\ls$
-(\cref{sec:amr}). For the fourth part, every cell moves with the velocity of the interface at the
-point where the line of $\gradls$ through the cell center meets the interface (\cref{sec:interface-velocity}). In the tests with a
-prescribed velocity, the velocity is smooth, and every cell moves with its own velocity. A droplet stays at rest over a
-long time only if the velocity of the interface and the curvature in the force
+(\cref{sec:amr}). For the fourth part, we use the \emph{velocity extension}, which extends the velocity of the interface as a
+constant along the interface normal, and the transport uses the extended velocity (\cref{sec:interface-velocity}). In the tests with a
+prescribed velocity, the velocity is smooth and needs no extension. A droplet stays at rest over a
+long time only if the extended velocity and the curvature in the force
 pass through the same operator (\cref{sec:common-fit}).
 
 \paragraph{What else is needed}
@@ -481,14 +488,14 @@ uses.
     fit at a wall & least squares with boundary data & tensor interpolant, boundary unknowns (\cref{sec:walls}) \\
     departure point & Gauss gradient of the velocity & least-squares gradient, \cref{eq:lsgrad} \\
     curvature & parallel-surface correction & foot point, interpolated Hessian (\cref{sec:curvature}) \\
-    velocity (two-phase) & of the cell & of the interface (\cref{sec:interface-velocity}) \\
+    velocity (two-phase) & of the cell & velocity extension, \cref{eq:extension} \\
     velocity and curvature & value per cell & common fit along the interface, \cref{eq:one-fit} \\
     face density & mean of the inverse & arithmetic mean (\cref{sec:coupling}) \\
     volume fraction & \citet{detrixhe2016} & \citet{detrixhe2016} \\
     band of finest cells & --- & stencils of the force, guard, wall zone, \cref{eq:band} \\
     fit at a level edge & cells of both sizes & data of its own level, \cref{eq:restricted-row} \\
     new cells & parent value, mean of children & quadratic fit, \cref{eq:transfer} \\
-    time step & --- & $\Co \le 0.3$, coupled runs: \cref{eq:time-step} \\
+    time step & --- & prescribed velocity: $\Co \le 0.3$, coupled: \cref{eq:time-step} \\
     adapted mesh & --- & two levels, $n_k = 1$, $n_g = 5$, coarsening, load balancing \\
     \bottomrule
   \end{tabular}
@@ -639,7 +646,9 @@ second order, with a backward difference for the time derivative of the velocity
 \end{equation}
 where $\mathbf{a}_c$ approximates the material acceleration
 $\partial_t\v + (\v\cdot\nabla)\v$ at $(\xc,\tnn)$, and the error of $\xd$ is
-$\mathcal{O}(\dt^3)$ per step. The cell velocity
+$\mathcal{O}(\dt^3)$ per step. \citet[Section~6.3.1, Eqs.~(165)--(167)]{maric2017} derived this expansion for the displacement of
+points on unstructured meshes, showed that a first-order backward difference for the time derivative keeps the error of
+third order, and used it to move the front of a hybrid level set / front tracking method (Section~9.4 there). The cell velocity
 $\v_c = (\sum_{f\in F_c} \Sfhat\otimes\Sf)^{-1} \sum_{f\in F_c} \Sfhat\,\Volflux$ is
 reconstructed at both time levels from the volumetric fluxes $\Volflux$ through the faces
 $f \in F_c$ of the cell, where $\Sf = |S_f|\,\Sfhat$ is the area-normal vector of a face,
@@ -716,8 +725,25 @@ and the wave-number vector $\boldsymbol{\theta}\in[-\pi,\pi]^3$, by
 \end{equation}
 the symbol of the update, and the growth factor of a step is
 $\max_{\boldsymbol{\theta}}|G(\boldsymbol{\theta})|$.
-We have not derived a bound for the three-dimensional stencil. We evaluated \cref{eq:symbol} numerically, for velocities along a mesh axis and along the body diagonal and Courant numbers between $0.0164$ and $0.95$. This numerical evaluation does not prove stability. The evaluation finds a growth factor of one, and a separate search locates the onset of growth at $\Co = 1$ for a velocity along a mesh axis, where $\xd$ reaches the outermost datum of the stencil. All
-runs in this work use $\Co \le 0.36$. Consequently, we use no slope limiter, no clipping to
+For a velocity along a mesh axis, we prove $|G|\le 1$ for all $\boldsymbol{\theta}$ and $0 \le \Co \le 1$. With
+$x_i := \cos\theta_i$, the least-squares fit gives
+\begin{equation}
+  \begin{aligned}
+  G &= 1 - \mathrm{i}\,\Co\,D_1 + \tfrac{1}{2}\Co^2 D_2,
+  \qquad
+  D_1 := \tfrac{1}{13}\sin\theta_1\,(4x_2x_3 + 3x_2 + 3x_3 + 3), \\
+  D_2 &:= \tfrac{1}{27}\bigl(8x_1x_2x_3 + 13x_1(x_2 + x_3) + 20x_1 - 14x_2x_3 - 7(x_2 + x_3) - 26\bigr),
+  \end{aligned}
+  \label{eq:axis-symbol}
+\end{equation}
+so that $|G|^2 - 1 = \Co^2(D_1^2 + D_2 + \tfrac14\Co^2D_2^2) \le \Co^2(D_1^2 + D_2 + \tfrac14 D_2^2)$. The last bracket is a
+polynomial of degree two in each $x_i$, and its negative has only nonnegative Bernstein coefficients on $[-1,1]^3$. \Cref{eq:axis-symbol} follows from the fit in exact
+rational arithmetic, and the proof assistant Lean \citep{demoura2021} has checked the bound for it. The bound is sharp: for $\theta_2 = \theta_3 = 0$,
+$|G|^2 - 1 = \Co^2(\Co^2 - 1)(1 - \cos\theta_1)^2$, which is positive for $\Co > 1$, where $\xd$ passes the outermost datum of the stencil.
+
+For other directions, we have not derived a bound. We evaluated \cref{eq:symbol} numerically, along the body diagonal and for Courant numbers between $0.0164$ and $0.95$, and find a growth factor of one, which does not prove stability. The
+runs with a prescribed velocity use $\Co \le 0.3$, except the time-step study of the rotation with $\Co \le 0.36$, and the coupled runs are
+limited by \cref{eq:time-step}. Consequently, we use no slope limiter, no clipping to
 the range of the stencil values and no reinitialization. The implementation keeps a wide
 safety cap, the mid-range of the stencil values plus or minus ten times their range. We
 expect that the cap does not act for smooth fields, and we did not count its activity.
@@ -988,7 +1014,10 @@ growth at walls, edges and corners in this range, also with the kept values of a
 without data, which grow only at $\Co = 1$ in a wall-normal direction \citep{slamr_tr}. We
 have not evaluated the least-squares fit with the stencils of the implementation. At $\Co = 0.0164$, the smallest Courant number of the
 evaluation, a small growth per step remains in a mode that spans all cell
-layers between two walls, and it decreases as the number of layers increases.
+layers between two walls, and it decreases as the number of layers increases. The largest Courant number of the transport tests
+is $0.3$, and $0.36$ in the time-step study of the rotation. With the
+Navier--Stokes equations, the time step is the smaller one of the limit $\Co \le \tfrac12$ and the capillary limit
+(\cref{eq:time-step}). At present, the capillary limit is stricter in all coupled runs of this work.
 
 \begin{table}[tb]
   \centering
@@ -1117,7 +1146,8 @@ In a wall cell, the curvature uses the least-squares fit of
 evaluation uses only the zero set of $\Pc$, so that a quadratic level-set function can replace
 the signed distance.
 
-The surface-tension force needs the curvature at the faces. Every cell with a face across which
+The force-balanced formulation of the CSF model \citep{renardy2002,francois2006,popinet2009}
+needs the curvature at the faces, where the pressure gradient is discretized. Every cell with a face across which
 the volume fraction changes evaluates $\kappa_c(\dvec_\Interface)$ at the foot point of its own
 center, and a face interpolates linearly between the values of its two cells. A cell in which
 the Newton iteration does not converge keeps $\kappa_c$. The face curvature is therefore the linear
@@ -1420,8 +1450,8 @@ interface plane that also gives the face density $\rho_f$ below. The surface-ten
   \label{eq:face-force}
 \end{equation}
 where $(\nabla\alpha)_f\cdot\Sf$ is the same face-normal gradient that the pressure gradient
-uses, so that a uniform curvature produces a pressure jump and no velocity, as in the
-balanced-force method of \citet{francois2006}. The cell velocity is corrected with the
+uses, so that a uniform curvature produces a pressure jump and no velocity. This is the force-balanced
+formulation of the CSF model \citep{renardy2002,francois2006,popinet2009}. The cell velocity is corrected with the
 reconstruction of the face fluxes of the pressure gradient and of $F_{\Sigma,f}$, as in
 \texttt{interFoam}. The predicted face flux contains the correction of \OF{} for the time derivative, i.e., the difference between the face flux and the
 interpolated cell velocity at the previous time levels, multiplied by a coefficient between $0$ and $1$ that decreases with this difference.
@@ -1431,7 +1461,7 @@ transported unknown. The semi-Lagrangian step of \cref{alg:transport} advances $
 volume fractions of \cref{sec:volume-fraction} follow from it, which gives the density and the
 viscosity of \cref{eq:indicator}. Second, the face curvature $\kappa_f$ in \cref{eq:face-force}
 interpolates linearly the two cell values that a fit along the interface gives at the foot points of the cell centers
-(\cref{sec:curvature,sec:common-fit}). Third, every cell moves with the velocity of the interface of
+(\cref{sec:curvature,sec:common-fit}). Third, the transport uses the extended velocity of
 \cref{sec:interface-velocity}. In the first outer iteration, the departure point uses the cell velocity $\v_c$ reconstructed from the face fluxes and
 its gradient of \cref{eq:lsgrad} (\cref{sec:transport}), extrapolated to $\tnn$ from the two
 previous time levels,
@@ -1454,12 +1484,29 @@ adapts the mesh before the level-set step (\cref{alg:amr}), transfers the veloci
 \cref{eq:transfer}, sets the face velocities of the changed cells from the new cell values, and
 makes the fluxes divergence-free with a pressure correction on the new mesh.
 
-\subsection{The velocity of the interface}\label{sec:interface-velocity}
+\subsection{Velocity extension}\label{sec:interface-velocity}
 
 The transport of \cref{sec:transport} needs one velocity per cell, and only the velocity on the
-interface moves the interface. We give every cell the velocity at the point $\x_\Interface(\xc)$ in which the
-line of $\gradls$ through its center meets the interface. The velocity is then constant along these lines, and
-the transport does not change $\|\gradls\|$ along them. If $\ls$ is a signed distance, the lines are straight,
+interface moves the interface. Level-set methods therefore use a \emph{velocity extension}
+\citep{adalsteinsson1999,BotheSoga2026}, which extends the velocity of the interface as a constant in the direction of
+the interface normal,
+\begin{equation}
+  (\nSigma\cdot\nabla)\,\v_\mathrm{ext} = \mathbf{0}, \qquad
+  \v_\mathrm{ext} = \v \ \ \text{on}\ \Interface(t),
+  \label{eq:extension}
+\end{equation}
+where $\nSigma = \gradls/\|\gradls\|$ is evaluated on every level set of $\ls$. The transport with
+$\v_\mathrm{ext}$ moves the interface with $\v$ and changes $\|\gradls\|$ along a characteristic with the rate
+$-\|\gradls\|\,\nSigma\cdot(\nabla\v_\mathrm{ext})\,\nSigma$, which vanishes by \cref{eq:extension}. Hence, the
+velocity extension preserves $\|\gradls\|$ along the characteristics and removes the kink of the velocity at the interface.
+
+The solution of \cref{eq:extension} is constant along the lines of $\gradls$, so that the center $\xc$ takes the velocity
+of the point $\x_\Interface(\xc)$ in which the line through $\xc$ meets the interface,
+\begin{equation}
+  \v_\mathrm{ext}(\xc) = \v\bigl(\x_\Interface(\xc)\bigr).
+  \label{eq:extended-velocity}
+\end{equation}
+If $\ls$ is a signed distance, the lines are straight,
 and $\x_\Interface(\xc)$ is the point of the interface closest to $\xc$. We follow the line
 \begin{equation}
   \frac{\mathrm{d}\x}{\mathrm{d}s} = \frac{\nabla\mathcal{P}}{\|\nabla\mathcal{P}\|^2},
@@ -1468,7 +1515,7 @@ and $\x_\Interface(\xc)$ is the point of the interface closest to $\xc$. We foll
 \end{equation}
 along which $\ls$ changes by $\mathrm{d}s$, with the classical fourth-order Runge--Kutta method until $\ls = 0$, where $\mathcal{P}$ is the fit of the cell that
 holds the point. The point moves from cell to cell through the faces, also across process boundaries, so that no global search is needed. A cell whose line
-ends at a wall or at an extremum of $\ls$ has no such point and keeps its own velocity.
+ends at a wall or at an extremum of $\ls$ has no such point, and the transport uses the velocity $\v_c$ there.
 
 \paragraph{The velocity at the new time level}
 The departure point \labelcref{eq:departure} uses the velocities at $\tn$ and at $\tnn$, and during the step, the interface moves by
@@ -1552,8 +1599,15 @@ All coupled runs use two outer iterations per time step, two pressure correction
   \dt = \min\left(\sqrt{\frac{(\rho^- + \rho^+)\,h^3}{2\pi\sigma}},\; \frac{h}{2\,\|\v\|_{\max}}\right)
   \label{eq:time-step}
 \end{equation}
-with the finest cell size $h$ and an estimate $\|\v\|_{\max}$ of the largest velocity of the case. The first limit is the capillary limit that Basilisk
-\citep{popinet2009} uses, and it is the smaller one for all droplets. The second limit bounds the Courant number of the rising bubble. The
+with the finest cell size $h$ and an estimate $\|\v\|_{\max}$ of the largest velocity of the case. The second limit is $\Co \le \tfrac12$. The first
+limit is the capillary limit that Basilisk \citep{popinet2009} uses, and it is the smaller one for all droplets and for the rising bubble on all meshes.
+The largest Courant number is therefore smaller than $\tfrac12$, about $0.02$ for the translating droplet with the speed of the stream, and $0.36$, $0.29$ and $0.25$ for the rising bubble on its three meshes with $\|\v\|_{\max} = 0.76$.
+
+The capillary limit is a condition on the sampling in time. The shortest capillary wave on the mesh has the wavelength $2h$ and, without viscosity, the angular frequency
+$\omega_{2h} = (\pi^3\sigma/((\rho^- + \rho^+)h^3))^{1/2}$. At the limit, $\omega_{2h}\dt = \pi/\sqrt{2}$, i.e., $2.8$ time steps resolve one period of
+this wave. \citet{denner2015} have shown that the limit does not come from the explicit treatment of the surface tension, but holds for an implicit
+treatment as well, and they have derived a limit that includes the motion of the waves with the flow. We have not derived a sharp limit for the semi-Lagrangian transport
+coupled with \cref{eq:one-fit}. The
 pressure is solved to the normalized residual of $10^{-9}$ of \OF{} in the final corrector. Every outer iteration starts
 from $\ls^n$ in the cells and at the boundary points.
 
@@ -1971,7 +2025,7 @@ $2\times10^{-5}$ of the speed of the stream. The largest velocity error is below
 The droplet starts at rest as an ellipsoid with the volume of the sphere and the level-set function of
 \cref{eq:quadratic-ellipsoid}. We use two amplitudes, with the long semi-axis $1.05\,R$ and $1.1\,R$ and
 the two equal short semi-axes $0.976\,R$ and $0.9535\,R$, in the closed cube until $t = \SI{0.025}{s}$, i.e., for
-three periods. For a small amplitude and a small viscosity, \citet{lamb1932} gives the angular
+three periods. For a small amplitude and a small viscosity, \citet{lamb1932} gave the angular
 frequency $\omega_2$ and the decay rate $\lambda_L$ of the second mode,
 \begin{equation}
   \omega_2^2 = \frac{24\,\sigma}{(3\rho^- + 2\rho^+)R^3},
@@ -2087,7 +2141,7 @@ faces of \cref{eq:interface-velocity}. Which part of the coupled time step feeds
 With \cref{eq:interface-velocity}, the parasitic currents grow exponentially (\cref{fig:rest}, red lines), faster on the finer mesh and more
 slowly on the adapted mesh. The run at $N_f = 104$ diverges. If the force uses the exact curvature, the
 currents stay below $\SI{e-10}{m/s}$. The growth therefore needs the computed curvature, and neither the balance of the pressure
-gradient and the force nor the transport causes it alone. A more viscous liquid damps the growth. \citet{tolle2020} report
+gradient and the force nor the transport causes it alone. A more viscous liquid damps the growth. \citet{tolle2020} have reported
 the same behavior for a hybrid level set / front tracking method, namely growing parasitic currents with the
 computed curvature and none with the exact one.
 
