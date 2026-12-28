@@ -16422,7 +16422,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      and fvSchemes differs in the line of div(rhoPhi,U) only. I had computed the rates of `omOsc10*` (6.10 / 5.78) and taken them for the source. The jobs 59945931 and 59945937 found the finished runs and computed nothing.
    - "More than half of the excess" holds for 10 %, and not for 5 %. The pre-print states both.
    - THE REST OF THE ADAPTED TRANSLATING DROPLET (item 124, MEASURED): pressure tolerance 1e-11: N = 60 3.74e-7 (3.76e-7), N = 80 at 40 ms 6.50e-7 (6.78e-7): -4 %; 4 non-orthogonal correctors, N = 80 at 15 ms: 3.72e-7 (4.20e-7): -11 %. Both are small parts.
-     The mesh is refined 153 / 323 / 748 times in the run at N = 60 / 80 / 104. HYPOTHESIS: the first-order transfer of the velocity to new cells adds up.
+     The mesh is refined 153 / 323 / 748 times in the run at N = 60 / 80 / 104. HYPOTHESIS, WITHDRAWN at 03:40: "the first-order transfer of the velocity to new cells adds up". The velocity
+     has the quadratic, conservative transfer (`applyAverage`, the log counts the corrected cells); I had read an old comment in `rebuildAfterMeshChange.H`, now corrected. What is of first order at a mesh change: the map of the pressure and the linear interpolation of the new face velocities. Neither is tested. OPEN.
 
 127. **The reference of the oscillating droplet is 5.24 1/s** (2026-12-28; DERIVED, `workflow/scripts/two_fluid_droplet_mode.py`, exact linear eigenvalue problem of two viscous fluids, 40 digits).
    - RESULT, water in air, R = 1 mm, l = 2: decay rate 5.234 1/s (unbounded), 5.243 and 5.237 1/s with a spherical no-slip wall at 3.0 and 3.7 mm (the faces and the mean size of the cube); period 8.238 ms. Water without air: 4.845 1/s.

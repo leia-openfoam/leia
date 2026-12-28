@@ -7,9 +7,10 @@
 // indicator, density, face fractions, trace velocities, their old-time levels). The
 // band keeps every cell that changes its level outside the layers that the interface
 // reads, so the phase indicator, the density and the face fractions are 0 or 1, or a
-// phase value, in those cells, and their mapping is exact. The velocity and the
-// pressure are mapped with first order in the refined cells; correctPhi.H of the
-// solver makes the flux divergence-free on the new faces.
+// phase value, in those cells, and their mapping is exact. The mesh maps the velocity
+// and the pressure with first order in the refined cells; step 0 below replaces the
+// velocity by the quadratic, conservative transfer, and the pressure keeps the map of
+// the mesh. correctPhi.H of the solver makes the flux divergence-free on the new faces.
 {
     // Fill the direction caches of the mesh on EVERY rank now. OpenFOAM clears them at
     // a topology change, and their computation (polyMesh::calcDirections) reduces over

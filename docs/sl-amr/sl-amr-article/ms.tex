@@ -1400,7 +1400,7 @@ first-order start-up step.
 % slAlphaEqn.H,rebuildAfterMeshChange.H,updateMassFlux.H,rhoLENTEqn.H} and
 % applications/solvers/leiaLevelSetTwoPhaseFoam/{UEqn,pEqn}.H, and the rendered droplet cases
 % (fvSchemes: ddt backward, div(rhoPhi,U) Gauss upwind, laplacian Gauss linear corrected;
-% fvSolution: nOuterCorrectors 3, p_rgh GAMG 1e-9; controlDict: deltaT = 0.010861 s (h/1e-2 m)^1.5).
+% fvSolution: nOuterCorrectors 2, p_rgh GAMG 1e-9; time step: leiaSetTimeStep, rule smallestLimit).
 \section{Coupling to the Navier--Stokes equations}\label{sec:coupling}
 
 The level-set method delivers $\ls$, the volume fractions and the curvature, and the flow
