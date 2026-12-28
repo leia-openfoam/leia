@@ -16312,3 +16312,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      -0.11 | +0.43 %, sphericity +0.15 | +0.24 %, volume -6.02 (-5.55) %. At rest equal to upwind to 100 ms. Translating: L2 6.3e-7 m/s at 30 ms (5.7e-7), single peaks of 9e-5 m/s.
    - 4-RANK GATE of `cubicLatticeWallTensorInteriorStart` (`isTransNp4`): PASS, psi at the walls as in `bvTransNp4`, no face with the linear start.
 
+119. **The volume loss of the bubble is the first-order time error of the velocity extension: PRE-REGISTERED** (2026-12-28; common fit, item 118).
+   - MEASURED (`isBubbleAN48`, `isBubbleAN48HalfDt`, `isBubbleAN48Outer4`; relative volume error at t = 0.25 | 0.50): two outer iterations -6.13e-4 | -3.20e-3; half the time step -2.89e-4 | -1.53e-3; four outer iterations -6.14e-4 | -3.22e-3.
+     Half the step halves the error, and the number of outer iterations has no effect. The extrapolation to dt = 0 at t = 0.5 gives -1.4e-4. This is the error that item 104 derives: dV/dt = -dt/2 oint u_n du_n/dn dS.
+   - ROUTE RE-OPENED with this new reason (negative log, 2026-12-27): `VELOCITY_EXTENSION movingClosestPointTrace`, together with the common fit. No new code, no parameter, the same class in every case.
+   - ARMS `mv*` (one change each against `is*`): bubble A at N = 32, 48, 64; at rest, translating and oscillating, adapted, N = 80; 4-rank gate `mvTransNp4`. Predictions in the headers: volume loss at least 3 times smaller, the droplets unchanged.
+
