@@ -229,6 +229,7 @@ gates"). A method enters only as a CANDIDATE, a set of case tokens.
 | `workflow/scripts/render_gate_configs.py` | gate + candidate -> one study config per arm, with explicit refusals |
 | `workflow/Snakefile.gate` | render, run every arm through `make studies-one-file`, exact1D first, then summary and verdict |
 | `workflow/scripts/make_gate_summary.py` | `summary.csv`, `orders.csv`, `seam.csv`, `vsBaseline.csv`, `verdict.txt` |
+| `workflow/scripts/compare_gate_candidates.py` | candidates against another candidate as the reference (STATUS 11.49 item 135: OM1K0, OM1K0LU, OM1K0PLU against OM1), with the growth at rest |
 | `workflow/scripts/richardson.py` | pairwise and least-squares orders; Celik (2008) Richardson and GCI; `--self-test` |
 
 ```bash
