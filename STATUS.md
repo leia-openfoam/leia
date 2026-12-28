@@ -16303,4 +16303,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - **BUBBLE CASE A WITH THE COMMON FIT** (MEASURED, two outer iterations; errors against Turek et al. in %, t = 1 and 3): N = 32 rise -2.21, -1.33, center of mass -2.65, -2.12, sphericity +0.62, +0.87, volume -9.65; N = 48 rise -1.45, -0.90, center of mass
      -1.61, -1.29, sphericity +0.50, +0.69, volume -5.55. The control without the common fit at N = 48: rise -1.12, -0.85, center of mass -2.23, -1.94, sphericity +0.40, +0.55, volume -4.97. The control is NOT within 0.5 % of item 97 (rise at t = 3 -0.85 against
      -2.24, volume -4.97 against -4.83): the prediction is FALSIFIED. Two differences exist, the corrected wall values and two instead of three outer iterations; the earlier ladder had both errors. N = 64 runs.
+   - **BUBBLE CASE A, LADDER WITH THE COMMON FIT** (MEASURED, `omBubbleAN32/48/64`, two outer iterations; % against Turek et al., t = 1 | 3): rise -2.21, -1.45, -1.07 | -1.33, -0.90, -0.72; center of mass -2.65, -1.61, -1.14 | -2.12, -1.29, -0.92;
+     sphericity +0.62, +0.50, +0.42 | +0.87, +0.69, +0.57; largest volume error -9.65, -5.55, -3.44. Every error falls with N now (item 97 had a change of sign of the rise velocity). N = 64 passes the limits (2.5 %, 5 %), N = 48 misses the volume limit.
+     Basilisk at N = 64: rise -0.26 %, volume 0.17 %.
+   - TRANSLATING, one method (`gradientLine`), uniform N = 80 (`omTransN80`): 1.4e-5 / 3.6e-7 m/s at 60 ms, no growth of the largest velocity.
+   - AT REST, binary start, adapted N = 80 (`omStatAmrN80Bin`): largest / L2 1.1e-10 / 6.1e-12 m/s at 100 ms, level from 1 ms on.
+   - DIAGNOSTIC `linearUpwind`, never the setup (MEASURED; upwind in brackets): decay at 5 %, N = 80 6.13 (6.80); at 10 % adapted N = 80 6.10 (7.45), N = 104 5.78 (6.88) 1/s, reference 5.4. Bubble N = 48: rise +0.37 | +1.09 (-1.45 | -0.90) %, center of mass
+     -0.11 | +0.43 %, sphericity +0.15 | +0.24 %, volume -6.02 (-5.55) %. At rest equal to upwind to 100 ms. Translating: L2 6.3e-7 m/s at 30 ms (5.7e-7), single peaks of 9e-5 m/s.
+   - 4-RANK GATE of `cubicLatticeWallTensorInteriorStart` (`isTransNp4`): PASS, psi at the walls as in `bvTransNp4`, no face with the linear start.
 
