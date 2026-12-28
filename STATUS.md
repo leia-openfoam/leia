@@ -16580,6 +16580,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - READING: the hypothesis of item 134 is supported for the L2 error: the fit by phase removes 58 % of the excess over upwind at 50 ms. The rest has another cause, OPEN. LIMIT: one instant, and the velocity fluctuates in time (L2 7.22e-7 at 40 ms, 6.40e-7 at 50 ms). The two reference runs are repeated on the FE host to compare the time means.
    - The default stays Gauss upwind.
    - NEXT, PRE-REGISTERED: `kzOsc05AmrN104PhaseLU`, the third mesh of the 5 % oscillation (prediction 5.05 to 5.30 1/s; against the candidate: farther than 0.3 1/s from 5.24).
+     RESULT N = 104: 5.24 1/s (prediction met). The rate rises with the mesh (4.42, 4.91, 5.24), so this agreement is NOT evidence of convergence: linearUpwind passes the exact value (5.27 at N = 104, 5.39 at N = 136).
+   - NEXT, PRE-REGISTERED: `kzOsc05AmrN136PhaseLU` (prediction 5.35 to 5.45 1/s, a crossing; convergence would be within 0.05 1/s of 5.24).
 
 137. **The comments of the supervisor on version 4 of the pre-print are in the pre-print** (2026-12-28; 19 highlights, 17 with a text; annotated PDF of the supervisor).
    - TEXT. The verification starts with the static test. The abstract and the conclusions list the cases in the order of complexity with the positive findings, and the open questions are in the outlook.
