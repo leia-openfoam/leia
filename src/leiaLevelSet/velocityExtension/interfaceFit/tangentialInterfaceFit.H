@@ -39,6 +39,13 @@ Description
     cells. A constant is reproduced to round-off. A fit that is not determined
     falls back to a lower degree; the counts are global.
 
+    THE SHEET (STATUS 11.49 item 120, 2026-12-28). Where a phase is thinner
+    than the reach, the interface has two sheets inside the reach, and the
+    tangential coordinates do not separate them. `sheet all` (default) takes
+    every data point. `sheet same` takes only the points with N . N_0 > 0,
+    N_0 the area vector of the data point closest to p. The two are identical
+    in every bit if no point has N . N_0 <= 0 (the droplets).
+
     The data of all ranks are gathered (a surface, not a volume): the result
     does not depend on the decomposition.
 
@@ -65,15 +72,19 @@ class tangentialInterfaceFit
     const fvMesh& mesh_;
     label degree_;
     scalar reach_;
+    bool sameSheet_;
 
     //- Row r: the value at target rowTarget_[r]
     labelList rowTarget_, rowStart_, rowIndex_;
     scalarField rowWeight_;
     label nQuadratic_, nLinear_, nMean_, nNone_;
 
+    //- Data points left out because they lie on another sheet
+    label nOtherSheet_;
+
 public:
 
-    //- Reads degree (default 2) and reach (default 3 cells: the smallest whole
+    //- Reads sheet (all | same), degree (default 2) and reach (default 3 cells: the smallest whole
     //  number for which the quadratic fit is stable, item 117)
     tangentialInterfaceFit(const fvMesh& mesh, const dictionary& dict);
 

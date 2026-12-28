@@ -1,0 +1,43 @@
+# STATUS 11.49 item 120. ONE CHANGE to the arm mv* of the same name: the common fit takes only points of the same sheet of the interface (`sheet same`, N . N_0 > 0).
+# Case B. PREDICTION: the gain after t = 1.5 falls by a third or more at N = 32 (thin rim: 93 % of the gain in cells thinner than 3 h, item 90), less at N = 48. FALSIFIED: less than 10 % change at both meshes: then the mixed sheets are not a cause.
+study_name: ssBubbleBN32
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  END_TIME: ['3.5']
+  SIGMA: ['1.96']
+  NU1: ['0.1']
+  RHO1: ['1']
+  SIDE_WALLS: ['slip']
+  CURVATURE_TRACE: ['tangentialFit; sheet same']
+  N_CELLS: ['32']
+  # the time step of the pre-processor leiaSetTimeStep (supervisor, 2026-12-27; STATUS 11.49 item 115):
+  # min(capillary limit, 0.5 h/u), u the largest expected face velocity of the case, problem data (item 90)
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['1.20']
+  N_OUTER_CORRECTORS: ['2']
+  # the final setup (item 87)
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate; sheet same']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr

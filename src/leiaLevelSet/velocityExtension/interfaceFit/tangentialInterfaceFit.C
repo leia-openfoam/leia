@@ -38,9 +38,18 @@ Foam::tangentialInterfaceFit::tangentialInterfaceFit
     mesh_(mesh),
     degree_(dict.getOrDefault<label>("degree", 2)),
     reach_(dict.getOrDefault<scalar>("reach", 3)),
+    sameSheet_(false),
     rowStart_(1, Zero),
-    nQuadratic_(0), nLinear_(0), nMean_(0), nNone_(0)
+    nQuadratic_(0), nLinear_(0), nMean_(0), nNone_(0), nOtherSheet_(0)
 {
+    const word sheet(dict.getOrDefault<word>("sheet", "all"));
+    if (sheet != "all" && sheet != "same")
+    {
+        FatalIOErrorInFunction(dict)
+            << "sheet " << sheet << " is not all or same"
+            << exit(FatalIOError);
+    }
+    sameSheet_ = (sheet == "same");
     if (degree_ < 0 || degree_ > 2)
     {
         FatalIOErrorInFunction(dict)
@@ -125,7 +134,7 @@ void Foam::tangentialInterfaceFit::build
 
     DynamicList<label> rc, rs, ri;
     DynamicList<scalar> rw;
-    nQuadratic_ = nLinear_ = nMean_ = nNone_ = 0;
+    nQuadratic_ = nLinear_ = nMean_ = nNone_ = nOtherSheet_ = 0;
     DynamicList<label> near;
     DynamicList<scalar> om;
     DynamicList<FixedList<scalar, 6>> B;
@@ -136,6 +145,25 @@ void Foam::tangentialInterfaceFit::build
         const box k0(boxOf(p));
         near.clear(); om.clear(); B.clear();
         vector Nm(Zero);
+        vector N0(Zero);                 // the sheet of p: the closest point
+        if (sameSheet_)
+        {
+            scalar qMin = 1;
+            for (label a = -1; a <= 1; ++a)
+            for (label e = -1; e <= 1; ++e)
+            for (label g = -1; g <= 1; ++g)
+            {
+                box k(k0);
+                k[0] += a; k[1] += e; k[2] += g;
+                const auto it = boxes.cfind(k);
+                if (!it.good()) { continue; }
+                for (const label j : it.val())
+                {
+                    const scalar q = magSqr(x[j] - p)/sqr(rho);
+                    if (q < qMin) { qMin = q; N0 = N[j]; }
+                }
+            }
+        }
         for (label a = -1; a <= 1; ++a)
         for (label e = -1; e <= 1; ++e)
         for (label g = -1; g <= 1; ++g)
@@ -148,6 +176,7 @@ void Foam::tangentialInterfaceFit::build
             {
                 const scalar q = magSqr(x[j] - p)/sqr(rho);
                 if (q >= 1) { continue; }
+                if (sameSheet_ && (N[j] & N0) <= 0) { ++nOtherSheet_; continue; }
                 near.append(j);
                 om.append(mag(N[j])*sqr(1 - q));
                 Nm += sqr(1 - q)*N[j];
@@ -252,6 +281,7 @@ void Foam::tangentialInterfaceFit::build
     rowIndex_.transfer(ri); rowWeight_ = scalarField(rw);
     reduce(nQuadratic_, sumOp<label>()); reduce(nLinear_, sumOp<label>());
     reduce(nMean_, sumOp<label>()); reduce(nNone_, sumOp<label>());
+    reduce(nOtherSheet_, sumOp<label>());
 }
 
 
@@ -259,6 +289,7 @@ void Foam::tangentialInterfaceFit::report(Ostream& os) const
 {
     os  << "fits of degree 2, 1, 0, none: " << nQuadratic_ << ' ' << nLinear_
         << ' ' << nMean_ << ' ' << nNone_;
+    if (sameSheet_) { os << ", other sheet: " << nOtherSheet_ << " points"; }
 }
 
 // ************************************************************************* //

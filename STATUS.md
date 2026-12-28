@@ -16327,3 +16327,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - BUBBLE CASE B (MEASURED, `mvBubbleB*`): N = 32 gains +9.9 % at t = 3, N = 48 +9.2 %; at t = 1 the error is below 0.2 %. The prediction (below 5 % at N = 48) is FALSIFIED: the first-order time error is not the cause of the gain in case B. The gain starts after t = 1.5.
    - The arms `is*` of the ladders that the arms `mv*` replace were cancelled by me (own job ids); the partners at N = 80 (`isTransAmrN80`, `isStatAmrN80Bin`) run on.
 
+120. **The common fit mixes the two sheets of a thin rim: PRE-REGISTERED** (2026-12-28; bubble case B, item 119).
+   - READ IN THE CODE: `tangentialInterfaceFit` takes every interface point closer than 3 h. Where the gas or the liquid is thinner than 3 h, this includes the points of the opposite sheet. They have the same tangential coordinates, so the velocity and the curvature of one sheet get values of the other.
+   - OPTION `sheet same` (default `all`): only points with N . N_0 > 0, N_0 the area vector of the data point closest to the target. No parameter. It cannot change a case in which no such point exists.
+   - LIMIT: case B gained volume before the common fit existed too (item 90), so this defect cannot be the only cause.
+   - ARMS: `ssTransNp4` (4 ranks, must equal `mvTransNp4` at tolerance 0), `ssBubbleAN32`, `ssBubbleBN32`, `ssBubbleBN48`; diagnostic `mvBubbleBN32HalfDt`. Predictions in the headers. A new tree `leia-eff16`; the binaries of the running ladders stay as they are.
+
