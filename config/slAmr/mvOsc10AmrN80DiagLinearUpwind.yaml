@@ -1,5 +1,6 @@
-# STATUS 11.49 item 119. DIAGNOSTIC, never the setup (the setup stays Gauss upwind): the share of the convection scheme of the momentum in the decay rate, with the one method. ONE CHANGE against mvOsc10AmrN*: DIV_RHOPHI_U_SCHEME.
-# PREDICTION: 6.1 (N = 80) and 5.8 (N = 104) 1/s as with omOsc10AmrN*DiagLinearUpwind, within 0.1 1/s; theory 5.4.
+# STATUS 11.49 item 126. DIAGNOSTIC of the momentum convection, NEVER THE SETUP (the supervisor keeps Gauss upwind). ONE change to the arm mv* of the same name: MOMENTUM_DIV_SCHEME linearUpwind gradU.
+# REASON: the runs quoted before (omOsc10*DiagLinearUpwind) also have the interface velocity at the old time level and other wall values: two changes against mvOsc10Amr*.
+# PREDICTION: N = 80: 6.1 +- 0.2 1/s, N = 104: 5.8 +- 0.2 1/s (upwind 7.40 and 6.85). AGAINST: outside of this range: then the time level of the velocity acts on the decay rate too.
 study_name: mvOsc10AmrN80DiagLinearUpwind
 case: oscillatingDroplet3D
 mesh: hex
