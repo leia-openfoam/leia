@@ -16484,3 +16484,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 
      4 ranks and 16 ranks at 10 %, N = 60: 6.57 and 6.57. Bubble A (rise 1|3, centre 1|3, volume, %): N = 32: -2.47|-2.89, -3.01|-2.81, -0.66 (-2.34|-2.77, -2.81|-2.65, -0.68); N = 48: -1.63|-1.89, -1.83|-1.74, -0.49 (-1.54|-1.82, -1.70|-1.63, -0.51): PASS.
    - PREDICTION at N = 80 MET (5 %: 5.6 to 5.9; 10 %: 6.0 to 6.5). PREDICTION of the order NOT MET: at 5 % the rate RISES with the mesh, away from the exact value. HYPOTHESIS: a source of energy that falls with h hides a part of the upwind damping on coarse meshes. Tests: N = 136 with both forms, linearUpwind at N = 60 and 104, amplitude 1 %.
+   - COMPLETE (MEASURED at 05:57). Decay rate without the correction (present setup), exact 5.24 1/s:
+
+     | case | N = 60 | N = 80 | N = 104 | N = 136 |
+     |---|---|---|---|---|
+     | 5 %, upwind | 5.44 (7.26) | 5.70 (6.76) | 5.84 (6.48) | 5.83 (6.22) |
+     | 10 %, upwind | 6.57 (8.19) | 6.49 (7.40) | 6.29 (6.85) | not run |
+     | 5 %, linearUpwind, diagnostic | 4.75 | 5.02 (6.09) | 5.27 (5.93) | running |
+     | 1 %, upwind | | 5.47 | | |
+
+   - N = 136: PASS (below 5.95, limit 6.05; below the present setup minus 0.2). The rise of the rate at 5 % stops. The difference of the two forms, 1.82, 1.06, 0.64, 0.39 1/s, falls with the order 1.9 to 1.8 in h: both have the same limit. HYPOTHESIS supported: a source of energy that falls with h hides a part of the upwind damping on the coarse meshes; linearUpwind goes to
+     the exact value from below. The prediction for N = 104 with linearUpwind (5.05 to 5.24) is narrowly NOT MET (5.27), not falsified (5.35).
+   - AMPLITUDE 1 %: 5.47 against 5.70 at 5 %: within 0.3, PASS. With the correction and linearUpwind, 1 % had 0.35 more than 5 %: the larger excess at the small amplitude (item 129, OPEN) comes with the correction.
+   - AT REST, adapted, N = 80, 100 ms: 1.2e-10 (largest), 6.1e-12 m/s (L2), no growth: PASS. TRANSLATING, 50 ms, L2: N = 60 4.00e-7 (3.76e-7), N = 80 5.96e-7 (5.75e-7): PASS.
+   - THE REST OF THE VECTOR, translating: shape and pressure jump equal to 4 digits, volume 5.1e-7 (6.3e-7) and 3.0e-5 (3.0e-5), curvature error on the force faces 1.30e-2 (0.99e-2) and 0.92e-2 (0.72e-2): 30 % WORSE. Oscillating: volume at most 1.1e-4 (1.6e-4).
+   - AGAINST BASILISK at N = 80, distance to 5.24: 5 % +0.46 (Basilisk +0.61), 10 % +1.25 (-0.73). The present setup: +1.52 and +2.16.
+   - OPEN before a default: at rest uniform (runs), translating N = 104 and bubble N = 64 (run), other meshes than cubic cells, the 2D gate. The default does not change; decision of the supervisor.

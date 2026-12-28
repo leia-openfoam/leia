@@ -1423,7 +1423,8 @@ where $(\nabla\alpha)_f\cdot\Sf$ is the same face-normal gradient that the press
 uses, so that a uniform curvature produces a pressure jump and no velocity, as in the
 balanced-force method of \citet{francois2006}. The cell velocity is corrected with the
 reconstruction of the face fluxes of the pressure gradient and of $F_{\Sigma,f}$, as in
-\texttt{interFoam}.
+\texttt{interFoam}. The predicted face flux contains the correction of \OF{} for the time derivative, i.e., the difference between the face flux and the
+interpolated cell velocity at the previous time levels, multiplied by a coefficient between $0$ and $1$ that decreases with this difference.
 
 Seven parts differ from \texttt{interFoam}. First, $\ls$ replaces the volume fraction as the
 transported unknown. The semi-Lagrangian step of \cref{alg:transport} advances $\ls$, and the
@@ -1995,6 +1996,11 @@ excess over $\lambda_\mathrm{ref}$ decreases with first order, from $\SI{3.0}{1/
 amplitude, this line gives $\SI{5.5}{1/s}$. The first order points to the upwind scheme for the momentum. In separate computations on the adapted meshes at $N_f = 80$ and $104$, the linear-upwind scheme lowers the decay rate from $7.4$ and $\SI{6.9}{1/s}$ to
 $6.0$ and $\SI{5.8}{1/s}$ for the amplitude of $10\,\%$, and from $6.8$ and $\SI{6.5}{1/s}$ to $6.1$ and $\SI{5.9}{1/s}$ for the amplitude of $5\,\%$. The upwind scheme therefore causes about two thirds of the excess for the larger and $44\,\%$ of it for the smaller amplitude. We keep the upwind scheme for all cases of this work. The reference holds for a small amplitude.
 
+A second part of the excess comes from the correction of the predicted face flux with the previous time levels (\cref{sec:coupling}). The surface-tension force does its work on the face flux, whereas the momentum is stored in the cells, and the
+two agree only if the face flux does not keep a history of its own. Basilisk \citep{popinet2009} computes the face velocity without such a correction. In separate computations with the upwind scheme and without the correction, the decay rate on the adapted meshes at $N_f = 60$, $80$ and $104$ is $6.6$, $6.5$ and $\SI{6.3}{1/s}$ for the amplitude of
+$10\,\%$, and $5.4$, $5.7$ and $\SI{5.8}{1/s}$ for the amplitude of $5\,\%$. For the smaller amplitude, the rate rises with refinement and stays at $\SI{5.8}{1/s}$ at $N_f = 136$, where it is $\SI{6.2}{1/s}$ with the correction. The small excess on the coarsest mesh is therefore partly a cancellation of errors. The droplet at rest at $N_f = 80$ stays at
+$\SI{e-10}{m/s}$ for $\SI{0.1}{s}$ without the correction. All tables of this work use the correction.
+
 \paragraph{Adapted and uniform mesh}
 The adapted mesh reproduces the decay rate within $0.1\,\%$ and the period error within $0.2\,\%$ of its value on the uniform mesh of the finest cells, with $24$ to
 $40\,\%$ of its cells (\cref{tab:droplets}). The translating droplet has the shape, volume and pressure-jump errors of the uniform mesh within $0.3\,\%$, with $31$ to $82\,\%$ of its cells. Its velocity error is $1.2$ to $3.3$ times that of the uniform mesh. This difference lies in the air away from the droplet: at $N_f = 104$, $82\,\%$ of the squared
@@ -2282,7 +2288,7 @@ exact for a quadratic function. The stability statements are numerical evaluatio
 Courant numbers and flow directions, and the droplets run below the evaluated Courant numbers. The
 deformation flow is not in the asymptotic range on the tested meshes.
 
-In future work, we replace the upwind scheme for the momentum, examine bubbles with thin rims at the density ratio of water and air, for which the volume error is still large, develop a coarsening that keeps the fine-scale information
+In future work, we replace the upwind scheme for the momentum, test the coupling without the history of the face flux on all cases, examine bubbles with thin rims at the density ratio of water and air, for which the volume error is still large, develop a coarsening that keeps the fine-scale information
 of the level-set function under strain, evaluate the curvature of the wall cells with the tensor
 interpolant, and formulate the wall treatment for general unstructured cells and for a prescribed
 contact angle.
