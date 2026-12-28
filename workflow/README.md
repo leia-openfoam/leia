@@ -224,7 +224,7 @@ gates"). A method enters only as a CANDIDATE, a set of case tokens.
 
 | File | Content |
 |---|---|
-| `config/gates/methodGate2D.yaml`, `methodGate3D.yaml` | the arms (case, ladder, horizon, geometry), the solver per line, the line tokens, the method tokens a candidate may set, the verdict thresholds |
+| `config/gates/methodGate2D.yaml`, `methodGate3D.yaml` | the arms (case, ladder, horizon, geometry), the solver per line, the line tokens, the method tokens a candidate may set (`candidateReplaces`: those that replace a token of the coupling block of the droplet arms), the verdict thresholds |
 | `config/candidates/<name>.yaml` | one candidate: `line`, method `tokens`, dimensionless `rates` (`GC_M_MU`), a `target`, the pre-registered read-out in the header |
 | `workflow/scripts/render_gate_configs.py` | gate + candidate -> one study config per arm, with explicit refusals |
 | `workflow/Snakefile.gate` | render, run every arm through `make studies-one-file`, exact1D first, then summary and verdict |

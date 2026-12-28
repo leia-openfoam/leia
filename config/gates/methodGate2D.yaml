@@ -58,11 +58,19 @@ methodTokens: [NARROW_BAND, VELOCITY_EXTENSION, HL_RADIUS_CELLS, HL_M, HL_BETA, 
                SW_C_KAPPA, SW_DELTA_S, SW_P, SW_GAMMA, SW_EPS_D, OMEGA_BETA, OMEGA_M,
                # the final setup of STATUS 11.49 item 87 (candidate FS1, 2026-12-27)
                VE_TRACE_LOCATOR, VE_TRACE_LAYERS, VE_TRACE_SAMPLER, VE_TRACE_PROJECTION, PRESSURE_FACE_COEFFICIENT,
-               ADDED_MASS_MOMENTUM, GEOMETRY_FIT, PROFILE, CURVATURE_EXTENSION, FACE_CURVATURE_SOURCE]
+               ADDED_MASS_MOMENTUM, GEOMETRY_FIT, PROFILE, CURVATURE_EXTENSION, FACE_CURVATURE_SOURCE,
+               # the one method of the 3D droplet and bubble runs (candidates OM1*, 2026-12-28, STATUS 11.49 item 135)
+               CURVATURE_TRACE, SL_FOOT_INTEGRATOR, TIME_STEP_RULE,
+               MOMENTUM_DDT_SCHEME, MOMENTUM_DIV_SCHEME, VISCOSITY_FACE_MODEL, N_OUTER_CORRECTORS]
 # Tokens of the droplet arms only (PROFILE: the quadratic profile needs the ellipsoid of the droplets): a
 # candidate that sets them runs the kinematic arms without them, and render_gate_configs.py says so. Remove a token here when the kinematic solver gets it.
 twoPhaseTokens: [VE_TRACE_LOCATOR, VE_TRACE_LAYERS, VE_TRACE_SAMPLER, VE_TRACE_PROJECTION, PRESSURE_FACE_COEFFICIENT,
-                 ADDED_MASS_MOMENTUM, GEOMETRY_FIT, PROFILE, CURVATURE_EXTENSION, FACE_CURVATURE_SOURCE]
+                 ADDED_MASS_MOMENTUM, GEOMETRY_FIT, PROFILE, CURVATURE_EXTENSION, FACE_CURVATURE_SOURCE,
+                 CURVATURE_TRACE, SL_FOOT_INTEGRATOR, TIME_STEP_RULE,
+                 MOMENTUM_DDT_SCHEME, MOMENTUM_DIV_SCHEME, VISCOSITY_FACE_MODEL, N_OUTER_CORRECTORS]
+# Tokens of the block twoPhaseCoupling below that a candidate may REPLACE (2026-12-28). Without this key a candidate
+# token that an arm sets too is refused. The renderer prints every replacement. The baseline does not change.
+candidateReplaces: [MOMENTUM_DDT_SCHEME, MOMENTUM_DIV_SCHEME, VISCOSITY_FACE_MODEL, N_OUTER_CORRECTORS]
 lineOf:
   semiLagrangian: [SL_TRACE_FLUX, SL_SOURCE, SL_SOURCE_BAND_CELLS, GC_Q_SCHEME, GC_ANCHOR_INTERFACE, GC_STRAIN_NORMAL]
   eulerian:       [SDPLS_SOURCE, SOURCE_SCHEME]

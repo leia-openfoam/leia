@@ -10,7 +10,8 @@ config/best.yaml") cannot occur. It refuses:
 
   * a candidate token that is not a method token of the gate;
   * a token of the other solver line (SL_* in an Eulerian candidate, and the reverse);
-  * a candidate token that collides with an arm token or a line token;
+  * a candidate token that collides with an arm token or a line token (an arm token that
+    the gate lists under candidateReplaces is replaced, with a message);
   * a candidate token that an arm's case does not render (no @!TOKEN!@ in its templates).
     Without this check foam_param drops the token silently and the arm runs the baseline
     under the candidate's name.
@@ -157,6 +158,14 @@ def render_arm(gate, arm_name, arm, cand, tokens, rates, smoke, np_override=None
             print(f"[gate] NOTE: candidate {cand['candidate']}, kinematic arm {arm_name}: "
                   f"NOT TESTED there: {', '.join(drop)}")
             tokens = {k: v for k, v in tokens.items() if k not in drop}
+    # A gate may name arm tokens that a candidate replaces (gate key candidateReplaces,
+    # 2026-12-28): the replacement is explicit and printed, never a silent merge.
+    for tok in [t for t in tokens if t in arm_tokens
+                and t in (gate.get("candidateReplaces") or [])]:
+        old = str(arm_tokens.pop(tok))
+        if old != str(tokens[tok]):
+            print(f"[gate] NOTE: candidate {cand['candidate']}, arm {arm_name}: {tok} "
+                  f"{old} -> {tokens[tok]}")
     for tok in tokens:
         if tok in arm_tokens or tok in line_tokens:
             raise GateError(f"candidate {cand['candidate']}: {tok} collides with an arm or "

@@ -1,0 +1,47 @@
+# CANDIDATE OM1K0LU: OM1 without the correction of the predicted flux AND with linearUpwind gradU (gradU = Gauss linear) for
+#   the convection of momentum. Two changes to OM1, one change to OM1K0. What the 2D gate does not hold: header of OM1.yaml.
+# STATUS 11.49 item 135 (supervisor, 2026-12-28: "Try option 1 first yes"). PRE-REGISTERED 2026-12-28, before any run.
+# MECHANISM: upwind adds a viscosity of about |u| h/2 and damps the oscillation; linearUpwind has no such term. KNOWN RISK
+#   (item 134): Gauss linear takes the velocity gradient across the interface.
+# VERDICT AGAINST OM1 (the present method on the same commit, binaries, mesh and step), not against `baseline`; the
+#   automatic verdict against `baseline` is reported next to it and does not decide. Limits:
+#   L1 every case of OM1 and of this candidate COMPLETED (else no verdict, or FAIL if only the candidate does not complete);
+#   L2 rule of the gate: at the finest rung no L2 or L1 error of the vector is more than 10 % above OM1, and no order is more
+#      than 0.3 lower. Floors, below which a ratio is round-off: false velocity 1e-8 m/s (supervisor, 2026-12-27), relative
+#      volume error and phase bounds 1e-6. A value below its floor passes and its order is not scored;
+#   L3 droplet at rest: the L2 of the false velocity at T is at most 1.2 times the one at T/2, or below 1e-8 m/s;
+#   L4 decay rate: see TARGET;
+#   L5 seam: np 1 and np 4 equal to the tolerance of the gate.
+# TARGET (L4): |decay rate - Lamb| at the finest rung at most 0.5 times that of OM1, and the rate at most 0.5 1/s below Lamb.
+#   (3D, 10 %: 5.14 and 5.17 1/s at R/h = 13.3 and 17.3 against 5.24; ratio 0.05.)
+# PREDICTION: |decay rate - Lamb| below 0.6 1/s at the two fine rungs. Translating: the known risk; in 3D, N = 80, with the
+#   correction, the L2 of the false velocity was 1.27 times that of the present method, so L2 can FAIL there.
+# FALSIFIED if a case diverges, if the false velocity at rest grows, or if the rate is more than 0.5 1/s below Lamb at the
+#   finest rung (then the scheme gives energy to the flow).
+# DECISION RULE: the 3D runs with both changes start only if this candidate passes L1 to L5 against OM1.
+candidate: OM1K0LU
+line: semiLagrangian
+description: "the one method without the correction of the predicted flux, linearUpwind gradU"
+tokens:
+  PROFILE: quadraticEllipsoid
+  SL_FOOT_INTEGRATOR: taylorCellGradient
+  VELOCITY_EXTENSION: movingClosestPointTrace
+  VE_TRACE_LOCATOR: gradientLine
+  VE_TRACE_LAYERS: 1000
+  VE_TRACE_SAMPLER: forceConjugate
+  VE_TRACE_PROJECTION: fullVector
+  GEOMETRY_FIT: cubicLatticeHessianConvex
+  CURVATURE_EXTENSION: cellFootPointEvaluatedFace
+  CURVATURE_TRACE: tangentialFit
+  FACE_CURVATURE_SOURCE: registered
+  PRESSURE_FACE_COEFFICIENT: meanDensity
+  ADDED_MASS_MOMENTUM: "true"
+  VISCOSITY_FACE_MODEL: geo_lin
+  N_OUTER_CORRECTORS: 2
+  TIME_STEP_RULE: smallestLimit
+  MOMENTUM_DDT_SCHEME: "backward; ddt(U) backward 0"
+  MOMENTUM_DIV_SCHEME: linearUpwind gradU
+target:
+  metric: dampingError
+  ratioToBaselineAtFinest: 0.5
+  arms: [oscillating]
