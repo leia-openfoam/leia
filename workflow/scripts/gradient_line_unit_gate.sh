@@ -1,10 +1,14 @@
 #!/bin/bash
 # The exact-solution gate of a locator of the interface points, without a scheduler (STATUS 11.49 items 97, 107, 110, 139).
-#   gradient_line_unit_gate.sh <locator> <N> <empty work directory>     (leia environment loaded; 5 cores)
+#   gradient_line_unit_gate.sh <locator> <N> <new work directory> <case>     (leia environment loaded; 4 cores)
+# <case>: a rendered semi-Lagrangian case in the unit cube with cubic cells, for example 3Dshear (system/ and constant/ are copied).
 # The cases of gradient_line_gate.sbatch: exact feet on two ellipsoids, a minimum and a maximum of |psi|, two valleys; serial and 4 ranks.
-L=${1:?}; N=${2:?}; W=${3:?}; M=${LEIA_MPIRUN:-mpirun -np 4}
-R=$(cd "$(dirname "$0")/../.." && pwd); mkdir -p "$W" || exit 1; cp -r "$R/cases/phaseLinearUpwind3D/system" "$R/cases/phaseLinearUpwind3D/constant" "$W/" 2>/dev/null; mkdir -p "$W/constant"; cd "$W" || exit 1
-sed -i "s/(16 16 16)/($N $N $N)/" system/blockMeshDict
+L=${1:?}; N=${2:?}; W=${3:?}; C=${4:?}; M=${LEIA_MPIRUN:-mpirun -np 4}
+[ -e "$W" ] && { echo "$W exists"; exit 1; }
+mkdir -p "$W/constant" || exit 1; cp -r "$C/system" "$W/" || exit 1
+cp "$C"/constant/*Properties* "$C"/constant/*Dict "$W/constant/" 2>/dev/null; cd "$W" || exit 1
+sed -i -E "s/\(([0-9]{2,}) \1 \1\)/($N $N $N)/" system/blockMeshDict
+foamDictionary -entry numberOfSubdomains -set 4 system/decomposeParDict > /dev/null
 blockMesh > log.blockMesh 2>&1 && decomposePar -force > log.decomposePar 2>&1 || { echo "no mesh"; exit 1; }
 m=$([ "$N" = 60 ] && echo 0.50833333 || echo 0.50625001); bad=0
 run() { local t=$1; shift; for r in 1 4; do
