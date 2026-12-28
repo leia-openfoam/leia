@@ -1978,7 +1978,9 @@ frequency $\omega_2$ and the decay rate $\lambda_L$ of the second mode,
   \qquad \nu^- := \frac{\mu^-}{\rho^-},
   \label{eq:lamb}
 \end{equation}
-and the period $T_L = 2\pi/\omega_2 = \SI{8.23}{ms}$. The deformation of the numerical droplet is the coefficient
+and the period $T_L = 2\pi/\omega_2 = \SI{8.23}{ms}$. The rate $\lambda_L$ neglects the air and holds in the limit of a small viscosity. Our reference is therefore the exact solution of the linear problem with two viscous fluids \citep{miller1968}, in which the
+velocity of each phase is the sum of a potential part and a viscous part with spherical Bessel functions, and the velocity and the stress are matched at $r = R$. Its complex eigenvalue gives the decay rate $\lambda_\mathrm{ref} = \SI{5.24}{1/s}$ and the period $\SI{8.24}{ms}$. A no-slip wall at the distance of the
+faces of the cube changes $\lambda_\mathrm{ref}$ by less than $\SI{0.01}{1/s}$. The deformation of the numerical droplet is the coefficient
 $a_2(t)$ of the second mode in a least-squares fit of $\|\x - \x_0\| - R$ over $Z$. The period $T_2$ is
 twice the mean time between the zero crossings of $a_2$. The decay rate $\lambda$ follows from the first and the last of the six peaks $E_1, \dots, E_6$ of the kinetic energy at the times $t_1, \dots, t_6$,
 $\lambda = \ln(E_1/E_6)/(2(t_6 - t_1))$. This test is the
@@ -1987,9 +1989,10 @@ $8\,\%$ of its energy, and an error of the surface tension that is small in ever
 accumulates over the whole run.
 
 
-The error of the period falls to $0.4\,\%$ and $0.6\,\%$ on the finest mesh (\cref{tab:droplets}). The decay rate lies above $\lambda_L$ on all meshes and falls with refinement. For the larger amplitude, the
-excess over $\lambda_L$ decreases with first order, from $\SI{3.2}{1/s}$ to $\SI{1.9}{1/s}$, and a straight line through the two finest meshes gives $\SI{5.0}{1/s}$ for a vanishing cell size. For the smaller
-amplitude, this line gives $\SI{5.5}{1/s}$. The first order points to the upwind scheme for the momentum. In separate computations on the adapted meshes with the linear-upwind scheme and the amplitude of $10\,\%$, the decay rate falls from $\SI{7.4}{1/s}$ to $\SI{6.0}{1/s}$ at $N_f = 80$ and from $\SI{6.9}{1/s}$ to $\SI{5.8}{1/s}$ at $N_f = 104$, which is more than half of the excess over $\lambda_L$. For the amplitude of $5\,\%$, it falls from $\SI{6.8}{1/s}$ to $\SI{6.1}{1/s}$ and from $\SI{6.5}{1/s}$ to $\SI{5.9}{1/s}$, which is $38$ and $37\,\%$ of the excess. We keep the upwind scheme for all cases of this work. The theory holds for a small amplitude and neglects the air.
+The error of the period falls to $0.4\,\%$ and $0.6\,\%$ on the finest mesh (\cref{tab:droplets}). The decay rate lies above $\lambda_\mathrm{ref}$ on all meshes and falls with refinement. For the larger amplitude, the
+excess over $\lambda_\mathrm{ref}$ decreases with first order, from $\SI{3.0}{1/s}$ to $\SI{1.6}{1/s}$, and a straight line through the two finest meshes gives $\SI{5.0}{1/s}$ for a vanishing cell size. For the smaller
+amplitude, this line gives $\SI{5.5}{1/s}$. The first order points to the upwind scheme for the momentum. In separate computations on the adapted meshes at $N_f = 80$ and $104$, the linear-upwind scheme lowers the decay rate from $7.4$ and $\SI{6.9}{1/s}$ to
+$6.0$ and $\SI{5.8}{1/s}$ for the amplitude of $10\,\%$, and from $6.8$ and $\SI{6.5}{1/s}$ to $6.1$ and $\SI{5.9}{1/s}$ for the amplitude of $5\,\%$. The upwind scheme therefore causes about two thirds of the excess for the larger and $44\,\%$ of it for the smaller amplitude. We keep the upwind scheme for all cases of this work. The reference holds for a small amplitude.
 
 \paragraph{Adapted and uniform mesh}
 The adapted mesh reproduces the decay rate within $0.1\,\%$ and the period error within $0.2\,\%$ of its value on the uniform mesh of the finest cells, with $24$ to
@@ -2173,8 +2176,8 @@ scheme. With the common fit, the force no longer adds energy, and the dissipatio
     \midrule
     at rest, uniform & largest velocity at \SI{0.1}{s} (\si{m/s}) & $1.1\times10^{-1}$ & $6.8\times10^{-11}$ \\
     at rest, adapted & largest velocity at \SI{0.1}{s} (\si{m/s}) & $1.0\times10^{-3}$ & $9.2\times10^{-11}$ \\
-    oscillating $10\,\%$, uniform & decay rate (\si{1/s}), $\lambda_L = 5.0$ & $5.87$ & $7.40$ \\
-    oscillating $5\,\%$, adapted & decay rate (\si{1/s}), $\lambda_L = 5.0$ & $4.70$ & $6.76$ \\
+    oscillating $10\,\%$, uniform & decay rate (\si{1/s}), $\lambda_\mathrm{ref} = 5.2$ & $5.87$ & $7.40$ \\
+    oscillating $5\,\%$, adapted & decay rate (\si{1/s}), $\lambda_\mathrm{ref} = 5.2$ & $4.70$ & $6.76$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -2223,7 +2226,7 @@ bubble, both solvers have a smaller error of the rise velocity. The volume error
 \begin{table}[tb]
   \centering
   \caption{Comparison with Basilisk and interFlow, both with height functions for the curvature: droplets at $N_f = 80$ and rising bubble at $N = 64$, on the same finest cell size. The
-    time step is that of \cref{eq:time-step}, except for the droplets of interFlow, which need half of it. The decay rate follows from the peaks of the kinetic energy over three periods, and the theory gives $\lambda_L = \SI{5.0}{1/s}$.
+    time step is that of \cref{eq:time-step}, except for the droplets of interFlow, which need half of it. The decay rate follows from the peaks of the kinetic energy over three periods, and the exact linear solution gives $\lambda_\mathrm{ref} = \SI{5.2}{1/s}$.
     The errors of the bubble are relative to \citet{turek2019}.}
   \label{tab:comparison}
   \footnotesize
@@ -2266,7 +2269,7 @@ deformation flow.
 
 The coupling uses one least-squares fit along the interface for the velocity of the interface and for the curvature in the surface-tension force, and it reads the velocity at the new time level. With
 different operators for the two, the parasitic currents of a droplet at rest grow in long runs. With the common fit, they stay at round-off for the whole computed time of \SI{0.2}{s}, and the
-translating droplet keeps its small velocity error over $2.5$ radii. The decay rate of the oscillating droplet lies above the viscous theory and converges to it with first order for the amplitude of $10\,\%$. On the two finest meshes, the upwind scheme for the momentum causes more than half of the excess for this amplitude and about $38\,\%$ of it for the amplitude of $5\,\%$. A rising bubble meets the rise velocity of the benchmark within $1.3\,\%$ and its volume within $0.1\,\%$ on the finest mesh. At the same cell size, Basilisk and interFlow
+translating droplet keeps its small velocity error over $2.5$ radii. The decay rate of the oscillating droplet lies above the viscous theory and converges to it with first order for the amplitude of $10\,\%$. On the two finest meshes, the upwind scheme for the momentum causes about two thirds of the excess for this amplitude and $44\,\%$ of it for the amplitude of $5\,\%$. A rising bubble meets the rise velocity of the benchmark within $1.3\,\%$ and its volume within $0.1\,\%$ on the finest mesh. At the same cell size, Basilisk and interFlow
 have parasitic currents that are larger by orders of magnitude for the droplets at rest and in translation, while Basilisk is closer to the reference for the decay rate of the oscillating droplet and the rise velocity of the bubble.
 
 These results hold within the following bounds. The guard of the band is a measured value without
@@ -2295,7 +2298,7 @@ input data, the output and the post-processing are archived on FigShare,
 \citep{blastamr} with a change of six lines that updates the mesh once per time index, in the
 branch \path{fix/update-once-per-time-index} of the fork \url{https://github.com/tmaric/blastAMR}
 (commit \texttt{e0c8e00}), which the repository also holds as the patch
-\path{etc/blastAMR/0001-adaptiveFvMesh-update-once-per-time-index.patch}. The scripts \path{workflow/scripts/make_sl_amr_v3_configs.py} and
+\path{etc/blastAMR/0001-adaptiveFvMesh-update-once-per-time-index.patch}. The script \path{workflow/scripts/two_fluid_droplet_mode.py} computes $\lambda_\mathrm{ref}$. The scripts \path{workflow/scripts/make_sl_amr_v3_configs.py} and
 \path{make_sl_amr_v4_configs.py} write the configuration files, each with the expected outcome before the run, and the corresponding scripts
 \path{make_sl_amr_v3_tables.py}, \path{make_sl_amr_v4_tables.py}, \path{make_sl_amr_v5_tables.py} and \path{make_sl_amr_comparison_table.py} generate the error tables. The code names the level-set function \texttt{psi}.
 

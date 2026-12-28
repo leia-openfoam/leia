@@ -16424,3 +16424,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - THE REST OF THE ADAPTED TRANSLATING DROPLET (item 124, MEASURED): pressure tolerance 1e-11: N = 60 3.74e-7 (3.76e-7), N = 80 at 40 ms 6.50e-7 (6.78e-7): -4 %; 4 non-orthogonal correctors, N = 80 at 15 ms: 3.72e-7 (4.20e-7): -11 %. Both are small parts.
      The mesh is refined 153 / 323 / 748 times in the run at N = 60 / 80 / 104. HYPOTHESIS: the first-order transfer of the velocity to new cells adds up.
 
+127. **The reference of the oscillating droplet is 5.24 1/s** (2026-12-28; DERIVED, `workflow/scripts/two_fluid_droplet_mode.py`, exact linear eigenvalue problem of two viscous fluids, 40 digits).
+   - RESULT, water in air, R = 1 mm, l = 2: decay rate 5.234 1/s (unbounded), 5.243 and 5.237 1/s with a spherical no-slip wall at 3.0 and 3.7 mm (the faces and the mean size of the cube); period 8.238 ms. Water without air: 4.845 1/s.
+   - TESTS: without viscosity the frequency of Lamb; for a small viscosity the decay rate of Lamb, with the difference falling as the square root of the viscosity (0.97, 0.31, 0.10, 0.03 % at 1/10 to 1/10000).
+   - CORRECTION: the reference 5.4 1/s (Lamb and the boundary layer in the air, from memory, "not yet checked") is too high, and Lamb's 5.0 is too low. Every excess is now against 5.24.
+   - THE SHARE OF THE UPWIND SCHEME (item 126) against 5.24: 10 %: 63 % (N = 80) and 68 % (N = 104); 5 %: 44 % and 44 %. The excess at 10 % is 2.95, 2.16, 1.61 1/s at N = 60, 80, 104 (orders 1.08 and 1.12), at 5 % 2.02, 1.52, 1.24 (0.99 and 0.78).
+   - ERRORS AT h = 75 um: this work +2.2 (10 %) and +1.5 (5 %), Basilisk -0.7 and +0.6, interFlow +9.6 and +12.2 1/s.
+   - END OF THE DIAGNOSTICS OF ITEM 124: pressure tolerance 1e-11, L2 of U' at 50 ms: N = 60 3.74e-7 (3.76e-7), N = 80 5.54e-7 (5.75e-7): FALSIFIED as the cause.
+
