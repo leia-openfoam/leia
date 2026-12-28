@@ -3,6 +3,7 @@
 
     extract_interface_block.py <out.npz> <N> <name>=<psi file> [...]      (cells per unit length N, unit cube N^3)
 Keys of the archive: <name> (float32, index [z, y, x]), <name>_lo (first cell index x, y, z of the block), N. Three cells of margin.
+Cells more than three cells away from the interface hold +1 or -1 (the sign of the field): no interface passes there and the archive compresses.
 The archive holds the interface to single precision and is small enough for the repository (make_sl_amr_interface_figure.py)."""
 import re
 import sys
@@ -26,6 +27,9 @@ for a in sys.argv[3:]:
         lo[ax], hi[ax] = slice(0, -1), slice(1, None)
         e[tuple(lo)] |= d; e[tuple(hi)] |= d
     ix = np.nonzero(e)
+    near = np.pad(e, 3)
+    near = np.lib.stride_tricks.sliding_window_view(near, (7, 7, 7)).any((3, 4, 5))
+    v = np.where(near, v, np.where(s, -1.0, 1.0))
     lo = [max(0, int(i.min()) - 3) for i in ix]; hi = [min(N, int(i.max()) + 4) for i in ix]
     b = v[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]].astype(np.float32)
     data[name], data[name + "_lo"] = b, np.array(lo[::-1])
