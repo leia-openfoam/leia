@@ -16382,4 +16382,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - The volume loss with the interface velocity at the old time level was 9.7 / 5.6 / 3.4 %. At N = 64 the volume error is of the size of Basilisk (+0.17 %); interFlow with height functions conserves it. The rise velocity at t = 3 is still farther from the reference than Basilisk (-0.26 %) and interFlow (+0.12 %).
    - The rise error falls with about first order (t = 3: 2.77, 1.82, 1.33). With linearUpwind it is below 0.4 % on both meshes: the upwind scheme of the momentum makes most of the rise error (one change). The prediction for N = 32 (below 1 % at t = 1, below 1.5 % at t = 3) holds. N = 64 runs. The supervisor keeps Gauss upwind; this is data for the decision, not a change.
    - The droplet at rest with linearUpwind equals the upwind run (no convection); the oscillating droplet, 10 %, N = 80 / 104: 6.04 / 5.75 1/s against 7.40 / 6.85 1/s.
+   - RESULT, N = 64 with linearUpwind (DIAGNOSTIC, `mvBubbleAN64DiagLinearUpwind`): rise +0.21 / -0.02, center of mass -0.09 / +0.07, sphericity +0.19 / +0.17, volume -0.18 %. Basilisk, N = 64: rise +0.12 / -0.26, center of mass -1.06 / -0.44, sphericity +0.12 / -0.20, volume +0.17 %.
+
+124. **The adapted translating droplet on three meshes: the growth is gone, a slow rise in the air remains** (2026-12-28; result of item 121; MEASURED, trees `leia-eff17`, `leia-eff15`).
+
+     | N_f | L2 of U' at 50 ms, adapted / uniform (m/s) | ratio | before the repair | largest U' over the run | shape, volume, pressure jump, adapted / uniform |
+     |---|---|---|---|---|---|
+     | 60 | 3.76e-7 / 3.06e-7 | 1.23 | 4.31e-5 | 1.9e-5 | equal within 0.2 % |
+     | 80 | 5.75e-7 / 2.54e-7 | 2.26 | 6.1e-6 | 1.7e-5 | equal within 0.1 % |
+     | 104 | 8.54e-7 / 2.55e-7 | 3.34 | not run | 1.7e-5 | equal within 0.3 % |
+
+   - VERDICT against the pre-registration (item 121): below 1e-6 m/s: PASS on all meshes. No growth as before (after 40 ms): PASS. Within a factor of 2 of the uniform mesh: PASS at N = 60, FAIL at N = 80 and 104.
+   - WHERE (`workflow/scripts/adapted_velocity_error_share.py`): at N = 104, 82 % of the squared error is in the air more than 8 cells away from the interface, 2 % in the liquid. The mean velocity error of the liquid is 5.6e-7 (adapted) and 6.0e-7 m/s (uniform). The L2 error rises about as the square root of the time (2.1, 6.3, 8.3e-7 at 2, 20, 36 ms).
+   - NOT THE PRESSURE TOLERANCE: `ixTransAmrN60DiagPTol1e11` (1e-11 instead of 1e-9) equals `ixTransAmrN60` within 0.2 % at 5, 10, 15 and 20 ms: the prediction is FALSIFIED (the run continues). NEXT: `ixTransAmrN80DiagNonOrth4`, 4 non-orthogonal correctors instead of 1.
+   - 4 RANKS ON THE ADAPTED MESH (`ixTransAmrN60Np4` against 16 ranks, 1069 steps): shape, volume and pressure jump equal to 4 digits, L2 of U' within 0.9 %, largest U' within 0.1 %: PASS. This is the rank check of the transfer class; `ixTransNp4` was not.
+   - PRE-PRINT: `docs/sl-amr/sl-amr-article` has the results of items 119 to 124 (32 pages, 11 pt). interFlow with the RDF curvature of the fixed branch at the time step of the method (computed from the finished runs `l_ifd_stat`, `k_ifd_*`): L2 4.6e-4 m/s at rest (0.1 s), 2.0e-3 in translation (20 ms), decay rates 15.5 and 15.1 1/s (10 and 5 %). The text states it beside the height functions.
 
