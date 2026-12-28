@@ -16459,3 +16459,6 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - This does not contradict the negative line of 2026-12-15 (half the step changes the excess by 6 %): that was the per-cell foot-point curvature with an excess of 17 1/s.
 
 130. **Which part of the coupling makes the damping that is proportional to the time step?** (2026-12-28, PRE-REGISTERED.) Five parts, one change each, at dt and dt/2; read-out S = rate(dt) - rate(dt/2), 0.35 1/s for the base. Candidate (HYPOTHESIS): `addedMassMomentum` gives the added mass the velocity of the old time level, r v^n instead of r v^(n+1).
+
+131. **Is the limiter of `ddtCorr` the source of the damping proportional to dt?** (2026-12-28, PRE-REGISTERED, derivation in the config headers.) OpenFOAM multiplies the flux correction ddtCorr(U, phi, Uf) by K = 1 - min(|phi^n - <U^n>.S|/|phi^n|, 1). HYPOTHESIS: with K < 1 the flux that moves the interface leads the momentum by c dt, which
+     damps with omega^2 c dt/2, independent of the amplitude; the measured 0.70 1/s needs c = 0.08. Arms: K = 1 and K = 0 ("backward 1", "backward 0") at dt and dt/2, and K = 1 with the upwind scheme.
