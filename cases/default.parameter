@@ -1454,3 +1454,4 @@ PSI_BOUNDARY zeroGradient;
 // default) | 1. MEASURED: for the droplet at rest at N = 80 the start residual is 4.9e-10, below the tolerance 1e-9, so
 // most solves do no iteration and the same residual accelerates the droplet in every step (2.5e-7 m/s after 0.1 s).
 P_RGH_MIN_ITER 0;
+P_RGH_TOLERANCE 1e-09; // absolute tolerance of p_rgh in fvSolution of translatingDroplet3D (2026-12-28, STATUS 11.49 item 124): the default is the value that the template had; another value is a diagnostic

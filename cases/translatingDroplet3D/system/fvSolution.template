@@ -73,7 +73,7 @@ solvers
         // N=32,64 either way), so they are curvature-error-limited, NOT solver-limited.
         // The strict solve does ~13x the GAMG iterations per step for no change in the
         // result, so the fast tolerance is the default (verified equivalent).
-        tolerance       1e-09;
+        tolerance       @!P_RGH_TOLERANCE!@;
         relTol          0.01;
         minIter         @!P_RGH_MIN_ITER!@;   // see cases/default.parameter
     }
