@@ -16326,10 +16326,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - BUBBLE A, N = 32 (t = 1 | 3): rise -2.34 | -2.77 %, center of mass -2.81 | -2.65 %, sphericity +0.65 | +1.03 %. The rise velocity at t = 3 is farther from the reference than before (-1.33 %): the volume loss hid a part of this error.
    - BUBBLE CASE B (MEASURED, `mvBubbleB*`): N = 32 gains +9.9 % at t = 3, N = 48 +9.2 %; at t = 1 the error is below 0.2 %. The prediction (below 5 % at N = 48) is FALSIFIED: the first-order time error is not the cause of the gain in case B. The gain starts after t = 1.5.
    - The arms `is*` of the ladders that the arms `mv*` replace were cancelled by me (own job ids); the partners at N = 80 (`isTransAmrN80`, `isStatAmrN80Bin`) run on.
+   - OSCILLATING, COMPLETE LADDER (MEASURED, adapted, rate over peaks 1 to 6, 1/s): 10 %: 8.19, 7.40, 6.85; 5 %: 7.26, 6.76, 6.48 (N = 60, 80, 104). Uniform 10 %: 8.19, 7.40 (N = 104 runs). The excess over Lamb (5.0) at 10 % falls with the orders 0.99 and 0.99; a straight line in h through the two finer meshes ends at 5.0 1/s (10 %) and 5.5 1/s (5 %).
+     Rank check: `mvOsc10AmrN60Np4` gives 8.19 1/s on 4 ranks, equal to 16 ranks: PASS. DIAGNOSTIC with `linearUpwind` for the momentum (never the setup): 10 %: 6.04 (N = 80), 5.75 (N = 104).
 
 120. **The common fit mixes the two sheets of a thin rim: PRE-REGISTERED** (2026-12-28; bubble case B, item 119).
    - READ IN THE CODE: `tangentialInterfaceFit` takes every interface point closer than 3 h. Where the gas or the liquid is thinner than 3 h, this includes the points of the opposite sheet. They have the same tangential coordinates, so the velocity and the curvature of one sheet get values of the other.
    - OPTION `sheet same` (default `all`): only points with N . N_0 > 0, N_0 the area vector of the data point closest to the target. No parameter. It cannot change a case in which no such point exists.
    - LIMIT: case B gained volume before the common fit existed too (item 90), so this defect cannot be the only cause.
    - ARMS: `ssTransNp4` (4 ranks, must equal `mvTransNp4` at tolerance 0), `ssBubbleAN32`, `ssBubbleBN32`, `ssBubbleBN48`; diagnostic `mvBubbleBN32HalfDt`. Predictions in the headers. A new tree `leia-eff16`; the binaries of the running ladders stay as they are.
-
+   - CORRECTION (MEASURED): the statement "It cannot change a case in which no such point exists" holds, but the droplet HAS such points: `ssTransNp4` leaves out 144 to 344 points per fit. I was wrong. Reason (`workflow/scripts/same_sheet_test_sphere.py`, sphere, R/h = 13.3): the area vectors of cells with a very small cut are tilted,
+     and N_0 comes from ONE point; 248 of 561261 pairs of one sheet are left out, with at most 1.2e-3 of the weight at a target. With the normal of the level set as N_0 no pair is left out. The inertness gate FAILS as registered.
+   - RESULT, N = 32 (MEASURED): case B gains +10.32 % at t = 3 with `sheet same`, +9.88 % without: FALSIFIED at this mesh. Case A: -0.679 % in both. The wrong points are too light to hide an effect of a third (DERIVED). N = 48 still runs.
+   - THE HALF STEP, case B, N = 32 (MEASURED, `mvBubbleBN32HalfDt`): +10.27 % at t = 3 against +9.88 %: the gain is NOT a time error. It is an error of the mesh, of the fit or of the topology of the rim. OPEN.

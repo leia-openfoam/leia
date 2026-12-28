@@ -43,8 +43,10 @@ Description
     than the reach, the interface has two sheets inside the reach, and the
     tangential coordinates do not separate them. `sheet all` (default) takes
     every data point. `sheet same` takes only the points with N . N_0 > 0,
-    N_0 the area vector of the data point closest to p. The two are identical
-    in every bit if no point has N . N_0 <= 0 (the droplets).
+    N_0 the area vector of the data point closest to p. NOT A METHOD, and NOT
+    inert for a sphere: the area vectors of cells with a very small cut are
+    tilted, so a few pairs on ONE sheet have N . N_0 <= 0 (weight below 2e-3,
+    same_sheet_test_sphere.py). It did not lower the volume gain of case B.
 
     The data of all ranks are gathered (a surface, not a volume): the result
     does not depend on the decomposition.
