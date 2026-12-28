@@ -1,0 +1,71 @@
+# STATUS 11.49 item 132. DIAGNOSTIC (Gauss upwind stays the setting): 10 % amplitude, without the flux correction, momentum convection linearUpwind. Question: does the larger excess at 10 % (6.49, 6.29 1/s at N = 80, 104; at 5 % 5.70, 5.84) come from the upwind scheme or from the finite amplitude?
+# MEASURED at 5 % with linearUpwind: 5.02 (N = 80), 5.27 (N = 104) 1/s. With the flux correction, linearUpwind gives 6.0 and 5.8 at 10 % against 6.1 and 5.9 at 5 %.
+# PREDICTION (upwind is the cause): 4.85 to 5.15 at N = 80, 5.10 to 5.35 at N = 104, i.e. within 0.2 of the values at 5 %. FALSIFIED if a value at 10 % is more than 0.35 above the value at 5 %: then the amplitude itself, or its discretization, contributes.
+study_name: kzOsc10AmrN80DiagLinearUpwind
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 720
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  CURVATURE_TRACE: ['tangentialFit']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward; ddt(U) backward 0']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['linearUpwind gradU']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
