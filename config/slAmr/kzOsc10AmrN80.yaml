@@ -1,0 +1,73 @@
+# STATUS 11.49 item 132. CANDIDATE for the one method: NO correction of the predicted flux, ONE CHANGE to the final setup: ddt(U) backward 0 (K = 0 in phi = <H/A> + K rAUf ddtCorr + face force). Gauss upwind stays. No parameter: K = 0 is the form of Basilisk (centered.h: the face velocity is the mean of the cell velocities plus the face acceleration).
+# DERIVATION: the force does the work a_f phi_f, the cells gain a_f <u>_f (the cell correction is the adjoint of the face mean). The two are equal if phi = <u>. With K > 0 the flux carries its own history, phi - <u> does not vanish with dt, and the work that the interface gives is not the energy that the flow gets.
+#   With K = 0: phi - <u> = dt (a - <C a>), a damping of first order in dt that is small (item 131, linearUpwind, 5 %, N = 80, running values: 5.05 at dt, 4.96 at dt/2; exact 5.24; the default 6.09 and 5.74; K = 1 7.57 and 7.19).
+# PREDICTION with upwind at N = 80: 5 %: 5.6 to 5.9 1/s (6.76), 10 %: 6.0 to 6.5 (7.40); order about 1 in h over N = 60, 80, 104. At rest: L2 below 1e-10 m/s at 100 ms, no growth from 50 to 100 ms. Translating: L2 at 50 ms within a factor of 2 of the present setup. Bubble A: rise velocity and volume within 0.5 % points of the present setup.
+# FALSIFIED if one case grows or oscillates (decoupled pressure and velocity is the known risk without the correction), or if the droplet at rest leaves 1e-8 m/s.
+study_name: kzOsc10AmrN80
+case: oscillatingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 720
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  CURVATURE_TRACE: ['tangentialFit']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  FACE_CURVATURE_SOURCE: ['registered']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward; ddt(U) backward 0']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  N_OUTER_CORRECTORS: ['2']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PSI_FILTER: ['none']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWalls']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_MESH_TRANSFER: ['quadraticFit']
+  AMR_ADAPT_INTERVAL: ['1']
+  AMR_UNREFINE: ['true']
+  AMR_BALANCE: ['yes']
+  AMR_ALLOWABLE_IMBALANCE: ['0.2']
+  REFINE_LEVELS: ['2']
+  PROFILE: ['quadraticEllipsoid']
+  DOMAIN_LENGTH: ['0.006']
+  END_TIME: ['0.025']
+  WRITE_INTERVAL: ['0.0025']
+  N_CELLS: ['80']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  TIME_STEP_RULE: ['smallestLimit']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

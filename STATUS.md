@@ -16460,6 +16460,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 
 130. **Which part of the coupling makes the damping that is proportional to the time step?** (2026-12-28, PRE-REGISTERED.) Five parts, one change each, at dt and dt/2; read-out S = rate(dt) - rate(dt/2), 0.35 1/s for the base. Candidate (HYPOTHESIS): `addedMassMomentum` gives the added mass the velocity of the old time level, r v^n instead of r v^(n+1).
 
+   - RESULT OF ITEM 130 (MEASURED, rates at dt | dt/2, S): base 6.09 | 5.74, 0.35. No added mass 6.09 | 5.74, 0.35. Face density at the middle of the step 6.09 | 5.74, 0.35. Both velocities at the old interface 6.14 | 5.76, 0.38. Face coefficient of interFoam 22.40 | 20.59, 1.81. Force at the middle of the step 1.27 | 3.88, -2.61.
+     Controls: amplitude 1 % 6.44 | 6.13, 0.31. Upwind 6.76 | 6.42, 0.34. S depends neither on the amplitude nor on the convection scheme.
+   - VERDICT: no arm has S below 0.10. The candidate r v^n is FALSIFIED. `addedMassMomentumExtrapolated` gives 6.09 | 5.74 (linearUpwind) and 6.76 (upwind), equal to the default: NEGATIVE, it stays in the code as an option that nothing selects.
+   - The default is inert in the new tree `leia-eff18`: `exInertOsc05AmrN80` equals `mvOsc05AmrN80` at tolerance 0 over 823 steps. 4 ranks (`exOsc10AmrN60Np4`) and 16 ranks: 8.19 and 8.19 1/s.
+
 131. **Is the limiter of `ddtCorr` the source of the damping proportional to dt?** (2026-12-28, PRE-REGISTERED, derivation in the config headers.) OpenFOAM multiplies the flux correction ddtCorr(U, phi, Uf) by K = 1 - min(|phi^n - <U^n>.S|/|phi^n|, 1). HYPOTHESIS: with K < 1 the flux that moves the interface leads the momentum by c dt, which
      damps with omega^2 c dt/2, independent of the amplitude; the measured 0.70 1/s needs c = 0.08. Arms: K = 1 and K = 0 ("backward 1", "backward 0") at dt and dt/2, and K = 1 with the upwind scheme.
      LAUNCH FAILURE, no result (05:10): the first five arms (`...Ddt1`, `...Ddt0`, `...UpwindDdt1`) stopped at step 0, because the banner of the solver (`printMethodBanner.H`) reads `default` as one word. The arms with the suffix `b` keep `default backward` and set the entry of the correction only: `ddt(U) backward <K>`.
+   - RESULT (MEASURED, runs not complete at 05:19: 4 | 3 and 4 | 2 peaks): K = 1: 7.57 | 7.19; K = 0: 5.05 | 4.96; default (limited K) 6.09 | 5.74; exact 5.24. Upwind with K = 1: 8.18 (6.76).
+   - VERDICT: the pre-registered direction is FALSIFIED: K = 1 raises the rate and K = 0 lowers it. The correction itself makes the damping, and the limiter reduces it.
+   - WHY (DERIVED): the force does the work a_f phi_f on the face flux, and the cells gain a_f <u>_f, because the cell correction of `meanDensity` is the adjoint of the face mean. Both are equal if phi = <u>. With K > 0 the flux keeps its own history, and phi - <u> does not vanish with dt: the work of the interface is not
+     the energy that the flow gets. With K = 0, phi - <u> = dt (a - <C a>), a small damping of first order in dt.
+
+132. **CANDIDATE for the one method: no correction of the predicted flux, `ddt(U) backward 0`, with the upwind scheme** (2026-12-28, PRE-REGISTERED in the headers of `kz*`). Basilisk has the same form. No parameter. All cases with one change to the final setup: oscillating 5 and 10 % at N = 60, 80, 104, at rest at N = 80
+     (adapted and uniform, 100 ms), translating at N = 60, 80 (50 ms), bubble A at N = 32, 48, and 4 ranks. RISK: a pressure decoupled from the velocity.
+
