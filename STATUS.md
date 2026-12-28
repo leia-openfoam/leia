@@ -16317,4 +16317,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      Half the step halves the error, and the number of outer iterations has no effect. The extrapolation to dt = 0 at t = 0.5 gives -1.4e-4. This is the error that item 104 derives: dV/dt = -dt/2 oint u_n du_n/dn dS.
    - ROUTE RE-OPENED with this new reason (negative log, 2026-12-27): `VELOCITY_EXTENSION movingClosestPointTrace`, together with the common fit. No new code, no parameter, the same class in every case.
    - ARMS `mv*` (one change each against `is*`): bubble A at N = 32, 48, 64; at rest, translating and oscillating, adapted, N = 80; 4-rank gate `mvTransNp4`. Predictions in the headers: volume loss at least 3 times smaller, the droplets unchanged.
+   - FIRST RESULT (MEASURED 2026-12-28, `mvBubbleAN32` against `isBubbleAN32`, volume error at t = 1 | 2 | 3): +0.006 | -0.478 | -0.679 % against -2.185 | -6.103 | -9.652 %: 14 times smaller at the end. PASS (limit: 3 times).
+     N = 48 at t = 1: +0.004 % against -1.207 %. The other arms run. The six arms started without the dependency on the 4-rank gate (my error in the call of the script); the gate ran at the same time and is read below.
+   - The ladders of the pre-print with this class: `mvStat*Bin`, `mvTrans*`, `mvOsc10*`, `mvOsc05*` (adapted and uniform, N = 60, 80, 104). Case B of the bubble as a test of the method: `mvBubbleBN32/48/64`, prediction in the header.
 

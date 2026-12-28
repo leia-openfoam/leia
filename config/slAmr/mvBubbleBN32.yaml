@@ -1,0 +1,44 @@
+# STATUS 11.49 item 119. BUBBLE CASE B (density ratio 1000) with the one method of case A and of the droplets: problem data only differ (walls, RHO1, NU1, SIGMA, END_TIME, reference speed). A test of the method, not a case of the pre-print (supervisor, 2026-12-28).
+# REASON: case B gained 8.7, 11.2, 9.2 % volume at N = 32, 48, 64 (item 90) with the first-order extension; the integral of u_n du_n/dn over a concave bottom can have the other sign than in case A.
+# PREDICTION: the largest volume error falls by a factor of 2 or more; rise velocity at t = 3.5 within 2.5 %, one piece of gas. FALSIFIED: volume error above 5 % at N = 48 and 64: then a second cause (thin rim, item 90) holds.
+study_name: mvBubbleBN32
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  END_TIME: ['3.5']
+  SIGMA: ['1.96']
+  NU1: ['0.1']
+  RHO1: ['1']
+  SIDE_WALLS: ['slip']
+  CURVATURE_TRACE: ['tangentialFit']
+  N_CELLS: ['32']
+  # the time step of the pre-processor leiaSetTimeStep (supervisor, 2026-12-27; STATUS 11.49 item 115):
+  # min(capillary limit, 0.5 h/u), u the largest expected face velocity of the case, problem data (item 90)
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['1.20']
+  N_OUTER_CORRECTORS: ['2']
+  # the final setup (item 87)
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLine']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
