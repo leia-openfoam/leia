@@ -1,4 +1,4 @@
-// rigid shift of the frozen exact field at T/2, volume fraction of the reference from 4^3 sub-cells, of the level set from the quadratic fit in each cell.
+// rigid shift of the frozen exact field at T/2, volume fraction of the reference from sub-cells of 1/256 or finer, of the level set from the quadratic fit in each cell.
 // N OUT TENSOR(0|1) OBLIQUE(0|1): writes OUT/ref_<position in 1e-3>.bin (doubles, x fastest) and prints the errors of the level set
 // independent check of the rotated-frame test: velocity in the laboratory frame U = Omega x r + cos(pi t/T) R u(R^T x),
 // departure point RK4 in time with substeps, quadratic LSQ fit by QR-free normal equations, boundary layer exact or clamped
@@ -29,18 +29,15 @@ int main(int c,char**v){int N=atoi(v[1]),ten=atoi(v[3]);ROT=0;int dir=atoi(v[4])
  D n0[3]={0,0,1};if(dir){n0[0]=-1/sqrt(3.);n0[1]=-1/sqrt(3.);n0[2]=1/sqrt(3.);}
  auto fx=[&](D s,D*x){for(int l=0;l<3;++l)x[l]-=s*n0[l];return exact(1.5,x);};
  D V0=4./3*pi*R*R*R;
- // largest slope of psi near the sheet, for the cells that need sub-cells
- D G=0;{const int n=40;
- #pragma omp parallel for reduction(max:G) schedule(dynamic)
- for(int k=0;k<n;++k)for(int j=0;j<n;++j)for(int i=0;i<n;++i){D g=0,c0[3]={(i+.5)/n,(j+.5)/n,(k+.5)/n},y[3]={c0[0],c0[1],c0[2]};if(exact(1.5,y)>.1)continue;for(int l=0;l<3;++l){D a[3]={c0[0],c0[1],c0[2]},b[3]={c0[0],c0[1],c0[2]};a[l]+=1e-4;b[l]-=1e-4;g+=pow((exact(1.5,a)-exact(1.5,b))/2e-4,2);}G=max(G,sqrt(g));}}
- printf("# N %d largest slope of psi %.2f\n",N,G);
- auto reference=[&](D s){vector<D>a(M);const int m=4;const D hs=h/m;
-  #pragma omp parallel for schedule(dynamic)
-  for(int k=0;k<N;++k)for(int j=0;j<N;++j)for(int i=0;i<N;++i){D x[3]={(i+.5)*h,(j+.5)*h,(k+.5)*h};D c=fx(s,x);if(fabs(c)>1.3*G*.87*h){a[id(i,j,k)]=c<0;continue;}
-   D f[m][m][m];for(int r=0;r<m;++r)for(int q=0;q<m;++q)for(int p=0;p<m;++p){D z[3]={i*h+(p+.5)*hs,j*h+(q+.5)*hs,k*h+(r+.5)*hs};f[r][q][p]=fx(s,z);}
-   auto sl=[](D l,D c,D u,int p){return p==0?u-c:p==m-1?c-l:(u-l)/2;};D t=0;
-   for(int r=0;r<m;++r)for(int q=0;q<m;++q)for(int p=0;p<m;++p){int A=max(p-1,0),B=min(p+1,m-1);D c=f[r][q][p];t+=cut(c,sl(f[r][q][A],c,f[r][q][B],p),sl(f[r][max(q-1,0)][p],c,f[r][min(q+1,m-1)][p],q),sl(f[max(r-1,0)][q][p],c,f[min(r+1,m-1)][q][p],r));}
-   a[id(i,j,k)]=t/(m*m*m);}
+ // one fine grid of the spacing 1/256 or finer over the box of the sheet, central differences (one-sided ones lose 3 % of the volume)
+ auto reference=[&](D s){vector<D>a(M);const int m=max(4,256/N),n=N*m;const D hs=1./n,lo[3]={.19,.18,.18},hi[3]={.89,.78,.78};long b[3],w[3];
+  for(int l=0;l<3;++l){b[l]=(long)floor((lo[l]+s*n0[l])*n);w[l]=(long)ceil((hi[l]+s*n0[l])*n)-b[l];}
+  vector<D>f(w[0]*w[1]*w[2]);auto F=[&](long i,long j,long k)->D&{return f[(k*w[1]+j)*w[0]+i];};bool edge=false;
+  #pragma omp parallel for schedule(dynamic) reduction(||:edge)
+  for(long k=0;k<w[2];++k)for(long j=0;j<w[1];++j)for(long i=0;i<w[0];++i){D x[3]={(b[0]+i+.5)*hs,(b[1]+j+.5)*hs,(b[2]+k+.5)*hs};D v=F(i,j,k)=fx(s,x);if(v<0&&(!i||!j||!k||i==w[0]-1||j==w[1]-1||k==w[2]-1))edge=true;}
+  if(edge){puts("the sheet leaves the box");exit(1);}
+  for(long k=1;k<w[2]-1;++k)for(long j=1;j<w[1]-1;++j)for(long i=1;i<w[0]-1;++i){D t=cut(F(i,j,k),(F(i+1,j,k)-F(i-1,j,k))/2,(F(i,j+1,k)-F(i,j-1,k))/2,(F(i,j,k+1)-F(i,j,k-1))/2);
+   if(t>0)a[id((b[0]+i)/m,(b[1]+j)/m,(b[2]+k)/m)]+=t/(m*m*m);}
   char nm[400];snprintf(nm,400,"%s/ref_%03d.bin",v[2],(int)lround(s*1000));FILE*o=fopen(nm,"wb");fwrite(a.data(),8,M,o);fclose(o);return a;};
  auto rep=[&](D s,const char*tag){vector<D>ex=reference(s);
   D e=0,V=0,Ve=0,fa=0,mi=0;const int m=4;
