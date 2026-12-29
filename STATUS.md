@@ -17230,4 +17230,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | 128 | 0.934 | 1.380 | 0.49 | +0.374 | 1.36 | 0.136 |
 
    - All values over V0. The prediction "within 10 % of the prototype" is missed at N = 32 (11 %) and holds at N = 64 and 128 (2 %). The orders are below 0.7 as predicted. Not falsified: no error is below 0.7 of the prototype. The error is 3.3, 5.1 and 10.2 times the one of plicRDF. `rfWallN256` runs.
+163. **One interpolation for K time steps, turning frame: PRE-REGISTERED** (2026-12-29; decision of the supervisor: test it in the prototype). `docs/sl-amr/rotating-frame/back_steps.cpp`: the field of every K-th step is the base, and each path goes back to the base. One more field of psi and the K velocity fields are stored; the fit stays the present one, in the cell nearest to the departure point.
+   - ARMS: K = 1, 2, 4, 8, 16, 32; N = 32 (576 steps) and N = 64 (1152 steps), the same physical time step law; exact paths, and paths from the cell values of the velocity (linear in each cell, midpoint rule). Exact values at the inflow.
+   - READ-OUT: shape error over V0 at T/2 and T.
+   - PREDICTION (exact paths): no gain while the path is shorter than a cell; at K = 8 the error at T at N = 64 is at most half of K = 1. FALSIFIED if it keeps more than 0.8.
+   - PREDICTION (cell values): within 20 % of the exact paths at K = 8. If it is worse, the velocity error decides and not the interpolation.
+   - HOW IT COULD PASS FOR THE WRONG REASON: psi at t = 0 is a quadratic, so one interpolation from t = 0 is exact for each K. With K = steps the test shows nothing. The arms stay at 18 interpolations or more over the period.
+   - CONTROL: K = 1 is within 5 % of the earlier prototype with exact walls (2.21 and 1.90).
 
