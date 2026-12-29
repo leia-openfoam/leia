@@ -1,5 +1,6 @@
 // Kernel cost: present fit at every target against nodal fits + blend.
 // Same operations as tangentialInterfaceFit::build after item 148 (box lists).
+#include <algorithm>
 #include <cstdio>
 #include <cmath>
 #include <vector>
