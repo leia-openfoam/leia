@@ -48,6 +48,13 @@ Description
     the rest of its segment. No global search, no particle library, no
     structured index. The result goes back to the rank of the cell.
 
+    THE WORK ON THE RANKS. The lines of the whole mesh end at the interface, so
+    the ranks near it have most of the steps, and the others wait. With
+    `group machine` the ranks of one machine share the data of their cells
+    (lineCellGroup): a line crosses to the cells of another rank without a
+    message, and a rank without cells takes those of the others. A line reads
+    the same numbers in both cases, so the points have the same bits.
+
     A LINE THAT TURNS BACK. The quadratics of two neighbour cells differ, so
     a line can go from one cell to the other and back. With a change of the
     sign of P between the two, the interface lies between them: the point is
@@ -73,6 +80,7 @@ Description
         fit     cubicLatticeQuadraticWeightedLeastSquares;
         layers  1000;   // largest length of a line, in cells (the smallest
                         // cell size of the mesh); a research instrument
+        group   rank;   // or machine: the ranks that share the work
 
 SourceFiles
     gradientLineLocator.C
@@ -84,6 +92,7 @@ SourceFiles
 
 #include "tracePointLocator.H"
 #include "slReconstruction.H"
+#include "lineCellGroup.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -99,6 +108,11 @@ class gradientLineLocator
 
 
 protected:
+
+    //- The cells of the ranks that share the work
+    lineCellGroup group_;
+    typedef lineCellGroup::cells lineCells;
+    typedef lineCellGroup::sink sink;
 
     //- The state of a cell or of its line
     enum lineState
@@ -121,7 +135,8 @@ protected:
         point to;       // end of the segment of the present step
         label proc;     // the rank and the cell that ask
         label origin;
-        label cell;     // the local cell that holds x
+        label at;       // the rank of the group and its cell that hold x
+        label cell;
         label steps;
         scalar length;  // of the line up to now
         bool moving;    // inside a segment
@@ -143,15 +158,11 @@ protected:
     labelList order_;
     scalarField size_;
 
-    //- A minimum of |P| > 0 inside its cell: the point and the eigenvectors
-    struct sink { point x; tensor e; };
-    List<sink> sinks_;
-    labelList sinkOf_;      // cell to sink, -1: none
-
-    //- The step from x on the line of P in the cell k (k1 from slope), at most
+    //- The step from x on the line of P in the cell k of v (k1 from slope), at most
     //  half a cell; last: it ends at P = 0. False: a critical point
     virtual bool advance
     (
+        const lineCells& v,
         const label k,
         const point& x,
         const scalar P,
@@ -160,16 +171,22 @@ protected:
         bool& last
     ) const;
 
-    //- grad(P)/|grad(P)|^2 of the cell k at x. False: a critical point
-    bool slope(const label k, const point& x, vector& dir) const;
+    //- grad(P)/|grad(P)|^2 of the cell k of v at x. False: a critical point
+    static bool slope(const lineCells& v, const label k, const point& x, vector& dir);
 
-    //- Move x along its segment through the cells of this rank. Returns the
-    //  processor patch face (mesh index) where it leaves the rank, -1 at the
-    //  end of the segment, -2 at another patch
-    label walk(tracer& t) const;
+    //- The same for a cell of this rank
+    bool slope(const label k, const point& x, vector& dir) const
+    {
+        return slope(group_.own(), k, x, dir);
+    }
 
-    //- The processor patch towards every rank, -1: none
-    labelList patchOfRank() const;
+    //- What walk() met
+    enum walkEnd { AT_END, LEFT, PATCH };
+
+    //- Move x along its segment, through the cells of the group or of one rank
+    //  only. AT_END: the end of the segment; PATCH: a patch that is no processor
+    //  patch; LEFT: x goes on in the cell `cell` of the world rank `rank`
+    walkEnd walk(tracer& t, const bool oneRank, label& rank, label& cell) const;
 
     //- The lines of these cells: fills points_, normals_, inBand_ and state_
     //  of these cells and counts all cells. Needs prepare(). Collective
@@ -178,6 +195,9 @@ protected:
     //- Called where a line ends, on the rank that holds its end; x is the
     //  point on the interface if st is FOUND. Base: nothing
     virtual void ended(const tracer& t, const lineState st, const point& x) {}
+
+    //- ended() is needed. The same on all ranks
+    virtual bool needsEnds() const { return false; }
 
     //- lineState of every cell of this rank
     labelList state_;
@@ -189,25 +209,26 @@ private:
     label nBand_, nWithout_, nRounds_;
     labelList count_;
     scalar meanSteps_, meanLength_, maxLength_;
-    //- Steps of all lines, and minima of |psi| where a line is stopped
-    scalar allSteps_, nSinks_;
+    //- Steps of all lines, and minima of |psi| where a line is stopped, on
+    //  this rank and on all
+    scalar allSteps_, nSinks_, nSinksAll_;
 
-    //- Fill sinks_ and sinkOf_
+    //- The minima of |P| that stop a line, to the group
     void findSinks(const scalarField& psi);
 
     //- The box between x* and x lies inside the cell k (y: x - x*, or 0)
-    bool boxInside(const label k, const sink& s, const vector& y) const;
+    static bool boxInside(const lineCells& v, const label k, const sink& s, const vector& y);
 
     //- The next segment of the line. Returns ON_WAY or the reason to stop
-    lineState nextSegment(const volScalarField& psi, tracer& t, const scalar maxLength) const;
+    lineState nextSegment(tracer& t, const scalar maxLength) const;
 
     //- The end of a line: onto P = 0, and the answer to the rank of the cell
     void finish
     (
-        const volScalarField& psi,
         const tracer& t,
         lineState st,
-        List<DynamicList<scalar>>& answers
+        List<DynamicList<scalar>>& answers,
+        List<DynamicList<scalar>>& ends
     );
 
 

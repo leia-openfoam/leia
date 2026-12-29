@@ -25,7 +25,6 @@ License
 
 #include "movedPointGradientLineLocator.H"
 #include "addToRunTimeSelectionTable.H"
-#include "processorPolyPatch.H"
 #include "Pstream.H"
 #include <cstring>
 
@@ -132,13 +131,11 @@ bool Foam::movedPointGradientLineLocator::solve
 
 void Foam::movedPointGradientLineLocator::moveRecords(const volScalarField& psi)
 {
-    const polyBoundaryMesh& pbm = mesh_.boundaryMesh();
-    const labelList patchOf(patchOfRank());
     const label nProcs = UPstream::nProcs();
 
-    auto pack = [](DynamicList<scalar>& o, const record& r, const point& to, const label face)
+    auto pack = [](DynamicList<scalar>& o, const record& r, const point& to, const label cell)
     {
-        o.append(r.proc); o.append(r.origin); o.append(face);
+        o.append(r.proc); o.append(r.origin); o.append(cell);
         o.append(r.ok ? 1 : 0);
         for (direction i = 0; i < 3; ++i) { o.append(r.p[i]); }
         for (direction i = 0; i < 3; ++i) { o.append(to[i]); }
@@ -153,15 +150,14 @@ void Foam::movedPointGradientLineLocator::moveRecords(const volScalarField& psi)
     auto carry = [&](record& r, const point& to)
     {
         tracer t;
-        t.x = r.p; t.to = to; t.cell = r.cell;
-        const label f = walk(t);
-        if (f == -2) { r.ok = false; stay.append(r); return; }
-        if (f >= 0)
+        t.x = r.p; t.to = to; t.at = group_.me(); t.cell = r.cell;
+        label rank = -1, cell = -1;
+        const walkEnd w = walk(t, true, rank, cell);
+        if (w == PATCH) { r.ok = false; stay.append(r); return; }
+        if (w == LEFT)
         {
-            const label p = pbm.whichPatch(f);
-            const auto& pp = refCast<const processorPolyPatch>(pbm[p]);
             r.p = t.x;
-            pack(out[pp.neighbProcNo()], r, to, f - pp.start());
+            pack(out[rank], r, to, cell);
             return;
         }
         r.p = to;
@@ -193,7 +189,7 @@ void Foam::movedPointGradientLineLocator::moveRecords(const volScalarField& psi)
             {
                 record r;
                 r.proc = label(m[i]); r.origin = label(m[i+1]);
-                r.cell = pbm[patchOf[q]].faceCells()[label(m[i+2])];
+                r.cell = label(m[i+2]);
                 r.ok = true;
                 r.p = point(m[i+4], m[i+5], m[i+6]);
                 const point to(m[i+7], m[i+8], m[i+9]);
@@ -201,15 +197,14 @@ void Foam::movedPointGradientLineLocator::moveRecords(const volScalarField& psi)
                 r.o = vector(m[i+13], m[i+14], m[i+15]);
                 r.n = vector(m[i+16], m[i+17], m[i+18]);
                 tracer t;
-                t.x = r.p; t.to = to; t.cell = r.cell;
-                const label f = walk(t);
-                if (f == -2) { r.ok = false; stay.append(r); continue; }
-                if (f >= 0)
+                t.x = r.p; t.to = to; t.at = group_.me(); t.cell = r.cell;
+                label rank = -1, cell = -1;
+                const walkEnd w = walk(t, true, rank, cell);
+                if (w == PATCH) { r.ok = false; stay.append(r); continue; }
+                if (w == LEFT)
                 {
-                    const label p = pbm.whichPatch(f);
-                    const auto& pp = refCast<const processorPolyPatch>(pbm[p]);
                     r.p = t.x;
-                    pack(out[pp.neighbProcNo()], r, to, f - pp.start());
+                    pack(out[rank], r, to, cell);
                     continue;
                 }
                 r.p = to; r.cell = t.cell;

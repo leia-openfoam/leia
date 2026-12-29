@@ -97,7 +97,7 @@ Foam::exactGradientLineLocator::exactGradientLineLocator
 :
     gradientLineLocator(mesh, dict),
     reach_(dict.getOrDefault<scalar>("reach", 1)),
-    l_(), e_(), have_()
+    cache_(group_.size())
 {
     if (!(reach_ > 0 && reach_ <= 1))
     {
@@ -111,13 +111,13 @@ Foam::exactGradientLineLocator::exactGradientLineLocator
 void Foam::exactGradientLineLocator::prepare(const volScalarField& psi)
 {
     gradientLineLocator::prepare(psi);
-    l_.setSize(H_.size()); e_.setSize(H_.size()); have_.setSize(H_.size());
-    have_ = false;
+    for (eigenCache& q : cache_) { q.have.clear(); }
 }
 
 
 bool Foam::exactGradientLineLocator::advance
 (
+    const lineCells& v,
     const label k,
     const point& x,
     const scalar P,
@@ -126,10 +126,16 @@ bool Foam::exactGradientLineLocator::advance
     bool& last
 ) const
 {
-    if (!have_[k]) { eigenSystem(H_[k], l_[k], e_[k]); have_[k] = true; }
+    eigenCache& q = cache_[v.at];
+    if (q.have.empty())
+    {
+        q.l.resize_nocopy(v.nCells); q.e.resize_nocopy(v.nCells);
+        q.have.resize(v.nCells, false);
+    }
+    if (!q.have[k]) { eigenSystem(v.H[k], q.l[k], q.e[k]); q.have[k] = true; }
     const scalar s = sign(P);
-    const vector l(s*l_[k]);
-    const vector g(s*(e_[k] & (k1/magSqr(k1))));    // grad |P| in the e_i
+    const vector l(s*q.l[k]);
+    const vector g(s*(q.e[k] & (k1/magSqr(k1))));    // grad |P| in the e_i
 
     // the displacement in the e_i at tau, and |P| there
     auto dispAt = [&](const scalar tau)
@@ -149,14 +155,14 @@ bool Foam::exactGradientLineLocator::advance
     };
     auto valueAt = [&](const vector& y)
     {
-        scalar v = mag(P);
-        for (direction i = 0; i < 3; ++i) { v += y[i]*(g[i] + 0.5*l[i]*y[i]); }
-        return v;
+        scalar val = mag(P);
+        for (direction i = 0; i < 3; ++i) { val += y[i]*(g[i] + 0.5*l[i]*y[i]); }
+        return val;
     };
 
     // the end after `longest`: |y| grows with tau. If it stays shorter, the
     // line ends at the minimum of |P|, and tau becomes large
-    const scalar longest = reach_*size_[k];
+    const scalar longest = reach_*v.size[k];
     scalar lo = 0, hi = GREAT;
     // l_i < 0: |y_i| grows as an exponential and has the length `longest` at
     // the bound below. Without the bound the exponential overflows at a point
@@ -200,16 +206,16 @@ bool Foam::exactGradientLineLocator::advance
         for (label it = 0; it < 60 && hi - lo > 1e-14*hi; ++it)
         {
             y = dispAt(t);
-            const scalar v = valueAt(y);
-            (v > 0 ? lo : hi) = t;
+            const scalar val = valueAt(y);
+            (val > 0 ? lo : hi) = t;
             scalar dv = 0;
             for (direction i = 0; i < 3; ++i) { dv += sqr(g[i] + l[i]*y[i]); }
-            if (mag(v) <= 1e-14*mag(P)) { break; }
-            t += v/max(dv, VSMALL);
+            if (mag(val) <= 1e-14*mag(P)) { break; }
+            t += val/max(dv, VSMALL);
             if (!(t > lo && t < hi)) { t = 0.5*(lo + hi); }
         }
     }
-    step = (y & e_[k]);         // sum_i y_i e_i
+    step = (y & q.e[k]);         // sum_i y_i e_i
     return true;
 }
 

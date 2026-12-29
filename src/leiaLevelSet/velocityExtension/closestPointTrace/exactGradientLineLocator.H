@@ -70,10 +70,12 @@ class exactGradientLineLocator
     //- Longest step, in cells
     const scalar reach_;
 
-    //- Eigenvalues and eigenvectors (rows) of H, made at the first use
-    mutable List<vector> l_;
-    mutable List<tensor> e_;
-    mutable boolList have_;
+    //- Eigenvalues and eigenvectors (rows) of H of the cells of one rank, made
+    //  at the first use
+    struct eigenCache { List<vector> l; List<tensor> e; boolList have; };
+
+    //- For every rank of the group
+    mutable List<eigenCache> cache_;
 
 
 protected:
@@ -82,6 +84,7 @@ protected:
 
     virtual bool advance
     (
+        const lineCells& v,
         const label k,
         const point& x,
         const scalar P,

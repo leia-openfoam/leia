@@ -23,6 +23,7 @@ closestPointTrace/offInterfaceCellQuadricLocator.C
 closestPointTrace/uncutCellQuadricLocator.C
 closestPointTrace/newtonCellQuadricLocator.C
 closestPointTrace/focalCellQuadricLocator.C
+closestPointTrace/lineCellGroup.C
 closestPointTrace/gradientLineLocator.C
 closestPointTrace/exactGradientLineLocator.C
 closestPointTrace/stiffExactGradientLineLocator.C

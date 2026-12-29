@@ -114,7 +114,7 @@ class movedPointGradientLineLocator
         bool ok;
     };
 
-    //- Size of a record in a message: record, the end of the segment, face
+    //- Size of a record in a message: record, the end of the segment, cell
     static constexpr label nPackRecord = 19;
 
     DynamicList<record> records_;
@@ -157,6 +157,8 @@ class movedPointGradientLineLocator
     scalar driftRms_, driftMax_, driftFar_;
 
     virtual void ended(const tracer& t, const lineState st, const point& x);
+
+    virtual bool needsEnds() const { return collect_; }
 
     //- The point of the record in the quadratic of its cell. False: given up
     bool solve(const volScalarField& psi, record& r) const;

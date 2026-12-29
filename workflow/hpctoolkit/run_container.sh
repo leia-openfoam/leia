@@ -5,7 +5,7 @@
 #   workflow/hpctoolkit/run_container.sh <study of config/slAmr, without .yaml> <np>
 #
 # The workflow prepares the case up to `decompose`; the solver then runs under hpcrun (one sample per 5 ms of wall clock and rank).
-# LEIA_MPI_BIND: other mpirun binding, e.g. "--cpu-set 24-31 --bind-to cpu-list:ordered". LEIA_HPC_EVENTS: other hpcrun events.
+# LEIA_PLAIN=1: without the profiler. LEIA_MPI_BIND: other mpirun binding, e.g. "--cpu-set 24-31 --bind-to cpu-list:ordered". LEIA_HPC_EVENTS: other hpcrun events.
 # Results in the case folder: hpctoolkit-database, report.search.txt. A solved case is refused.
 set -o pipefail
 S=${1:?study}; NP=${2:?np}
@@ -16,8 +16,10 @@ snakemake --workflow-profile profiles/container16 --configfile config/slAmr/$S.y
 PAR=-parallel; [ "$NP" = 1 ] && PAR=   # one rank: the serial solver on the serial fields
 D=$(ls -d studies/slAmr/$S/*_00000) && cd "$D" || exit 1
 [ -e log.$SOLVER ] && { echo "refuse: $D was solved" >&2; exit 1; }
-mpirun ${LEIA_MPI_BIND:---bind-to none} -np $NP hpcrun ${LEIA_HPC_EVENTS:--e REALTIME@5000} -o "$PWD/hpctoolkit-measurements" $SOLVER $PAR > log.$SOLVER 2>&1
+RUN="hpcrun ${LEIA_HPC_EVENTS:--e REALTIME@5000} -o $PWD/hpctoolkit-measurements"; [ -n "$LEIA_PLAIN" ] && RUN=
+mpirun ${LEIA_MPI_BIND:---bind-to none} -np $NP $RUN $SOLVER $PAR > log.$SOLVER 2>&1
 echo "solver rc=$?  $("$REPO/workflow/scripts/foam_log_state.sh" log.$SOLVER)"
+[ -n "$LEIA_PLAIN" ] && exit 0
 hpcstruct -j $(nproc) hpctoolkit-measurements > log.hpcstruct 2>&1; echo "hpcstruct rc=$?"
 hpcprof -j $(nproc) -o hpctoolkit-database hpctoolkit-measurements > log.hpcprof 2>&1; echo "hpcprof rc=$?"
 python3 "$REPO/workflow/hpctoolkit/hpcdb_report.py" hpctoolkit-database --top 60 > report.search.txt 2>&1; echo "report rc=$?"

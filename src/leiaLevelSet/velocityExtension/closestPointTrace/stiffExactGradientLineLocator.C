@@ -53,6 +53,7 @@ Foam::stiffExactGradientLineLocator::stiffExactGradientLineLocator
 
 bool Foam::stiffExactGradientLineLocator::advance
 (
+    const lineCells& v,
     const label k,
     const point& x,
     const scalar P,
@@ -62,11 +63,11 @@ bool Foam::stiffExactGradientLineLocator::advance
 ) const
 {
     // the two limits of the step in gradientLineLocator::advance
-    if (0.25/max(mag(k1)*mag(H_[k]), VSMALL) < 0.5*size_[k])
+    if (0.25/max(mag(k1)*mag(v.H[k]), VSMALL) < 0.5*v.size[k])
     {
-        return exactGradientLineLocator::advance(k, x, P, k1, step, last);
+        return exactGradientLineLocator::advance(v, k, x, P, k1, step, last);
     }
-    return gradientLineLocator::advance(k, x, P, k1, step, last);
+    return gradientLineLocator::advance(v, k, x, P, k1, step, last);
 }
 
 // ************************************************************************* //

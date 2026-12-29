@@ -17127,3 +17127,6 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      ARM C, vector units: the libraries and solvers of leia compiled with `-march=x86-64-v4 -ffp-contract=off`, new tree. The default build uses two numbers per instruction, the processor can use eight. Without contraction the results must keep every bit.
    - PREDICTION: B saves 2 to 5 %, C 5 to 10 % (mostly in the interface fit). FALSIFIED: below 1 % and below 3 %. LIMIT for both: every bit of the metrics; a gain counts only above the scatter of arm A.
    - FAIRNESS: if C becomes the build for the comparison, Basilisk and interFlow get the same instruction set.
+   - RESULT (MEASURED 2026-12-29, FE host, medians of four runs; every metric keeps its bits): A 14.70 s (14.61 to 14.72), B 14.50 s, C 14.48 s. B saves 1.4 % and C 1.5 %. C is FALSIFIED (limit 3 %). B is above its limit of 1 % and below the prediction of 2 to 5 %.
+     A rank spends 0.5 s of 17.8 s in the kernel, so empty pages are no important part of the memory cost. The compiler finds no use for the wide units in the present loops. Neither change is adopted.
+     A first build of arm C had no vector flags, because the OpenFOAM environment clears the variable. It was stopped before any run and deleted.

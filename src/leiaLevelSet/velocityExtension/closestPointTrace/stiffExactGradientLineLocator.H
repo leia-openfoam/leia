@@ -64,6 +64,7 @@ class stiffExactGradientLineLocator
 {
     virtual bool advance
     (
+        const lineCells& v,
         const label k,
         const point& x,
         const scalar P,

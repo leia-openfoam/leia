@@ -1447,6 +1447,9 @@ VE_TRACE_LAYERS       1000;
 // Read by gradientLineMovedPoints only (item 149, a research option, not the default). LOST: follow | freeze, the cells whose
 // long line met no interface. BEND: a moved point is given up if the bend of its line moves its end by more, in cells.
 VE_TRACE_LOST         follow;
+// The ranks that share the work of the lines: rank (each its own cells, messages between
+// them) or machine (shared memory). The same bits (STATUS.md 11.49 item 150)
+VE_TRACE_GROUP        rank;
 VE_TRACE_BEND         0.1;
 VE_TRACE_SAMPLER      cellPoint;
 VE_TRACE_PROJECTION   normalSpeed;

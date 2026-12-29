@@ -117,7 +117,7 @@ levelSet
     velocityExtension
     {
         type            @!VELOCITY_EXTENSION!@;
-        traceLocator    { type @!VE_TRACE_LOCATOR!@; layers @!VE_TRACE_LAYERS!@; lost @!VE_TRACE_LOST!@; bend @!VE_TRACE_BEND!@; }
+        traceLocator    { type @!VE_TRACE_LOCATOR!@; layers @!VE_TRACE_LAYERS!@; lost @!VE_TRACE_LOST!@; group @!VE_TRACE_GROUP!@; bend @!VE_TRACE_BEND!@; }
         traceSampler    { type @!VE_TRACE_SAMPLER!@; }
         traceProjection { type @!VE_TRACE_PROJECTION!@; }
     }
