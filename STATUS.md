@@ -16708,3 +16708,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - RESULT WITHOUT THE COMMON FIT (MEASURED, 8 ranks, 823 steps, COMPLETE): 2.63 1/s at 5 % and 3.90 1/s at 10 % (exact 5.24; with the fit 6.76 and 7.40). The prediction (4.7 and 5.9, each within 0.3) is FALSIFIED: with the final setup the droplet without the fit loses its energy at about half and three quarters of the exact rate.
      So the finding of the review ("without the fit the rate is closer to the theory") does not hold for the final setup: the deviations are -2.6 and -1.3 without the fit, +1.5 and +2.2 with it. READING (HYPOTHESIS): without the fit the capillary force feeds energy into the oscillation, as in the budget of item 118.
    - RESULT WITHOUT INFLOW DATA (MEASURED, 8 ranks, 50 ms, COMPLETE): L2 grows to 9.03e-5 m/s at 50 ms (5.74e-7 with the exact level set at the inflow, 157 times), largest velocity 4.2e-4 m/s, volume error 1.75e-4 (5.7e-5): prediction met. The paper states both controls.
+
+142. **Where the time of the translating droplet goes, and one adaptation in ten steps: PRE-REGISTERED** (2026-12-29; scripts read the logs, no profiler on the FE host).
+   - MEASURED (`effTransAmrN80Stiff`, N = 80, 16 ranks, 1645 steps, 2077 s):
+     | part of the run | cells | time of a step without | with a mesh change, s |
+     |---|---|---|---|
+     | first fifth (band touches the zone of the inflow wall) | 354620 | 1.38 | 2.79 |
+     | third and fourth fifth (no wall) | 149030 | 0.52 | 1.12 |
+     | last fifth (outflow wall) | 315023 | 1.18 | 2.25 |
+
+     The droplet at rest has 148672 cells and 0.42 s per step. So the cost comes from the zone of ALL walls, which goes to the finest level as soon as the band touches one of them (known from items 111 and 113), and from the mesh changes.
+   - MEASURED, extra time of the steps with a mesh change: translating 518 of 1645 steps, 24 % of the run (refinement only 14.0, coarsening only 7.1, both 2.6 %); oscillating 5 %, N = 60: 56 of 534 steps, 11 %.
+   - TEST: `effTransAmrN80Int10` and `effOsc05AmrN60Int10`, `AMR_ADAPT_INTERVAL 10` in place of 1, nothing else. The width of the band does not change: the travel layers are ceil(interval x maxCo) = 1 for both, with maxCo 0.1 in the case and a largest Courant number of about 0.02.
+     The interval is no free parameter if it follows from the Courant number: the largest interval with one travel layer is floor(1/maxCo).
+   - PREDICTION: wall clock 12 to 22 % less for the translating droplet and 6 to 12 % less for the oscillating one. PASS: mean L2 of the velocity over 10 to 50 ms within 5 %, shape and volume error within 2 %, decay rate within 0.02 1/s, no seed cell below the finest level in any step.
+     FALSIFIED: a gain below 5 %, or one seed cell below the finest level.
