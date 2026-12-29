@@ -16981,7 +16981,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      In the same tree: `gradientLineLocator::locate` is split into `prepare`, `trace` and `finish`, with an empty function `ended` for derived classes. No operation changes.
    - GATE: `fiShear2D` against `tieShear2D`, `fiTrans2D` against `tieTrans2D`, `fiBubbleAN32` against `tieBubbleAN32`, `fiOsc10AmrN60` and `fiOsc10AmrN80` against `omOsc10AmrN60` and `omOsc10AmrN80`. LIMIT: the CSV is equal at tolerance 0 without the clock columns.
      PREDICTION: equal; the wall clock of the droplet N = 80 falls by 5 to 12 %. AGAINST: one different bit; then the change does not stay.
-   - RESULT, part 1 (MEASURED, tree `leia-kz6`): `fiShear2D` equal to `tieShear2D` in every bit on the three meshes. The other cases run.
+   - RESULT, part 1 (MEASURED, tree `leia-kz6`): `fiShear2D` equal to `tieShear2D` and `fiTrans2D` equal to `tieTrans2D` in every bit. The 3D cases follow.
 149. **The points of the far cells move with the interface, locator `gradientLineMovedPoints`: PRE-REGISTERED** (2026-12-29; decision of the supervisor: "build it if above 10 %", item 147). A new class, not the default.
    - EQUATIONS (DERIVED; class header). For a cell center x with its point p, normal n and offset o = (I - nn).(x - p) of the last full search: P(p) = 0 and (I - nn).(x - p - o) = 0 in the quadratic P of the cell that holds p. Newton step: normal -P/|grad P|, tangential a from (I + d S).a = (I - nn).(x - p - o), d = (x - p).n, S the curvature tensor of the level set of P.
      Both equations hold for the present psi in every step, so there is no error that adds up over the steps. The error is the change of o since the last full search. o is zero for a distance.
@@ -17003,3 +17003,6 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - DIAGNOSIS, PRE-REGISTERED: two switches of the class. `lost follow`: lines without a point are followed in every step. `bend e`: with m = grad(psi)/|grad(psi)| at x, the change of the bend b = m - n since the last full search moves the end of the line by about |x - p| |b - b_0|/2; a cell with more than e cells is given up.
      Arms in the 2D shear, three meshes: A `follow`, no bend test; B `freeze`, bend 0.1; C `follow`, bend 0.1; D `follow`, bend 0.01. H1 PREDICTS: B and C hold the limits of gate (1) and A does not. H2 PREDICTS: A holds them. D against C gives the sensitivity to e.
      If no arm holds the limits, the class is given up.
+   - RESULT, gate (5) in 2D: PASS (MEASURED, same tree). `mpTrans2D` against `tieTrans2D`, 1069 steps: L2 velocity, shape and volume error equal within 0.001 %, wall clock 29|56 s. 25 full searches, drift rms at most 0.42 cells, largest 5.2 cells.
+     The prediction for the drift (rms below 0.1 cells) fails here too. A passing gate with a circle says nothing about a deformed interface.
+   - RESULT, gate (2): PASS (MEASURED, same tree). `mpShear2D` with 1 and 8 ranks against 4 ranks: shape and volume error within 1e-12 in every step. The exchange of the moved points between ranks is not the cause of the failure of gate (1).

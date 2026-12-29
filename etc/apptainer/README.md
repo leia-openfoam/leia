@@ -11,6 +11,9 @@ workflow is unchanged: only the profile differs (`profiles/container48`,
   `/opt/leia-image.txt` in the image records the package versions.
 - `solver-comparison.def`: that image plus upstream Basilisk, for the three-solver droplet comparison (STATUS.md 11.49
   item 88; `workflow/scripts/solver_comparison/`).
+- `solver-comparison-hpctoolkit.def`: `solver-comparison.sif` plus HPCToolkit 2025.0.1 (Spack, `/opt/hpctoolkit/bin`).
+  The script `workflow/hpctoolkit/run_container.sh <study> <np>` prepares a study, runs the solver under `hpcrun` and writes
+  the profile (STATUS.md 11.49 item 147). Run one image build at a time: two builds share the same temporary directory.
 - The code: the leia clone and the blastAMR clone on the host disk. Both are built INSIDE
   the image into their own `platforms/` folders, so a code change needs no new image.
 - blastAMR: `$HOME/OpenFOAM/blastAMR-v2606` as seen inside the image (the default of
