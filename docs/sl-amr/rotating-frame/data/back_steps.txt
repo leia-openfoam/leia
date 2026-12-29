@@ -64,3 +64,9 @@ T   N 64 steps 1152 K 8 velocity cells rot 1 wall exact: shape/V0 0.706 volume/V
 T/2 N 64 steps 1152 K 4 velocity cells rot 1 wall exact: shape/V0 0.742 volume/V0 0.832 (exact field 0.745)
 T   N 64 steps 1152 K 4 velocity cells rot 1 wall exact: shape/V0 0.920 volume/V0 0.579 (exact field 0.990)
    largest path 2.0 cells, values from outside 4
+T/2 N 64 steps 1152 K 2 velocity cells rot 1 wall exact: shape/V0 1.278 volume/V0 1.461 (exact field 0.745)
+T   N 64 steps 1152 K 2 velocity cells rot 1 wall exact: shape/V0 1.623 volume/V0 1.290 (exact field 0.990)
+   largest path 1.0 cells, values from outside 0
+T/2 N 64 steps 1152 K 1 velocity cells rot 1 wall exact: shape/V0 1.420 volume/V0 1.576 (exact field 0.745)
+T   N 64 steps 1152 K 1 velocity cells rot 1 wall exact: shape/V0 1.812 volume/V0 1.501 (exact field 0.990)
+   largest path 0.5 cells, values from outside 0

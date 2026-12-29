@@ -17249,7 +17249,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | 32 | 0.235 | 0.736 | 0.513 | 0.184 | 0.487 | 0.772 |
 
    - PASS: K = 8 keeps 0.39 of the error of K = 1 at N = 64 (limit 0.5). At N = 32 it keeps 0.43.
-   - PASS: paths from the cell values of the velocity give the same error within 0.5 % for K = 8 (0.706 against 0.707). So the velocity does not decide. K = 2 and 4 with cell values at N = 64 were not finished when this was written.
+   - PASS: paths from the cell values of the velocity give the same error within 0.5 % for K = 8 (0.706 against 0.707). So the velocity does not decide. All arms are finished: the two kinds of paths differ by at most 0.001 V0 at T for K = 1 to 8 and by 0.002 V0 for K = 16 and 32 at N = 64.
    - MISSED: "no gain below one cell". K = 2 (path 0.9 to 1.0 cells) has 14 and 10 % less.
    - The sign of the volume error changes. K = 1 has 50 % too much liquid at N = 64, K = 8 has 42 % too little, K = 32 22 % too little. The false liquid goes, the thin parts are lost.
    - plicRDF has 0.745 and 0.377 at T. K = 32 reaches it at N = 32 (0.736) and not at N = 64 (0.487).
