@@ -60,3 +60,9 @@ for travel in (4, 16):
     for kind, g, p in (("parabola", 0, 2), ("distance", 0, 2), ("compressed", .05, 2), ("compressed", .1, 2), ("compressed", .1, 8)):
         r = [run(kind, w, g, p, travel, nb=2)[0] for w in W]; lab = f"{kind} {g if g else ''}" + (f" p={p}" if p != 2 else "")
         print(f"{lab:18s} shape      {pr([x[0] for x in r])}\n{'':18s} volume     {pr([x[1] for x in r])}")
+# the transported parabola as a field: the sub-points of the measure can lie exactly on the zero set, where round-off decides the sign
+C = fitmatrix(2); n = NS[0]; v = .3*n; z = -v; kk = B(z[None])[0]@C; ker = np.zeros((3, 3, 3)); ker[1, 1, 1] = 1 - kk.sum()
+for o, g in zip(O, kk): ker[int(o[0]) + 1, int(o[1]) + 1, int(o[2]) + 1] = g
+f = profile("parabola", .5, 0); ex = lambda x, pp: f((x - pp)@n, 0); F = ex(X, .25*n); edge = np.ones(F.shape, bool); edge[2:-2, 2:-2, 2:-2] = False
+for q in range(1, 54): F = correlate(F, ker, mode="nearest"); F[edge] = ex(X, .25*n + q*v)[edge]
+print("parabola, w = 0.5, 53 steps: largest error of the cell values %.1e (values up to %.0f)" % (abs(F - ex(X, .25*n + 53*v)).max(), abs(F).max()))

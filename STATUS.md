@@ -17349,4 +17349,43 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - S3, DERIVED (the term s^2 tau becomes 0.538 tau in the fit; the zero moves by gamma |1 - 0.538/(w/2)^2| / 2 of the half thickness): compressed, gamma = 0.1: the shape error of one reconstruction is below 10 % for w >= 1. The weights change it by less than a factor of 2. If the error is above 25 % at w = 2, my statement "one reconstruction is not the problem" is wrong.
    - S4: the volume fractions from one plane for each cell lose a parabola sheet of w = 0.5 (error above 50 %), although the fit holds it.
    - T1: transport of the parabola: round-off. Compressed, gamma = 0.1, w = 2 to 4: the error after 16 cells is at least 3 times the static error. If it is not, the repetition is not the cause.
+171. **Results of items 169 (N = 32, 64) and 170** (MEASURED 2026-12-29; `data/bounded_points.txt`, `data/thin_slab_fit.txt` in `docs/sl-amr/rotating-frame/`).
+   - ITEM 170, static, mean of 4 directions and 8 positions, weights 1/d^2. Shape error of the zero set of the fit over the volume of the sheet:
+
+     | psi across the sheet | w = 0.5 | 1 | 1.5 | 2 | 3 | 4 |
+     |---|---|---|---|---|---|---|
+     | parabola | 0 | 0 | 0 | 0 | 0 | 0 |
+     | compressed, gamma 0.1 | 0.125 | 0.029 | 0.012 | 0.007 | 0.002 | 0.001 |
+     | distance | 0.665 | 0.184 | 0.069 | 0.026 | 0.002 | 0.000 |
+     | volume fractions from one plane for each cell, parabola | 0.944 | 0.684 | 0.199 | 0.098 | 0.033 | 0.012 |
+
+   - ITEM 170, after a motion of 16 cells along the normal (53 steps, Courant number 0.3):
+
+     | psi across the sheet | w = 0.5 | 1 | 1.5 | 2 | 3 | 4 |
+     |---|---|---|---|---|---|---|
+     | parabola | round-off | 0 | 0 | 0 | 0 | 0 |
+     | compressed, gamma 0.05 | 0.340 | 0.107 | 0.053 | 0.034 | 0.015 | 0.006 |
+     | compressed, gamma 0.1 | 0.590 | 0.315 | 0.158 | 0.104 | 0.053 | 0.024 |
+     | distance | 1.000 | 1.000 | 1.000 | 0.758 | 0.294 | 0.084 |
+
+   - S1 PASS: the parabola is exact for every w (static 0; transported cell values within 2.6e-12 of values up to 1034). The 3 to 5 % printed for w = 0.5 after transport are sample points that lie on the zero set, where round-off decides the sign.
+   - S2 MISSED: the distance sheet is not too thick in the mean (volume -18 %, +3 %, +4 %, +2 % for w = 0.5 to 2). My estimate held for a sheet centred on a cell only. The shape error is large below 2 cells.
+   - S3 PASS: one reconstruction of the compressed sheet has 2.9 % at w = 1 and 0.7 % at w = 2. Weights 1/d^8 change it by 16 % at most. The data away from the sheet are not the cause.
+   - S4 PASS: the volume fractions from one plane for each cell lose 94 % of a parabola sheet of w = 0.5, 68 % at w = 1, 20 % at w = 1.5, 10 % at w = 2, although psi holds the sheet exactly. This is the plane of the prototype. DERIVED from the code: `detrixheAslamPhaseIndicator` of the solver also uses one least-squares plane for each cell and falls back to the sign where the gradient vanishes, so it is of the same kind; its numbers are NOT MEASURED.
+   - T1 PASS: the error grows with the distance travelled: gamma 0.1, w = 2: 0.007 (static), 0.024 (4 cells), 0.104 (16 cells); w = 4: 0.001, 0.006, 0.024. Half of gamma gives a third of the error.
+   - The distance under the same transport loses sheets of w <= 1.5 completely and 59 % of the volume at w = 2. For thin sheets the transported quadratic is better than a transported distance by 3 to 7 times (w = 2 to 4). LENT does not transport the distance; it computes it from the front in every step.
+   - With weights 1/d^8 the transported compressed sheet gains volume (+47 % at w = 0.5, +14 % at w = 1; 1/d^2: -7, -9 %) at about the same shape error. No gain.
+   - LIMIT: gamma up to 0.1 gives 2 to 10 % for w = 2 to 4 after 16 cells; the real sheet of item 161 has 83 % after 12.8 cells. The real psi has more content that is not quadratic than a slow change of the thickness (curved sheet, rims; NOT MEASURED).
+   - ITEM 169, deformation flow in the turning frame, shape error at T over V0, in brackets the volume against the exact field:
+
+     | arm | N = 32 | N = 64 | renewals |
+     |---|---|---|---|
+     | K = 1 (present) | 2.222 (+72 %) | 1.812 (+52 %) | 576, 1152 |
+     | LIMIT 2 | 0.920 (-70 %) | 0.729 (-34 %) | 73, 147 |
+     | LIMIT 4 | 0.880 (-55 %) | 0.613 (-26 %) | 37, 76 |
+     | LIMIT 8 | 0.883 (-46 %) | 0.482 (-23 %) | 18, 38 |
+     | plicRDF | 0.745 | 0.377 | |
+
+   - CONTROL: K = 1 equals item 164 in all printed digits. PREDICTION 1 holds on both meshes (0.41, 0.40 for LIMIT 2; 0.40, 0.34 for LIMIT 4). PREDICTION 3 holds: the sign of the volume error changes; the loss at N = 64 is below 40 %. PREDICTION 2 waits for N = 128.
+   - AGAINST the version: on the flow without the turn the error at T rises from 0.275 and 0.099 (K = 1) to 0.905 and 0.505 (LIMIT 4), and it falls at T/2 from 1.753 and 0.991 to 0.404 and 0.302. The printed tables of the pre-print (error at T) would be 3 to 5 times worse.
 
