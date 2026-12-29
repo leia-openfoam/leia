@@ -2145,6 +2145,9 @@ $11\,\%$. We attribute this increase to the coarser approximation of $\ls$ in th
 outside the band, which the strain brings back to the interface \citep{slamr_tr}. We have no
 coarsening rule that keeps the fine-scale information of $\ls$ under strain. In this kinematic
 flow, the adapted mesh is also slower than the uniform mesh \citep{slamr_tr}.
+The strain also breaks the band of \cref{eq:band} at a few instants. With coarsening, fewer than nine complete layers of the finest
+cells surround the seed in $9$ of $1048$ mesh updates for $N_f = 64$ and in $32$ of $2055$ for $N_f = 128$, and $\ls$ changes its sign in
+cells below the finest level in $3$ and $2$ of them. The translating droplet of \cref{sec:droplets} keeps at least nine layers in every update.
 
 \begin{table}[tb]
   \centering

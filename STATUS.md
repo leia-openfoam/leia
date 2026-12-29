@@ -16816,6 +16816,29 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      LIMITS: mean L2 velocity error (10 to 50 ms) within 5 %, shape and volume error within 2 % of the control on each mesh; the order of the mean L2 over the three meshes within 0.1 of the control; at least 9 complete layers at every renewal after the initial adaptation.
      PREDICTION: errors within 2 %; mesh changes 5 to 15 times fewer; wall clock 10 to 30 % less. The pair at N_f = 60 runs on the same cores, the pair at N_f = 104 on two core sets of one machine, so its ratio is an indication only.
      FALSIFIED: a mean L2 that differs by more than 5 %, or a gain below 5 % at N_f = 60.
+   - RESULT, GATE (4), DEFORMATION (MEASURED, 16 ranks, all four cases COMPLETED; `END_REFERENCE characteristic`, so the error at T/2 is against the exact field): PASS on the errors. The criterion on the layers separates nothing, because the control fails it too.
+     | N_f | band | wall clock, s | steps with a mesh change | shape error at T/2, relative | at T | volume error at T, relative |
+     |---|---|---|---|---|---|---|
+     | 64 | interfaceStencilAndWalls | 494 | 855 of 1045 | 1.31150 | 1.55370e-1 | 3.7620e-2 |
+     | 64 | interfaceStencilAndWallsTravel | 409 (17.2 % less; predicted 0 to 15) | 741 | 1.31143 | 1.55390e-1 | 3.7638e-2 |
+     | 128 | interfaceStencilAndWalls | 4089 | 2034 of 2052 | 3.64584e-1 | 6.47706e-2 | 1.7233e-2 |
+     | 128 | interfaceStencilAndWallsTravel | 3899 (4.6 % less) | 2019 | 3.64584e-1 | 6.47706e-2 | 1.7233e-2 |
+
+     LAYERS: after the initial adaptation the control has fewer than 9 complete finest layers at 9 of 1048 band computations (N_f = 64) and at 32 of 2055 (N_f = 128), the travel band at 8 of 832 and at 32 of 2021. At N_f = 128 the times and the counts are the same in both.
+     The control has seed cells below the finest level in 3 steps (N_f = 64: t = 2.610, 2.614, 2.801, at most 12 cells) and in 2 steps (N_f = 128: t = 1.227, 1.234, at most 13); the travel band has them in 2 steps (t = 2.606, 2.610) and in the same 2 steps.
+     Read by its words, "fewer than 9 complete layers at a renewal" is met. It is met by the parent band first, so it is a LIMIT OF THE PARENT under strong strain (known since 2026-12-03: psi changes its sign in coarse cells) and no effect of the new option. My criterion should have said "that the control does not have" for the layers also.
+   - RESULT, GATE (5) (MEASURED, 16 ranks, all runs COMPLETED with equal step counts): PASS.
+     | N_f | wall clock, s, control and travel | steps with a mesh change | mean L2 velocity error, 10 to 50 ms, m/s | difference | shape error at 50 ms | volume error at 50 ms |
+     |---|---|---|---|---|---|---|
+     | 60 | 812 and 645 (20.6 % less) | 237 and 27 of 1068 | 3.554e-7 and 3.560e-7 | +0.15 % | 9.3387e-7 m, equal in 5 digits | 6.289e-7 and 6.230e-7 (-0.94 %) |
+     | 80 | 2094 and 1533 (26.8 % less) | 518 and 45 of 1645 | 5.455e-7 and 5.422e-7 | -0.61 % | 5.0985e-7 m, equal | 3.0068e-5, equal |
+     | 104 | 5260 and 3580 (31.9 % less) | 1290 and 82 of 2439 | 7.417e-7 and 7.415e-7 | -0.03 % | 3.061e-7 m, equal within 0.01 % | 1.570e-5, within 0.02 % |
+
+     Orders over the three meshes, control and travel: mean L2 velocity error -1.340 and -1.336, shape error at 50 ms 2.029 and 2.029. At least 9 complete finest layers at every renewal after the initial adaptation on every mesh. The mean of the largest velocity error differs by at most 0.8 %.
+     Single instants differ more, because the error oscillates with the crossing of a cell: L2 at 50 ms -5.7 %, -1.8 % and +1.0 %. The registered limit is on the mean.
+     Predictions: mesh changes 5 to 15 times fewer: 8.8, 11.5 and 15.7 (the last one is above the range); wall clock 10 to 30 % less: 20.6, 26.8 and 31.9 %. LIMIT: only the pair at N_f = 60 ran on the same cores.
+     NOT AN EFFECT OF THE BAND, seen again: the mean L2 velocity error GROWS with refinement in both (3.6e-7, 5.4e-7, 7.4e-7 m/s). This is the open question of the pre-print on the air away from the droplet.
+   - VERDICT OF ITEM 142: the travel band passes gates (1), (2), (3) and (5) and the error limits of gate (4). It is a CANDIDATE for the default of the one method. The default does not change before the decision of the supervisor.
 
 143. **The kinematic arms of the 2D gate with the trace of the one method: PRE-REGISTERED** (2026-12-29, FE host). The verdict of item 135 on the droplet arms stands, and none of its limits changes.
    - WHY THE GATE DID NOT REFUSE (item 135): the renderer refuses a candidate token that a case does not render, but it first removes, with a printed note, every token of the gate key `twoPhaseTokens` from a kinematic arm. The four `VE_TRACE_*` tokens were in that list and `VELOCITY_EXTENSION` was not.
