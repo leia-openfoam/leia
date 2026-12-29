@@ -116,3 +116,5 @@ RESULT of frame A (shape error at T over V0, N = 32, 64, 128): rotation only 0.1
 - Oscillating, N = 60: decay rate 8.21 against 8.19 1/s (|rate - Lamb| +0.7 %), largest volume error 2.70e-4 against 2.78e-4. PASS.
 - Bubble A, N = 32: rise velocity, center of mass and sphericity equal within 0.1 points; volume error -1.08 % against -0.68 %. FAIL (limit 0.1 points). My prediction said that only TB had a risk here: FALSIFIED.
 - VERDICT: the interpolant is NOT proposed as the default. DEVIATION: the translating droplet with T is not run, because the verdict cannot change. The bubble at N = 48 and 64 runs, to give the volume error an order.
+- Bubble A, N = 48 and 64: volume error -0.61 against -0.50 % and -0.21 against -0.10 %. FAIL (0.11 points on both, limit 0.1). Other errors within 0.1 points.
+- Oscillating, N = 80: decay rate 7.35 against 7.40 1/s (PASS); largest volume error 2.58e-4 against 2.56e-4 ("not above" missed by 1 %).

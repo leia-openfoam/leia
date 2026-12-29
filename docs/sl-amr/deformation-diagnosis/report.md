@@ -127,9 +127,11 @@ The solver agrees with the prototype within 2 % on every shape error. The cost i
 | at rest, N = 60, L2 velocity at 0.1 s | 4.8e-12 m/s | 4.8e-12 m/s | pass |
 | oscillating, N = 60: decay rate (Lamb with the air layer: 5.24 1/s) | 8.19 1/s | 8.21 1/s | pass |
 | oscillating, N = 80: decay rate | 7.40 1/s | 7.35 1/s | rate pass; largest volume error 2.58e-4 against 2.56e-4, so "not above" is missed by 1 % |
-| bubble A, volume error at the end, N = 32, 48, 64 | -0.68, -0.50, -0.10 % | @BUB@ | FAIL |
+| bubble A, volume error at the end, N = 32, 48, 64 | -0.68, -0.50, -0.10 % | -1.08, -0.61, -0.21 % | FAIL |
 
-@BUBTXT@
+Bubble A: rise velocity, center of mass and sphericity agree within 0.1 points on all three meshes. The volume error is larger by 0.40, 0.11 and 0.11 points
+(registered limit: 0.1). The loss of volume is larger in every flow that deforms the interface strongly.
+
 
 ![Largest velocity](figures/umax.png)
 
