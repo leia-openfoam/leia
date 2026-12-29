@@ -17482,7 +17482,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | distance, `detrixheAslam` | 0.915 (-0.92) | 0.303 (-0.27) | 0.034 (-0.018) | 0.006 (+0.002) | 0.0004 | 0.0003 | 0.0002 |
      | distance, `quadricRoots` | 0.685 (-0.24) | 0.196 (+0.019) | 0.071 (+0.033) | 0.028 (+0.020) | 0.003 | 0.0001 | 5e-8 |
 
-     Sphere and ellipsoid at rest, dV (E equals |dV| within 2 % in every row of `quadricRoots` and within 1 % for `detrixheAslam`), and the order between neighbouring N:
+     Sphere and ellipsoid at rest, dV (E equals |dV| within 5 % in every row of `quadricRoots` and within 1 % for `detrixheAslam`), and the order between neighbouring N:
 
      | N | 32 | 48 | 64 | 96 | 128 | orders | c of dV = c (h/R)^2 |
      |---|---|---|---|---|---|---|---|
