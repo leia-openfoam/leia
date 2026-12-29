@@ -162,5 +162,7 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
    interp(f1,q,ds);}
   else interp(p,q,ds);
   p.swap(q);
-  if(n==steps/2&&!frame&&!rot)report("T/2",T/pi);if(n==steps)report("T  ",0);}
+  if(n==steps/2&&!frame&&!rot)report("T/2",T/pi);
+  if(n==steps/2&&rot){Vd r(p);for(int k=0;k<N;++k)for(int j=0;j<N;++j)for(int i=0;i<N;++i)p[M.id(i,j,k)]=r[M.id(N-1-i,N-1-j,k)];report("T/2",flow?T/pi:0);p=r;} // rotated by pi: back into the frame of the flow, cell centre on cell centre
+if(n==steps)report("T  ",0);}
  printf("time %.1f s on %d threads\n",omp_get_wtime()-tm,omp_get_max_threads());}

@@ -1,0 +1,8 @@
+rotation 0 steps 1046: mean distance to the start after the whole loop 1.111e-06
+rotation 0 steps 2092: mean distance to the start after the whole loop 1.388e-07
+rotation 0 steps 4184: mean distance to the start after the whole loop 1.735e-08
+rotation 1 steps 1046: mean distance to the start after the whole loop 1.111e-06
+rotation 1 steps 2092: mean distance to the start after the whole loop 1.388e-07
+rotation 1 steps 4184: mean distance to the start after the whole loop 1.735e-08
+rotation 0: path of the interface until T/2, mean over its area, box lengths: normal 0.334, tangential 0.891
+rotation 1: path of the interface until T/2, mean over its area, box lengths: normal 0.593, tangential 1.191

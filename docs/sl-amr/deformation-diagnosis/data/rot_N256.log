@@ -1,0 +1,4 @@
+T   lsq-rot N=256 steps=8212 | against exact field: shape/Vref 9.8314e-01 shape/V0 9.8253e-01 volErr/Vref +1.9103e-01 | volume/V0start: num 1.1910 exactField 1.0000 | displacement L1 17.896 L2 30.195 h
+time 763.3 s on 16 threads
+T   tensor-rot N=256 steps=8212 | against exact field: shape/Vref 6.1083e-01 shape/V0 6.1045e-01 volErr/Vref +1.0172e-01 | volume/V0start: num 1.1017 exactField 1.0000 | displacement L1 12.869 L2 25.490 h
+time 413.8 s on 16 threads
