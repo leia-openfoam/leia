@@ -90,3 +90,12 @@ time 0.9 s on 4 threads
 T/2 tensor+bf N=128 steps=2053 | against exact field: shape/Vref 2.1274e-01 shape/V0 1.9163e-01 volErr/Vref +1.4723e-01 | volume/V0start: num 1.0359 exactField 0.9030 | displacement L1 0.658 L2 1.250 h | against TRUE fractions, /V0: num 0.2336 exactField 0.1140 | anchored plane: num 0.2719 (vol 1.1267) exactField 0.0424 (vol 0.9896)
 T   tensor+bf N=128 steps=2053 | against exact field: shape/Vref 7.0211e-04 shape/V0 7.0037e-04 volErr/Vref -1.5716e-04 | volume/V0start: num 0.9998 exactField 1.0000 | displacement L1 0.008 L2 0.020 h
 time 67.8 s on 4 threads
+T/2 mix    N=32 steps=523 | against exact field: shape/Vref 1.8527e+00 shape/V0 9.1819e-01 volErr/Vref +1.4295e+00 | volume/V0start: num 1.2537 exactField 0.5160 | displacement L1 0.662 L2 1.051 h | against TRUE fractions, /V0: num 1.1675 exactField 0.5144 | anchored plane: num 1.9392 (vol 2.2473) exactField 0.2771 (vol 0.8979)
+T   mix    N=32 steps=523 | against exact field: shape/Vref 3.7479e-01 shape/V0 3.5995e-01 volErr/Vref -2.7765e-01 | volume/V0start: num 0.7224 exactField 1.0000 | displacement L1 0.500 L2 0.870 h
+time 0.4 s on 4 threads
+T/2 mix    N=64 steps=1046 | against exact field: shape/Vref 6.8803e-01 shape/V0 5.1231e-01 volErr/Vref +5.1079e-01 | volume/V0start: num 1.1361 exactField 0.7520 | displacement L1 0.679 L2 1.140 h | against TRUE fractions, /V0: num 0.6199 exactField 0.2635 | anchored plane: num 0.7804 (vol 1.4137) exactField 0.1242 (vol 0.9589)
+T   mix    N=64 steps=1046 | against exact field: shape/Vref 1.6145e-01 shape/V0 1.5987e-01 volErr/Vref -7.5088e-02 | volume/V0start: num 0.9249 exactField 1.0000 | displacement L1 0.475 L2 1.073 h
+time 5.3 s on 4 threads
+T/2 mix    N=128 steps=2053 | against exact field: shape/Vref 2.1908e-01 shape/V0 1.9734e-01 volErr/Vref +1.3518e-01 | volume/V0start: num 1.0251 exactField 0.9030 | displacement L1 0.619 L2 1.160 h | against TRUE fractions, /V0: num 0.2468 exactField 0.1140 | anchored plane: num 0.2555 (vol 1.0973) exactField 0.0424 (vol 0.9896)
+T   mix    N=128 steps=2053 | against exact field: shape/Vref 6.2609e-02 shape/V0 6.2454e-02 volErr/Vref -2.1347e-02 | volume/V0start: num 0.9787 exactField 1.0000 | displacement L1 0.399 L2 1.367 h
+time 84.9 s on 4 threads
