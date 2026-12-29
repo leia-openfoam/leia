@@ -2233,7 +2233,7 @@ the linear interpolation of the zero crossings, which is already present at $t =
 The droplet starts as a sphere $\SI{1.5}{mm}$ upstream of the center, in a uniform stream of
 $\SI{0.05}{m/s}$ that enters through the face $x = 0$ with a prescribed velocity and leaves through the
 face $x = \SI{6}{mm}$ with a prescribed pressure, between four slip walls. The run ends at
-$t = \SI{0.05}{s}$, after a travel of $2.5$ radii. The exact level-set function of the translated sphere is prescribed where the flow enters. The exact
+$t = \SI{0.05}{s}$, after a travel of $2.5$ radii. The exact level-set function of the translated sphere is prescribed where the flow enters. This value is necessary. If the boundary keeps its values instead, the $L_2$ velocity error on the adapted mesh at $N_f = 80$ grows during the run to $\SI{9.0e-5}{m/s}$, which is about $160$ times the error with the prescribed value. The exact
 solution is the sphere that moves with the stream, so that every velocity relative to the
 stream is an error. On the uniform meshes, the velocity error stays below $\SI{4e-7}{m/s}$ in the $L_2$ norm during the whole travel. On the adapted meshes, it rises slowly during the run. At the end, it is $3.8$, $5.8$ and $\SI{8.5e-7}{m/s}$ for $N_f = 60, 80, 104$ (\cref{tab:droplets}), i.e., it increases with refinement, and it is below
 $2\times10^{-5}$ of the speed of the stream. The largest velocity error is below $\SI{2e-5}{m/s}$ in every run. The shape error is that of the linear interpolation of the zero crossings, and the volume error is below $6\times10^{-5}$ of the volume of the droplet.
@@ -2411,6 +2411,8 @@ currents do not grow, so that neither the balance of the pressure gradient and t
 the same behavior for a hybrid level set / front tracking method, namely growing parasitic currents with the
 computed curvature and none with the exact one.
 
+The common fit also changes the oscillating droplet. Without $\mathcal{T}$, the decay rate on the adapted mesh at $N_f = 80$ is $3.9$ and $\SI{2.6}{1/s}$ for the amplitudes of $10\,\%$ and $5\,\%$, i.e., the droplet loses its energy more slowly than in the exact solution.
+
 \begin{table}[tb]
   \centering
   \caption{Linear analysis of the droplet at rest without viscosity, $R/h = 13.3$: the largest growth rate over all
@@ -2548,8 +2550,8 @@ $5\,\%$ & without & linear-upwind, two gradients & $4.42$ & $4.91$ & $5.24$ & $5
 case & quantity & upwind & linear-upwind & upwind & linear-upwind \\
 \midrule
 at rest & $\|\v\|_{L_2}$ at \SI{0.1}{s} (\si{m/s}) & $5.0\times10^{-12}$ & $5.0\times10^{-12}$ & $3.7\times10^{-12}$ & $3.7\times10^{-12}$ \\
-translating & $\|\v\|_{L_2}$, time mean (\si{m/s}) & $5.5\times10^{-7}$ & $6.3\times10^{-7}$ & --- & $6.3\times10^{-7}$ \\
- & largest velocity, time mean (\si{m/s}) & $8.8\times10^{-6}$ & $2.5\times10^{-5}$ & --- & $2.3\times10^{-5}$ \\
+translating & $\|\v\|_{L_2}$, time mean (\si{m/s}) & $5.5\times10^{-7}$ & $6.3\times10^{-7}$ & $5.6\times10^{-7}$ & $6.3\times10^{-7}$ \\
+ & largest velocity, time mean (\si{m/s}) & $8.8\times10^{-6}$ & $2.5\times10^{-5}$ & $9.0\times10^{-6}$ & $2.3\times10^{-5}$ \\
 rising bubble & rise velocity at $t = 1$, error (\si{\percent}) & $-1.12$ & $+0.21$ & $-1.19$ & $+0.15$ \\
  & rise velocity at $t = 3$, error (\si{\percent}) & $-1.33$ & $-0.02$ & $-1.38$ & $-0.07$ \\
  & center of mass at $t = 3$, error (\si{\percent}) & $-1.15$ & $+0.07$ & $-1.23$ & $0.00$ \\
@@ -2639,7 +2641,7 @@ of the TU Darmstadt.
 \begin{sloppypar}
 % PLACEHOLDERS (supervisor 2026-12-15): the release tag and the FigShare DOI are set at the release.
 The method is developed in a publicly available git repository \citep{leia_repo}, and this work
-is the release with the tag \texttt{sl-amr-preprint-v5}. The code, the configuration files, the
+is the release with the tag \texttt{sl-amr-preprint-v6}. The code, the configuration files, the
 input data, the output and the post-processing are archived on FigShare,
 \url{https://doi.org/10.6084/m9.figshare.XXXXXXXX}. The adaptive mesh refinement uses blastAMR
 \citep{blastamr} with a change of six lines that updates the mesh once per time index, in the

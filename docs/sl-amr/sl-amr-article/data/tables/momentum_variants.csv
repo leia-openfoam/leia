@@ -55,3 +55,5 @@ cases,bubble,center3,no,upwind,64,-1.23,kzBubbleAN64
 cases,bubble,center3,no,linear-upwind,64,0.00,kzBubbleAN64LU
 cases,bubble,volume,no,upwind,64,-0.10,kzBubbleAN64
 cases,bubble,volume,no,linear-upwind,64,-0.17,kzBubbleAN64LU
+cases,trans,l2_mean,no,upwind,80,5.602e-07,kzTransAmrN80
+cases,trans,max_mean,no,upwind,80,8.971e-06,kzTransAmrN80
