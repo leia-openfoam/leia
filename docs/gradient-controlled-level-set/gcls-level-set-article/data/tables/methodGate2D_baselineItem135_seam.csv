@@ -1,0 +1,2 @@
+decomposition,np,csv,verdict,tolerance,maxColumnScaledDiff,worstColumn
+translatingSeamNp1,1,leiaSemiLagrangianLevelSetTwoPhaseFoam.csv,PASS,1e-05,1.5441741614597445e-07,meanMagUPrime

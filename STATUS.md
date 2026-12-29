@@ -16623,7 +16623,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      - SEAM L5: FAIL for all four, also for the reference, in the translating arm (serial against 4 ranks, tolerance 1e-5 of the largest value). The largest differences are 6e-4 for the L2 and 4e-3 for the mean velocity error. In absolute numbers they are at most 3e-10 m/s, the same as for `baseline` (2e-10 m/s), which passes because its velocity error is 1e4 times larger. The other seven columns agree within 5.2e-7. So L5 does not separate the candidates. The seam limit has no floor for the velocity; a floor is a decision for a new pre-registration.
      - KINEMATIC ARMS VOID for the four OM1 candidates (`exact1D`, `shear`, `seamNp1`, `seamNp8`): the kinematic cases take `VELOCITY_EXTENSION movingClosestPointTrace` but do not render the four `VE_TRACE_*` tokens. They ran the trace with its defaults (`interfaceCellQuadric`, `cellPoint`, `normalSpeed`), which is not the one method. That configuration destroys the vortex: shape error 0.50, 0.75, 0.96 at N = 68, 96, 136 (`baseline` 5.2e-3, 1.6e-3, 5.5e-4). The one method has NO valid kinematic result in this gate. The smoke did not show it, because it ran only to t = 0.1. The folders have the suffix `_VOID_traceNotRendered_2026-12-29`.
      - FALLBACK: 2 to 8 support cells have no interface point in 3 to 8 % of the evaluations of the moving droplets, in all four candidates alike; at rest there are none. The cause is OPEN.
-     - COST: about 60 CPUh for all runs of this item up to here. `baseline` still runs on two rungs; it is shown and decides nothing.
+     - COST: about 60 CPUh for all runs of this item, without the last two arms of `baseline`.
+     - `baseline`, FOR DISPLAY, it decides nothing (complete 2026-12-29; tables `methodGate2D_baselineItem135_{summary,orders,seam}.csv`), N = 100, 142, 200:
+       | metric | baseline | OM1 at N = 200 |
+       |---|---|---|
+       | at rest, L2 velocity error at 100 ms, m/s | 3.95e-8, 8.51e-8, 4.13e-7 (order -3.38) | 9.4e-13 |
+       | translating, L2 velocity error at 50 ms, m/s | 1.95e-3, 1.27e-3, 8.92e-4 (order 1.13) | 4.66e-8 |
+       | oscillating, decay rate, 1/s (Lamb 4.00) | 8.11, 4.98, 15.8 | 5.21 |
+       | oscillating, volume error at 100 ms | 7.64e-3, 7.32e-3, 1.11e-2 | 7.43e-4 |
+
+       Largest velocity in the last fifth of the run, m/s: at rest 2.6e-6, 2.6e-6, 8.9e-6; translating 1.1e-2, 1.2e-2, 8.2e-3.
+       THE OSCILLATING RUN OF `baseline` AT N = 200 IS NOT USABLE: it is COMPLETED, but the largest velocity jumps from below 0.07 to 4.6 m/s at 67.3 ms (step 17535) and falls again, so its decay rate and volume error describe this event. The gate run of 2026-09-27 had an unusable rate at this rung too (21.3 1/s). The cause is OPEN. The classifier does not see such an event; the largest velocity over time does.
 
 136. **`phaseLinearUpwind`: linearUpwind with one velocity gradient per phase. BUILT; exact test PASSED; droplet and bubble runs PRE-REGISTERED** (2026-12-28; supervisor: "build the two-gradient scheme now, use FE machine to test it"; the candidate of item 134).
    - THE SCHEME (`src/leiaLevelSet/schemes/phaseLinearUpwind`, in `libleiaCore`, selected only by `div(rhoPhi,U) Gauss phaseLinearUpwind gradU alphaf`): U_f = U_C + (x_f - x_C) & (m_f G_1 + (1 - m_f) G_2), m_f = alpha_f rho_1 / (alpha_f rho_1 + (1 - alpha_f) rho_2). G_k is the least-squares gradient over the face neighbours that hold mostly phase k, with the value of the upwind cell C as the anchor. In a direction without a neighbour of phase k, G_k is zero. If all face neighbours hold mostly the same phase, the scheme is linearUpwind. The implicit part is upwind.
