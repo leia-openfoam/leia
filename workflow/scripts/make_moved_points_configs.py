@@ -20,3 +20,15 @@ for r, src in SRC.items():
         head = ("# %s with faster code for the fit along the interface and the split of the line search. Limit: every bit of the metrics (STATUS 11.49 item 148).\n" if p == "fi" else
                 "# %s with the locator gradientLineMovedPoints and nothing else changed. Prediction, limits and what falsifies: STATUS 11.49 item 149.\n") % src
         open(f"config/slAmr/{p}{r}.yaml", "w").write(head + t)
+
+# the diagnosis of item 149: (lost, bend) of the arms; X is the baseline in the same tree (inertness of the two tokens)
+ARMS = {"A": ("follow", "1e30"), "B": ("freeze", "0.1"), "C": ("follow", "0.1"), "D": ("follow", "0.01")}
+base = open("config/slAmr/mpShear2D.yaml").read()
+base = base[base.index("study_name:"):]
+for a, (lost, bend) in ARMS.items():
+    t = base.replace("study_name: mpShear2D", f"study_name: mpDiag{a}Shear2D")
+    t, n = re.subn(r"^axes_override:\s*$", f"axes_override:\n  VE_TRACE_LOST:\n  - {lost}\n  VE_TRACE_BEND:\n  - '{bend}'", t, flags=re.M)
+    assert n == 1
+    open(f"config/slAmr/mpDiag{a}Shear2D.yaml", "w").write(f"# Arm {a} of the diagnosis of the moved points: lost {lost}, bend {bend}. Hypotheses and predictions: STATUS 11.49 item 149.\n" + t)
+t = open("config/slAmr/fiShear2D.yaml").read().replace("study_name: fiShear2D", "study_name: mpDiagXShear2D")
+open("config/slAmr/mpDiagXShear2D.yaml", "w").write(t)

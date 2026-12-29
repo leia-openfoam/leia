@@ -1444,6 +1444,10 @@ CURVATURE_TRACE       none;
 // of the quadratic of a cell in closed form; interfaceCellQuadric was the default until then.
 VE_TRACE_LOCATOR      gradientLineStiffExact;
 VE_TRACE_LAYERS       1000;
+// Read by gradientLineMovedPoints only (item 149, a research option, not the default). LOST: follow | freeze, the cells whose
+// long line met no interface. BEND: a moved point is given up if the bend of its line moves its end by more, in cells.
+VE_TRACE_LOST         follow;
+VE_TRACE_BEND         0.1;
 VE_TRACE_SAMPLER      cellPoint;
 VE_TRACE_PROJECTION   normalSpeed;
 // THE REFERENCE SOLVER interFlow in cases/interFlowRisingBubble{2D,3D} (2026-12-27, STATUS.md 11.49 item 90), not a setting

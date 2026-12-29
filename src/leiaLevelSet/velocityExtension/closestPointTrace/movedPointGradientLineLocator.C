@@ -52,11 +52,20 @@ Foam::movedPointGradientLineLocator::movedPointGradientLineLocator
 :
     stiffExactGradientLineLocator(mesh, dict),
     travel_(0), collect_(false), shortLine_(0),
+    bendLimit_(dict.getOrDefault<scalar>("bend", 0.1)),
+    followLost_(dict.getOrDefault<word>("lost", "follow") == "follow"),
+    nBend_(0),
     full_(false), nFull_(0), nMoved_(0), nGivenUp_(0), nFollowed_(0),
-    driftRms_(-1), driftMax_(-1)
+    driftRms_(-1), driftMax_(-1), driftFar_(0)
 {}
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
+
+Foam::vector Foam::movedPointGradientLineLocator::bend(const label c) const
+{
+    return g_[c]/max(mag(g_[c]), VSMALL) - normals_[c];
+}
+
 
 void Foam::movedPointGradientLineLocator::ended
 (
@@ -66,6 +75,7 @@ void Foam::movedPointGradientLineLocator::ended
 )
 {
     if (!collect_ || t.length <= shortLine_) { return; }
+    if (st != FOUND && followLost_) { return; }
     // finish() of the base class can turn FOUND into another state: x is then 0
     // and st is the state after it
     long_.append(FixedList<label, 3>{t.proc, t.origin, label(st == FOUND)});
@@ -215,6 +225,8 @@ void Foam::movedPointGradientLineLocator::moveRecords(const volScalarField& psi)
 Foam::labelList Foam::movedPointGradientLineLocator::answer()
 {
     const label nProcs = UPstream::nProcs();
+    const scalar hMin = gMin(size_);
+    nBend_ = 0;
     List<DynamicList<scalar>> out(nProcs);
     DynamicList<record> kept(records_.size());
     for (const record& r : records_)
@@ -235,11 +247,15 @@ Foam::labelList Foam::movedPointGradientLineLocator::answer()
         for (label i = 0; i + 8 <= m.size(); i += 8)
         {
             const label c = label(m[i]);
-            if (m[i+1] < 0.5) { lost.append(c); continue; }
+            if (isFollowed_[c]) { continue; }       // given up before
+            if (m[i+1] < 0.5) { lost.append(c); isFollowed_[c] = true; continue; }
             points_[c] = point(m[i+2], m[i+3], m[i+4]);
             normals_[c] = vector(m[i+5], m[i+6], m[i+7]);
+            const scalar e = 0.5*mag(mesh_.cellCentres()[c] - points_[c])*mag(bend(c) - bend_[c]);
+            if (e > bendLimit_*hMin) { lost.append(c); isFollowed_[c] = true; ++nBend_; }
         }
     }
+    reduce(nBend_, sumOp<label>());
     return labelList(lost);
 }
 
@@ -293,7 +309,14 @@ void Foam::movedPointGradientLineLocator::fullSearch(const volScalarField& psi)
         const vector w(r.x - r.p);
         r.o = w - (w & r.n)*r.n;
     }
-    forAll(isLong, c) { if (!isLong[c]) { followed_.append(c); } }
+    isFollowed_.setSize(isLong.size());
+    bend_.setSize(isLong.size());
+    forAll(isLong, c)
+    {
+        isFollowed_[c] = !isLong[c];
+        bend_[c] = bend(c);
+        if (!isLong[c]) { followed_.append(c); }
+    }
 }
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -307,7 +330,7 @@ void Foam::movedPointGradientLineLocator::locate(const volScalarField& psi)
      && (C.empty() || !std::memcmp(C.cdata_bytes(), centres_.cdata_bytes(), C.size_bytes()))
     );
     driftRms_ = driftMax_ = -1;
-    nMoved_ = nGivenUp_ = 0;
+    nMoved_ = nGivenUp_ = nBend_ = 0;
     full_ = !sameMesh;
     if (sameMesh)
     {
@@ -354,15 +377,18 @@ void Foam::movedPointGradientLineLocator::locate(const volScalarField& psi)
             const pointField kept(points_);
             shortLine_ = 4*Foam::sqrt(scalar(3))*hMin;
             fullSearch(psi);
-            scalar s = 0, m = 0, n = 0;
+            scalar s = 0, m = 0, n = 0, far = 0;
             forAll(moved, c)
             {
                 if (!moved[c] || state_[c] != FOUND) { continue; }
                 const scalar e = mag(points_[c] - kept[c])/hMin;
-                s += sqr(e); m = max(m, e); n += 1;
+                m = max(m, e); n += 1;
+                if (e > 1) { far += 1; } else { s += sqr(e); }
             }
             reduce(s, sumOp<scalar>()); reduce(n, sumOp<scalar>()); reduce(m, maxOp<scalar>());
-            driftRms_ = Foam::sqrt(s/max(n, scalar(1))); driftMax_ = m;
+            reduce(far, sumOp<scalar>());
+            driftFar_ = far;
+            driftRms_ = Foam::sqrt(s/max(n - far, scalar(1))); driftMax_ = m;
         }
     }
     else
@@ -380,12 +406,13 @@ void Foam::movedPointGradientLineLocator::report(Ostream& os) const
     stiffExactGradientLineLocator::report(os);
     os  << "; " << (full_ ? "full search" : "moved points") << ", number "
         << nFull_ << ": " << nMoved_ << " points moved, " << nGivenUp_
-        << " given up, " << nFollowed_ << " lines followed in every step, interface moved "
+        << " given up, " << nBend_ << " by the bend, " << nFollowed_ << " lines followed in every step, interface moved "
         << travel_ << " h since";
     if (driftRms_ >= 0)
     {
         os  << "; moved against searched points: rms " << driftRms_
-            << " h, largest " << driftMax_ << " h";
+            << " h, largest " << driftMax_ << " h, " << driftFar_
+            << " points by more than 1 h (not in the rms)";
     }
 }
 

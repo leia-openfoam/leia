@@ -329,7 +329,7 @@ levelSet
     {
         type          @!VELOCITY_EXTENSION!@;   // none | closestPoint | meshWave | ...
         // closestPointTrace only (items 72 to 87): its three strategies
-        traceLocator    { type @!VE_TRACE_LOCATOR!@; layers @!VE_TRACE_LAYERS!@; }
+        traceLocator    { type @!VE_TRACE_LOCATOR!@; layers @!VE_TRACE_LAYERS!@; lost @!VE_TRACE_LOST!@; bend @!VE_TRACE_BEND!@; }
         traceSampler    { type @!VE_TRACE_SAMPLER!@; }
         traceProjection { type @!VE_TRACE_PROJECTION!@; }
         // interpolate (default, every study before 2026-11-12) | correction: phiExt = phi + interpolate(Uext - U) & Sf

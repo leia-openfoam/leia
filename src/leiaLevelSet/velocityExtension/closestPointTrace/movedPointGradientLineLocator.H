@@ -49,8 +49,8 @@ Description
     are followed in every step, bit for bit as in the base class. The force
     reads 3 layers of point neighbours about the cells that the interface
     cuts, so the centre of such a cell is at most (3 + 1) cell diagonals away:
-    a line that is not longer than 4 sqrt(3) cells is followed. A cell whose
-    longer line met no interface has no point until the next full search.
+    a line that is not longer than 4 sqrt(3) cells is followed. A line that met
+    no interface is followed, too (`lost`).
 
     THE FULL SEARCH runs if the mesh changed, and before the largest motion of
     the interface since the last one exceeds one cell: the width of the travel
@@ -62,6 +62,12 @@ Description
     tangential eigenvalue below 1/2: x is then nearer to a centre of curvature
     than to the interface, and the point is not well defined.
 
+    A RIDGE of |psi| can move over x. The line of x then ends on another part
+    of the interface, and the two equations have a solution on the old part
+    too. The direction m of grad(psi) at x shows it at once. The change of the
+    bend b = m - n since the last full search moves the end of the line by
+    about |x - p| |b - b_0|/2. A cell with more than `bend` cells is given up.
+
     THE RECORD of a moved point lives on the rank that holds the point. It goes
     to the next rank through the processor face that the point crosses, as a
     line of the base class. No global search.
@@ -72,6 +78,9 @@ Description
         type    gradientLineMovedPoints;
         layers  1000;   // as gradientLine
         reach   1;      // as gradientLineExact
+        bend    0.1;    // the limit of the bend test, in cells
+        lost    follow; // or freeze: a cell whose long line met no interface
+                        // has no point until the next full search
 
 SourceFiles
     movedPointGradientLineLocator.C
@@ -126,10 +135,26 @@ class movedPointGradientLineLocator
     //- Lines that ended here and are long: rank, cell, found (1 or 0)
     DynamicList<FixedList<label, 3>> long_;
 
+    //- A moved point is given up if the change of the bend of its line since
+    //  the last full search moves its end by more than this, in cells
+    const scalar bendLimit_;
+
+    //- Follow the long lines that met no interface in every step
+    const bool followLost_;
+
+    //- Per cell of this rank: its line is followed in every step; the bend
+    //  m - n at the last full search, m the direction of grad(psi) at x
+    boolList isFollowed_;
+    vectorField bend_;
+
+    //- m - n of the cell c
+    vector bend(const label c) const;
+
     //- Counts for the report
+    label nBend_;
     bool full_;
     label nFull_, nMoved_, nGivenUp_, nFollowed_;
-    scalar driftRms_, driftMax_;
+    scalar driftRms_, driftMax_, driftFar_;
 
     virtual void ended(const tracer& t, const lineState st, const point& x);
 
