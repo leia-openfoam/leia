@@ -17388,4 +17388,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 
    - CONTROL: K = 1 equals item 164 in all printed digits. PREDICTION 1 holds on both meshes (0.41, 0.40 for LIMIT 2; 0.40, 0.34 for LIMIT 4). PREDICTION 3 holds: the sign of the volume error changes; the loss at N = 64 is below 40 %. PREDICTION 2 waits for N = 128.
    - AGAINST the version: on the flow without the turn the error at T rises from 0.275 and 0.099 (K = 1) to 0.905 and 0.505 (LIMIT 4), and it falls at T/2 from 1.753 and 0.991 to 0.404 and 0.302. The printed tables of the pre-print (error at T) would be 3 to 5 times worse.
+172. **Carried departure points with a bounded path, N = 128 (item 169): MEASURED** (2026-12-29, prototype). Shape error at T over V0, deformation flow in the turning frame; in brackets the volume against the exact field.
+
+     | arm | N = 32 | N = 64 | N = 128 | order 32-64 | order 64-128 | renewals at N = 128 |
+     |---|---|---|---|---|---|---|
+     | K = 1 (present) | 2.222 (+72 %) | 1.812 (+52 %) | 1.282 (+30 %) | 0.29 | 0.50 | 2304 |
+     | LIMIT 2 | 0.920 (-70 %) | 0.729 (-34 %) | 0.475 (-19 %) | 0.34 | 0.62 | 294 |
+     | LIMIT 4 | 0.880 (-55 %) | 0.613 (-26 %) | 0.357 (-13 %) | 0.52 | 0.78 | 151 |
+     | LIMIT 8 | 0.883 (-46 %) | 0.482 (-23 %) | 0.258 (-9.5 %) | 0.87 | 0.90 | 76 |
+     | rule of item 164 (path up to 53 cells) | 0.852 | 0.471 | 0.175 | 0.86 | 1.43 | 36 |
+     | plicRDF | 0.745 | 0.377 | 0.136 | 0.98 | 1.47 | |
+
+   - PREDICTION 1 HOLDS on the three meshes: LIMIT 2 keeps 0.41, 0.40, 0.37 and LIMIT 4 keeps 0.40, 0.34, 0.28 of K = 1.
+   - PREDICTION 2 HOLDS at its limit: the order of LIMIT 4 between N = 64 and 128 is 0.78 (limit 0.8). The gain grows with N, but the order stays below one; the gap to plicRDF is 2.6 times at N = 128 with LIMIT 4 and 9.4 times with the present step.
+   - PREDICTION 3 HOLDS: the volume error changes its sign; the loss falls to 13 % at N = 128 (LIMIT 4).
+   - K = 1 of this code has 1.282 at N = 128; the earlier prototype (other wall treatment) had 1.36, the solver 1.380.
+   - The error at T/2 falls from 0.899 to 0.204 (LIMIT 4) at N = 128.
+   - NOT DECIDED. Against the version: item 171 (the error at T of the reversed flow without the turn rises 3 to 5 times), one more vector field and one more scalar field, departure points up to LIMIT cells from the cell, which the parallel run and the adapted mesh have to serve. Nothing is known about the coupled cases.
 
