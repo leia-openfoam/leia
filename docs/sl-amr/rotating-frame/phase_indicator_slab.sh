@@ -1,5 +1,5 @@
 #!/bin/bash
-# phase_indicator_slab.sh BASE_CASE OUT [N]
+# phase_indicator_slab.sh BASE_CASE OUT [N [PHASE_INDICATOR]]
 #
 # The volume fraction of the solver on a liquid sheet between two parallel planes
 # (STATUS 11.49 item 173, pre-registered there before the run). The script uses the
@@ -11,6 +11,9 @@
 # BASE_CASE  a rendered case of the workflow (system/, constant/, 0.org/ of 3Ddeformation)
 # OUT        the output folder: OUT/d<k> the four cases, OUT/alpha the fields and CSV files
 # N          the cells for each direction of the unit box (default 32)
+# PHASE_INDICATOR  levelSet.phaseIndicator.type (default: the type of BASE_CASE, detrixheAslam).
+#            Another type also sets stencilBoundaryFaces include, because leiaSetFields has no
+#            flux field for inflowOnly; the read-out is 3 cells or more from the walls (item 177).
 #
 # The ensemble is the ensemble of thin_slab_fit.py (item 170): four directions of the
 # sheet normal in the mesh frame, eight positions of the mid-plane inside one cell,
@@ -22,7 +25,7 @@
 # direction n of the mesh frame points along x. The sheet normal is x in every case,
 # and the mid-plane is x = n . (0.5 0.5 0.5) + b h.
 # The environment (OpenFOAM, etc/leia-env.sh) is sourced by the caller.
-BASE=$1; OUT=$2; N=${3:-32}
+BASE=$1; OUT=$2; N=${3:-32}; PI=${4:-}
 DIRS=("1 0 0" "1 1 0" "1 1 1" "1 2 3")
 mkdir -p $OUT/alpha
 one_direction() {
@@ -32,6 +35,11 @@ one_direction() {
     sed -i "s/^\( *hex (0 1 2 3 4 5 6 7)\) ([0-9 ]*)/\1 ($N $N $N)/" $c/system/blockMeshDict
     sed -i '/^ *implicitSurface *$/,/^ *}/c\    #include "slabSurface"' $c/system/fvSolution
     sed -i '/^ *profile *$/,/^ *}/c\    #include "slabProfile"' $c/system/fvSolution
+    if [ -n "$PI" ]; then
+        sed -i "/^ *phaseIndicator *$/,/^ *}/s/^\( *type\) .*;/\1 $PI;/" $c/system/fvSolution
+        sed -i 's/^\( *stencilBoundaryFaces\) *[A-Za-z]*;/\1 include;/' $c/system/fvSolution
+        grep -q "^ *type $PI;" $c/system/fvSolution || { echo "d$k: phase indicator edit failed"; return 1; }
+    fi
     [ "$(grep -c '#include "slab' $c/system/fvSolution)" = 2 ] || { echo "d$k: fvSolution edit failed"; return 1; }
     printf 'implicitSurface { type implicitSphere; center (0.5 0.5 0.5); radius 0.2; }\n' > $c/system/slabSurface
     printf 'profile { type signedDistance; limit 0.1; }\n' > $c/system/slabProfile
@@ -53,6 +61,7 @@ one_direction() {
             grep -q '^End' $c/log.leiaSetFields || { echo "d$k $p w$w b$b: leiaSetFields failed"; continue; }
             cp $c/0/alpha $OUT/alpha/d${k}_${p}_w${w}_b${b}.alpha
             cp $c/leiaSetFields.csv $OUT/alpha/d${k}_${p}_w${w}_b${b}.csv
+            grep '^quadricRoots:' $c/log.leiaSetFields >> $OUT/counters.d$k
         done
     done; done
     echo "d$k done"

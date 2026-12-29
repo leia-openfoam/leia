@@ -75,6 +75,8 @@ source/slConstantRescalingSource.C
 source/slHeavySideExtensionSource.C
 source/slHeavySideBlendedExtensionSource.C
 
+phaseIndicator/quadricRootsPhaseIndicator.C
+
 leiaStamp_leiaSemiLagrangian.C
 
 LIB = $(FOAM_USER_LIBBIN)/libleiaSemiLagrangian
