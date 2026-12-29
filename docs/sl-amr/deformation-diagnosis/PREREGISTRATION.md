@@ -67,3 +67,12 @@ V2 RESULT: `exactHalf` with `lag5` has 0.64 and 0.32 at T, more than the full ru
 ## Which terms give the gain (written before the run)
 
 Arm `mix`: the present least-squares fit (own value, weights 1/d^2) with the seven mixed cubic terms x^2 y, ..., x y z added to the basis (16 coefficients, 26 data). It is not a tensor product and needs no lattice in principle. DERIVED: it has the first dispersive error of `tensor`. PREDICTION: T/2 within 10 % of `tensor` at N = 32, 64, 128. FALSIFIED (the derivation T1 is then not the explanation) if it stays above 0.8 of `lsq` at N = 64 and 128. S1 applies.
+
+RESULT `mix` (MEASURED): 0.53, 0.52, 0.62 of `lsq` at T/2 (`tensor` 0.50, 0.49, 0.61), within 3 to 7 %: the prediction holds, the mixed terms are the gain. S1 FAILS for `mix` alone (|G| up to 1.13); its corrected step stays below 1.
+
+## Non-retracing test (written before the run)
+
+The error at T of a reversed flow rewards a step that undoes itself. Bothe and Maric (arXiv:2611.30464) superpose a returning motion of the frame, so that the path is not retraced and the end state is still exact. The velocity of LeVeque has the period 1, so a translation of one box length along (1,1,1), in equal parts per step, through a periodic domain does this (option FRAME=1; the translation adds a Courant number of about 0.06 per direction).
+- ARMS `lsq`, `tensor`, `lsq+bf`, `tensor+bf`, `lag5`, N = 32, 64, 128; error at T against the initial sphere.
+- PREDICTION: `lsq+bf` loses its advantage (0.01 to 0.04 of `lsq` without the frame) and has at least 0.5 of `lsq`; `tensor` and `tensor+bf` are below 0.8 of `lsq` at N = 64 and 128.
+- DECISION: this test, and not the retraced T, says whether three steps per time step are worth their cost: `tensor+bf` must have at most 0.8 of `tensor`, otherwise the plain step is proposed.
