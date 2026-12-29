@@ -1,7 +1,7 @@
 // Diagnosis of the reversed 3D deformation flow: representation error against transport error (see PREREGISTRATION.md).
 //   g++ -Ofast -march=native -fopenmp deform_proto.cpp -o dp
 //   ./dp truth DIR            exact volume fractions at T/2 on N = 32..256 from a 512^3 planar cut -> DIR/alphaT_<N>.f64, DIR/fine512.u8
-//   [LAW=time] ./dp run DIR N steps ARM [save]   transport with the exact velocity; ARM = lsq | w4 | iso | tensor | cubic | lag5 | exact, each also with the suffix +bf (back and forth)
+//   [LAW=time] ./dp run DIR N steps ARM [save]   transport with the exact velocity; ARM = lsq | mix | w4 | iso | tensor | cubic | lag5 | exact, each also with the suffix +bf (back and forth)
 //   START=half: start at T/2 from the exact field
 // No solver. Uniform cubes, analytic velocity, departure point of the prototype sl_proto_amr.py. Phase indicator = the one of the
 // solver: plane = least squares over the cell and its 6 face neighbours, cut of the cube, cells with a sign change over a face.
@@ -50,13 +50,14 @@ static double L1(const Vd&a,const Vd&b){double s=0;
 static void save(string f,const void*p,size_t n){FILE*F=fopen(f.c_str(),"wb");fwrite(p,1,n,F);fclose(F);}
 static bool load(string f,Vd&v){FILE*F=fopen(f.c_str(),"rb");if(!F)return false;size_t r=fread(&v[0],8,v.size(),F);fclose(F);return r==v.size();}
 // anchored quadratic least squares on 26 neighbours: 9 x 26 matrix for weights by class (face, edge, corner)
-static int OF[27][3];static double A9[9][27];
-static void b9(const double*z,double*b){b[0]=z[0];b[1]=z[1];b[2]=z[2];b[3]=.5*z[0]*z[0];b[4]=.5*z[1]*z[1];b[5]=.5*z[2]*z[2];b[6]=z[0]*z[1];b[7]=z[0]*z[2];b[8]=z[1]*z[2];}
+static int OF[27][3];static double A9[16][27];static int NB=9;
+static void b9(const double*z,double*b){b[0]=z[0];b[1]=z[1];b[2]=z[2];b[3]=.5*z[0]*z[0];b[4]=.5*z[1]*z[1];b[5]=.5*z[2]*z[2];b[6]=z[0]*z[1];b[7]=z[0]*z[2];b[8]=z[1]*z[2];
+  if(NB==16){double x=z[0],y=z[1],w=z[2];b[9]=x*x*y;b[10]=x*x*w;b[11]=y*y*x;b[12]=y*y*w;b[13]=w*w*x;b[14]=w*w*y;b[15]=x*y*w;}}
 static void buildFit(double wf,double we,double wc){int m=0;for(int k=-1;k<2;++k)for(int j=-1;j<2;++j)for(int i=-1;i<2;++i){OF[m][0]=i;OF[m][1]=j;OF[m][2]=k;++m;}
-  double G[9][36]={};double B[27][9],w[27];for(m=0;m<27;++m){double z[3]={(double)OF[m][0],(double)OF[m][1],(double)OF[m][2]};int q=abs(OF[m][0])+abs(OF[m][1])+abs(OF[m][2]);w[m]=q==0?0:q==1?wf:q==2?we:wc;b9(z,B[m]);}
-  for(int a=0;a<9;++a){for(int b=0;b<9;++b)for(m=0;m<27;++m)G[a][b]+=w[m]*B[m][a]*B[m][b];for(m=0;m<27;++m)G[a][9+m]=w[m]*B[m][a];}
-  for(int p=0;p<9;++p){int q=p;for(int a=p;a<9;++a)if(fabs(G[a][p])>fabs(G[q][p]))q=a;swap_ranges(G[p],G[p]+36,G[q]);double f=1/G[p][p];for(double&v:G[p])v*=f;for(int a=0;a<9;++a)if(a!=p){double g=G[a][p];for(int b=0;b<36;++b)G[a][b]-=g*G[p][b];}}
-  for(int a=0;a<9;++a)for(m=0;m<27;++m)A9[a][m]=G[a][9+m];}
+  const int n=NB,c=n+27;static double G[16][43];memset(G,0,sizeof G);double B[27][16],w[27];for(m=0;m<27;++m){double z[3]={(double)OF[m][0],(double)OF[m][1],(double)OF[m][2]};int q=abs(OF[m][0])+abs(OF[m][1])+abs(OF[m][2]);w[m]=q==0?0:q==1?wf:q==2?we:wc;b9(z,B[m]);}
+  for(int a=0;a<n;++a){for(int b=0;b<n;++b)for(m=0;m<27;++m)G[a][b]+=w[m]*B[m][a]*B[m][b];for(m=0;m<27;++m)G[a][n+m]=w[m]*B[m][a];}
+  for(int p=0;p<n;++p){int q=p;for(int a=p;a<n;++a)if(fabs(G[a][p])>fabs(G[q][p]))q=a;swap_ranges(G[p],G[p]+c,G[q]);double f=1/G[p][p];for(double&v:G[p])v*=f;for(int a=0;a<n;++a)if(a!=p){double g=G[a][p];for(int b=0;b<c;++b)G[a][b]-=g*G[p][b];}}
+  for(int a=0;a<n;++a)for(m=0;m<27;++m)A9[a][m]=G[a][n+m];}
 int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
  if(mode=="truth"){const int S=512;double s=T/pi,h=1./S;Vd c=exactField(128,s);Mesh m{128};
   vector<unsigned char> need(c.size(),0);
@@ -75,6 +76,7 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
   return 0;}
  const int N=atoi(argv[3]),steps=atoi(argv[4]);string arm=argv[5];const string label=arm+(getenv("START")?"-half":"");const bool bf=arm.size()>3&&arm.substr(arm.size()-3)=="+bf";if(bf)arm=arm.substr(0,arm.size()-3);Mesh M{N};size_t n3=(size_t)N*N*N;double h=1./N;
  Vd aT(n3);bool haveT=load(dir+"/alphaT_"+to_string(N)+".f64",aT);
+ if(arm=="mix")NB=16;
  if(arm=="w4")buildFit(1,.25,1./9);else if(arm=="iso")buildFit(1,.25,1./16);else buildFit(1,.5,1./3);
  Vd p(n3),q(n3),V[3],C[3];for(int a=0;a<3;++a){V[a].resize(n3);C[a].resize(n3);}
  #pragma omp parallel for
@@ -118,10 +120,10 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
    if(arm=="tensor"||arm=="lag5"){double L[3][5];if(w==1)for(int a=0;a<3;++a){double s=z[a];L[a][0]=.5*s*(s-1);L[a][1]=1-s*s;L[a][2]=.5*s*(s+1);}
      else for(int a=0;a<3;++a){double s=z[a];L[a][0]=(s+1)*s*(s-1)*(s-2)/24;L[a][1]=-(s+2)*s*(s-1)*(s-2)/6;L[a][2]=(s+2)*(s+1)*(s-1)*(s-2)/4;L[a][3]=-(s+2)*(s+1)*s*(s-2)/6;L[a][4]=(s+2)*(s+1)*s*(s-1)/24;}
      r=0;int q=2*w+1;for(int C1=0;C1<q;++C1)for(int B=0;B<q;++B){double t=0;const double*e=u+((long)(C1-w)*W+(B-w))*W-w;for(int A=0;A<q;++A)t+=L[0][A]*e[A];r+=t*L[1][B]*L[2][C1];}}
-   else{double b[9];b9(z,b);double d[27];for(int m=0;m<27;++m)d[m]=u[o[m]]-u[0];r=u[0];
+   else{double b[16];b9(z,b);double d[27];for(int m=0;m<27;++m)d[m]=u[o[m]]-u[0];r=u[0];
      if(arm=="cubic"){double t[10];for(int a=0;a<10;++a)t[a]=th[a][c];auto cub=[&](double x,double y,double y2){return (x*x*x*t[0]+y*y*y*t[1]+y2*y2*y2*t[2])/6+.5*(x*x*y*t[3]+x*x*y2*t[4]+y*y*x*t[5]+y*y*y2*t[6]+y2*y2*x*t[7]+y2*y2*y*t[8])+x*y*y2*t[9];};
        for(int m=0;m<27;++m)d[m]-=cub(OF[m][0],OF[m][1],OF[m][2]);r+=cub(z[0],z[1],z[2]);}
-     for(int m=0;m<27;++m){double g=0;for(int a=0;a<9;++a)g+=b[a]*A9[a][m];r+=g*d[m];}}
+     for(int m=0;m<27;++m){double g=0;for(int a=0;a<NB;++a)g+=b[a]*A9[a][m];r+=g*d[m];}}
    q[c]=r;}
  };
  const bool startHalf=getenv("START")&&string(getenv("START"))=="half"; // start at T/2 from the exact field

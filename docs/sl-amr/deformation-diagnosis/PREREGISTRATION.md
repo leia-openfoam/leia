@@ -63,3 +63,7 @@ The arms with `+bf` hold the prediction at N = 32 and 64 (T/2 as without it, T a
 V1 RESULT (`sheet_thickness.py`): the share of the liquid in parts thinner than 2 cells is 0.32 at N = 64 and 0.20 at N = 128; the local exponent is 0.70 (8/512 to 16/512) and 1.46 (16/512 to 32/512), together 1.08. SUPPORTED from 2 cells of N = 128 upward; below that the 512^3 phase does not resolve the thickness.
 
 V2 RESULT: `exactHalf` with `lag5` has 0.64 and 0.32 at T, more than the full run (0.40, 0.18). The limit "at least half" is met, but the test does not separate the lost liquid from the phase error of the way back, which nothing cancels in this run. It is NOT evidence for the hypothesis.
+
+## Which terms give the gain (written before the run)
+
+Arm `mix`: the present least-squares fit (own value, weights 1/d^2) with the seven mixed cubic terms x^2 y, ..., x y z added to the basis (16 coefficients, 26 data). It is not a tensor product and needs no lattice in principle. DERIVED: it has the first dispersive error of `tensor`. PREDICTION: T/2 within 10 % of `tensor` at N = 32, 64, 128. FALSIFIED (the derivation T1 is then not the explanation) if it stays above 0.8 of `lsq` at N = 64 and 128. S1 applies.
