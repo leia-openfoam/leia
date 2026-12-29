@@ -2,7 +2,7 @@
 
 Prototype `deform_proto.cpp` (exact velocity, uniform cubes, quadratic initial level set, 523 / 1046 / 2053 steps for N = 32 / 64 / 128, no solver). Metrics: L1 of the volume fraction, volume, mean and rms interface displacement. No L_inf.
 
-## What the stored runs of 2026-12-01 already show (MEASURED, `data/history/`, read before this page)
+## What the stored runs of 2026-12-01 already show (MEASURED, `data/tables/history_volume_shape.csv`, read before this page)
 
 - The shape error at T/2 on record is divided by the volume of the exact field as the phase indicator reads it. Volume of the solution relative to the start (static reference) and relative to that field at the same instant give the volume of this reference: 0.52, 0.75, 0.90 of the true volume at N = 32, 64, 128. So the reference itself misses 48, 25 and 10 % of the liquid.
 - Reversed flow at T: gained and lost volume have different orders (gained 1.31, 1.60, 2.31; lost 1.30, 1.28, 1.51), the volume error is their difference.
@@ -29,3 +29,26 @@ C1 with equal steps of t: T/2 holds (1.330 against 1.322), T FAILS (0.108 agains
 | 32 | 3.504 / 3.498 | 0.369 / 0.379 | -0.0820 / -0.0842 |
 | 64 | 1.321 / 1.322 | 0.149 / 0.153 | -0.0338 / -0.0343 |
 | 128 | 0.3521 / 0.3524 | 0.0572 / 0.0581 | -0.0188 / -0.0190 |
+
+## Results of the first arms (MEASURED, laptop, `data/arms_laptop.log`) and what they change
+
+Ratio of the shape error to `lsq` at N = 32, 64, 128:
+
+| arm | T/2 | T | verdict |
+|---|---|---|---|
+| `lag5` (instrument) | 0.17, 0.18, 0.19 | 1.09, 1.18, 1.09 | "only resolution helps" is FALSIFIED at T/2; T does not follow |
+| `tensor` | 0.50, 0.49, 0.61 | 1.12, 1.36, 1.42 | PASS at T/2 as registered, worse at T and in the volume at T |
+| `iso` | 0.87, 0.79, 0.78 | 0.84, 0.95, 1.03 | between the limits |
+| `w4` | 0.91, 0.84, 0.81 | 0.82, 0.82, 0.84 | between the limits, better at both instants |
+| `cubic` | 0.47, 0.43, (N = 128 not finished) | 1.08, 1.26 | S1 FAILS: largest |G| 1.0155 |
+
+C1, R1 and R2 PASS. My prediction for `iso`, `w4` (between) holds, for `tensor` (between) it was too low.
+
+## Second set, written before its runs: the back-and-forth step on a better fit
+
+DERIVED: the corrected step has |G_c| = |G| (3 - |G|^2)/2 <= 1 for every |G| < 2, with the phase of G. It could not help on `lsq`, because it keeps the phase error. On a fit with a smaller phase error it removes the rest, the damping, and it also makes `cubic` stable. The scheme exists in the solver (`pointValueBackAndForth`), three fits per step.
+
+- Arms `tensor+bf`, `w4+bf`, `cubic+bf`, `lsq+bf` (control: 1.336 at N = 64 and 3.475e-1 at N = 128 at T/2, 1.34e-3 and 2.8e-4 at T, of the solver; limit 3 % at T/2).
+- PREDICTION: T/2 as the arm without `+bf` within 10 %; T at least 5 times below `lsq` for all.
+- LIMIT for a candidate: T/2 at most 0.7 AND T at most 1.0 AND |volume error| at T at most that of `lsq`, on N = 64 and 128, and S1.
+- V2, the error at T. HYPOTHESIS: with a damping step the error at T is the liquid of the parts that are thinner than the mesh can carry, so it does not fall with a better phase. TEST `exactHalf`: start at T/2 from the EXACT field at the cell centres and go back with `lag5`. SUPPORTED if its error at T is at least half of the error of `lag5` over the full run at N = 64 and 128. FALSIFIED if below a quarter.

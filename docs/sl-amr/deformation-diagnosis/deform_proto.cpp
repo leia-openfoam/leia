@@ -1,7 +1,8 @@
 // Diagnosis of the reversed 3D deformation flow: representation error against transport error (see PREREGISTRATION.md).
 //   g++ -Ofast -march=native -fopenmp deform_proto.cpp -o dp
 //   ./dp truth DIR            exact volume fractions at T/2 on N = 32..256 from a 512^3 planar cut -> DIR/alphaT_<N>.f64, DIR/fine512.u8
-//   [LAW=time] ./dp run DIR N steps ARM [save]   transport with the exact velocity; ARM = lsq | w4 | iso | tensor | cubic | lag5 | exact
+//   [LAW=time] ./dp run DIR N steps ARM [save]   transport with the exact velocity; ARM = lsq | w4 | iso | tensor | cubic | lag5 | exact, each also with the suffix +bf (back and forth)
+//   START=half: start at T/2 from the exact field
 // No solver. Uniform cubes, analytic velocity, departure point of the prototype sl_proto_amr.py. Phase indicator = the one of the
 // solver: plane = least squares over the cell and its 6 face neighbours, cut of the cube, cells with a sign change over a face.
 #include <cstdio>
@@ -72,7 +73,7 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
   printf("exact phase volume from the 512^3 cut / V0 = %.6f\n",tot*h*h*h/V0);save(dir+"/fine512.u8",&fine[0],fine.size());
   for(int N:{256,128,64,32}){int r=S/N;Vd a((size_t)N*N*N,0);for(int k=0;k<S;++k)for(int j=0;j<S;++j)for(int i=0;i<S;++i)a[(((size_t)k/r)*N+j/r)*N+i/r]+=fine[((size_t)k*S+j)*S+i]/255./(r*r*r);save(dir+"/alphaT_"+to_string(N)+".f64",&a[0],8*a.size());}
   return 0;}
- const int N=atoi(argv[3]),steps=atoi(argv[4]);string arm=argv[5];Mesh M{N};size_t n3=(size_t)N*N*N;double h=1./N;
+ const int N=atoi(argv[3]),steps=atoi(argv[4]);string arm=argv[5];const string label=arm+(getenv("START")?"-half":"");const bool bf=arm.size()>3&&arm.substr(arm.size()-3)=="+bf";if(bf)arm=arm.substr(0,arm.size()-3);Mesh M{N};size_t n3=(size_t)N*N*N;double h=1./N;
  Vd aT(n3);bool haveT=load(dir+"/alphaT_"+to_string(N)+".f64",aT);
  if(arm=="w4")buildFit(1,.25,1./9);else if(arm=="iso")buildFit(1,.25,1./16);else buildFit(1,.5,1./3);
  Vd p(n3),q(n3),V[3],C[3];for(int a=0;a<3;++a){V[a].resize(n3);C[a].resize(n3);}
@@ -90,14 +91,14 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
    double d1=0,d2=0;long nI=0;
    #pragma omp parallel for reduction(+:d1,d2,nI)
    for(int k=1;k<N-1;++k)for(int j=1;j<N-1;++j)for(int i=1;i<N-1;++i){size_t c=M.id(i,j,k);double g=0;for(size_t o:{(size_t)1,(size_t)N,(size_t)N*N}){double t=.5*(e[c+o]-e[c-o]);g+=t*t;}g=sqrt(g);if(fabs(e[c])<g){double d=fabs(p[c]-e[c])/g;d1+=d;d2+=d*d;++nI;}}
-   printf("%s %-6s N=%d steps=%d | against exact field: shape/Vref %.4e shape/V0 %.4e volErr/Vref %+.4e | volume/V0start: num %.4f exactField %.4f | displacement L1 %.3f L2 %.3f h",tag,arm.c_str(),N,steps,L1(ai,ae)/ve,L1(ai,ae)*v3,vn/ve-1,vn/vol0,ve/vol0,d1/nI,sqrt(d2/nI));
+   printf("%s %-6s N=%d steps=%d | against exact field: shape/Vref %.4e shape/V0 %.4e volErr/Vref %+.4e | volume/V0start: num %.4f exactField %.4f | displacement L1 %.3f L2 %.3f h",tag,label.c_str(),N,steps,L1(ai,ae)/ve,L1(ai,ae)*v3,vn/ve-1,vn/vol0,ve/vol0,d1/nI,sqrt(d2/nI));
    if(haveT&&s>0.1)printf(" | against TRUE fractions, /V0: num %.4f exactField %.4f | anchored plane: num %.4f (vol %.4f) exactField %.4f (vol %.4f)",L1(ai,aT)*v3,L1(ae,aT)*v3,L1(aa,aT)*v3,sum(aa)*v3,L1(ea,aT)*v3,sum(ea)*v3);
    puts("");fflush(stdout);
-   if(argc>6)save(dir+"/psi_"+arm+"_"+to_string(N)+(s>0.1?"_half":"_end")+".f64",&p[0],8*n3);};
+   if(argc>6)save(dir+"/psi_"+label+"_"+to_string(N)+(s>0.1?"_half":"_end")+".f64",&p[0],8*n3);};
  if(arm=="exact"){p=exactField(N,T/pi);report("T/2",T/pi);return 0;}
  const int w=(arm=="lag5"||arm=="cubic")?2:1;const int W=N+2*w;Vd P((size_t)W*W*W);
  double tm=omp_get_wtime();
- for(int n=1;n<=steps;++n){double ds=S_of(n)-S_of(n-1);
+ auto interp=[&](Vd&p,Vd&q,double ds){   // q(x) = fit of p at the departure point of the pseudo-time step ds
   auto pad=[&](const Vd&f,Vd&g){
    #pragma omp parallel for
    for(int k=0;k<W;++k)for(int j=0;j<W;++j)for(int i=0;i<W;++i)g[((size_t)k*W+j)*W+i]=f[M.id(i-w,j-w,k-w)];};
@@ -122,6 +123,16 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
        for(int m=0;m<27;++m)d[m]-=cub(OF[m][0],OF[m][1],OF[m][2]);r+=cub(z[0],z[1],z[2]);}
      for(int m=0;m<27;++m){double g=0;for(int a=0;a<9;++a)g+=b[a]*A9[a][m];r+=g*d[m];}}
    q[c]=r;}
+ };
+ const bool startHalf=getenv("START")&&string(getenv("START"))=="half"; // start at T/2 from the exact field
+ if(startHalf)p=exactField(N,T/pi);
+ Vd f1,f2;if(bf){f1.resize(n3);f2.resize(n3);}
+ for(int n=startHalf?steps/2+1:1;n<=steps;++n){double ds=S_of(n)-S_of(n-1);
+  if(bf){interp(p,f1,ds);interp(f1,f2,-ds);
+   #pragma omp parallel for
+   for(size_t c=0;c<n3;++c)f1[c]=p[c]+.5*(p[c]-f2[c]);
+   interp(f1,q,ds);}
+  else interp(p,q,ds);
   p.swap(q);
   if(n==steps/2)report("T/2",T/pi);if(n==steps)report("T  ",0);}
  printf("time %.1f s on %d threads\n",omp_get_wtime()-tm,omp_get_max_threads());}
