@@ -17237,4 +17237,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PREDICTION (cell values): within 20 % of the exact paths at K = 8. If it is worse, the velocity error decides and not the interpolation.
    - HOW IT COULD PASS FOR THE WRONG REASON: psi at t = 0 is a quadratic, so one interpolation from t = 0 is exact for each K. With K = steps the test shows nothing. The arms stay at 18 interpolations or more over the period.
    - CONTROL: K = 1 is within 5 % of the earlier prototype with exact walls (2.21 and 1.90).
+   - RESULT (MEASURED 2026-12-29, prototype, exact paths), shape error over V0 and the volume over V0 (exact field in the same formula: 0.960 and 0.990 at T):
+
+     | K | N = 32, T/2 | T | volume at T | N = 64, T/2 | T | volume at T |
+     |---|---|---|---|---|---|---|
+     | 1 | 1.897 | 2.222 | 1.650 | 1.420 | 1.812 | 1.501 |
+     | 2 | 1.707 | 1.911 | 1.300 | 1.279 | 1.623 | 1.290 |
+     | 4 | 0.818 | 1.026 | 0.260 | 0.743 | 0.921 | 0.579 |
+     | 8 | 0.466 | 0.954 | 0.352 | 0.429 | 0.707 | 0.576 |
+     | 16 | 0.350 | 0.826 | 0.387 | 0.298 | 0.616 | 0.723 |
+     | 32 | 0.235 | 0.736 | 0.513 | 0.184 | 0.487 | 0.772 |
+
+   - PASS: K = 8 keeps 0.39 of the error of K = 1 at N = 64 (limit 0.5). At N = 32 it keeps 0.43.
+   - PASS: paths from the cell values of the velocity give the same error within 0.5 % for K = 8 (0.706 against 0.707). So the velocity does not decide. K = 2 and 4 with cell values at N = 64 were not finished when this was written.
+   - MISSED: "no gain below one cell". K = 2 (path 0.9 to 1.0 cells) has 14 and 10 % less.
+   - The sign of the volume error changes. K = 1 has 50 % too much liquid at N = 64, K = 8 has 42 % too little, K = 32 22 % too little. The false liquid goes, the thin parts are lost.
+   - plicRDF has 0.745 and 0.377 at T. K = 32 reaches it at N = 32 (0.736) and not at N = 64 (0.487).
+   - CONTROL: K = 1 is 0.5 % and 4.6 % from the earlier prototype (limit 5 %).
+   - LIMITS: prototype, prescribed velocity, uniform mesh, one process. K is a free parameter here; a method needs a rule for it. Nothing is known about the coupled cases.
 
