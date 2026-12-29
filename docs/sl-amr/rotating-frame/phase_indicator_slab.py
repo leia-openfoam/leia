@@ -57,7 +57,8 @@ for p in ("parabola", "distance"):
     r = {w: np.array(res[(p, w)]) for w in W}
     print(f"{p:9s} solver   E               {pr([r[w][:, 1].mean() for w in W])}")
     print(f"{'':9s} numpy    E (mean plane) {pr([r[w][:, 5].mean() for w in W])}")
-    print(f"{'':9s} largest |alpha - numpy| {pr([r[w][:, 6].max() for w in W])}")
+    print(f"{'':9s} largest |alpha - numpy| {" ".join(f"{r[w][:, 6].max():8.1e}" for w in W)}")
+    for k in range(4): print(f"{'':9s}   the same, n = {str(DIRS[k]):9s}{' '.join(f'{r[w][r[w][:, 0] == k, 6].max():8.1e}' for w in W)}")
     print(f"{'':9s} item 170 E (ball 2.5)   {pr(PROTO[p])}")
     print(f"{'':9s} solver   dV              {pr([r[w][:, 2].mean() for w in W])}")
     for k in range(4): print(f"{'':9s} solver   E, n = {str(DIRS[k]):10s}{pr([r[w][r[w][:, 0] == k, 1].mean() for w in W])}")
