@@ -109,3 +109,6 @@ Created from STATUS 0, 11.13 to 11.15, the SL article, the case files, the gate 
 
 ### 2026-12-28
 The adapted droplet grew after 40 ms on every mesh (N = 60: 4.3e-5 m/s at 50 ms against 3.1e-7 on the uniform mesh). Cause and repair: the transfer in the outflow cells, [[concepts/sl-dynamic-amr]] ([STATUS 11.49 item 121](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md)). A read-out at 40 ms had missed it: read the end of the run and compare with the uniform mesh. With the repair, N = 60, 80, 104: L2 velocity error at 50 ms 3.8e-7, 5.8e-7, 8.5e-7 m/s against 3.1e-7, 2.5e-7, 2.6e-7 on the uniform mesh; shape and volume are equal. The rest lies in the air away from the droplet and is not the pressure tolerance ([STATUS 11.49 item 124](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md)). OPEN: its cause.
+
+### 2026-12-29
+Without an adapted mesh the gradient lines of the cells behind the inflow collapse to very small steps. `gradientLineStiffExact` removes the cost (N = 100 in 2D: 59 s instead of 1131 s) with the same errors ([STATUS 11.49 item 135](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md)).

@@ -16574,6 +16574,27 @@ it stops improving; 9000 CPUh on Lichtenberg available.
        PASS if all of these hold: (a) mean over the steps of the window of `l2MagUPrime`, of `zeroSetRadialL2` and of the absolute `phaseVolumeRelError` each within 2 % of the reference; (b) the count of cells without a point, summed over all searches after 40 ms, within 1 %; (c) the steps of all lines, summed over all searches after 40 ms, at least 5 times fewer.
        PREDICTION: at least 10 times fewer steps, and the three errors within 0.1 %. FALSIFIED as a remedy if lines reach the length limit (count "beyond the layers" above 0) or if one limit fails; then the ladder continues with `gradientLine`.
        ON A PASS all candidates run the translating arm at N = 142 and 200 with this locator, so that they differ in nothing else. The runs at N = 100 with `gradientLine` stay as the control. The line length does not change, no early stop is added, no default changes.
+     - RESULT OF THE LOCATOR TEST (MEASURED, FE host, 4 ranks, 1069 steps, both COMPLETED; window: the full 50 ms): PASS, prediction met.
+       | OM1, translating, N = 100 | `gradientLine` | `gradientLineStiffExact` |
+       |---|---|---|
+       | mean L2 velocity error, m/s | 9.534e-8 | 9.534e-8 |
+       | mean shape error `zeroSetRadialL2`, m | 9.340e-7 | 9.340e-7 |
+       | mean relative volume error | 6.438e-5 | 6.438e-5 |
+       | cells without a point after 40 ms, sum over the searches | 1683800 | 1683800 |
+       | steps of all lines after 40 ms, sum over the searches | 1.02e10 | 1.77e8 (58 times fewer) |
+       | wall clock of the solver, s | 1131 | 59 (19 times faster) |
+
+       The three errors agree in 4 digits. No line reaches the length limit. 100 steps cost 5 to 8 s during the whole run. LIMIT: one run each, on different cores.
+     - CONSEQUENCE: N = 142 and 200 of the translating arm run with `gradientLineStiffExact` for all four OM1 candidates (studies `methodGate2D_<candidate>_translatingStiffN<N>`, derived by `workflow/scripts/gate_arm_variant.py` from the rendered arm; one token and the rung differ). The four runs at N = 200 with `gradientLine` were stopped after 352 to 547 of about 3025 steps; they are incomplete and give no result. The seam arm stays with `gradientLine`, the control at N = 100.
+   - SCHEME OR FLUX CORRECTION (MEASURED, translating, N = 100, `gradientLine`, 1069 steps, mean over the full 50 ms; one rung, NO verdict):
+     | candidate | L2 velocity error, m/s | against OM1 | largest velocity error, m/s |
+     |---|---|---|---|
+     | OM1 | 9.53e-8 | 1.00 | 1.76e-6 |
+     | OM1K0 | 1.01e-7 | 1.06 | 1.94e-6 |
+     | OM1K0LU | 2.83e-7 | 2.97 | 6.55e-6 |
+     | OM1K0PLU | 3.31e-7 | 3.48 | 9.05e-6 |
+
+     The scheme causes the larger error; without the flux correction it rises by 6 %. The prediction for OM1K0PLU (1.0 to 1.15 times OM1, and below OM1K0LU) is not met on this rung.
 
 136. **`phaseLinearUpwind`: linearUpwind with one velocity gradient per phase. BUILT; exact test PASSED; droplet and bubble runs PRE-REGISTERED** (2026-12-28; supervisor: "build the two-gradient scheme now, use FE machine to test it"; the candidate of item 134).
    - THE SCHEME (`src/leiaLevelSet/schemes/phaseLinearUpwind`, in `libleiaCore`, selected only by `div(rhoPhi,U) Gauss phaseLinearUpwind gradU alphaf`): U_f = U_C + (x_f - x_C) & (m_f G_1 + (1 - m_f) G_2), m_f = alpha_f rho_1 / (alpha_f rho_1 + (1 - alpha_f) rho_2). G_k is the least-squares gradient over the face neighbours that hold mostly phase k, with the value of the upwind cell C as the anchor. In a direction without a neighbour of phase k, G_k is zero. If all face neighbours hold mostly the same phase, the scheme is linearUpwind. The implicit part is upwind.
