@@ -1,6 +1,6 @@
 # Deformation flow, diagnosis: read-outs written before the runs
 
-Prototype `deform_proto.cpp` (exact velocity, uniform cubes, quadratic initial level set, 523 / 1046 / 2092 steps for N = 32 / 64 / 128, no solver). Metrics: L1 of the volume fraction, volume, mean and rms interface displacement. No L_inf.
+Prototype `deform_proto.cpp` (exact velocity, uniform cubes, quadratic initial level set, 523 / 1046 / 2053 steps for N = 32 / 64 / 128, no solver). Metrics: L1 of the volume fraction, volume, mean and rms interface displacement. No L_inf.
 
 ## What the stored runs of 2026-12-01 already show (MEASURED, `data/history/`, read before this page)
 
@@ -19,3 +19,13 @@ Prototype `deform_proto.cpp` (exact velocity, uniform cubes, quadratic initial l
   FALSIFIER of "only resolution helps": one candidate passes. CONFIRMATION of it: `lag5` stays above 0.7 on both meshes, because then the values at the cell centres do not hold the sheet.
 - S1 STABILITY. Symbol of each candidate, all directions, Courant number up to 0.5 for each component: largest |G| at most 1 + 1e-9. A candidate that amplifies is not proposed, also if it passes at T/2.
 - V1 VOLUME. HYPOTHESIS: the volume error at T is first order because the volume of liquid in parts of the sheet thinner than c cells falls only linearly with h. READ-OUT: volume of the exact phase at T/2 in parts thinner than d (opening of the 512^3 phase by balls). SUPPORTED if this volume grows like d^p with p between 0.7 and 1.5 for d = 2 to 4 cells of the meshes N = 64 to 256. FALSIFIED outside of it.
+
+## Correction of the control (written after the first control run, before any other arm)
+
+C1 with equal steps of t: T/2 holds (1.330 against 1.322), T FAILS (0.108 against 0.153). The solver keeps the Courant number, so its steps are equal in the pseudo-time; equal steps of t give small Courant numbers near T/2, where the sheet is thinnest, and less damping. This was a wrong setup of the prototype. With the law of the solver (523, 1046, 2053 steps) C1 holds on three meshes:
+
+| N | T/2 shape, prototype / solver | T shape | T volume |
+|---|---|---|---|
+| 32 | 3.504 / 3.498 | 0.369 / 0.379 | -0.0820 / -0.0842 |
+| 64 | 1.321 / 1.322 | 0.149 / 0.153 | -0.0338 / -0.0343 |
+| 128 | 0.3521 / 0.3524 | 0.0572 / 0.0581 | -0.0188 / -0.0190 |

@@ -1,7 +1,7 @@
 // Diagnosis of the reversed 3D deformation flow: representation error against transport error (see PREREGISTRATION.md).
 //   g++ -Ofast -march=native -fopenmp deform_proto.cpp -o dp
 //   ./dp truth DIR            exact volume fractions at T/2 on N = 32..256 from a 512^3 planar cut -> DIR/alphaT_<N>.f64, DIR/fine512.u8
-//   ./dp run DIR N steps ARM [Wsave]   transport with the exact velocity; ARM = lsq | w4 | iso | tensor | cubic | lag5 | exact
+//   [LAW=time] ./dp run DIR N steps ARM [save]   transport with the exact velocity; ARM = lsq | w4 | iso | tensor | cubic | lag5 | exact
 // No solver. Uniform cubes, analytic velocity, departure point of the prototype sl_proto_amr.py. Phase indicator = the one of the
 // solver: plane = least squares over the cell and its 6 face neighbours, cut of the cube, cells with a sign change over a face.
 #include <cstdio>
@@ -82,7 +82,9 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
    for(int l=0;l<3;++l){V[l][c]=v[l];C[l][c]=cc[l];}}
  Vd a0=indicator(M,p);double vol0=sum(a0);
  Vd co[9];Vd th[10];if(arm=="cubic"){for(auto&v:co)v.resize(n3);for(auto&v:th)v.resize(n3);}
- auto S_of=[&](int n){return T/pi*sin(pi*n/steps);};
+ // time-step law: the solver keeps the Courant number, i.e. equal steps of the pseudo-time (default); LAW=time: equal steps of t
+ const bool eqTime=getenv("LAW")&&string(getenv("LAW"))=="time";
+ auto S_of=[&](int n){return eqTime?T/pi*sin(pi*n/steps):T/pi*(1-fabs(1-2.*n/steps));};
  auto report=[&](const char*tag,double s){Vd e=exactField(N,s),ai=indicator(M,p),ae=indicator(M,e),aa=indicator(M,p,false),ea=indicator(M,e,false);double v3=h*h*h/V0;double vn=sum(ai),ve=sum(ae);
    // displacement of the interface: |psi - psi_e| / |grad psi_e| over the cells next to the exact interface, L1 and L2, in h
    double d1=0,d2=0;long nI=0;
