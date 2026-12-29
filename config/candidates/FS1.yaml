@@ -17,6 +17,7 @@ description: "final setup: closestPointTrace + fluxBalance + fullVector, Hessian
 tokens:
   PROFILE: quadraticEllipsoid
   VELOCITY_EXTENSION: closestPointTrace
+  VE_TRACE_LOCATOR: interfaceCellQuadric   # the default until 2026-12-29, pinned (STATUS 11.49 item 146)
   VE_TRACE_SAMPLER: fluxBalance
   VE_TRACE_PROJECTION: fullVector
   GEOMETRY_FIT: cubicLatticeHessianConvex

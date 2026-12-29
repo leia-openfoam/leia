@@ -30,6 +30,7 @@ axes_override:
   VE_TRACE_SAMPLER:
   - 'fluxBalance'
   VELOCITY_EXTENSION:
+  VE_TRACE_LOCATOR: ['interfaceCellQuadric']  # the default until 2026-12-29, pinned (STATUS 11.49 item 146)
   - 'closestPointTrace'
   PROFILE:
   - 'quadraticEllipsoid'

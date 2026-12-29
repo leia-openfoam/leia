@@ -89,6 +89,7 @@ axes_override:
   - explicit
   DYNAMIC_MESH:
   - blastAMR
+  SL_REFINEMENT_BAND: ['interface']  # the default until 2026-12-29, pinned (STATUS 11.49 item 146)
   SL_MESH_TRANSFER:
   - quadraticFit
   PURGE_WRITE:

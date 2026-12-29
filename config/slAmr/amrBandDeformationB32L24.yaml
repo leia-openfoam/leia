@@ -104,6 +104,7 @@ axes_override:
   SOURCE_SCHEME: [explicit]
   END_REFERENCE: [characteristic]
   DYNAMIC_MESH: [blastAMR]
+  SL_REFINEMENT_BAND: ['interface']  # the default until 2026-12-29, pinned (STATUS 11.49 item 146)
   SL_MESH_TRANSFER: [quadraticFit]
   SL_REFINEMENT_BAND_LAYERS: ['24']
   PURGE_WRITE: ['2']

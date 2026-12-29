@@ -28,7 +28,7 @@ tokens:
   PROFILE: quadraticEllipsoid
   SL_FOOT_INTEGRATOR: taylorCellGradient
   VELOCITY_EXTENSION: movingClosestPointTrace
-  VE_TRACE_LOCATOR: gradientLine
+  VE_TRACE_LOCATOR: gradientLineStiffExact   # gradientLine until 2026-12-29 (item 146); the gate of item 135 ran with gradientLine, N = 142 and 200 translating with this one
   VE_TRACE_LAYERS: 1000
   VE_TRACE_SAMPLER: forceConjugate
   VE_TRACE_PROJECTION: fullVector

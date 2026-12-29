@@ -404,8 +404,10 @@ AMR_ADAPT_INTERVAL 1;   // constant/dynamicMeshDict.blastAMRgraded: time steps b
                         // band holds one layer for the travel of the interface between
                         // two adaptations, so the largest safe value is floor(1/CFL).
                         // Measured: config/slAmr/amrGradedIntervalB32.yaml.
-SL_REFINEMENT_BAND interface; // levelSet.semiLagrangian.refinementBand, read on a dynamic
-                        // mesh only: interface (default, the band of 6 finest layers around
+SL_REFINEMENT_BAND interfaceStencilAndWallsTravel; // levelSet.semiLagrangian.refinementBand, read on a dynamic
+                        // mesh only. THE ONE METHOD since 2026-12-29 (supervisor; STATUS 11.49 items 142, 146);
+                        // it needs DYNAMIC_MESH blastAMRgraded. The older studies pin their band.
+                        // interface (the default until then, the band of 6 finest layers around
                         // the interface, as before 2026-12-01) | interfaceAndWalls (in
                         // addition 2 finest layers at the domain boundary, so that no 2:1
                         // transition touches a wall; needed by cubicLatticeWallTensor on a
@@ -1438,7 +1440,9 @@ PRESSURE_FACE_COEFFICIENT interpolatedCellCoefficient;
 // CURVATURE_TRACE (item 117): none | tangentialFit. The sampler forceConjugate needs tangentialFit: the force and
 // the interface velocity then use the same fit along the interface. Read by cellFootPointEvaluatedFace only.
 CURVATURE_TRACE       none;
-VE_TRACE_LOCATOR      interfaceCellQuadric;
+// gradientLineStiffExact (items 137, 139, 145): THE ONE METHOD since 2026-12-29 (supervisor, item 146). The line of grad(psi)
+// of the quadratic of a cell in closed form; interfaceCellQuadric was the default until then.
+VE_TRACE_LOCATOR      gradientLineStiffExact;
 VE_TRACE_LAYERS       1000;
 VE_TRACE_SAMPLER      cellPoint;
 VE_TRACE_PROJECTION   normalSpeed;

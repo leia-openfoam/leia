@@ -37,6 +37,33 @@ OpenFOAM-v2606 (v2512 until 2026-09-28). Collocated cell-centred finite volume, 
 
 ---
 
+## 0. The one method of the pre-print (since 2026-12-29)
+
+One set of settings runs every case of the pre-print: kinematic flows, the droplet at rest, the translating droplet, the
+oscillating droplet and the rising bubble. The supervisor decided it: "we don't change algorithms or settings between
+cases". The executable form is `config/candidates/OM1.yaml` and the studies `config/slAmr/om*.yaml`, which
+`workflow/scripts/make_one_method_configs.py` writes. The sections below describe the operators; where a row of section 8.1
+gives another value, this table is the value of the one method.
+
+| token | value | layer | what decided it (STATUS 11.49) |
+|---|---|---|---|
+| `VE_TRACE_LOCATOR` | `gradientLineStiffExact` | **default** | items 139, 145, 146: errors of `gradientLine`, bubble $N$ = 64 in 1131 s against 6305 s; the same result on 1, 4 and 8 ranks to 1e-12 |
+| `SL_REFINEMENT_BAND` | `interfaceStencilAndWallsTravel`, 5 guard layers | **default** | item 142: translating droplet 21, 27, 32 % less wall clock at $N_f$ = 60, 80, 104, mean velocity error within 0.6 %; deformation errors within 0.05 % |
+| `VELOCITY_EXTENSION` | `movingClosestPointTrace` | study | items 121, 135 |
+| `VE_TRACE_SAMPLER`, `CURVATURE_TRACE` | `forceConjugate`, `tangentialFit` | study | the force and the interface velocity use one fit; item 141 measures the arm without it |
+| `CURVATURE_EXTENSION`, `GEOMETRY_FIT` | `cellFootPointEvaluatedFace`, `cubicLatticeHessianConvex` | study | items 78 to 87 |
+| `SL_RECONSTRUCTION`, `SL_FOOT_INTEGRATOR` | `cubicLatticeWallTensorInteriorStart`, `taylorCellGradient` | study | item 135 |
+| `SL_MESH_TRANSFER` | `quadraticFitInteriorExtended` | study | item 121 |
+| `PRESSURE_FACE_COEFFICIENT`, `ADDED_MASS_MOMENTUM` | `meanDensity`, `true` | study, default | items 78 to 87 |
+| `MOMENTUM_DIV_SCHEME`, `MOMENTUM_DDT_SCHEME` | `upwind`, `backward` with the flux correction | default | supervisor 2026-12-29. `linearUpwind` lowers the damping of the droplet and stays an outlook (items 134 to 140) |
+| `TIME_STEP_RULE`, `N_OUTER_CORRECTORS` | `smallestLimit`, `2` | study | items 98, 115 |
+
+OPEN: the confirmation runs of item 146 (pre-registered). If a limit fails, the setting that causes it leaves this table.
+The two new defaults act only where a case selects a closest-point trace, or a dynamic mesh with `blastAMRgraded`. Every
+study that inherited the old values pins them.
+
+---
+
 ## 1. Continuous problem
 
 One-field incompressible two-phase flow, phase indicator $\alpha\in[0,1]$:
