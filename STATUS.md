@@ -16595,6 +16595,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | OM1K0PLU | 3.31e-7 | 3.48 | 9.05e-6 |
 
      The scheme causes the larger error; without the flux correction it rises by 6 %. The prediction for OM1K0PLU (1.0 to 1.15 times OM1, and below OM1K0LU) is not met on this rung.
+   - VERDICT OF THE 2D GATE (MEASURED, 2026-12-29, FE host, 4 ranks, N = 100, 142, 200, all droplet cases COMPLETED): **OM1K0, OM1K0LU and OM1K0PLU FAIL against OM1.** By the decision rule this gate starts no 3D run. No default changes.
+     | N = 200 | limit | OM1 | OM1K0 | OM1K0LU | OM1K0PLU |
+     |---|---|---|---|---|---|
+     | translating, L2 velocity error at 50 ms, m/s (against OM1) | 1.10 | 4.66e-8 | 4.40e-8 (0.94) | 1.22e-7 (**2.62**) | 1.93e-7 (**4.14**) |
+     | the same, mean over 50 ms, m/s (against OM1) | none | 4.24e-8 | 3.97e-8 (0.94) | 9.71e-8 (2.29) | 1.09e-7 (2.58) |
+     | translating, mean velocity error at 50 ms, m/s (against OM1) | 1.10 | 1.87e-8 | 1.53e-8 (0.82) | 4.08e-8 (**2.18**) | 5.17e-8 (**2.77**) |
+     | oscillating, decay rate, 1/s (Lamb 4.00) | | 5.21 | 5.01 | 4.27 | 4.24 |
+     | its error against OM1 | 0.8; 0.5; 0.5 | 1 | **0.83** | 0.22 | 0.20 |
+     | oscillating, volume error at 100 ms (against OM1) | 1.10 | 7.43e-4 | 5.24e-4 (0.71) | 8.39e-4 (**1.13**) | 4.92e-4 (0.66) |
+     | at rest, L2 velocity error at 100 ms, m/s | 1e-8 | 9.4e-13 | 8.4e-13 | 8.4e-13 | 8.6e-13 |
+
+     Orders over the three rungs (least squares), and the decay rate per rung:
+     | | OM1 | OM1K0 | OM1K0LU | OM1K0PLU |
+     |---|---|---|---|---|
+     | translating, L2 velocity error, N = 100, 142, 200, m/s | 1.22e-7, 1.02e-7, 4.66e-8 | 1.31e-7, 1.04e-7, 4.40e-8 | 4.22e-7, 1.92e-7, 1.22e-7 | 6.06e-7, 2.10e-7, 1.93e-7 |
+     | order | 1.39 | 1.57 | 1.79 | 1.65 |
+     | decay rate, 1/s | 6.66, 5.70, 5.21 | 5.38, 5.14, 5.01 | 4.27, 4.16, 4.27 | 3.89, 4.05, 4.24 |
+     | shape error at rest and translating, order | 2.10 | 2.10 | 2.10 | 2.10 |
+     | curvature error at rest and translating, order | 1.06 | 1.06 | 1.06 | 1.06 |
+
+     Shape, gradient and curvature errors of the droplet at rest and of the translating droplet agree within 0.1 % for all four at N = 200. Largest velocity over time: `methodGate2D_OM1family_maxVelocity.png`; no run grows. All rows, also the metrics that fail only by their order: `methodGate2D_OM1family_vsOM1.csv` (both in the gcls article data).
+     - OM1K0 fails L4 (0.83, limit 0.8) and two orders of L2: the travelled fraction (-4.35 against -0.99; the errors are 1e-8 to 1e-6) and the volume error at T/2 (-0.62 against 0.36; its error is below that of OM1 on every rung). Its gain in the decay rate falls with the mesh: error 0.52, 0.67, 0.83 times OM1 (predicted 0.45, 0.58, 0.65).
+     - OM1K0LU and OM1K0PLU remove about 80 % of the excess of the decay rate at N = 200 and pass L4. They fail L2 for the translating droplet by a factor of 2 to 4. The scheme causes this, not the missing flux correction (OM1K0: 0.94).
+     - `phaseLinearUpwind` is not better than `linearUpwind` in 2D: its L2 for the translating droplet is larger at N = 100, 142 and 200. The pre-registered falsification of OM1K0PLU as an improvement of OM1K0LU is met.
+     - Predictions met: decay rates of OM1; OM1K0LU within 0.6 1/s of Lamb on the two fine rungs; OM1K0PLU below OM1K0LU by 0.39 at N = 100 and by 0.03 at N = 200; OM1K0 translating at N = 142 and 200 (1.02 and 0.94; 1.07 at N = 100, predicted at most 1.06). Not met: decay rate of OM1K0; OM1K0PLU translating (1.0 to 1.15 predicted).
+     - SEAM L5: FAIL for all four, also for the reference, in the translating arm (serial against 4 ranks, tolerance 1e-5 of the largest value). The largest differences are 6e-4 for the L2 and 4e-3 for the mean velocity error. In absolute numbers they are at most 3e-10 m/s, the same as for `baseline` (2e-10 m/s), which passes because its velocity error is 1e4 times larger. The other seven columns agree within 5.2e-7. So L5 does not separate the candidates. The seam limit has no floor for the velocity; a floor is a decision for a new pre-registration.
+     - KINEMATIC ARMS VOID for the four OM1 candidates (`exact1D`, `shear`, `seamNp1`, `seamNp8`): the kinematic cases take `VELOCITY_EXTENSION movingClosestPointTrace` but do not render the four `VE_TRACE_*` tokens. They ran the trace with its defaults (`interfaceCellQuadric`, `cellPoint`, `normalSpeed`), which is not the one method. That configuration destroys the vortex: shape error 0.50, 0.75, 0.96 at N = 68, 96, 136 (`baseline` 5.2e-3, 1.6e-3, 5.5e-4). The one method has NO valid kinematic result in this gate. The smoke did not show it, because it ran only to t = 0.1. The folders have the suffix `_VOID_traceNotRendered_2026-12-29`.
+     - FALLBACK: 2 to 8 support cells have no interface point in 3 to 8 % of the evaluations of the moving droplets, in all four candidates alike; at rest there are none. The cause is OPEN.
+     - COST: about 60 CPUh for all runs of this item up to here. `baseline` still runs on two rungs; it is shown and decides nothing.
 
 136. **`phaseLinearUpwind`: linearUpwind with one velocity gradient per phase. BUILT; exact test PASSED; droplet and bubble runs PRE-REGISTERED** (2026-12-28; supervisor: "build the two-gradient scheme now, use FE machine to test it"; the candidate of item 134).
    - THE SCHEME (`src/leiaLevelSet/schemes/phaseLinearUpwind`, in `libleiaCore`, selected only by `div(rhoPhi,U) Gauss phaseLinearUpwind gradU alphaf`): U_f = U_C + (x_f - x_C) & (m_f G_1 + (1 - m_f) G_2), m_f = alpha_f rho_1 / (alpha_f rho_1 + (1 - alpha_f) rho_2). G_k is the least-squares gradient over the face neighbours that hold mostly phase k, with the value of the upwind cell C as the anchor. In a direction without a neighbour of phase k, G_k is zero. If all face neighbours hold mostly the same phase, the scheme is linearUpwind. The implicit part is upwind.

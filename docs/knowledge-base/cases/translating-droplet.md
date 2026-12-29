@@ -112,3 +112,5 @@ The adapted droplet grew after 40 ms on every mesh (N = 60: 4.3e-5 m/s at 50 ms 
 
 ### 2026-12-29
 Without an adapted mesh the gradient lines of the cells behind the inflow collapse to very small steps. `gradientLineStiffExact` removes the cost (N = 100 in 2D: 59 s instead of 1131 s) with the same errors ([STATUS 11.49 item 135](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md)).
+
+The 2D gate (N = 100, 142, 200) gives `linearUpwind` 2.6 times and `phaseLinearUpwind` 4.1 times the L2 velocity error of upwind with the flux correction at N = 200. Upwind without the correction gives 0.94 times ([STATUS 11.49 item 135](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md)).
