@@ -97,3 +97,9 @@ RESULT of the non-retraced path, N = 32, 64, 128 (shape error at T over V0; `fra
 - DEVIATION FROM THE PLAN: the droplet and bubble runs of TB (`dfm*TB.yaml`) are NOT made, because the step is rejected. The runs of T are made as registered.
 - N = 256, retraced: `tensor` 0.60 and `w4` 0.84 of `lsq` at T/2 (predicted 0.55-0.75 and 0.75-0.85, PASS); `lag5` 0.251 (predicted at most 0.25, MISSED by a hair); `cubic+bf` at N = 128 0.49 (predicted at most 0.45, MISSED).
 - Same deviation for `dfmShear`: only the plain step runs. `lag5` on the non-retraced path: 1.17, 0.92, 0.51 at N = 32, 64, 128 (orders 0.35, 0.84): it goes to zero with the mesh, which supports the setup of the test.
+
+## Frame A of Bothe and Maric (written before the run)
+
+FRAME=rot: one full rotation about the axis (0.5, 0.5, z), theta = 2 pi t/T, on top of the flow, unit cube, as in arXiv:2611.30464, section 7 (Table 6 has plicRDF and isoAlpha). Equal steps of t (LAW=time), 1046, 2092, 4184, 8212 steps. Initial field: the quadratic sphere field.
+- CONTROL: FLOW=0 (rotation only), `lsq`: order at least 1.8 between N = 64 and 128. Otherwise the test is void.
+- PREDICTION: `lsq` is worse than plicRDF (1.053e-2, 5.326e-3, 1.917e-3, 2.239e-4 absolute) by more than 2 at N = 64 and 128, `tensor` 0.6 to 0.85 of `lsq` there, `tensor+bf` not below `tensor`. FALSIFIED if `lsq` is within 1.5 of plicRDF on both: the level set then has no additional weakness on a path that is not retraced.

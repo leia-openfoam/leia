@@ -2,6 +2,7 @@
 //   g++ -Ofast -march=native -fopenmp deform_proto.cpp -o dp
 //   ./dp truth DIR            exact volume fractions at T/2 on N = 32..256 from a 512^3 planar cut -> DIR/alphaT_<N>.f64, DIR/fine512.u8
 //   [LAW=time] ./dp run DIR N steps ARM [save]   transport with the exact velocity; ARM = lsq | mix | w4 | iso | tensor | cubic | lag5 | exact, each also with the suffix +bf (back and forth)
+//   FRAME=rot (with LAW=time): one rotation about the vertical axis on top, frame A of arXiv:2611.30464; FLOW=0: rotation only
 //   FRAME=1: translation of one box length along (1,1,1) on top, periodic, not retraced
 //   START=half: start at T/2 from the exact field
 // No solver. Uniform cubes, analytic velocity, departure point of the prototype sl_proto_amr.py. Phase indicator = the one of the
@@ -76,7 +77,7 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
   printf("exact phase volume from the 512^3 cut / V0 = %.6f\n",tot*h*h*h/V0);save(dir+"/fine512.u8",&fine[0],fine.size());
   for(int N:{256,128,64,32}){int r=S/N;Vd a((size_t)N*N*N,0);for(int k=0;k<S;++k)for(int j=0;j<S;++j)for(int i=0;i<S;++i)a[(((size_t)k/r)*N+j/r)*N+i/r]+=fine[((size_t)k*S+j)*S+i]/255./(r*r*r);save(dir+"/alphaT_"+to_string(N)+".f64",&a[0],8*a.size());}
   return 0;}
- const int N=atoi(argv[3]),steps=atoi(argv[4]);string arm=argv[5];const string label=arm+(getenv("START")?"-half":"")+(getenv("FRAME")?"-frame":"")+(SINE?"-sin":"");const bool bf=arm.size()>3&&arm.substr(arm.size()-3)=="+bf";if(bf)arm=arm.substr(0,arm.size()-3);Mesh M{N};size_t n3=(size_t)N*N*N;double h=1./N;
+ const int N=atoi(argv[3]),steps=atoi(argv[4]);string arm=argv[5];const string label=arm+(getenv("START")?"-half":"")+(getenv("FRAME")?(string(getenv("FRAME"))=="rot"?"-rot":"-frame"):"")+(getenv("FLOW")?"-rigid":"")+(SINE?"-sin":"");const bool bf=arm.size()>3&&arm.substr(arm.size()-3)=="+bf";if(bf)arm=arm.substr(0,arm.size()-3);Mesh M{N};size_t n3=(size_t)N*N*N;double h=1./N;
  Vd aT(n3);bool haveT=load(dir+"/alphaT_"+to_string(N)+".f64",aT);
  if(arm=="mix")NB=16;
  if(arm=="w4")buildFit(1,.25,1./9);else if(arm=="iso")buildFit(1,.25,1./16);else buildFit(1,.5,1./3);
@@ -102,7 +103,7 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
  if(arm=="exact"){p=exactField(N,T/pi);report("T/2",T/pi);return 0;}
  const int w=(arm=="lag5"||arm=="cubic")?2:1;const int W=N+2*w;Vd P((size_t)W*W*W);
  double tm=omp_get_wtime();
- const bool frame=getenv("FRAME")!=nullptr; double z1=0,z0=0;   // positions of the frame at the new and the old level of the step (same in x, y, z)
+ const bool rot=getenv("FRAME")&&string(getenv("FRAME"))=="rot", frame=getenv("FRAME")!=nullptr&&!rot; const double flow=getenv("FLOW")?atof(getenv("FLOW")):1; Vd RD[3]; if(rot)for(auto&r:RD)r.resize(n3); double z1=0,z0=0;   // positions of the frame at the new and the old level of the step (same in x, y, z)
  auto interp=[&](Vd&p,Vd&q,double ds){   // q(x) = fit of p at the departure point of the pseudo-time step ds
   auto pad=[&](const Vd&f,Vd&g){
    #pragma omp parallel for
@@ -118,8 +119,19 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
     double v[3]={2*q[i]*g[j]*g[k],-g[i]*q[j]*g[k],-g[i]*g[j]*q[k]};
     double J[3][3]={{2*dq[i]*g[j]*g[k],2*q[i]*dg[j]*g[k],2*q[i]*g[j]*dg[k]},{-dg[i]*q[j]*g[k],-g[i]*dq[j]*g[k],-g[i]*q[j]*dg[k]},{-dg[i]*g[j]*q[k],-g[i]*dg[j]*q[k],-g[i]*g[j]*dq[k]}};
     for(int l=0;l<3;++l){V[l][c]=v[l];C[l][c]=J[l][0]*v[0]+J[l][1]*v[1]+J[l][2]*v[2];}}}
-  else pad(p,P);long o[27];for(int m=0;m<27;++m)o[m]=((long)OF[m][2]*W+OF[m][1])*W+OF[m][0];
-  auto foot=[&](size_t c,double*z){for(int a=0;a<3;++a)z[a]=(-ds*V[a][c]+.5*ds*ds*C[a][c]-(z1-z0))/h;};
+  else pad(p,P);
+  if(rot){ // frame A of arXiv:2611.30464: rotation by z1 (new level) and z0 (old level) about (0.5,0.5); displacement of the departure point in cells
+   Vd qz(N),dqz(N),gz(N),dgz(N);for(int k=0;k<N;++k){double x=(k+.5)*h;qz[k]=sin(pi*x)*sin(pi*x);dqz[k]=pi*sin(2*pi*x);gz[k]=sin(2*pi*x);dgz[k]=2*pi*cos(2*pi*x);}
+   const double c1=cos(z1),s1=sin(z1),c_0=cos(z0),s0=sin(z0);
+   #pragma omp parallel for
+   for(int j=0;j<N;++j)for(int i=0;i<N;++i){const double X=(i+.5)*h-.5,Y=(j+.5)*h-.5,y0=c1*X+s1*Y,y1=-s1*X+c1*Y,a=y0+.5,b=y1+.5;
+    const double qa=sin(pi*a)*sin(pi*a),da=pi*sin(2*pi*a),ga=sin(2*pi*a),ea=2*pi*cos(2*pi*a),qb=sin(pi*b)*sin(pi*b),db=pi*sin(2*pi*b),gb=sin(2*pi*b),eb=2*pi*cos(2*pi*b);
+    for(int k=0;k<N;++k){const size_t c=M.id(i,j,k);const double v[3]={2*qa*gb*gz[k],-ga*qb*gz[k],-ga*gb*qz[k]};
+     const double J[3][3]={{2*da*gb*gz[k],2*qa*eb*gz[k],2*qa*gb*dgz[k]},{-ea*qb*gz[k],-ga*db*gz[k],-ga*qb*dgz[k]},{-ea*gb*qz[k],-ga*eb*qz[k],-ga*gb*dqz[k]}};
+     double d[3];const double e=flow*ds;for(int l=0;l<3;++l)d[l]=-e*v[l]+.5*e*e*(J[l][0]*v[0]+J[l][1]*v[1]+J[l][2]*v[2]);
+     const double p0=y0+d[0],p1=y1+d[1];RD[0][c]=(c_0*p0-s0*p1-X)/h;RD[1][c]=(s0*p0+c_0*p1-Y)/h;RD[2][c]=d[2]/h;}}}
+  long o[27];for(int m=0;m<27;++m)o[m]=((long)OF[m][2]*W+OF[m][1])*W+OF[m][0];
+  auto foot=[&](size_t c,double*z){if(rot){for(int a=0;a<3;++a)z[a]=RD[a][c];return;}for(int a=0;a<3;++a)z[a]=(-ds*V[a][c]+.5*ds*ds*C[a][c]-(z1-z0))/h;};
   if(arm=="cubic"){ // pass 1: Hessian of the present fit; pass 2: third derivatives = least-squares slopes of the Hessian over the 26 neighbours, symmetrised; pass 3: refit of the data minus the cubic
    #pragma omp parallel for
    for(int k=0;k<N;++k)for(int j=0;j<N;++j)for(int i=0;i<N;++i){size_t c=M.id(i,j,k);const double*u=&P[((size_t)(k+w)*W+j+w)*W+i+w];double d[27];for(int m=0;m<27;++m)d[m]=u[o[m]]-u[0];for(int a=3;a<9;++a){double t=0;for(int m=0;m<27;++m)t+=A9[a][m]*d[m];co[a][c]=t;}}
@@ -143,12 +155,12 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
  const bool startHalf=getenv("START")&&string(getenv("START"))=="half"; // start at T/2 from the exact field
  if(startHalf)p=exactField(N,T/pi);
  Vd f1,f2;if(bf){f1.resize(n3);f2.resize(n3);}
- for(int n=startHalf?steps/2+1:1;n<=steps;++n){double ds=S_of(n)-S_of(n-1);const double a=frame?double(n-1)/steps:0,b=frame?double(n)/steps:0;z0=a;z1=b;
+ for(int n=startHalf?steps/2+1:1;n<=steps;++n){double ds=S_of(n)-S_of(n-1);const double a=frame?double(n-1)/steps:rot?2*pi*(n-1)/steps:0,b=frame?double(n)/steps:rot?2*pi*n/steps:0;z0=a;z1=b;
   if(bf){interp(p,f1,ds);z1=a;z0=b;interp(f1,f2,-ds);z1=b;z0=a;
    #pragma omp parallel for
    for(size_t c=0;c<n3;++c)f1[c]=p[c]+.5*(p[c]-f2[c]);
    interp(f1,q,ds);}
   else interp(p,q,ds);
   p.swap(q);
-  if(n==steps/2&&!frame)report("T/2",T/pi);if(n==steps)report("T  ",0);}
+  if(n==steps/2&&!frame&&!rot)report("T/2",T/pi);if(n==steps)report("T  ",0);}
  printf("time %.1f s on %d threads\n",omp_get_wtime()-tm,omp_get_max_threads());}
