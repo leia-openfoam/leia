@@ -16597,6 +16597,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - NEXT, PRE-REGISTERED: `kzOsc05AmrN104PhaseLU`, the third mesh of the 5 % oscillation (prediction 5.05 to 5.30 1/s; against the candidate: farther than 0.3 1/s from 5.24).
      RESULT N = 104: 5.24 1/s (prediction met). The rate rises with the mesh (4.42, 4.91, 5.24), so this agreement is NOT evidence of convergence: linearUpwind passes the exact value (5.27 at N = 104, 5.39 at N = 136).
    - NEXT, PRE-REGISTERED: `kzOsc05AmrN136PhaseLU` (prediction 5.35 to 5.45 1/s, a crossing; convergence would be within 0.05 1/s of 5.24).
+     RESULT N = 136 (MEASURED, FE host, 16 ranks, 1824 steps, COMPLETE): 5.38 1/s over 6 peaks, 5.45 over the first 3. The prediction is met: the rate CROSSES the exact value and does not converge to it on these meshes. Volume error at most 3.3e-5.
+     The ladder N = 60, 80, 104, 136 without the correction of the flux, 1/s: phaseLinearUpwind 4.42, 4.91, 5.24, 5.38; linearUpwind 4.75, 5.02, 5.27, 5.39; upwind 5.44, 5.70, 5.84, 5.83.
+     READING: at N = 136 the two second-order schemes agree within 0.01 1/s and are 0.14 1/s (3 %) above 5.24; upwind is 0.59 1/s (11 %) above. The gradient per phase does not improve the decay rate against linearUpwind on any mesh. The changes of the rate per rung fall (0.49, 0.33, 0.14), so a limit above 5.24 is possible.
+     DERIVED from three rungs (80, 104, 136), an estimate only: about 5.5 1/s. The cause of an excess of the limit is OPEN.
 
 137. **The comments of the supervisor on version 4 of the pre-print are in the pre-print** (2026-12-28; 19 highlights, 17 with a text; annotated PDF of the supervisor).
    - TEXT. The verification starts with the static test. The abstract and the conclusions list the cases in the order of complexity with the positive findings, and the open questions are in the outlook.
