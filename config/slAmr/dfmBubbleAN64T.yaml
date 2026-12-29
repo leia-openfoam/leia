@@ -1,0 +1,44 @@
+# WRITTEN BY docs/sl-amr/deformation-diagnosis/make_configs.py (2026-12-29). Bubble A with the transport T (LSQ, T, TB: see that script).
+# LIMITS against the present method (fi* runs, valid as reference only if dfmOsc10AmrN60LSQ equals fiOsc10AmrN60 in every bit):
+#   at rest: L2 velocity at most 1e-8 m/s at 0.1 s and no growth from 50 to 100 ms; oscillating: |decay rate - Lamb| not larger by more
+#   than 5 %, volume error not above; translating: mean L2 velocity, shape and volume error not more than 5 % above; bubble A: no error of
+#   the table larger by more than 0.1 percentage points.
+# PREDICTION: at rest PASS; T changes the droplets little (displacements of at most a few cells of travel, resolved interface); TB removes the
+#   damping of grid-scale waves of psi, so its RISK is growth of the curvature error (translating droplet, bubble). One limit missed: FAIL.
+study_name: dfmBubbleAN64T
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  PHASE_INDICATOR: ['detrixheAslam']
+  CURVATURE_TRACE: ['tangentialFit']
+  N_CELLS: ['64']
+  # the time step of the pre-processor leiaSetTimeStep (supervisor, 2026-12-27; STATUS 11.49 item 115):
+  # min(capillary limit, 0.5 h/u), u the largest expected face velocity of the case, problem data (item 90)
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['0.76']
+  N_OUTER_CORRECTORS: ['2']
+  # the final setup (item 87)
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeTensorInterpolant']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr

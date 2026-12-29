@@ -57,3 +57,9 @@ DERIVED: the corrected step has |G_c| = |G| (3 - |G|^2)/2 <= 1 for every |G| < 2
 
 The arms with `+bf` hold the prediction at N = 32 and 64 (T/2 as without it, T at most 0.05 of `lsq`). N = 256 is used because it says whether the gain of a better phase survives on a mesh that resolves more of the sheet (`tensor` had 0.49, then 0.61).
 - PREDICTION at N = 128: `tensor+bf` T/2 0.60 to 0.65, `cubic+bf` at most 0.45, T at most 0.1. At N = 256: `tensor` T/2 0.55 to 0.75 of `lsq`; `w4` 0.75 to 0.85; `lag5` at most 0.25.
+
+`tensor+bf` at N = 128 (laptop): T/2 0.2127 (0.60 of `lsq`), T 7.0e-4 (0.012), volume error at T -1.6e-4. The limit of the second set is met on N = 64 and 128, so a solver class follows: `cubicLatticeTensorInterpolant`. The read-outs of the solver runs are in the headers of `config/slAmr/dfm*.yaml`, written by `make_configs.py`.
+
+V1 RESULT (`sheet_thickness.py`): the share of the liquid in parts thinner than 2 cells is 0.32 at N = 64 and 0.20 at N = 128; the local exponent is 0.70 (8/512 to 16/512) and 1.46 (16/512 to 32/512), together 1.08. SUPPORTED from 2 cells of N = 128 upward; below that the 512^3 phase does not resolve the thickness.
+
+V2 RESULT: `exactHalf` with `lag5` has 0.64 and 0.32 at T, more than the full run (0.40, 0.18). The limit "at least half" is met, but the test does not separate the lost liquid from the phase error of the way back, which nothing cancels in this run. It is NOT evidence for the hypothesis.

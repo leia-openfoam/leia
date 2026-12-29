@@ -87,3 +87,6 @@ T   lag5-half N=64 steps=1046 | against exact field: shape/Vref 3.2040e-01 shape
 time 1.4 s on 4 threads
 T   lsq-half N=64 steps=1046 | against exact field: shape/Vref 8.0257e-01 shape/V0 7.9468e-01 volErr/Vref -6.6789e-01 | volume/V0start: num 0.3321 exactField 1.0000 | displacement L1 2.913 L2 4.207 h
 time 0.9 s on 4 threads
+T/2 tensor+bf N=128 steps=2053 | against exact field: shape/Vref 2.1274e-01 shape/V0 1.9163e-01 volErr/Vref +1.4723e-01 | volume/V0start: num 1.0359 exactField 0.9030 | displacement L1 0.658 L2 1.250 h | against TRUE fractions, /V0: num 0.2336 exactField 0.1140 | anchored plane: num 0.2719 (vol 1.1267) exactField 0.0424 (vol 0.9896)
+T   tensor+bf N=128 steps=2053 | against exact field: shape/Vref 7.0211e-04 shape/V0 7.0037e-04 volErr/Vref -1.5716e-04 | volume/V0start: num 0.9998 exactField 1.0000 | displacement L1 0.008 L2 0.020 h
+time 67.8 s on 4 threads
