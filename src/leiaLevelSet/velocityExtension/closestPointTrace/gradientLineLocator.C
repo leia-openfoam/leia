@@ -321,68 +321,77 @@ Foam::label Foam::gradientLineLocator::walk(tracer& t) const
 void Foam::gradientLineLocator::locate(const volScalarField& psi)
 {
     prepare(psi);
-
-    const vectorField& C = mesh_.cellCentres();
     const label nC = mesh_.nCells();
+    points_.setSize(nC); points_ = Zero;
+    normals_.setSize(nC); normals_ = Zero;
+    inBand_.setSize(nC); inBand_ = false;
+    state_.setSize(nC); state_ = label(ON_WAY);
+    trace(psi, identity(nC));
+}
+
+
+void Foam::gradientLineLocator::finish
+(
+    const volScalarField& psi,
+    const tracer& t,
+    lineState st,
+    List<DynamicList<scalar>>& answers
+)
+{
+    const vectorField& C = mesh_.cellCentres();
+    allSteps_ += t.steps;
+    point x(Zero);
+    vector n(Zero);
+    if (st == FOUND)
+    {
+        // onto P = 0 of the cell that holds the point, along grad(P)
+        const label k = t.cell;
+        if (order_[k] < 2) { st = NO_FIT; }
+        vector d(t.x - C[k]), dir;
+        for (label it = 0; it < 4 && st == FOUND; ++it)
+        {
+            if (!slope(k, C[k] + d, dir)) { st = CRITICAL; break; }
+            d -= (psi[k] + (g_[k] & d) + 0.5*(d & (H_[k] & d)))*dir;
+        }
+        // the correction is the difference of two fits: far below a cell
+        if (st == FOUND && !(mag(C[k] + d - t.x) < size_[k])) { st = CRITICAL; }
+        if (st == FOUND && !slope(k, C[k] + d, dir)) { st = CRITICAL; }
+        if (st == FOUND) { x = C[k] + d; n = dir/mag(dir); }
+    }
+    if (st == FOUND)
+    {
+        meanSteps_ += t.steps; meanLength_ += t.length; maxLength_ = max(maxLength_, t.length);
+    }
+    DynamicList<scalar>& a = answers[t.proc];
+    a.append(t.origin); a.append(scalar(st));
+    for (direction i = 0; i < 3; ++i) { a.append(x[i]); }
+    for (direction i = 0; i < 3; ++i) { a.append(n[i]); }
+    ended(t, st, x);
+}
+
+
+void Foam::gradientLineLocator::trace
+(
+    const volScalarField& psi,
+    const labelUList& cells
+)
+{
+    const vectorField& C = mesh_.cellCentres();
     const label nProcs = UPstream::nProcs();
     const label me = UPstream::myProcNo();
     const polyBoundaryMesh& pbm = mesh_.boundaryMesh();
     const scalar hMin = gMin(size_);
     const scalar maxLength = layers_*hMin;
-
-    // processor patch of every neighbour rank
-    labelList patchOf(nProcs, -1);
-    forAll(pbm, p)
-    {
-        if (pbm[p].type() == processorPolyPatch::typeName)
-        {
-            patchOf[refCast<const processorPolyPatch>(pbm[p]).neighbProcNo()] = p;
-        }
-    }
-
-    points_.setSize(nC); points_ = Zero;
-    normals_.setSize(nC); normals_ = Zero;
-    inBand_.setSize(nC); inBand_ = false;
-    labelList state(nC, label(ON_WAY));
+    const labelList patchOf(patchOfRank());
 
     // what goes back to the rank of the cell: cell, state, point, normal
     List<DynamicList<scalar>> answers(nProcs);
-    scalar sumSteps = 0, sumLength = 0, maxLen = 0, allSteps = 0;
-    auto finish = [&](const tracer& t, lineState st)
-    {
-        allSteps += t.steps;
-        point x(Zero);
-        vector n(Zero);
-        if (st == FOUND)
-        {
-            // onto P = 0 of the cell that holds the point, along grad(P)
-            const label k = t.cell;
-            if (order_[k] < 2) { st = NO_FIT; }
-            vector d(t.x - C[k]), dir;
-            for (label it = 0; it < 4 && st == FOUND; ++it)
-            {
-                if (!slope(k, C[k] + d, dir)) { st = CRITICAL; break; }
-                d -= (psi[k] + (g_[k] & d) + 0.5*(d & (H_[k] & d)))*dir;
-            }
-            // the correction is the difference of two fits: far below a cell
-            if (st == FOUND && !(mag(C[k] + d - t.x) < size_[k])) { st = CRITICAL; }
-            if (st == FOUND && !slope(k, C[k] + d, dir)) { st = CRITICAL; }
-            if (st == FOUND) { x = C[k] + d; n = dir/mag(dir); }
-        }
-        if (st == FOUND)
-        {
-            sumSteps += t.steps; sumLength += t.length; maxLen = max(maxLen, t.length);
-        }
-        DynamicList<scalar>& a = answers[t.proc];
-        a.append(t.origin); a.append(scalar(st));
-        for (direction i = 0; i < 3; ++i) { a.append(x[i]); }
-        for (direction i = 0; i < 3; ++i) { a.append(n[i]); }
-    };
+    meanSteps_ = meanLength_ = maxLength_ = allSteps_ = 0;     // local sums until the end
 
     // the points of this rank, then rounds: move every point on this rank to
     // its end or to a processor face, and exchange those at a processor face
-    DynamicList<tracer> here(nC);
-    forAll(C, c)
+    DynamicList<tracer> here(cells.size());
+    for (const label c : cells)
     {
         tracer t;
         t.x = C[c]; t.to = C[c]; t.proc = me; t.origin = c; t.cell = c;
@@ -401,10 +410,10 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
                 if (!t.moving)
                 {
                     const lineState st = nextSegment(psi, t, maxLength);
-                    if (st != ON_WAY) { finish(t, st); break; }
+                    if (st != ON_WAY) { finish(psi, t, st, answers); break; }
                 }
                 const label f = walk(t);
-                if (f == -2) { finish(t, AT_PATCH); break; }
+                if (f == -2) { finish(psi, t, AT_PATCH, answers); break; }
                 if (f >= 0)
                 {
                     const label p = pbm.whichPatch(f);
@@ -421,7 +430,7 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
                     break;
                 }
                 t.moving = false;
-                if (t.last) { finish(t, FOUND); break; }
+                if (t.last) { finish(psi, t, FOUND, answers); break; }
             }
         }
         here.clear();
@@ -459,8 +468,8 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
         for (label i = 0; i + 8 <= m.size(); i += 8)
         {
             const label c = label(m[i]);
-            state[c] = label(m[i+1]);
-            if (state[c] != FOUND) { continue; }
+            state_[c] = label(m[i+1]);
+            if (state_[c] != FOUND) { continue; }
             inBand_[c] = true;
             points_[c] = point(m[i+2], m[i+3], m[i+4]);
             normals_[c] = vector(m[i+5], m[i+6], m[i+7]);
@@ -468,18 +477,36 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
     }
 
     count_ = 0;
-    for (const label s : state) { ++count_[s]; }
+    for (const label s : state_) { ++count_[s]; }
     Pstream::listCombineReduce(count_, plusEqOp<label>());
     nBand_ = count_[FOUND];
     nWithout_ = sum(count_) - count_[FOUND] - count_[BEYOND];
-    vector sums(sumSteps, sumLength, allSteps);
+    scalar traced = 0;
+    for (const label c : cells) { if (state_[c] == FOUND) { traced += 1; } }
+    reduce(traced, sumOp<scalar>());
+    vector sums(meanSteps_, meanLength_, allSteps_);
     reduce(sums, sumOp<vector>());
-    sumSteps = sums.x(); sumLength = sums.y(); allSteps_ = sums.z();
+    allSteps_ = sums.z();
     nSinks_ = returnReduce(scalar(sinks_.size()), sumOp<scalar>());
-    reduce(maxLen, maxOp<scalar>());
-    meanSteps_ = sumSteps/max(nBand_, 1);
-    meanLength_ = sumLength/max(nBand_, 1)/hMin;
-    maxLength_ = maxLen/hMin;
+    reduce(maxLength_, maxOp<scalar>());
+    meanSteps_ = sums.x()/max(traced, scalar(1));
+    meanLength_ = sums.y()/max(traced, scalar(1))/hMin;
+    maxLength_ /= hMin;
+}
+
+
+Foam::labelList Foam::gradientLineLocator::patchOfRank() const
+{
+    const polyBoundaryMesh& pbm = mesh_.boundaryMesh();
+    labelList patchOf(UPstream::nProcs(), -1);
+    forAll(pbm, p)
+    {
+        if (pbm[p].type() == processorPolyPatch::typeName)
+        {
+            patchOf[refCast<const processorPolyPatch>(pbm[p]).neighbProcNo()] = p;
+        }
+    }
+    return patchOf;
 }
 
 

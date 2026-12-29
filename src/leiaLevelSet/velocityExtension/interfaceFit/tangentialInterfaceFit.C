@@ -26,6 +26,7 @@ License
 #include "DynamicList.H"
 #include "FixedList.H"
 #include "HashTable.H"
+#include "PtrList.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -132,38 +133,18 @@ void Foam::tangentialInterfaceFit::build
     HashTable<DynamicList<label>, box, box::hasher> boxes(2*x.size() + 1);
     forAll(x, j) { boxes(boxOf(x[j])).append(j); }
 
-    DynamicList<label> rc, rs, ri;
-    DynamicList<scalar> rw;
-    nQuadratic_ = nLinear_ = nMean_ = nNone_ = nOtherSheet_ = 0;
-    DynamicList<label> near;
-    DynamicList<scalar> om;
-    DynamicList<FixedList<scalar, 6>> B;
-
-    forAll(targets, c)
+    // The data points of the 27 boxes about a box, in the order of the boxes
+    // and of the points in them. Neighbouring targets share a box, so the
+    // list is made once for each box that holds a target. The order of every
+    // sum below is that of a loop over the 27 boxes for each target.
+    struct candidates { labelList id; scalarField x, y, z; };
+    PtrList<candidates> lists;
+    HashTable<label, box, box::hasher> listOf(2*x.size() + 1);
+    auto around = [&](const box& k0) -> const candidates&
     {
-        const point& p = targets[c];
-        const box k0(boxOf(p));
-        near.clear(); om.clear(); B.clear();
-        vector Nm(Zero);
-        vector N0(Zero);                 // the sheet of p: the closest point
-        if (sameSheet_)
-        {
-            scalar qMin = 1;
-            for (label a = -1; a <= 1; ++a)
-            for (label e = -1; e <= 1; ++e)
-            for (label g = -1; g <= 1; ++g)
-            {
-                box k(k0);
-                k[0] += a; k[1] += e; k[2] += g;
-                const auto it = boxes.cfind(k);
-                if (!it.good()) { continue; }
-                for (const label j : it.val())
-                {
-                    const scalar q = magSqr(x[j] - p)/sqr(rho);
-                    if (q < qMin) { qMin = q; N0 = N[j]; }
-                }
-            }
-        }
+        const auto old = listOf.cfind(k0);
+        if (old.good()) { return lists[old.val()]; }
+        DynamicList<label> all;
         for (label a = -1; a <= 1; ++a)
         for (label e = -1; e <= 1; ++e)
         for (label g = -1; g <= 1; ++g)
@@ -171,16 +152,66 @@ void Foam::tangentialInterfaceFit::build
             box k(k0);
             k[0] += a; k[1] += e; k[2] += g;
             const auto it = boxes.cfind(k);
-            if (!it.good()) { continue; }
-            for (const label j : it.val())
+            if (it.good()) { all.append(it.val()); }
+        }
+        auto* c = new candidates;
+        c->id = labelList(all);
+        c->x.setSize(all.size()); c->y.setSize(all.size()); c->z.setSize(all.size());
+        forAll(all, i)
+        {
+            c->x[i] = x[all[i]].x(); c->y[i] = x[all[i]].y(); c->z[i] = x[all[i]].z();
+        }
+        listOf.insert(k0, lists.size());
+        lists.append(c);
+        return *c;
+    };
+
+    DynamicList<label> rc, rs, ri;
+    DynamicList<scalar> rw;
+    nQuadratic_ = nLinear_ = nMean_ = nNone_ = nOtherSheet_ = 0;
+    DynamicList<label> near;
+    DynamicList<scalar> om;
+    DynamicList<FixedList<scalar, 6>> B;
+    scalarField dist2;
+
+    forAll(targets, c)
+    {
+        const point& p = targets[c];
+        const candidates& cd = around(boxOf(p));
+        const label nCd = cd.id.size();
+        near.clear(); om.clear(); B.clear();
+        vector Nm(Zero);
+        vector N0(Zero);                 // the sheet of p: the closest point
+        if (dist2.size() < nCd) { dist2.setSize(nCd); }
+        {
+            const scalar px = p.x(), py = p.y(), pz = p.z(), rho2 = sqr(rho);
+            const scalar* __restrict__ X = cd.x.cdata();
+            const scalar* __restrict__ Y = cd.y.cdata();
+            const scalar* __restrict__ Z = cd.z.cdata();
+            scalar* __restrict__ D = dist2.data();
+            for (label i = 0; i < nCd; ++i)
             {
-                const scalar q = magSqr(x[j] - p)/sqr(rho);
-                if (q >= 1) { continue; }
-                if (sameSheet_ && (N[j] & N0) <= 0) { ++nOtherSheet_; continue; }
-                near.append(j);
-                om.append(mag(N[j])*sqr(1 - q));
-                Nm += sqr(1 - q)*N[j];
+                const scalar dx = X[i] - px, dy = Y[i] - py, dz = Z[i] - pz;
+                D[i] = (dx*dx + dy*dy + dz*dz)/rho2;
             }
+        }
+        if (sameSheet_)
+        {
+            scalar qMin = 1;
+            for (label i = 0; i < nCd; ++i)
+            {
+                if (dist2[i] < qMin) { qMin = dist2[i]; N0 = N[cd.id[i]]; }
+            }
+        }
+        for (label i = 0; i < nCd; ++i)
+        {
+            const scalar q = dist2[i];
+            if (q >= 1) { continue; }
+            const label j = cd.id[i];
+            if (sameSheet_ && (N[j] & N0) <= 0) { ++nOtherSheet_; continue; }
+            near.append(j);
+            om.append(mag(N[j])*sqr(1 - q));
+            Nm += sqr(1 - q)*N[j];
         }
         if (near.empty() || mag(Nm) < VSMALL) { ++nNone_; continue; }
         const vector n(Nm/mag(Nm));
@@ -220,6 +251,17 @@ void Foam::tangentialInterfaceFit::build
         static const label n3D[3] = {1, 3, 6};
         static const label n2D[3] = {1, 2, 3};
         scalar z[6] = {0, 0, 0, 0, 0, 0};
+        // all sums om B_i B_j in one pass, each in the order of the points
+        scalar M[6][6] = {};
+        forAll(near, q)
+        {
+            const scalar* b = B[q].cdata();
+            for (label i = 0; i < 6; ++i)
+            {
+                const scalar w = om[q]*b[i];
+                for (label j = 0; j <= i; ++j) { M[i][j] += w*b[j]; }
+            }
+        }
         label deg = degree_;
         for (; deg >= 0; --deg)
         {
@@ -234,8 +276,7 @@ void Foam::tangentialInterfaceFit::build
             {
                 for (label j = 0; j <= i; ++j)
                 {
-                    scalar m = 0;
-                    forAll(near, q) { m += om[q]*B[q][id[i]]*B[q][id[j]]; }
+                    scalar m = M[id[i]][id[j]];
                     const scalar diag = m;
                     for (label k = 0; k < j; ++k) { m -= L[i][k]*L[j][k]; }
                     if (i == j)

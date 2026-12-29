@@ -1,0 +1,92 @@
+# tieTrans2D with faster code for the fit along the interface and the split of the line search. Limit: every bit of the metrics (STATUS 11.49 item 148).
+study_name: fiTrans2D
+case: translatingDroplet2D
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: gradient-controlled-level-set
+solve_runtime: 600
+axes_override:
+  N_CELLS:
+  - '100'
+  MASS_FLUX:
+  - rhoLENT
+  MASS_FLUX_ALPHAF_SOURCE:
+  - donorPlane
+  MASS_FLUX_ALPHAF_TIME_LEVEL:
+  - new
+  MASS_FLUX_BOUND_RHO:
+  - 'true'
+  MASS_FLUX_PROJECT:
+  - 'false'
+  RHO_DDT_SCHEME:
+  - backward
+  PSI_OUTER_CORRECTORS:
+  - 'yes'
+  CAPILLARY_FORCE_CENTRING:
+  - endStep
+  SURFACE_TENSION_FORCE:
+  - reconstructedCurvature
+  CURVATURE_INVERSE_GAUSSIAN:
+  - 'yes'
+  CAPILLARY_DT_COEFF:
+  - '0.010861'
+  PSI_FILTER:
+  - none
+  VOLUME_CORRECTION:
+  - noVolumeCorrection
+  END_TIME:
+  - '0.05'
+  DROPLET_OFFSET_X:
+  - '-0.0025'
+  TRANSLATION_SPEED:
+  - '0.05'
+  SL_RECONSTRUCTION:
+  - uncachedQuadraticWeightedLeastSquares
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  PROFILE:
+  - quadraticEllipsoid
+  SL_FOOT_INTEGRATOR:
+  - taylorCellGradient
+  VELOCITY_EXTENSION:
+  - movingClosestPointTrace
+  VE_TRACE_LOCATOR:
+  - gradientLineStiffExact
+  VE_TRACE_LAYERS:
+  - '1000'
+  VE_TRACE_SAMPLER:
+  - forceConjugate
+  VE_TRACE_PROJECTION:
+  - fullVector
+  GEOMETRY_FIT:
+  - cubicLatticeHessianConvex
+  CURVATURE_EXTENSION:
+  - cellFootPointEvaluatedFace
+  CURVATURE_TRACE:
+  - tangentialFit
+  SL_FOOT_POINT_REACH:
+  - forceSupport
+  FACE_CURVATURE_SOURCE:
+  - registered
+  PRESSURE_FACE_COEFFICIENT:
+  - meanDensity
+  ADDED_MASS_MOMENTUM:
+  - 'true'
+  VISCOSITY_FACE_MODEL:
+  - geo_lin
+  N_OUTER_CORRECTORS:
+  - '2'
+  TIME_STEP_RULE:
+  - smallestLimit
+  MOMENTUM_DDT_SCHEME:
+  - backward
+  MOMENTUM_DIV_SCHEME:
+  - upwind
+  PURGE_WRITE:
+  - '2'
+collapse_other_axes: true
+export_slides: false
+setfields_args: -alphaName alpha.water
+keep_fields: last

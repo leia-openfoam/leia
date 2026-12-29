@@ -16972,3 +16972,27 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - READ-OUT: share S = time inside `gradientLineLocator::locate` with everything below it, the waiting in MPI too, over the time of the solver, sum over the ranks. Next to it the share L of the lines without the fits: a start from the last point cannot save more than L.
    - RULE: S above 10 % in at least one of the four cases: the class is built. S at or below 10 % in all four: it is not built. If S is above 10 % and L is not, this is reported before the build.
    - CHECK of the instrument: the CSV of each profiled run equals the CSV of item 146 without the clock columns; the overhead is the ratio of the two wall clocks. LIMIT of the measurement: other runs share the machine, so the shares are read, not the absolute times.
+   - RESULT of the first two cases (MEASURED, HPCToolkit, 16 ranks, both COMPLETED): S = 19.7 % (`profOmOsc10AmrN80`, 823 steps, 391 s) and 23.4 % (`profOmStatAmrN80`, 329 steps, 124 s). The rule is met: the class is built (item 149).
+     Parts of S, oscillating | at rest: the steps along the lines 10.9 | 13.3 %, the waiting for the busiest rank 7.3 | 8.7 %, the fits 0.8 | 0.7 %. So L = 18.2 | 22.0 %.
+     A line has a mean length of 16 cells and 27 steps, 150000 lines in each step. The interface moves about 0.02 cells in a step.
+     The largest part is another one: `tangentialInterfaceFit::build`, the fit along the interface at the point of every cell, 26.1 | 32.0 %. It runs three times in each time step (item 148).
+148. **The fit along the interface with the same operations in less time: PRE-REGISTERED** (2026-12-29).
+   - CHANGE, `tangentialInterfaceFit::build`: the data points of the 27 boxes about a box are collected once for each box, not once for each target; the sums of the matrix are formed in one pass over the points. Every sum has the same terms in the same order, so every bit stays.
+     In the same tree: `gradientLineLocator::locate` is split into `prepare`, `trace` and `finish`, with an empty function `ended` for derived classes. No operation changes.
+   - GATE: `fiShear2D` against `tieShear2D`, `fiTrans2D` against `tieTrans2D`, `fiBubbleAN32` against `tieBubbleAN32`, `fiOsc10AmrN60` and `fiOsc10AmrN80` against `omOsc10AmrN60` and `omOsc10AmrN80`. LIMIT: the CSV is equal at tolerance 0 without the clock columns.
+     PREDICTION: equal; the wall clock of the droplet N = 80 falls by 5 to 12 %. AGAINST: one different bit; then the change does not stay.
+149. **The points of the far cells move with the interface, locator `gradientLineMovedPoints`: PRE-REGISTERED** (2026-12-29; decision of the supervisor: "build it if above 10 %", item 147). A new class, not the default.
+   - EQUATIONS (DERIVED; class header). For a cell center x with its point p, normal n and offset o = (I - nn).(x - p) of the last full search: P(p) = 0 and (I - nn).(x - p - o) = 0 in the quadratic P of the cell that holds p. Newton step: normal -P/|grad P|, tangential a from (I + d S).a = (I - nn).(x - p - o), d = (x - p).n, S the curvature tensor of the level set of P.
+     Both equations hold for the present psi in every step, so there is no error that adds up over the steps. The error is the change of o since the last full search. o is zero for a distance.
+     This replaces the predictor with the gradient of the normal velocity that was proposed to the supervisor on the same day: it needs no velocity and no gradient on the mesh.
+   - CELLS: lines not longer than 4 sqrt(3) cells are followed in every step as before; these are the cells of the 3 layers that the force reads. A full search runs after a change of the mesh and before the motion of the interface exceeds one cell.
+   - INSTRUMENT: in every full search that the motion causes, the log gives the distance between the moved and the searched points (rms and largest, in cells). PREDICTION: rms below 0.1 cells.
+   - GATES. (1) Transport, 2D shear, three meshes (`mpShear2D`, N = 68, 96, 136) against `tieShear2D`: shape and volume error within 2 %, and the gradient error in the band at T/2 within 5 %. It replaces the rotating ellipsoid that was named to the supervisor: the strain of the shear turns and bends the lines more than a rotation.
+     (2) Ranks: `mpShear2DNp1` and `mpShear2DNp8` against 4 ranks, shape and volume error within 1e-9 in every step.
+     (3) At rest, `mpStatAmrN60Bin`: L2 velocity at most 1e-10 m/s at 0.1 s, no growth from 50 to 100 ms.
+     (4) Oscillating, `mpOsc10AmrN60` and `mpOsc10AmrN80`: decay rate within 0.02 1/s, L2 velocity within 1 %, volume error within 2 % of `omOsc10Amr*`.
+     (5) Translating, `mpTrans2D` against `tieTrans2D` and `mpTransAmrN80` against `omTransAmrN80`: mean L2 velocity within 5 %, shape and volume within 2 %.
+     (6) Bubble A, `mpBubbleAN32`, `mpBubbleAN48`, `mpBubbleAN64`: every error within 0.05 percentage points.
+   - COST, PREDICTION: 12 to 18 % less wall clock for the droplets against item 148, and more for the bubble, whose lines have 58 steps. FALSIFIED as a speed-up: less than 5 % for the droplets.
+   - AGAINST: one gate outside its limit. Then the class stays a research option, and the cause is found with the drift in the log before any change.
+   - KNOWN LIMIT: after a restart the first search is a full one, so a restarted run does not have the bits of the run without a stop.

@@ -97,6 +97,9 @@ class gradientLineLocator
     autoPtr<slReconstruction> fit_;
     scalar layers_;
 
+
+protected:
+
     //- The state of a cell or of its line
     enum lineState
     {
@@ -131,9 +134,6 @@ class gradientLineLocator
     //- Size of a tracer in a message
     static constexpr label nPack = 17;
 
-
-protected:
-
     //- The quadratics of psi, and the cell sizes
     virtual void prepare(const volScalarField& psi);
 
@@ -160,6 +160,28 @@ protected:
         bool& last
     ) const;
 
+    //- grad(P)/|grad(P)|^2 of the cell k at x. False: a critical point
+    bool slope(const label k, const point& x, vector& dir) const;
+
+    //- Move x along its segment through the cells of this rank. Returns the
+    //  processor patch face (mesh index) where it leaves the rank, -1 at the
+    //  end of the segment, -2 at another patch
+    label walk(tracer& t) const;
+
+    //- The processor patch towards every rank, -1: none
+    labelList patchOfRank() const;
+
+    //- The lines of these cells: fills points_, normals_, inBand_ and state_
+    //  of these cells and counts all cells. Needs prepare(). Collective
+    void trace(const volScalarField& psi, const labelUList& cells);
+
+    //- Called where a line ends, on the rank that holds its end; x is the
+    //  point on the interface if st is FOUND. Base: nothing
+    virtual void ended(const tracer& t, const lineState st, const point& x) {}
+
+    //- lineState of every cell of this rank
+    labelList state_;
+
 
 private:
 
@@ -170,9 +192,6 @@ private:
     //- Steps of all lines, and minima of |psi| where a line is stopped
     scalar allSteps_, nSinks_;
 
-    //- grad(P)/|grad(P)|^2 of the cell k at x. False: a critical point
-    bool slope(const label k, const point& x, vector& dir) const;
-
     //- Fill sinks_ and sinkOf_
     void findSinks(const scalarField& psi);
 
@@ -182,10 +201,14 @@ private:
     //- The next segment of the line. Returns ON_WAY or the reason to stop
     lineState nextSegment(const volScalarField& psi, tracer& t, const scalar maxLength) const;
 
-    //- Move x along its segment through the cells of this rank. Returns the
-    //  processor patch face (mesh index) where it leaves the rank, -1 at the
-    //  end of the segment, -2 at another patch
-    label walk(tracer& t) const;
+    //- The end of a line: onto P = 0, and the answer to the rank of the cell
+    void finish
+    (
+        const volScalarField& psi,
+        const tracer& t,
+        lineState st,
+        List<DynamicList<scalar>>& answers
+    );
 
 
 public:
