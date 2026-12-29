@@ -267,6 +267,7 @@ int main(int argc, char *argv[])
                 scalarField& ol = oracleLevelPtr().primitiveFieldRef();
                 forAll(ol, c) { ol[c] = clNow[c]; }
             }
+            refinementBand->advance(phi);  // no effect but for interfaceStencilAndWallsTravel
             refinementBand->calc(psi);     // the indicator that the mesh reads
             coarseningRule->apply(psi, refinementBand->bandRef());   // `always`: inert
             meshTransfer->store(psi);      // what the transfer of psi needs

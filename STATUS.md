@@ -16698,6 +16698,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - RESULT BUBBLE A, N = 64, LU (MEASURED, FE host, 16 ranks, 575 steps, 1180 s, COMPLETE): rise 1|3 +0.15|-0.07, centre 1|3 -0.17|-0.00, sphericity 1|3 +0.21|+0.10, volume -0.17 %: prediction met.
      For comparison, N = 64: this work with the final setup -1.12|-1.33, -1.20|-1.15, volume -0.10 %; Basilisk rise +0.12|-0.26, centre -1.06|-0.44, volume +0.17 %.
    - RESULT TRANSLATING, upwind without the correction (MEASURED, `kzTransAmrN80`, 50 ms, COMPLETE): L2 at the end 5.95e-7, mean over 10 to 50 ms 5.60e-7 m/s (with the correction 5.46e-7: +2.7 %); largest velocity, mean 8.97e-6 m/s (8.83e-6): prediction met.
+   - RESULT TRANSLATING, BOTH CHANGES, LADDER (MEASURED, 50 ms, COMPLETE), mean L2 over 10 to 50 ms and L2 at the end, m/s:
+     | N | mean, LU without the correction | end, LU without the correction | end, final setup (upwind, with it) | ratio at the end |
+     |---|---|---|---|---|
+     | 60 | 6.35e-7 | 7.47e-7 | 3.76e-7 | 1.99 |
+     | 80 | 6.35e-7 | 7.50e-7 | 5.74e-7 | 1.31 |
+     | 104 | 7.88e-7 | 9.27e-7 | 8.54e-7 | 1.09 |
+
+     The prediction is MISSED at N = 60 (3.5e-7 to 5.0e-7) and met at N = 104 (7.5e-7 to 1.0e-6). The larger error of linearUpwind falls with refinement, from 2.0 to 1.1 times. LIMIT: the ratio is taken at one instant, because the time means of the final setup exist at N = 80 only on this host.
 
 141. **REVIEW OF THE PRE-PRINT, VERSION 5, AND TWO CONTROLS: PRE-REGISTERED** (2026-12-29). An independent agent read the paper against the code, the configs and the CSV files: 12 wrong statements, 26 unclear or unsupported ones, 13 of style; no error in the numbered equations. The corrections go into the paper.
    - TWO FINDINGS NEED RUNS. (1) The translating droplet reads the exact level set at the inflow (`PSI_BOUNDARY rigidMotionProfile`, item 118), and the paper says that no value is prescribed. (2) The paper names two causes of the excess of the decay rate and does not say that the rate without the common fit is closer to the theory by a cancellation of errors (items 117, 118; earlier setup).
@@ -16723,3 +16731,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      The interval is no free parameter if it follows from the Courant number: the largest interval with one travel layer is floor(1/maxCo).
    - PREDICTION: wall clock 12 to 22 % less for the translating droplet and 6 to 12 % less for the oscillating one. PASS: mean L2 of the velocity over 10 to 50 ms within 5 %, shape and volume error within 2 %, decay rate within 0.02 1/s, no seed cell below the finest level in any step.
      FALSIFIED: a gain below 5 %, or one seed cell below the finest level.
+   - VOID (2026-12-29): the premise of this test was WRONG. With a fixed time step the band class takes maxCo = 1, because nothing enforces the maxCo of the case. The interval 10 gave 10 travel layers, 19 layers in place of 10, and two variables changed.
+     The oscillating droplet took 361 s against 169 s; the translating run was stopped at 30 ms. Both folders are renamed `_VOID_bandWidth19_2026-12-29`. They say nothing on the interval.
+   - NEW CLASS, PRE-REGISTERED: the band `interfaceStencilAndWallsTravel` (inert unless selected). It adds up the largest displacement of each step in finest cells, dt/(2 V) sum |phi_f| over the cells of the finest level, and computes the parent band only in the step in which the sum would exceed 1, the width of the travel layer that every band has.
+     After that it computes the band in every step until the mesh does not change. DERIVED: the seed moves by at most one layer between two renewals, so the guarantee of the parent (3 + 1 + guard complete layers) holds, with the same width and without a new setting.
+     The base class gets the hook `advance(phi)` that does nothing; both semi-Lagrangian solvers call it.
+   - GATES, in this order: (1) bit identity of the old band in the new build: `effOsc05AmrN60Stiff` again, 16 ranks, all columns but the timing equal at tolerance 0 to the run of item 139. (2) `effOsc05AmrN60Travel` and (3) `effTransAmrN80Travel`, 16 ranks, one token changed.
+     PREDICTION: at most 100 of 1645 steps with a mesh change for the translating droplet (now 518); wall clock 15 to 25 % less for it and 7 to 12 % less for the oscillating one. PASS: mean L2 of the velocity over 10 to 50 ms within 5 %, shape and volume error within 2 %, decay rate within 0.02 1/s, at least 9 complete finest layers at every renewal.
+     FALSIFIED: fewer than 9 complete layers at a renewal, a seed cell below the finest level, or a gain below 5 %.

@@ -36,6 +36,7 @@ SourceFiles
 
 #include "fvMesh.H"
 #include "volFields.H"
+#include "surfaceFields.H"
 #include "runTimeSelectionTables.H"
 
 namespace Foam
@@ -70,6 +71,10 @@ public:
     static autoPtr<slRefinementBand> New(const fvMesh& mesh);
 
     virtual ~slRefinementBand() = default;
+
+    //- The volumetric flux that moves the interface in the present step. Call before
+    //  calc(). This class and most bands do not need it (added 2026-12-29).
+    virtual void advance(const surfaceScalarField& phi) {}
 
     //- Set the indicator from psi. Call before mesh.update().
     virtual void calc(const volScalarField& psi);

@@ -404,6 +404,7 @@ int main(int argc, char *argv[])
                 if (slDynamicMesh)
                 {
                     farField->apply(psi);
+                    refinementBand->advance(phi);
                     refinementBand->calc(psi);
                     coarseningRule->apply(psi, refinementBand->bandRef());
                     meshTransfer->store(psi);
