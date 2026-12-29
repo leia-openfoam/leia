@@ -596,9 +596,9 @@ shear rung $N = 256$. \path{wallTensorRotationCellGradDt3D}, \path{wallTensorRot
 \path{quadSphereRotationUniformDt3D} give the time-step study of the rotation.
 \path{dropDec*AmrWall} gives the signed-distance reference. \path{shearKeptInflow3D} and
 \path{paperShear3D} give the kept and the zero-gradient inflow values, and
-\path{amrTranslatingGuard5N104} gives the guard. The value of $97\,\%$ of the wall cells without a datum on their outflow faces in the rotation
-comes from the log of the run \path{quadSphereRotationWallSource3D} ($32256$ of $33280$ wall cells
-fall back to a linear fit). The growth factors
+\path{amrTranslatingGuard5N104} gives the guard. In the rotation, $97\,\%$ of the wall cells with an outflow face fall back to a linear fit, because they have
+no datum on this face. The value comes from the run \path{quadSphereRotationWallSource3D} ($32256$ of
+$33280$ cells, about one third of all wall cells). The growth factors
 $1.15$ to $1.29$ of the kept values at $\Co = 1$ come from the symbol analysis
 \path{docs/analysis-amplification-sl/sympy/wall_edges_corners.py --inflow kept}, quoted in the
 header of \path{cubicLatticeWallTensorKeptInflowReconstruction.H}.
