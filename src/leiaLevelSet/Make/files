@@ -32,6 +32,7 @@ profile/characteristicProfileFvPatchScalarField.C
 
 velocityModel/velocityModel.C
 velocityModel/prescribedVelocityModels.C
+velocityModel/rotatingFrameVelocity.C
 velocityModel/fluxCorrection.C
 velocityModel/interfaceMarkers.C
 

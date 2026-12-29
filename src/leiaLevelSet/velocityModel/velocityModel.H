@@ -125,8 +125,51 @@ public:
 
         scalar oscillationFactor(const scalar time, const scalar tau) const;
 
+        // The prescribed velocity at a time t (2026-12-29, for rotatingFrame).
+        // The defaults are the product velocity(x)*oscillationFactor(t) with
+        // the expressions that the solvers had before.
+
+            //- True if the velocity is not a product of a function of x and
+            //  a function of t, because the frame moves
+            virtual bool movingFrame() const
+            {
+                return false;
+            }
+
+            //- The point x of the laboratory in the frame of the flow
+            //  velocity(x) at the time t; the frames agree at t = 0
+            virtual vector toFlowFrame(const vector& x, const scalar t) const
+            {
+                return x;
+            }
+
+            //- The velocity at the point x and the time t
+            virtual vector velocityAt(const vector& x, const scalar t) const
+            {
+                const scalar f =
+                    isOscillating() ? oscillationFactor(t, tau_) : scalar(1);
+                return f*velocity(x);
+            }
+
+            //- The cell velocity of a reversed flow at the time t; U0 is the
+            //  field of setVelocity
+            virtual void velocityAt
+            (
+                volVectorField& U,
+                const volVectorField& U0,
+                const scalar t
+            ) const;
+
+            //- The volumetric flux of a reversed flow at the time t; phi0 is
+            //  the field of setVolumetricFlux
+            virtual tmp<surfaceScalarField> fluxAt
+            (
+                const surfaceScalarField& phi0,
+                const scalar t
+            ) const;
+
         //- Scale U and phi by cos(pi t / tau) for reversed (oscillating) tests
-        void oscillateVelocity
+        virtual void oscillateVelocity
         (
             volVectorField& U,
             const volVectorField& U0,
@@ -137,6 +180,12 @@ public:
 
         //- Analytic velocity at a point (implemented by concrete models)
         virtual vector velocity(const vector& x) const;
+
+        //- The velocity that setVelocity and setVolumetricFlux write
+        virtual vector fieldVelocity(const vector& x) const
+        {
+            return velocity(x);
+        }
 
         //- Fill U from velocity(cellCentre) on internal + boundary fields
         virtual void setVelocity(volVectorField& U) const;

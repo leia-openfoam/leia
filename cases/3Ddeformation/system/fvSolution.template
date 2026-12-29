@@ -56,7 +56,13 @@ PISO
 
 velocityModel
 {
-    type deformation3D; 
+    type @!VELOCITY_MODEL!@;      // deformation3D | rotatingFrame (STATUS 11.49 item 157)
+    // read by rotatingFrame only: the flow, the turns of the frame in the time tau
+    flow @!FRAME_FLOW!@;          // deformation3D | translation (velocity 0: the rotation alone)
+    turns @!FRAME_TURNS!@;
+    point (0.5 0.5 0.5);
+    axis (0 0 1);
+    velocity (0 0 0); 
     oscillation @!OSCILLATION!@;
     fluxProjection @!FLUX_PROJECTION!@;   // none | helmholtz (polyhedral meshes, STATUS 11.25)
 }

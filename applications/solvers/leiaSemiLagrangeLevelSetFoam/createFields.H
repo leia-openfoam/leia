@@ -215,7 +215,7 @@ auto oracleExactPsi = [&](const vector& x) -> scalar
       : runTime.value();
     const label nRef = max(label(1), label(std::ceil(mag(sRef)/0.005)));
     const scalar ds = -sRef/nRef;
-    vector X(x);
+    vector X(velocityModel->toFlowFrame(x, runTime.value()));
     for (label i = 0; i < nRef; ++i)
     {
         const vector k1(velocityModel->velocity(X));

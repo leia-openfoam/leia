@@ -10,6 +10,7 @@
 // RK4 with steps of at most 0.005 in s; one value for every case, a setting of the
 // reference and not of the method (the step halved changes X by less than 1e-7 in
 // the deformation and the shear flow, workflow/scripts/sl_exact_field.py).
+// A moving frame (rotatingFrame): x is first taken into the frame of the flow.
 // The phase indicator reads the registered narrow band, which belongs to psi.
 // So psi is replaced by the reference for the evaluation of alpha0 and restored
 // bit for bit afterwards, and the band is computed again for psi.
@@ -30,7 +31,7 @@
         const scalar ds = -sRef/nRef;
         forAll(p, c)
         {
-            vector X(Cc[c]);
+            vector X(velocityModel->toFlowFrame(Cc[c], tNow));
             for (label i = 0; i < nRef; ++i)
             {
                 const vector k1(velocityModel->velocity(X));

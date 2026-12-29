@@ -70,7 +70,15 @@ Foam::characteristicProfileFvPatchScalarField::exact() const
             if (magSqr(Cf[i] - Cf0_[i]) > sqr(1e-12)) { same = false; break; }
         }
     }
-    if (!same)
+    if (velocityModel_->movingFrame())
+    {
+        // the face centres move in the frame of the flow: trace all the way
+        feet_ = Cf;
+        forAll(feet_, i) { feet_[i] = velocityModel_->toFlowFrame(Cf[i], t); }
+        Cf0_ = Cf;
+        sFeet_ = 0;
+    }
+    else if (!same)
     {
         feet_ = Cf;
         Cf0_ = Cf;

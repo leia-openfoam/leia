@@ -64,7 +64,7 @@ void semiLagrangianAdvection::advance(volScalarField& psi)
     {
         const scalar tn =
             mesh_.time().value() - mesh_.time().deltaT().value();
-        Uold_ == U0_*velModel_.oscillationFactor(tn, velModel_.tau());
+        velModel_.velocityAt(Uold_, U0_, tn);
     }
     else
     {

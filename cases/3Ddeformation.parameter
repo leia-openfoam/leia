@@ -3,6 +3,12 @@ values
     PHASE_INDICATOR ( geometric detrixheAslam );
     solver (leiaLevelSetFoam);
 
+    // The flow (problem data). rotatingFrame: the flow FRAME_FLOW in a frame that makes
+    // FRAME_TURNS turns until the end (frame A of arXiv:2611.30464)
+    VELOCITY_MODEL (deformation3D);
+    FRAME_FLOW (deformation3D);
+    FRAME_TURNS (1);
+
     END_TIME (3.0);
 
     CFL (0.3);

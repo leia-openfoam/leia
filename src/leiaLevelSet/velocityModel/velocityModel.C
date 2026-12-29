@@ -98,6 +98,27 @@ Foam::scalar Foam::velocityModel::oscillationFactor
 }
 
 
+void Foam::velocityModel::velocityAt
+(
+    volVectorField& U,
+    const volVectorField& U0,
+    const scalar t
+) const
+{
+    U == U0*oscillationFactor(t, tau_);
+}
+
+
+Foam::tmp<Foam::surfaceScalarField> Foam::velocityModel::fluxAt
+(
+    const surfaceScalarField& phi0,
+    const scalar t
+) const
+{
+    return phi0*oscillationFactor(t, tau_);
+}
+
+
 void Foam::velocityModel::oscillateVelocity
 (
     volVectorField& U,
@@ -132,7 +153,7 @@ void Foam::velocityModel::setVelocity(volVectorField& U) const
 
     forAll(U, cellI)
     {
-        U[cellI] = velocity(cellCenters[cellI]);
+        U[cellI] = fieldVelocity(cellCenters[cellI]);
     }
 
     const auto& Cf = mesh.Cf();
@@ -202,7 +223,7 @@ void Foam::velocityModel::setVelocity(volVectorField& U) const
         auto& UpatchField = UboundaryField[patchI];
         forAll(UpatchField, faceI)
         {
-            UpatchField[faceI] = velocity(CfPatchField[faceI]);
+            UpatchField[faceI] = fieldVelocity(CfPatchField[faceI]);
         }
     }
 
@@ -219,7 +240,7 @@ void Foam::velocityModel::setVolumetricFlux(surfaceScalarField& phi) const
 
     forAll(Cf, faceID)
     {
-        phi[faceID] = (velocity(Cf[faceID]) & Sf[faceID]);
+        phi[faceID] = (fieldVelocity(Cf[faceID]) & Sf[faceID]);
     }
 
     const auto& CfBoundaryField = Cf.boundaryField();
@@ -236,7 +257,7 @@ void Foam::velocityModel::setVolumetricFlux(surfaceScalarField& phi) const
         {
             phiPatchField[faceI] =
             (
-                velocity(CfPatchField[faceI]) & SfPatchField[faceI]
+                fieldVelocity(CfPatchField[faceI]) & SfPatchField[faceI]
             );
         }
     }

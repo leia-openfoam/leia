@@ -50,11 +50,7 @@ Foam::vector Foam::functionObjects::interfaceMarkers::velocityAt
     const scalar t
 ) const
 {
-    const scalar f =
-        velModel_->isOscillating()
-      ? velModel_->oscillationFactor(t, velModel_->tau())
-      : scalar(1);
-    return f*velModel_->velocity(x);
+    return velModel_->velocityAt(x, t);
 }
 
 

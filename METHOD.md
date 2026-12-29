@@ -48,6 +48,7 @@ gives another value, this table is the value of the one method.
 | token | value | layer | what decided it (STATUS 11.49) |
 |---|---|---|---|
 | `VE_TRACE_LOCATOR` | `gradientLineStiffExact` | **default** | items 139, 145, 146: errors of `gradientLine`, bubble $N$ = 64 in 1131 s against 6305 s; the same result on 1, 4 and 8 ranks to 1e-12 |
+| `VE_TRACE_GROUP` | `machine` | **default** | item 150: the ranks of one machine share the lines through shared memory; every byte of the metrics is kept; oscillating droplet, translating droplet, bubble 9.2, 15.1, 21.0 % less wall clock on 16 ranks. A setting of the work, not of the method |
 | `SL_REFINEMENT_BAND` | `interfaceStencilAndWallsTravel`, 5 guard layers | **default** | item 142: translating droplet 21, 27, 32 % less wall clock at $N_f$ = 60, 80, 104, mean velocity error within 0.6 %; deformation errors within 0.05 % |
 | `VELOCITY_EXTENSION` | `movingClosestPointTrace` | study | items 121, 135 |
 | `VE_TRACE_SAMPLER`, `CURVATURE_TRACE` | `forceConjugate`, `tangentialFit` | study | the force and the interface velocity use one fit; item 141 measures the arm without it |

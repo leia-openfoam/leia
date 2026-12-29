@@ -170,7 +170,7 @@ int main(int argc, char *argv[])
         if (velocityModel->isOscillating())
         {
             const scalar tn = runTime.value() - runTime.deltaT().value();
-            Uold == U0*velocityModel->oscillationFactor(tn, velocityModel->tau());
+            velocityModel->velocityAt(Uold, U0, tn);
         }
         else
         {
@@ -191,19 +191,14 @@ int main(int argc, char *argv[])
             // step, and the extension object ends the step at t^{n+1}.
             if (velocityModel->isOscillating())
             {
-                const scalar tau = velocityModel->tau();
-                const scalar fn = velocityModel->oscillationFactor
-                (
-                    runTime.value() - runTime.deltaT().value(), tau
-                );
-                const scalar fn1 =
-                    velocityModel->oscillationFactor(runTime.timeOutputValue(), tau);
-                phi == phi0Ptr()*fn;
-                U == U0*fn;
+                const scalar tn = runTime.value() - runTime.deltaT().value();
+                const scalar tn1 = runTime.timeOutputValue();
+                phi == velocityModel->fluxAt(phi0Ptr(), tn);
+                velocityModel->velocityAt(U, U0, tn);
                 velExtPtr->correct();
                 UtraceOldPtr() == fvc::reconstruct(velExtPtr->phi());
-                phi == phi0Ptr()*fn1;
-                U == U0*fn1;
+                phi == velocityModel->fluxAt(phi0Ptr(), tn1);
+                velocityModel->velocityAt(U, U0, tn1);
                 velExtPtr->correct();
                 UtracePtr() == fvc::reconstruct(velExtPtr->phi());
             }
@@ -222,8 +217,7 @@ int main(int argc, char *argv[])
                 const scalar tn = runTime.value() - runTime.deltaT().value();
                 UtraceOldPtr() == fvc::reconstruct
                 (
-                    phi0Ptr()
-                   *velocityModel->oscillationFactor(tn, velocityModel->tau())
+                    velocityModel->fluxAt(phi0Ptr(), tn)
                 );
             }
             else
