@@ -14,7 +14,9 @@ config/best.yaml") cannot occur. It refuses:
     the gate lists under candidateReplaces is replaced, with a message);
   * a candidate token that an arm's case does not render (no @!TOKEN!@ in its templates).
     Without this check foam_param drops the token silently and the arm runs the baseline
-    under the candidate's name.
+    under the candidate's name;
+  * a kinematic arm that would keep a model token (VELOCITY_EXTENSION) and drop the tokens of
+    its strategies (gate key twoPhaseTokens).
 
 The METHOD settings are not in the gate file: the baseline is the .parameter layering,
 the executable form of METHOD.md.
@@ -132,6 +134,10 @@ def check_candidate(gate, cand, tokens):
                             f"the other solver line")
 
 
+# The tokens that select the strategies of a model, by prefix.
+STRATEGY_PREFIXES = {"VELOCITY_EXTENSION": ("VE_TRACE_", "HL_")}
+
+
 def render_arm(gate, arm_name, arm, cand, tokens, rates, smoke, np_override=None):
     line = cand["line"]
     case = arm["case"]
@@ -158,6 +164,16 @@ def render_arm(gate, arm_name, arm, cand, tokens, rates, smoke, np_override=None
             print(f"[gate] NOTE: candidate {cand['candidate']}, kinematic arm {arm_name}: "
                   f"NOT TESTED there: {', '.join(drop)}")
             tokens = {k: v for k, v in tokens.items() if k not in drop}
+            # A model that stays while its strategies are dropped runs with the strategies that
+            # the code selects by default: another method under the candidate's name. MEASURED
+            # 2026-12-29 (STATUS 11.49 items 135 and 143): 16 studies void. So this is refused.
+            for model, prefixes in STRATEGY_PREFIXES.items():
+                lost = [t for t in drop if t.startswith(prefixes)]
+                if lost and str(tokens.get(model, "none")) != "none":
+                    raise GateError(
+                        f"candidate {cand['candidate']}, kinematic arm {arm_name}: {model} "
+                        f"{tokens[model]} would run without its strategies {', '.join(lost)}. Render "
+                        f"them in case {case} and remove them from twoPhaseTokens of the gate.")
     # A gate may name arm tokens that a candidate replaces (gate key candidateReplaces,
     # 2026-12-28): the replacement is explicit and printed, never a silent merge.
     for tok in [t for t in tokens if t in arm_tokens
