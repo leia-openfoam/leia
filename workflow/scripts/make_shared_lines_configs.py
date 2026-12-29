@@ -20,3 +20,5 @@ for (c, p), src in SRC.items():
         for m in (False, True): write(f"sh{c}{p}{g[0].upper()}{'Mp' if m else ''}", src, g, m)
 for c, src in FULL.items():
     for g in ("rank", "machine"): write(f"sh{c}{g[0].upper()}", src, g, False)
+    write(f"sh{c}MMp", src, "machine", True)
+for c in ("Osc", "Bub"): write(f"sh{c}16MTwoNodes", SRC[(c, 16)], "machine", False)     # OpenFOAM sees two machines of 8 ranks
