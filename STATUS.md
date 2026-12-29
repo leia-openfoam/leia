@@ -17168,3 +17168,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - More than half of the error at 0.2 is false liquid at N = 32 and 64, and a bit less than half at N = 128. The sheet is displaced and copied, and not only lost.
    - DERIVED: a three-point quadratic moves a wave of the length n cells too slowly by about (2 pi/n)^2/6 (small Courant number): 41 % for 4 cells, 10 % for 8, 2.6 % for 16. The lag grows with the distance.
    - HYPOTHESIS, not run: a PLIC method has no such lag, because it moves each side of the sheet by swept volumes as long as the two sides lie in different cells, and it conserves the volume below that. The test is the same frozen sheet with plicRDF.
+159. **The frozen sheet with plicRDF: PRE-REGISTERED** (2026-12-29; decision of the supervisor: run it). Tests the hypothesis of item 158.
+   - SETUP: the same frozen field, shift (0.2 box lengths out and back), and time step (Courant number 0.1 for each direction) for both methods. plicRDF: `advectorVoF` of the TwoPhaseFlow fork, branch `performance-engineering` 7564767, settings of its template `test-Leveque`. Level set: the prototype. N = 32, 64, 128 oblique; N = 32, 64 along z.
+   - REFERENCE, CHANGED against item 158 and the same for both methods: the exact volume fraction comes from 4^3 sub-cells and not from the values at the cell centres, because the centres miss a sheet thinner than a cell. Item 158 favoured the level set there. The level set gets its volume fraction from its own quadratic fit in each cell (its best case; the solver uses planes).
+   - READ-OUT: the shape error over V0 at 0.05 and 0.2, oblique, N = 64 and 128.
+   - PREDICTION: the error of plicRDF at 0.2 is at most 1.5 times its error at 0.05, and less than half of the error of the level set at 0.2. FALSIFIED if its growth factor is at least 0.7 of the growth factor of the level set. Between the two: open.
+   - CONTROLS: plicRDF starts with the error 0 (the order of the cells) and keeps its volume to 1e-6; the exact volume is within 1 % of V0 at each position (the sheet stays in the box; the rest is the sampling).
+   - SEEN BEFORE THIS LINE: a level-set run at N = 24 to test the program. The level set has an error at the start already, so its growth is read from the first position on.
+
