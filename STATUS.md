@@ -17006,3 +17006,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - RESULT, gate (5) in 2D: PASS (MEASURED, same tree). `mpTrans2D` against `tieTrans2D`, 1069 steps: L2 velocity, shape and volume error equal within 0.001 %, wall clock 29|56 s. 25 full searches, drift rms at most 0.42 cells, largest 5.2 cells.
      The prediction for the drift (rms below 0.1 cells) fails here too. A passing gate with a circle says nothing about a deformed interface.
    - RESULT, gate (2): PASS (MEASURED, same tree). `mpShear2D` with 1 and 8 ranks against 4 ranks: shape and volume error within 1e-12 in every step. The exchange of the moved points between ranks is not the cause of the failure of gate (1).
+   - RESULT OF THE DIAGNOSIS (MEASURED, tree `leia-kz7` at e233e5ec, 2D shear, change against `tieShear2D` in % for N = 68 | 96 | 136; limits 2, 2, 5 %):
+
+     | arm | lost | bend | shape | volume | gradient at T/2 | verdict |
+     |---|---|---|---|---|---|---|
+     | A | follow | none | +6.3, +9.1, +13.9 | -3.5, -18.1, +139 | +0.0, +1.4, +6.4 | FAIL |
+     | B | freeze | 0.1 | +1.8, +8.8, +1.1 | +5.1, -5.7, -38.1 | -0.0, -0.0, -0.0 | FAIL |
+     | C | follow | 0.1 | +2.6, +3.6, +1.9 | -0.7, -0.9, -11.8 | +0.0, +0.0, -0.0 | FAIL |
+     | D | follow | 0.01 | -0.1, +0.1, +0.6 | -0.0, +0.4, -1.2 | -0.0, -0.0, +0.0 | holds |
+
+     H2 alone is FALSIFIED: A fails. H1 as registered is FALSIFIED too: B and C fail. The bend test removes the gradient error (A against C), and the lines without a point add to the volume error (B against C), so both effects are present. Neither explains the failure alone.
+     The result depends on the limit of the bend test: 0.1 fails, 0.01 holds. D is one arm of four, selected on this flow. Its pass is not a verdict on the class.
+     In D some points are still up to 3.8 cells away at a full search (rms up to 0.10 cells).
+   - NEXT, PRE-REGISTERED: the limit 0.01 is frozen. The gates (3) to (6) run with it on the cases that did not select it, with the limits above. Clock: `mp*` against `fi*` on the same cores and the same binaries.
+     AGAINST: one gate fails, or the droplets gain less than 5 %. Then the class is given up. There is no further value of the limit.

@@ -8,6 +8,8 @@ solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
 theme: sl-amr
 setfields_args: "-alphaName alpha.gas"
 axes_override:
+  VE_TRACE_LOST: ['follow']
+  VE_TRACE_BEND: ['0.01']
   PHASE_INDICATOR: ['detrixheAslam']
   CURVATURE_TRACE: ['tangentialFit']
   N_CELLS: ['32']

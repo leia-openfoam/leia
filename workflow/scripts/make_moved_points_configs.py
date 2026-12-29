@@ -17,6 +17,9 @@ for r, src in SRC.items():
         if p == "mp":
             t, n = re.subn(r"(VE_TRACE_LOCATOR:\s*(?:\[|\n\s*- )'?)gradientLineStiffExact", r"\1gradientLineMovedPoints", t)
             assert n == 1, r
+            if not r.startswith(("Shear2D", "Trans2D")):     # frozen after the diagnosis, before these gates ran
+                t, n = re.subn(r"^axes_override:\s*$", "axes_override:\n  VE_TRACE_LOST: ['follow']\n  VE_TRACE_BEND: ['0.01']", t, flags=re.M)
+                assert n == 1, r
         head = ("# %s with faster code for the fit along the interface and the split of the line search. Limit: every bit of the metrics (STATUS 11.49 item 148).\n" if p == "fi" else
                 "# %s with the locator gradientLineMovedPoints and nothing else changed. Prediction, limits and what falsifies: STATUS 11.49 item 149.\n") % src
         open(f"config/slAmr/{p}{r}.yaml", "w").write(head + t)
