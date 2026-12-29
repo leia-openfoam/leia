@@ -17336,4 +17336,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PREDICTION 3: the volume error changes its sign (item 163: +50 % at K = 1, -42 % at K = 8, N = 64). Reported for every arm; a loss above 40 % at N = 64 counts against the version.
    - HOW IT COULD PASS FOR THE WRONG REASON: psi at t = 0 is a quadratic, so an arm with no renewal is exact. The number of renewals is printed; an arm with fewer than 18 renewals is not counted.
    - CONTROL: K = 1 at N = 32 and 64 equals item 164 (2.222, 1.812) in all printed digits.
+170. **What the quadratic fit does to a sheet between two planes: PRE-REGISTERED** (2026-12-29; question of the supervisor: the approximation error in a thin sheet, and what the data away from the sheet do to the fit). `docs/sl-amr/rotating-frame/thin_slab_fit.py`, numpy, cell size 1, no solver.
+   - THE SHEET: two planes at the distance w (in cells), normal n, coordinate s across and tau along the sheet. Three functions with the same zero set at tau = 0:
+     parabola, psi = s^2 - (w/2)^2 (what a quadratic becomes under a linear compression);
+     distance, psi = |s| - w/2 (what LENT stores at the cell centres and corners);
+     compressed, psi = (s/lambda(tau))^2 - 1 with lambda = (w/2) exp(gamma tau): the two planes come together along the sheet, the thickness changes by the fraction gamma for each cell. This is the form of the transported quadratic, psi = (|X(x)|^2 - R^2)/(2R), under a compression that varies along the sheet.
+   - READ-OUT, static: the zero set of the fit of each cell against the exact sheet, on 10^3 points for each cell: shape error (volume of the difference over the volume of the sheet) and the signed volume error. Also the volume fractions from one plane for each cell, as the prototype forms them, against the exact fractions. w = 0.5, 1, 1.5, 2, 3, 4, 6; four directions of n, eight positions of the sheet in the cell.
+   - READ-OUT, transport: the sheet moves along n with the Courant number 0.3 over 4 and 16 cells; the same errors at the end.
+   - ARMS for the far data: fit weights 1/d^2 (present), 1/d^4, 1/d^8. With 1/d^8 a corner neighbour has 1/81 of the weight of a face neighbour.
+   - S1, DERIVED: the parabola is reproduced to round-off for every w, also for w = 0.5. FALSIFIED above 1e-8.
+   - S2, DERIVED (three values across the sheet give the zeros at +-sqrt(w/2) for w <= 2): the fit makes the distance sheet too thick, by 20 % or more for w <= 1 and by less than 5 % for w >= 3.
+   - S3, DERIVED (the term s^2 tau becomes 0.538 tau in the fit; the zero moves by gamma |1 - 0.538/(w/2)^2| / 2 of the half thickness): compressed, gamma = 0.1: the shape error of one reconstruction is below 10 % for w >= 1. The weights change it by less than a factor of 2. If the error is above 25 % at w = 2, my statement "one reconstruction is not the problem" is wrong.
+   - S4: the volume fractions from one plane for each cell lose a parabola sheet of w = 0.5 (error above 50 %), although the fit holds it.
+   - T1: transport of the parabola: round-off. Compressed, gamma = 0.1, w = 2 to 4: the error after 16 cells is at least 3 times the static error. If it is not, the repetition is not the cause.
 
