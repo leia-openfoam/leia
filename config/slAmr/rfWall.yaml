@@ -1,4 +1,4 @@
-# WRITTEN BY workflow/scripts/make_rotating_frame_configs.py. Control: exact values on the walls instead of the kept values.
+# WRITTEN BY workflow/scripts/make_rotating_frame_configs.py. Deformation flow, one turn of the frame (frame A of arXiv:2611.30464), exact inflow values.
 # Predictions, limits and what falsifies them: STATUS.md 11.49 item 157.
 study_name: rfWall
 case: 3Ddeformation

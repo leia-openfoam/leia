@@ -32,16 +32,18 @@ def ladder(name, c):
         o = [math.log(a/b)/math.log(m/n) for a, b, n, m in zip(e, e[1:], Ns, Ns[1:])]
         print(f"{name:14s} {tag:3s} t = {', '.join(r['TIME'] for r in rs)} | N {Ns} | shape {' '.join(f'{x:.4f}' for x in e)} | order {' '.join(f'{x:.2f}' for x in o)} | volume {' '.join(f'{x:+.4f}' for x in v)}")
     return dict(zip(Ns, (err(r)[0] for r in end)))
-S = {s: cases(f"{D}/{s}") for s in ("rfNull", "rfTurns0", "rfNp4", "rfRigid", "rfDeformation", "rfDeformationN256", "rfWall", "rfHalfStep")}
+S = {s: cases(f"{D}/{s}") for s in ("rfNull", "rfTurns0", "rfNp4", "rfWallRigid", "rfWall", "rfWallN128", "rfWallN256", "rfWallHalfStep")}
 if REF:
     ref = cases(REF, SL_SCHEME="pointValue", SL_RECONSTRUCTION="cubicLatticeWallTensorInteriorStart")
     for s in ("rfNull", "rfTurns0"):
         for n in S[s]: print(f"control {s} N {n}: largest relative difference to the flow without the frame {largest(S[s][n], ref[n]):.2e}")
-if S["rfNp4"] and 32 in S["rfDeformation"]: print(f"control rfNp4: 4 against 16 ranks, largest relative difference {largest(S['rfNp4'][32], S['rfDeformation'][32]):.2e}")
-if S["rfRigid"]: ladder("rfRigid", S["rfRigid"])
-L = {**S["rfDeformation"], **S["rfDeformationN256"]}
+np4 = sorted(glob.glob(D + "/rfDeformation*"))
+if S["rfNp4"] and np4 and 32 in cases(np4[0]): print(f"control rfNp4: 4 against 16 ranks, largest relative difference {largest(S['rfNp4'][32], cases(np4[0])[32]):.2e}")
+if S["rfWallRigid"]:
+    e = ladder("rfWallRigid", S["rfWallRigid"])
+    print("  ratio to the prototype", " ".join(f"{e[n]/p:.2f}" for n, p in ((32, .134), (64, .0286), (128, .0047)) if n in e))
+L = {**S["rfWall"], **S["rfWallN128"], **S["rfWallN256"]}
 if L:
-    e = ladder("rfDeformation", L)
+    e = ladder("rfWall", L)
     for n in e: print(f"  N {n}: solver {e[n]:.3f}, prototype {PROTO[n]:.3f} (ratio {e[n]/PROTO[n]:.2f}), plicRDF {RDF[n]:.3f} (ratio {e[n]/RDF[n]:.1f})")
-for s in ("rfWall", "rfHalfStep"):
-    if S[s]: ladder(s, S[s])
+if S["rfWallHalfStep"]: ladder("rfWallHalfStep", S["rfWallHalfStep"])

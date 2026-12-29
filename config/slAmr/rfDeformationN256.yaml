@@ -1,3 +1,4 @@
+# NOT RUN (2026-12-29): the kept wall values are wrong where the flow enters. Replaced by rfWall* (STATUS 11.49 item 157).
 # WRITTEN BY workflow/scripts/make_rotating_frame_configs.py. As rfDeformation, the finest mesh.
 # Predictions, limits and what falsifies them: STATUS.md 11.49 item 157.
 study_name: rfDeformationN256

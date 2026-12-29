@@ -13,11 +13,12 @@ def write(name, what, cells, np=16, **axes):
     open(f"config/slAmr/{name}.yaml", "w").write(f"# WRITTEN BY workflow/scripts/make_rotating_frame_configs.py. {what}\n"
         "# Predictions, limits and what falsifies them: STATUS.md 11.49 item 157.\n" + b)
 F = dict(VELOCITY_MODEL="rotatingFrame")
-write("rfDeformation", "Deformation flow, one turn of the frame (frame A of arXiv:2611.30464).", (32, 64, 128), **F)
-write("rfDeformationN256", "As rfDeformation, the finest mesh.", (256,), np=48, **F)
+X = dict(BC="characteristicProfile", **F)      # the flow enters through the walls: exact values there
+write("rfWall", "Deformation flow, one turn of the frame (frame A of arXiv:2611.30464), exact inflow values.", (32, 64), **X)
+write("rfWallN128", "As rfWall.", (128,), **X)
+write("rfWallN256", "As rfWall, the finest mesh.", (256,), np=48, **X)
+write("rfWallRigid", "Control: the rotation alone, exact inflow values.", (32, 64, 128), FRAME_FLOW="translation", **X)
+write("rfWallHalfStep", "Control: half the time step, exact inflow values.", (64,), CFL="0.15", **X)
 write("rfNp4", "Control: 4 ranks against 16.", (32,), np=4, **F)
 write("rfTurns0", "Control: no turn, against the flow without the frame.", (32, 64), FRAME_TURNS="0", **F)
-write("rfRigid", "Control: the rotation alone.", (32, 64, 128), FRAME_FLOW="translation", **F)
-write("rfWall", "Control: exact values on the walls instead of the kept values.", (32, 64), BC="characteristicProfile", **F)
-write("rfHalfStep", "Control: half the time step.", (64,), CFL="0.15", **F)
 write("rfNull", "Inertness: the flow without the frame, against dfmDeformation in every byte.", (32, 64))
