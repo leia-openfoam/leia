@@ -78,25 +78,32 @@ The test that starts at T/2 from the exact field did not separate this from the 
 
 Shape error at T/2 and T, ratio to the present step. Signs of the volume error at T are negative without exception for one-stage steps.
 
-| arm | T/2, N = 32, 64, 128, 256 | T, retraced | T, not retraced (32, 64, 128) | verdict |
+| arm | T/2, N = 32, 64, 128, 256 | T, retraced | T, not retraced, frame A (32, 64, 128) | verdict |
 |---|---|---|---|---|
-| fit weights 1/d^4 (`w4`) | 0.91 0.84 0.81 0.84 | 0.82 0.82 0.84 0.84 | 1.03 0.96 0.99 | small, and nothing on the path that is not retraced |
-| 27-point interpolant (`tensor`) | 0.50 0.49 0.61 0.60 | 1.12 1.36 1.42 1.44 | 0.93 0.80 0.80 | better at T/2, worse at T |
-| `tensor` with the corrected (back-and-forth) step | 0.53 0.50 0.60 0.64 | 0.04 0.03 0.01 0.01 | 1.08 0.86 0.85 | rejected |
-| present fit with the corrected step | 1.04 1.01 0.99 | 0.04 0.01 0.003 | 1.22 1.07 1.08 | rejected |
+| fit weights 1/d^4 (`w4`) | 0.91 0.84 0.81 0.84 | 0.82 0.82 0.84 0.84 | 0.95 0.92 0.93 | gain of 5 to 19 %; not tested in a solver |
+| 27-point interpolant (`tensor`) | 0.50 0.49 0.61 0.60 | 1.12 1.36 1.42 1.44 | 0.81 0.75 0.76 | better at T/2, worse at T, more volume loss |
+| `tensor` with the corrected (back-and-forth) step | 0.53 0.50 0.60 0.64 | 0.04 0.03 0.01 0.01 | 1.41 0.99 0.91 | rejected |
+| present fit with the corrected step | 1.04 1.01 0.99 | 0.04 0.01 0.003 | 1.82 1.75 - | rejected |
 | cubic deferred correction | 0.47 0.43 0.44 | 1.08 1.26 1.34 | - | amplifies (symbol 1.016) |
 | present fit with mixed cubic terms (`mix`) | 0.53 0.52 0.62 | 1.01 1.08 1.09 | - | amplifies (symbol 1.13) |
-| 5-point interpolant (instrument, wide stencil) | 0.17 0.18 0.19 0.25 | 1.09 1.18 1.09 0.86 | 0.70 0.49 0.34 | no candidate |
+| 5-point interpolant (instrument, wide stencil) | 0.17 0.18 0.19 0.25 | 1.09 1.18 1.09 0.86 | 0.50 0.41 0.34 | no candidate |
 
 ![Ladders](figures/ladder.png)
 
-Figure 2. Shape error over V0. The dashed line shows why the error at T of a reversed flow must not decide.
+Figure 2. Shape error over V0; plicRDF from Table 6 of [2]. The dashed line shows why the error at T of a reversed flow must not decide.
 
-**The trap at T.** The corrected step lowers the error at T by a factor of 25 to 90 and passes my registered limit of the retraced flow. It
-does nothing at T/2. Therefore I added a test: the same flow in a frame that moves one box length along (1,1,1), so that the path
-is not retraced and the end state is still exact (the idea of Bothe and Maric, arXiv:2611.30464; my motion is different from theirs).
-There the corrected step is WORSE than the plain one: 1.15, 1.08, 1.06 times the error of `tensor`. Its gain at T was the reversal.
-On this path all errors are 0.5 to 2 V0 at N = 32 to 128, so the test is not in the range of convergence@F256@
+**The trap at T.** The corrected step lowers the error at T by a factor of 25 to 120 and passes my registered limit of the retraced flow. It
+does nothing at T/2. Therefore I added two tests in which the path is not retraced and the end state is still exact:
+
+- frame A of Bothe and Maric [2]: one full rotation of the frame about the vertical axis through the center, theta = 2 pi t/T;
+- a translation of one box length along (1,1,1) in a periodic box, with a smooth periodic initial field.
+
+In both, the corrected step is worse than the plain step on every mesh (translation: 1.15, 1.08, 1.06 times the error of `tensor`; the registered
+limit was 0.8). Its gain at T is the reversal of the path, and not accuracy. The controls hold: with the rotation alone the present fit
+has 0.134, 0.0286, 0.0047 V0 (orders 2.2, 2.6). The first form of the translation test was void: the quadratic initial field is not periodic.
+
+**The present step on frame A** has 2.21, 1.90, 1.36 V0 at N = 32, 64, 128 (orders 0.22, 0.48), with a volume error of +74, +61, +36 %. @F256@
+On the retraced path the same step has 0.355, 0.148, 0.057 V0. So the error at T of the reversed flow hides most of the transport error.
 
 ## 6. The interpolant in the solver
 
@@ -104,7 +111,31 @@ New class `cubicLatticeTensorInterpolant` (runtime-selectable; no default change
 27-point product interpolant, in any orientation of the cube. All others (level transitions, polyhedra) keep the present fit. The curvature fit
 of the two-phase solver is a separate setting and is unchanged. Rank check: one and four ranks give equal values in every column (N = 32).
 
-@SOLVER@
+MEASURED on the FE host, 16 ranks, interpolant over present fit, N = 32, 64, 128:
+
+| | deformation | shear flow |
+|---|---|---|
+| shape T/2 | 0.50 0.49 0.61 (0.213 at N = 128, orders 1.44, 1.59) | 0.56 0.54 0.55 (0.0208, orders 2.30, 2.04) |
+| shape T | 1.11 1.36 1.42 (0.0823, orders 1.01, 1.34) | 0.87 1.02 1.07 (8.4e-4, orders 2.54, 2.73) |
+| volume error T, magnitude | 3.05 2.84 1.40 (-2.67 %, orders 1.40, 1.87) | 1.36 1.63 1.61 (-0.025 %, orders 2.98, 2.90) |
+| wall clock at N = 128 | 660 s against 724 s | 596 s against 561 s |
+
+The solver agrees with the prototype within 2 % on every shape error. The cost is the same within the scatter of the clock.
+
+| two-phase case (adapted mesh) | present fit | interpolant | limit |
+|---|---|---|---|
+| at rest, N = 60, L2 velocity at 0.1 s | 4.8e-12 m/s | 4.8e-12 m/s | pass |
+| oscillating, N = 60: decay rate (Lamb with the air layer: 5.24 1/s) | 8.19 1/s | 8.21 1/s | pass |
+| oscillating, N = 80: decay rate | 7.40 1/s | 7.35 1/s | rate pass; largest volume error 2.58e-4 against 2.56e-4, so "not above" is missed by 1 % |
+| bubble A, volume error at the end, N = 32, 48, 64 | -0.68, -0.50, -0.10 % | @BUB@ | FAIL |
+
+@BUBTXT@
+
+![Largest velocity](figures/umax.png)
+
+Figure 3. Largest velocity over time. The curves of the two arms lie on each other.
+
+The translating droplet was not run with the interpolant, because the verdict could not change any more.
 
 ## 7. Published results
 
@@ -115,14 +146,15 @@ No published error at T/2 was found. At T, in the measure sum V |alpha - alpha_e
 | present method (relative error times V0 = 0.01414) | 5.4e-3 | 2.2e-3 | 8.2e-4 | 2.5e-4 |
 | geometric VOF, range of the review [1], Table 5, without the sub-grid method | 5.86e-3 to 8.36e-3 | 1.56e-3 to 3.25e-3 | 3.08e-4 to 9.05e-4 | 9.54e-5, 1.20e-4 |
 | plicRDF [2], Table 6, retraced | 7.95e-3 | 3.09e-3 | 7.00e-4 | 1.08e-4 |
-| plicRDF [2], Table 6, not retraced (their frame) | 1.05e-2 | 5.33e-3 | 1.92e-3 | 2.24e-4 |
+| present method (prototype), not retraced, frame A | 3.1e-2 | 2.7e-2 | 1.92e-2 | @A256@ |
+| plicRDF [2], Table 6, not retraced, frame A | 1.05e-2 | 5.33e-3 | 1.92e-3 | 2.24e-4 |
 
 - Up to N = 128 the present method is inside the VOF range. At N = 256 it is about 2 times worse. The Courant numbers differ (the review: 0.5).
 - Relative error at T in [3], Table 3 (Courant number 0.125): VOF 0.570, 0.191, 0.0480, 0.0111; EBIT 0.566, 0.223, 0.0382, 0.0158. Ours 0.379, 0.153, 0.0581, 0.0175.
 - Volume: VOF conserves it to round-off. Level sets lose it at about first order: [4], Table 1 (T = 2.5, not 3; n = 50, 100, 150, 200): the gradient-augmented
   method 6.4, 2.9, 2.0, 1.3 %; WENO with reinitialisation 66.3, 9.0, 2.9, 1.3 %. Ours at T = 3: 8.4, 3.4, 1.9, 0.96 % (N = 32, 64, 128, 256).
-- Our errors on the path that is not retraced are much larger than those of plicRDF on theirs (about 1.5 V0 against 0.14 V0 at N = 128). The two motions are not the same,
-  so this is not a comparison. It is a reason to run their frame.
+- On frame A the present method (prototype) has 3.1e-2, 2.7e-2, 1.92e-2, against 1.05e-2, 5.33e-3, 1.92e-3 of plicRDF: 3.0, 5.0 and 10 times
+  larger at N = 32, 64, 128. Same flow, same motion of the frame, same measure; the time steps are similar, not equal.
 
 [1] Maric, Kothe, Bothe, J. Comput. Phys. 420 (2020) 109695, doi:10.1016/j.jcp.2020.109695 (read as arXiv:2007.02860).
 [2] Bothe, Maric, arXiv:2611.30464, doi:10.48550/arXiv.2611.30464.
@@ -131,7 +163,12 @@ No published error at T/2 was found. At T, in the measure sum V |alpha - alpha_e
 
 ## 8. Falsified, missed and not proven
 
-@OPEN@
+- MISSED: `lag5` at N = 256 has 0.251 of the present error at T/2 (predicted at most 0.25); cubic with the corrected step 0.49 at N = 128 (at most 0.45).
+- FALSIFIED: my statement that only the corrected step is a risk for the droplets and the bubble. The plain interpolant raises the volume error of the bubble.
+- MISLEADING LIMIT: my registered limit for a candidate used the error at T of the reversed flow. A rejected step passed it.
+- NOT PROVEN: that the liquid lost at T comes from the parts thinner than two cells (section 4). Why the interpolant loses more volume.
+- NOT DONE: frame A in the solver (prototype only); the interpolant on the translating droplet, on polyhedra and on an adapted mesh of this flow; `w4` in the solver.
+- NOT COMPARED: the 5-point arm shows that a wider stencil gives more. It is no candidate, because it needs a structured lattice of two layers.
 
 ## Files
 
