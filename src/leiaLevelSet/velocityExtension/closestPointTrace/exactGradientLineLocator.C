@@ -168,20 +168,28 @@ bool Foam::exactGradientLineLocator::advance
             hi = min(hi, std::log1p(-longest*l[i]/mag(g[i]))/(-l[i]));
         }
     }
+    // The bound `hi` is the time at which one component alone has the length
+    // `longest`. If the gradient lies along that eigenvector, the first trial
+    // length equals `longest` in exact arithmetic, and the last bit would
+    // choose between this step and a step of 0.95 of it: the point then
+    // depends on the order of the cells and on the number of ranks (MEASURED,
+    // STATUS.md 11.49 item 144). A length equal to `longest` up to round-off
+    // is accepted. The step is exact in this quadratic for any length
+    const scalar accepted = longest*(1 + 1e-9);
     scalar tau = min(longest/mag(g), hi);
     bool longer = false;        // a tau with |y| > longest is known
     vector y(dispAt(tau));
     for (label it = 0; it < 60; ++it)
     {
         const scalar d = mag(y);
-        if (d <= longest && d >= 0.9*longest) { break; }
+        if (d <= accepted && d >= 0.9*longest) { break; }
         if (d < longest) { lo = tau; tau = min(2*tau*longest/d, 0.5*(tau + hi)); }
         else { longer = true; hi = tau; tau = max(0.95*tau*longest/d, 0.5*(lo + tau)); }
         const vector yOld(y);
         y = dispAt(tau);
         if (!longer && mag(y - yOld) <= 1e-12*longest) { break; }
     }
-    if (mag(y) > longest) { tau = lo; y = dispAt(tau); }
+    if (mag(y) > accepted) { tau = lo; y = dispAt(tau); }
 
     // the interface comes first: |P|(tau) = 0, Newton between two bounds
     last = (valueAt(y) <= 0);

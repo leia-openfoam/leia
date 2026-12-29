@@ -1,0 +1,52 @@
+# THE STEP TEST OF THE EXACT GRADIENT LINE ACCEPTS EQUALITY UP TO ROUND-OFF (2026-12-29, STATUS 11.49 item 145, pre-registered).
+# Arm X of item 143 (2D shear, 4 ranks, three rungs). The only change is the library (exactGradientLineLocator.C). Prediction, limits and what falsifies: STATUS 11.49 item 145.
+study_name: tieShear2D
+case: 2Dvortex
+mesh: hex
+mode: parallel
+np: 4
+solver: leiaSemiLagrangeLevelSetFoam
+theme: gradient-controlled-level-set
+solve_runtime: 240
+axes_override:
+  N_CELLS:
+  - '68'
+  - '96'
+  - '136'
+  END_TIME:
+  - '2'
+  CFL:
+  - '0.5'
+  REPORT_WRITE_ONLY:
+  - 'false'
+  OSCILLATION:
+  - 'on'
+  PHASE_INDICATOR:
+  - detrixheAslam
+  SL_RECONSTRUCTION:
+  - uncachedQuadraticWeightedLeastSquares
+  SL_TRACE_VELOCITY:
+  - projectedFlux
+  PURGE_WRITE:
+  - '2'
+  SL_FOOT_INTEGRATOR:
+  - taylorCellGradient
+  PROFILE:
+  - quadraticSphere
+  VELOCITY_EXTENSION:
+  - movingClosestPointTrace
+  VE_TRACE_LOCATOR:
+  - gradientLineStiffExact
+  VE_TRACE_LAYERS:
+  - '1000'
+  VE_TRACE_SAMPLER:
+  - cellPoint
+  VE_TRACE_PROJECTION:
+  - fullVector
+  GEOMETRY_FIT:
+  - cubicLatticeHessianConvex
+  SL_FOOT_POINT_REACH:
+  - forceSupport
+collapse_other_axes: true
+export_slides: false
+keep_fields: last

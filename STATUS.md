@@ -16802,6 +16802,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - GATE (4), PRE-REGISTERED: `travelAmrTranslation` and `travelAmrDeformationB16B32` (kinematic solver, 16 ranks, N_f = 64 and 128, both bands in one study on the same binaries, Courant number 0.3).
      PREDICTION: translation: shape error at T/2 and T equal within 0.1 %, because every operation is exact for the quadratic level set; about one renewal in 3 steps. Deformation: shape error at T/2 within 1 % and at T within 5 %; the gain in wall clock is small (0 to 15 %), because the sum over the face fluxes overestimates an oblique motion.
      AGAINST: a larger difference, fewer than 9 complete layers at a renewal, or a seed cell below the finest level that the control does not have.
+   - RESULT, GATE (4), TRANSLATION (MEASURED, 16 ranks, COMPLETE): PASS on the errors; the prediction on the renewals is NOT met.
+     | N_f | band | wall clock, s | steps with a mesh change | shape error at T/2, relative | at T |
+     |---|---|---|---|---|---|
+     | 64 | interfaceStencilAndWalls | 94 | 268 of 300 | 8.17896e-5 | 3.27073e-5 |
+     | 64 | interfaceStencilAndWallsTravel | 86 | 257 | 8.17896e-5 | 3.27072e-5 |
+     | 128 | interfaceStencilAndWalls | 512 | 533 of 554 | 2.23331e-5 | 1.12091e-5 |
+     | 128 | interfaceStencilAndWallsTravel | 500 | 518 | 2.23331e-5 | 1.12091e-5 |
+
+     The band was renewed in 259 of 300 and in 519 of 554 steps, not in one of three. DERIVED from the code: a change of the cell count renews the band in the next step, that renewal changes the mesh again, and so on. So the option gives little (2 and 9 %) at a Courant number of 0.3. At least 9 complete layers at every renewal after the initial adaptation.
+
 143. **The kinematic arms of the 2D gate with the trace of the one method: PRE-REGISTERED** (2026-12-29, FE host). The verdict of item 135 on the droplet arms stands, and none of its limits changes.
    - WHY THE GATE DID NOT REFUSE (item 135): the renderer refuses a candidate token that a case does not render, but it first removes, with a printed note, every token of the gate key `twoPhaseTokens` from a kinematic arm. The four `VE_TRACE_*` tokens were in that list and `VELOCITY_EXTENSION` was not.
      So the model stayed and ran with the strategies that the code selects by default. REPAIRED: the renderer now refuses a kinematic arm that keeps a model token and drops the tokens of its strategies. It fires for OM1 with the old list, and for FS1 (item 89) in both gates.
@@ -16896,3 +16906,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      LIMITS: the bound is a new dimensionless number and needs a range study. A line that ends at a patch, or is trapped in a valley, needs another measure. The 18 % of large events in which both runs find a point on two sides of a ridge stay: there the extended velocity is discontinuous by construction.
      Remedy (1) removes the rank dependence measured here. Remedy (2) concerns the sensitivity to any other small perturbation.
    - TOOLS: `workflow/scripts/diagnostics/closest_point_line_decisions.patch` (the output and the two switches; NOT applied in the repository) and `closest_point_line_{events,paths,replay}.py` next to it. Tables `closestPointLineEvents_{1vs4ranks,renumbered}_steps.csv` in the gcls article data. Cost below 1 CPUh.
+
+145. **The step test of the exact gradient line accepts equality up to round-off: BUILT, PRE-REGISTERED** (2026-12-29, FE host; the cause is item 144).
+   - CHANGE: `exactGradientLineLocator.C`, function `advance`: the largest accepted length is `longest*(1 + 1e-9)` in the test of the trial step and in the test after the loop. The two locators `gradientLineExact` and `gradientLineStiffExact` use it. It is a correction of a defect in a class that is not a default; no token, no new setting. The number 1e-9 separates round-off (1e-16 to 1e-13) from the interval 0.9 to 1 of the test. The step is exact in the quadratic of its cell for any length.
+   - The results of the items 135, 139, 140 and 143 with `gradientLineStiffExact` used the old test. They stay as they are if gates (2) to (4) pass.
+   - GATE (1), rank dependence, 2D shear, arm X, N = 68, 1, 4 and 8 ranks (`tieShear2D`, `tieShear2DNp1`, `tieShear2DNp8`). LIMIT: the shape and the volume error (relative to the volume) agree to 1e-9 in every step. PREDICTION: about 1e-12, as in the intervention I2. The errors on three rungs within 1 % of item 143.
+   - GATE (2), oscillating droplet, 5 %, N = 60 (`tieOsc05AmrN60`). LIMIT: decay rate within 0.05 1/s of 5.44, volume error within 1 %. PREDICTION: equal in the printed digits.
+   - GATE (3), translating droplet, 2D, N = 100 (`tieTrans2D`; the old test met equality 6397 times). LIMIT: mean L2 velocity error, shape and volume error within 2 % of `stiffLocatorTrans2D`; wall clock within 20 %.
+   - GATE (4), rising bubble A, N = 32 and 48 (`tieBubbleAN32`, `tieBubbleAN48`). LIMIT: rise velocity and centre within 0.05 percentage points of `effBubbleAN32Stiff` and `effBubbleAN48Stiff`, volume error within 0.05 percentage points.
+   - MEASUREMENT WITHOUT A LIMIT: the bubble at N = 32 on 8 ranks against 16 ranks (`tieBubbleAN32Np8`). Up to 56 % of its cells have no interface point (item 144), so it can show the amplifier. The pressure solution also differs between rank counts at the level of its tolerance.
+   - FALSIFIED: gate (1) above 1e-9 on 8 ranks means a second decision of this kind. A failed gate (2) to (4) means that the results of the items above depend on round-off, and those items get a note.
