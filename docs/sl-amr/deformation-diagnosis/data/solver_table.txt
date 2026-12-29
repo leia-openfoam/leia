@@ -23,14 +23,14 @@ dfmDeformation cubicLatticeWallTensorInteriorStart pointValueBackAndForth N [32,
    volume T   +5.4115e-03 -6.6636e-05 | order 6.34 | ratio 0.06 0.00
    wall s     +7.0000e+00 +8.6000e+01 | order  | ratio 1.40 1.69
 dfmShear cubicLatticeTensorInterpolant pointValue N [32, 64, 128] t_end 3
-   shape T/2  +4.2203e-01 +8.5496e-02 +2.0812e-02 | order 2.30 2.04 | ratio 0.56 0.54
-   volume T/2 +4.1529e-01 +6.6064e-02 +1.4683e-02 | order 2.65 2.17 | ratio 0.75 0.86
-   shape T    +3.2465e-02 +5.5953e-03 +8.4353e-04 | order 2.54 2.73 | ratio 0.87 1.02
-   volume T   -1.5016e-02 -1.9036e-03 -2.5416e-04 | order 2.98 2.90 | ratio 1.36 1.63
-   wall s     +6.0000e+00 +5.2000e+01 +5.9600e+02 | order  | ratio 1.00 1.00
-dfmShear cubicLatticeWallTensorInteriorStart pointValue N [32, 64] t_end 3
-   shape T/2  +7.6035e-01 +1.5755e-01 | order 2.27 | ratio 1.00 1.00
-   volume T/2 +5.5503e-01 +7.6497e-02 | order 2.86 | ratio 1.00 1.00
-   shape T    +3.7225e-02 +5.4742e-03 | order 2.77 | ratio 1.00 1.00
-   volume T   -1.1025e-02 -1.1691e-03 | order 3.24 | ratio 1.00 1.00
-   wall s     +6.0000e+00 +5.2000e+01 | order  | ratio 1.00 1.00
+   shape T/2  +4.2203e-01 +8.5496e-02 +2.0812e-02 | order 2.30 2.04 | ratio 0.56 0.54 0.55
+   volume T/2 +4.1529e-01 +6.6064e-02 +1.4683e-02 | order 2.65 2.17 | ratio 0.75 0.86 0.85
+   shape T    +3.2465e-02 +5.5953e-03 +8.4353e-04 | order 2.54 2.73 | ratio 0.87 1.02 1.07
+   volume T   -1.5016e-02 -1.9036e-03 -2.5416e-04 | order 2.98 2.90 | ratio 1.36 1.63 1.61
+   wall s     +6.0000e+00 +5.2000e+01 +5.9600e+02 | order  | ratio 1.00 1.00 1.06
+dfmShear cubicLatticeWallTensorInteriorStart pointValue N [32, 64, 128] t_end 3
+   shape T/2  +7.6035e-01 +1.5755e-01 +3.8014e-02 | order 2.27 2.05 | ratio 1.00 1.00 1.00
+   volume T/2 +5.5503e-01 +7.6497e-02 +1.7208e-02 | order 2.86 2.15 | ratio 1.00 1.00 1.00
+   shape T    +3.7225e-02 +5.4742e-03 +7.8757e-04 | order 2.77 2.80 | ratio 1.00 1.00 1.00
+   volume T   -1.1025e-02 -1.1691e-03 -1.5810e-04 | order 3.24 2.89 | ratio 1.00 1.00 1.00
+   wall s     +6.0000e+00 +5.2000e+01 +5.6100e+02 | order  | ratio 1.00 1.00 1.00
