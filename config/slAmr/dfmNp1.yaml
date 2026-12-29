@@ -1,10 +1,11 @@
 # WRITTEN BY docs/sl-amr/deformation-diagnosis/make_configs.py (2026-12-29). Transport with the 27-point interpolant (T) and with the
 # back-and-forth step on it (TB), against the present step (LSQ), same commit and binaries. Uniform mesh, quadratic psi, CFL 0.3.
 # Rank check at N = 32, one rank. LIMIT: every shape and volume value within 1e-9 of dfmNp4.
+# 2026-12-29: mode serial. The first start (mode parallel, one rank) did not start: OpenFOAM refuses -parallel on one rank. Void.
 study_name: dfmNp1
 case: 3Ddeformation
 mesh: hex
-mode: parallel
+mode: serial
 np: 1
 solver: leiaSemiLagrangeLevelSetFoam
 theme: sl-amr
