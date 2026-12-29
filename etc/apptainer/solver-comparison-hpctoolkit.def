@@ -1,0 +1,50 @@
+# solver-comparison.sif plus HPCToolkit, for profiles on a machine without a scheduler (supervisor, 2026-12-29).
+# The compiler, Open MPI, OpenFOAM and the system libraries of the base image do not change, so a tree that was built in
+# solver-comparison.sif runs in this image. HPCToolkit has the version of the earlier profiles on the cluster (2025.0.1).
+#
+#   apptainer build --fakeroot [--bind <empty folder>:/spackcache] solver-comparison-hpctoolkit.sif solver-comparison-hpctoolkit.def
+#
+# /spackcache is optional: Spack writes every finished package into it, and a repeated build reads them.
+# Use: hpcrun -e REALTIME@5000, hpcstruct, hpcprof (workflow/hpctoolkit). CPU-time and wall-clock sampling need no
+# rights on the host. There is no hpcviewer: workflow/hpctoolkit/hpcdb_report.py reads the database.
+Bootstrap: localimage
+From: solver-comparison.sif
+
+%setup
+    mkdir -p "${APPTAINER_ROOTFS}/spackcache"
+
+%post
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive HOME=/root FORCE_UNSAFE_CONFIGURE=1 SPACK_DISABLE_LOCAL_CONFIG=1
+    # only the Ubuntu sources: the https source of OpenFOAM did not answer (2026-12-29), and nothing is taken from it
+    APT="-qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-"
+    apt-get $APT update
+    # build tools that Spack takes from the system, so that it does not build them
+    apt-get $APT install -y --no-install-recommends build-essential gfortran cmake ninja-build autoconf automake \
+        libtool libtool-bin m4 perl pkg-config gettext bison flex texinfo diffutils findutils patch file git curl \
+        ca-certificates unzip zstd xz-utils bzip2 python3-dev
+    git clone -q -c feature.manyFiles=true --depth 1 --branch v1.2.3 https://github.com/spack/spack.git /opt/spack
+    . /opt/spack/share/spack/setup-env.sh
+    spack config add "config:install_tree:root:/opt/hpctk"
+    spack config add "config:build_jobs:16"
+    spack config add "packages:all:require:'target=x86_64_v3'"
+    spack compiler find /usr/bin
+    spack external find cmake ninja autoconf automake libtool m4 perl pkg-config bison flex texinfo diffutils findutils file git
+    if mountpoint -q /spackcache; then
+        spack mirror add --unsigned --autopush local file:///spackcache
+        spack buildcache update-index local || true
+    fi
+    spack spec -I hpctoolkit@2025.0.1 ~viewer ~mpi ~papi
+    spack install --no-check-signature hpctoolkit@2025.0.1 ~viewer ~mpi ~papi
+    ln -s "$(spack location -i hpctoolkit)" /opt/hpctoolkit
+    spack find -v hpctoolkit dyninst elfutils libunwind > /opt/hpctoolkit-image.txt
+    spack gc -y || true
+    rm -rf /opt/spack /root/.spack /var/lib/apt/lists/* /tmp/root /tmp/spack-stage
+    chmod -R a+rX /opt/hpctk
+
+%environment
+    export PATH=/opt/hpctoolkit/bin:$PATH
+
+%test
+    /opt/hpctoolkit/bin/hpcrun --version
+    /opt/hpctoolkit/bin/hpcprof --version

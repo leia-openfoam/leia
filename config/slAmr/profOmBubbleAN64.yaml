@@ -1,0 +1,42 @@
+# PROFILE of the one method (STATUS.md 11.49 item 147, 2026-12-29). A measurement: which share of the wall clock does the
+# search of the interface points take? The settings are those of config/slAmr/omBubbleAN64.yaml, word for word.
+# The solve does not run through the workflow: workflow/hpctoolkit/run_container.sh prepares the case and runs the solver under hpcrun.
+# RULE, written before the run (supervisor, 2026-12-29: "measure the share, build it if above 10 %"): share = time inside
+# gradientLineLocator::locate with everything below it, the waiting in MPI too, over the time of the solver, sum over the 16 ranks.
+# Reported next to it: the part of the lines alone, the largest part that a start from the point of the last step can save.
+study_name: profOmBubbleAN64
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  CURVATURE_TRACE: ['tangentialFit']
+  N_CELLS: ['64']
+  # the time step of the pre-processor leiaSetTimeStep (supervisor, 2026-12-27; STATUS 11.49 item 115):
+  # min(capillary limit, 0.5 h/u), u the largest expected face velocity of the case, problem data (item 90)
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['0.76']
+  N_OUTER_CORRECTORS: ['2']
+  # the final setup (item 87)
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
