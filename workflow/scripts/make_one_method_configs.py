@@ -18,6 +18,8 @@ for r, t in RUNS.items():
                  (r"^(  SL_MESH_TRANSFER: ).*$", r"\1['quadraticFitInteriorExtended']")):
         s, n = re.subn(a, b, s, flags=re.M)
         assert n == 1 or "Bubble" in r, (r, a, n)
+    if "PHASE_INDICATOR" not in s:   # config/config.yaml sweeps two indicators
+        s = s.replace("axes_override:\n", "axes_override:\n  PHASE_INDICATOR: ['detrixheAslam']\n", 1)
     if r == "Osc10AmrN104":   # the fields of the animation and of the figure
         s = s.replace("keep_fields: last", "keep_fields: all")
     open(f"config/slAmr/om{r}.yaml", "w").write(HEAD.format(r) + s)
