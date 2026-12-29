@@ -16747,3 +16747,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | steps with a mesh change, of 535 | 56 | 3 |
      | decay rate, 1/s | 5.44 | 5.44, peaks equal in 4 digits |
      | complete finest layers when the band is computed, after the initial adaptation | 9 or 10 | 9 or 10 |
+   - RESULT, GATE (3), translating droplet, N = 80 (MEASURED, 16 ranks, 1646 steps, COMPLETE): PASS.
+     | | interfaceStencilAndWalls | interfaceStencilAndWallsTravel |
+     |---|---|---|
+     | wall clock, s | 2094 | 1533 (26.8 % less; predicted 15 to 25) |
+     | steps with a mesh change, of 1645 | 518 | 45 (predicted at most 100) |
+     | mean L2 of the velocity error, 10 to 50 ms, m/s | 5.455e-7 | 5.422e-7 (-0.6 %) |
+     | mean largest velocity error, m/s | 8.834e-6 | 8.851e-6 (+0.2 %) |
+     | shape and volume error | 5.0985e-7 m, 3.0068e-5 | equal in 4 digits |
+     | mean curvature error on the force faces | 7.340e-3 | 7.418e-3 (+1.1 %) |
+     | complete finest layers when the band is computed, after the initial adaptation | 9 or 10 | 9 or 10 |
+
+     32 renewals came from the travel (largest sum 0.992). LIMIT: the control ran on other cores (80 to 95 against 0 to 15); the run with `gradientLine` on cores 0 to 15 took 2041 s, which gives 24.9 %.
+   - STATE: CANDIDATE for the band of the one method. OPEN before a default: the kinematic tests on adapted meshes, where the Courant number is 0.3 and the interface needs 3 steps for one cell; decision of the supervisor.
