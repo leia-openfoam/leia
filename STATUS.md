@@ -17288,4 +17288,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - B: the same cubic fit, the gradient of psi is transported with psi (gradient-augmented level set). PREDICTION: at most 0.5. If B is not better than A, the claim "the gradient carries more of the thin sheet" is wrong.
    - STABILITY: the largest growth factor over all waves and departure points within half a cell. Above 1 + 1e-6: unstable, whatever the error is.
    - CFL: the prototype `back_steps.cpp` with K = 1, 2, 4, 8 is the same as a time step K times larger with an accurate path. New arms: the flow without the turn of the frame. No prediction; the errors over the CFL number are to be reported in the pre-print.
+   - RESULT (MEASURED 2026-12-29), transport error at 0.2 over V0, in brackets the part of the present fit, and the largest growth factor:
+
+     | arm | N = 32 | N = 64 | growth factor |
+     |---|---|---|---|
+     | present quadratic fit | 1.346 | 0.830 | 1.000000 |
+     | A, cubic, gradients of the neighbours | 1.328 (0.99) | 0.736 (0.89) | 1.0058 |
+     | B, cubic, transported gradient | 1.102 (0.82) | 0.640 (0.77) | 1.0396 |
+
+   - A: DROPPED (limit 0.67), and unstable. B: FAILED (limit 0.5), and unstable. Both proposals were mine; neither works.
+   - The claim "the gradient carries more of the thin sheet" is not supported: with exact values and exact gradients the cubic fit represents the sheet worse than the quadratic (error at the start 0.176 against 0.120 at N = 64, 0.521 against 0.319 at N = 32).
+   - NOT TESTED: the Hermite interpolant of Nave et al. in the cell of 8 nodes. Their volume errors for the reversed flow are not lower than ours, so no test follows.
+   - With item 156 (`mix` 1.13, cubic deferred correction 1.016) four ways to the missing cubic terms on compact data amplify waves.
+   - CORRECTED: "a larger time step gives about 20 %" holds up to Courant 0.5 for each direction only. K = 2, 4, 8 of item 163 are steps with a path of 1, 2 and 3.9 cells: 0.90, 0.51, 0.39 of the error at N = 64 in the turning frame.
+   - The flow without the turn, N = 32, path 0.3, 0.7, 1.3, 2.6 cells: at T/2 1.753, 1.707, 1.407, 0.775, at T 0.275, 0.479, 0.735, 0.894. The error at T/2 falls and the error at T rises: fewer errors cancel on the way back.
+166. **Errors over the CFL number in the solver: PRE-REGISTERED** (2026-12-29; the supervisor asks for them). CFL 0.3, 0.6, 0.9 (OpenFOAM's Courant number; the analysis covers values up to 0.95), N = 32, 64, 128: shear flow, deformation flow, deformation flow in the turning frame. `cflShear*`, `cflDeformation*`, `cflTurned*`.
+   - PREDICTION from the prototype: from 0.3 to 0.9 the error of the deformation flow at T/2 falls by less than 25 %, the error at T rises, and in the turning frame it falls. The path in the solver is a second-order Taylor step, so its error grows with the square of the time step; it can hide the gain.
+   - CONTROL: `cflShearNull` equals `dfmShear` in every byte. For the deformation flow `rfNull` has shown it.
+   - Report: shape and volume error at T/2 and T and the orders for each CFL number.
 

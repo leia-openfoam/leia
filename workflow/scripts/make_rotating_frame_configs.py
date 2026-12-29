@@ -22,3 +22,13 @@ write("rfWallHalfStep", "Control: half the time step, exact inflow values.", (64
 write("rfNp4", "Control: 4 ranks against 16.", (32,), np=4, **F)
 write("rfTurns0", "Control: no turn, against the flow without the frame.", (32, 64), FRAME_TURNS="0", **F)
 write("rfNull", "Inertness: the flow without the frame, against dfmDeformation in every byte.", (32, 64))
+
+# Errors over the CFL number (STATUS 11.49 item 166); CFL 0.3 exists: dfmDeformation, dfmShear, rfWall, rfWallN128
+C = "0.6', '0.9"
+for n, cells in (("", (32, 64)), ("N128", (128,))):
+    write("cflTurned" + n, "Errors over the CFL number: deformation flow, turning frame, exact inflow values (item 166).", cells, CFL=C, **X)
+    write("cflDeformation" + n, "Errors over the CFL number: deformation flow (item 166).", cells, CFL=C)
+s = open("config/slAmr/dfmShear.yaml").read(); body = s[s.index("study_name:"):]
+body = body.replace("['cubicLatticeWallTensorInteriorStart', 'cubicLatticeTensorInterpolant']", "['cubicLatticeWallTensorInteriorStart']")
+for n, cells in (("", (32, 64)), ("N128", (128,))): write("cflShear" + n, "Errors over the CFL number: shear flow (item 166).", cells, CFL=C)
+write("cflShearNull", "Control: equals dfmShear in every byte (item 166).", (32, 64))
