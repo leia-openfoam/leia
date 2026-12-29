@@ -108,3 +108,6 @@ The velocity on the walls of each case is in the table above. Only the translati
 Created from the case files, the velocity-model code, the kinematic solver and the workflow. Other sources: the SL article, METHOD 8, STATUS section 4, CLAUDE.md and the study configs. Pinned to d1e3414.
 
 Reversed `2Dtranslation` ([[retractions/reversed-2dtranslation]], STATUS 11.19): the description, the verdict, the table row, the error-reference sentence, the fourth boundary-stencil defect (fixed psi on a patch), the one-way evidence rows beside the VOID ones, two decisions, open question 1 RESOLVED, 5 RETRACTED, 2 extended, 8 added. New links pinned to aaa0a7dd.
+
+### 2026-12-29
+`1Dstretch` and `2Dvortex` render the strategies of `closestPointTrace`. The reversed vortex with this trace and the sampler `cellPoint`: the gradient stays near 1, the shape error is 12.8 times larger at N = 136, order 1.75 against 2.25 ([[negative-log]], [STATUS 11.49 item 143](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md)). Without an extension, the quadratic profile with `taylorCellGradient` has a shape error of 2.7e-4 against 5.5e-4 for the gate baseline.
