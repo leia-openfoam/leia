@@ -111,3 +111,5 @@ Reversed `2Dtranslation` ([[retractions/reversed-2dtranslation]], STATUS 11.19):
 
 ### 2026-12-29
 `1Dstretch` and `2Dvortex` render the strategies of `closestPointTrace`. The reversed vortex with this trace and the sampler `cellPoint`: the gradient stays near 1, the shape error is 12.8 times larger at N = 136, order 1.75 against 2.25 ([[negative-log]], [STATUS 11.49 item 143](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md)). Without an extension, the quadratic profile with `taylorCellGradient` has a shape error of 2.7e-4 against 5.5e-4 for the gate baseline.
+
+The rank dependence of this trace ([STATUS 11.49 item 144](https://github.com/leia-openfoam/leia/blob/feature/slls-amr/STATUS.md)) starts at a step-length test met by equality, 15 cells from the interface, and not at a processor boundary. Cells without a closest point enlarge it. The method to find it: two runs matched cell by cell, the first event, a replay of the decision, then an intervention on that one test.

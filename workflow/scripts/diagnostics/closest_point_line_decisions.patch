@@ -1,0 +1,277 @@
+diff --git a/src/leiaLevelSet/velocityExtension/closestPointTrace/exactGradientLineLocator.C b/src/leiaLevelSet/velocityExtension/closestPointTrace/exactGradientLineLocator.C
+index 64af0e0a..338606fd 100644
+--- a/src/leiaLevelSet/velocityExtension/closestPointTrace/exactGradientLineLocator.C
++++ b/src/leiaLevelSet/velocityExtension/closestPointTrace/exactGradientLineLocator.C
+@@ -24,6 +24,29 @@ License
+ 
+ #include "exactGradientLineLocator.H"
+ #include "addToRunTimeSelectionTable.H"
++#include "Pstream.H"
++#include <cstdio>
++#include <cstdlib>
++#include <string>
++
++// DIAGNOSTIC (STATUS 11.49 item 144): LEIA_DIAG_STEPTOL=<t> compares with longest*(1 + t);
++// LEIA_DIAG_TIES=<prefix> writes one row per trial length that equals `longest` to 1e-12.
++namespace
++{
++    double dgTol()
++    {
++        static const char* w = std::getenv("LEIA_DIAG_STEPTOL");
++        static const double t = w ? std::atof(w) : 0;
++        return t;
++    }
++    FILE* dgTies()
++    {
++        static const char* p = std::getenv("LEIA_DIAG_TIES");
++        static FILE* f =
++            p ? std::fopen((std::string(p) + ".ties." + std::to_string(Foam::UPstream::myProcNo())).c_str(), "w") : nullptr;
++        return f;
++    }
++}
+ 
+ // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
+ 
+@@ -171,17 +194,24 @@ bool Foam::exactGradientLineLocator::advance
+     scalar tau = min(longest/mag(g), hi);
+     bool longer = false;        // a tau with |y| > longest is known
+     vector y(dispAt(tau));
++    const scalar limit = longest*(1 + dgTol());
++    if (dgTies() && mag(mag(y) - longest) < 1e-12*longest)
++    {
++        const vector& X = mesh_.cellCentres()[k];
++        std::fprintf(dgTies(), "%.6e %.8e %.8e %.8e %.3e %.3e\n", mesh_.time().value(), X.x(), X.y(), X.z(), mag(y)/longest - 1, P);
++        std::fflush(dgTies());
++    }
+     for (label it = 0; it < 60; ++it)
+     {
+         const scalar d = mag(y);
+-        if (d <= longest && d >= 0.9*longest) { break; }
++        if (d <= limit && d >= 0.9*longest) { break; }
+         if (d < longest) { lo = tau; tau = min(2*tau*longest/d, 0.5*(tau + hi)); }
+         else { longer = true; hi = tau; tau = max(0.95*tau*longest/d, 0.5*(lo + tau)); }
+         const vector yOld(y);
+         y = dispAt(tau);
+         if (!longer && mag(y - yOld) <= 1e-12*longest) { break; }
+     }
+-    if (mag(y) > longest) { tau = lo; y = dispAt(tau); }
++    if (mag(y) > limit) { tau = lo; y = dispAt(tau); }
+ 
+     // the interface comes first: |P|(tau) = 0, Newton between two bounds
+     last = (valueAt(y) <= 0);
+diff --git a/src/leiaLevelSet/velocityExtension/closestPointTrace/gradientLineLocator.C b/src/leiaLevelSet/velocityExtension/closestPointTrace/gradientLineLocator.C
+index d3b9481d..b2123223 100644
+--- a/src/leiaLevelSet/velocityExtension/closestPointTrace/gradientLineLocator.C
++++ b/src/leiaLevelSet/velocityExtension/closestPointTrace/gradientLineLocator.C
+@@ -27,6 +27,34 @@ License
+ #include "processorPolyPatch.H"
+ #include "emptyPolyPatch.H"
+ #include "Pstream.H"
++#include <cstdio>
++#include <cstdlib>
++#include <string>
++
++// DIAGNOSTIC (STATUS 11.49 item 144): rows of doubles, per rank.
++// LEIA_DIAG_LINES=<prefix> writes <prefix>.<kind>.<rank>; LEIA_DIAG_SEG=<from>,<to>: segments of these steps.
++namespace
++{
++    int dgStep = 0, dgWhy = 0, dgFrom = 1, dgTo = 0;
++    FILE* dgOpen(const char* kind)
++    {
++        const char* p = std::getenv("LEIA_DIAG_LINES");
++        if (!p) { return nullptr; }
++        const char* w = std::getenv("LEIA_DIAG_SEG");
++        if (w) { std::sscanf(w, "%d,%d", &dgFrom, &dgTo); }
++        return std::fopen
++        (
++            (std::string(p) + "." + kind + "." + std::to_string(Foam::UPstream::myProcNo())).c_str(), "wb"
++        );
++    }
++    FILE* dgCells() { static FILE* f = dgOpen("cells"); return f; }
++    FILE* dgEnds()  { static FILE* f = dgOpen("ends");  return f; }
++    FILE* dgSegs()  { static FILE* f = dgOpen("segs");  return f; }
++    void dgRow(FILE* f, std::initializer_list<double> v)
++    {
++        std::fwrite(v.begin(), sizeof(double), v.size(), f);
++    }
++}
+ 
+ // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
+ 
+@@ -204,29 +232,43 @@ Foam::gradientLineLocator::lineState Foam::gradientLineLocator::nextSegment
+     if (++t.steps > 100000) { return TOO_LONG; }
+ 
+     vector k1;
+-    if (!slope(k, t.x, k1)) { return CRITICAL; }
++    if (!slope(k, t.x, k1)) { dgWhy = 1; return CRITICAL; }
+     const vector d(t.x - mesh_.cellCentres()[k]);
+     const scalar P = psi[k] + (g_[k] & d) + 0.5*(d & (H_[k] & d));
++    if (dgSegs() && dgStep >= dgFrom && dgStep <= dgTo)
++    {
++        const vector& X = mesh_.cellCentres()[k];
++        const vector w0(-sign(P)*k1/mag(k1));
++        dgRow
++        (
++            dgSegs(),
++            {
++                double(dgStep), double(t.proc), double(t.origin), double(t.steps), X.x(), X.y(), t.x.x(), t.x.y(),
++                P, 1/mag(k1), w0.x(), w0.y(), (w0 & t.way), t.turn, double(sinkOf_[k] >= 0), t.length
++            }
++        );
++    }
+ 
+     // back into the direction it came from: see "A line that turns back"
+     const vector way(-sign(P)*k1/mag(k1));
+     if ((way & t.way) < 0)
+     {
+-        if (P*t.P <= 0) { return FOUND; }
+-        if (mag(P) >= t.turn) { return TRAPPED; }
++        if (P*t.P <= 0) { dgWhy = 5; return FOUND; }
++        if (mag(P) >= t.turn) { dgWhy = 4; return TRAPPED; }
+         t.turn = mag(P);
+     }
+     // see "A line into a minimum of |psi|"
+     const label q = sinkOf_[k];
+     if (q >= 0 && P*psi[k] > 0 && boxInside(k, sinks_[q], t.x - sinks_[q].x))
+     {
++        dgWhy = 2;
+         return CRITICAL;
+     }
+     t.way = way;
+     t.P = P;
+ 
+     vector step;
+-    if (!advance(k, t.x, P, k1, step, t.last)) { return CRITICAL; }
++    if (!advance(k, t.x, P, k1, step, t.last)) { dgWhy = 3; return CRITICAL; }
+     t.to = t.x + step;
+     t.length += mag(step);
+     if (t.length > maxLength) { return BEYOND; }
+@@ -348,8 +390,12 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
+     // what goes back to the rank of the cell: cell, state, point, normal
+     List<DynamicList<scalar>> answers(nProcs);
+     scalar sumSteps = 0, sumLength = 0, maxLen = 0, allSteps = 0;
++    ++dgStep;
+     auto finish = [&](const tracer& t, lineState st)
+     {
++        if (st == AT_PATCH) { dgWhy = 9; }
++        const vector x0(t.x);
++        const label cEnd = t.cell;
+         allSteps += t.steps;
+         point x(Zero);
+         vector n(Zero);
+@@ -361,11 +407,11 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
+             vector d(t.x - C[k]), dir;
+             for (label it = 0; it < 4 && st == FOUND; ++it)
+             {
+-                if (!slope(k, C[k] + d, dir)) { st = CRITICAL; break; }
++                if (!slope(k, C[k] + d, dir)) { st = CRITICAL; dgWhy = 7; break; }
+                 d -= (psi[k] + (g_[k] & d) + 0.5*(d & (H_[k] & d)))*dir;
+             }
+             // the correction is the difference of two fits: far below a cell
+-            if (st == FOUND && !(mag(C[k] + d - t.x) < size_[k])) { st = CRITICAL; }
++            if (st == FOUND && !(mag(C[k] + d - t.x) < size_[k])) { st = CRITICAL; dgWhy = 8; }
+             if (st == FOUND && !slope(k, C[k] + d, dir)) { st = CRITICAL; }
+             if (st == FOUND) { x = C[k] + d; n = dir/mag(dir); }
+         }
+@@ -373,6 +419,18 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
+         {
+             sumSteps += t.steps; sumLength += t.length; maxLen = max(maxLen, t.length);
+         }
++        if (dgEnds())
++        {
++            dgRow
++            (
++                dgEnds(),
++                {
++                    double(dgStep), double(t.proc), double(t.origin), double(st), double(dgWhy), C[cEnd].x(), C[cEnd].y(),
++                    x0.x(), x0.y(), double(t.steps), t.length, t.P, t.turn, double(me)
++                }
++            );
++            std::fflush(dgEnds());
++        }
+         DynamicList<scalar>& a = answers[t.proc];
+         a.append(t.origin); a.append(scalar(st));
+         for (direction i = 0; i < 3; ++i) { a.append(x[i]); }
+@@ -421,7 +479,7 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
+                     break;
+                 }
+                 t.moving = false;
+-                if (t.last) { finish(t, FOUND); break; }
++                if (t.last) { dgWhy = 6; finish(t, FOUND); break; }
+             }
+         }
+         here.clear();
+@@ -467,6 +525,30 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
+         }
+     }
+ 
++    if (dgCells())
++    {
++        boolList atProc(nC, false);
++        for (const polyPatch& pp : pbm)
++        {
++            if (pp.type() != processorPolyPatch::typeName) { continue; }
++            for (const label c : pp.faceCells()) { atProc[c] = true; }
++        }
++        forAll(C, c)
++        {
++            dgRow
++            (
++                dgCells(),
++                {
++                    double(dgStep), double(me), double(c), mesh_.time().value(), C[c].x(), C[c].y(), psi[c],
++                    g_[c].x(), g_[c].y(), H_[c].xx(), H_[c].xy(), H_[c].yy(), double(order_[c]), double(sinkOf_[c] >= 0),
++                    double(state[c]), points_[c].x(), points_[c].y(), normals_[c].x(), normals_[c].y(), double(atProc[c])
++                }
++            );
++        }
++        std::fflush(dgCells());
++        if (dgSegs()) { std::fflush(dgSegs()); }
++    }
++
+     count_ = 0;
+     for (const label s : state) { ++count_[s]; }
+     Pstream::listCombineReduce(count_, plusEqOp<label>());
+diff --git a/src/leiaLevelSet/velocityExtension/closestPointTrace/movingClosestPointTrace.C b/src/leiaLevelSet/velocityExtension/closestPointTrace/movingClosestPointTrace.C
+index c2868aa3..acc3e98a 100644
+--- a/src/leiaLevelSet/velocityExtension/closestPointTrace/movingClosestPointTrace.C
++++ b/src/leiaLevelSet/velocityExtension/closestPointTrace/movingClosestPointTrace.C
+@@ -24,6 +24,9 @@ License
+ 
+ #include "movingClosestPointTrace.H"
+ #include "addToRunTimeSelectionTable.H"
++#include <cstdio>
++#include <cstdlib>
++#include <string>
+ 
+ // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
+ 
+@@ -156,6 +159,28 @@ void Foam::movingClosestPointTrace::extendTrace
+     }
+     tUold.cref(UoldExt_());
+ 
++    // DIAGNOSTIC (STATUS 11.49 item 144), see gradientLineLocator.C
++    if (const char* pre = std::getenv("LEIA_DIAG_LINES"))
++    {
++        static int step = 0;
++        static FILE* f = std::fopen
++        (
++            (std::string(pre) + ".vel." + std::to_string(UPstream::myProcNo())).c_str(), "wb"
++        );
++        ++step;
++        const vectorField& C = psi.mesh().cellCentres();
++        forAll(uN, c)
++        {
++            const double v[] =
++            {
++                double(step), C[c].x(), C[c].y(), uN[c].x(), uN[c].y(), uO[c].x(), uO[c].y(), Unew[c].x(), Unew[c].y(),
++                newPoints_[c].x(), newPoints_[c].y(), double(newFound[c]), double(oldFound_[c])
++            };
++            std::fwrite(v, sizeof(double), 13, f);
++        }
++        std::fflush(f);
++    }
++
+     Info<< "closestPointTrace: " << locator_->nBand() << " band cells, "
+         << locator_->nWithoutPoint() << " without a point, "
+         << (lost + sampler_->nNotFound())
