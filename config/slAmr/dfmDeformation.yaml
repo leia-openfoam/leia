@@ -1,0 +1,46 @@
+# WRITTEN BY docs/sl-amr/deformation-diagnosis/make_configs.py (2026-12-29). Transport with the 27-point interpolant (T) and with the
+# back-and-forth step on it (TB), against the present step (LSQ), same commit and binaries. Uniform mesh, quadratic psi, CFL 0.3.
+# PREDICTION from the prototype deform_proto.cpp (shape error against the exact field, N = 32, 64, 128):
+#   T/2: LSQ 3.50, 1.321, 0.352; T 1.75, 0.643, 0.213; TB 1.86, 0.661, 0.213.   T: LSQ 0.369, 0.149, 0.0572; T 0.412, 0.203, 0.0811;
+#   TB 0.0134, 0.0038, 0.00070.  CONTROL: LSQ equals exactDeformation3D within 1 %.  LIMIT: T and TB within 10 % of the prototype at T/2.
+#   PASS of a candidate: shape error at T/2 at most 0.7 of LSQ at N = 64 and 128, and shape and |volume| error at T not above LSQ.
+#   So the prototype predicts FAIL for T (worse at T) and PASS for TB.
+study_name: dfmDeformation
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue', 'pointValueBackAndForth']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart', 'cubicLatticeTensorInterpolant']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  DYNAMIC_MESH: ['staticMesh']
+  SL_MESH_TRANSFER: ['none']
+  N_CELLS: ['32', '64', '128']
+  END_TIME: ['3.0']
+  PROFILE: ['quadraticSphere']
+  END_REFERENCE: ['characteristic']
+  SL_RESCALE_EVENTS: ['0']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

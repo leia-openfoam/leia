@@ -2097,7 +2097,7 @@ with $r := \sqrt{(x - 0.5)^2 + (y - 0.5)^2}$ and $R_0 = 0.5$.
   \includegraphics[width=\linewidth]{data/figures/interfaces.png}
   \caption{Interfaces of the shear flow and of the deformation flow at $T/2$ and at $T$: the exact interface and the computed interfaces on three meshes. The exact interface is the initial sphere moved along the characteristics of the
     flow at $T/2$, and the initial sphere at $T$. The computed interface at $T$ is colored by the distance from this sphere relative to $R$, so that every color other than gray is an error. In the shear flow, the error is no longer visible at $N = 128$
-    on this scale. In the deformation flow, the sheet at $T/2$ is thinner than a cell and the computed interface tears along its rim. The slit that remains at $T$ becomes smaller with refinement.}
+    on this scale. In the deformation flow, a part of the sheet at $T/2$ is thinner than a cell and the computed interface tears along its rim. The slit that remains at $T$ becomes smaller with refinement.}
   \label{fig:interfaces}
 \end{figure}
 
@@ -2112,7 +2112,7 @@ that
 \end{equation}
 which we integrate with the classical fourth-order Runge--Kutta method and a step of at
 most $0.005$ in $s$. We measure $\Eg$ against this solution at $T/2$, where the
-deformation is the largest, and at $T$. At $T/2$ in the deformation flow, the sheet is thinner
+deformation is the largest, and at $T$. At $T/2$ in the deformation flow, a third of the liquid at $N = 32$ and a fifth at $N = 64$ is in parts thinner
 than a cell, and the volume fractions of the exact $\ls^e$ on the mesh hold only $50$, $75$ and
 $90\,\%$ of the exact volume at $N = 32$, $64$ and $128$. The error $\Eg(T/2)$ of this flow is
 therefore normalized by an under-resolved reference, and its observed order is only an indication.

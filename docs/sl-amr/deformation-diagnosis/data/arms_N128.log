@@ -1,0 +1,23 @@
+T/2 lsq    N=128 steps=2053 | against exact field: shape/Vref 3.5208e-01 shape/V0 3.1714e-01 volErr/Vref +2.1568e-01 | volume/V0start: num 1.0978 exactField 0.9030 | displacement L1 0.968 L2 1.649 h | against TRUE fractions, /V0: num 0.3428 exactField 0.1140 | anchored plane: num 0.3902 (vol 1.1901) exactField 0.0424 (vol 0.9896)
+T   lsq    N=128 steps=2053 | against exact field: shape/Vref 5.7186e-02 shape/V0 5.7045e-02 volErr/Vref -1.8774e-02 | volume/V0start: num 0.9812 exactField 1.0000 | displacement L1 0.394 L2 1.494 h
+time 6.3 s on 16 threads
+T/2 tensor+bf N=128 steps=2053 | against exact field: shape/Vref 2.1274e-01 shape/V0 1.9163e-01 volErr/Vref +1.4723e-01 | volume/V0start: num 1.0359 exactField 0.9030 | displacement L1 0.658 L2 1.250 h | against TRUE fractions, /V0: num 0.2336 exactField 0.1140 | anchored plane: num 0.2719 (vol 1.1267) exactField 0.0424 (vol 0.9896)
+T   tensor+bf N=128 steps=2053 | against exact field: shape/Vref 7.0211e-04 shape/V0 7.0037e-04 volErr/Vref -1.5716e-04 | volume/V0start: num 0.9998 exactField 1.0000 | displacement L1 0.008 L2 0.020 h
+time 18.5 s on 16 threads
+T/2 w4+bf  N=128 steps=2053 | against exact field: shape/Vref 2.8098e-01 shape/V0 2.5309e-01 volErr/Vref +1.8254e-01 | volume/V0start: num 1.0678 exactField 0.9030 | displacement L1 0.877 L2 1.528 h | against TRUE fractions, /V0: num 0.2706 exactField 0.1140 | anchored plane: num 0.2901 (vol 1.1401) exactField 0.0424 (vol 0.9896)
+T   w4+bf  N=128 steps=2053 | against exact field: shape/Vref 1.0660e-04 shape/V0 1.0634e-04 volErr/Vref -6.5821e-05 | volume/V0start: num 0.9999 exactField 1.0000 | displacement L1 0.001 L2 0.005 h
+time 19.4 s on 16 threads
+T/2 cubic  N=128 steps=2053 | against exact field: shape/Vref 1.5345e-01 shape/V0 1.3822e-01 volErr/Vref +1.4093e-02 | volume/V0start: num 0.9157 exactField 0.9030 | displacement L1 0.485 L2 0.945 h | against TRUE fractions, /V0: num 0.1882 exactField 0.1140 | anchored plane: num 0.2465 (vol 1.0371) exactField 0.0424 (vol 0.9896)
+T   cubic  N=128 steps=2053 | against exact field: shape/Vref 7.6695e-02 shape/V0 7.6505e-02 volErr/Vref -2.8992e-02 | volume/V0start: num 0.9710 exactField 1.0000 | displacement L1 0.531 L2 1.909 h
+time 71.8 s on 16 threads
+T/2 cubic+bf N=128 steps=2053 | against exact field: shape/Vref 1.7317e-01 shape/V0 1.5599e-01 volErr/Vref +2.1829e-02 | volume/V0start: num 0.9227 exactField 0.9030 | displacement L1 0.604 L2 1.172 h | against TRUE fractions, /V0: num 0.1917 exactField 0.1140 | anchored plane: num 0.2910 (vol 1.0676) exactField 0.0424 (vol 0.9896)
+T   cubic+bf N=128 steps=2053 | against exact field: shape/Vref 4.6649e-04 shape/V0 4.6533e-04 volErr/Vref -2.1081e-04 | volume/V0start: num 0.9998 exactField 1.0000 | displacement L1 0.005 L2 0.019 h
+time 198.1 s on 16 threads
+T/2 lsq+bf N=128 steps=2053 | against exact field: shape/Vref 3.4708e-01 shape/V0 3.1264e-01 volErr/Vref +2.1235e-01 | volume/V0start: num 1.0947 exactField 0.9030 | displacement L1 1.018 L2 1.741 h | against TRUE fractions, /V0: num 0.3294 exactField 0.1140 | anchored plane: num 0.4048 (vol 1.2098) exactField 0.0424 (vol 0.9896)
+T   lsq+bf N=128 steps=2053 | against exact field: shape/Vref 1.6268e-04 shape/V0 1.6228e-04 volErr/Vref -8.4838e-05 | volume/V0start: num 0.9999 exactField 1.0000 | displacement L1 0.001 L2 0.006 h
+time 19.3 s on 16 threads
+T/2 lag5+bf N=128 steps=2053 | against exact field: shape/Vref 7.2782e-02 shape/V0 6.5560e-02 volErr/Vref +2.0964e-02 | volume/V0start: num 0.9219 exactField 0.9030 | displacement L1 0.381 L2 0.825 h | against TRUE fractions, /V0: num 0.1438 exactField 0.1140 | anchored plane: num 0.1756 (vol 1.0256) exactField 0.0424 (vol 0.9896)
+T   lag5+bf N=128 steps=2053 | against exact field: shape/Vref 1.4262e-03 shape/V0 1.4227e-03 volErr/Vref -3.0158e-04 | volume/V0start: num 0.9997 exactField 1.0000 | displacement L1 0.020 L2 0.043 h
+time 28.2 s on 16 threads
+T   lag5-half N=128 steps=2053 | against exact field: shape/Vref 1.2512e-01 shape/V0 1.2481e-01 volErr/Vref -4.9977e-02 | volume/V0start: num 0.9500 exactField 1.0000 | displacement L1 0.779 L2 3.058 h
+time 4.7 s on 16 threads

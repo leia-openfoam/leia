@@ -1,0 +1,7 @@
+laboratory frame, RK4 departure point, equal steps of t; shape error at T over V0
+N 32 steps 524  no rotation, walls clamped  T/2 1.748  T 0.295
+N 32 steps 524  rotation,    walls clamped  T/2 1.720  T 2.018
+N 32 steps 524  rotation,    walls exact    T/2 1.876  T 2.192
+N 64 steps 1046 no rotation, walls clamped  T/2 0.990  T 0.107
+N 64 steps 1046 rotation,    walls clamped  T/2 1.353  T 1.773
+share of the liquid that leaves the box until T/2: 0 (with and without the rotation)

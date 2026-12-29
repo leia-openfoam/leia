@@ -1,0 +1,40 @@
+T   lsq-rot-rigid N=32 steps=1046 | against exact field: shape/Vref 1.3911e-01 shape/V0 1.3360e-01 volErr/Vref -9.0266e-05 | volume/V0start: num 0.9999 exactField 1.0000 | displacement L1 0.333 L2 0.409 h
+time 0.6 s on 4 threads
+T   lsq-rot N=32 steps=1046 | against exact field: shape/Vref 2.3024e+00 shape/V0 2.2113e+00 volErr/Vref +7.3786e-01 | volume/V0start: num 1.7379 exactField 1.0000 | displacement L1 7.241 L2 9.268 h
+time 0.6 s on 4 threads
+T   tensor-rot N=32 steps=1046 | against exact field: shape/Vref 1.8620e+00 shape/V0 1.7883e+00 volErr/Vref +3.6598e-01 | volume/V0start: num 1.3660 exactField 1.0000 | displacement L1 5.119 L2 7.133 h
+time 0.2 s on 4 threads
+T   w4-rot N=32 steps=1046 | against exact field: shape/Vref 2.1904e+00 shape/V0 2.1037e+00 volErr/Vref +6.2211e-01 | volume/V0start: num 1.6221 exactField 1.0000 | displacement L1 6.855 L2 8.873 h
+time 0.6 s on 4 threads
+T   tensor+bf-rot N=32 steps=1046 | against exact field: shape/Vref 3.2511e+00 shape/V0 3.1224e+00 volErr/Vref +1.9071e+00 | volume/V0start: num 2.9071 exactField 1.0000 | displacement L1 7.354 L2 9.885 h
+time 0.8 s on 4 threads
+T   lsq+bf-rot N=32 steps=1046 | against exact field: shape/Vref 4.1843e+00 shape/V0 4.0187e+00 volErr/Vref +2.7080e+00 | volume/V0start: num 3.7080 exactField 1.0000 | displacement L1 8.954 L2 11.748 h
+time 1.8 s on 4 threads
+T   lag5-rot N=32 steps=1046 | against exact field: shape/Vref 1.1563e+00 shape/V0 1.1105e+00 volErr/Vref +6.2539e-02 | volume/V0start: num 1.0625 exactField 1.0000 | displacement L1 3.008 L2 4.382 h
+time 0.4 s on 4 threads
+T   lsq-rot-rigid N=64 steps=2092 | against exact field: shape/Vref 2.8843e-02 shape/V0 2.8559e-02 volErr/Vref -1.6261e-03 | volume/V0start: num 0.9984 exactField 1.0000 | displacement L1 0.156 L2 0.196 h
+time 9.3 s on 4 threads
+T   lsq-rot N=64 steps=2092 | against exact field: shape/Vref 1.9138e+00 shape/V0 1.8950e+00 volErr/Vref +6.1081e-01 | volume/V0start: num 1.6108 exactField 1.0000 | displacement L1 10.175 L2 14.112 h
+time 9.5 s on 4 threads
+T   tensor-rot N=64 steps=2092 | against exact field: shape/Vref 1.4414e+00 shape/V0 1.4272e+00 volErr/Vref +3.5336e-01 | volume/V0start: num 1.3534 exactField 1.0000 | displacement L1 6.725 L2 10.896 h
+time 3.7 s on 4 threads
+T   w4-rot N=64 steps=2092 | against exact field: shape/Vref 1.7667e+00 shape/V0 1.7493e+00 volErr/Vref +5.4431e-01 | volume/V0start: num 1.5443 exactField 1.0000 | displacement L1 9.295 L2 13.493 h
+time 9.3 s on 4 threads
+T   tensor+bf-rot N=64 steps=2092 | against exact field: shape/Vref 1.8954e+00 shape/V0 1.8768e+00 volErr/Vref +7.8594e-01 | volume/V0start: num 1.7859 exactField 1.0000 | displacement L1 9.131 L2 13.062 h
+time 11.7 s on 4 threads
+T   lsq+bf-rot N=64 steps=2092 | against exact field: shape/Vref 3.3513e+00 shape/V0 3.3183e+00 volErr/Vref +2.0548e+00 | volume/V0start: num 3.0548 exactField 1.0000 | displacement L1 12.816 L2 17.799 h
+time 29.0 s on 4 threads
+T   lag5-rot N=64 steps=2092 | against exact field: shape/Vref 7.9038e-01 shape/V0 7.8261e-01 volErr/Vref +3.9601e-02 | volume/V0start: num 1.0396 exactField 1.0000 | displacement L1 3.689 L2 5.985 h
+time 6.5 s on 4 threads
+T   lsq-rot-rigid N=128 steps=4184 | against exact field: shape/Vref 4.7221e-03 shape/V0 4.7105e-03 volErr/Vref -6.2643e-05 | volume/V0start: num 0.9999 exactField 1.0000 | displacement L1 0.054 L2 0.073 h
+time 164.9 s on 4 threads
+T   lsq-rot N=128 steps=4184 | against exact field: shape/Vref 1.3617e+00 shape/V0 1.3583e+00 volErr/Vref +3.5636e-01 | volume/V0start: num 1.3564 exactField 1.0000 | displacement L1 14.882 L2 22.574 h
+time 166.3 s on 4 threads
+T   tensor-rot N=128 steps=4184 | against exact field: shape/Vref 1.0301e+00 shape/V0 1.0275e+00 volErr/Vref +2.2125e-01 | volume/V0start: num 1.2212 exactField 1.0000 | displacement L1 8.766 L2 15.340 h
+time 75.0 s on 4 threads
+T   w4-rot N=128 steps=4184 | against exact field: shape/Vref 1.2708e+00 shape/V0 1.2676e+00 volErr/Vref +3.0919e-01 | volume/V0start: num 1.3092 exactField 1.0000 | displacement L1 13.410 L2 20.927 h
+time 166.3 s on 4 threads
+T   tensor+bf-rot N=128 steps=4184 | against exact field: shape/Vref 1.2379e+00 shape/V0 1.2348e+00 volErr/Vref +3.3066e-01 | volume/V0start: num 1.3307 exactField 1.0000 | displacement L1 11.472 L2 17.423 h
+time 226.8 s on 4 threads
+T   lag5-rot N=128 steps=4184 | against exact field: shape/Vref 4.5958e-01 shape/V0 4.5845e-01 volErr/Vref +4.4270e-02 | volume/V0start: num 1.0443 exactField 1.0000 | displacement L1 4.653 L2 9.103 h
+time 118.2 s on 4 threads

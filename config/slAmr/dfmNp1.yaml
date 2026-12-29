@@ -1,0 +1,43 @@
+# WRITTEN BY docs/sl-amr/deformation-diagnosis/make_configs.py (2026-12-29). Transport with the 27-point interpolant (T) and with the
+# back-and-forth step on it (TB), against the present step (LSQ), same commit and binaries. Uniform mesh, quadratic psi, CFL 0.3.
+# Rank check at N = 32, one rank. LIMIT: every shape and volume value within 1e-9 of dfmNp4.
+# 2026-12-29: mode serial. The first start (mode parallel, one rank) did not start: OpenFOAM refuses -parallel on one rank. Void.
+study_name: dfmNp1
+case: 3Ddeformation
+mesh: hex
+mode: serial
+np: 1
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue', 'pointValueBackAndForth']
+  SL_RECONSTRUCTION: ['cubicLatticeTensorInterpolant']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  DYNAMIC_MESH: ['staticMesh']
+  SL_MESH_TRANSFER: ['none']
+  N_CELLS: ['32']
+  END_TIME: ['3.0']
+  PROFILE: ['quadraticSphere']
+  END_REFERENCE: ['characteristic']
+  SL_RESCALE_EVENTS: ['0']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
