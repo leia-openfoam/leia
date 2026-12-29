@@ -2262,7 +2262,7 @@ $\rho^- = \SI{998.2}{kg/m^3}$, $\mu^- = \SI{9.982e-4}{Pa\,s}$,
 $\rho^+ = \SI{1.19}{kg/m^3}$, $\mu^+ = \SI{1.8207e-5}{Pa\,s}$, and
 $\sigma = \SI{0.07274}{N/m}$. The adapted meshes have two levels on the base meshes with $N_f/4$ cells
 along an edge, with $N_f \in (60, 80, 104)$, i.e., $R/h$ from $10$ to $17.3$, and the uniform meshes have
-the cell size of the finest level. The runs of \cref{tab:droplets} computed the band in every step and followed \cref{eq:gradient-line} with the Runge--Kutta method alone. Both choices only cost time: for the oscillating droplet with the amplitude of $10\,\%$ at $N_f = 60$ and $80$, the method of \cref{sec:band,sec:interface-velocity} gives the same decay rates of $8.2$ and $\SI{7.4}{1/s}$.
+the cell size of the finest level. The runs of \cref{tab:droplets} computed the band in every step and followed \cref{eq:gradient-line} with the Runge--Kutta method alone. Both choices only cost time. We have repeated the computations on the adapted meshes with the method of \cref{sec:band,sec:interface-velocity}. For the droplet at rest and the oscillating droplet with both amplitudes on all three meshes, the decay rates agree within $\SI{1e-4}{1/s}$, the shape error at rest agrees in all printed digits, and the $L_2$ velocity at rest remains at $\SI{5e-12}{m/s}$. The mean velocity error of the translating droplet at $N_f = 80$ is $0.6\,\%$ smaller.
 
 \paragraph{Error measures}
 We measure the shape and the velocity with
@@ -2556,9 +2556,9 @@ Near the axis, our contour lies about $0.4$ cells below that of Basilisk and $0.
     & \multicolumn{2}{c}{sphericity (\si{\percent})} & volume (\si{\percent}) \\
     $N$ & $t=1$ & $t=3$ & $t=1$ & $t=3$ & $t=1$ & $t=3$ & largest \\
     \midrule
-    $32$ & $-2.34$ & $-2.77$ & $-2.81$ & $-2.65$ & $+0.65$ & $+1.03$ & $-0.68$ \\
-    $48$ & $-1.54$ & $-1.82$ & $-1.70$ & $-1.63$ & $+0.63$ & $+0.58$ & $-0.51$ \\
-    $64$ & $-1.12$ & $-1.33$ & $-1.20$ & $-1.15$ & $+0.41$ & $+0.47$ & $-0.10$ \\
+    $32$ & $-2.34$ & $-2.77$ & $-2.81$ & $-2.65$ & $+0.65$ & $+1.02$ & $-0.68$ \\
+    $48$ & $-1.54$ & $-1.82$ & $-1.70$ & $-1.63$ & $+0.63$ & $+0.58$ & $-0.50$ \\
+    $64$ & $-1.12$ & $-1.33$ & $-1.20$ & $-1.15$ & $+0.41$ & $+0.48$ & $-0.10$ \\
     \bottomrule
   \end{tabular}
 \end{table}
