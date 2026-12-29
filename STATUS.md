@@ -17255,4 +17255,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - plicRDF has 0.745 and 0.377 at T. K = 32 reaches it at N = 32 (0.736) and not at N = 64 (0.487).
    - CONTROL: K = 1 is 0.5 % and 4.6 % from the earlier prototype (limit 5 %).
    - LIMITS: prototype, prescribed velocity, uniform mesh, one process. K is a free parameter here; a method needs a rule for it. Nothing is known about the coupled cases.
+164. **The departure points carried as a field: PRE-REGISTERED** (2026-12-29; decision of the supervisor: test it in the prototype). `docs/sl-amr/rotating-frame/carried_points.cpp`: the displacement to the departure point at the time of the base field moves with the present fit in each step; psi is the present fit of the base there. Zero displacement at each renewal of the base. One vector field and one scalar field are stored, for any number of steps.
+   - ARMS: turning frame, N = 32 (576 steps), N = 64 (1152 steps). Renewal after K = 1, 8, 16, 32 steps, and by a rule: renew when the displacement of a cell at the interface differs from the one of a neighbour by RULE cells. RULE = 1, with 0.5 and 2 as the sensitivity.
+   - WHY 1: DERIVED, a difference of one cell is the size at which two neighbours can depart from the same point or from two cells apart. The number is dimensionless and the same for every case.
+   - CONTROL: K = 1 equals K = 1 of item 163 (the same operations).
+   - PREDICTION 1: at K = 8 the error at T is within 20 % of the paths of item 163 (0.954, 0.707). FALSIFIED as a replacement of the stored velocities above 50 %.
+   - PREDICTION 2: RULE 1 at N = 64 has at most half of the error of the present method (1.812). FALSIFIED above 0.8.
+   - PREDICTION 3: RULE 0.5 and 2 change the error of RULE 1 by less than 25 %. If not, the rule is a tuned parameter and is rejected.
+   - The volume is reported for each arm; no prediction (item 163 lost 42 % at K = 8).
 
