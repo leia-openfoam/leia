@@ -1,0 +1,76 @@
+N 32 fit:distance:0.1 start error 0.2922
+N 32 fit:distance:0.1 0.05 transport 0.3508 error 0.4842 by thickness 0.232 0.232 0.017 0.003 | transport by thickness 0.098 0.234 0.017 0.003
+N 32 fit:distance:0.1 0.1 transport 0.5655 error 0.6624 by thickness 0.252 0.379 0.026 0.005 | transport by thickness 0.148 0.386 0.026 0.005
+N 32 fit:distance:0.1 0.2 transport 0.7940 error 0.8689 by thickness 0.279 0.535 0.052 0.004 | transport by thickness 0.189 0.550 0.052 0.004
+N 32 fit:psi:0.25 start error 0.3187
+N 32 fit:psi:0.25 0.05 transport 0.5656 error 0.7319 by thickness 0.313 0.367 0.042 0.010 | transport by thickness 0.172 0.345 0.041 0.008
+N 32 fit:psi:0.25 0.1 transport 0.9017 error 1.0622 by thickness 0.420 0.558 0.068 0.017 | transport by thickness 0.289 0.529 0.066 0.017
+N 32 fit:psi:0.25 0.2 transport 1.2171 error 1.3577 by thickness 0.519 0.742 0.089 0.007 | transport by thickness 0.400 0.723 0.085 0.009
+N 32 fit:psi:0.5 start error 0.3187
+N 32 fit:psi:0.5 0.05 transport 0.5182 error 0.6897 by thickness 0.316 0.331 0.035 0.007 | transport by thickness 0.177 0.304 0.033 0.005
+N 32 fit:psi:0.5 0.1 transport 0.7739 error 0.9326 by thickness 0.374 0.496 0.051 0.011 | transport by thickness 0.246 0.468 0.049 0.011
+N 32 fit:psi:0.5 0.2 transport 1.0305 error 1.1685 by thickness 0.433 0.658 0.072 0.006 | transport by thickness 0.317 0.636 0.068 0.009
+N 32 liquid in the classes of the thickness 0-1 1-2 2-4 4- cells: 0.294 0.619 0.086 0.004
+N 32 plicRDF 0.05 error 0.2645 by thickness 0.183 0.070 0.008 0.003
+N 32 plicRDF 0.1 error 0.4051 by thickness 0.264 0.126 0.009 0.006
+N 32 plicRDF 0.2 error 0.5465 by thickness 0.305 0.219 0.017 0.005
+N 32 fit:psi:0.1 start error 0.3187
+N 32 fit:psi:0.1 0.05 transport 0.5836 error 0.7366 by thickness 0.313 0.367 0.045 0.011 | transport by thickness 0.178 0.353 0.043 0.009
+N 32 fit:psi:0.1 0.1 transport 0.9672 error 1.1173 by thickness 0.439 0.578 0.077 0.024 | transport by thickness 0.315 0.552 0.077 0.024
+N 32 fit:psi:0.1 0.2 transport 1.3461 error 1.4836 by thickness 0.581 0.789 0.105 0.008 | transport by thickness 0.467 0.770 0.101 0.009
+N 32 t3:psi:0.1 start error 0.3187
+N 32 t3:psi:0.1 0.05 transport 0.4777 error 0.6484 by thickness 0.329 0.271 0.037 0.012 | transport by thickness 0.184 0.250 0.036 0.009
+N 32 t3:psi:0.1 0.1 transport 0.8451 error 1.0123 by thickness 0.429 0.499 0.054 0.030 | transport by thickness 0.297 0.467 0.052 0.029
+N 32 t3:psi:0.1 0.2 transport 1.0932 error 1.2330 by thickness 0.490 0.637 0.088 0.018 | transport by thickness 0.374 0.617 0.083 0.019
+N 32 once:psi:0.1 start error 0.3187
+N 32 once:psi:0.1 0.2 transport 0.2080 error 0.4319 by thickness 0.291 0.121 0.015 0.005 | transport by thickness 0.120 0.077 0.008 0.003
+N 32 t5:distance:0.1 start error 0.2922
+N 32 t5:distance:0.1 0.05 transport 0.2056 error 0.3385 by thickness 0.216 0.109 0.011 0.003 | transport by thickness 0.100 0.095 0.007 0.003
+N 32 t5:distance:0.1 0.1 transport 0.2451 error 0.3679 by thickness 0.231 0.123 0.010 0.004 | transport by thickness 0.123 0.111 0.008 0.003
+N 32 t5:distance:0.1 0.2 transport 0.2751 error 0.4109 by thickness 0.243 0.150 0.016 0.002 | transport by thickness 0.112 0.146 0.015 0.001
+N 32 t5:psi:0.1 start error 0.3187
+N 32 t5:psi:0.1 0.05 transport 0.5056 error 0.6960 by thickness 0.341 0.293 0.051 0.011 | transport by thickness 0.189 0.262 0.047 0.008
+N 32 t5:psi:0.1 0.1 transport 0.6366 error 0.8246 by thickness 0.395 0.365 0.054 0.010 | transport by thickness 0.251 0.325 0.051 0.010
+N 32 t5:psi:0.1 0.2 transport 0.7254 error 0.9048 by thickness 0.430 0.404 0.046 0.025 | transport by thickness 0.287 0.373 0.043 0.023
+N 32 t7:psi:0.1 start error 0.3187
+N 32 t7:psi:0.1 0.05 transport 0.5092 error 0.7051 by thickness 0.350 0.286 0.056 0.013 | transport by thickness 0.192 0.256 0.051 0.010
+N 32 t7:psi:0.1 0.1 transport 0.5831 error 0.7682 by thickness 0.393 0.308 0.054 0.012 | transport by thickness 0.245 0.276 0.052 0.010
+N 32 t7:psi:0.1 0.2 transport 0.6435 error 0.8247 by thickness 0.428 0.339 0.040 0.018 | transport by thickness 0.279 0.311 0.037 0.016
+N 64 fit:distance:0.1 start error 0.1309
+N 64 fit:distance:0.1 0.05 transport 0.2013 error 0.2473 by thickness 0.102 0.034 0.102 0.009 | transport by thickness 0.057 0.032 0.103 0.010
+N 64 fit:distance:0.1 0.1 transport 0.3082 error 0.3339 by thickness 0.111 0.046 0.163 0.014 | transport by thickness 0.083 0.046 0.164 0.015
+N 64 fit:distance:0.1 0.2 transport 0.4527 error 0.4706 by thickness 0.131 0.062 0.257 0.021 | transport by thickness 0.111 0.063 0.258 0.021
+N 64 fit:psi:0.25 start error 0.1195
+N 64 fit:psi:0.25 0.05 transport 0.2753 error 0.3453 by thickness 0.140 0.068 0.114 0.024 | transport by thickness 0.087 0.057 0.109 0.023
+N 64 fit:psi:0.25 0.1 transport 0.5019 error 0.5700 by thickness 0.175 0.113 0.240 0.042 | transport by thickness 0.124 0.102 0.235 0.041
+N 64 fit:psi:0.25 0.2 transport 0.7876 error 0.8561 by thickness 0.208 0.163 0.420 0.065 | transport by thickness 0.157 0.151 0.414 0.065
+N 64 fit:psi:0.5 start error 0.1195
+N 64 fit:psi:0.5 0.05 transport 0.2750 error 0.3451 by thickness 0.158 0.072 0.097 0.018 | transport by thickness 0.107 0.061 0.091 0.017
+N 64 fit:psi:0.5 0.1 transport 0.4267 error 0.4968 by thickness 0.172 0.108 0.186 0.031 | transport by thickness 0.120 0.096 0.180 0.030
+N 64 fit:psi:0.5 0.2 transport 0.6698 error 0.7412 by thickness 0.194 0.152 0.345 0.050 | transport by thickness 0.142 0.139 0.339 0.050
+N 64 liquid in the classes of the thickness 0-1 1-2 2-4 4- cells: 0.166 0.124 0.616 0.096
+N 64 plicRDF 0.05 error 0.1404 by thickness 0.098 0.020 0.019 0.004
+N 64 plicRDF 0.1 error 0.2185 by thickness 0.146 0.035 0.032 0.006
+N 64 plicRDF 0.2 error 0.2939 by thickness 0.174 0.059 0.053 0.008
+N 64 fit:psi:0.1 start error 0.1195
+N 64 fit:psi:0.1 0.05 transport 0.2585 error 0.3306 by thickness 0.120 0.063 0.120 0.027 | transport by thickness 0.064 0.052 0.116 0.026
+N 64 fit:psi:0.1 0.1 transport 0.5254 error 0.5934 by thickness 0.164 0.111 0.266 0.052 | transport by thickness 0.111 0.101 0.262 0.052
+N 64 fit:psi:0.1 0.2 transport 0.8295 error 0.8978 by thickness 0.213 0.169 0.441 0.075 | transport by thickness 0.161 0.157 0.436 0.075
+N 64 t3:psi:0.1 start error 0.1195
+N 64 t3:psi:0.1 0.05 transport 0.3106 error 0.3807 by thickness 0.161 0.074 0.126 0.020 | transport by thickness 0.107 0.063 0.121 0.019
+N 64 t3:psi:0.1 0.1 transport 0.5084 error 0.5799 by thickness 0.209 0.110 0.212 0.049 | transport by thickness 0.155 0.097 0.207 0.049
+N 64 t3:psi:0.1 0.2 transport 0.6980 error 0.7654 by thickness 0.247 0.162 0.303 0.054 | transport by thickness 0.197 0.149 0.298 0.054
+N 64 once:psi:0.1 start error 0.1195
+N 64 once:psi:0.1 0.2 transport 0.1258 error 0.2062 by thickness 0.139 0.041 0.023 0.004 | transport by thickness 0.082 0.027 0.014 0.002
+N 64 t5:distance:0.1 start error 0.1309
+N 64 t5:distance:0.1 0.05 transport 0.1174 error 0.1506 by thickness 0.091 0.022 0.033 0.004 | transport by thickness 0.057 0.021 0.035 0.005
+N 64 t5:distance:0.1 0.1 transport 0.1559 error 0.1751 by thickness 0.098 0.026 0.046 0.005 | transport by thickness 0.076 0.027 0.047 0.006
+N 64 t5:distance:0.1 0.2 transport 0.2035 error 0.2199 by thickness 0.117 0.032 0.066 0.005 | transport by thickness 0.098 0.033 0.067 0.006
+N 64 t5:psi:0.1 start error 0.1195
+N 64 t5:psi:0.1 0.05 transport 0.3347 error 0.4026 by thickness 0.174 0.063 0.146 0.020 | transport by thickness 0.121 0.053 0.142 0.019
+N 64 t5:psi:0.1 0.1 transport 0.4255 error 0.4898 by thickness 0.206 0.084 0.167 0.032 | transport by thickness 0.155 0.075 0.164 0.031
+N 64 t5:psi:0.1 0.2 transport 0.4732 error 0.5456 by thickness 0.226 0.106 0.177 0.035 | transport by thickness 0.173 0.093 0.172 0.035
+N 64 t7:psi:0.1 start error 0.1195
+N 64 t7:psi:0.1 0.05 transport 0.3534 error 0.4202 by thickness 0.178 0.061 0.158 0.023 | transport by thickness 0.125 0.053 0.153 0.023
+N 64 t7:psi:0.1 0.1 transport 0.4111 error 0.4765 by thickness 0.211 0.077 0.163 0.026 | transport by thickness 0.158 0.068 0.160 0.025
+N 64 t7:psi:0.1 0.2 transport 0.4666 error 0.5306 by thickness 0.222 0.093 0.185 0.031 | transport by thickness 0.172 0.083 0.182 0.030

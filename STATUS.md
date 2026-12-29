@@ -17199,4 +17199,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - H2, the profile of psi (steep outside the sheet, shallow inside): the signed distance of the same sheet has at most half of the transport error with the present fit. FALSIFIED above 0.75. The distance is an instrument here, not a proposal.
    - H3, the number of interpolations: Courant number 0.1, 0.25, 0.5 for each direction. DERIVED: the phase error changes with 1 - C^2, so 0.5 gives at most 25 % less. FALSIFIED if the error at 0.5 is below 0.6 of the error at 0.1.
    - H4, the place: the error of both methods in classes of the local thickness of the sheet (below 1, 1 to 2, 2 to 4, above 4 cells). If the level set is worse only below 2 cells, the lack of information in the cell values is the cause; if it is also worse above 4 cells, the transport of the resolved part is.
+   - RESULT (MEASURED 2026-12-29, prototype, `why_worse.py`, shift 0.2, over V0). Error against the exact volume, and the transport error in brackets:
+
+     | arm | N = 32 | N = 64 |
+     |---|---|---|
+     | plicRDF | 0.55 | 0.29 |
+     | level set, present fit | 1.48 (1.35) | 0.90 (0.83) |
+     | tensor, 3 points | 1.23 (1.09) | 0.77 (0.70) |
+     | tensor, 5 points | 0.90 (0.73) | 0.55 (0.47) |
+     | tensor, 7 points | 0.82 (0.64) | 0.53 (0.47) |
+     | distance, present fit | 0.87 (0.79) | 0.47 (0.45) |
+     | distance, tensor 5 points | 0.41 (0.28) | 0.22 (0.20) |
+     | present fit, Courant 0.25 | 1.36 (1.22) | 0.86 (0.79) |
+     | present fit, Courant 0.5 | 1.17 (1.03) | 0.74 (0.67) |
+     | one interpolation over the whole shift (tensor, 3 points) | 0.43 (0.21) | 0.21 (0.13) |
+
+   - H1: OPEN by its limits. 5 points keep 0.54 and 0.57 of the transport error, 7 points 0.48 and 0.56. The order is one cause and not the only one.
+   - H2: OPEN by its limits. The distance keeps 0.59 and 0.55. The profile of psi is a second cause.
+   - H1 and H2 together keep 0.20 and 0.25, and the error is below plicRDF on both meshes. So these two causes explain the factor of three.
+   - H3: NOT FALSIFIED. Courant 0.5 keeps 0.77 and 0.81. But one single interpolation keeps 0.15 at both N, so the error is the sum of many interpolations.
+   - H4, N = 64, classes below 1, 1 to 2, 2 to 4, above 4 cells: level set 0.213, 0.169, 0.441, 0.075; plicRDF 0.174, 0.059, 0.053, 0.008; liquid 0.166, 0.124, 0.616, 0.096. Below one cell both lose the sheet (the error is as large as the liquid). Between 2 and 4 cells the level set has 8 times the error of plicRDF, and this class holds half of its error.
+   - LIMITS: rigid shift with the exact foot point, no stretching. The baseline is 1 % (N = 64) and 6 % (N = 32) from the C++ prototype (other wall treatment: here the exact field continues outside the box). The distance is an instrument: reinitialisation is not a method here (decision of the supervisor). The 5-point stencil is two layers wide.
+   - The initial sphere in the same test: 0.0008 (N = 32, sub-cells) and 0.0000 (N = 64) at each position. The quadratic is transported exactly.
 
