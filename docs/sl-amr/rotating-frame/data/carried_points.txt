@@ -1,0 +1,39 @@
+T/2 N 32 steps 576 K 1 rule 0 rot 1 wall exact: shape/V0 1.897 volume/V0 1.877 (exact field 0.496)
+T   N 32 steps 576 K 1 rule 0 rot 1 wall exact: shape/V0 2.222 volume/V0 1.650 (exact field 0.960)
+   renewals 576, steps between them 1 to 1, median 1, largest path 0.5 cells
+T/2 N 32 steps 576 K 16 rule 0 rot 1 wall exact: shape/V0 0.370 volume/V0 0.462 (exact field 0.496)
+T   N 32 steps 576 K 16 rule 0 rot 1 wall exact: shape/V0 0.869 volume/V0 0.370 (exact field 0.960)
+   renewals 36, steps between them 16 to 16, median 16, largest path 8.3 cells
+T/2 N 32 steps 576 K 32 rule 0 rot 1 wall exact: shape/V0 0.287 volume/V0 0.454 (exact field 0.496)
+T   N 32 steps 576 K 32 rule 0 rot 1 wall exact: shape/V0 0.833 volume/V0 0.487 (exact field 0.960)
+   renewals 18, steps between them 32 to 32, median 32, largest path 16.0 cells
+T/2 N 32 steps 576 K 0 rule 1 rot 1 wall exact: shape/V0 0.362 volume/V0 0.488 (exact field 0.496)
+T   N 32 steps 576 K 0 rule 1 rot 1 wall exact: shape/V0 0.852 volume/V0 0.407 (exact field 0.960)
+   renewals 36, steps between them 10 to 49, median 13, largest path 12.0 cells
+T/2 N 32 steps 576 K 0 rule 0.5 rot 1 wall exact: shape/V0 0.480 volume/V0 0.412 (exact field 0.496)
+T   N 32 steps 576 K 0 rule 0.5 rot 1 wall exact: shape/V0 0.909 volume/V0 0.317 (exact field 0.960)
+   renewals 70, steps between them 5 to 30, median 7, largest path 7.2 cells
+T/2 N 32 steps 576 K 0 rule 2 rot 1 wall exact: shape/V0 0.289 volume/V0 0.435 (exact field 0.496)
+T   N 32 steps 576 K 0 rule 2 rot 1 wall exact: shape/V0 0.820 volume/V0 0.479 (exact field 0.960)
+   renewals 17, steps between them 21 to 99, median 26, largest path 24.6 cells
+T/2 N 64 steps 1152 K 1 rule 0 rot 1 wall exact: shape/V0 1.420 volume/V0 1.577 (exact field 0.745)
+T   N 64 steps 1152 K 1 rule 0 rot 1 wall exact: shape/V0 1.812 volume/V0 1.501 (exact field 0.990)
+   renewals 1152, steps between them 1 to 1, median 1, largest path 0.5 cells
+T/2 N 64 steps 1152 K 8 rule 0 rot 1 wall exact: shape/V0 0.430 volume/V0 0.594 (exact field 0.745)
+T   N 64 steps 1152 K 8 rule 0 rot 1 wall exact: shape/V0 0.710 volume/V0 0.575 (exact field 0.990)
+   renewals 144, steps between them 8 to 8, median 8, largest path 4.3 cells
+T/2 N 64 steps 1152 K 16 rule 0 rot 1 wall exact: shape/V0 0.301 volume/V0 0.718 (exact field 0.745)
+T   N 64 steps 1152 K 16 rule 0 rot 1 wall exact: shape/V0 0.624 volume/V0 0.722 (exact field 0.990)
+   renewals 72, steps between them 16 to 16, median 16, largest path 8.5 cells
+T/2 N 64 steps 1152 K 32 rule 0 rot 1 wall exact: shape/V0 0.191 volume/V0 0.729 (exact field 0.745)
+T   N 64 steps 1152 K 32 rule 0 rot 1 wall exact: shape/V0 0.504 volume/V0 0.768 (exact field 0.990)
+   renewals 36, steps between them 32 to 32, median 32, largest path 17.0 cells
+T/2 N 64 steps 1152 K 0 rule 1 rot 1 wall exact: shape/V0 0.172 volume/V0 0.729 (exact field 0.745)
+T   N 64 steps 1152 K 0 rule 1 rot 1 wall exact: shape/V0 0.471 volume/V0 0.773 (exact field 0.990)
+   renewals 36, steps between them 20 to 102, median 26, largest path 25.0 cells
+T/2 N 64 steps 1152 K 0 rule 0.5 rot 1 wall exact: shape/V0 0.251 volume/V0 0.730 (exact field 0.745)
+T   N 64 steps 1152 K 0 rule 0.5 rot 1 wall exact: shape/V0 0.552 volume/V0 0.704 (exact field 0.990)
+   renewals 72, steps between them 10 to 53, median 13, largest path 12.8 cells
+T/2 N 64 steps 1152 K 0 rule 2 rot 1 wall exact: shape/V0 0.141 volume/V0 0.733 (exact field 0.745)
+T   N 64 steps 1152 K 0 rule 2 rot 1 wall exact: shape/V0 0.390 volume/V0 0.847 (exact field 0.990)
+   renewals 18, steps between them 42 to 206, median 51, largest path 51.2 cells

@@ -17263,4 +17263,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PREDICTION 2: RULE 1 at N = 64 has at most half of the error of the present method (1.812). FALSIFIED above 0.8.
    - PREDICTION 3: RULE 0.5 and 2 change the error of RULE 1 by less than 25 %. If not, the rule is a tuned parameter and is rejected.
    - The volume is reported for each arm; no prediction (item 163 lost 42 % at K = 8).
+   - RESULT (MEASURED 2026-12-29, prototype), over V0 (exact field at T: 0.960 and 0.990):
+
+     | arm | N = 32, T/2 | T | volume at T | renewals | N = 64, T/2 | T | volume at T | renewals |
+     |---|---|---|---|---|---|---|---|---|
+     | K = 1 | 1.897 | 2.222 | 1.650 | 576 | 1.420 | 1.812 | 1.501 | 1152 |
+     | K = 8 | 0.474 | 0.966 | 0.344 | 72 | 0.430 | 0.710 | 0.575 | 144 |
+     | K = 16 | 0.370 | 0.869 | 0.370 | 36 | 0.301 | 0.624 | 0.722 | 72 |
+     | K = 32 | 0.287 | 0.833 | 0.487 | 18 | 0.191 | 0.504 | 0.768 | 36 |
+     | RULE 0.5 | 0.480 | 0.909 | 0.317 | 70 | 0.251 | 0.552 | 0.704 | 72 |
+     | RULE 1 | 0.362 | 0.852 | 0.407 | 36 | 0.172 | 0.471 | 0.773 | 36 |
+     | RULE 2 | 0.289 | 0.820 | 0.479 | 17 | 0.141 | 0.390 | 0.847 | 18 |
+
+   - CONTROL: K = 1 equals item 163 in all printed digits.
+   - PREDICTION 1: PASS. K = 8 is 1.3 % and 0.4 % above the paths of item 163.
+   - PREDICTION 2: PASS. RULE 1 keeps 0.26 of the present error at N = 64 (0.38 at N = 32).
+   - PREDICTION 3: PASS. RULE 0.5 and 2 change the error by +17 and -17 % at N = 64 (+7, -4 % at N = 32). The error falls with RULE in the whole range, so 1 is not an optimum; it stays, because it was derived before the runs.
+   - The interval that the rule gives is 10 to 49 steps at N = 32 and 20 to 102 at N = 64.
+   - Against plicRDF (0.745, 0.377 at T): 1.14 and 1.25 times with RULE 1, the present method 3.0 and 4.8 times.
+   - NOT SOLVED: the volume. RULE 1 loses 58 and 22 % of the liquid at T; the present method gains 72 and 52 %.
+   - PRE-REGISTERED, third mesh: RULE 1 at N = 128 (2304 steps). PREDICTION: at most half of the present error (1.36), and an order from N = 64 of at least 0.85 (0.86 between 32 and 64). FALSIFIED if the error is above 0.8 of the present one.
 
