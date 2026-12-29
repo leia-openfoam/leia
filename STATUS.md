@@ -16760,3 +16760,6 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 
      32 renewals came from the travel (largest sum 0.992). LIMIT: the control ran on other cores (80 to 95 against 0 to 15); the run with `gradientLine` on cores 0 to 15 took 2041 s, which gives 24.9 %.
    - STATE: CANDIDATE for the band of the one method. OPEN before a default: the kinematic tests on adapted meshes, where the Courant number is 0.3 and the interface needs 3 steps for one cell; decision of the supervisor.
+   - GATE (4), PRE-REGISTERED: `travelAmrTranslation` and `travelAmrDeformationB16B32` (kinematic solver, 16 ranks, N_f = 64 and 128, both bands in one study on the same binaries, Courant number 0.3).
+     PREDICTION: translation: shape error at T/2 and T equal within 0.1 %, because every operation is exact for the quadratic level set; about one renewal in 3 steps. Deformation: shape error at T/2 within 1 % and at T within 5 %; the gain in wall clock is small (0 to 15 %), because the sum over the face fluxes overestimates an oblique motion.
+     AGAINST: a larger difference, fewer than 9 complete layers at a renewal, or a seed cell below the finest level that the control does not have.
