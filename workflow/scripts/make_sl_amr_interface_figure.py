@@ -19,7 +19,7 @@ from matplotlib.colors import LinearSegmentedColormap, Normalize
 
 src, out = sys.argv[1:3]
 T, R = 3.0, 0.15
-DIV = LinearSegmentedColormap.from_list("div", ["#0e3d7e", "#257de0", "#9dc8f7", "#efefef", "#f7b5a5", "#dc3c3d", "#7e1717"])
+DIV = LinearSegmentedColormap.from_list("div", ["#0e3d7e", "#4c98ee", "#9dc8f7", "#efefef", "#f7b5a5", "#dc3c3d", "#7e1717"])
 
 
 def shear(x):
@@ -40,7 +40,7 @@ def shot(mesh, focus, half, view, scalars=None, lim=None, size=(900, 900)):
     p = pv.Plotter(off_screen=True, window_size=size, lighting="three lights")
     kw = dict(smooth_shading=True, specular=.35, specular_power=25, ambient=.18, diffuse=.85)
     if scalars is None:
-        p.add_mesh(mesh, color="#6aabf1", **kw)
+        p.add_mesh(mesh, color="#4c98ee", **kw)
     else:
         p.add_mesh(mesh, scalars=scalars, cmap=DIV, clim=(-lim, lim), show_scalar_bar=False, **kw)
     d = np.array(view)/np.linalg.norm(view)
