@@ -17309,4 +17309,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 167. **Carried departure points at N = 128 (third mesh of item 164): PASS** (MEASURED 2026-12-29, prototype, RULE 1, 2304 steps). Shape error 0.080 V0 at T/2 and 0.175 V0 at T; volume 0.940 V0 against 0.998 of the exact field (5.8 % lost). 36 renewals, 41 to 216 steps apart; the longest path is 53 cells.
    - It is 0.13 of the present error (1.36; limit 0.5). Errors at T for N = 32, 64, 128: 0.852, 0.471, 0.175, orders 0.86 and 1.43 (limit 0.85). plicRDF: 0.745, 0.377, 0.136, so the ratio is 1.14, 1.25, 1.29.
    - The assessment of the supervisor stands: a large and case-specific overhead, no implementation in the solver.
+168. **Errors over the CFL number in the solver: MEASURED** (2026-12-29, item 166; `data/cfl_errors.csv`, `cfl_table.py` in `docs/sl-amr/rotating-frame/`). 18 new runs on 16 ranks, all completed. Control: `cflShearNull` equals `dfmShear` in every written row (N = 32, 64).
+   Shape error over V0 for CFL 0.3 / 0.6 / 0.9:
+
+   | flow | instant | N = 32 | N = 64 | N = 128 | order, two finest |
+   |---|---|---|---|---|---|
+   | shear | T/2 | 0.534 / 0.498 / 0.445 | 0.145 / 0.138 / 0.127 | 0.0372 / 0.0357 / 0.0333 | 1.96 / 1.95 / 1.93 |
+   | shear | T | 0.0357 / 0.0648 / 0.0828 | 0.0054 / 0.0117 / 0.0196 | 0.0008 / 0.0019 / 0.0037 | 2.79 / 2.62 / 2.41 |
+   | deformation | T/2 | 1.734 / 1.662 / 1.590 | 0.984 / 0.974 / 0.960 | 0.317 / 0.325 / 0.333 | 1.63 / 1.58 / 1.53 |
+   | deformation | T | 0.364 / 0.575 / 0.726 | 0.152 / 0.258 / 0.340 | 0.0580 / 0.104 / 0.142 | 1.39 / 1.31 / 1.26 |
+   | turning frame | T/2 | 1.973 / 1.841 / 1.718 | 1.483 / 1.388 / 1.318 | 0.934 / 0.874 / 0.836 | 0.67 / 0.67 / 0.66 |
+   | turning frame | T | 2.448 / 2.228 / 2.024 | 1.936 / 1.812 / 1.721 | 1.380 / 1.279 / 1.215 | 0.49 / 0.50 / 0.50 |
+
+   - PREDICTIONS: the error at T rises: HOLDS (2.0 to 2.5 times for the deformation flow, 2.3 to 4.7 for the shear flow). The error in the turning frame falls: HOLDS (17, 11, 12 %). The error of the deformation flow at T/2 falls by less than 25 %: HOLDS at N = 32 and 64 (8 and 2 %), MISSED at N = 128, where it rises by 5 %.
+   - The volume error at T of the deformation flow grows from -8.1, -3.4, -1.9 % to -28.8, -8.6, -3.7 % (CFL 0.3 to 0.9).
+   - The CFL number up to 0.9 does not repair the thin sheet. The error at T of a reversed flow prefers the small time step, because more of it cancels; the error at T/2 and in the turning frame depends weakly on the time step.
+   - The values are over the volume V0 of the sphere. The pre-print divides by the volume of the exact field on the mesh, so its values at T/2 are larger (0.352 against 0.317 at N = 128).
+   - The CSV at T/2 is written at t = 1.47 to 1.55. The error is taken against the exact field of the same time.
+   - CORRECTION of item 165: arm B (transported gradient, cubic fit on the 27 cells) was already measured and rejected in item 152 (growth factor 1.043; now 1.040). My search of the records missed it. The repetition confirms the result.
 
