@@ -16966,6 +16966,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - WHY IT IS NEEDED: gate (2) of item 142 ran WITHOUT the flux correction (`ddt(U) backward 0`), so the oscillating droplet of the one method has not been tested with the new band.
    - LIMITS. At rest: L2 velocity at 0.1 s at most 1e-10 m/s, no growth from 50 to 100 ms, shape and pressure-jump error within 0.1 %. Oscillating: decay rate within 0.02 1/s, L2 velocity within 1 %, volume error within 2 %. Translating: mean L2 (10 to 50 ms) within 5 % of `effTransAmrN80Stiff`, shape and volume within 2 %. Bubble: every error of the table equal in the printed digits.
      PREDICTION: all limits hold, because the band has the same width and the locator finds the same points to round-off. AGAINST: one value outside its limit; then the setting that causes it is separated in a second run and does not stay in the method.
+   - RESULT (MEASURED, FE host, 16 ranks, tree `leia-kz5`, all eleven COMPLETED). Every limit holds except one digit of the bubble.
+     OSCILLATING, one method | reference:
+
+     | amplitude, N_f | decay rate, 1/s | L2 velocity | volume error at the end | wall clock |
+     |---|---|---|---|---|
+     | 10 %, 60 | 8.1916, 8.1916 | +0.015 % | 8.066e-6, 8.162e-6 (-1.2 %) | 143 s |
+     | 10 %, 80 | 7.3991, 7.3991 | -0.000 % | 1.5566e-4, 1.5567e-4 | 410 s |
+     | 10 %, 104 | 6.8526, 6.8526 | -0.003 % | 1.6496e-4, 1.6495e-4 | 1092 s |
+     | 5 %, 60 | 7.2615, 7.2615 | +0.006 % | 4.4955e-5, 4.4945e-5 | 141 s |
+     | 5 %, 80 | 6.7563, 6.7563 | -0.001 % | 1.5679e-5, 1.5774e-5 (-0.6 %) | 366 s |
+     | 5 %, 104 | 6.4794, 6.4793 | +0.002 % | 3.4891e-5, 3.4938e-5 (-0.1 %) | 1064 s |
+
+     AT REST, N_f = 60 | 80 | 104: L2 velocity at 0.1 s 4.8e-12 | 3.6e-12 | 5.2e-12 m/s, largest value after 50 ms 1.6e-11 | 1.5e-11 | 1.5e-11. The rms over 30 to 50 ms and over 80 to 100 ms is equal: 7.0e-12 | 6.1e-12 | 9.7e-12. No growth. Shape 9.342e-7 | 5.433e-7 | 3.072e-7 m and the pressure jump are equal to the table in all digits. Wall clock 454 | 1193 | 3585 s.
+     TRANSLATING, N_f = 80: mean L2 velocity error 5.422e-7 against 5.455e-7 m/s (-0.6 %), shape 5.0985e-7 m and volume 3.007e-5 equal. Wall clock 1513 s.
+     BUBBLE A, N = 64: rise velocity -1.12, -1.33 %, center -1.20, -1.15 %, volume -0.10 %: equal. Sphericity 0.41, 0.48 % against 0.41, 0.47 %: the limit "equal in the printed digits" is MISSED by one unit of the last digit. The cause is known: `effBubbleAN64Stiff` changed the locator only and has 0.48 too (item 139).
+     The registered rule says that the setting which causes a miss does not stay in the method. The supervisor decides whether 0.01 percentage points are a miss in this sense. Until then the settings stay.
+   - DEFECT of the configs, found in these runs: a config without `PHASE_INDICATOR` renders two cases, `geometric` first. The bubble result above is the case with `detrixheAslam`. The generator pins the token now. The evaluation of the pre-print filters for it, so its numbers are not affected.
+
 147. **The share of the search of the interface points in the one method: PRE-REGISTERED** (2026-12-29; supervisor: "measure the share, build it if above 10 %", and "install for profiling ... HPCToolkit into apptainer container"). "It" is the start of the search from the point of the last step.
    - TOOL: the image `etc/apptainer/solver-comparison-hpctoolkit.def`, which is `solver-comparison.sif` plus HPCToolkit 2025.0.1, the version of the profiles on Lichtenberg (items 91, 98, 105, 111). The script `workflow/hpctoolkit/run_container.sh` prepares a case with the workflow and runs the solver under `hpcrun` (wall clock, one sample per 5 ms and rank).
    - RUNS: `profOmOsc10AmrN80`, `profOmTransAmrN80`, `profOmBubbleAN64` over the full time of item 146, and `profOmStatAmrN80` to 10 ms. FE host, 16 ranks each, the binaries of tree `leia-kz5` that computed item 146.
@@ -16991,7 +17009,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      In the same tree: `gradientLineLocator::locate` is split into `prepare`, `trace` and `finish`, with an empty function `ended` for derived classes. No operation changes.
    - GATE: `fiShear2D` against `tieShear2D`, `fiTrans2D` against `tieTrans2D`, `fiBubbleAN32` against `tieBubbleAN32`, `fiOsc10AmrN60` and `fiOsc10AmrN80` against `omOsc10AmrN60` and `omOsc10AmrN80`. LIMIT: the CSV is equal at tolerance 0 without the clock columns.
      PREDICTION: equal; the wall clock of the droplet N = 80 falls by 5 to 12 %. AGAINST: one different bit; then the change does not stay.
-   - RESULT, part 1 (MEASURED, tree `leia-kz6`): `fiShear2D` equal to `tieShear2D` and `fiTrans2D` equal to `tieTrans2D` in every bit. The 3D cases follow.
+   - RESULT, part 1 (MEASURED, tree `leia-kz6`): `fiShear2D` equal to `tieShear2D` and `fiTrans2D` equal to `tieTrans2D` in every bit.
+   - RESULT, part 2 (MEASURED, tree `leia-kz7`): `fiOsc10AmrN60` and `fiOsc10AmrN80` equal to `omOsc10Amr*` in every bit, wall clock 136|143 s (-4.9 %) and 362|410 s (-11.7 %), on other cores of the same machine. The bubble N = 32 follows.
 149. **The points of the far cells move with the interface, locator `gradientLineMovedPoints`: PRE-REGISTERED** (2026-12-29; decision of the supervisor: "build it if above 10 %", item 147). A new class, not the default.
    - EQUATIONS (DERIVED; class header). For a cell center x with its point p, normal n and offset o = (I - nn).(x - p) of the last full search: P(p) = 0 and (I - nn).(x - p - o) = 0 in the quadratic P of the cell that holds p. Newton step: normal -P/|grad P|, tangential a from (I + d S).a = (I - nn).(x - p - o), d = (x - p).n, S the curvature tensor of the level set of P.
      Both equations hold for the present psi in every step, so there is no error that adds up over the steps. The error is the change of o since the last full search. o is zero for a distance.

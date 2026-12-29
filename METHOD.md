@@ -58,7 +58,7 @@ gives another value, this table is the value of the one method.
 | `MOMENTUM_DIV_SCHEME`, `MOMENTUM_DDT_SCHEME` | `upwind`, `backward` with the flux correction | default | supervisor 2026-12-29. `linearUpwind` lowers the damping of the droplet and stays an outlook (items 134 to 140) |
 | `TIME_STEP_RULE`, `N_OUTER_CORRECTORS` | `smallestLimit`, `2` | study | items 98, 115 |
 
-OPEN: the confirmation runs of item 146 (pre-registered). If a limit fails, the setting that causes it leaves this table.
+The confirmation runs of item 146 hold every limit (droplet at rest, oscillating, translating) except one digit of the bubble: sphericity 0.48 against 0.47 %. OPEN: the decision of the supervisor on this digit.
 The two new defaults act only where a case selects a closest-point trace, or a dynamic mesh with `blastAMRgraded`. Every
 study that inherited the old values pins them.
 
