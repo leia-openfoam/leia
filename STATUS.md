@@ -17306,4 +17306,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PREDICTION from the prototype: from 0.3 to 0.9 the error of the deformation flow at T/2 falls by less than 25 %, the error at T rises, and in the turning frame it falls. The path in the solver is a second-order Taylor step, so its error grows with the square of the time step; it can hide the gain.
    - CONTROL: `cflShearNull` equals `dfmShear` in every byte. For the deformation flow `rfNull` has shown it.
    - Report: shape and volume error at T/2 and T and the orders for each CFL number.
+167. **Carried departure points at N = 128 (third mesh of item 164): PASS** (MEASURED 2026-12-29, prototype, RULE 1, 2304 steps). Shape error 0.080 V0 at T/2 and 0.175 V0 at T; volume 0.940 V0 against 0.998 of the exact field (5.8 % lost). 36 renewals, 41 to 216 steps apart; the longest path is 53 cells.
+   - It is 0.13 of the present error (1.36; limit 0.5). Errors at T for N = 32, 64, 128: 0.852, 0.471, 0.175, orders 0.86 and 1.43 (limit 0.85). plicRDF: 0.745, 0.377, 0.136, so the ratio is 1.14, 1.25, 1.29.
+   - The assessment of the supervisor stands: a large and case-specific overhead, no implementation in the solver.
 
