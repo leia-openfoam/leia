@@ -17082,3 +17082,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - LIMITS. PASS: G / V at T/2 at most 0.4 at N = 64 and at N = 128. The value 0.4 is the gain of V on a mesh with the same number of unknowns (1.59 times finer, order 1.9). FAIL: above 0.7, the limit of the corrected step. Between: more accurate for each cell, not for each unknown.
      PREDICTION: PASS at T/2; at T the error falls more than at T/2.
    - NOT TESTED by this: walls, adapted meshes, polyhedral cells, the volume fraction of the solver (a plane in each cell), and the gradient of the computed velocity.
+153. **Second round of profiles, after the faster fit: PRE-REGISTERED** (2026-12-29; order of the supervisor: "run HPCToolkit and do performance measurements on the FE machine and learn from that", and "don't overcomplicate the method"). A measurement, no change of the method.
+   - RUNS, tree `leia-kz7`, 16 ranks, cores 80-95, one after the other: `profFiOsc10AmrN80` (faster fit, item 148), `profMpOsc10AmrN80` (the same with the moved points, item 149), `profFiBubbleAN64`. INSTRUMENT: the metrics equal `fi*` or `mp*` at tolerance 0.
+   - QUESTIONS. (1) Share of the fit along the interface now; item 147 had 26.1 and 22.0 %. It is the largest part that candidate A of item 151 can save. PREDICTION: 14 to 18 % for the droplet.
+     (2) Why do the moved points save 6 % when the lines took 18 %? PREDICTION: the steps along the lines fall by more than half, and the waiting stays, because the short lines near the interface are as uneven as before.
+     (3) Which part outside of the search and the fit is the largest, and how much of it is waiting?
+   - DECISION RULE: a change is proposed only if it removes more than 5 % of the wall clock, adds no unknown, no parameter and no state between the time steps, and keeps the bits or the limits of item 146.
+
