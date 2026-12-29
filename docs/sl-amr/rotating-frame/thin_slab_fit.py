@@ -21,8 +21,9 @@ def cut(q, a, b, c):                                                            
             if k >> j & 1: g = g - mm[j]; n += 1
         s = s + (-1)**n*np.where(g > 0, g, 0)**3
     return np.clip(s/(6*mm[0]*mm[1]*mm[2]), 0, 1)
-def measure(F, exact, centre, C):                                                                          # errors in the cells within 2.5 of the point centre
-    idx = np.argwhere(((X - centre)**2).sum(-1) <= 2.5**2); idx = idx[(idx.min(1) >= 2) & (idx.max(1) <= 2*M - 2)]
+def measure(F, exact, centre, C, n, a):                                                                    # errors in the cells within a + 2 of the mid-plane and within 4 of its normal through centre
+    # CORRECTED 2026-12-30 (STATUS 11.49 item 173): the region was the ball of radius 2.5 about centre, which does not hold the cells at the two planes for w >= 3
+    dd = X - centre; sn = dd@n; idx = np.argwhere((abs(sn) <= a + 2) & ((dd**2).sum(-1) - sn**2 <= 16)); idx = idx[(idx.min(1) >= 2) & (idx.max(1) <= 2*M - 2)]
     i, j, k = idx.T; d = np.stack([F[i + int(o[0]), j + int(o[1]), k + int(o[2])] for o in O], 1) - F[i, j, k][:, None]
     ph = F[i, j, k][:, None] + (d@C.T)@BZ.T; pe = exact(X[i, j, k][:, None, :] + Z[None]); ih, ie = ph < 0, pe < 0; V = ie.mean()
     q = F[i, j, k]; nb = [F[i - 1, j, k], F[i + 1, j, k], F[i, j - 1, k], F[i, j + 1, k], F[i, j, k - 1], F[i, j, k + 1]]
@@ -41,7 +42,7 @@ def run(kind, w, gamma=0., p=2, travel=0, nb=8, co=.3):
                 for o, g in zip(O, kk): ker[int(o[0]) + 1, int(o[1]) + 1, int(o[2]) + 1] = g
                 edge = np.ones(F.shape, bool); edge[2:-2, 2:-2, 2:-2] = False
                 for q in range(1, K + 1): F = correlate(F, ker, mode="nearest"); F[edge] = ex(X, p0 + q*v)[edge]
-            pe = p0 + K*v; out.append(measure(F, lambda x: ex(x, pe), pe, C))
+            pe = p0 + K*v; out.append(measure(F, lambda x: ex(x, pe), pe, C, n, w/2))
     return np.mean(out, 0), np.array(out)
 W = (.5, 1, 1.5, 2, 3, 4, 6); pr = lambda v: " ".join(f"{x:9.4f}" for x in v)
 print("thickness w (cells)            " + pr(W))
