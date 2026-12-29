@@ -106,3 +106,13 @@ FRAME=rot: one full rotation about the axis (0.5, 0.5, z), theta = 2 pi t/T, on 
 
 RESULT of frame A (shape error at T over V0, N = 32, 64, 128): rotation only 0.134, 0.0286, 0.0047 (orders 2.2, 2.6: the control HOLDS); `lsq` 2.21, 1.90, 1.36; `tensor` 1.79, 1.43, 1.03 (0.81, 0.75, 0.76 of `lsq`); `w4` 2.10, 1.75, 1.27 (0.95, 0.92, 0.93); `lsq+bf` 4.02, 3.32; `tensor+bf` 3.12, 1.88 (worse than `tensor`). Absolute, `lsq`: 3.1e-2, 2.7e-2, 1.92e-2 against 1.053e-2, 5.33e-3, 1.92e-3 of plicRDF: 3.0, 5.0 and 10.0 times larger. All predictions hold. So the level set DOES have a weakness on a path that is not retraced, and the error at T of the reversed flow hides it. N = 256 follows.
 - The solver run N = 128 with the present fit and the corrected step is stopped at its start: the step is rejected and the run costs 20 minutes.
+
+## Results of the solver runs with `cubicLatticeTensorInterpolant` (T), 2026-12-29
+
+- Rank check N = 32, one and four ranks: difference 0 in every column. PASS. `dfmOsc10AmrN60LSQ` equals `fiOsc10AmrN60` in every column at tolerance 0 (without the clock columns): the `fi*` runs are valid references.
+- Deformation: T/2 0.50, 0.49, 0.61 of LSQ (prototype 0.50, 0.49, 0.61). At T shape 1.11, 1.36, 1.42 and |volume| 3.05, 2.84, 1.40. FAIL, as the prototype predicted for T.
+- Shear: T/2 0.56, 0.54, 0.55 (predicted at most 0.8: holds). At T shape 0.87, 1.02, 1.07 and |volume| 1.36, 1.63, 1.61. FAIL (limit 1.05 at N = 64 and 128).
+- At rest, N = 60: L2 velocity 4.8e-12 m/s at 0.1 s, no growth, equal to the reference. PASS.
+- Oscillating, N = 60: decay rate 8.21 against 8.19 1/s (|rate - Lamb| +0.7 %), largest volume error 2.70e-4 against 2.78e-4. PASS.
+- Bubble A, N = 32: rise velocity, center of mass and sphericity equal within 0.1 points; volume error -1.08 % against -0.68 %. FAIL (limit 0.1 points). My prediction said that only TB had a risk here: FALSIFIED.
+- VERDICT: the interpolant is NOT proposed as the default. DEVIATION: the translating droplet with T is not run, because the verdict cannot change. The bubble at N = 48 and 64 runs, to give the volume error an order.
