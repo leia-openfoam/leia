@@ -16812,6 +16812,10 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 
      The band was renewed in 259 of 300 and in 519 of 554 steps, not in one of three. DERIVED from the code: a change of the cell count renews the band in the next step, that renewal changes the mesh again, and so on. So the option gives little (2 and 9 %) at a Courant number of 0.3. At least 9 complete layers at every renewal after the initial adaptation.
      MEASURED in the log (N_f = 128): consecutive renewals come after a travel of 0.30 finest cells, one step, each with a mesh change. This supports the derivation. In the coupled droplet runs the Courant number is about 10 times smaller, so there the rule is not limited in this way. No change of the rule now.
+   - GATE (5), PRE-REGISTERED: the ladder of the translating droplet, N_f = 60 and 104 (`effTransAmrN{60,104}{Stiff,Travel}`, 16 ranks, tree `leia-kz5` with the new step test of item 145). N_f = 80 is gate (3), with the old step test in both arms.
+     LIMITS: mean L2 velocity error (10 to 50 ms) within 5 %, shape and volume error within 2 % of the control on each mesh; the order of the mean L2 over the three meshes within 0.1 of the control; at least 9 complete layers at every renewal after the initial adaptation.
+     PREDICTION: errors within 2 %; mesh changes 5 to 15 times fewer; wall clock 10 to 30 % less. The pair at N_f = 60 runs on the same cores, the pair at N_f = 104 on two core sets of one machine, so its ratio is an indication only.
+     FALSIFIED: a mean L2 that differs by more than 5 %, or a gain below 5 % at N_f = 60.
 
 143. **The kinematic arms of the 2D gate with the trace of the one method: PRE-REGISTERED** (2026-12-29, FE host). The verdict of item 135 on the droplet arms stands, and none of its limits changes.
    - WHY THE GATE DID NOT REFUSE (item 135): the renderer refuses a candidate token that a case does not render, but it first removes, with a printed note, every token of the gate key `twoPhaseTokens` from a kinematic arm. The four `VE_TRACE_*` tokens were in that list and `VELOCITY_EXTENSION` was not.
