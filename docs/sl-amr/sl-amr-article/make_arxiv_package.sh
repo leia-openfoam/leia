@@ -42,6 +42,8 @@ for g in $(grep -v '^[[:space:]]*%' ms.tex | grep -o '\\includegraphics\(\[[^]]*
   done
   [ $found -eq 1 ] || MISSING="$MISSING $g"
 done
+# the archive is flat: the copy names each graphic without its folder
+sed -i -E 's#(\\includegraphics(\[[^]]*\])?\{)[^}]*/([^}/]+\})#\1\3#g' "$OUT/ms.tex"
 [ -z "$MISSING" ] || { echo "graphics named in ms.tex and missing in this folder:$MISSING"; exit 1; }
 
 # 4. the archive and the clean compile
@@ -57,6 +59,7 @@ if ( cd "$TMP" && pdflatex -interaction=nonstopmode ms.tex > c1.log 2>&1 \
   cp "$TMP/ms.pdf" "_build/$NAME-test.pdf"
   rm -rf "$TMP"
 else
+  FAILED=1
   TEST="DOES NOT COMPILE from the archive alone, see the logs in $TMP"
 fi
 
@@ -78,3 +81,4 @@ cat > _build/arxiv-CHECKLIST.md <<EOF
 EOF
 echo "package: $HERE/_build/$NAME.tar.gz; ${PAGES:-?} pages; $TEST"
 cat _build/arxiv-CHECKLIST.md
+[ -z "$FAILED" ] || exit 1
