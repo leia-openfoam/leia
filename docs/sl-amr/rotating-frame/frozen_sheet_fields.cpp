@@ -1,4 +1,4 @@
-// exact fields of the frozen sheet: N OUT PAD. OUT/psi_<s>.bin (cell centres with PAD cells around the box, x fastest), OUT/surface.bin (x n thickness of surface points)
+// exact fields of the frozen sheet: N OUT PAD [only the gradient]. OUT/psi_<s>.bin (cell centres with PAD cells around the box, x fastest), OUT/surface.bin (x n thickness of surface points)
 // independent check of the rotated-frame test: velocity in the laboratory frame U = Omega x r + cos(pi t/T) R u(R^T x),
 // departure point RK4 in time with substeps, quadratic LSQ fit by QR-free normal equations, boundary layer exact or clamped
 #include <cstdio>
@@ -17,10 +17,14 @@ static D exact(D t,D*x){int m=max(1,(int)ceil(t/.02));for(int k=0;k<m;++k)rk(t-k
 static D cut(D q,D a,D b,D c){D m[3]={fabs(a)+1e-14,fabs(b)+1e-14,fabs(c)+1e-14};D L=m[0]+m[1]+m[2],e=L/2-q;if(e<=0)return 0;if(e>=L)return 1;for(D&v:m)v=max(v,1e-6*L);L=m[0]+m[1]+m[2];e=min(e,L);D s=0;for(int k=0;k<8;++k){D g=e;int n=0;for(int j=0;j<3;++j)if(k>>j&1){g-=m[j];++n;}if(g>0)s+=(n%2?-1:1)*g*g*g;}return min(1.,max(0.,s/(6*m[0]*m[1]*m[2])));}
 
 int main(int c,char**v){int N=atoi(v[1]),P=atoi(v[3]),L=N+2*P;ROT=0;D h=1./N,q3=1/sqrt(3.),n0[3]={-q3,-q3,q3};
- for(D s:{0.,.05,.1,.2}){vector<D>p((size_t)L*L*L);
+ if(c<=4)for(D s:{0.,.05,.1,.2}){vector<D>p((size_t)L*L*L);
   #pragma omp parallel for schedule(dynamic)
   for(int k=0;k<L;++k)for(int j=0;j<L;++j)for(int i=0;i<L;++i){D x[3]={(i-P+.5)*h-s*n0[0],(j-P+.5)*h-s*n0[1],(k-P+.5)*h-s*n0[2]};p[((size_t)k*L+j)*L+i]=exact(1.5,x);}
   char nm[400];snprintf(nm,400,"%s/psi_%03d.bin",v[2],(int)lround(1000*s));FILE*o=fopen(nm,"wb");fwrite(p.data(),8,p.size(),o);fclose(o);}
+ {vector<D>g((size_t)3*L*L*L);   // gradient of psi at the start (h times), OUT/grad_000.bin
+  #pragma omp parallel for schedule(dynamic)
+  for(int k=0;k<L;++k)for(int j=0;j<L;++j)for(int i=0;i<L;++i)for(int l=0;l<3;++l){D a[3]={(i-P+.5)*h,(j-P+.5)*h,(k-P+.5)*h},b[3]={a[0],a[1],a[2]};a[l]+=1e-5;b[l]-=1e-5;g[l*(size_t)L*L*L+((size_t)k*L+j)*L+i]=h*(exact(1.5,a)-exact(1.5,b))/2e-5;}
+  char nm[400];snprintf(nm,400,"%s/grad_000.bin",v[2]);FILE*o=fopen(nm,"wb");fwrite(g.data(),8,g.size(),o);fclose(o);if(c>4)return 0;}
  // surface points: zero crossings on the lines of a grid of 1/160, then the thickness along the inner normal
  const int n=160;D lo=.17,hi=.9;int m=(int)((hi-lo)*n);vector<D>f((size_t)m*m*m);auto F=[&](int i,int j,int k)->D&{return f[((size_t)k*m+j)*m+i];};
  #pragma omp parallel for schedule(dynamic)

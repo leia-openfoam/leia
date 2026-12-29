@@ -17283,4 +17283,9 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - Against plicRDF (0.745, 0.377 at T): 1.14 and 1.25 times with RULE 1, the present method 3.0 and 4.8 times.
    - NOT SOLVED: the volume. RULE 1 loses 58 and 22 % of the liquid at T; the present method gains 72 and 52 %.
    - PRE-REGISTERED, third mesh: RULE 1 at N = 128 (2304 steps). PREDICTION: at most half of the present error (1.36), and an order from N = 64 of at least 0.85 (0.86 between 32 and 64). FALSIFIED if the error is above 0.8 of the present one.
+165. **Two compact ways to a higher order, and the CFL number: PRE-REGISTERED** (2026-12-29; questions of the supervisor). Frozen sheet of item 161, oblique shift 0.2, N = 32 and 64, Courant number 0.1 for each direction; `docs/sl-amr/rotating-frame/compact_order.py`.
+   - A: cubic least-squares fit of the 27 values and the 27 gradients, where each gradient comes from the present quadratic fit. No new transported field. DROPPED if it keeps more than 0.67 of the transport error.
+   - B: the same cubic fit, the gradient of psi is transported with psi (gradient-augmented level set). PREDICTION: at most 0.5. If B is not better than A, the claim "the gradient carries more of the thin sheet" is wrong.
+   - STABILITY: the largest growth factor over all waves and departure points within half a cell. Above 1 + 1e-6: unstable, whatever the error is.
+   - CFL: the prototype `back_steps.cpp` with K = 1, 2, 4, 8 is the same as a time step K times larger with an accurate path. New arms: the flow without the turn of the frame. No prediction; the errors over the CFL number are to be reported in the pre-print.
 
