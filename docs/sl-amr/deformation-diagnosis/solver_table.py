@@ -14,7 +14,7 @@ for sd in sys.argv[1:]:
         arm=(str(p.get("SL_RECONSTRUCTION")),str(p.get("SL_SCHEME",p.get("POINT_VALUE_SCHEME","?"))))
         rows[(os.path.basename(sd.rstrip("/")),arm,int(p["N_CELLS"]))]=[float(x[c]) for x in (h,r[-1]) for c in ("E_GEOM_ALPHA_REL","E_VOL_ALPHA_SIGNED_REL")]+[te,float(r[-1]["ELAPSED_CLOCK_TIME"])]
 for st,arm in sorted({k[:2] for k in rows}):
-    ns=sorted(k[2] for k in rows if k[:2]==(st,arm)); ref=[a for a in {k[1] for k in rows} if a[0].startswith("quadratic") and "BackAndForth" not in a[1]]
+    ns=sorted(k[2] for k in rows if k[:2]==(st,arm)); ref=[a for a in {k[1] for k in rows} if a[0]=="cubicLatticeWallTensorInteriorStart" and "BackAndForth" not in a[1]]
     v=[rows[(st,arm,n)] for n in ns]; print(st,*arm,"N",ns,"t_end %.3g"%v[0][4])
     for c,name in ((0,"shape T/2"),(1,"volume T/2"),(2,"shape T"),(3,"volume T"),(5,"wall s")):
         o=[math.log(abs(a[c]/b[c]))/math.log(m/n) if a[c]*b[c] else float("nan") for a,b,n,m in zip(v,v[1:],ns,ns[1:])] if c!=5 else []
