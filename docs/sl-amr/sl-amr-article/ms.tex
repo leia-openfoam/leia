@@ -2124,7 +2124,7 @@ Both flows are computed with $N \in (32, 64, 128, 256)$.
 
 \Cref{fig:interfaces} compares the computed interfaces with the exact interface at $T/2$ and at $T$. In the shear flow, the interface at $N = 32$ reaches too far at $T/2$, and at $N = 128$ it agrees with the exact interface up to small steps on the rim. The shape error converges with second order at $T/2$
 (\cref{tab:kinematic-ladders}). At $T$, the observed orders exceed two, because the reversal
-cancels most of the error of $T/2$. With the wall treatment and the zero-gradient value of $\ls$ read as a datum where the flow enters, the shape error grows with the resolution. With the kept values of
+cancels most of the error of $T/2$ \citep{BotheMaric2026}. With the wall treatment and the zero-gradient value of $\ls$ read as a datum where the flow enters, the shape error grows with the resolution. With the kept values of
 \cref{sec:walls}, the shape error is within $0.2\,\%$ of the error with the exact values for
 $N \ge 64$, and it is $2.4$ times that error at $N = 32$, where the sphere starts $3.2$ cells from the inflow boundary \citep{slamr_tr}. In this flow, the interface stays away from the inflow boundary, and the unit-cube fit with the zero-gradient data reaches the same shape error at $T$ for $N \ge 64$. The wall treatment therefore does not reduce the shape error here.
 
@@ -2132,8 +2132,9 @@ In the deformation flow, the observed order of the shape error reaches $1.9$ at 
 at $T$ on the finest meshes, and the volume error converges with first order. The wall treatment
 gives the errors of the unit-cube fit with the standard boundary data in every printed digit,
 because the velocity vanishes on the walls. The flow stretches the sphere into a sheet that these
-meshes resolve only partly at $T/2$. The error at $T$ of a reversed flow contains only the part
-of the error that the reversal does not cancel, and we therefore report both instants.
+meshes resolve only partly at $T/2$. In a reversed flow, every material point returns along its own path, and the errors of the two halves can cancel at $T$.
+\citet{BotheMaric2026} show this for geometric Volume-of-Fluid methods and prevent the retracing with a returning motion of the frame. The error at $T$ therefore contains only the part
+of the error that the reversal does not cancel, and we report both instants.
 
 \begin{table}[htb]\centering\caption{Shear flow (\cref{eq:shear}) and deformation
   flow (\cref{eq:deformation}), reversed with $T = 3$, $\Co = 0.3$: shape error $\Eg$
