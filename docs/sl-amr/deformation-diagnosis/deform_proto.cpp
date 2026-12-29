@@ -110,10 +110,14 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
   if(frame){auto w3=[&](int i){return ((i%N)+N)%N;};
    #pragma omp parallel for
    for(int k=0;k<W;++k)for(int j=0;j<W;++j)for(int i=0;i<W;++i)P[((size_t)k*W+j)*W+i]=p[((size_t)w3(k-w)*N+w3(j-w))*N+w3(i-w)];
+   // the velocity is a product of functions of one coordinate: tables of sin^2(pi x), sin(2 pi x) and their derivatives
+   static Vd q,dq,g,dg; q.resize(N);dq.resize(N);g.resize(N);dg.resize(N);
+   for(int i=0;i<N;++i){double x=(i+.5)*h-z1;q[i]=sin(pi*x)*sin(pi*x);dq[i]=pi*sin(2*pi*x);g[i]=sin(2*pi*x);dg[i]=2*pi*cos(2*pi*x);}
    #pragma omp parallel for
-   for(int k=0;k<N;++k)for(int j=0;j<N;++j)for(int i=0;i<N;++i){size_t c=M.id(i,j,k);double x[3]={(i+.5)*h-z1,(j+.5)*h-z1,(k+.5)*h-z1},v[3],e=1e-5,cc[3]={0,0,0};vel(x[0],x[1],x[2],v[0],v[1],v[2]);
-    for(int d=0;d<3;++d){double a[3]={x[0],x[1],x[2]},b[3]={x[0],x[1],x[2]},A[3],B[3];a[d]+=e;b[d]-=e;vel(a[0],a[1],a[2],A[0],A[1],A[2]);vel(b[0],b[1],b[2],B[0],B[1],B[2]);for(int l=0;l<3;++l)cc[l]+=v[d]*(A[l]-B[l])/(2*e);}
-    for(int l=0;l<3;++l){V[l][c]=v[l];C[l][c]=cc[l];}}}
+   for(int k=0;k<N;++k)for(int j=0;j<N;++j)for(int i=0;i<N;++i){size_t c=M.id(i,j,k);
+    double v[3]={2*q[i]*g[j]*g[k],-g[i]*q[j]*g[k],-g[i]*g[j]*q[k]};
+    double J[3][3]={{2*dq[i]*g[j]*g[k],2*q[i]*dg[j]*g[k],2*q[i]*g[j]*dg[k]},{-dg[i]*q[j]*g[k],-g[i]*dq[j]*g[k],-g[i]*q[j]*dg[k]},{-dg[i]*g[j]*q[k],-g[i]*dg[j]*q[k],-g[i]*g[j]*dq[k]}};
+    for(int l=0;l<3;++l){V[l][c]=v[l];C[l][c]=J[l][0]*v[0]+J[l][1]*v[1]+J[l][2]*v[2];}}}
   else pad(p,P);long o[27];for(int m=0;m<27;++m)o[m]=((long)OF[m][2]*W+OF[m][1])*W+OF[m][0];
   auto foot=[&](size_t c,double*z){for(int a=0;a<3;++a)z[a]=(-ds*V[a][c]+.5*ds*ds*C[a][c]-(z1-z0))/h;};
   if(arm=="cubic"){ // pass 1: Hessian of the present fit; pass 2: third derivatives = least-squares slopes of the Hessian over the 26 neighbours, symmetrised; pass 3: refit of the data minus the cubic

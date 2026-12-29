@@ -80,3 +80,19 @@ The error at T of a reversed flow rewards a step that undoes itself. Bothe and M
 VOID (first form of this test, N = 32 and 64, shape errors 1.0 to 4.5): the quadratic initial field has different values on opposite faces of the box, so it is not periodic, and the frame carries a jump through the mesh. New setup, same arms, predictions and decision: PSI0=sin, psi = (sum_i sin^2(pi (x_i - 0.35))/pi^2 - R^2)/(2R), smooth and periodic, a body within 2 % of the sphere; the reference is this field itself, and every arm runs with and without the frame.
 
 RESULT at N = 32 and 64 (shape error at T over V0, non-retraced path): `lsq` 1.69, 1.89; `tensor` 1.58, 1.51; `lsq+bf` 2.05, 2.02; `tensor+bf` 1.82, 1.63; `lag5` 1.17 at N = 32. The corrected step is WORSE than the plain step in all four pairs, so its gain at T of the reversed flow (factor 25 to 90) is the reversal and not accuracy. The first part of the prediction holds; `tensor` at 0.80 of `lsq` (N = 64) is at the limit. N = 128 follows on the FE host. All errors are of order V0 on these meshes, so the order needs that rung.
+
+RESULT of the non-retraced path, N = 32, 64, 128 (shape error at T over V0; `frame_*.log`):
+
+| arm | N = 32 | 64 | 128 | ratio to `lsq` |
+|---|---|---|---|---|
+| `lsq` | 1.69 | 1.89 | 1.49 | 1 |
+| `w4` | 1.73 | 1.80 | 1.48 | 1.03 0.96 0.99 |
+| `tensor` | 1.58 | 1.51 | 1.20 | 0.93 0.80 0.80 |
+| `lsq+bf` | 2.05 | 2.02 | 1.62 | 1.22 1.07 1.08 |
+| `tensor+bf` | 1.82 | 1.63 | 1.27 | 1.08 0.86 0.85 |
+
+- DECISION as registered: `tensor+bf`/`tensor` = 1.15, 1.08, 1.06, the limit was 0.8. The corrected step is REJECTED. Its registered pass at T (factor 25 to 90) is the reversal of the path.
+- `tensor` 0.80 at N = 64 and 128: at the predicted limit ("below 0.8"), not clearly below. `w4` gives nothing here.
+- WARNING: every error is of order V0, so this test is not in the range of convergence on these meshes. N = 256 for `lsq`, `tensor`, `lag5` follows.
+- DEVIATION FROM THE PLAN: the droplet and bubble runs of TB (`dfm*TB.yaml`) are NOT made, because the step is rejected. The runs of T are made as registered.
+- N = 256, retraced: `tensor` 0.60 and `w4` 0.84 of `lsq` at T/2 (predicted 0.55-0.75 and 0.75-0.85, PASS); `lag5` 0.251 (predicted at most 0.25, MISSED by a hair); `cubic+bf` at N = 128 0.49 (predicted at most 0.45, MISSED).

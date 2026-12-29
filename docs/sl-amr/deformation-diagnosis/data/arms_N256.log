@@ -1,0 +1,19 @@
+T/2 exact  N=256 steps=0 | against exact field: shape/Vref 0.0000e+00 shape/V0 0.0000e+00 volErr/Vref -2.2204e-16 | volume/V0start: num 0.9715 exactField 0.9715 | displacement L1 0.000 L2 0.000 h | against TRUE fractions, /V0: num 0.0355 exactField 0.0355 | anchored plane: num 0.0092 (vol 1.0016) exactField 0.0092 (vol 1.0016)
+T/2 lsq    N=256 steps=4069 | against exact field: shape/Vref 9.3373e-02 shape/V0 9.0660e-02 volErr/Vref +1.9153e-02 | volume/V0start: num 0.9901 exactField 0.9715 | displacement L1 0.570 L2 1.017 h | against TRUE fractions, /V0: num 0.0973 exactField 0.0355 | anchored plane: num 0.1133 (vol 1.0080) exactField 0.0092 (vol 1.0016)
+T   lsq    N=256 steps=4069 | against exact field: shape/Vref 1.7374e-02 shape/V0 1.7363e-02 volErr/Vref -9.5802e-03 | volume/V0start: num 0.9904 exactField 1.0000 | displacement L1 0.244 L2 1.546 h
+time 105.8 s on 16 threads
+T/2 tensor N=256 steps=4069 | against exact field: shape/Vref 5.6291e-02 shape/V0 5.4655e-02 volErr/Vref +1.5144e-02 | volume/V0start: num 0.9863 exactField 0.9715 | displacement L1 0.347 L2 0.655 h | against TRUE fractions, /V0: num 0.0692 exactField 0.0355 | anchored plane: num 0.0786 (vol 1.0018) exactField 0.0092 (vol 1.0016)
+T   tensor N=256 steps=4069 | against exact field: shape/Vref 2.4976e-02 shape/V0 2.4960e-02 volErr/Vref -1.2619e-02 | volume/V0start: num 0.9874 exactField 1.0000 | displacement L1 0.344 L2 2.124 h
+time 89.2 s on 16 threads
+T/2 w4     N=256 steps=4069 | against exact field: shape/Vref 7.8591e-02 shape/V0 7.6307e-02 volErr/Vref +1.5904e-02 | volume/V0start: num 0.9870 exactField 0.9715 | displacement L1 0.452 L2 0.794 h | against TRUE fractions, /V0: num 0.0844 exactField 0.0355 | anchored plane: num 0.0989 (vol 0.9997) exactField 0.0092 (vol 1.0016)
+T   w4     N=256 steps=4069 | against exact field: shape/Vref 1.4680e-02 shape/V0 1.4671e-02 volErr/Vref -8.1492e-03 | volume/V0start: num 0.9919 exactField 1.0000 | displacement L1 0.205 L2 1.449 h
+time 113.1 s on 16 threads
+T/2 lag5   N=256 steps=4069 | against exact field: shape/Vref 2.3416e-02 shape/V0 2.2735e-02 volErr/Vref -6.2574e-03 | volume/V0start: num 0.9655 exactField 0.9715 | displacement L1 0.146 L2 0.305 h | against TRUE fractions, /V0: num 0.0477 exactField 0.0355 | anchored plane: num 0.0528 (vol 0.9883) exactField 0.0092 (vol 1.0016)
+T   lag5   N=256 steps=4069 | against exact field: shape/Vref 1.4865e-02 shape/V0 1.4856e-02 volErr/Vref -1.1331e-02 | volume/V0start: num 0.9887 exactField 1.0000 | displacement L1 0.224 L2 1.659 h
+time 156.1 s on 16 threads
+T/2 tensor+bf N=256 steps=4069 | against exact field: shape/Vref 5.9711e-02 shape/V0 5.7976e-02 volErr/Vref +1.4080e-02 | volume/V0start: num 0.9852 exactField 0.9715 | displacement L1 0.398 L2 0.747 h | against TRUE fractions, /V0: num 0.0680 exactField 0.0355 | anchored plane: num 0.0902 (vol 1.0054) exactField 0.0092 (vol 1.0016)
+T   tensor+bf N=256 steps=4069 | against exact field: shape/Vref 1.1913e-04 shape/V0 1.1906e-04 volErr/Vref -4.8698e-05 | volume/V0start: num 1.0000 exactField 1.0000 | displacement L1 0.003 L2 0.014 h
+time 278.9 s on 16 threads
+T/2 w4+bf  N=256 steps=4069 | against exact field: shape/Vref 8.4999e-02 shape/V0 8.2529e-02 volErr/Vref +1.5949e-02 | volume/V0start: num 0.9870 exactField 0.9715 | displacement L1 0.473 L2 0.851 h | against TRUE fractions, /V0: num 0.0861 exactField 0.0355 | anchored plane: num 0.1093 (vol 1.0048) exactField 0.0092 (vol 1.0016)
+T   w4+bf  N=256 steps=4069 | against exact field: shape/Vref 2.0453e-05 shape/V0 2.0440e-05 volErr/Vref -1.1059e-05 | volume/V0start: num 1.0000 exactField 1.0000 | displacement L1 0.000 L2 0.003 h
+time 352.5 s on 16 threads

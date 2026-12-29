@@ -1,0 +1,8 @@
+T   lsq-frame-sin N=128 steps=2053 | against exact field: shape/Vref 1.3948e+00 shape/V0 1.4935e+00 volErr/Vref +1.7419e-01 | volume/V0start: num 1.1742 exactField 1.0000 | displacement L1 13.149 L2 16.039 h
+time 149.6 s on 8 threads
+T   tensor-frame-sin N=128 steps=2053 | against exact field: shape/Vref 1.1184e+00 shape/V0 1.1975e+00 volErr/Vref +1.8869e-01 | volume/V0start: num 1.1887 exactField 1.0000 | displacement L1 8.920 L2 12.600 h
+time 131.8 s on 8 threads
+T   w4-frame-sin N=128 steps=2053 | against exact field: shape/Vref 1.3867e+00 shape/V0 1.4848e+00 volErr/Vref +1.8588e-01 | volume/V0start: num 1.1859 exactField 1.0000 | displacement L1 12.050 L2 15.255 h
+time 385.5 s on 8 threads
+T   lsq+bf-frame-sin N=128 steps=2053 | against exact field: shape/Vref 1.5098e+00 shape/V0 1.6167e+00 volErr/Vref +2.8524e-01 | volume/V0start: num 1.2852 exactField 1.0000 | displacement L1 14.150 L2 17.286 h
+time 508.3 s on 8 threads
