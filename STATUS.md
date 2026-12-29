@@ -17327,4 +17327,5 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - The values are over the volume V0 of the sphere. The pre-print divides by the volume of the exact field on the mesh, so its values at T/2 are larger (0.352 against 0.317 at N = 128).
    - The CSV at T/2 is written at t = 1.47 to 1.55. The error is taken against the exact field of the same time.
    - CORRECTION of item 165: arm B (transported gradient, cubic fit on the 27 cells) was already measured and rejected in item 152 (growth factor 1.043; now 1.040). My search of the records missed it. The repetition confirms the result.
+   - IN THE PRE-PRINT (decision of the supervisor, 2026-12-29): table `kinematic_cfl` and one paragraph in the section on the shear and the deformation flow. The table uses the error measure of the pre-print; its rows for CFL 0.3 equal the printed table `kinematic_ladders` in every digit. The turning frame is not in the table; it waits for N = 256.
 
