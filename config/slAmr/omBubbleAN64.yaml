@@ -1,11 +1,10 @@
-# STATUS 11.49 item 118: ONE METHOD FOR EVERY CASE: the common fit, the search `gradientLine` (the search that the bubble needs), the corrected boundary values, the same settings in all cases.
-# The rising bubble, case A. Before (`fluxBalance`, no fit in the force): N = 64 rise velocity -0.56 %, volume error 3.39 %. PASS (item 97): rise velocity within 2.5 %, volume error at most 5 %, one bubble.
-# PREDICTION: passes at N = 64; the volume error changes by less than 1 percentage point. FALSIFIED: a limit is missed: then the common fit does not hold for a bubble that deforms.
+# THE ONE METHOD WITH ITS SETTINGS SINCE 2026-12-29 (decision of the supervisor; STATUS 11.49 item 146, pre-registered there).
+# mvBubbleAN64 with the exact gradient line and, on an adapted mesh, the travel band and the extended transfer; 16 ranks. Written by make_one_method_configs.py.
 study_name: omBubbleAN64
 case: risingBubble3D
 mesh: hex
 mode: parallel
-np: 32
+np: 16
 solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
 theme: sl-amr
 setfields_args: "-alphaName alpha.gas"
@@ -19,7 +18,7 @@ axes_override:
   N_OUTER_CORRECTORS: ['2']
   # the final setup (item 87)
   PROFILE: ['quadraticSphere']
-  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
   SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
   SL_FOOT_INTEGRATOR: ['taylorCellGradient']
   GEOMETRY_FIT: ['cubicLatticeHessianConvex']
@@ -27,8 +26,8 @@ axes_override:
   FACE_CURVATURE_SOURCE: ['registered']
   SOURCE_SCHEME: ['explicit']
   PRESSURE_FACE_COEFFICIENT: ['meanDensity']
-  VELOCITY_EXTENSION: ['closestPointTrace']
-  VE_TRACE_LOCATOR: ['gradientLine']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
   VE_TRACE_LAYERS: ['1000']
   VE_TRACE_SAMPLER: ['forceConjugate']
   VE_TRACE_PROJECTION: ['fullVector']
