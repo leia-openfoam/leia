@@ -29,7 +29,7 @@ def ladder(name, c):
     Ns = sorted(c); half = [min(c[n], key=lambda r: abs(float(r["TIME"]) - 1.5)) for n in Ns]; end = [c[n][-1] for n in Ns]
     for tag, rs in (("T/2", half), ("T", end)):
         e = [err(r)[0] for r in rs]; v = [err(r)[1] for r in rs]
-        o = [math.log(a/b)/math.log(m/n) for a, b, n, m in zip(e, e[1:], Ns, Ns[1:])]
+        o = [(math.log(a/b)/math.log(m/n) if a > 0 and b > 0 else float("nan")) for a, b, n, m in zip(e, e[1:], Ns, Ns[1:])]
         print(f"{name:14s} {tag:3s} t = {', '.join(r['TIME'] for r in rs)} | N {Ns} | shape {' '.join(f'{x:.4f}' for x in e)} | order {' '.join(f'{x:.2f}' for x in o)} | volume {' '.join(f'{x:+.4f}' for x in v)}")
     return dict(zip(Ns, (err(r)[0] for r in end)))
 S = {s: cases(f"{D}/{s}") for s in ("rfNull", "rfTurns0", "rfNp4", "rfWallRigid", "rfWall", "rfWallN128", "rfWallN256", "rfWallHalfStep")}

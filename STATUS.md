@@ -17176,3 +17176,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - CONTROLS: plicRDF starts with the error 0 (the order of the cells) and keeps its volume to 1e-6; the exact volume is within 1 % of V0 at each position (the sheet stays in the box; the rest is the sampling).
    - SEEN BEFORE THIS LINE: a level-set run at N = 24 to test the program. The level set has an error at the start already, so its growth is read from the first position on.
    - CORRECTED BEFORE THE FIRST RESULT of plicRDF: the control on the exact volume failed (0.968 at N = 64). One-sided differences at the ends of the sub-cell blocks lost 3 % of the volume. Now central differences on one fine grid. The runs of the level set with the old reference are void.
+   - RESULT (MEASURED 2026-12-29, prototype for the level set, solver for plicRDF): **the prediction is FALSIFIED.** Shape error over V0, oblique shift:
+
+     | N | method | start | 0.05 | 0.1 | 0.2 | 0.2 and back |
+     |---|---|---|---|---|---|---|
+     | 32 | plicRDF | 0 | 0.264 | 0.405 | 0.547 | 0.664 |
+     | 32 | level set | 0.319 | 0.737 | 1.116 | 1.394 | 0.646 |
+     | 64 | plicRDF | 0 | 0.140 | 0.219 | 0.294 | 0.365 |
+     | 64 | level set | 0.120 | 0.331 | 0.594 | 0.909 | 0.349 |
+     | 128 | plicRDF | 0 | 0.047 | 0.079 | 0.130 | 0.170 |
+     | 128 | level set | 0.051 | 0.168 | 0.296 | 0.445 | 0.165 |
+
+     Growth from 0.05 to 0.2: plicRDF 2.09 and 2.77 (N = 64, 128), level set 2.75 and 2.65. The limit for "falsified" was 0.7 of the level set: 1.92 and 1.86.
+   - So the statement of item 158 "a PLIC method has no such lag" is RETRACTED. plicRDF also damages the thin sheet, and the damage grows with the distance.
+   - What stays: after the shift the level set has 2.5, 3.1 and 3.4 times the error of plicRDF. Its error against the volume that its fit gives with exact psi is 1.26, 0.84, 0.41 at 0.2, so the transport makes most of it.
+   - Back at the start both have the same error within 5 %. The return cancels a part of the error of the level set and none of the error of plicRDF.
+   - Along z at 0.2: plicRDF 0.578, 0.294; level set 1.827, 1.516 (N = 32, 64).
+   - CONTROLS: plicRDF starts with 0 and keeps its volume (1.0020 to 1.0022 at each instant); the exact volume is 0.9999 to 1.0049 V0. Data: `docs/sl-amr/rotating-frame/data/frozen_sheet_compare.txt`.
+160. **Turning frame, controls of item 157 with exact inflow values: PASS** (MEASURED 2026-12-29). `rfWallRigid`: 2.0e-4, 5.0e-5, 1.2e-5 V0 at T, order 2.00 and 2.01. `rfNp4`, `rfNull`, `rfTurns0`: difference 0. `rfWallHalfStep` (N = 64): 2.03 against 1.94 V0, 4.7 % (limit 15 %). `rfWallN128` runs, `rfWallN256` waits for it.

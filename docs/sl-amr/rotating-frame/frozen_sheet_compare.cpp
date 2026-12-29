@@ -1,5 +1,5 @@
 // rigid shift of the frozen exact field at T/2, volume fraction of the reference from sub-cells of 1/256 or finer, of the level set from the quadratic fit in each cell.
-// N OUT TENSOR(0|1) OBLIQUE(0|1): writes OUT/ref_<position in 1e-3>.bin (doubles, x fastest) and prints the errors of the level set
+// N OUT TENSOR(0|1) OBLIQUE(0|1): OUT = -: only the transport error; else writes OUT/ref_<position in 1e-3>.bin (doubles, x fastest) and prints the errors of the level set
 // independent check of the rotated-frame test: velocity in the laboratory frame U = Omega x r + cos(pi t/T) R u(R^T x),
 // departure point RK4 in time with substeps, quadratic LSQ fit by QR-free normal equations, boundary layer exact or clamped
 #include <cstdio>
@@ -39,12 +39,17 @@ int main(int c,char**v){int N=atoi(v[1]),ten=atoi(v[3]);ROT=0;int dir=atoi(v[4])
   for(long k=1;k<w[2]-1;++k)for(long j=1;j<w[1]-1;++j)for(long i=1;i<w[0]-1;++i){D t=cut(F(i,j,k),(F(i+1,j,k)-F(i-1,j,k))/2,(F(i,j+1,k)-F(i,j-1,k))/2,(F(i,j,k+1)-F(i,j,k-1))/2);
    if(t>0)a[id((b[0]+i)/m,(b[1]+j)/m,(b[2]+k)/m)]+=t/(m*m*m);}
   char nm[400];snprintf(nm,400,"%s/ref_%03d.bin",v[2],(int)lround(s*1000));FILE*o=fopen(nm,"wb");fwrite(a.data(),8,M,o);fclose(o);return a;};
- auto rep=[&](D s,const char*tag){vector<D>ex=reference(s);
+ auto rep=[&](D s,const char*tag){vector<D>ex;
   D e=0,V=0,Ve=0,fa=0,mi=0;const int m=4;
   auto al=[&](vector<D>&f,int i,int j,int k){D q=f[id(i,j,k)];if(!i||!j||!k||i==N-1||j==N-1||k==N-1)return (D)(q<0);  // volume fraction from the quadratic fit of the cell, 4^3 sub-cells
    D g[9]={},big=0;for(int o=0;o<26;++o){D w=f[id(i+O[o][0],j+O[o][1],k+O[o][2])]-q;big=max(big,fabs(w));for(int c=0;c<9;++c)g[c]+=A[c][9+o]*w;}if(fabs(q)>3*big)return (D)(q<0);D t=0;
    for(int r=0;r<m;++r)for(int e=0;e<m;++e)for(int d=0;d<m;++d){D z[3]={(d+.5)/m-.5,(e+.5)/m-.5,(r+.5)/m-.5},b[9];B(z,b);D v=q;for(int c=0;c<9;++c)v+=g[c]*b[c];
     t+=cut(v,(g[0]+2*g[3]*z[0]+g[6]*z[1]+g[8]*z[2])/m,(g[1]+2*g[4]*z[1]+g[6]*z[0]+g[7]*z[2])/m,(g[2]+2*g[5]*z[2]+g[7]*z[1]+g[8]*z[0])/m);}return t/(m*m*m);};
+  {vector<D>y(M);  // against the volume fraction that the fit gives with the exact psi
+   #pragma omp parallel for schedule(dynamic)
+   for(int k=0;k<N;++k)for(int j=0;j<N;++j)for(int i=0;i<N;++i){D x[3]={(i+.5)*h,(j+.5)*h,(k+.5)*h};y[id(i,j,k)]=fx(s,x);}
+   D o=0,fo=0;for(int k=0;k<N;++k)for(int j=0;j<N;++j)for(int i=0;i<N;++i){D d=al(p,i,j,k)-al(y,i,j,k);o+=fabs(d);fo+=max(d,0.);}
+   printf("transportOnly%s %s N %d %s position %.3f shape %.4f false %.4f missing %.4f\n",ten?"27":"",dir?"oblique":"alongz",N,tag,s,o*h*h*h/V0,fo*h*h*h/V0,(o-fo)*h*h*h/V0);fflush(stdout);if(v[2][0]=='-')return;ex=reference(s);}
   for(int k=0;k<N;++k)for(int j=0;j<N;++j)for(int i=0;i<N;++i){D a=al(p,i,j,k),b=ex[id(i,j,k)];e+=fabs(a-b);fa+=max(a-b,0.);mi+=max(b-a,0.);V+=a;Ve+=b;}
   D c=h*h*h/V0;printf("levelset%s %s N %d %s position %.3f shape %.4f false %.4f missing %.4f volume %.4f exactVolume %.4f\n",ten?"27":"",dir?"oblique":"alongz",N,tag,s,e*c,fa*c,mi*c,V*c,Ve*c);fflush(stdout);};
  D ds=.1*h;if(dir)ds=.1*h*sqrt(3.);  // Courant number 0.1 for each direction

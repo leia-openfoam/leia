@@ -1,0 +1,84 @@
+levelset oblique N 128 start position 0.000 shape 0.0512 false 0.0076 missing 0.0435 volume 0.9663 exactVolume 1.0022
+levelset oblique N 128 out position 0.050 shape 0.1675 false 0.0530 missing 0.1145 volume 0.9408 exactVolume 1.0022
+levelset oblique N 128 out position 0.100 shape 0.2957 false 0.1075 missing 0.1881 volume 0.9217 exactVolume 1.0022
+levelset oblique N 128 out position 0.200 shape 0.4447 false 0.1806 missing 0.2641 volume 0.9187 exactVolume 1.0022
+levelset oblique N 128 back position 0.000 shape 0.1651 false 0.0503 missing 0.1148 volume 0.9377 exactVolume 1.0022
+levelset alongz N 32 start position 0.000 shape 0.3187 false 0.0783 missing 0.2404 volume 0.8398 exactVolume 1.0020
+levelset alongz N 32 out position 0.050 shape 1.3180 false 0.7039 missing 0.6141 volume 1.0940 exactVolume 1.0042
+levelset alongz N 32 out position 0.100 shape 1.6120 false 0.8721 missing 0.7400 volume 1.1370 exactVolume 1.0049
+levelset alongz N 32 out position 0.200 shape 1.8267 false 1.0479 missing 0.7788 volume 1.2690 exactVolume 0.9999
+levelset alongz N 32 back position 0.000 shape 0.5708 false 0.0835 missing 0.4873 volume 0.5982 exactVolume 1.0020
+levelset oblique N 32 start position 0.000 shape 0.3187 false 0.0783 missing 0.2404 volume 0.8398 exactVolume 1.0020
+levelset oblique N 32 out position 0.050 shape 0.7368 false 0.3046 missing 0.4322 volume 0.8744 exactVolume 1.0020
+levelset oblique N 32 out position 0.100 shape 1.1157 false 0.5328 missing 0.5829 volume 0.9518 exactVolume 1.0020
+levelset oblique N 32 out position 0.200 shape 1.3937 false 0.7069 missing 0.6867 volume 1.0222 exactVolume 1.0020
+levelset oblique N 32 back position 0.000 shape 0.6460 false 0.1161 missing 0.5299 volume 0.5882 exactVolume 1.0020
+levelset alongz N 64 start position 0.000 shape 0.1195 false 0.0225 missing 0.0970 volume 0.9275 exactVolume 1.0020
+levelset alongz N 64 out position 0.050 shape 0.8715 false 0.4847 missing 0.3867 volume 1.1022 exactVolume 1.0042
+levelset alongz N 64 out position 0.100 shape 1.2005 false 0.6431 missing 0.5574 volume 1.0906 exactVolume 1.0049
+levelset alongz N 64 out position 0.200 shape 1.5164 false 0.8843 missing 0.6321 volume 1.2520 exactVolume 0.9999
+levelset alongz N 64 back position 0.000 shape 0.3773 false 0.0774 missing 0.2999 volume 0.7796 exactVolume 1.0020
+levelset oblique N 64 start position 0.000 shape 0.1195 false 0.0225 missing 0.0970 volume 0.9275 exactVolume 1.0020
+levelset oblique N 64 out position 0.050 shape 0.3306 false 0.1177 missing 0.2129 volume 0.9068 exactVolume 1.0020
+levelset oblique N 64 out position 0.100 shape 0.5935 false 0.2427 missing 0.3508 volume 0.8940 exactVolume 1.0020
+levelset oblique N 64 out position 0.200 shape 0.9093 false 0.4246 missing 0.4846 volume 0.9420 exactVolume 1.0020
+levelset oblique N 64 back position 0.000 shape 0.3494 false 0.0896 missing 0.2597 volume 0.8319 exactVolume 1.0020
+plicRDF oblique N 128 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000 volume 1.0022 exactVolume 1.0022 bounds 0.0e+00 0.0e+00
+plicRDF oblique N 128 out position 0.050 shape 0.0469 false 0.0234 missing 0.0234 volume 1.0022 exactVolume 1.0022 bounds -2.4e-07 1.2e-11
+plicRDF oblique N 128 out position 0.100 shape 0.0790 false 0.0395 missing 0.0395 volume 1.0022 exactVolume 1.0022 bounds -5.0e-08 9.5e-11
+plicRDF oblique N 128 out position 0.200 shape 0.1298 false 0.0649 missing 0.0649 volume 1.0022 exactVolume 1.0022 bounds -1.4e-08 7.9e-09
+plicRDF oblique N 128 back position 0.100 shape 0.1529 false 0.0764 missing 0.0764 volume 1.0022 exactVolume 1.0022 bounds -9.3e-09 0.0e+00
+plicRDF oblique N 128 back position 0.050 shape 0.1620 false 0.0810 missing 0.0810 volume 1.0022 exactVolume 1.0022 bounds -1.0e-08 0.0e+00
+plicRDF oblique N 128 back position 0.000 shape 0.1696 false 0.0848 missing 0.0848 volume 1.0022 exactVolume 1.0022 bounds -3.3e-08 0.0e+00
+plicRDF alongz N 32 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000 volume 1.0020 exactVolume 1.0020 bounds 0.0e+00 0.0e+00
+plicRDF alongz N 32 out position 0.050 shape 0.2573 false 0.1275 missing 0.1297 volume 1.0020 exactVolume 1.0042 bounds -2.2e-15 0.0e+00
+plicRDF alongz N 32 out position 0.100 shape 0.4187 false 0.2079 missing 0.2108 volume 1.0020 exactVolume 1.0049 bounds -6.3e-15 0.0e+00
+plicRDF alongz N 32 out position 0.200 shape 0.5778 false 0.2900 missing 0.2878 volume 1.0020 exactVolume 0.9999 bounds -5.3e-15 0.0e+00
+plicRDF alongz N 32 back position 0.100 shape 0.5974 false 0.2972 missing 0.3001 volume 1.0020 exactVolume 1.0049 bounds -5.3e-15 0.0e+00
+plicRDF alongz N 32 back position 0.050 shape 0.6214 false 0.3096 missing 0.3118 volume 1.0020 exactVolume 1.0042 bounds -3.2e-15 0.0e+00
+plicRDF alongz N 32 back position 0.000 shape 0.6433 false 0.3216 missing 0.3216 volume 1.0020 exactVolume 1.0020 bounds -7.1e-15 0.0e+00
+plicRDF oblique N 32 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000 volume 1.0020 exactVolume 1.0020 bounds 0.0e+00 0.0e+00
+plicRDF oblique N 32 out position 0.050 shape 0.2645 false 0.1322 missing 0.1322 volume 1.0020 exactVolume 1.0020 bounds -3.2e-15 0.0e+00
+plicRDF oblique N 32 out position 0.100 shape 0.4051 false 0.2025 missing 0.2025 volume 1.0020 exactVolume 1.0020 bounds -1.5e-07 0.0e+00
+plicRDF oblique N 32 out position 0.200 shape 0.5465 false 0.2733 missing 0.2733 volume 1.0020 exactVolume 1.0020 bounds -2.3e-07 0.0e+00
+plicRDF oblique N 32 back position 0.100 shape 0.6149 false 0.3075 missing 0.3074 volume 1.0020 exactVolume 1.0020 bounds -3.2e-09 0.0e+00
+plicRDF oblique N 32 back position 0.050 shape 0.6410 false 0.3205 missing 0.3205 volume 1.0020 exactVolume 1.0020 bounds -2.2e-09 0.0e+00
+plicRDF oblique N 32 back position 0.000 shape 0.6638 false 0.3319 missing 0.3319 volume 1.0020 exactVolume 1.0020 bounds -1.7e-09 0.0e+00
+plicRDF alongz N 64 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000 volume 1.0020 exactVolume 1.0020 bounds 0.0e+00 0.0e+00
+plicRDF alongz N 64 out position 0.050 shape 0.1048 false 0.0513 missing 0.0535 volume 1.0020 exactVolume 1.0042 bounds -7.2e-15 0.0e+00
+plicRDF alongz N 64 out position 0.100 shape 0.2039 false 0.1005 missing 0.1034 volume 1.0020 exactVolume 1.0049 bounds -4.2e-15 0.0e+00
+plicRDF alongz N 64 out position 0.200 shape 0.2944 false 0.1483 missing 0.1461 volume 1.0020 exactVolume 0.9999 bounds -7.0e-15 0.0e+00
+plicRDF alongz N 64 back position 0.100 shape 0.3002 false 0.1487 missing 0.1516 volume 1.0020 exactVolume 1.0049 bounds -9.3e-15 0.0e+00
+plicRDF alongz N 64 back position 0.050 shape 0.3062 false 0.1520 missing 0.1542 volume 1.0020 exactVolume 1.0042 bounds -7.1e-15 0.0e+00
+plicRDF alongz N 64 back position 0.000 shape 0.3151 false 0.1576 missing 0.1576 volume 1.0020 exactVolume 1.0020 bounds -8.9e-15 0.0e+00
+plicRDF oblique N 64 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000 volume 1.0020 exactVolume 1.0020 bounds 0.0e+00 0.0e+00
+plicRDF oblique N 64 out position 0.050 shape 0.1404 false 0.0702 missing 0.0702 volume 1.0020 exactVolume 1.0020 bounds -2.1e-07 0.0e+00
+plicRDF oblique N 64 out position 0.100 shape 0.2185 false 0.1093 missing 0.1093 volume 1.0020 exactVolume 1.0020 bounds -3.1e-06 0.0e+00
+plicRDF oblique N 64 out position 0.200 shape 0.2939 false 0.1469 missing 0.1469 volume 1.0020 exactVolume 1.0020 bounds -3.5e-08 0.0e+00
+plicRDF oblique N 64 back position 0.100 shape 0.3335 false 0.1668 missing 0.1667 volume 1.0020 exactVolume 1.0020 bounds -1.0e-08 0.0e+00
+plicRDF oblique N 64 back position 0.050 shape 0.3498 false 0.1749 missing 0.1749 volume 1.0020 exactVolume 1.0020 bounds -6.8e-09 0.0e+00
+plicRDF oblique N 64 back position 0.000 shape 0.3652 false 0.1826 missing 0.1826 volume 1.0020 exactVolume 1.0020 bounds -5.0e-09 0.0e+00
+transportOnly oblique N 32 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000
+transportOnly oblique N 32 out position 0.050 shape 0.5837 false 0.3078 missing 0.2759
+transportOnly oblique N 32 out position 0.100 shape 0.9655 false 0.5364 missing 0.4291
+transportOnly oblique N 32 out position 0.200 shape 1.2559 false 0.7110 missing 0.5449
+transportOnly oblique N 32 back position 0.000 shape 0.4659 false 0.1071 missing 0.3588
+transportOnly alongz N 32 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000
+transportOnly alongz N 32 out position 0.050 shape 1.2413 false 0.6970 missing 0.5443
+transportOnly alongz N 32 out position 0.100 shape 1.6446 false 0.8698 missing 0.7748
+transportOnly alongz N 32 out position 0.200 shape 1.8622 false 1.0530 missing 0.8093
+transportOnly alongz N 32 back position 0.000 shape 0.3751 false 0.0667 missing 0.3084
+transportOnly oblique N 64 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000
+transportOnly oblique N 64 out position 0.050 shape 0.2585 false 0.1190 missing 0.1395
+transportOnly oblique N 64 out position 0.100 shape 0.5255 false 0.2460 missing 0.2796
+transportOnly oblique N 64 out position 0.200 shape 0.8409 false 0.4277 missing 0.4133
+transportOnly oblique N 64 back position 0.000 shape 0.2761 false 0.0902 missing 0.1858
+transportOnly alongz N 64 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000
+transportOnly alongz N 64 out position 0.050 shape 0.8121 false 0.4833 missing 0.3288
+transportOnly alongz N 64 out position 0.100 shape 1.1792 false 0.6421 missing 0.5370
+transportOnly alongz N 64 out position 0.200 shape 1.4646 false 0.8838 missing 0.5808
+transportOnly alongz N 64 back position 0.000 shape 0.2960 false 0.0740 missing 0.2220
+transportOnly oblique N 128 start position 0.000 shape 0.0000 false 0.0000 missing 0.0000
+transportOnly oblique N 128 out position 0.050 shape 0.1369 false 0.0557 missing 0.0813
+transportOnly oblique N 128 out position 0.100 shape 0.2648 false 0.1100 missing 0.1548
+transportOnly oblique N 128 out position 0.200 shape 0.4114 false 0.1819 missing 0.2296
