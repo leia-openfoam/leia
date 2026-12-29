@@ -17471,3 +17471,35 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - CONTROLS. (a) `detrixheAslam` in the new tree repeats item 174 (the rows of `data/phase_indicator_slab.txt` in every printed digit) and the volumes of the sphere of item 174 (-3.959 %, -0.984 %, -0.247 % at N = 32, 64, 128). (b) The counter `edges with the linear root` of the class is 0 in every run. (c) 4 ranks (scotch), sphere, quadratic psi, N = 64: `VOL_ALPHA_0` and the count of cut cells equal the serial run to 1e-12 relative.
    - NOT in this item: a moving interface, the two-phase solver (its face fractions and its curvature read other objects), cost. A pass here allows the kinematic ladder, nothing more.
 
+178. **Results of item 177: the phase indicator `quadricRoots`, static tests** (MEASURED 2026-12-30, FE host, new tree of commit 87ec8366, `leiaSetFields`, serial; every run ended; `docs/sl-amr/rotating-frame/data/quadric_roots_{slabQR,slabDA,sphere}.txt`).
+
+     Sheet between two planes, N = 32, 448 fields for each phase indicator, E (in brackets dV):
+
+     | w (cells) | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 6 |
+     |---|---|---|---|---|---|---|---|
+     | parabola, `detrixheAslam` | 0.939 (-0.93) | 0.682 (-0.68) | 0.213 (-0.21) | 0.111 (-0.11) | 0.048 | 0.026 | 0.012 |
+     | parabola, `quadricRoots` | 0.339 (-0.34) | 3e-7 | 2e-7 | 2e-7 | 1e-7 | 8e-8 | 6e-8 |
+     | distance, `detrixheAslam` | 0.915 (-0.92) | 0.303 (-0.27) | 0.034 (-0.018) | 0.006 (+0.002) | 0.0004 | 0.0003 | 0.0002 |
+     | distance, `quadricRoots` | 0.685 (-0.24) | 0.196 (+0.019) | 0.071 (+0.033) | 0.028 (+0.020) | 0.003 | 0.0001 | 5e-8 |
+
+     Sphere and ellipsoid at rest, dV (E equals |dV| within 2 % in every row of `quadricRoots` and within 1 % for `detrixheAslam`), and the order between neighbouring N:
+
+     | N | 32 | 48 | 64 | 96 | 128 | orders | c of dV = c (h/R)^2 |
+     |---|---|---|---|---|---|---|---|
+     | sphere, quadratic psi, `detrixheAslam` | -3.96e-2 | -1.75e-2 | -9.84e-3 | -4.41e-3 | -2.47e-3 | 2.01, 2.00, 1.98, 2.01 | -0.91 |
+     | sphere, quadratic psi, `quadricRoots` | -4.17e-3 | -1.89e-3 | -1.05e-3 | -4.65e-4 | -2.62e-4 | 1.94, 2.06, 2.01, 1.99 | -0.097 |
+     | sphere, signed distance, `detrixheAslam` | -2.64e-2 | -1.17e-2 | -6.60e-3 | -2.93e-3 | -1.65e-3 | 2.00, 1.99, 2.01, 2.00 | -0.61 |
+     | sphere, signed distance, `quadricRoots` | -3.97e-3 | -1.85e-3 | -1.03e-3 | -4.60e-4 | -2.61e-4 | 1.88, 2.06, 1.98, 1.96 | -0.095 |
+     | ellipsoid, quadratic psi, `detrixheAslam` | -2.38e-2 | -1.07e-2 | -5.96e-3 | -2.65e-3 | -1.49e-3 | 1.98, 2.02, 2.00, 1.99 | |
+     | ellipsoid, quadratic psi, `quadricRoots` | -2.36e-3 | -9.93e-4 | -5.81e-4 | -2.57e-4 | -1.44e-4 | 2.13, 1.86, 2.01, 2.01 | |
+
+   - R1 HOLDS. Parabola, w >= 1: E = 1e-13 for the normal (1 0 0), 1e-12 for (1 1 1) and (1 2 3), 1.3e-6 or less for (1 1 0) (the limit of the exact fractions of the script). At w = 0.5: E = 0.339 (the range was 0.17 to 0.6); by direction 0.64, 0.25, 0.29, 0.18. Distance, w = 6: 5e-8.
+   - R2 HOLDS: c = -0.097 (range -0.3 to 0); the order between N = 64 and 128 is 2.00.
+   - R3 HOLDS: |dV| and E are 10.1 to 10.7 times below `detrixheAslam` at every N; the order between N = 64 and 128 is 2.01.
+   - R4 HOLDS: |dV| is 6.3 to 6.6 times below `detrixheAslam`; orders 1.88 to 2.06.
+   - CONTROLS HOLD. (a) `detrixheAslam` in the new tree: the table of the sheet is identical to `data/phase_indicator_slab.txt` (diff empty), and the sphere has -3.9586e-2, -9.8355e-3, -2.4714e-3. (b) `edges with the linear root` is 0 in all 448 + 16 runs; no cell had a linear or a constant fit. (c) 4 ranks: `VOL_ALPHA_0` = 0.0141223440268 and 3502 cut cells, equal to the serial run in every printed digit.
+   - **AGAINST, not predicted: the distance profile in a sheet of 1.5 to 3 cells.** `quadricRoots` has E = 0.071, 0.028, 0.003 at w = 1.5, 2, 3, where `detrixheAslam` has 0.034, 0.006, 0.0004, and the sheet has 2 to 3 % too much liquid. The numbers are those of the zero set of the fit in item 171 (0.073, 0.029, 0.003): the quadratic fit rounds the kink of |s| at the mid-plane, and the roots follow the fit. The plane of 7 values sees less of the kink. So the class is as good as the fit: it gains where psi is smooth across the sheet (the transported quadratic), and it loses against the plane where psi has a kink inside the stencil.
+   - **What the numbers say.** The volume fraction of a smooth interface has one tenth of the error (sphere, ellipsoid; also for a psi that the fit does not reproduce exactly). A flat sheet with a smooth psi across it is held to round-off down to one cell; at half a cell 34 % of the liquid are lost instead of 93 %.
+   - LIMITS: static fields, cubes, no moving interface, no two-phase run. Cost: `leiaSetFields` at N = 128 takes 22.7 s instead of 5.8 s; this includes the one-time construction of the fit for 2.1e6 cells and is not a cost per time step (NOT MEASURED). The flux field for `inflowOnly` in `leiaSetFields` is open (item 177).
+   - NOT DECIDED: the next gate (kinematic ladder with `PHASE_INDICATOR quadricRoots`: rotation, shear, deformation, deformation in the turning frame; the advection regression set).
+

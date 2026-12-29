@@ -62,5 +62,6 @@ for p in ("parabola", "distance"):
     print(f"{'':9s} item 170 E (ball 2.5)   {pr(PROTO[p])}")
     print(f"{'':9s} solver   dV              {pr([r[w][:, 2].mean() for w in W])}")
     for k in range(4): print(f"{'':9s} solver   E, n = {str(DIRS[k]):10s}{pr([r[w][r[w][:, 0] == k, 1].mean() for w in W])}")
+    for k in range(4): print(f"{'':9s}   E, 2 digits, {str(DIRS[k]):9s}  {' '.join(f'{r[w][r[w][:, 0] == k, 1].mean():8.1e}' for w in W)}")
     print(f"{'':9s} anchored E (instrument) {pr([r[w][:, 3].mean() for w in W])}")
     print(f"{'':9s} anchored dV             {pr([r[w][:, 4].mean() for w in W])}")
