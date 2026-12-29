@@ -52,3 +52,8 @@ DERIVED: the corrected step has |G_c| = |G| (3 - |G|^2)/2 <= 1 for every |G| < 2
 - PREDICTION: T/2 as the arm without `+bf` within 10 %; T at least 5 times below `lsq` for all.
 - LIMIT for a candidate: T/2 at most 0.7 AND T at most 1.0 AND |volume error| at T at most that of `lsq`, on N = 64 and 128, and S1.
 - V2, the error at T. HYPOTHESIS: with a damping step the error at T is the liquid of the parts that are thinner than the mesh can carry, so it does not fall with a better phase. TEST `exactHalf`: start at T/2 from the EXACT field at the cell centres and go back with `lag5`. SUPPORTED if its error at T is at least half of the error of `lag5` over the full run at N = 64 and 128. FALSIFIED if below a quarter.
+
+## N = 128 and 256 of the prototype (written before these runs)
+
+The arms with `+bf` hold the prediction at N = 32 and 64 (T/2 as without it, T at most 0.05 of `lsq`). N = 256 is used because it says whether the gain of a better phase survives on a mesh that resolves more of the sheet (`tensor` had 0.49, then 0.61).
+- PREDICTION at N = 128: `tensor+bf` T/2 0.60 to 0.65, `cubic+bf` at most 0.45, T at most 0.1. At N = 256: `tensor` T/2 0.55 to 0.75 of `lsq`; `w4` 0.75 to 0.85; `lag5` at most 0.25.
