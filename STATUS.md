@@ -16602,6 +16602,14 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      The ladder N = 60, 80, 104, 136 without the correction of the flux, 1/s: phaseLinearUpwind 4.42, 4.91, 5.24, 5.38; linearUpwind 4.75, 5.02, 5.27, 5.39; upwind 5.44, 5.70, 5.84, 5.83.
      READING: at N = 136 the two second-order schemes agree within 0.01 1/s and are 0.14 1/s (3 %) above 5.24; upwind is 0.59 1/s (11 %) above. The gradient per phase does not improve the decay rate against linearUpwind on any mesh. The changes of the rate per rung fall (0.49, 0.33, 0.14), so a limit above 5.24 is possible.
      DERIVED from three rungs (80, 104, 136), an estimate only: about 5.5 1/s. The cause of an excess of the limit is OPEN.
+   - CORRECTION from the time means (MEASURED 2026-12-29, all three runs in one tree on the FE host, 1646 steps each, `ixTransAmrN80`, `*DiagLinearUpwind`, `*PhaseLU`). The statement above "the fit by phase removes 58 % of the excess" was read at ONE instant and does not hold.
+     | mean over 10 to 50 ms, m/s | upwind | linearUpwind | phaseLinearUpwind |
+     |---|---|---|---|
+     | L2 of the false velocity | 5.46e-7 | 6.29e-7 | 6.00e-7 |
+     | largest false velocity | 8.8e-6 | 2.52e-5 | 1.74e-5 |
+
+     The gradient per phase removes 35 % of the excess of linearUpwind over upwind in L2 and 47 % in the largest velocity. Upwind has the lowest value in both. No scheme grows in the largest velocity; the L2 grows for all three (upwind 4.1e-7 to 6.4e-7 from the second to the fifth window of 10 ms).
+   - THE PEAKS: the largest velocity has one peak each 1.50 ms in all three runs (32 or 33 peaks, spread 0.015 ms). The droplet crosses one fine cell in h/U = 7.5e-5/0.05 = 1.50 ms. The largest velocity therefore depends on the position of the interface in the cell. HYPOTHESIS, not tested: the change of the upwind cell or of the refined region at each crossing. An instant is not a valid read-out of this metric.
 
 137. **The comments of the supervisor on version 4 of the pre-print are in the pre-print** (2026-12-28; 19 highlights, 17 with a text; annotated PDF of the supervisor).
    - TEXT. The verification starts with the static test. The abstract and the conclusions list the cases in the order of complexity with the positive findings, and the open questions are in the outlook.
