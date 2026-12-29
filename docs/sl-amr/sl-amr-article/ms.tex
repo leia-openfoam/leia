@@ -1738,10 +1738,8 @@ from $\ls^n$ in the cells and at the boundary points.
 Each part of the method is verified in the order of increasing complexity, on meshes of cubes with $N$ cells per unit length, $h = 1/N$: the curvature and
 the volume fraction of a static sphere and a static ellipsoid, a translation, a rotation, a shear flow and a deformation flow with a prescribed
 velocity (\cref{fig:cases}), the same transport on adapted meshes, and the coupled method for a droplet at rest, a translating droplet, an oscillating droplet and a rising bubble.
-The reference is an exact solution, except for the rising bubble, for which it is a benchmark solution. Every test uses the
-configuration of \cref{tab:method}, with a quadratic level-set function and without
-reinitialization, slope limiter or clipping to the range of the stencil values (the wide safety
-cap of \cref{sec:properties} stays active), and only the problem data change between the tests.
+The reference is an exact solution, except for the rising bubble, for which it is a benchmark solution. Every test uses a quadratic level-set function and no reinitialization, slope limiter or clipping to the range of the stencil values (the wide safety
+cap of \cref{sec:properties} stays active). The coupled tests use the configuration of \cref{tab:method}, and only the problem data change between them.
 A comparison arm names the settings of \cref{tab:method} that it changes.
 \Cref{sec:amr-translation,sec:amr-deformation,sec:droplets} repeat tests on adapted meshes with
 $N_f$ of the finest cells per unit length, or per edge of the domain of the droplets, and compare
