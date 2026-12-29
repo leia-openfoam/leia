@@ -16811,6 +16811,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | 128 | interfaceStencilAndWallsTravel | 500 | 518 | 2.23331e-5 | 1.12091e-5 |
 
      The band was renewed in 259 of 300 and in 519 of 554 steps, not in one of three. DERIVED from the code: a change of the cell count renews the band in the next step, that renewal changes the mesh again, and so on. So the option gives little (2 and 9 %) at a Courant number of 0.3. At least 9 complete layers at every renewal after the initial adaptation.
+     MEASURED in the log (N_f = 128): consecutive renewals come after a travel of 0.30 finest cells, one step, each with a mesh change. This supports the derivation. In the coupled droplet runs the Courant number is about 10 times smaller, so there the rule is not limited in this way. No change of the rule now.
 
 143. **The kinematic arms of the 2D gate with the trace of the one method: PRE-REGISTERED** (2026-12-29, FE host). The verdict of item 135 on the droplet arms stands, and none of its limits changes.
    - WHY THE GATE DID NOT REFUSE (item 135): the renderer refuses a candidate token that a case does not render, but it first removes, with a printed note, every token of the gate key `twoPhaseTokens` from a kinematic arm. The four `VE_TRACE_*` tokens were in that list and `VELOCITY_EXTENSION` was not.
