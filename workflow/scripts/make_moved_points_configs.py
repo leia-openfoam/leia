@@ -7,7 +7,7 @@ import re
 SRC = {"Shear2D": "tieShear2D", "Shear2DNp1": "tieShear2DNp1", "Shear2DNp8": "tieShear2DNp8", "Trans2D": "tieTrans2D", "BubbleAN32": "tieBubbleAN32",
        "BubbleAN48": "tieBubbleAN48", "BubbleAN64": "omBubbleAN64", "Osc10AmrN60": "omOsc10AmrN60", "Osc10AmrN80": "omOsc10AmrN80",
        "StatAmrN60Bin": "omStatAmrN60Bin", "TransAmrN80": "omTransAmrN80"}
-FI = ("Shear2D", "Trans2D", "BubbleAN32", "Osc10AmrN60", "Osc10AmrN80")
+FI = ("Shear2D", "Trans2D", "BubbleAN32", "BubbleAN48", "BubbleAN64", "Osc10AmrN60", "Osc10AmrN80", "StatAmrN60Bin", "TransAmrN80")
 for r, src in SRC.items():
     s = open(f"config/slAmr/{src}.yaml").read()
     s = s[s.index("study_name:"):]
@@ -35,3 +35,8 @@ for a, (lost, bend) in ARMS.items():
     open(f"config/slAmr/mpDiag{a}Shear2D.yaml", "w").write(f"# Arm {a} of the diagnosis of the moved points: lost {lost}, bend {bend}. Hypotheses and predictions: STATUS 11.49 item 149.\n" + t)
 t = open("config/slAmr/fiShear2D.yaml").read().replace("study_name: fiShear2D", "study_name: mpDiagXShear2D")
 open("config/slAmr/mpDiagXShear2D.yaml", "w").write(t)
+
+# second pair of the droplet N = 80 for the scatter of the clock
+for p in ("fi", "mp"):
+    t = open(f"config/slAmr/{p}Osc10AmrN80.yaml").read()
+    open(f"config/slAmr/{p}Osc10AmrN80R2.yaml", "w").write(t.replace(f"study_name: {p}Osc10AmrN80", f"study_name: {p}Osc10AmrN80R2"))

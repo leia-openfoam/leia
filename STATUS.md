@@ -17049,6 +17049,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      In D some points are still up to 3.8 cells away at a full search (rms up to 0.10 cells).
    - NEXT, PRE-REGISTERED: the limit 0.01 is frozen. The gates (3) to (6) run with it on the cases that did not select it, with the limits above. Clock: `mp*` against `fi*` on the same cores and the same binaries.
      AGAINST: one gate fails, or the droplets gain less than 5 %. Then the class is given up. There is no further value of the limit.
+   - RESULT, gates (3) to (6), limit 0.01 (MEASURED, FE host, 16 ranks, tree `leia-kz7`, all COMPLETED): the accuracy limits HOLD in every case.
+     At rest, `mpStatAmrN60Bin`: every bit of the metrics equal to `omStatAmrN60Bin`; the search takes 0.16 instead of 2.08 million steps along the lines, so the class was active.
+     Oscillating, N_f = 60 | 80: decay rate 8.1916 | 7.3991 1/s, equal; L2 velocity within 0.002 %, volume error within 0.003 %.
+     Translating, N_f = 80: mean L2 velocity, shape and volume error equal within 0.001 %.
+     Bubble A, N = 32 | 48 | 64: every error of the table equal, except the rise velocity of N = 48, -1.81 against -1.82 % (limit 0.05 percentage points).
+     DRIFT at a full search: rms at most 6.2e-3 cells, largest 5.3e-2 cells (bubble N = 48). The motion of the interface never caused a full search in the translating droplet and in the oscillating droplet N_f = 80, so these two have no drift value.
+   - CLOCK, first pairs on the same cores and binaries (`mp*` against `fi*`): oscillating N_f = 60: 132|136 s (-2.9 %), N_f = 80: 341|362 s (-5.8 %), bubble N = 32: 39|38 s (+2.6 %). The prediction (12 to 18 % for the droplets) FAILS for the oscillating droplet.
+     Not separated yet: at rest 338|454 s, translating 1091|1513 s, bubble N = 48 232|259 s, N = 64 926|1111 s. These references have the old fit along the interface too, so the difference contains item 148.
+   - CLOCK, SECOND PART, PRE-REGISTERED: `fiStatAmrN60Bin`, `fiTransAmrN80`, `fiBubbleAN48` on the cores 0-15 and `fiBubbleAN64` on 24-39, as their `mp*` runs. A second pair `fi|mpOsc10AmrN80R2` gives the scatter of the clock. `fi*` must equal the `om*` or `tie*` run in every bit (item 148).
+     READ-OUT: the gain of each case next to the scatter. The registered limit of 5 % is missed by the oscillating droplet at N_f = 60 already. The class stays a candidate only if the translating droplet and the bubble N = 64 gain more than 5 % and more than the scatter; otherwise item 150 starts.
+
 150. **An even distribution of the lines over the ranks: REGISTERED AS THE NEXT STEP IF ITEM 149 FAILS** (2026-12-29; decision of the supervisor: "yes, try balancing the lines if the warm start fails"). Not built.
    - WHAT IT CAN GAIN (DERIVED from the profiles of item 147). The largest and the mean time of a rank for the steps along the lines are 62 and 43 s (oscillating, N = 80), 323 and 213 s (translating, N = 80), 290 and 185 s (bubble, N = 64).
      Equal work on every rank saves at most the difference: 5, 7 and 10 % of the wall clock. The rest of the waiting (7.3, 15.0 and 18.0 % in total) comes from the rounds of the exchange: a line that crosses ranks waits for the next round. The bubble has up to 35 rounds in a search.
