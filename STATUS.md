@@ -16739,3 +16739,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - GATES, in this order: (1) bit identity of the old band in the new build: `effOsc05AmrN60Stiff` again, 16 ranks, all columns but the timing equal at tolerance 0 to the run of item 139. (2) `effOsc05AmrN60Travel` and (3) `effTransAmrN80Travel`, 16 ranks, one token changed.
      PREDICTION: at most 100 of 1645 steps with a mesh change for the translating droplet (now 518); wall clock 15 to 25 % less for it and 7 to 12 % less for the oscillating one. PASS: mean L2 of the velocity over 10 to 50 ms within 5 %, shape and volume error within 2 %, decay rate within 0.02 1/s, at least 9 complete finest layers at every renewal.
      FALSIFIED: fewer than 9 complete layers at a renewal, a seed cell below the finest level, or a gain below 5 %.
+   - RESULT, GATE (1) (MEASURED, 16 ranks, 535 steps, tree `leia-kz4` at 7616dd76): the metrics CSV of the old band is byte-identical to the one of item 139: PASS.
+   - RESULT, GATE (2), oscillating droplet, 5 %, N = 60 (MEASURED, 16 ranks, both runs one after the other on the same cores, COMPLETE): PASS.
+     | | interfaceStencilAndWalls | interfaceStencilAndWallsTravel |
+     |---|---|---|
+     | wall clock, s | 167 | 146 (12.6 % less; predicted 7 to 12) |
+     | steps with a mesh change, of 535 | 56 | 3 |
+     | decay rate, 1/s | 5.44 | 5.44, peaks equal in 4 digits |
+     | complete finest layers when the band is computed, after the initial adaptation | 9 or 10 | 9 or 10 |
