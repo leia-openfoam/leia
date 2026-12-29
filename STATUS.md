@@ -17093,6 +17093,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (2) Why do the moved points save 6 % when the lines took 18 %? PREDICTION: the steps along the lines fall by more than half, and the waiting stays, because the short lines near the interface are as uneven as before.
      (3) Which part outside of the search and the fit is the largest, and how much of it is waiting?
    - DECISION RULE: a change is proposed only if it removes more than 5 % of the wall clock, adds no unknown, no parameter and no state between the time steps, and keeps the bits or the limits of item 146.
+   - RESULT (MEASURED 2026-12-29, FE host, 16 ranks). INSTRUMENT holds: the metrics files equal those of the plain runs in every byte.
+     Share of the time summed over the ranks, work + waiting: | droplet, full search | droplet, moved points | bubble N = 64, full search: lines 8.8 + 8.1 | 6.3 + 6.1 | 13.2 + 18.8; interface fit 19.0 + 1.8 | 19.6 + 1.8 | 12.7 + 4.7; linear solvers 11.6 + 7.0 | 12.1 + 7.4 | 15.2 + 4.9; transport 10.9 + 2.4 | 11.6 + 2.6 | 5.5 + 0.4; all waiting 25.3 | 25.1 | 32.1.
+     (1) The fit takes 20.7 % of the droplet run (17.4 % of the bubble). The prediction of 14 to 18 % is FALSIFIED. (2) The moved points lower the work along the lines by 34 %, not by more than half: FALSIFIED. The waiting falls too (482 to 338 s), against the prediction.
+     (3) Outside the search and the fit the linear solvers are the largest part, 18.6 % with 7.0 % waiting.
+     Uneven lines (largest minus mean time of a rank) | rest of the waiting along the lines, in % of the wall clock: 5.9 | 2.3 (droplet), 3.6 | 2.6 (droplet, moved points), 10.3 | 8.5 (bubble).
 154. **Serial performance and parallel scaling of the one method: PRE-REGISTERED** (2026-12-29; order of the supervisor: "HPCToolkit performance (serial and parallel scalability) and then improve HPC aspects of the method we have first"). No change of the method.
    - WINDOW: the first 41 time steps of the oscillating droplet (configs `sc*`, written by `make_scaling_configs.py`), tree `leia-kz7`, HPCToolkit with 5 ms samples. Clock of a run: time of the steps 6 to the last, from the log. The adaptation runs in every step, as in production.
    - STRONG scaling: droplet N = 80 (124000 cells) on 1, 2, 4, 8, 16, 24 cores of one memory node, and 48 on two; bubble N = 64 on 4, 8, 16, 24. Ranks fill the cores in order, 8 cores share one L3 cache.
@@ -17104,4 +17109,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      FALSIFIED for (2) if the pressure solver or the mesh adaptation has the largest excess; for (3) if the spread run is more than 15 % faster.
    - RULE FOR THE CHANGE THAT FOLLOWS: the largest excess first; the limits are those of item 153, bit-identical where the change is pure implementation.
    - NOT SHOWN: several machines, other physics, and long runs with a strongly changed interface.
-
+   - RESULT, PARTIAL (MEASURED 2026-12-29, FE host; 48 ranks and the bubble on 4 and 24 ranks are not in yet). Droplet N = 80, clock of 36 steps on 1, 2, 4, 8, 9, 16, 24 ranks: 123.2, 66.2, 36.6, 23.4, 25.3, 15.0, 13.2 s. Efficiency 0.93, 0.84, 0.66, 0.54, 0.51, 0.39.
+     (1) FALSIFIED: 51 % at 16 ranks. (3) FALSIFIED: 8 ranks over three L3 caches need 19.4 s, packed on one 23.4 s, 17 % less. (4) FALSIFIED: weak scaling 20.5, 25.3, 28.7 s on 5, 9, 17 ranks, efficiency 71 %.
+     (2) NOT CONFIRMED. Excess over one rank at 16 ranks, 142.6 s in total, half of it waiting (73.0 s) and half more work (69.6 s): field operations outside the named parts 36.8, linear solvers 26.3, lines 23.7, transport 20.4, curvature 13.3, interface fit 12.8, adaptation 5.2 s.
+     WHAT IT MEANS. The interface fit and the lines compute: their work is nearly the same for every number of ranks (47.8 to 55.7 s, 24.4 to 25.3 s). The field operations and the transport are limited by the cache and by the memory: 16.0 s on one rank, 21.7 s on 8 spread ranks, 41.9 s on 8 packed ranks.
+     The droplet in a cube is symmetric: 8 ranks divide it evenly (waiting 6.7 %), 9 ranks do not (24.6 %) and are slower than 8. On 16 ranks half of the ranks do 2.5 times the work of the others along the lines. An efficiency on 8 ranks is therefore no measure for other cases.
+     COUNTERS: the fit runs at 3.0 instructions per cycle on one rank, so it computes and does not wait for memory. The instruction count of the 16 ranks holds one corrupt value and is not used in total.
+     CAUTION: names of functions that are not exported can be wrong in these tables (nearest exported symbol).
+155. **Two changes without a line of source code: PRE-REGISTERED** (2026-12-29). Window and clock of item 154 (droplet N = 80, 16 ranks, 36 steps), without the profiler, four runs of each arm in turn (A B C A B C ...), the median counts.
+   - ARM A: the present build and environment. ARM B, memory: the environment tells the allocator to keep freed memory (`MALLOC_TRIM_THRESHOLD_`, `MALLOC_TOP_PAD_`, `MALLOC_MMAP_THRESHOLD_`). HYPOTHESIS: large temporary fields go back to the kernel and return as empty pages, and this is a part of the memory cost. The number of page faults of a rank is read with it.
+     ARM C, vector units: the libraries and solvers of leia compiled with `-march=x86-64-v4 -ffp-contract=off`, new tree. The default build uses two numbers per instruction, the processor can use eight. Without contraction the results must keep every bit.
+   - PREDICTION: B saves 2 to 5 %, C 5 to 10 % (mostly in the interface fit). FALSIFIED: below 1 % and below 3 %. LIMIT for both: every bit of the metrics; a gain counts only above the scatter of arm A.
+   - FAIRNESS: if C becomes the build for the comparison, Basilisk and interFlow get the same instruction set.
