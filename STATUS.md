@@ -16976,6 +16976,16 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      Parts of S, oscillating | at rest: the steps along the lines 10.9 | 13.3 %, the waiting for the busiest rank 7.3 | 8.7 %, the fits 0.8 | 0.7 %. So L = 18.2 | 22.0 %.
      A line has a mean length of 16 cells and 27 steps, 150000 lines in each step. The interface moves about 0.02 cells in a step.
      The largest part is another one: `tangentialInterfaceFit::build`, the fit along the interface at the point of every cell, 26.1 | 32.0 %. It runs three times in each time step (item 148).
+   - RESULT of all four cases (MEASURED, 16 ranks, all COMPLETED), % of the wall clock:
+
+     | run | wall clock | search S | steps along the lines | waiting in the search | fit along the interface |
+     |---|---|---|---|---|---|
+     | `profOmOsc10AmrN80` | 393 s | 19.7 | 10.9 | 7.3 | 26.1 |
+     | `profOmStatAmrN80` | 124 s | 23.4 | 13.3 | 8.7 | 32.0 |
+     | `profOmTransAmrN80` | 1531 s | 30.3 | 13.9 | 15.0 | 22.4 |
+     | `profOmBubbleAN64` | 1101 s | 35.9 | 16.8 | 18.0 | 22.0 |
+
+     INSTRUMENT: the metrics of each profiled run are equal to those of the plain run at tolerance 0 (at rest: the first 329 steps). The wall clock differs by -4 to +1 %.
 148. **The fit along the interface with the same operations in less time: PRE-REGISTERED** (2026-12-29).
    - CHANGE, `tangentialInterfaceFit::build`: the data points of the 27 boxes about a box are collected once for each box, not once for each target; the sums of the matrix are formed in one pass over the points. Every sum has the same terms in the same order, so every bit stays.
      In the same tree: `gradientLineLocator::locate` is split into `prepare`, `trace` and `finish`, with an empty function `ended` for derived classes. No operation changes.
@@ -17020,3 +17030,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      In D some points are still up to 3.8 cells away at a full search (rms up to 0.10 cells).
    - NEXT, PRE-REGISTERED: the limit 0.01 is frozen. The gates (3) to (6) run with it on the cases that did not select it, with the limits above. Clock: `mp*` against `fi*` on the same cores and the same binaries.
      AGAINST: one gate fails, or the droplets gain less than 5 %. Then the class is given up. There is no further value of the limit.
+150. **An even distribution of the lines over the ranks: REGISTERED AS THE NEXT STEP IF ITEM 149 FAILS** (2026-12-29; decision of the supervisor: "yes, try balancing the lines if the warm start fails"). Not built.
+   - WHAT IT CAN GAIN (DERIVED from the profiles of item 147). The largest and the mean time of a rank for the steps along the lines are 62 and 43 s (oscillating, N = 80), 323 and 213 s (translating, N = 80), 290 and 185 s (bubble, N = 64).
+     Equal work on every rank saves at most the difference: 5, 7 and 10 % of the wall clock. The rest of the waiting (7.3, 15.0 and 18.0 % in total) comes from the rounds of the exchange: a line that crosses ranks waits for the next round. The bubble has up to 35 rounds in a search.
+   - CORRECTION: the statement to the supervisor of the same day, that the waiting in the bubble comes from the uneven lines, holds for about half of it only.
+   - LIMIT, for any form of it: the points keep their bits, or the metrics stay within the rank dependence of the present code (1e-9). The form of the change and its prediction are written here before the code.
