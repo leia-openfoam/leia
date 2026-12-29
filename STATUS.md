@@ -17091,4 +17091,15 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      (2) Why do the moved points save 6 % when the lines took 18 %? PREDICTION: the steps along the lines fall by more than half, and the waiting stays, because the short lines near the interface are as uneven as before.
      (3) Which part outside of the search and the fit is the largest, and how much of it is waiting?
    - DECISION RULE: a change is proposed only if it removes more than 5 % of the wall clock, adds no unknown, no parameter and no state between the time steps, and keeps the bits or the limits of item 146.
+154. **Serial performance and parallel scaling of the one method: PRE-REGISTERED** (2026-12-29; order of the supervisor: "HPCToolkit performance (serial and parallel scalability) and then improve HPC aspects of the method we have first"). No change of the method.
+   - WINDOW: the first 41 time steps of the oscillating droplet (configs `sc*`, written by `make_scaling_configs.py`), tree `leia-kz7`, HPCToolkit with 5 ms samples. Clock of a run: time of the steps 6 to the last, from the log. The adaptation runs in every step, as in production.
+   - STRONG scaling: droplet N = 80 (124000 cells) on 1, 2, 4, 8, 16, 24 cores of one memory node, and 48 on two; bubble N = 64 on 4, 8, 16, 24. Ranks fill the cores in order, 8 cores share one L3 cache.
+     WEAK scaling: N = 60, 80, 104 on 5, 9, 17 ranks, about 13800 cells for each rank.
+     CONTROL `scOscN80Np8Spread`: 8 ranks over three L3 caches. The difference to the packed 8 ranks is the share of the cache and of the memory bandwidth, not of the algorithm.
+     COUNTERS (`*Hw`): cycles, instructions and cache misses on 1 and 16 ranks.
+   - READ-OUT for every part (search, lines, interface fit, transport, pressure, momentum, volume fractions, mesh adaptation, waiting): time summed over the ranks at p ranks over the time at 1 rank. A part with a ratio of 1 scales perfectly. The excess of all parts adds up to the lost time.
+   - PREDICTIONS. (1) Efficiency at 16 ranks 55 to 70 %. (2) The largest loss at 16 ranks is waiting by uneven work in the search and in the fit, not the pressure solver. (3) The spread run is less than 15 % faster than the packed one: the solver is limited by computing, not by memory. (4) Weak efficiency from 5 to 17 ranks at least 75 %.
+     FALSIFIED for (2) if the pressure solver or the mesh adaptation has the largest excess; for (3) if the spread run is more than 15 % faster.
+   - RULE FOR THE CHANGE THAT FOLLOWS: the largest excess first; the limits are those of item 153, bit-identical where the change is pure implementation.
+   - NOT SHOWN: several machines, other physics, and long runs with a strongly changed interface.
 
