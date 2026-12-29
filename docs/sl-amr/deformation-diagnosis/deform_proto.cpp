@@ -18,7 +18,8 @@ using namespace std; typedef vector<double> Vd;
 static const double pi=M_PI,T=3,R=0.15,c0=0.35,V0=4./3*pi*R*R*R;
 static inline void vel(double x,double y,double z,double&u,double&v,double&w){double a=sin(pi*x),b=sin(pi*y),c=sin(pi*z),A=cos(pi*x),B=cos(pi*y),C=cos(pi*z);
   double sx=2*a*A,sy=2*b*B,sz=2*c*C;u=2*a*a*sy*sz;v=-sx*b*b*sz;w=-sx*sy*c*c;}
-static inline double sphere(double x,double y,double z){x-=c0;y-=c0;z-=c0;return (x*x+y*y+z*z-R*R)/(2*R);}
+static const bool SINE=getenv("PSI0")!=nullptr; // PSI0=sin: smooth periodic initial field
+static inline double sphere(double x,double y,double z){x-=c0;y-=c0;z-=c0;if(SINE){x=sin(pi*x)/pi;y=sin(pi*y)/pi;z=sin(pi*z)/pi;}return (x*x+y*y+z*z-R*R)/(2*R);}
 // exact psi on a row of points (SIMD), pseudo-time s
 static void exactRow(int n,double*x,double*y,double*z,double s,double*out){int m=max(1,(int)ceil(s/0.02));double h=-s/m;
   for(int k=0;k<m;++k){
@@ -75,7 +76,7 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
   printf("exact phase volume from the 512^3 cut / V0 = %.6f\n",tot*h*h*h/V0);save(dir+"/fine512.u8",&fine[0],fine.size());
   for(int N:{256,128,64,32}){int r=S/N;Vd a((size_t)N*N*N,0);for(int k=0;k<S;++k)for(int j=0;j<S;++j)for(int i=0;i<S;++i)a[(((size_t)k/r)*N+j/r)*N+i/r]+=fine[((size_t)k*S+j)*S+i]/255./(r*r*r);save(dir+"/alphaT_"+to_string(N)+".f64",&a[0],8*a.size());}
   return 0;}
- const int N=atoi(argv[3]),steps=atoi(argv[4]);string arm=argv[5];const string label=arm+(getenv("START")?"-half":"")+(getenv("FRAME")?"-frame":"");const bool bf=arm.size()>3&&arm.substr(arm.size()-3)=="+bf";if(bf)arm=arm.substr(0,arm.size()-3);Mesh M{N};size_t n3=(size_t)N*N*N;double h=1./N;
+ const int N=atoi(argv[3]),steps=atoi(argv[4]);string arm=argv[5];const string label=arm+(getenv("START")?"-half":"")+(getenv("FRAME")?"-frame":"")+(SINE?"-sin":"");const bool bf=arm.size()>3&&arm.substr(arm.size()-3)=="+bf";if(bf)arm=arm.substr(0,arm.size()-3);Mesh M{N};size_t n3=(size_t)N*N*N;double h=1./N;
  Vd aT(n3);bool haveT=load(dir+"/alphaT_"+to_string(N)+".f64",aT);
  if(arm=="mix")NB=16;
  if(arm=="w4")buildFit(1,.25,1./9);else if(arm=="iso")buildFit(1,.25,1./16);else buildFit(1,.5,1./3);
@@ -138,7 +139,7 @@ int main(int argc,char**argv){string mode=argv[1],dir=argv[2];
  const bool startHalf=getenv("START")&&string(getenv("START"))=="half"; // start at T/2 from the exact field
  if(startHalf)p=exactField(N,T/pi);
  Vd f1,f2;if(bf){f1.resize(n3);f2.resize(n3);}
- for(int n=startHalf?steps/2+1:1;n<=steps;++n){double ds=S_of(n)-S_of(n-1);const double a=double(n-1)/steps,b=double(n)/steps;z0=a;z1=b;
+ for(int n=startHalf?steps/2+1:1;n<=steps;++n){double ds=S_of(n)-S_of(n-1);const double a=frame?double(n-1)/steps:0,b=frame?double(n)/steps:0;z0=a;z1=b;
   if(bf){interp(p,f1,ds);z1=a;z0=b;interp(f1,f2,-ds);z1=b;z0=a;
    #pragma omp parallel for
    for(size_t c=0;c<n3;++c)f1[c]=p[c]+.5*(p[c]-f2[c]);

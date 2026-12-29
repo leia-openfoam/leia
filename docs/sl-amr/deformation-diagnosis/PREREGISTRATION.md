@@ -76,3 +76,5 @@ The error at T of a reversed flow rewards a step that undoes itself. Bothe and M
 - ARMS `lsq`, `tensor`, `lsq+bf`, `tensor+bf`, `lag5`, N = 32, 64, 128; error at T against the initial sphere.
 - PREDICTION: `lsq+bf` loses its advantage (0.01 to 0.04 of `lsq` without the frame) and has at least 0.5 of `lsq`; `tensor` and `tensor+bf` are below 0.8 of `lsq` at N = 64 and 128.
 - DECISION: this test, and not the retraced T, says whether three steps per time step are worth their cost: `tensor+bf` must have at most 0.8 of `tensor`, otherwise the plain step is proposed.
+
+VOID (first form of this test, N = 32 and 64, shape errors 1.0 to 4.5): the quadratic initial field has different values on opposite faces of the box, so it is not periodic, and the frame carries a jump through the mesh. New setup, same arms, predictions and decision: PSI0=sin, psi = (sum_i sin^2(pi (x_i - 0.35))/pi^2 - R^2)/(2R), smooth and periodic, a body within 2 % of the sphere; the reference is this field itself, and every arm runs with and without the frame.
