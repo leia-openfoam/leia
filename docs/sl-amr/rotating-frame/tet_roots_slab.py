@@ -30,7 +30,7 @@ for ax in range(3):
         for u, v in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5)): c = f.copy(); c[o[0]] = u; c[o[1]] = v; cs.append(c)
         for i in range(4): TETS.append(np.array([np.zeros(3), f, cs[i], cs[(i + 1) % 4]]))
 def bary(i, j, t, M):                                   # the point on the edge i -> j at the share t, barycentric
-    p = np.zeros((M, 4)); p[:, i] = 1 - t; p[:, j] = t; return p
+    p = np.zeros((M, 4)); p[:, j] = t; p[:, i] += 1 - t; return p
 def vol(*pts): return abs(np.linalg.det(np.stack(pts, 1)))
 def tetfrac(sv, a, exact):                              # sv (M, 4): s at the vertices; share of each tetrahedron with psi < 0
     psi = sv*sv - a*a; M = len(sv); neg = psi < 0; out = np.where(neg.all(1), 1., 0.)
@@ -69,7 +69,10 @@ for k, d in enumerate(DIRS):
             al["footPlane"] = A(abs(s) - a) if k == 0 else np.where(s >= 0, A(s - a), cut(-s - a, -n[0] + 0*s, -n[1] + 0*s, -n[2] + 0*s))
             e = ae[c].sum()
             for arm in ARMS: res.setdefault((arm, w), []).append((abs(al[arm][c] - ae[c]).sum()/e, (al[arm][c].sum() - e)/e))
+            res.setdefault(("dir", k, w), []).append(abs(al["tetRoots"][c] - ae[c]).sum()/e)
 print("thickness w (cells)   " + " ".join(f"{w:9.1f}" for w in W))
 for arm in ARMS:
     r = {w: np.array(res[(arm, w)]).mean(0) for w in W}
     print(f"{arm:10s} E          " + " ".join(f"{r[w][0]:9.2e}" for w in W)); print(f"{'':10s} dV         " + " ".join(f"{r[w][1]:+9.2e}" for w in W)); print(f"{'':10s} dV w^2     " + " ".join(f"{r[w][1]*w*w:+9.3f}" for w in W))
+print("tetRoots, E for each direction of the normal (the exact fractions of a normal with zero components carry the 1e-6 of the plane cut):")
+for k, d in enumerate(DIRS): print(f"  n = {str(d):10s}        " + " ".join(f"{np.mean(res[('dir', k, w)]):9.2e}" for w in W))

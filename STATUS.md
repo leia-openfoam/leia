@@ -17444,3 +17444,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - Q3, DERIVED: `footPlane` has E below 1e-9 for w >= 2 (a cube reaches at most 0.87 cells from its centre along the normal, so a cell meets one plane only), E below 0.02 at w = 1.5, below 0.15 at w = 1, above 0.3 at w = 0.5, with too much liquid.
    - LIMIT, known before the run: the sheet is flat and the quadric is exact. The test shows what the offset of the plane and the linear roots cost. It does not test a curved sheet or a fit that is not exact.
 
+176. **Results of item 175** (MEASURED 2026-12-30, laptop, numpy, 5 s; `docs/sl-amr/rotating-frame/data/tet_roots_slab.txt`; N = 16, parabola sheet, exact quadric). E, in brackets dV:
+
+     | w (cells) | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 6 |
+     |---|---|---|---|---|---|---|---|
+     | `mean` (the solver) | 0.939 (-0.93) | 0.683 (-0.68) | 0.211 (-0.21) | 0.110 (-0.11) | 0.046 | 0.024 | 0.010 |
+     | `tetLinear` | 0.655 (-0.66) | 0.140 (-0.14) | 0.057 (-0.057) | 0.031 (-0.031) | 0.013 | 0.007 | 0.003 |
+     | `tetRoots` | 0.166 (-0.17) | 3e-7 | 2e-7 | 2e-7 | 1e-7 | 7e-8 | 4e-8 |
+     | `footPlane` | 0.129 (+0.13) | 0.005 (+0.005) | 1e-5 | 2e-7 | 1e-7 | 8e-8 | 5e-8 |
+
+   - Q1 HOLDS. `tetRoots` is exact to round-off for w >= 1: 1e-15 for the normals (1 1 1) and (1 2 3), 0 for (1 0 0). The values 2e-7 to 1.3e-6 belong to the normal (1 1 0), where the exact fractions of the script carry the 1e-6 of its plane cut (item 174); my bound 1e-9 did not allow for that. At w = 0.5: E = 0.166 (limit 0.5).
+   - Q2 HOLDS: `tetLinear` has dV w^2 = -0.125, -0.118, -0.114, -0.102 for w = 2, 3, 4, 6. The linear roots keep 29 % of the loss of the solver.
+   - Q3 HOLDS for w >= 1 and MISSES at w = 0.5: `footPlane` has E = 0.129 there (predicted above 0.3), with 13 % too much liquid. At w = 1 it has 0.005 (limit 0.15).
+   - **Answer to the question.** Yes for a flat sheet of one cell or more: the roots of the quadric on the edges of the tetrahedra remove the loss completely, because the error of the volume fraction then depends on the shape of the zero set only and no longer on the second derivative of psi across the sheet. The Detrixhe-Aslam formula with the vertex values of the quadric alone (linear roots) is not enough: 29 % of the loss stay. Below one cell 17 % of the liquid are lost, in the tetrahedra where an edge between two outside vertices crosses the sheet (two roots on one edge, which a search from a sign change does not see).
+   - **LIMITS.** A flat sheet, the exact quadric, cubes, a static field. On a curved interface the facets through the roots are chords: a second-order volume deficit with the curvature of the interface as the coefficient (NOT MEASURED; for the sphere the solver has -0.91 (h/R)^2 today). With the fit of a transported field the quadric is not exact. The band must hold every cell with a sign change at a vertex, not only at the cell centres (`pointSignChange` exists).
+   - NOT DECIDED: a phase indicator class with the roots (new run-time-selectable class, the default unchanged).
+
