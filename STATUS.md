@@ -17221,4 +17221,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - H4, N = 64, classes below 1, 1 to 2, 2 to 4, above 4 cells: level set 0.213, 0.169, 0.441, 0.075; plicRDF 0.174, 0.059, 0.053, 0.008; liquid 0.166, 0.124, 0.616, 0.096. Below one cell both lose the sheet (the error is as large as the liquid). Between 2 and 4 cells the level set has 8 times the error of plicRDF, and this class holds half of its error.
    - LIMITS: rigid shift with the exact foot point, no stretching. The baseline is 1 % (N = 64) and 6 % (N = 32) from the C++ prototype (other wall treatment: here the exact field continues outside the box). The distance is an instrument: reinitialisation is not a method here (decision of the supervisor). The 5-point stencil is two layers wide.
    - The initial sphere in the same test: 0.0008 (N = 32, sub-cells) and 0.0000 (N = 64) at each position. The quadratic is transported exactly.
+162. **Turning frame, deformation flow, N = 32 to 128 with exact inflow values** (MEASURED 2026-12-29, item 157; `rfWall`, `rfWallN128`; 16 ranks; N = 128: 4088 steps, 3816 s wall clock).
+
+     | N | shape at T/2 | shape at T | order at T | volume at T | prototype at T | plicRDF at T |
+     |---|---|---|---|---|---|---|
+     | 32 | 1.973 | 2.448 | | +0.944 | 2.21 | 0.745 |
+     | 64 | 1.483 | 1.936 | 0.34 | +0.643 | 1.90 | 0.377 |
+     | 128 | 0.934 | 1.380 | 0.49 | +0.374 | 1.36 | 0.136 |
+
+   - All values over V0. The prediction "within 10 % of the prototype" is missed at N = 32 (11 %) and holds at N = 64 and 128 (2 %). The orders are below 0.7 as predicted. Not falsified: no error is below 0.7 of the prototype. The error is 3.3, 5.1 and 10.2 times the one of plicRDF. `rfWallN256` runs.
 
