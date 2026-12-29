@@ -16908,7 +16908,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      Remedy (1) removes the rank dependence measured here. Remedy (2) concerns the sensitivity to any other small perturbation.
    - TOOLS: `workflow/scripts/diagnostics/closest_point_line_decisions.patch` (the output and the two switches; NOT applied in the repository) and `closest_point_line_{events,paths,replay}.py` next to it. Tables `closestPointLineEvents_{1vs4ranks,renumbered}_steps.csv` in the gcls article data. Cost below 1 CPUh.
 
-145. **The step test of the exact gradient line accepts equality up to round-off: BUILT, PRE-REGISTERED** (2026-12-29, FE host; the cause is item 144).
+145. **The step test of the exact gradient line accepts equality up to round-off: ALL GATES PASS** (2026-12-29, FE host; the cause is item 144).
    - CHANGE: `exactGradientLineLocator.C`, function `advance`: the largest accepted length is `longest*(1 + 1e-9)` in the test of the trial step and in the test after the loop. The two locators `gradientLineExact` and `gradientLineStiffExact` use it. It is a correction of a defect in a class that is not a default; no token, no new setting. The number 1e-9 separates round-off (1e-16 to 1e-13) from the interval 0.9 to 1 of the test. The step is exact in the quadratic of its cell for any length.
    - The results of the items 135, 139, 140 and 143 with `gradientLineStiffExact` used the old test. They stay as they are if gates (2) to (4) pass.
    - GATE (1), rank dependence, 2D shear, arm X, N = 68, 1, 4 and 8 ranks (`tieShear2D`, `tieShear2DNp1`, `tieShear2DNp8`). LIMIT: the shape and the volume error (relative to the volume) agree to 1e-9 in every step. PREDICTION: about 1e-12, as in the intervention I2. The errors on three rungs within 1 % of item 143.
@@ -16917,3 +16917,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - GATE (4), rising bubble A, N = 32 and 48 (`tieBubbleAN32`, `tieBubbleAN48`). LIMIT: rise velocity and centre within 0.05 percentage points of `effBubbleAN32Stiff` and `effBubbleAN48Stiff`, volume error within 0.05 percentage points.
    - MEASUREMENT WITHOUT A LIMIT: the bubble at N = 32 on 8 ranks against 16 ranks (`tieBubbleAN32Np8`). Up to 56 % of its cells have no interface point (item 144), so it can show the amplifier. The pressure solution also differs between rank counts at the level of its tolerance.
    - FALSIFIED: gate (1) above 1e-9 on 8 ranks means a second decision of this kind. A failed gate (2) to (4) means that the results of the items above depend on round-off, and those items get a note.
+   - RESULT (MEASURED, FE host, tree `leia-kz5` at ea448f7c, all runs COMPLETED): ALL GATES PASS.
+     GATE (1), largest absolute difference over all 268 steps against 4 ranks:
+     | | shape error, relative to the volume | volume error, relative |
+     |---|---|---|
+     | 1 rank, old test | 7.3e-6 | 7.3e-6 |
+     | 1 rank, new test | 1.0e-12 | 1.0e-13 |
+     | 8 ranks, old test | 3.8e-6 | 3.8e-6 |
+     | 8 ranks, new test | 1.0e-14 | 1.0e-14 |
+
+     The shape errors on N = 68, 96, 136 are 1.1722e-2, 5.9931e-3, 3.4734e-3, within 0.11 % of item 143; the volume errors at T within 0.23 %. So the verdict of item 143 on the shape and the volume stays, and its verdict on the seam is now PASS (largest difference of the shape error 1.0e-12).
+     GATE (2): the CSV of the oscillating droplet (535 steps) is byte-identical to the one of the old test.
+     GATE (3): mean L2 velocity error 9.53430e-8 m/s, shape 9.33982e-7 m, volume 6.43783e-5, equal to the old test in 6 digits; 56 s against 59 s.
+     GATE (4): rise 1|3, centre 1|3, sphericity and volume errors at N = 32 and 48 equal to the old test in all printed digits.
+   - RANK DEPENDENCE OF THE BUBBLE (MEASURED, N = 32, 203 steps, 16 against 8 ranks, largest difference over the run): volume error 4.7e-9 of 6.8e-3, vertical centroid 9.1e-8 of 1.45, L2 velocity 4.1e-8 of 1.0e-1. At most 52 % of the cells (N = 48: 54 %) have no interface point in one evaluation. So the amplifier of item 144 does not act in this case at this resolution. The curvature error on the force faces differs by 1.2e-3 of 2.5.
+     The old test on 8 ranks differs from the new one by at most 4e-11 in the same quantities, so the bubble results of items 139 and 140 stay valid.
+   - OPEN: the shear of `gradientLine` separates by 1.4e-8 relative (item 144, not located); finer bubbles are not compared between rank counts.
