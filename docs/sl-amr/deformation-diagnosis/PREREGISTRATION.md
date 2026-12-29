@@ -96,3 +96,4 @@ RESULT of the non-retraced path, N = 32, 64, 128 (shape error at T over V0; `fra
 - WARNING: every error is of order V0, so this test is not in the range of convergence on these meshes. N = 256 for `lsq`, `tensor`, `lag5` follows.
 - DEVIATION FROM THE PLAN: the droplet and bubble runs of TB (`dfm*TB.yaml`) are NOT made, because the step is rejected. The runs of T are made as registered.
 - N = 256, retraced: `tensor` 0.60 and `w4` 0.84 of `lsq` at T/2 (predicted 0.55-0.75 and 0.75-0.85, PASS); `lag5` 0.251 (predicted at most 0.25, MISSED by a hair); `cubic+bf` at N = 128 0.49 (predicted at most 0.45, MISSED).
+- Same deviation for `dfmShear`: only the plain step runs. `lag5` on the non-retraced path: 1.17, 0.92, 0.51 at N = 32, 64, 128 (orders 0.35, 0.84): it goes to zero with the mesh, which supports the setup of the test.

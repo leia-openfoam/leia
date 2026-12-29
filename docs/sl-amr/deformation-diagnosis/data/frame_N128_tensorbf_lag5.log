@@ -1,2 +1,4 @@
 T   tensor+bf-frame-sin N=128 steps=2053 | against exact field: shape/Vref 1.1859e+00 shape/V0 1.2697e+00 volErr/Vref +2.3937e-01 | volume/V0start: num 1.2394 exactField 1.0000 | displacement L1 9.702 L2 13.376 h
 time 94.0 s on 4 threads
+T   lag5-frame-sin N=128 steps=2053 | against exact field: shape/Vref 4.7919e-01 shape/V0 5.1309e-01 volErr/Vref +1.9127e-02 | volume/V0start: num 1.0191 exactField 1.0000 | displacement L1 3.824 L2 6.413 h
+time 50.5 s on 4 threads

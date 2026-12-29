@@ -1,5 +1,6 @@
 # WRITTEN BY docs/sl-amr/deformation-diagnosis/make_configs.py (2026-12-29). Transport with the 27-point interpolant (T) and with the
 # back-and-forth step on it (TB), against the present step (LSQ), same commit and binaries. Uniform mesh, quadratic psi, CFL 0.3.
+# 2026-12-29, before the start: only pointValue; the corrected step (TB) is rejected by the test on the path that is not retraced (PREREGISTRATION.md).
 # The second kinematic flow, exact inflow values. DERIVED: the same smaller phase error. PREDICTION: at T/2 T and TB at most 0.8 of LSQ on
 #   every mesh; at T TB below LSQ.  LIMIT: no error (shape, |volume|, T/2 and T) more than 5 % above LSQ at N = 64 and 128.
 #   FALSIFIED as a general improvement if T/2 does not fall on this flow. Growth: |grad psi| in the band stays finite.
@@ -14,7 +15,7 @@ solve_runtime: 600
 setfields_args: "-alphaName alpha"
 axes_override:
   ADVECTION: ['semiLagrangian']
-  SL_SCHEME: ['pointValue', 'pointValueBackAndForth']
+  SL_SCHEME: ['pointValue']
   SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart', 'cubicLatticeTensorInterpolant']
   SL_FOOT_INTEGRATOR: ['taylorCellGradient']
   SL_STENCIL: ['point']
