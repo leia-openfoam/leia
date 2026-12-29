@@ -15,7 +15,7 @@ def op(G):
         if G:
             for d in range(3): A.append(D(o)[d][:nc]); W.append(1/q if q else 1); s.append((m, d+1))
     A = np.array(A); W = np.array(W); return np.linalg.solve(A.T @ (W[:, None]*A), A.T*W), s, nc
-th = np.concatenate([rng.uniform(-np.pi, np.pi, (4000, 3)), rng.uniform(-.8, .8, (1500, 3)), np.array(list(itertools.product((0, np.pi/2, np.pi), repeat=3)))])
+th = np.concatenate([rng.uniform(-np.pi, np.pi, (600, 3)), rng.uniform(-.8, .8, (300, 3)), np.array(list(itertools.product((0, np.pi/2, np.pi), repeat=3)))])
 for G in (False, True):
     M, s, nc = op(G); nf = 4 if G else 1; E = np.exp(1j*th @ O.T); C = np.zeros((len(th), nc, nf), complex)
     for r, (m, f) in enumerate(s):
@@ -23,7 +23,7 @@ for G in (False, True):
         if f == 0: C[:, :, 0] -= M[None, :, r]
     for co in (.1, .3, .5, .75, 1.):
         rad = pw = 0
-        for d in [(1,0,0), (1,1,0), (1,1,1), *rng.uniform(-1, 1, (25, 3))]:
+        for d in [(1,0,0), (1,1,0), (1,1,1), *rng.uniform(-1, 1, (8, 3))]:
             z = -co*np.array(d, float); K = np.zeros((len(th), nf, nf), complex); K[:, 0, 0] = 1; K[:, 0] += np.einsum('m,tmf->tf', B(z)[:nc], C)
             if G: K[:, 1:] = np.einsum('am,tmf->taf', D(z)[:, :nc], C)
             rad = max(rad, np.abs(np.linalg.eigvals(K)).max()); Q = np.linalg.matrix_power(K, 200); pw = max(pw, np.linalg.norm(Q, axis=(1, 2)).max())
