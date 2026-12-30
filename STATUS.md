@@ -17786,6 +17786,41 @@ Order of the supervisor: reduce the tolerances of the linear solvers further, se
 5. **The clone and the 4-rank check** (MEASURED 2026-12-30). Clone `leia-tol1` on Lichtenberg at commit 73d71d0b, build job 60058481 (binaries of 14:28 to 14:31, dependency check PASS). `tolStat60ANp4` and `tolStat60BothNp4` (4 ranks, 2 ms, 43 steps each, jobs 60059283 and 60059284): both COMPLETED; the rendered `fvSolution` has 1e-09 and 1e-08, and 1e-11 and 1e-10.
    - FIRST READING, 2 ms only, not the registered read-out: the largest and the L2 velocity at 2 ms are 2.8e-11 and 6.3e-12 m/s with the present tolerances and 3.7e-13 and 7.1e-14 m/s with both tolerances 100 times tighter. The pressure jump is equal in 10 digits (145.4725328 Pa). The pressure solves: 345 in both runs, 305 and 304 of them without an iteration, 85 and 97 iterations in total; momentum (x): 454 and 558 iterations in 86 solves.
    - The tight tolerances are reached, so the tight arms of the other cases start with the arms at rest: 16 jobs, 60059883 to 60059937 (ledger `.my_jobs` of the clone).
+6. **RESULTS at N_f = 60 and of the other cases** (MEASURED 2026-12-30, Lichtenberg, clone `leia-tol1` at 56cdfa5b, 16 ranks each, all 16 runs COMPLETED; jobs 60059883 to 60059937; read-out `workflow/scripts/tolerance_table.py`).
+
+   Droplet at rest, adapted, binary start, 4277 steps to 200 ms. Velocities in m/s, means over the window:
+
+   | arm | p_rgh tol | U tol | L2, 20 to 100 ms | L2, 100 to 200 ms | largest, mean over 100 to 200 ms | largest of all steps, 100 to 200 ms | p_rgh iterations per step | U iterations per step | wall clock | CPUh |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | A | 1e-9 | 1e-8 | 6.313e-12 | 6.302e-12 | 8.82e-11 | 2.31e-10 | 0.867 | 32.5 | 970 s | 4.31 |
+   | B (= A) | 1e-9 | 1e-8 | 6.313e-12 | 6.302e-12 | 8.82e-11 | 2.31e-10 | 0.867 | 32.5 | 968 s | 4.30 |
+   | P10 | 1e-10 | 1e-8 | 6.314e-13 | 6.305e-13 | 8.81e-12 | 2.31e-11 | 0.867 | 31.2 | 968 s | 4.30 |
+   | P100 | 1e-11 | 1e-8 | 6.334e-14 | 6.320e-14 | 8.82e-13 | 2.30e-12 | 0.869 | 29.1 | 962 s | 4.28 |
+   | U10 | 1e-9 | 1e-9 | 6.313e-12 | 6.302e-12 | 8.82e-11 | 2.31e-10 | 0.867 | 37.3 | 966 s | 4.29 |
+   | U100 | 1e-9 | 1e-10 | 6.313e-12 | 6.302e-12 | 8.82e-11 | 2.31e-10 | 0.867 | 42.0 | 967 s | 4.30 |
+   | Both | 1e-11 | 1e-10 | 6.784e-14 | 8.095e-14 | 8.70e-13 | 2.29e-12 | 0.869 | 36.9 | 901 s | 4.00 |
+
+   - NOISE FLOOR: A and B are equal in every column at every step (`compare_metrics_csv.py --tol 0`); the same holds for the pairs A, B of the three other cases. The runs are deterministic, the noise floor is 0.
+   - **T1 is FALSIFIED: the velocity at rest IS the residual of the pressure solve.** The L2 velocity and the largest velocity are proportional to the absolute tolerance of `p_rgh`: 6.30e-12, 6.31e-13, 6.32e-14 m/s for 1e-9, 1e-10, 1e-11. The tolerance of the momentum has no effect (equal to four digits).
+   - T2 HOLDS for the single-variable arms (ratio of the two windows 1.00). In the arm Both the L2 velocity rises from 6.8e-14 to 8.1e-14 m/s (ratio 1.19, below the limit 2); the largest velocity does not rise.
+   - T3, cost: none at rest. In every arm 89.3 % of the pressure solves do no iteration, and the count of iterations for each step is equal (0.867 to 0.869). MECHANISM (DERIVED from these counts): a pressure solve starts only when the normalised start residual is above the tolerance. The flow settles where this residual is just below it, so the tolerance is the level of the false velocity.
+   - The pressure jump (145.47 Pa), the curvature error, the shape error (9.342e-7) are equal in all arms; the volume error is at round-off (3e-15 to 4e-14).
+   - Criterion at rest of the project (no growth from 100 to 200 ms, at or below Basilisk, about 1e-3 m/s): every arm passes.
+
+   The other cases, the present tolerances (A = B in every bit) against Both:
+
+   | case | read-out | A | Both | largest relative difference of a column over the run | p_rgh iterations per step A, Both | wall clock A, Both | CPUh A, Both |
+   |---|---|---|---|---|---|---|---|
+   | translating droplet, N_f = 60, 50 ms | L2 error velocity, 10 to 30 ms and 30 to 50 ms | 3.787e-7, 5.994e-6 m/s | 3.783e-7, 5.993e-6 m/s | 1.0e-3 (shape), 3.5e-4 (volume), 3.6e-5 (L2 velocity) | 41.4, 56.8 | 748 s, 784 s | 3.32, 3.48 |
+   | oscillating droplet 10 %, N_f = 60, 25 ms | period, decay rate (`ke_peaks_rate.py`), largest volume error | 8.3610 ms, 8.19 1/s, 2.775e-4 | 8.3610 ms, 8.19 1/s, 2.775e-4 | 2.8e-7 (largest velocity), 6.7e-9 (kinetic energy) | 47.9, 63.4 | 142 s, 150 s | 0.63, 0.67 |
+   | rising bubble A, N = 32, t = 3 | largest rise velocity, rise velocity and centre of mass at the end (`bubbleMeans`) | 0.349839, 0.344128, 1.452010 | 0.349839, 0.344128, 1.452010 | 4.7e-8 (rise velocity), 1.6e-7 (volume) | 47.0, 60.3 | 47 s, 49 s | 0.21, 0.22 |
+
+   - **T4 HOLDS:** no column of a moving case changes by more than 0.1 % (largest: 1.0e-3 of the shape error of the translating droplet). The tight tolerances cost 4 to 6 % of the wall clock there (30 to 37 % more pressure iterations).
+   - CPU time used so far: 57 CPUh (build 6.2, the 18 runs 51).
+7. **PRE-REGISTERED: the extension** (written before the runs). By the rule of item 3 the mesh N_f = 80 runs, because the arms P10 and P100 show an effect: `tolStat80{A,P10,P100}`. And the pressure tolerance goes further down, to find the level where the proportionality ends: `tolStat60{P1e3,P1e4,P1e5}` (1e-12, 1e-13, 1e-14; the momentum at 1e-8).
+   - E1: the proportionality holds on N_f = 80: the L2 velocity over 100 to 200 ms falls by 10 (within 20 %) for each factor 10 of the tolerance.
+   - E2 (HYPOTHESIS): at N_f = 60 the proportionality holds to 1e-12 and ends between 1e-13 and 1e-15, where the normalised residual meets the round-off of the pressure equation; below that the solver cannot reach the tolerance, the iterations for each step rise to the limit of the solver, and the velocity stops falling. A run that does not reach 200 ms in its time limit of 2 hours is reported as "the tolerance is not reachable"; it is not a result of the method.
+   - FALSIFIED for E2: the L2 velocity at 1e-14 is 1e5 times below the one at 1e-9 at an equal count of iterations.
 
 ### 11.50 Code items of the pre-print revision (2026-12-30)
 
