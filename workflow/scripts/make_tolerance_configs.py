@@ -10,13 +10,14 @@ HEAD = """# WRITTEN BY workflow/scripts/make_tolerance_configs.py from {base}.ya
 # The arm: P_RGH_TOLERANCE {p} (present 1e-09), U_TOLERANCE {u} (present 1e-08). One variable against the arm A.
 # Prediction, thresholds and what falsifies them: STATUS.md 11.51 (written before the first run).
 """
-def write(name, base, what, p="1e-09", u="1e-08", end=None, runtime=None):
+def write(name, base, what, p="1e-09", u="1e-08", end=None, runtime=None, np=None):
     s = open(f"config/slAmr/{base}.yaml").read(); b = s[s.index("study_name:"):]
     b = re.sub(r"study_name: .*", "study_name: " + name, b)
     for k, v in (("P_RGH_TOLERANCE", p), ("U_TOLERANCE", u)):
         b = re.sub(rf"\n  {k}: .*", "", b).replace("axes_override:\n", f"axes_override:\n  {k}: ['{v}']\n")
     if end: b, n = re.subn(r"END_TIME: .*", f"END_TIME: ['{end}']", b); assert n == 1
     if runtime: b = re.sub(r"solve_runtime: .*", f"solve_runtime: {runtime}", b)
+    if np: b = re.sub(r"\nnp: .*", f"\nnp: {np}", b)
     b = re.sub(r"keep_fields: .*", "keep_fields: last", b)      # the file quota of the scratch file system
     open(f"config/slAmr/{name}.yaml", "w").write(HEAD.format(base=base, what=what, p=p, u=u) + b)
 ARMS = {"A": ("1e-09", "1e-08", "the present tolerances"), "B": ("1e-09", "1e-08", "the present tolerances again (noise floor of two equal runs)"),
@@ -27,3 +28,5 @@ for n, base in ((60, "omStatAmrN60Bin"), (80, "omStatAmrN80BinT100")):      # th
     for a, (p, u, what) in ARMS.items(): write(f"tolStat{n}{a}", base, f"Droplet at rest, N_f = {n}, binary start: {what}.", p, u, end="0.2", runtime=2880)
 for tag, base, label in (("Trans60", "omTransAmrN60", "Translating droplet, N_f = 60"), ("Osc60", "omOsc10AmrN60", "Oscillating droplet, 10 %, N_f = 60"), ("Bubble32", "omBubbleAN32", "Rising bubble, case A, N = 32")):
     for a in ("A", "B", "Both"): write(f"tol{tag}{a}", base, f"{label}: {ARMS[a][2]}.", ARMS[a][0], ARMS[a][1])
+# The 4-rank check of the clone before the study: the tightest arm and the present arm for 2 ms on 4 ranks
+for a in ("A", "Both"): write(f"tolStat60{a}Np4", "omStatAmrN60Bin", f"4-rank check, droplet at rest, 2 ms: {ARMS[a][2]}.", ARMS[a][0], ARMS[a][1], end="0.002", np=4)
