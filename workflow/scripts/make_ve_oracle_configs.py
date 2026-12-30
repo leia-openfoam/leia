@@ -18,6 +18,8 @@ ARMS = {
     "OracleFill":   ([JUMP], "interfaceBandFilled", "exactFlowLevelSet", STIFF, ["10"], "inner"),
     # E3 (STATUS.md 11.52 item 6): the closest point of the exact interface (material markers) in every cell
     "Markers":      ([JUMP], "exactFlowInterfaceMarkers", "none", "none", ["6"], "inner"),
+    # E4 (STATUS.md 11.52 item 10): the closest point on the quadratic of an interface cell of its own level set, every cell
+    "Quadric":      ([JUMP], "interfaceCellQuadric", "none", "none", ["6"], "inner"),
 }
 
 
@@ -50,6 +52,7 @@ def write(name, base, what, group, cells, np=8, extensions=None, layers=None, ke
 
 
 for g in ARMS:
+    if g == "Quadric": continue
     write("veo" + g, "veDeformation", "Deformation flow, reversed, no flow through the walls.", g, (32, 64))
     # the unit gate U1: the rigid motion in the turning frame; the fill with the derived count and with the widest pad
     write("veoRigid" + g, "rfWallRigid", "Unit gate: the rigid motion in the turning frame.", g, (32, 64),
@@ -79,3 +82,7 @@ write("veoWideControlN32", "veWide", "Turning frame in the wide box, the control
 write("veoError", "veDeformation", "Reversed flow, the present extension with the error table.", "Control", (32, 64), extensions=[ERR])
 write("veoErrorN128", "veDeformation", "The error table at t = 0 at N = 128 (a run of a few steps).", "Control", (128,),
       extensions=[ERR], end="0.0001")
+# E4: the existing locator interfaceCellQuadric with layers 1000 (a point for every cell that the sweeps reach)
+write("veoQuadric", "veDeformation", "Reversed flow, the closest point on the quadratic of an interface cell.", "Quadric", (32, 64))
+write("veoWideQuadricN32", "veWide", "Turning frame in the wide box, N = 32, the closest point on the quadratic of an interface cell.",
+      "Quadric", (32,), np=16)
