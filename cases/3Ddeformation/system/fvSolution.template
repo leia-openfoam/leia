@@ -203,6 +203,11 @@ levelSet
         distance    @!PB_DISTANCE!@;
         w1          @!PB_W1!@;
         w2          @!PB_W2!@;
+        // The models that act on the trace (closestPointTrace, movingClosestPointTrace) read these three
+        // blocks, as in the droplet cases; every other type does not read them (added 2026-12-30, STATUS 11.49 item 189).
+        traceLocator    { type @!VE_TRACE_LOCATOR!@; layers @!VE_TRACE_LAYERS!@; lost @!VE_TRACE_LOST!@; group @!VE_TRACE_GROUP!@; bend @!VE_TRACE_BEND!@; }
+        traceSampler    { type @!VE_TRACE_SAMPLER!@; }
+        traceProjection { type @!VE_TRACE_PROJECTION!@; }
     }
 
     sdplsSource
