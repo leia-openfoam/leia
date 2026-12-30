@@ -17708,3 +17708,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - The volume at T of the turning frame: +94 %, +64 %, +37 % | +145 %, +84 %, +45 %.
    - NOT DECIDED: the use of `quadricRoots`. For: the volume fraction of a smooth interface has one tenth of the error (item 178), 15 to 29 % more cost where it is called in every step. Against: none of the transport errors gets smaller; the tables of the pre-print would change by the percentages above.
 
+194. **Item 189, the turning frame with the velocity extension (`veTurned`): MEASURED, H1 FALSIFIED** (2026-12-30, FE host, 8 ranks, the four runs COMPLETED). Over V0:
+
+     | N | arm | shape at T/2 | volume at T/2 | shape at T | volume at T | wall clock |
+     |---|---|---|---|---|---|---|
+     | 32 | none | 1.973 | +1.470 | 2.448 | +0.944 | 61 s |
+     | 32 | movingClosestPointTrace | 1.268 | +0.991 | 3.205 | +2.022 | 92 s |
+     | 64 | none | 1.483 | +0.887 | 1.936 | +0.643 | 584 s |
+     | 64 | movingClosestPointTrace | 0.754 | +0.462 | 2.040 | +1.152 | 1243 s |
+
+   - K1 HOLDS (the arm `none` differs by 0 from `rfWall`).
+   - **H1 is FALSIFIED:** at T the shape error with the extension is 1.31 (N = 32) and 1.05 (N = 64) times the arm `none` (the hypothesis: at most 0.7 at N = 64), and the excess of liquid at T is 2.1 and 1.8 times as large (+202 % and +115 %).
+   - At T/2 the extension has 0.64 and 0.51 of the shape error, as in the reversed flow (item 191: 0.29 and 0.37). So the extension helps while the sheet forms, and the turning frame loses this gain and more in the second half.
+   - WHERE THE LIQUID IS AT T, N = 64 (`workflow/scripts/liquid_components.py`, sign of psi, face, edge and corner neighbours): with the extension 153 components, the largest has 10762 cells (the exact sphere has about 3700) and 7 % of the liquid cells are in the 152 others, thin pieces of 1 to 4 cells across with extents up to 22 cells; without the extension 24 components, the largest has 6871 cells, 3 % in the others.
+   - CAUSE: NOT ESTABLISHED. Two candidates, both named before the run. (1) The walls prescribe the exact psi of the physical flow where the flow enters, and with the extension psi away from the interface is another field (the known risk of item 189). (2) The kink of psi at the middle surface of a thin sheet: the last log line counts 116508 cells whose gradient line ends at a critical point and that get no extension, next to 121650 band cells with one, so the two velocity fields meet inside the sheets. The reversed flow of item 191 has no flow through the walls and shows no loss at T, which speaks for (1) but does not exclude (2), because the reversal also cancels.
+   - `veDeformationN128` and `veTurnedN128` (the arm with the extension) run and give the third mesh.
+
