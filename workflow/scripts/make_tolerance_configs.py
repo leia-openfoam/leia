@@ -3,6 +3,10 @@
 tolerances of the linear solvers. One variable for each arm: P_RGH_TOLERANCE (p_rgh and p_rghFinal; present 1e-09) or
 U_TOLERANCE (U and UFinal; present 1e-08). Every other setting is the one of the base study. 16 ranks.
 
+CORRECTION 2026-12-30 (STATUS 11.49 item 207): the bases omTransAmrN60 and omBubbleAN32 are configs of 2026-12-28
+with older classes; the studies tolTrans60* and tolBubble32* are therefore not runs of the one method. The bases
+omStatAmr* and omOsc10AmrN60 are runs of the one method. make_tolerance_one_method_configs.py writes the repeat.
+
     make_tolerance_configs.py
 """
 import re
