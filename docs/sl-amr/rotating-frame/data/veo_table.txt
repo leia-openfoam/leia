@@ -1,0 +1,207 @@
+# tree leia-kz12 (commit b795bbe5)
+== veoControl
+  N  32 C0 none                                                                          T/2: shape 1.7344 volume +1.3658 | t = 3: shape 0.36393 volume -0.08090 | 6 s | 3Ddeformation_00000
+  N  32 present gradientLineStiffExact                                                   T/2: shape 0.5040 volume +0.3277 | t = 3: shape 0.17468 volume -0.06275 | 31 s | 3Ddeformation_00001
+        mid: 26752 with a point, 6016 without
+        end: 14478 with a point, 18272 without
+  N  32 report gradientLineStiffExact                                                    T/2: shape 0.5040 volume +0.3277 | t = 3: shape 0.17468 volume -0.06275 | 30 s | 3Ddeformation_00002
+        mid: 26752 with a point, 6016 without; band 22675 cells, 2770 without; 65324 faces mean du 0.0572 (physical 0.0427); 4626 mixed faces mean du 0.238 (physical 0.0412)
+        end: 14478 with a point, 18272 without; band 12195 cells, 2991 without; 34897 faces mean du 0.194 (physical 0.121); 3807 mixed faces mean du 0.95 (physical 0.117)
+  N  64 C0 none                                                                          T/2: shape 0.9842 volume +0.7475 | t = 3: shape 0.15167 volume -0.03401 | 84 s | 3Ddeformation_00003
+  N  64 present gradientLineStiffExact                                                   T/2: shape 0.3645 volume +0.2868 | t = 3: shape 0.15801 volume +0.00216 | 518 s | 3Ddeformation_00004
+        mid: 205302 with a point, 56545 without
+        end: 59234 with a point, 202427 without
+  N  64 report gradientLineStiffExact                                                    T/2: shape 0.3645 volume +0.2868 | t = 3: shape 0.15801 volume +0.00216 | 521 s | 3Ddeformation_00005
+        mid: 205302 with a point, 56545 without; band 75446 cells, 2207 without; 219376 faces mean du 0.0177 (physical 0.0169); 5911 mixed faces mean du 0.0803 (physical 0.0158)
+        end: 59234 with a point, 202427 without; band 41510 cells, 13267 without; 120360 faces mean du 0.115 (physical 0.0669); 16717 mixed faces mean du 0.401 (physical 0.0642)
+== veoFill
+  N  32 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside inner       T/2: shape 0.5144 volume +0.2835 | t = 3: shape 0.11752 volume -0.09994 | 33 s | 3Ddeformation_00002
+        mid: 32323 with a point, 445 without, 2994 filled, 0 left; band 22780 cells, 0 without; 65634 faces mean du 0.0452 (physical 0.0427); 0 mixed faces mean du 0 (physical 0)
+        end: 19995 with a point, 12773 without, 5067 filled, 0 left; band 10697 cells, 0 without; 30573 faces mean du 0.0845 (physical 0.123); 0 mixed faces mean du 0 (physical 0)
+  N  32 report interfaceBandFilled(gradientLineStiffExact) layers 6 outside inner        T/2: shape 0.5121 volume +0.3335 | t = 3: shape 0.15922 volume -0.10865 | 32 s | 3Ddeformation_00000
+        mid: 29679 with a point, 3089 without, 3550 filled, 0 left; band 22801 cells, 0 without; 65698 faces mean du 0.0458 (physical 0.0426); 0 mixed faces mean du 0 (physical 0)
+        end: 17495 with a point, 15273 without, 1502 filled, 0 left; band 10901 cells, 0 without; 31175 faces mean du 0.0916 (physical 0.121); 0 mixed faces mean du 0 (physical 0)
+  N  32 report interfaceBandFilled(gradientLineStiffExact) layers 8 outside inner        T/2: shape 0.5659 volume +0.3558 | t = 3: shape 0.11734 volume -0.10712 | 32 s | 3Ddeformation_00001
+        mid: 31331 with a point, 1437 without, 3780 filled, 0 left; band 23218 cells, 0 without; 66927 faces mean du 0.0457 (physical 0.0423); 0 mixed faces mean du 0 (physical 0)
+        end: 18069 with a point, 14699 without, 2398 filled, 0 left; band 10655 cells, 0 without; 30450 faces mean du 0.0849 (physical 0.123); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside inner       T/2: shape 0.3688 volume +0.2833 | t = 3: shape 0.10494 volume +0.02131 | 545 s | 3Ddeformation_00005
+        mid: 211551 with a point, 50593 without, 16344 filled, 0 left; band 76202 cells, 0 without; 221626 faces mean du 0.017 (physical 0.0169); 0 mixed faces mean du 0 (physical 0)
+        end: 88917 with a point, 173227 without, 32433 filled, 0 left; band 34892 cells, 0 without; 100936 faces mean du 0.0736 (physical 0.0683); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(gradientLineStiffExact) layers 6 outside inner        T/2: shape 0.3656 volume +0.2829 | t = 3: shape 0.12777 volume +0.00858 | 541 s | 3Ddeformation_00003
+        mid: 206769 with a point, 55375 without, 5024 filled, 0 left; band 78356 cells, 0 without; 228098 faces mean du 0.0176 (physical 0.0168); 0 mixed faces mean du 0 (physical 0)
+        end: 72583 with a point, 189561 without, 16492 filled, 0 left; band 39631 cells, 0 without; 114812 faces mean du 0.0814 (physical 0.0655); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(gradientLineStiffExact) layers 8 outside inner        T/2: shape 0.3687 volume +0.2841 | t = 3: shape 0.11190 volume +0.00280 | 509 s | 3Ddeformation_00004
+        mid: 208604 with a point, 53540 without, 8179 filled, 0 left; band 76276 cells, 0 without; 221843 faces mean du 0.017 (physical 0.0169); 0 mixed faces mean du 0 (physical 0)
+        end: 69121 with a point, 193023 without, 22896 filled, 0 left; band 36597 cells, 0 without; 106003 faces mean du 0.074 (physical 0.0672); 0 mixed faces mean du 0 (physical 0)
+== veoFillPhysical
+  N  32 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside physical    T/2: shape 1.3878 volume +1.0031 | t = 3: shape 0.18765 volume -0.10470 | 29 s | 3Ddeformation_00000
+        mid: 31287 with a point, 1481 without, 12195 filled, 0 left; band 27207 cells, 0 without; 78636 faces mean du 0.0551 (physical 0.0402); 0 mixed faces mean du 0 (physical 0)
+        end: 30480 with a point, 2288 without, 14471 filled, 0 left; band 22755 cells, 0 without; 65178 faces mean du 0.127 (physical 0.11); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside physical    T/2: shape 1.3629 volume +0.9108 | t = 3: shape 0.60802 volume +0.29379 | 442 s | 3Ddeformation_00001
+        mid: 202458 with a point, 59686 without, 98356 filled, 0 left; band 139706 cells, 0 without; 408668 faces mean du 0.0236 (physical 0.0156); 0 mixed faces mean du 0 (physical 0)
+        end: 198517 with a point, 63627 without, 131632 filled, 0 left; band 124336 cells, 0 without; 362358 faces mean du 0.0908 (physical 0.0629); 0 mixed faces mean du 0 (physical 0)
+== veoNp4Control
+  N  32 report gradientLineStiffExact                                                    T/2: shape 0.5031 volume +0.3270 | t = 3: shape 0.17116 volume -0.06111 | 43 s | 3Ddeformation_00000
+        mid: 26687 with a point, 6081 without; band 22689 cells, 2880 without; 65366 faces mean du 0.0568 (physical 0.0427); 4602 mixed faces mean du 0.237 (physical 0.0413)
+        end: 14006 with a point, 18762 without; band 12033 cells, 3229 without; 34435 faces mean du 0.188 (physical 0.121); 3561 mixed faces mean du 0.934 (physical 0.114)
+== veoNp4Fill
+  N  32 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside inner       T/2: shape 0.5154 volume +0.2845 | t = 3: shape 0.11635 volume -0.09574 | 46 s | 3Ddeformation_00000
+        mid: 32312 with a point, 456 without, 3140 filled, 0 left; band 22784 cells, 0 without; 65647 faces mean du 0.045 (physical 0.0427); 0 mixed faces mean du 0 (physical 0)
+        end: 20158 with a point, 12610 without, 5293 filled, 0 left; band 10764 cells, 0 without; 30770 faces mean du 0.0864 (physical 0.122); 0 mixed faces mean du 0 (physical 0)
+== veoNp4Oracle
+  N  32 report exactFlowLevelSet(gradientLineStiffExact)                                 T/2: shape 3.8289 volume +3.6059 | t = 3: shape 0.14069 volume +0.02113 | 150 s | 3Ddeformation_00000
+        mid: 11579 with a point, 21189 without; band 28536 cells, 17420 without; 82553 faces mean du 0.0714 (physical 0.0396); 10764 mixed faces mean du 0.248 (physical 0.0407)
+        end: 32768 with a point, 0 without; band 19891 cells, 0 without; 56664 faces mean du 0.0477 (physical 0.111); 0 mixed faces mean du 0 (physical 0)
+== veoNp4OracleFill
+  N  32 report interfaceBandFilled(exactFlowLevelSet(gradientLineStiffExact)) layers 10 outside inner T/2: shape 4.7056 volume +4.4671 | t = 3: shape 0.12377 volume +0.02838 | 157 s | 3Ddeformation_00000
+        mid: 32104 with a point, 664 without, 20525 filled, 0 left; band 28610 cells, 0 without; 82795 faces mean du 0.0483 (physical 0.0398); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 0 filled, 0 left; band 15854 cells, 0 without; 45266 faces mean du 0.0525 (physical 0.117); 0 mixed faces mean du 0 (physical 0)
+== veoOracle
+  N  32 report exactFlowLevelSet(gradientLineStiffExact)                                 T/2: shape 3.8289 volume +3.6059 | t = 3: shape 0.14069 volume +0.02113 | 84 s | 3Ddeformation_00000
+        mid: 11579 with a point, 21189 without; band 28536 cells, 17420 without; 82553 faces mean du 0.0714 (physical 0.0396); 10764 mixed faces mean du 0.248 (physical 0.0407)
+        end: 32768 with a point, 0 without; band 19891 cells, 0 without; 56664 faces mean du 0.0477 (physical 0.111); 0 mixed faces mean du 0 (physical 0)
+  N  64 report exactFlowLevelSet(gradientLineStiffExact)                                 T/2: shape 3.2762 volume +2.7917 | t = 3: shape 0.18775 volume +0.10837 | 1499 s | 3Ddeformation_00001
+        mid: 141937 with a point, 120207 without; band 174792 cells, 66904 without; 511804 faces mean du 0.035 (physical 0.0143); 52573 mixed faces mean du 0.176 (physical 0.0125)
+        end: 262144 with a point, 0 without; band 79388 cells, 0 without; 228501 faces mean du 0.0283 (physical 0.0588); 0 mixed faces mean du 0 (physical 0)
+== veoOracleFill
+  N  32 report interfaceBandFilled(exactFlowLevelSet(gradientLineStiffExact)) layers 10 outside inner T/2: shape 4.7057 volume +4.4671 | t = 3: shape 0.12379 volume +0.02841 | 89 s | 3Ddeformation_00000
+        mid: 32104 with a point, 664 without, 20525 filled, 0 left; band 28610 cells, 0 without; 82795 faces mean du 0.0483 (physical 0.0398); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 0 filled, 0 left; band 15854 cells, 0 without; 45266 faces mean du 0.0525 (physical 0.117); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(exactFlowLevelSet(gradientLineStiffExact)) layers 10 outside inner T/2: shape 3.8993 volume +3.4149 | t = 3: shape 0.11400 volume +0.00684 | 1537 s | 3Ddeformation_00001
+        mid: 243703 with a point, 18441 without, 101766 filled, 0 left; band 186852 cells, 0 without; 548084 faces mean du 0.0228 (physical 0.0144); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without, 0 filled, 0 left; band 59714 cells, 0 without; 170955 faces mean du 0.031 (physical 0.0641); 0 mixed faces mean du 0 (physical 0)
+== veoRigidControl
+  N  32 C0 none                                                                          T/2: shape 0.0001 volume -0.0000 | t = 3: shape 0.00020 volume -0.00000 | 12 s | 3Ddeformation_00000
+  N  32 present gradientLineStiffExact                                                   T/2: shape 0.0027 volume +0.0010 | t = 3: shape 0.00873 volume +0.00458 | 58 s | 3Ddeformation_00001
+        mid: 32768 with a point, 0 without
+        end: 32768 with a point, 0 without
+  N  64 C0 none                                                                          T/2: shape 0.0000 volume -0.0000 | t = 3: shape 0.00005 volume -0.00000 | 151 s | 3Ddeformation_00002
+  N  64 present gradientLineStiffExact                                                   T/2: shape 0.0003 volume +0.0001 | t = 3: shape 0.00211 volume +0.00174 | 1073 s | 3Ddeformation_00003
+        mid: 262144 with a point, 0 without
+        end: 262144 with a point, 0 without
+== veoRigidFill
+  N  32 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside inner       T/2: shape 0.0027 volume +0.0010 | t = 3: shape 0.00873 volume +0.00458 | 60 s | 3Ddeformation_00001
+        mid: 32768 with a point, 0 without, 0 filled, 0 left; band 10663 cells, 0 without; 30476 faces mean du 0.0211 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 0 filled, 0 left; band 10731 cells, 0 without; 30675 faces mean du 0.0212 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+  N  32 report interfaceBandFilled(gradientLineStiffExact) layers 6 outside inner        T/2: shape 0.0027 volume +0.0010 | t = 3: shape 0.00873 volume +0.00458 | 61 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without, 0 filled, 0 left; band 10663 cells, 0 without; 30476 faces mean du 0.0211 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 0 filled, 0 left; band 10731 cells, 0 without; 30675 faces mean du 0.0212 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside inner       T/2: shape 0.0003 volume +0.0001 | t = 3: shape 0.00211 volume +0.00174 | 1088 s | 3Ddeformation_00003
+        mid: 262144 with a point, 0 without, 0 filled, 0 left; band 27983 cells, 0 without; 80968 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without, 0 filled, 0 left; band 28076 cells, 0 without; 81242 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(gradientLineStiffExact) layers 6 outside inner        T/2: shape 0.0003 volume +0.0001 | t = 3: shape 0.00211 volume +0.00174 | 1077 s | 3Ddeformation_00002
+        mid: 262144 with a point, 0 without, 0 filled, 0 left; band 27983 cells, 0 without; 80968 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without, 0 filled, 0 left; band 28076 cells, 0 without; 81242 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+== veoRigidFillPhysical
+  N  32 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside physical    T/2: shape 0.0030 volume +0.0011 | t = 3: shape 0.01019 volume +0.00393 | 45 s | 3Ddeformation_00000
+        mid: 19113 with a point, 13655 without, 0 filled, 0 left; band 10663 cells, 0 without; 30476 faces mean du 0.0211 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+        end: 19071 with a point, 13697 without, 0 filled, 0 left; band 10735 cells, 0 without; 30687 faces mean du 0.0212 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside physical    T/2: shape 0.0007 volume +0.0000 | t = 3: shape 0.00544 volume +0.00184 | 673 s | 3Ddeformation_00001
+        mid: 58679 with a point, 203465 without, 0 filled, 0 left; band 27983 cells, 0 without; 80968 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+        end: 58813 with a point, 203331 without, 0 filled, 0 left; band 28077 cells, 0 without; 81245 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+== veoRigidOracle
+  N  32 report exactFlowLevelSet(gradientLineStiffExact)                                 T/2: shape 0.0031 volume +0.0024 | t = 3: shape 0.01041 volume +0.00659 | 64 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without; band 10663 cells, 0 without; 30476 faces mean du 0.0211 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without; band 10736 cells, 0 without; 30690 faces mean du 0.0211 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+  N  64 report exactFlowLevelSet(gradientLineStiffExact)                                 T/2: shape 0.0005 volume +0.0003 | t = 3: shape 0.00337 volume +0.00264 | 1178 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without; band 27983 cells, 0 without; 80968 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without; band 28082 cells, 0 without; 81260 faces mean du 0.0152 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+== veoRigidOracleFill
+  N  32 report interfaceBandFilled(exactFlowLevelSet(gradientLineStiffExact)) layers 10 outside inner T/2: shape 0.0031 volume +0.0024 | t = 3: shape 0.01041 volume +0.00659 | 65 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without, 0 filled, 0 left; band 10663 cells, 0 without; 30476 faces mean du 0.0211 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 0 filled, 0 left; band 10736 cells, 0 without; 30690 faces mean du 0.0211 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(exactFlowLevelSet(gradientLineStiffExact)) layers 10 outside inner T/2: shape 0.0005 volume +0.0003 | t = 3: shape 0.00337 volume +0.00264 | 1174 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without, 0 filled, 0 left; band 27983 cells, 0 without; 80968 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without, 0 filled, 0 left; band 28082 cells, 0 without; 81260 faces mean du 0.0152 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+G1 N 32, C0 none against veDeformation of the reference tree: 0.0e+00
+G1 N 64, C0 none against veDeformation of the reference tree: 0.0e+00
+G2 N 32, present gradientLineStiffExact against veDeformation of the reference tree: 0.0e+00
+G2 N 64, present gradientLineStiffExact against veDeformation of the reference tree: 0.0e+00
+G3 N 32, the arm with the report against the arm without: 0.0e+00
+G3 N 64, the arm with the report against the arm without: 0.0e+00
+# tree leia-kz12c (commit 6e72601d)
+== veoControl
+  N  32 C0 none                                                                          T/2: shape 1.7344 volume +1.3658 | t = 3: shape 0.36393 volume -0.08090 | 7 s | 3Ddeformation_00000
+  N  32 present gradientLineStiffExact                                                   T/2: shape 0.5040 volume +0.3277 | t = 3: shape 0.17468 volume -0.06275 | 32 s | 3Ddeformation_00001
+        mid: 26752 with a point, 6016 without
+        end: 14478 with a point, 18272 without
+  N  32 report gradientLineStiffExact                                                    T/2: shape 0.5040 volume +0.3277 | t = 3: shape 0.17468 volume -0.06275 | 32 s | 3Ddeformation_00002
+        mid: 26752 with a point, 6016 without; band 22675 cells, 2770 without; 65324 faces mean du 0.0572 (physical 0.0427); 4626 mixed faces mean du 0.238 (physical 0.0412)
+        end: 14478 with a point, 18272 without; band 12195 cells, 2991 without; 34897 faces mean du 0.194 (physical 0.121); 3807 mixed faces mean du 0.95 (physical 0.117)
+  N  64 C0 none                                                                          T/2: shape 0.9842 volume +0.7475 | t = 3: shape 0.15167 volume -0.03401 | 85 s | 3Ddeformation_00003
+  N  64 present gradientLineStiffExact                                                   T/2: shape 0.3645 volume +0.2868 | t = 3: shape 0.15801 volume +0.00216 | 523 s | 3Ddeformation_00004
+        mid: 205302 with a point, 56545 without
+        end: 59234 with a point, 202427 without
+  N  64 report gradientLineStiffExact                                                    T/2: shape 0.3645 volume +0.2868 | t = 3: shape 0.15801 volume +0.00216 | 553 s | 3Ddeformation_00005
+        mid: 205302 with a point, 56545 without; band 75446 cells, 2207 without; 219376 faces mean du 0.0177 (physical 0.0169); 5911 mixed faces mean du 0.0803 (physical 0.0158)
+        end: 59234 with a point, 202427 without; band 41510 cells, 13267 without; 120360 faces mean du 0.115 (physical 0.0669); 16717 mixed faces mean du 0.401 (physical 0.0642)
+== veoFieldsControl
+  N  32 C0 none                                                                          T/2: shape 1.7344 volume +1.3658 | t = 3: shape 0.36393 volume -0.08090 | 6 s | 3Ddeformation_00000
+  N  32 present gradientLineStiffExact                                                   T/2: shape 0.5040 volume +0.3277 | t = 3: shape 0.17468 volume -0.06275 | 29 s | 3Ddeformation_00001
+        mid: 26752 with a point, 6016 without
+        end: 14478 with a point, 18272 without
+  N  64 C0 none                                                                          T/2: shape 0.9842 volume +0.7475 | t = 3: shape 0.15167 volume -0.03401 | 80 s | 3Ddeformation_00002
+  N  64 present gradientLineStiffExact                                                   T/2: shape 0.3645 volume +0.2868 | t = 3: shape 0.15801 volume +0.00216 | 529 s | 3Ddeformation_00003
+        mid: 205302 with a point, 56545 without
+        end: 59234 with a point, 202427 without
+== veoFieldsMarkers
+  N  32 report exactFlowInterfaceMarkers                                                 T/2: shape 1.0959 volume +0.9359 | t = 3: shape 0.08863 volume -0.05704 | 243 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without; band 22787 cells, 0 without; 65674 faces mean du 0.0391 (physical 0.0428); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without; band 10669 cells, 0 without; 30491 faces mean du 0.0605 (physical 0.122); 0 mixed faces mean du 0 (physical 0)
+  N  64 report exactFlowInterfaceMarkers                                                 T/2: shape 0.7025 volume +0.6120 | t = 3: shape 0.03965 volume +0.00114 | 1194 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without; band 77654 cells, 0 without; 225971 faces mean du 0.0161 (physical 0.0169); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without; band 28343 cells, 0 without; 82010 faces mean du 0.0438 (physical 0.068); 0 mixed faces mean du 0 (physical 0)
+== veoMarkers
+  N  32 report exactFlowInterfaceMarkers                                                 T/2: shape 1.0959 volume +0.9359 | t = 3: shape 0.08863 volume -0.05704 | 253 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without; band 22787 cells, 0 without; 65674 faces mean du 0.0391 (physical 0.0428); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without; band 10669 cells, 0 without; 30491 faces mean du 0.0605 (physical 0.122); 0 mixed faces mean du 0 (physical 0)
+  N  64 report exactFlowInterfaceMarkers                                                 T/2: shape 0.7025 volume +0.6120 | t = 3: shape 0.03965 volume +0.00114 | 1207 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without; band 77654 cells, 0 without; 225971 faces mean du 0.0161 (physical 0.0169); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without; band 28343 cells, 0 without; 82010 faces mean du 0.0438 (physical 0.068); 0 mixed faces mean du 0 (physical 0)
+== veoNp4Markers
+  N  32 report exactFlowInterfaceMarkers                                                 T/2: shape 1.0959 volume +0.9359 | t = 3: shape 0.08863 volume -0.05704 | 263 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without; band 22787 cells, 0 without; 65674 faces mean du 0.0391 (physical 0.0428); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without; band 10669 cells, 0 without; 30491 faces mean du 0.0605 (physical 0.122); 0 mixed faces mean du 0 (physical 0)
+== veoQuadric
+  N  32 report interfaceCellQuadric                                                      T/2: shape 2.2637 volume +2.1187 | t = 3: shape 1.12993 volume +0.77625 | 28 s | 3Ddeformation_00000
+        mid: 14217 with a point, 4588 without; band 29471 cells, 15368 without; 85386 faces mean du 0.0683 (physical 0.0405); 8818 mixed faces mean du 0.265 (physical 0.0413)
+        end: 7622 with a point, 3646 without; band 26464 cells, 18911 without; 76520 faces mean du 0.151 (physical 0.113); 6295 mixed faces mean du 0.509 (physical 0.127)
+  N  64 report interfaceCellQuadric                                                      T/2: shape 1.6724 volume +1.4034 | t = 3: shape 0.34879 volume +0.17872 | 296 s | 3Ddeformation_00001
+        mid: 67401 with a point, 24271 without; band 120760 cells, 58822 without; 353008 faces mean du 0.0272 (physical 0.0157); 35594 mixed faces mean du 0.114 (physical 0.0154)
+        end: 20245 with a point, 9163 without; band 70122 cells, 50395 without; 203635 faces mean du 0.0871 (physical 0.0654); 15242 mixed faces mean du 0.304 (physical 0.0663)
+== veoRigidMarkers
+  N  32 report exactFlowInterfaceMarkers                                                 T/2: shape 0.0030 volume +0.0022 | t = 3: shape 0.01040 volume +0.00663 | 241 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without; band 10663 cells, 0 without; 30476 faces mean du 0.0212 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without; band 10736 cells, 0 without; 30690 faces mean du 0.0212 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+  N  64 report exactFlowInterfaceMarkers                                                 T/2: shape 0.0006 volume +0.0003 | t = 3: shape 0.00344 volume +0.00270 | 1695 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without; band 27983 cells, 0 without; 80968 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without; band 28082 cells, 0 without; 81260 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+== veoWideControlN32
+  N  32 C0 none                                                                          T/2: shape 2.5173 volume +2.0233 | t = 3: shape 3.88206 volume +2.33392 | 96 s | 3Ddeformation_00000
+  N  32 present gradientLineStiffExact                                                   T/2: shape 1.7294 volume +1.4849 | t = 3: shape 4.81766 volume +3.70308 | 175 s | 3Ddeformation_00001
+        mid: 44992 with a point, 28736 without
+        end: 40121 with a point, 33573 without
+== veoWideFill
+  N  32 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside inner       T/2: shape 1.9541 volume +1.7212 | t = 3: shape 5.95423 volume +4.92344 | 188 s | 3Ddeformation_00000
+        mid: 68733 with a point, 4995 without, 28169 filled, 0 left; band 50652 cells, 0 without; 146928 faces mean du 0.0735 (physical 0.0453); 0 mixed faces mean du 0 (physical 0)
+        end: 73718 with a point, 10 without, 28080 filled, 0 left; band 70134 cells, 0 without; 205045 faces mean du 0.146 (physical 0.107); 0 mixed faces mean du 0 (physical 0)
+  N  64 report interfaceBandFilled(gradientLineStiffExact) layers 10 outside inner       T/2: shape 1.4039 volume +1.0825 | t = 3: shape 4.12825 volume +3.32421 | 2519 s | 3Ddeformation_00001
+        mid: 405334 with a point, 184490 without, 192838 filled, 0 left; band 230900 cells, 0 without; 670732 faces mean du 0.0398 (physical 0.0222); 0 mixed faces mean du 0 (physical 0)
+        end: 521592 with a point, 68232 without, 291086 filled, 0 left; band 426963 cells, 0 without; 1257743 faces mean du 0.0868 (physical 0.0566); 0 mixed faces mean du 0 (physical 0)
+== veoWideMarkers
+  N  32 report exactFlowInterfaceMarkers                                                 T/2: shape 1.0377 volume +0.8178 | t = 3: shape 0.84364 volume +0.03254 | 781 s | 3Ddeformation_00000
+        mid: 73728 with a point, 0 without; band 31290 cells, 0 without; 90149 faces mean du 0.0335 (physical 0.0453); 0 mixed faces mean du 0 (physical 0)
+        end: 73728 with a point, 0 without; band 28145 cells, 0 without; 81231 faces mean du 0.0361 (physical 0.118); 0 mixed faces mean du 0 (physical 0)
+  N  64 report exactFlowInterfaceMarkers                                                 T/2: shape 0.6061 volume +0.4292 | t = 3: shape 0.45971 volume -0.02283 | 4711 s | 3Ddeformation_00001
+        mid: 589824 with a point, 0 without; band 93614 cells, 0 without; 270546 faces mean du 0.0199 (physical 0.0225); 0 mixed faces mean du 0 (physical 0)
+        end: 589824 with a point, 0 without; band 85080 cells, 0 without; 246072 faces mean du 0.0228 (physical 0.0541); 0 mixed faces mean du 0 (physical 0)
+== veoWideQuadricN32
+  N  32 report interfaceCellQuadric                                                      T/2: shape 3.7619 volume +3.4471 | t = 3: shape 7.50873 volume +6.45671 | 165 s | 3Ddeformation_00000
+        mid: 18791 with a point, 7409 without; band 51406 cells, 32726 without; 149250 faces mean du 0.0691 (physical 0.0453); 13184 mixed faces mean du 0.264 (physical 0.0445)
+        end: 31045 with a point, 8565 without; band 61485 cells, 30652 without; 179331 faces mean du 0.166 (physical 0.108); 16154 mixed faces mean du 0.558 (physical 0.107)
+G1 N 32, C0 none against veDeformation of the reference tree: 0.0e+00
+G1 N 64, C0 none against veDeformation of the reference tree: 0.0e+00
+G2 N 32, present gradientLineStiffExact against veDeformation of the reference tree: 0.0e+00
+G2 N 64, present gradientLineStiffExact against veDeformation of the reference tree: 0.0e+00
+G3 N 32, the arm with the report against the arm without: 0.0e+00
+G3 N 64, the arm with the report against the arm without: 0.0e+00
