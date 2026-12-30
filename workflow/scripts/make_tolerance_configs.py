@@ -34,3 +34,5 @@ for a in ("A", "Both"): write(f"tolStat60{a}Np4", "omStatAmrN60Bin", f"4-rank ch
 for a, p in (("P1e3", "1e-12"), ("P1e4", "1e-13"), ("P1e5", "1e-14")):
     for n, base in ((60, "omStatAmrN60Bin"), (80, "omStatAmrN80BinT100")):
         write(f"tolStat{n}{a}", base, f"Droplet at rest, N_f = {n}, binary start: pressure tolerance {p}.", p, "1e-08", end="0.2", runtime=2880)
+# Item 8: two more decades at N_f = 60, to find the level where the tolerance is not reachable
+for a, p in (("P1e7", "1e-16"), ("P1e9", "1e-18")): write(f"tolStat60{a}", "omStatAmrN60Bin", f"Droplet at rest, N_f = 60, binary start: pressure tolerance {p}.", p, "1e-08", end="0.2", runtime=2880)
