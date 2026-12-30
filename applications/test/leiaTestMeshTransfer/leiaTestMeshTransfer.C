@@ -155,7 +155,7 @@ int main(int argc, char *argv[])
             Info<< "pass " << pass << ": no mesh change" << endl;
             continue;
         }
-        const label n = transfer->apply(psi);
+        // the averages first: apply(psi) ends the stored state (as in the solver)
         if (averages)
         {
             const label na = transfer->applyAverage(Uavg);
@@ -182,6 +182,7 @@ int main(int argc, char *argv[])
                 << " cell near the sphere " << eNew << ", of the other cells "
                 << eOld << endl;
         }
+        const label n = transfer->apply(psi);
         nChanged += n;
         transfer.clear();
         transfer = slMeshTransfer::New(mesh);

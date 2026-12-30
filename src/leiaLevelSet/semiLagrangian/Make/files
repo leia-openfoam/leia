@@ -53,6 +53,7 @@ meshTransfer/slQuadraticFitMeshTransfer.C
 meshTransfer/slQuadraticFitSignPreservingMeshTransfer.C
 meshTransfer/slQuadraticFitInteriorExtendedMeshTransfer.C
 meshTransfer/slQuadraticFitInteriorExtendedAverageRowsMeshTransfer.C
+meshTransfer/slQuadraticFitAverageRowsMeshTransfer.C
 meshTransfer/slRefinementBand.C
 meshTransfer/slCoarseningRule.C
 meshTransfer/slDetailCoarseningRule.C

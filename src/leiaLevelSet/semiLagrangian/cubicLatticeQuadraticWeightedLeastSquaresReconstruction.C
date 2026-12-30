@@ -613,6 +613,8 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
     // restricted data: position in X and the second moment of the children
     DynamicList<label> restrIdx(n);
     DynamicList<tensor> restrM(n);
+    // (and the level of the children above the level of this cell)
+    DynamicList<label> restrLev(n);
     // ghost data: position in X and the level difference to the coarser cell
     DynamicList<label> ghostIdx(n);
     DynamicList<label> ghostLev(n);
@@ -644,6 +646,7 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
             {
                 X.append(xp); V.append(stParentMean_[c][r]); ++nRestricted_;
                 restrIdx.append(X.size() - 1); restrM.append(stParentM_[c][r]);
+                restrLev.append(Li - Lc);
             }
         }
         else
@@ -774,12 +777,15 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
     // exact with it (supervisor, 2026-11-23; leiaTestMeshTransfer).
     //
     // CELL AVERAGES (averageRows_, 2026-12-30): the average over a cube of the
-    // size h around x is P(x) + (h^2/24) tr(H). The datum of a cube of the size
-    // h_k, read by a cell of the size h_c, therefore has the row basis(x_k -
-    // x_c) plus (h_k^2 - h_c^2)/24 in the entries of H_aa, and no second moment:
-    // the mean of the averages of the children is the average of their parent
-    // (h_k = 4 sqrt(M_aa), the size of the parent), and a ghost value is the
-    // polynomial of the coarser cell, the average over a cube of ITS size.
+    // size h around x is P(x) + (h^2/24) tr(H). A datum that is the average over
+    // a cube of the size h_k, read by a cell of the size h_c, therefore has
+    // (h_k^2 - h_c^2)/24 more in the entries of H_aa than the row of a point
+    // value at the same place. A restricted datum is the mean of the averages
+    // of the PRESENT children (h_k = the size of a child), so it keeps the
+    // second moment of their centres and gets this term with the child size;
+    // for a complete parent of the size h_c the two cancel, and the row is the
+    // plain row at the parent centre. A ghost value is the polynomial of the
+    // coarser cell, the average over a cube of ITS size.
     const scalar hc2 =
         magSqr(lattice_[c]) > VSMALL
       ? magSqr(lattice_[c].x())
@@ -789,15 +795,13 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
         scalar* row = B.begin() + restrIdx[j]*ncoeff_;
         const tensor& M = restrM[j];
         label k = nd;
-        if (averageRows_)
-        {
-            const scalar hk2 = 16.0*M(activeDirs_[0], activeDirs_[0]);
-            for (label a = 0; a < nd; ++a) { row[k++] += (hk2 - hc2)/24.0; }
-            continue;
-        }
+        const scalar avg =
+            averageRows_
+          ? (hc2/scalar(label(1) << (2*restrLev[j])) - hc2)/24.0
+          : 0;
         for (label a = 0; a < nd; ++a)
         {
-            row[k++] += 0.5*M(activeDirs_[a], activeDirs_[a]);
+            row[k++] += 0.5*M(activeDirs_[a], activeDirs_[a]) + avg;
         }
         for (label a = 0; a < nd; ++a)
         {
