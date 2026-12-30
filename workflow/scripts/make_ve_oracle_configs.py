@@ -24,7 +24,7 @@ def quoted(values):
     return "[" + ", ".join("'%s'" % v for v in values) + "]"
 
 
-def write(name, base, what, group, cells, np=8, extensions=None, layers=None):
+def write(name, base, what, group, cells, np=8, extensions=None, layers=None, keep=None):
     ve, locator, inner, inner2, band, outside = ARMS[group]
     ve = extensions or ve
     band = layers or band
@@ -33,6 +33,7 @@ def write(name, base, what, group, cells, np=8, extensions=None, layers=None):
     b = re.sub(r"study_name: .*", "study_name: " + name, b)
     b = re.sub(r"\nnp: .*", "\nnp: %d" % np, b)
     b = re.sub(r"N_CELLS: .*", "N_CELLS: " + quoted(cells), b)
+    if keep: b = re.sub(r"keep_fields: .*", "keep_fields: " + keep, b)
     tokens = [("VELOCITY_EXTENSION", ve), ("VE_TRACE_LOCATOR", [locator]), ("VE_TRACE_INNER", [inner]),
               ("VE_TRACE_INNER2", [inner2]), ("VE_TRACE_BAND_LAYERS", band), ("VE_TRACE_OUTSIDE", [outside]),
               ("VE_TRACE_LAYERS", ["1000"]), ("VE_TRACE_LOST", ["follow"]), ("VE_TRACE_GROUP", ["machine"]),
@@ -63,3 +64,8 @@ write("veoWideControl", "veWide", "Turning frame in the wide box, the controls."
       extensions=["none", "movingClosestPointTrace"])
 write("veoWideFill", "veWide", "Turning frame in the wide box, the fill with 10 layers.", "Fill", (32, 64), np=16, layers=["10"])
 write("veoWideMarkers", "veWide", "Turning frame in the wide box, the closest points of the exact interface.", "Markers", (32, 64), np=16)
+# the fields at T/2 kept, for workflow/scripts/sl_exact_field.py (where the liquid with the wrong sign is; STATUS.md 11.52 item 8)
+write("veoFieldsControl", "veDeformation", "Reversed flow, the controls, the fields at T/2 kept.", "Control", (32, 64),
+      extensions=["none", "movingClosestPointTrace"], keep="all")
+write("veoFieldsMarkers", "veDeformation", "Reversed flow, the closest points of the exact interface, the fields at T/2 kept.",
+      "Markers", (32, 64), keep="all")
