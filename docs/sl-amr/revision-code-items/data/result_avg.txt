@@ -1,0 +1,37 @@
+quadraticFit: COMPLETED steps=428 age=17 nprocs=8 | ExecutionTime = 557.65 s  ClockTime = 561 s | slCorrector: safety cap (stencil mid-range +- 10 ranges): 0 cells this step, 0 cell-steps in total over 0 steps, first at step -1 | 162 transfer lines
+quadraticFitAverageRows: COMPLETED steps=428 age=590 nprocs=8 | ExecutionTime = 555.44 s  ClockTime = 561 s | slCorrector: safety cap (stencil mid-range +- 10 ranges): 0 cells this step, 0 cell-steps in total over 0 steps, first at step -1 | 162 transfer lines
+rows 428 428; last TIME 0.0200140504 0.0200140504
+columns equal 46, columns that differ 33
+kappaStdDevForceFaces         9.801988e-03  9.802154e-03 rel 1.70e-05
+driverNormalDisagreementMeanDeg  3.351649e-05  3.351695e-05 rel 1.39e-05
+driverNormalDisagreementMaxDeg  1.884733e-04  1.884752e-04 rel 1.03e-05
+meanMagUPrime                 1.698367e-07  1.698378e-07 rel 6.79e-06
+l2MagUPrime                   3.239576e-07  3.239588e-07 rel 3.74e-06
+m2Phase                       2.766254e-04  2.766257e-04 rel 1.05e-06
+m2SinCoefficient              4.742957e-13  4.742962e-13 rel 1.05e-06
+capillaryWorkCell             2.279973e-12  2.279973e-12 rel 1.30e-07
+capillaryPowerCell            1.034072e-10  1.034072e-10 rel 1.26e-07
+phaseVolumeRelError           2.632434e-07  2.632433e-07 rel 1.22e-07
+phaseVolumeChange             2.632434e-07  2.632433e-07 rel 1.22e-07
+capillaryResidualPower        2.182533e-12  2.182533e-12 rel 1.14e-07
+capillaryPowerFace            2.965533e-12  2.965533e-12 rel 1.12e-07
+disturbanceKineticEnergy      1.334488e-18  1.334488e-18 rel 8.39e-08
+capillaryResidualWork         3.681535e-14  3.681535e-14 rel 6.74e-08
+divPhiBandLinf                4.618389e-06  4.618388e-06 rel 6.58e-08
+viscousDissipation            5.966682e-16  5.966682e-16 rel 3.37e-08
+centroidError                 1.253293e-09  1.253293e-09 rel 2.87e-08
+viscousWork                   1.424435e-17  1.424435e-17 rel 2.11e-08
+divPhiBandL2                  5.686364e-07  5.686364e-07 rel 1.55e-08
+spuriousDispPerStepOverH      2.996617e-07  2.996617e-07 rel 1.43e-08
+divUBandL2                    6.408258e-03  6.408258e-03 rel 1.42e-08
+driverAcrossSupportMax        1.101553e-01  1.101553e-01 rel 1.09e-08
+driverAcrossSupportL2         2.092452e-02  2.092452e-02 rel 9.08e-09
+maxMagUPrime                  9.488767e-06  9.488767e-06 rel 8.33e-09
+kErrL2ForceFaces              9.809508e-03  9.809508e-03 rel 3.57e-09
+divUBandLinf                  2.654411e-02  2.654411e-02 rel 3.39e-09
+capillaryWorkFace             5.165237e-14  5.165237e-14 rel 2.71e-09
+driverAlongInterfaceL2        4.643145e-02  4.643145e-02 rel 1.94e-09
+m2CosCoefficient              8.572886e-10  8.572886e-10 rel 1.52e-09
+m2Amplitude                   8.572887e-10  8.572887e-10 rel 1.52e-09
+driverAlongInterfaceMax       2.586970e-01  2.586970e-01 rel 1.16e-09
+zeroSetRadialLinf             1.252694e-06  1.252694e-06 rel 7.98e-10

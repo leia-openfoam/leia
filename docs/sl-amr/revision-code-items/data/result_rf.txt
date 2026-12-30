@@ -1,0 +1,22 @@
+N = 32: COMPLETED steps=1031 age=632 nprocs=8 | ExecutionTime = 64.11 s  ClockTime = 65 s | largest wall Courant 0.16039477887 (inflow is positive), cell-steps above 1/2: 0
+  stored rfWall (first value) against the new class (second value):
+rows 4 4; last TIME 3 3
+columns equal 5, columns that differ 7
+L_INF_E_PSI                   9.711012e-01  9.710819e-01 rel 1.99e-05
+E_VOL_ALPHA_SIGNED            1.334167e-02  1.334163e-02 rel 2.43e-06
+E_VOL_ALPHA                   1.334167e-02  1.334163e-02 rel 2.43e-06
+E_VOL_ALPHA_SIGNED_REL        9.826284e-01  9.826260e-01 rel 2.43e-06
+E_VOL_ALPHA_REL               9.826284e-01  9.826260e-01 rel 2.43e-06
+E_GEOM_ALPHA_REL              2.549079e+00  2.549085e+00 rel 2.16e-06
+E_GEOM_ALPHA                  3.461020e-02  3.461027e-02 rel 2.16e-06
+N = 64: COMPLETED steps=2050 age=9 nprocs=8 | ExecutionTime = 616.57 s  ClockTime = 619 s | largest wall Courant 0.161696672346 (inflow is positive), cell-steps above 1/2: 0
+  stored rfWall (first value) against the new class (second value):
+rows 4 4; last TIME 3 3
+columns equal 5, columns that differ 7
+E_VOL_ALPHA_SIGNED            9.084406e-03  9.084421e-03 rel 1.68e-06
+E_VOL_ALPHA                   9.084406e-03  9.084421e-03 rel 1.68e-06
+E_VOL_ALPHA_SIGNED_REL        6.489733e-01  6.489744e-01 rel 1.68e-06
+E_VOL_ALPHA_REL               6.489733e-01  6.489744e-01 rel 1.68e-06
+L_INF_E_PSI                   1.389068e+00  1.389069e+00 rel 6.13e-07
+E_GEOM_ALPHA_REL              1.954946e+00  1.954947e+00 rel 6.07e-07
+E_GEOM_ALPHA                  2.736557e-02  2.736558e-02 rel 6.07e-07

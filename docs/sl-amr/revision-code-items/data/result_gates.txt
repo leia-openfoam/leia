@@ -1,0 +1,14 @@
+G1 rows 4, common columns 12, columns in one file only [], largest relative difference 0.000e+00
+      1 cubicLatticeWallTensor: wall-normal Courant number toward the wall, largest so far 0.159700777326 (inflow is positive), cell-steps above 1/2: 0
+      1 cubicLatticeWallTensor: wall-normal Courant number toward the wall, largest so far 0.16039477887 (inflow is positive), cell-steps above 1/2: 0
+      1 cubicLatticeWallTensor: wall-normal Courant number toward the wall, largest so far 3.89917354528e-05 (inflow is positive), cell-steps above 1/2: 0
+      2 slCorrector: safety cap (stencil mid-range +- 10 ranges): 0 cells this step, 0 cell-steps in total over 0 steps, first at step -1
+gate196Amr leiaSemiLagrangeLevelSetFoam.csv: rows 3, common columns 12, columns in one file only [], largest relative difference 0.000e+00
+gate196Amr state new: COMPLETED steps=1459 age=2812 nprocs=8; old: COMPLETED steps=1459 age=1762 nprocs=8
+slCorrector: safety cap (stencil mid-range +- 10 ranges): 0 cells this step, 0 cell-steps in total over 0 steps, first at step -1
+cubicLatticeWallTensor: wall-normal Courant number toward the wall, largest so far 0.148084562483 (inflow is positive), cell-steps above 1/2: 0
+gate196TwoPhase leiaSemiLagrangianLevelSetTwoPhaseFoam.csv: rows 43, common columns 78, columns in one file only ['pLaplacePureCells'], largest relative difference 0.000e+00
+gate196TwoPhase state new: COMPLETED steps=43 age=1737 nprocs=8; old: COMPLETED steps=43 age=1711 nprocs=8
+slCorrector: safety cap (stencil mid-range +- 10 ranges): 0 cells this step, 0 cell-steps in total over 0 steps, first at step -1
+cubicLatticeWallTensor: wall-normal Courant number toward the wall, largest so far 6.3864837e-12 (inflow is positive), cell-steps above 1/2: 0
+gate196AmrB (the rebuilt library) against the old binaries: rows 3, common columns 12, columns in one file only [], largest relative difference 0.000e+00  | COMPLETED steps=1459 age=5 nprocs=8

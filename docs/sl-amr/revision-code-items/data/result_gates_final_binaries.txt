@@ -1,0 +1,4 @@
+library: 1 strings quadraticFitAverageRows; 2026-12-30T10:15:09
+gate196KinC against the stored rfWall N = 32: rows 4, common columns 12, columns in one file only [], largest relative difference 0.000e+00  | COMPLETED steps=1031 age=6 nprocs=8
+gate196TwoPhaseC against the old binaries: rows 43, common columns 78, columns in one file only ['pLaplacePureCells'], largest relative difference 0.000e+00  | COMPLETED steps=43 age=6 nprocs=8
+gate196AmrC against the old binaries: rows 3, common columns 12, columns in one file only [], largest relative difference 0.000e+00  | COMPLETED steps=1459 age=6 nprocs=8

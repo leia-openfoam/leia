@@ -1,0 +1,26 @@
+adjoint0: row sums 0.9799 to 1.0088
+transpose0: row sums 0.0007 to 2.3681
+same0: row sums 1.0000 to 1.0000
+N 44, support cells 6824 (octant 853), band 24360, sign of kappa 1.0, area 1.0179
+  fit0/adjoint0                sector 000: growth 1/s [9. 9. 6. 6.]  frequency rad/s [3702. 3702.    0.    0.]  above 100: 0 of 853; largest frequency 9410
+      l = 2: Lamb 762.5 rad/s; nearest modes [752. 752.], growth or damping [7.52e-06 7.52e-06] 1/s
+      l = 4: Lamb 2287.3 rad/s; nearest modes [2181.6 2180.9], growth or damping [0. 0.] 1/s
+  fit0/transpose0              sector 000: growth 1/s [302. 302. 302. 302.]  frequency rad/s [10771. 10771. 10771. 10771.]  above 100: 8 of 853; largest frequency 11687
+      l = 2: Lamb 762.5 rad/s; nearest modes [765.9 765.9], growth or damping [0. 0.] 1/s
+      l = 4: Lamb 2287.3 rad/s; nearest modes [2286.9 2286.9], growth or damping [0. 0.] 1/s
+  fit0/same0                   sector 000: growth 1/s [16. 16.  6.  6.]  frequency rad/s [3703. 3703.    0.    0.]  above 100: 0 of 853; largest frequency 9411
+      l = 2: Lamb 762.5 rad/s; nearest modes [752.6 752.6], growth or damping [0. 0.] 1/s
+      l = 4: Lamb 2287.3 rad/s; nearest modes [2181.9 2181.1], growth or damping [0. 0.] 1/s
+  fit0/adjoint0                sector 100: growth 1/s [27. 27. 20. 20.]  frequency rad/s [8324. 8324. 8268. 8268.]  above 100: 0 of 853; largest frequency 9427
+  fit0/transpose0              sector 100: growth 1/s [230. 230. 226. 226.]  frequency rad/s [10686. 10686. 10853. 10853.]  above 100: 18 of 853; largest frequency 11687
+  fit0/same0                   sector 100: growth 1/s [35. 35. 26. 26.]  frequency rad/s [8325. 8325. 8266. 8266.]  above 100: 0 of 853; largest frequency 9428
+  fit0/adjoint0                sector 110: growth 1/s [11. 11.  9.  9.]  frequency rad/s [2164. 2164.    5.    5.]  above 100: 0 of 853; largest frequency 9429
+  fit0/transpose0              sector 110: growth 1/s [256. 256. 218. 218.]  frequency rad/s [10387. 10387. 11015. 11015.]  above 100: 14 of 853; largest frequency 11679
+  fit0/same0                   sector 110: growth 1/s [12. 12.  9.  9.]  frequency rad/s [2165. 2165.    5.    5.]  above 100: 0 of 853; largest frequency 9430
+  fit0/adjoint0                sector 111: growth 1/s [37. 37. 23. 23.]  frequency rad/s [8311. 8311. 4563. 4563.]  above 100: 0 of 853; largest frequency 9429
+  fit0/transpose0              sector 111: growth 1/s [239. 239. 199. 199.]  frequency rad/s [11057. 11057. 11348. 11348.]  above 100: 14 of 853; largest frequency 11656
+  fit0/same0                   sector 111: growth 1/s [45. 45. 31. 31.]  frequency rad/s [8312. 8312. 8257. 8257.]  above 100: 0 of 853; largest frequency 9431
+variant                       largest growth 1/s
+fit0/adjoint0                       37
+fit0/transpose0                    302
+fit0/same0                          45
