@@ -130,6 +130,17 @@ protected:
     //- Counters of the last step.
     label nOutside_, nInflowPoints_, nAdvectedPoints_, nKeptPoints_;
 
+    //- The wall-normal Courant number of the wall cells toward their wall,
+    //  u . n dt / h with n into the domain (positive where the flow enters):
+    //  the largest value so far on this rank, and the cell-steps above 1/2,
+    //  where the departure point of the cell centre lies outside the nodes of
+    //  the interpolant. The class is for values of at most 1/2; the log line
+    //  of advanceBoundary shows that the bound holds (2026-12-30, STATUS 11.50).
+    //  An object lives until the next change of the mesh, so on a dynamic mesh
+    //  the two numbers start again after each change.
+    scalar wallCoMax_;
+    label nWallCoAboveHalf_;
+
     //- Classify the walls and build the tensor maps. Called once.
     void buildWall();
 

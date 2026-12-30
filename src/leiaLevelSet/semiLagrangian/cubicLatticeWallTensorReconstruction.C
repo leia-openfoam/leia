@@ -513,7 +513,8 @@ Foam::cubicLatticeWallTensorReconstruction::cubicLatticeWallTensorReconstruction
     side_(), tensor_(), h_(), wallFace_(), tRaw_(), tKind_(), tVal_(),
     state_(), stateH_(nullptr), stState_(), stPsi_(), stC_(),
     wallBuilt_(false), wallReported_(false),
-    nOutside_(0), nInflowPoints_(0), nAdvectedPoints_(0), nKeptPoints_(0)
+    nOutside_(0), nInflowPoints_(0), nAdvectedPoints_(0), nKeptPoints_(0),
+    wallCoMax_(0), nWallCoAboveHalf_(0)
 {}
 
 
@@ -642,6 +643,21 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
         return xi;
     };
 
+    // The wall-normal Courant number toward the wall of every wall cell (counted
+    // on this rank; reduced with the report below).
+    forAll(tensor_, c)
+    {
+        if (!tensor_[c]) { continue; }
+        for (label a = 0; a < 3; ++a)
+        {
+            if (side_[c][a] == 0) { continue; }
+            // side = +1: the wall is on the positive side; the flow enters with u_a < 0
+            const scalar co = -side_[c][a]*uNew[c][a]*dt/h_[c];
+            wallCoMax_ = Foam::max(wallCoMax_, co);
+            if (co > 0.5 + 1e-9) { ++nWallCoAboveHalf_; }
+        }
+    }
+
     nInflowPoints_ = nAdvectedPoints_ = nKeptPoints_ = 0;
     // new values per cell and kind; NaN marks "from boundary data, later"
     const scalar unset = -GREAT;
@@ -762,6 +778,13 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
             << ", from boundary data " << i;
         if (kp > 0) { Info<< ", kept (no datum) " << kp; }
         Info<< endl;
+        scalar coMax = wallCoMax_;
+        label nCo = nWallCoAboveHalf_;
+        reduce(coMax, maxOp<scalar>());
+        reduce(nCo, sumOp<label>());
+        Info<< "cubicLatticeWallTensor: wall-normal Courant number toward the wall,"
+            << " largest so far " << coMax << " (inflow is positive), cell-steps"
+            << " above 1/2: " << nCo << endl;
         wallReported_ = true;
     }
 }
