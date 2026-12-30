@@ -2136,6 +2136,18 @@ meshes resolve only partly at $T/2$. In a reversed flow, every material point re
 \citet{BotheMaric2026} show this for geometric Volume-of-Fluid methods and prevent the retracing with a returning motion of the frame. The error at $T$ therefore contains only the part
 of the error that the reversal does not cancel, and we report both instants.
 
+% Thin sheets (supervisor, 2026-12-30). Studies rfWall, rfWallN128, rfWallN256 (E_GEOM_ALPHA_REL at T, STATUS 11.49 items 162, 179);
+% plicRDF: Table 6 of BotheMaric2026 divided by 4 pi R^3 / 3, R = 0.15.
+The transport is exact for a quadratic interface in rigid motion, because the fit reproduces a
+quadratic $\ls$. In a flow that is nonlinear in $\x$, the transported $\ls$ is no longer
+quadratic, each interpolation removes a part of its higher-order content, and this loss
+accumulates where the liquid forms a sheet that is a few cells thick. For the deformation flow
+with the returning motion of the frame of \citet{BotheMaric2026}, which prevents the cancellation
+of errors on the return path, $\Eg(T)$ is $2.55$, $1.95$, $1.38$ and $0.99$ for
+$N \in (32, 64, 128, 256)$, an observed order of approximately $0.5$, whereas the errors that
+\citet[table 6]{BotheMaric2026} report for the geometric Volume-of-Fluid method plicRDF,
+normalized by the initial volume, are $0.74$, $0.38$, $0.14$ and $0.016$.
+
 \Cref{tab:kinematic-cfl} shows how the two errors depend on the time step. Between $\Co = 0.3$ and $\Co = 0.9$, the shape error at $T/2$ changes by at most $17\,\%$ in the shear flow and by at most $8\,\%$ in the deformation flow, and the observed orders change by
 at most $0.11$. The shape error at $T$ grows by factors of $2.3$ to $4.7$ in the shear flow and of $2.0$ to $2.5$ in the deformation flow, and the volume error of the deformation flow at $T$ and $N = 128$ grows from $1.9\,\%$ to $3.7\,\%$. The part of the error that the
 reversal does not cancel therefore grows with the time step. A small error at $T$ that was obtained with a small time step does not show how accurately the interface is transported to its largest deformation, and errors of reversed flows are comparable only at equal Courant numbers.
@@ -2752,7 +2764,7 @@ The bound along a mesh axis is a proof, but the statements for other directions,
 The unit-cube operator and the wall treatment require cubic cells, and the guard of the band is a measured value. Coarsening raises the error at the end of a reversed deformation flow. Where the flow
 enters without a prescribed value of $\ls$, the interface must start several cells away from that boundary, and the curvature of a wall cell uses the least-squares fit, which is not
 exact there. In future work, we develop a coarsening that keeps the fine-scale information of the level-set function under strain, evaluate the curvature of the wall cells with the tensor
-interpolant, and formulate the wall treatment for general unstructured cells and for a prescribed contact angle.
+interpolant, and formulate the wall treatment for general unstructured cells and for a prescribed contact angle. In future work, we also address thin liquid sheets by reducing the number of interpolations along a path, which lowered the shape error at $N = 128$ to $0.28$ of the present value in a prototype with departure points carried over at most four cells.
 
 \section*{Acknowledgements}
 Calculations for this research were conducted on the Lichtenberg high performance computer
