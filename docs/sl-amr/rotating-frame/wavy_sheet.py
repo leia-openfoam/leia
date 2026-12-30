@@ -33,21 +33,22 @@ def run(m, rho, eps, travel, direction, fit):
     sel = np.abs(zs) <= aa + 2; d = diffs(F)[sel]; q = (np.arange(6) + .5)/6 - .5; P = np.stack([np.repeat(q, 6), np.zeros(36), np.tile(q, 6)], 1)
     ph = F[sel][:, None] + (d@CQ.T)@BQ(P).T; pe = ex(X[sel][:, None] + P[None, :, 0], Z[sel][:, None] + P[None, :, 2], s)
     return delta, ((ph < 0) != (pe < 0)).sum()/(pe < 0).sum(), ((ph < 0).sum() - (pe < 0).sum())/(pe < 0).sum(), K
-MS = (0.5, 1, 2, 4, 8, 16); DIRS = {"along the sheet (1 0.5 0)": (1, .5, 0), "oblique (1 0.5 0.25)": (1, .5, .25)}
-def ladder(rho, eps, travel, direction, fit):
-    r = [run(m, rho, eps, travel, direction, fit) for m in MS]; o = lambda j: ["     "] + [f"{np.log(max(a[j], 1e-300)/max(b[j], 1e-300))/np.log(2):5.2f}" for a, b in zip(r, r[1:])]
-    print(f"  {fit:9s} delta/m " + " ".join(f"{x[0]/m:9.2e}" for x, m in zip(r, MS)) + " | order " + " ".join(o(0)))            # delta in cells doubles its unit with m: order from delta/m needs +0
-    print(f"  {'':9s} E       " + " ".join(f"{x[1]:9.2e}" for x in r) + " | order " + " ".join(o(1)))
-    print(f"  {'':9s} dV      " + " ".join(f"{x[2]:+9.2e}" for x in r) + f" | steps {' '.join(str(x[3]) for x in r)}")
-    return r
-print("half thickness m (cells)   " + " ".join(f"{m:9.1f}" for m in MS))
-for name, d in DIRS.items():
-    print(f"CONTROL eps = 0 (the sheet between two planes), {name}, rho 8, travel 2 wave lengths")
-    for fit in ("quadratic", "linear"): ladder(8, 0., 2, d, fit)
-for rho in (8, 16):
+if __name__ == "__main__":
+    MS = (0.5, 1, 2, 4, 8, 16); DIRS = {"along the sheet (1 0.5 0)": (1, .5, 0), "oblique (1 0.5 0.25)": (1, .5, .25)}
+    def ladder(rho, eps, travel, direction, fit):
+        r = [run(m, rho, eps, travel, direction, fit) for m in MS]; o = lambda j: ["     "] + [f"{np.log(max(a[j], 1e-300)/max(b[j], 1e-300))/np.log(2):5.2f}" for a, b in zip(r, r[1:])]
+        print(f"  {fit:9s} delta/m " + " ".join(f"{x[0]/m:9.2e}" for x, m in zip(r, MS)) + " | order " + " ".join(o(0)))            # delta in cells doubles its unit with m: order from delta/m needs +0
+        print(f"  {'':9s} E       " + " ".join(f"{x[1]:9.2e}" for x in r) + " | order " + " ".join(o(1)))
+        print(f"  {'':9s} dV      " + " ".join(f"{x[2]:+9.2e}" for x in r) + f" | steps {' '.join(str(x[3]) for x in r)}")
+        return r
+    print("half thickness m (cells)   " + " ".join(f"{m:9.1f}" for m in MS))
     for name, d in DIRS.items():
-        print(f"eps = 0.3, rho = lam/m = {rho}, travel 2 wave lengths, {name}")
-        for fit in ("quadratic", "linear"): ladder(rho, .3, 2, d, fit)
-print("eps = 0.3, rho 8, along the sheet, m = 2 and 4: E over the travelled distance in wave lengths (0.5, 1, 2, 4, 8)")
-for fit in ("quadratic", "linear"):
-    for m in (2, 4): print(f"  {fit:9s} m = {m}: " + " ".join(f"{run(m, 8, .3, t, (1, .5, 0), fit)[1]:9.2e}" for t in (.5, 1, 2, 4, 8)))
+        print(f"CONTROL eps = 0 (the sheet between two planes), {name}, rho 8, travel 2 wave lengths")
+        for fit in ("quadratic", "linear"): ladder(8, 0., 2, d, fit)
+    for rho in (8, 16):
+        for name, d in DIRS.items():
+            print(f"eps = 0.3, rho = lam/m = {rho}, travel 2 wave lengths, {name}")
+            for fit in ("quadratic", "linear"): ladder(rho, .3, 2, d, fit)
+    print("eps = 0.3, rho 8, along the sheet, m = 2 and 4: E over the travelled distance in wave lengths (0.5, 1, 2, 4, 8)")
+    for fit in ("quadratic", "linear"):
+        for m in (2, 4): print(f"  {fit:9s} m = {m}: " + " ".join(f"{run(m, 8, .3, t, (1, .5, 0), fit)[1]:9.2e}" for t in (.5, 1, 2, 4, 8)))

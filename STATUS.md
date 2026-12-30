@@ -17768,6 +17768,22 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - **A candidate that follows (G5, PRE-REGISTERED here, prototype first):** a bounded far field of the INITIAL level-set function. The transported quadratic grows as (s/a)^2 outside a sheet of half thickness a, and its variation along the sheet is what the step does not resolve. A profile that equals the quadratic up to a value c and goes smoothly to a constant beyond it has a far field that the transport keeps exactly (a constant), and the quadratic stays where the fit reads it. In `wavy_sheet.py`: psi = g(z^2/a(x)^2 - 1) with g(q) = q for q <= c and c + c tanh((q - c)/c) above, c = 1, 2, 4, 8; the zero set and the read-out do not change. For the sphere the value c corresponds to the initial distance c R/2 from the interface (c = 2: one radius).
      PREDICTION (HYPOTHESIS): with c = 2 the error E after 2 wave lengths is at most 0.6 of the unbounded profile at m = 1, 2, 4 (rho 8, along the sheet). FALSIFIED at 0.9 or more: the far values are not what the step loses, and the wide-box result has another cause. A control: eps = 0 with the cap is no longer exact for an oblique shift (the cap is not a quadratic); its error is reported.
 
+200. **G5 of item 199, a bounded far field of the initial level set: FALSIFIED as a remedy** (MEASURED 2026-12-30, laptop, numpy, 29 s; `docs/sl-amr/rotating-frame/wavy_sheet_cap.py`, `data/wavy_sheet_cap.txt`). E after 2 wave lengths, eps = 0.3, rho 8; the profile is the quadratic up to the value c and a constant 2c beyond.
+
+     | half thickness m (cells) | 0.5 | 1 | 2 | 4 | 8 |
+     |---|---|---|---|---|---|
+     | along the sheet, no cap | 1.069 | 0.703 | 0.382 | 0.091 | 0.021 |
+     | along the sheet, c = 2 | 0.514 | 0.273 | 0.247 | 0.082 | 0.030 |
+     | along the sheet, c = 1 | 0.528 | 0.205 | 0.123 | 0.104 | 0.025 |
+     | oblique, no cap | 1.042 | 0.642 | 0.365 | 0.096 | 0.023 |
+     | oblique, c = 2 | 1.000 | 0.804 | 0.247 | 0.081 | 0.030 |
+     | sheet between two planes (eps = 0), oblique, no cap | 0 | 0 | 0 | 0 | 0 |
+     | sheet between two planes, oblique, c = 2 | 1.00 | 0.75 | 0.12 | 0.042 | 0.010 |
+
+   - PREDICTION (at most 0.6 of the unbounded profile at m = 1, 2, 4 with c = 2, along the sheet): 0.39, 0.65, 0.90. It holds at m = 1, misses at m = 2 and is at the falsification limit at m = 4.
+   - AGAINST, and decisive: with a shift across the sheet the cap is worse at m <= 1 (0.80 for 0.64; the sheet of one cell is lost completely), the sheet loses 10 to 30 % of its liquid, and the sheet between two planes, which the method transports exactly, has an error of 0.75 at m = 1 and 0.12 at m = 2 with the cap. The cap moves a non-quadratic transition to within about one half thickness of the interface.
+   - VERDICT: not pursued. The far values matter along the sheet (the cap removes up to 0.7 of the error there), but a bounded far field costs the exactness of the quadratic across the sheet, which is the larger loss.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
