@@ -17798,6 +17798,11 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - The order of the arm `none` in the wide box between N = 32 and 64: 0.70 at T/2 and 0.74 at T.
    - G1 of item 197 is closed: no pass. G4 is closed with it.
 
+202. **Item 188, the control of the dynamic mesh in the turning frame (`amrTurnedF128`): MEASURED** (2026-12-30, FE host, tree of commit 65d10cb8, 16 ranks, COMPLETED, 4072 steps).
+   - **A1 HOLDS:** the shape error over V0 is 0.994 at T/2 and 1.427 at T; the uniform mesh N = 128 has 0.934 and 1.380 (`rfWallN128`): ratios 1.06 and 1.03. The volume at T is +0.407 for +0.374. The adapted mesh stands for the uniform mesh in this flow.
+   - **COST:** 17169 s wall clock (76 CPUh) for 3977 s of the uniform mesh (17.7 CPUh): 4.3 times, with at most 1.42e6 cells for 2.10e6. The mesh changes in nearly every step, and the band of the stretched sheet fills two thirds of the box at the largest deformation. In this flow the dynamic mesh saves no cells worth its overhead; the adapted runs with the finest cells 1/256 and 1/512 stay cancelled (item 198).
+   - `veTurnedN128` (the arm with the extension, unit box) has 0.477 at T/2 (0.51 of the run without it); it runs to T.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
