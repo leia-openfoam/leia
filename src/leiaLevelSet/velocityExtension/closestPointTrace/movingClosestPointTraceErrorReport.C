@@ -42,6 +42,18 @@ namespace Foam
     );
 }
 
+// * * * * * * * * * * * * * Static Member Functions * * * * * * * * * * * * //
+
+Foam::dictionary Foam::movingClosestPointTraceErrorReport::referenceDict
+(
+    const dictionary& dict
+)
+{
+    dictionary d(dict.subOrEmptyDict("errorReference"));
+    if (!d.found("markers")) { d.add("markers", label(800000)); }
+    return d;
+}
+
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::movingClosestPointTraceErrorReport::movingClosestPointTraceErrorReport
@@ -50,7 +62,7 @@ Foam::movingClosestPointTraceErrorReport::movingClosestPointTraceErrorReport
 )
 :
     movingClosestPointTraceJumpReport(mesh),
-    exact_(mesh, velExtDict_.subOrEmptyDict("errorReference")),
+    exact_(mesh, referenceDict(velExtDict_)),
     interval_(velExtDict_.getOrDefault<label>("errorInterval", 50))
 {}
 
@@ -150,7 +162,7 @@ void Foam::movingClosestPointTraceErrorReport::extendTrace
     scalarField count(nL, Zero), sum(5*nL, Zero), sumSq(5*nL, Zero);
     const vectorField& uR = Uold.primitiveField();
     const vectorField& uC = tUold().primitiveField();
-    const scalar delta = 1e-3*h;
+    const scalar delta = 0.25*h;
     forAll(C, c)
     {
         if (mag(layer[c]) > K) { continue; }

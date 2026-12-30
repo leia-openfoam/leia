@@ -58,11 +58,16 @@ Description
          an extended flux would give;
       G  the least-squares cell gradient of the foot integrator
          taylorCellGradient for the field u_e of the cell centres against the
-         gradient of u_e from central differences over 2e-3 h (the operator
-         of the code that differentiates the extended velocity).
+         gradient of u_e from central differences over h/2 (the operator of
+         the code that differentiates the extended velocity). The closest
+         point of the markers has an error of the marker spacing squared
+         times the curvature, about 1e-6 for the 800000 markers of this
+         class; a difference over less than about 0.1 h would divide this
+         error by its own size.
 
     Dictionary: that of movingClosestPointTraceJumpReport, and
-        errorInterval  50;
+        errorInterval   50;
+        errorReference  { markers 800000; }
 
 SourceFiles
     movingClosestPointTraceErrorReport.C
@@ -88,6 +93,10 @@ class movingClosestPointTraceErrorReport
     exactFlowInterfaceMarkersLocator exact_;
 
     label interval_;
+
+    //- The dictionary of the markers: `errorReference`, with 800000 markers
+    //  unless it names a count
+    static dictionary referenceDict(const dictionary& dict);
 
 public:
 
