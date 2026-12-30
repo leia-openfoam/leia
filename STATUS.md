@@ -17910,6 +17910,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - The foot point locator adds about 10 % to the run with the extension (translation test of section 11.52: 147 s against 132 s at N = 64, 20 s without the extension).
    - CANDIDATE for the cost of the extension (HYPOTHESIS, not tested): the foot point of a cell in the new step starts from its foot point of the last step, moved with the interface velocity; the Newton iteration with the Hessian then needs 1 to 2 steps (3 to 5 from the end of a gradient line, item 210), and the line search runs only for cells that enter the band. Sent to the sub-agent as the step after the four advection tests, with a timer of the locator in the log.
 
+213. **RESULT: the droplet at rest over 1 s with the pressure tolerances 1e-13 and 1e-11** (MEASURED 2026-12-31, FE host, tree `leia-kz11`, 16 ranks on cores 0 to 15, `tolStat60P1e4Long` and `tolStat60P100Long`, both COMPLETED, 21385 steps, 4023 s and 3986 s; pre-registered in section 11.51 item 12; read-out `tmp/kz13/long_read.py` on the FE host; the copies of the two runs on Lichtenberg are not read, the login is closed).
+
+   | window | largest velocity, 1e-13 | L2 velocity, 1e-13 | largest velocity, 1e-11 | L2 velocity, 1e-11 |
+   |---|---|---|---|---|
+   | 20 to 100 ms | 8.2e-14 | 1.48e-14 | 6.86e-13 | 5.83e-14 |
+   | 100 to 200 ms | 1.05e-13 | 1.66e-14 | 7.42e-13 | 6.57e-14 |
+   | 200 to 300 ms | 1.25e-13 | 1.92e-14 | 7.47e-13 | 7.03e-14 |
+   | 400 to 500 ms | 1.86e-13 | 2.29e-14 | 7.50e-13 | 7.81e-14 |
+   | 600 to 700 ms | 1.71e-13 | 1.72e-14 | 7.50e-13 | 8.18e-14 |
+   | 800 to 900 ms | 1.67e-13 | 1.71e-14 | 7.62e-13 | 8.71e-14 |
+   | 900 to 1000 ms | 1.80e-13 | 1.83e-14 | 7.72e-13 | 9.16e-14 |
+
+   - **G1 HOLDS:** with 1e-13 the mean of the largest velocity over 900 to 1000 ms is 1.8e-13 m/s (limit 1e-12; a doubling in 100 ms would have given 3e-11). The rise of the first 400 ms stops: the means of the last five windows lie between 1.67e-13 and 1.86e-13 m/s. The L2 velocity stays between 1.5e-14 and 2.3e-14 m/s.
+   - **G2 HOLDS:** with 1e-11 the mean of the largest velocity over 900 to 1000 ms is 1.04 times its mean over 100 to 200 ms (limit 1.5). The L2 velocity rises slowly and almost linearly, from 6.6e-14 to 9.2e-14 m/s.
+   - CONTROL (the first 200 ms against the runs of Lichtenberg): not bit-equal, as expected between two machines. At 1e-13 the L2 velocity over 100 to 200 ms is 1.66e-14 m/s here and 4.3e-15 m/s on Lichtenberg; the largest velocity is 1.05e-13 and 9.0e-14 m/s. At the floor the level is round-off and depends on the machine by a factor of up to 4 in the L2 norm. At 1e-11: 6.57e-14 here and 6.32e-14 there (4 %).
+   - Figure for the supervisor: `studies/rest_velocity_tolerance_1s.png` of the main clone (not in git).
+   - Pre-print version 18 adds one sentence to the paragraph "Pressure tolerance" (to 1 s the largest velocity does not rise after 0.4 s and stays below 2e-13 m/s in every window of 0.1 s).
+   - FOR THE DECISION on the default: the three checks at rest are done (proportionality, floor, 1 s). Open: the 2D method gate and the regeneration of every coupled table with 1e-13.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
