@@ -102,6 +102,12 @@ struct slBoundTally
     //- Non-finite reconstructions reset to the stencil mid this step.
     label nNonFinite = 0;
 
+    //- Cells whose value the SAFETY CAP changed this step (stencil mid-range
+    //  +- 10 ranges, the interval of a cell that no bound acts on). The rule
+    //  "No free parameters", item 3, allows such a cap only with a counter in
+    //  the log that shows that it does not bind (2026-12-30, STATUS 11.50).
+    label nCapped = 0;
+
     explicit slBoundTally(const label nCells)
     :
         fired(nCells, false),
@@ -118,6 +124,7 @@ struct slBoundTally
         delta = Zero;
         slack = Zero;
         nNonFinite = 0;
+        nCapped = 0;
     }
 };
 
@@ -153,6 +160,12 @@ protected:
     //  bound a large value FALSIFIES the guard: the old field is not Lipschitz
     //  over those stencils, so the bound has no meaning there.
     mutable label nInadmissibleTotal_ = 0;
+
+    //- The safety cap: cell-steps changed in total, steps with a change, the
+    //  first such step (-1: never). Counted for every bound, also `none`.
+    mutable label nCapTotal_ = 0;
+    mutable label nCapSteps_ = 0;
+    mutable label firstCapIndex_ = -1;
 
     //- Cells that have EVER been bounded, written as slClipFiredEver. The per-step
     //  field alone cannot find a firing that happened between two write times, and

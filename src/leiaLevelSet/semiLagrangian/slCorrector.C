@@ -120,6 +120,12 @@ Foam::scalar Foam::slCorrector::robustEvaluate
 
     const scalar vb = Foam::min(Foam::max(v, r.lo), r.hi);
 
+    if (!r.enforced && vb != v)
+    {
+        // The interval was the safety cap and it changed the value.
+        ++tally.nCapped;
+    }
+
     if (r.enforced)
     {
         // A bound is a BOUND, not a strength: it changes the value ONLY when the
@@ -249,6 +255,30 @@ void Foam::slCorrector::reportClipActivity
     const slBoundTally& tally
 ) const
 {
+    // The safety cap is counted for every bound, also for `none`, in every
+    // step and on every rank (one reduction, before any return). The log line
+    // comes at the write times.
+    {
+        label nCapped = tally.nCapped;
+        reduce(nCapped, sumOp<label>());
+        nCapTotal_ += nCapped;
+        if (nCapped > 0)
+        {
+            ++nCapSteps_;
+            if (firstCapIndex_ < 0)
+            {
+                firstCapIndex_ = mesh_.time().timeIndex();
+            }
+        }
+        if (mesh_.time().writeTime())
+        {
+            Info<< "slCorrector: safety cap (stencil mid-range +- 10 ranges): "
+                << nCapped << " cells this step, " << nCapTotal_
+                << " cell-steps in total over " << nCapSteps_
+                << " steps, first at step " << firstCapIndex_ << endl;
+        }
+    }
+
     if (bound_->inert())
     {
         return;
