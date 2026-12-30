@@ -4,7 +4,7 @@ study_name: fpShearControlN128
 case: 3Dshear
 mesh: hex
 mode: parallel
-np: 16
+np: 8
 solver: leiaSemiLagrangeLevelSetFoam
 theme: sl-amr
 solve_runtime: 600

@@ -33,9 +33,14 @@ def write(name, base, what, ve, locator, inner, inner2, band, cells, np):
 for tag, base in (("Translation", "qvTranslationExactNp4"), ("Rotation", "qvRotationN72"), ("Shear", "qvShear"),
                   ("Deformation", "qvDeformation")):
     for suffix, cells, np in (("", ("32", "64"), 8), ("N128", ("128",), 16)):
+        # the controls at N = 128 on 8 ranks: only two sets of 16 cores of one NUMA node were free in the night of 2026-12-31
         write("fp%sControl%s" % (tag, suffix), base, tag + ": C0 and C1.", ["none", "movingClosestPointTrace"], STIFF,
-              "none", "none", "6", cells, np)
+              "none", "none", "6", cells, 8)
         write("fp%sFoot%s" % (tag, suffix), base, tag + ": the foot point locator.", ["movingClosestPointTrace"],
               "footPointNewton", "interfaceBandFilled", STIFF, "1000", cells, np)
 write("fpDeformationFootNp4", "qvDeformation", "Deformation: the foot point locator on 4 ranks.",
       ["movingClosestPointTrace"], "footPointNewton", "interfaceBandFilled", STIFF, "1000", ("32",), 4)
+# the gate of the template change of 2026-12-31: C0 at N = 32, run in the tree before and in the tree after the change
+for tag, base in (("Translation", "qvTranslationExactNp4"), ("Rotation", "qvRotationN72"), ("Shear", "qvShear")):
+    write("fpGate" + tag, base, tag + ": C0 at N = 32, the gate of the template change.", ["none"], STIFF, "none", "none",
+          "6", ("32",), 8)

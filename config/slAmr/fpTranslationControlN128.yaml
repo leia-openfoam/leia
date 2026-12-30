@@ -4,7 +4,7 @@ study_name: fpTranslationControlN128
 case: 3Dtranslation
 mesh: hex
 mode: parallel
-np: 16
+np: 8
 solver: leiaSemiLagrangeLevelSetFoam
 theme: sl-amr
 solve_runtime: 600
