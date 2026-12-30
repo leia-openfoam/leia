@@ -17754,6 +17754,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      G4 (only after a pass of G1): G2 or G3 with the extension.
    - STOP AND REPORT: when G2 is falsified (order below 0.8), when a gate needs a new default or a change of a table of the pre-print, or when the budget of 4000 CPUh is used.
 
+198. **G2 of item 197, changed before its large runs: the order on uniform meshes up to N = 512 with the prototype of the step: PRE-REGISTERED** (2026-12-30).
+   - WHY THE CHANGE (MEASURED on the smoke run `amrTurnedF128`, FE host, 16 ranks, still running): at t = 1.05 the run has used 4634 s and has 1.35e6 cells (the uniform mesh N = 128 has 2.1e6 cells and takes 3816 s for the whole run). The mesh changes in nearly every step, and the stretched sheet with its band fills a large part of the box. The run is 3.5 times slower than the uniform run with 0.65 of its cells. With this cost the adapted run with the finest cell 1/512 needs about 3000 CPUh, and the one with 1/256 about 450 CPUh. The question of G2 (does the order rise with the resolution of the sheet) has a cheaper discriminator.
+   - THE DISCRIMINATOR: `docs/sl-amr/rotating-frame/carried_points.cpp` with K = 1, which is the present step with exact departure points (the prototype of items 164, 169; 1.282 V0 at N = 128 against 1.380 of the solver; the solver and the prototype of item 157 agree within 0.3 % at N = 256). Uniform meshes N = 256, 384, 512, the deformation flow in the turning frame, steps = 18 N, OpenMP on one node of Lichtenberg for each (clone `leia-def1`, commit b0cd6039). Estimate: 40, 180 and 570 CPUh.
+   - CONTROL: N = 256 is within 10 % of the solver (0.986 V0 at T, 0.628 at T/2).
+   - R1' (HYPOTHESIS, from item 187): the order of the shape error at T/2 between N = 256 and 512 is 1.2 or more, and at T 0.9 or more (0.57 and 0.48 between N = 128 and 256 in the solver). FALSIFIED if the order at T/2 stays below 0.8: the resolution in the reach of this method on uniform or adapted meshes does not cure the error, and G3 is pointless.
+   - The adapted runs `amrTurnedF256` and `amrTurnedF512` of item 188 do NOT start. `amrTurnedF128` finishes as the control A1 of the adapted mesh against the uniform one.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
