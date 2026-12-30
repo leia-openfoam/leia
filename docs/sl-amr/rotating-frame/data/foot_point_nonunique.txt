@@ -1,0 +1,20 @@
+N = 32: 1816 cells inside the ellipsoid within 6 cells of the interface (smallest semi-axis 4.8 cells)
+  (a) |cp(p + delta) - cp(p)| / |delta|, exact closest points
+      |delta| = 0.001 cells: median ratio 0.99, 99 % below 1.98 (without the jumps); jumps: 0 cells = 0.00%, their mean difference 0.0 cells
+      |delta| = 0.01 cells: median ratio 0.99, 99 % below 1.87 (without the jumps); jumps: 0 cells = 0.00%, their mean difference 0.0 cells
+      |delta| = 0.1 cells: median ratio 1.00, 99 % below 1.84 (without the jumps); jumps: 0 cells = 0.00%, their mean difference 0.0 cells
+  (b) first-order iteration, wrong foot points (> 1e-3 cells), by the distance of the cell from the interface
+      2 to 3 cells:   360 cells, wrong with one start 0, with seven starts 0
+      3 to 4 cells:   216 cells, wrong with one start 24, with seven starts 0
+      4 to 5 cells:    48 cells, wrong with one start 16, with seven starts 0
+      5 to 6 cells:     0 cells, wrong with one start 0, with seven starts 0
+N = 64: 12400 cells inside the ellipsoid within 6 cells of the interface (smallest semi-axis 9.6 cells)
+  (a) |cp(p + delta) - cp(p)| / |delta|, exact closest points
+      |delta| = 0.001 cells: median ratio 0.98, 99 % below 2.22 (without the jumps); jumps: 0 cells = 0.00%, their mean difference 0.0 cells
+      |delta| = 0.01 cells: median ratio 0.98, 99 % below 2.21 (without the jumps); jumps: 0 cells = 0.00%, their mean difference 0.0 cells
+      |delta| = 0.1 cells: median ratio 0.98, 99 % below 2.23 (without the jumps); jumps: 0 cells = 0.00%, their mean difference 0.0 cells
+  (b) first-order iteration, wrong foot points (> 1e-3 cells), by the distance of the cell from the interface
+      2 to 3 cells:  2176 cells, wrong with one start 0, with seven starts 0
+      3 to 4 cells:  1864 cells, wrong with one start 0, with seven starts 0
+      4 to 5 cells:  1544 cells, wrong with one start 0, with seven starts 0
+      5 to 6 cells:  1264 cells, wrong with one start 8, with seven starts 0

@@ -1,0 +1,18 @@
+N = 32: 1816 cells inside within 6 cells, 32 of them near the middle surface
+   r = |grad psi(p)| / |grad psi(x)|: near (min, 10 %, median, 90 %, max) 0.64 0.64 0.66 0.71 0.71 | other cells 0.11 0.34 0.74 0.96 1.00
+      flag if below 0.3: finds 0 of 32 near cells, flags 120 of 1784 other cells
+      flag if below 0.5: finds 0 of 32 near cells, flags 416 of 1784 other cells
+      flag if below 0.7: finds 24 of 32 near cells, flags 800 of 1784 other cells
+   cos of the angle of the two gradients: near (min, 10 %, median, 90 %, max) 0.94 0.94 0.95 0.97 0.97 | other cells 0.69 0.79 0.99 1.00 1.00
+      flag if below 0.3: finds 0 of 32 near cells, flags 0 of 1784 other cells
+      flag if below 0.5: finds 0 of 32 near cells, flags 0 of 1784 other cells
+      flag if below 0.7: finds 0 of 32 near cells, flags 24 of 1784 other cells
+N = 64: 12400 cells inside within 6 cells, 544 of them near the middle surface
+   r = |grad psi(p)| / |grad psi(x)|: near (min, 10 %, median, 90 %, max) 0.53 0.58 0.72 0.81 0.86 | other cells 0.36 0.49 0.79 0.96 1.00
+      flag if below 0.3: finds 0 of 544 near cells, flags 0 of 11856 other cells
+      flag if below 0.5: finds 0 of 544 near cells, flags 1296 of 11856 other cells
+      flag if below 0.7: finds 216 of 544 near cells, flags 4320 of 11856 other cells
+   cos of the angle of the two gradients: near (min, 10 %, median, 90 %, max) 0.84 0.87 0.97 1.00 1.00 | other cells 0.68 0.93 1.00 1.00 1.00
+      flag if below 0.3: finds 0 of 544 near cells, flags 0 of 11856 other cells
+      flag if below 0.5: finds 0 of 544 near cells, flags 0 of 11856 other cells
+      flag if below 0.7: finds 0 of 544 near cells, flags 16 of 11856 other cells
