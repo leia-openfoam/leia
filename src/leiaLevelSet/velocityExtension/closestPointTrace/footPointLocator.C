@@ -60,6 +60,8 @@ Foam::footPointLocator::footPointLocator
             .getOrDefault("group", dict, false)
     ),
     inner_(tracePointLocator::New(mesh, nestedTraceLocatorDict(dict))),
+    foot_(),
+    secondsStart_(0), secondsFoot_(0),
     fit_
     (
         slReconstruction::New
@@ -256,17 +258,9 @@ void Foam::footPointLocator::reportMethod
 ) const
 {}
 
-// * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
-
-void Foam::footPointLocator::locate(const volScalarField& psi)
+void Foam::footPointLocator::prepare(const volScalarField& psi)
 {
-    // (FP0), difference 2: the start is the point of the locator inside
-    inner_->locate(psi);
-    inBand_ = inner_->inBand();
-    points_ = inner_->points();
-    normals_ = inner_->normals();
-
-    // -- the quadratics and the cell sizes, as gradientLineLocator::prepare
+    // the quadratics and the cell sizes, as gradientLineLocator::prepare
     const label nC = mesh_.nCells();
     fit_->update(psi);
     g_.setSize(nC); H_.setSize(nC); order_.setSize(nC);
@@ -299,47 +293,50 @@ void Foam::footPointLocator::locate(const volScalarField& psi)
     group_.publish(psi.primitiveField(), g_, H_, order_, size_);
     group_.publishSinks(labelList(nC, label(-1)), List<lineCellGroup::sink>());
     group_.start(labelList());
+}
 
-    // -- the foot point of every cell with a start
-    const vectorField& C = mesh_.cellCentres();
-    counts n;
-    labelList nResult(5, Zero);
-    scalar sumShift = 0, maxShift = 0;
-    label nStart = 0;
-    forAll(C, c)
+
+Foam::footPointLocator::result Foam::footPointLocator::footOf
+(
+    const label c,
+    const point& start,
+    point& foot,
+    vector& normal,
+    counts& n
+) const
+{
+    const point& p = mesh_.cellCentres()[c];
+    place s;
+    s.at = group_.me(); s.cell = c; s.x = p;
+    result r = STOPPED;
+    scalar startDistance = GREAT;
+    if (move(s, start) && surfacePoint(s, n))
     {
-        if (!inBand_[c]) { continue; }
-        ++nStart;
-        place s;
-        s.at = group_.me(); s.cell = c; s.x = C[c];
-        result r = STOPPED;
-        scalar startDistance = GREAT;
-        if (move(s, points_[c]) && surfacePoint(s, n))
-        {
-            startDistance = mag(s.x - C[c]);
-            r = footPoint(C[c], s, n);
-        }
-        // difference 8a: the distance guard
-        if (r <= STALLED && !nearer(C[c], s.x, startDistance)) { r = FARTHER; }
-        scalar f;
-        vector grad;
-        if (r <= STALLED && value(s, f, grad))
-        {
-            const scalar shift = mag(s.x - points_[c])/h_;
-            sumShift += shift;
-            maxShift = max(maxShift, shift);
-            points_[c] = s.x;
-            normals_[c] = grad/mag(grad);
-        }
-        else if (r <= STALLED)
-        {
-            r = STOPPED;
-        }
-        ++nResult[r];
+        startDistance = mag(s.x - p);
+        r = footPoint(p, s, n);
     }
+    // difference 8a: the distance guard
+    if (r <= STALLED && !nearer(p, s.x, startDistance)) { r = FARTHER; }
+    scalar f;
+    vector grad;
+    if (r <= STALLED)
+    {
+        if (value(s, f, grad)) { foot = s.x; normal = grad/mag(grad); }
+        else { r = STOPPED; }
+    }
+    return r;
+}
 
-    // collective: also the operation that has to follow the last read of
-    // the group
+
+void Foam::footPointLocator::finish
+(
+    counts n,
+    labelList nResult,
+    label nStart,
+    scalar sumShift,
+    scalar maxShift
+)
+{
     reduce(nStart, sumOp<label>());
     forAll(nResult, i) { reduce(nResult[i], sumOp<label>()); }
     reduce(n.foot, sumOp<label>());
@@ -353,10 +350,61 @@ void Foam::footPointLocator::locate(const volScalarField& psi)
     n_ = n;
     nResult_ = nResult;
     nBand_ = nStart;
-    nWithout_ = returnReduce(nC, sumOp<label>()) - nStart;
+    nWithout_ = returnReduce(mesh_.nCells(), sumOp<label>()) - nStart;
     const label nFoot = nResult[CONVERGED] + nResult[STALLED];
     meanShift_ = sumShift/max(nFoot, label(1));
     maxShift_ = maxShift;
+}
+
+// * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
+
+void Foam::footPointLocator::locate(const volScalarField& psi)
+{
+    const Time& runTime = mesh_.time();
+    scalar t0 = runTime.elapsedCpuTime();
+
+    // (FP0), difference 2: the start is the point of the locator inside
+    inner_->locate(psi);
+    inBand_ = inner_->inBand();
+    points_ = inner_->points();
+    normals_ = inner_->normals();
+    scalar dStart = runTime.elapsedCpuTime() - t0;
+
+    t0 = runTime.elapsedCpuTime();
+    prepare(psi);
+
+    // the foot point of every cell with a start
+    counts n;
+    labelList nResult(5, Zero);
+    scalar sumShift = 0, maxShift = 0;
+    label nStart = 0;
+    foot_.setSize(mesh_.nCells());
+    foot_ = false;
+    forAll(inBand_, c)
+    {
+        if (!inBand_[c]) { continue; }
+        ++nStart;
+        point foot;
+        vector normal;
+        const result r = footOf(c, points_[c], foot, normal, n);
+        if (r <= STALLED)
+        {
+            const scalar shift = mag(foot - points_[c])/h_;
+            sumShift += shift;
+            maxShift = max(maxShift, shift);
+            points_[c] = foot;
+            normals_[c] = normal;
+            foot_[c] = true;
+        }
+        ++nResult[r];
+    }
+    scalar dFoot = runTime.elapsedCpuTime() - t0;
+
+    finish(n, nResult, nStart, sumShift, maxShift);
+    reduce(dStart, sumOp<scalar>());
+    reduce(dFoot, sumOp<scalar>());
+    secondsStart_ += dStart;
+    secondsFoot_ += dFoot;
 }
 
 
@@ -375,7 +423,9 @@ void Foam::footPointLocator::report(Ostream& os) const
         << " refused";
     reportMethod(os, n_, nBand_);
     os  << "; shift from the start to the foot point: mean " << meanShift_
-        << " h, largest " << maxShift_ << " h";
+        << " h, largest " << maxShift_ << " h; CPU seconds of all ranks so"
+        << " far: start points " << secondsStart_ << ", foot points "
+        << secondsFoot_;
 }
 
 // ************************************************************************* //

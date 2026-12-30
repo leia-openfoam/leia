@@ -206,12 +206,47 @@ protected:
     //- The foot point of p from the surface point s. Here: (FP1) alone
     virtual result footPoint(const point& p, place& s, counts& n) const;
 
+    //- The quadratics and the cell sizes of psi, to the group. Collective
+    void prepare(const volScalarField& psi);
+
+    //- The foot point of the centre of the cell c of this rank from the
+    //  point `start`: the way to it, (SP2), footPoint() and the distance
+    //  guard. foot and normal are set if the result is CONVERGED or STALLED
+    result footOf
+    (
+        const label c,
+        const point& start,
+        point& foot,
+        vector& normal,
+        counts& n
+    ) const;
+
+    //- Store the sums of a search. Collective; it is also the collective
+    //  operation that has to follow the last read of the group
+    void finish
+    (
+        counts n,
+        labelList nResult,
+        label nStart,
+        scalar sumShift,
+        scalar maxShift
+    );
+
+    //- The locator of the start points
+    autoPtr<tracePointLocator> inner_;
+
+    //- Per cell: the point is a foot point of the last search
+    boolList foot_;
+
+    //- CPU seconds of all ranks since the start of the run: the search of
+    //  the start points, and the foot points
+    scalar secondsStart_, secondsFoot_;
+
     //- One line on the method of footPoint()
     virtual void reportMethod(Ostream& os, const counts& n, const label nCells) const;
 
 private:
 
-    autoPtr<tracePointLocator> inner_;
     autoPtr<slReconstruction> fit_;
 
     vectorField g_;

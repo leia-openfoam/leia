@@ -50,13 +50,14 @@ int main(int argc, char *argv[])
     argList::addOption("tolerance", "scalar", "limit of the mean distance, cells");
     argList::addOption("first", "label", "first layer of the check");
     argList::addOption("last", "label", "last layer of the check");
+    argList::addOption("shift", "scalar", "second search: the ellipsoid moved by this count of cells");
 
     #include "setRootCase.H"
     #include "createTime.H"
     #include "createMesh.H"
 
     const vector a(args.getOrDefault<vector>("axes", vector(0.3, 0.25, 0.2)));
-    const point m(args.getOrDefault<vector>("centre", vector(0.51, 0.52, 0.53)));
+    point m(args.getOrDefault<vector>("centre", vector(0.51, 0.52, 0.53)));
     const vector q(cmptDivide(vector::one, cmptMultiply(a, a)));
     const scalar s = cmptMin(a);
     auto psiAt = [&](const point& x)
@@ -77,6 +78,29 @@ int main(int argc, char *argv[])
         mesh, dimensionedScalar(dimLength, Zero),
         fixedValueFvPatchScalarField::typeName
     );
+    dictionary dict;
+    dict.add("type", args.getOrDefault<word>("locator", "gradientLineStiffExact"));
+    dict.add("layers", scalar(1000));
+    dict.add("bandLayers", label(1000));
+    dict.add("group", word("machine"));
+    dict.add("inner", args.getOrDefault<wordList>("inner", wordList(1, word("none"))));
+    autoPtr<tracePointLocator> loc = tracePointLocator::New(mesh, dict);
+    const scalar h = 1.0/gMax(mesh.deltaCoeffs().primitiveField());
+    const bool check = args.found("tolerance");
+    const scalar tol = args.getOrDefault<scalar>("tolerance", GREAT);
+    const label k1 = args.getOrDefault<label>("first", -2);
+    const label k2 = args.getOrDefault<label>("last", 12);
+    bool ok = true;
+    // a second search for the surface moved by `shift` cells (a locator
+    // with a warm start then starts from the points of the first search)
+    const label nPass = args.found("shift") ? 2 : 1;
+    for (label pass = 0; pass < nPass; ++pass)
+    {
+    if (pass)
+    {
+        m += args.get<scalar>("shift")*h*normalised(vector(1, 0.5, 0.25));
+        Info<< "SECOND SEARCH, the centre moved to " << m << nl;
+    }
     forAll(psi, c) { psi[c] = psiAt(mesh.C()[c]); }
     forAll(psi.boundaryFieldRef(), p)
     {
@@ -88,13 +112,6 @@ int main(int argc, char *argv[])
     }
     psi.correctBoundaryConditions();
 
-    dictionary dict;
-    dict.add("type", args.getOrDefault<word>("locator", "gradientLineStiffExact"));
-    dict.add("layers", scalar(1000));
-    dict.add("bandLayers", label(1000));
-    dict.add("group", word("machine"));
-    dict.add("inner", args.getOrDefault<wordList>("inner", wordList(1, word("none"))));
-    autoPtr<tracePointLocator> loc = tracePointLocator::New(mesh, dict);
     loc->locate(psi);
     Info<< loc->type() << ": " << loc->nBand() << " cells with a point, "
         << loc->nWithoutPoint() << " without; ";
@@ -102,7 +119,6 @@ int main(int argc, char *argv[])
     Info<< nl << endl;
 
     // -- the true closest point of every cell, by bisection
-    const scalar h = 1.0/gMax(mesh.deltaCoeffs().primitiveField());
     const label K = 12, nL = 2*K + 1;
     scalarField cells(nL, Zero), lost(nL, Zero), sum(nL, Zero), top(nL, Zero),
         nrm(nL, Zero);
@@ -146,11 +162,6 @@ int main(int argc, char *argv[])
     reduce(top, maxOp<scalarField>());
     reduce(nrm, sumOp<scalarField>());
 
-    const bool check = args.found("tolerance");
-    const scalar tol = args.getOrDefault<scalar>("tolerance", GREAT);
-    const label k1 = args.getOrDefault<label>("first", -2);
-    const label k2 = args.getOrDefault<label>("last", 12);
-    bool ok = true;
     Info<< "h = " << h << "; layer, cells, without a point, mean and largest"
         << " distance to the closest point (cells), mean |n - n_exact|" << nl;
     for (label b = 0; b < nL; ++b)
@@ -164,6 +175,7 @@ int main(int argc, char *argv[])
         {
             ok = false;
         }
+    }
     }
     if (check) { Info<< nl << (ok ? "PASS" : "FAIL") << nl; }
     Info<< endl;

@@ -40,6 +40,7 @@ closestPointTrace/exactFlowInterfaceMarkersLocator.C
 closestPointTrace/bandFilledLocator.C
 closestPointTrace/footPointLocator.C
 closestPointTrace/footPointNewtonLocator.C
+closestPointTrace/footPointNewtonWarmLocator.C
 closestPointTrace/movingClosestPointTraceJumpReport.C
 closestPointTrace/movingClosestPointTraceErrorReport.C
 
