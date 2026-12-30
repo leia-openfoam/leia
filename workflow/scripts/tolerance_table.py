@@ -29,7 +29,7 @@ for s in a.study:
         elif "Solving for U" in line and "Uext" not in line:
             itU += int(line.rsplit("No Iterations", 1)[1]); nU += 1
         elif line.startswith("ExecutionTime"):
-            m = re.findall(r"[-+0-9.eE]+", line); cpu, clock = float(m[0]), float(m[1])
+            m = re.findall(r"=\s*([-+0-9.eE]+)\s*s", line); cpu, clock = float(m[0]), float(m[1])
         elif line.startswith("nProcs"): ranks = int(line.split(":")[1])
     steps = max(len(r), 1)
     d.update(p_solves_per_step=nP/steps, p_iter_per_step=itP/steps, p_share_no_iteration=zero/max(nP, 1), u_iter_per_step=itU/steps, wall_clock_s=clock, ranks=ranks, cpuh=clock*max(ranks, 1)/3600)
