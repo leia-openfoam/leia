@@ -159,5 +159,8 @@ if (Pstream::master())
         // viscous dissipation sum 2 mu D:D V, and the running time integrals of the
         // three powers.
         << "kineticEnergy,surfaceEnergy,capillaryPowerFace,capillaryPowerCell,"
-        << "viscousDissipation,capillaryWorkFace,capillaryWorkCell,viscousWork" << nl;
+        << "viscousDissipation,capillaryWorkFace,capillaryWorkCell,viscousWork,"
+        // The Laplace jump over the cells with alpha1 = 1 and alpha1 = 0 exactly
+        // (2026-12-30): pLaplace without the threshold of its diagnostic.
+        << "pLaplacePureCells" << nl;
 }

@@ -220,6 +220,26 @@
     const scalar pOut     = (vOut > SMALL) ? pvOut/vOut : 0;
     const scalar pLaplace = pIn - pOut;
 
+    // The same jump over the cells with alpha1 = 1 and alpha1 = 0 EXACTLY
+    // (2026-12-30, STATUS 11.49 item 190 and 11.50): for p = sigma kappa alpha1
+    // + const the means above return sigma kappa times (mean of alpha1 over
+    // alpha1 > 0.99 minus mean of alpha1 over alpha1 < 0.01), so pLaplace of a
+    // balanced droplet is low by the threshold (6.3e-5 relative at N_f = 80).
+    // Without the cut cells the jump measures the force balance alone. A new
+    // column at the end of the file; pLaplace is not changed.
+    scalar vIn1 = 0, vOut0 = 0, pvIn1 = 0, pvOut0 = 0;
+    forAll(alpha1, c)
+    {
+        if (alpha1[c] == 1) { vIn1 += V[c]; pvIn1 += V[c]*p[c]; }
+        else if (alpha1[c] == 0) { vOut0 += V[c]; pvOut0 += V[c]*p[c]; }
+    }
+    reduce(vIn1,   sumOp<scalar>());
+    reduce(vOut0,  sumOp<scalar>());
+    reduce(pvIn1,  sumOp<scalar>());
+    reduce(pvOut0, sumOp<scalar>());
+    const scalar pLaplacePureCells =
+        ((vIn1 > SMALL) ? pvIn1/vIn1 : 0) - ((vOut0 > SMALL) ? pvOut0/vOut0 : 0);
+
     // --- curvature-error diagnostic in the snGrad(alpha) band --------------
     // kappa holds this step's curvature (slAlphaEqn). Compare with the exact 1/R
     // and record the min |grad psi| in the same band, to time-resolve whether the
@@ -649,6 +669,7 @@
             << kineticEnergyTotal << ',' << surfaceEnergy << ','
             << capillaryPowerFace << ',' << capillaryPowerCell << ','
             << viscousDissipation << ',' << capillaryWorkFaceAccum << ','
-            << capillaryWorkCellAccum << ',' << viscousWorkAccum << nl;
+            << capillaryWorkCellAccum << ',' << viscousWorkAccum << ','
+            << pLaplacePureCells << nl;
     }
 }
