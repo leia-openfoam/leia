@@ -8,8 +8,11 @@ kappa'' = T kappa, growth = max Re sqrt(eig T); all eigenvalues of a stable meth
 into parity sectors (000, 100, 110, 111; the others are permutations). Unit of time sqrt(rho h^3/sigma); --dt-unit gives 1/s.
 --shift S moves the centre by S cells along x (mirror planes y and z only).
 usage: linear_growth.py --alpha ALPHA.npz|exact [--R R/h --tunit seconds] --variants SAMPLER[/FORCE] ...    SAMPLER: cellPoint | fluxBalance | fit0 fit1 fit2 (forceConjugate, degree)[:reach]
-       FORCE: plain | adjointD[:reach] (kappa replaced by the transpose of the fit of degree D) | adjointDn (its rows divided by their sum, so that a constant
-       curvature stays constant) | sameD[:reach] (kappa replaced by the fit itself). The last lines give the modes nearest to the frequencies of Lamb, l = 2 and 4.
+       FORCE: plain | adjointD[:reach] (kappa replaced by the ADJOINT of the fit T of degree D in the inner product weighted with the areas A of the support
+       cells, A^-1 T^T A; the line "row sums" prints A^-1 T^T A 1, which is 1 where T^T A 1 = A 1, the condition for a constant curvature to stay constant)
+       | adjointDn (its rows divided by their sum, so that a constant curvature stays constant) | transposeD[:reach] (the plain transpose T^T, without the
+       areas; added 2026-12-30, STATUS 11.50) | sameD[:reach] (kappa replaced by the fit itself). The last lines give the modes nearest to the frequencies
+       of Lamb, l = 2 and 4.
 """
 import argparse, os, sys, time
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"): os.environ.setdefault(v, "1")
@@ -102,8 +105,9 @@ FT = {}; QT = {}
 for v in a.variants:
     s, _, f = v.partition("/")
     if s.startswith("fit") and s not in FT: d, _, rch = s[3:].partition(":"); FT[s] = fit(xb, xs, Ns, int(d), float(rch or 2))
-    if f.startswith(("adjoint", "same")):
-        d, _, rch = f.replace("adjoint", "").replace("same", "").partition(":"); q, _ = fit(xs, xs, Ns, int(d[0]), float(rch or 2)); Q = q if f.startswith("same") else sp.diags(1 / As) @ q.T @ sp.diags(As)
+    if f.startswith(("adjoint", "same", "transpose")):
+        d, _, rch = f.replace("adjoint", "").replace("same", "").replace("transpose", "").partition(":"); q, _ = fit(xs, xs, Ns, int(d[0]), float(rch or 2))
+        Q = q if f.startswith("same") else sp.csr_matrix(q).T if f.startswith("transpose") else sp.diags(1 / As) @ q.T @ sp.diags(As)
         rs = np.asarray(Q.sum(1)).ravel(); QT[f] = sp.diags(1 / rs) @ Q if d.endswith("n") else Q; print(f"{f}: row sums {rs.min():.4f} to {rs.max():.4f}", flush=True)
 def poisson(par):   # one quarter or octant with the parity of p at the mirror planes; the outer walls have no flux
     n = int(np.prod(SH)); i3 = np.arange(n).reshape(SH); I = []; J = []; V = []
