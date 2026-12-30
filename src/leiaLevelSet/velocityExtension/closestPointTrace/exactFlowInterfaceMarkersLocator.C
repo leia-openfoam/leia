@@ -57,6 +57,8 @@ Foam::exactFlowInterfaceMarkersLocator::exactFlowInterfaceMarkersLocator
     nm_(),
     time_(0),
     eps_(0),
+    tree_(nullptr),
+    far_(0), limit_(0),
     nCells_(0), nClipped_(0),
     meanDistance_(0)
 {
@@ -138,6 +140,30 @@ void Foam::exactFlowInterfaceMarkersLocator::advance(const scalar t)
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
+bool Foam::exactFlowInterfaceMarkersLocator::closest
+(
+    const point& x,
+    point& p,
+    vector& n
+) const
+{
+    const label m = tree_().findNearest(x, far_).index();
+    if (m < 0)
+    {
+        FatalErrorInFunction
+            << "no marker found for the point " << x << exit(FatalError);
+    }
+    const vector& nrm = nm_[m];
+    const vector off(x - xm_[m]);
+    vector t(off - (off & nrm)*nrm);
+    const bool clipped = (mag(t) > limit_);
+    if (clipped) { t *= limit_/mag(t); }
+    p = xm_[m] + t;
+    n = nrm;
+    return clipped;
+}
+
+
 void Foam::exactFlowInterfaceMarkersLocator::locate(const volScalarField& psi)
 {
     const Time& runTime = mesh_.time();
@@ -147,16 +173,19 @@ void Foam::exactFlowInterfaceMarkersLocator::locate(const volScalarField& psi)
     // -- the search tree of the markers; the same on every rank
     treeBoundBox bb(xm_);
     bb.inflate(0.01);
-    const indexedOctree<treeDataPoint> tree
+    tree_.reset
     (
-        treeDataPoint(xm_),
-        bb,
-        10,     // largest depth
-        10.0,   // points for each leaf
-        3.0
+        new indexedOctree<treeDataPoint>
+        (
+            treeDataPoint(xm_),
+            bb,
+            10,     // largest depth
+            10.0,   // points for each leaf
+            3.0
+        )
     );
-    const scalar far = magSqr(mesh_.bounds().span()) + magSqr(bb.span());
-    const scalar g = 2.0*Foam::cbrt(gMin(mesh_.V().field()));
+    far_ = magSqr(mesh_.bounds().span()) + magSqr(bb.span());
+    limit_ = 2.0*Foam::cbrt(gMin(mesh_.V().field()));
 
     const vectorField& C = mesh_.cellCentres();
     const label nC = mesh_.nCells();
@@ -169,21 +198,8 @@ void Foam::exactFlowInterfaceMarkersLocator::locate(const volScalarField& psi)
     scalar sumD = 0;
     forAll(C, c)
     {
-        const point& x = C[c];
-        const label m = tree.findNearest(x, far).index();
-        if (m < 0)
-        {
-            FatalErrorInFunction
-                << "no marker found for the cell centre " << x
-                << exit(FatalError);
-        }
-        const vector& nrm = nm_[m];
-        const vector off(x - xm_[m]);
-        vector t(off - (off & nrm)*nrm);
-        if (mag(t) > g) { t *= g/mag(t); ++nClipped_; }
-        points_[c] = xm_[m] + t;
-        normals_[c] = nrm;
-        sumD += mag(x - points_[c]);
+        if (closest(C[c], points_[c], normals_[c])) { ++nClipped_; }
+        sumD += mag(C[c] - points_[c]);
     }
 
     nCells_ = nC;

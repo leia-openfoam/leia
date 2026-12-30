@@ -67,6 +67,8 @@ SourceFiles
 
 #include "tracePointLocator.H"
 #include "velocityModel.H"
+#include "indexedOctree.H"
+#include "treeDataPoint.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -92,6 +94,11 @@ class exactFlowInterfaceMarkersLocator
     //- Initial distance of a companion
     scalar eps_;
 
+    //- The search tree of the markers of the last locate, the start distance
+    //  of a search (squared) and the limit of the tangential offset
+    autoPtr<indexedOctree<treeDataPoint>> tree_;
+    scalar far_, limit_;
+
     //- Global counts of the last locate, and the mean distance of a cell to
     //  its point
     label nCells_, nClipped_;
@@ -109,6 +116,17 @@ public:
     virtual ~exactFlowInterfaceMarkersLocator() = default;
 
     virtual void locate(const volScalarField& psi);
+
+    //- The closest point p of the exact interface of the last locate to any
+    //  point x, and the unit normal there. True: the tangential offset was
+    //  limited. Not collective
+    bool closest(const point& x, point& p, vector& n) const;
+
+    //- The time of the markers
+    scalar time() const { return time_; }
+
+    //- The prescribed flow
+    const velocityModel& flow() const { return flow_(); }
 
     virtual label nBand() const { return nCells_; }
 

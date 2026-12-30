@@ -7,6 +7,7 @@ One study for each arm group, because the workflow builds the product of the axe
 import re
 
 JUMP = "movingClosestPointTraceJumpReport"
+ERR = "movingClosestPointTraceErrorReport"
 STIFF = "gradientLineStiffExact"
 # arm group -> (velocity extensions, locator, inner, inner2, band layers, outside)
 ARMS = {
@@ -24,7 +25,7 @@ def quoted(values):
     return "[" + ", ".join("'%s'" % v for v in values) + "]"
 
 
-def write(name, base, what, group, cells, np=8, extensions=None, layers=None, keep=None):
+def write(name, base, what, group, cells, np=8, extensions=None, layers=None, keep=None, end=None):
     ve, locator, inner, inner2, band, outside = ARMS[group]
     ve = extensions or ve
     band = layers or band
@@ -34,6 +35,7 @@ def write(name, base, what, group, cells, np=8, extensions=None, layers=None, ke
     b = re.sub(r"\nnp: .*", "\nnp: %d" % np, b)
     b = re.sub(r"N_CELLS: .*", "N_CELLS: " + quoted(cells), b)
     if keep: b = re.sub(r"keep_fields: .*", "keep_fields: " + keep, b)
+    if end: b = re.sub(r"END_TIME: .*", "END_TIME: ['%s']" % end, b)
     tokens = [("VELOCITY_EXTENSION", ve), ("VE_TRACE_LOCATOR", [locator]), ("VE_TRACE_INNER", [inner]),
               ("VE_TRACE_INNER2", [inner2]), ("VE_TRACE_BAND_LAYERS", band), ("VE_TRACE_OUTSIDE", [outside]),
               ("VE_TRACE_LAYERS", ["1000"]), ("VE_TRACE_LOST", ["follow"]), ("VE_TRACE_GROUP", ["machine"]),
@@ -69,3 +71,11 @@ write("veoFieldsControl", "veDeformation", "Reversed flow, the controls, the fie
       extensions=["none", "movingClosestPointTrace"], keep="all")
 write("veoFieldsMarkers", "veDeformation", "Reversed flow, the closest points of the exact interface, the fields at T/2 kept.",
       "Markers", (32, 64), keep="all")
+# the identity of the wide-box controls against veWide of the reference tree, at N = 32 (the N = 64 controls are those of veWide)
+write("veoWideControlN32", "veWide", "Turning frame in the wide box, the controls at N = 32 (identity against veWide).", "Control", (32,),
+      np=16, extensions=["none", "movingClosestPointTrace"])
+# the table of errors against the exact extended velocity (STATUS.md 11.52 item 9): the present extension with the report;
+# N = 128 for the first step only (the sphere at t = 0)
+write("veoError", "veDeformation", "Reversed flow, the present extension with the error table.", "Control", (32, 64), extensions=[ERR])
+write("veoErrorN128", "veDeformation", "The error table at t = 0 at N = 128 (a run of a few steps).", "Control", (128,),
+      extensions=[ERR], end="0.0001")
