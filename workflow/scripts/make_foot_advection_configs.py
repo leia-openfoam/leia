@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Writes config/slAmr/fp*.yaml (STATUS.md 11.52 item 18): the four advection tests of the pre-print with no extension
+(C0), with movingClosestPointTrace and the end of the gradient line (C1), and with the foot point locator footPointNewton
+(F, the start from interfaceBandFilled over the gradient lines, every cell). Settings of qvTranslationExactNp4,
+qvRotationN72, qvShear, qvDeformation; 8 ranks at N = 32, 64 and 16 ranks at N = 128. Run from the root of the clone."""
+import re
+
+STIFF = "gradientLineStiffExact"
+
+
+def quoted(v):
+    return "[" + ", ".join("'%s'" % x for x in v) + "]"
+
+
+def write(name, base, what, ve, locator, inner, inner2, band, cells, np):
+    s = open("config/slAmr/%s.yaml" % base).read()
+    b = s[s.index("study_name:"):]
+    b = re.sub(r"study_name: .*", "study_name: " + name, b)
+    b = re.sub(r"\nnp: .*", "\nnp: %d" % np, b)
+    b = re.sub(r"N_CELLS: .*", "N_CELLS: " + quoted(cells), b)
+    tokens = [("VELOCITY_EXTENSION", ve), ("VE_TRACE_LOCATOR", [locator]), ("VE_TRACE_INNER", [inner]),
+              ("VE_TRACE_INNER2", [inner2]), ("VE_TRACE_BAND_LAYERS", [band]), ("VE_TRACE_OUTSIDE", ["inner"]),
+              ("VE_TRACE_LAYERS", ["1000"]), ("VE_TRACE_LOST", ["follow"]), ("VE_TRACE_GROUP", ["machine"]),
+              ("VE_TRACE_BEND", ["0.1"]), ("VE_TRACE_SAMPLER", ["cellPoint"]), ("VE_TRACE_PROJECTION", ["fullVector"])]
+    for k, v in reversed(tokens):
+        b = re.sub(r"\n  %s: .*" % k, "", b)
+        b = b.replace("axes_override:\n", "axes_override:\n  %s: %s\n" % (k, quoted(v)))
+    open("config/slAmr/%s.yaml" % name, "w").write(
+        "# WRITTEN BY workflow/scripts/make_foot_advection_configs.py from %s.yaml (the study of the pre-print). %s\n"
+        "# Predictions and what falsifies them: STATUS.md 11.52 item 18 (pre-registered 2026-12-31).\n" % (base, what) + b)
+
+
+for tag, base in (("Translation", "qvTranslationExactNp4"), ("Rotation", "qvRotationN72"), ("Shear", "qvShear"),
+                  ("Deformation", "qvDeformation")):
+    for suffix, cells, np in (("", ("32", "64"), 8), ("N128", ("128",), 16)):
+        write("fp%sControl%s" % (tag, suffix), base, tag + ": C0 and C1.", ["none", "movingClosestPointTrace"], STIFF,
+              "none", "none", "6", cells, np)
+        write("fp%sFoot%s" % (tag, suffix), base, tag + ": the foot point locator.", ["movingClosestPointTrace"],
+              "footPointNewton", "interfaceBandFilled", STIFF, "1000", cells, np)
+write("fpDeformationFootNp4", "qvDeformation", "Deformation: the foot point locator on 4 ranks.",
+      ["movingClosestPointTrace"], "footPointNewton", "interfaceBandFilled", STIFF, "1000", ("32",), 4)
