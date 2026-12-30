@@ -17860,6 +17860,23 @@ Order of the supervisor: reduce the tolerances of the linear solvers further, se
    - FALSIFIED for E2: the L2 velocity at 1e-14 is 1e5 times below the one at 1e-9 at an equal count of iterations.
 8. **PRE-REGISTERED: two more decades** (written while `tolStat60P1e3` to `P1e5` run, at 150 of 200 ms; known at this time from their logs: the start residual of the last pressure solve is 2.5e-13, 3.7e-14 and 1.3e-15 for the tolerances 1e-12, 1e-13, 1e-14, without an iteration, and the three runs advance as fast as arm A; the velocities are not read yet). `tolStat60P1e7` (1e-16) and `tolStat60P1e9` (1e-18), time limit 2 hours each.
    - E3 (HYPOTHESIS): a tolerance of 1e-16 or 1e-18 is below the round-off of the normalised residual (double precision, 1e-16 relative), so the pressure solves run to their iteration limit without reaching it; the run is then much slower than arm A or ends at the time limit, and the L2 velocity is not below the one of the smallest reachable tolerance by more than a factor 10. FALSIFIED if the run with 1e-18 has the cost of arm A and a velocity that is again proportional to the tolerance.
+9. **RESULTS of items 7 (N_f = 60) and 8** (MEASURED 2026-12-30, 16 ranks, clone at a505d28d and e5f9c17e; jobs 60062482, 60062487, 60062491 COMPLETED; 60064191 and 60064194 cancelled by me at 2.7 ms after the read-out, because the tolerance is not reachable).
+
+   | p_rgh tolerance | L2 velocity, 20 to 100 ms | L2, 100 to 200 ms | largest, mean over 100 to 200 ms | p_rgh iterations per step | share of the pressure solves without an iteration | wall clock | CPUh |
+   |---|---|---|---|---|---|---|---|
+   | 1e-9 (present) | 6.31e-12 | 6.30e-12 | 8.8e-11 | 0.867 | 0.893 | 970 s | 4.31 |
+   | 1e-10 | 6.31e-13 | 6.31e-13 | 8.8e-12 | 0.867 | 0.893 | 968 s | 4.30 |
+   | 1e-11 | 6.33e-14 | 6.32e-14 | 8.8e-13 | 0.869 | 0.893 | 962 s | 4.28 |
+   | 1e-12 | 7.66e-15 | 8.22e-15 | 1.0e-13 | 0.868 | 0.893 | 728 s | 3.24 |
+   | 1e-13 | 4.54e-15 | 4.30e-15 | 9.0e-14 | 0.823 | 0.899 | 756 s | 3.36 |
+   | 1e-14 | 4.01e-15 | 5.70e-15 | 1.2e-13 | 2.00 | 0.753 | 759 s | 3.37 |
+   | 1e-16, 1e-18 | not reachable: 99.6 % of the pressure solves end at the limit of 1000 iterations with the residual 2e-16; 8.9e3 iterations and 9 s for each step (0.2 s in the other arms); L2 velocity over 1 to 2.7 ms 8.5e-16 m/s, equal to the run with 1e-14 in the same window (8.8e-16) | | | | | | |
+
+   - E2 in its main part HOLDS: the proportionality ends. From 1e-11 to 1e-12 the L2 velocity falls 7.7 times, from 1e-12 to 1e-13 1.9 times, and it does not fall further. The floor is 4e-15 to 8e-15 m/s (L2) and about 1e-13 m/s (largest), 1000 times below the present level, at the cost of the present arm. (The wall clock of the three new runs is 22 to 25 % lower than the one of arm A; the runs are not on the same nodes, so this is not an effect of the tolerance.)
+   - E3 HOLDS: 1e-16 and 1e-18 are not reachable, cost 40 times as much for each step and give no lower velocity.
+   - With 1e-14 the L2 velocity rises from 4.0e-15 to 5.7e-15 m/s between the two windows (ratio 1.42, below the limit 2 of T2); with 1e-12 and 1e-13 it does not rise.
+   - THE CANDIDATE of this study: `P_RGH_TOLERANCE 1e-13` (the smallest value with a flat velocity; one decade above the residual floor 2e-16 is not needed: 1e-14 is reached too, but gains nothing).
+10. **PRE-REGISTERED: the other cases with the candidate alone** (`tolTrans60P1e4`, `tolOsc60P1e4`, `tolBubble32P1e4`: the pressure tolerance 1e-13, the momentum at its present 1e-8). T5: no column of the read-out of item 4 changes by more than 0.1 % against arm A; the cost is reported. FALSIFIED if a column changes by more than 1 %.
 
 ### 11.50 Code items of the pre-print revision (2026-12-30)
 
