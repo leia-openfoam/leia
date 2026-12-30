@@ -28,6 +28,7 @@ License
 #include "quadricRootsPhaseIndicator.H"
 #include "addToRunTimeSelectionTable.H"
 #include "syncTools.H"
+#include "emptyPolyPatch.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -43,8 +44,42 @@ quadricRootsPhaseIndicator::quadricRootsPhaseIndicator(const fvMesh& mesh)
 :
     phaseIndicator(mesh),
     mesh_(mesh),
-    fit_(slReconstruction::New(mesh))
+    restFlux_(),
+    fit_()
 {
+    const dictionary slDict(levelSetDict_.subOrEmptyDict("semiLagrangian"));
+    const word fluxName
+    (
+        slDict.getOrDefault<word>("stencilBoundaryFlux", "phi")
+    );
+    if
+    (
+        slDict.getOrDefault<word>("stencilBoundaryFaces", "include")
+     == "inflowOnly"
+     && !mesh.foundObject<surfaceScalarField>(fluxName)
+    )
+    {
+        restFlux_.reset
+        (
+            new surfaceScalarField
+            (
+                IOobject
+                (
+                    fluxName,
+                    mesh.time().timeName(),
+                    mesh,
+                    IOobject::NO_READ,
+                    IOobject::NO_WRITE
+                ),
+                mesh,
+                dimensionedScalar(dimVolume/dimTime, Zero)
+            )
+        );
+        Info<< "quadricRoots: no flux " << fluxName << " is registered;"
+            << " the fit takes every boundary face as data" << endl;
+    }
+    fit_.reset(slReconstruction::New(mesh).ptr());
+
     if (!fit_->providesFitDerivatives())
     {
         FatalIOErrorInFunction(phaseIndDict_)
@@ -207,6 +242,8 @@ void quadricRootsPhaseIndicator::calcPhaseIndicator
     label nLinear = 0;
     label nSign = 0;
     label nFallback = 0;
+    label nAtPatch = 0;
+    const polyBoundaryMesh& pbm = mesh.boundaryMesh();
 
     forAll(alpha, c)
     {
@@ -229,6 +266,16 @@ void quadricRootsPhaseIndicator::calcPhaseIndicator
         }
         ++nCut;
         if (order == 1) ++nLinear;
+        for (const label faceI : mesh.cells()[c])
+        {
+            if (mesh.isInternalFace(faceI)) continue;
+            const polyPatch& pp = pbm[pbm.whichPatch(faceI)];
+            if (!pp.coupled() && !isA<emptyPolyPatch>(pp))
+            {
+                ++nAtPatch;
+                break;
+            }
+        }
 
         const point& xc = cellCentres[c];
         const scalar Pc = psi[c];
@@ -289,10 +336,12 @@ void quadricRootsPhaseIndicator::calcPhaseIndicator
     reduce(nLinear, sumOp<label>());
     reduce(nSign, sumOp<label>());
     reduce(nFallback, sumOp<label>());
+    reduce(nAtPatch, sumOp<label>());
     Info<< "quadricRoots: cut cells " << nCut
         << ", of these with a linear fit " << nLinear
         << ", cells with a constant fit (sign of psi) " << nSign
-        << ", edges with the linear root " << nFallback << endl;
+        << ", edges with the linear root " << nFallback
+        << ", cut cells with a boundary face " << nAtPatch << endl;
 }
 
 } // End namespace Foam

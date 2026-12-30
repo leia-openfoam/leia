@@ -12,8 +12,8 @@
 #   sphereD     the same sphere, profile signedDistance (the fit does not reproduce it)
 #   ellipsoidQ  implicitEllipsoid, center (0.47 0.52 0.49), axes (0.3 0.2 0.15), profile quadraticEllipsoid
 # Phase indicators: detrixheAslam (the default), quadricRoots. N = 32, 48, 64, 96, 128, serial.
-# Both arms run with stencilBoundaryFaces include, because leiaSetFields has no flux field
-# for inflowOnly; the interfaces are 6 cells or more from the walls at N = 32.
+# (Until 2026-12-30 both arms ran with stencilBoundaryFaces include; the class now registers
+# a zero flux when none exists, item 180.)
 # Last: the 4-rank check, sphereQ, N = 64, quadricRoots, scotch, against the serial run.
 # The environment (OpenFOAM, etc/leia-env.sh) is sourced by the caller.
 BASE=$1; OUT=$2
@@ -26,7 +26,6 @@ one_case() {   # shape type N [np]
     sed -i '/^ *implicitSurface *$/,/^ *}/c\    #include "shapeSurface"' $c/system/fvSolution
     sed -i '/^ *profile *$/,/^ *}/c\    #include "shapeProfile"' $c/system/fvSolution
     sed -i "/^ *phaseIndicator *$/,/^ *}/s/^\( *type\) .*;/\1 $pi;/" $c/system/fvSolution
-    sed -i 's/^\( *stencilBoundaryFaces\) *[A-Za-z]*;/\1 include;/' $c/system/fvSolution
     [ "$(grep -c '#include "shape' $c/system/fvSolution)" = 2 ] && grep -q "^ *type $pi;" $c/system/fvSolution || { echo "$c: fvSolution edit failed"; return 1; }
     case $s in
         sphereQ) printf 'implicitSurface { type implicitSphere; center (0.35 0.35 0.35); radius 0.15; }\n' > $c/system/shapeSurface

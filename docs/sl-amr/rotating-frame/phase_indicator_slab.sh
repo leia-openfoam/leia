@@ -12,8 +12,8 @@
 # OUT        the output folder: OUT/d<k> the four cases, OUT/alpha the fields and CSV files
 # N          the cells for each direction of the unit box (default 32)
 # PHASE_INDICATOR  levelSet.phaseIndicator.type (default: the type of BASE_CASE, detrixheAslam).
-#            Another type also sets stencilBoundaryFaces include, because leiaSetFields has no
-#            flux field for inflowOnly; the read-out is 3 cells or more from the walls (item 177).
+#            (Until 2026-12-30 another type also set stencilBoundaryFaces include; the class now
+#            registers a zero flux when none exists, item 180.)
 #
 # The ensemble is the ensemble of thin_slab_fit.py (item 170): four directions of the
 # sheet normal in the mesh frame, eight positions of the mid-plane inside one cell,
@@ -37,7 +37,6 @@ one_direction() {
     sed -i '/^ *profile *$/,/^ *}/c\    #include "slabProfile"' $c/system/fvSolution
     if [ -n "$PI" ]; then
         sed -i "/^ *phaseIndicator *$/,/^ *}/s/^\( *type\) .*;/\1 $PI;/" $c/system/fvSolution
-        sed -i 's/^\( *stencilBoundaryFaces\) *[A-Za-z]*;/\1 include;/' $c/system/fvSolution
         grep -q "^ *type $PI;" $c/system/fvSolution || { echo "d$k: phase indicator edit failed"; return 1; }
     fi
     [ "$(grep -c '#include "slab' $c/system/fvSolution)" = 2 ] || { echo "d$k: fvSolution edit failed"; return 1; }

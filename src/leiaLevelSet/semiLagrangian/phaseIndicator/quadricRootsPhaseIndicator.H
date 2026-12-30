@@ -67,6 +67,13 @@ Description
     loses liquid (17 % at half a cell in the numpy prototype). The class
     owns one fit object (slReconstruction::New), updated in every call.
 
+    Boundary faces. The fit of the class decides at its first update which
+    boundary faces are data (stencilBoundaryFaces). The kinematic solver
+    constructs the phase indicator before it sets the flux, and a
+    pre-processing utility has no flux, so with inflowOnly the fit of the
+    class keeps every boundary face. The log line counts the cut cells
+    with a boundary face; the rule matters in these cells only.
+
     Usage (fvSolution, levelSet): phaseIndicator { type quadricRoots; }
 
 SourceFiles
@@ -79,6 +86,7 @@ SourceFiles
 
 #include "phaseIndicator.H"
 #include "slReconstruction.H"
+#include "surfaceFields.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -96,6 +104,11 @@ class quadricRootsPhaseIndicator
     // Private Data
 
         const fvMesh& mesh_;
+
+        //- A flux of zero, registered only when the fit of the case reads a
+        //  flux (stencilBoundaryFaces inflowOnly) and none is registered (a
+        //  pre-processing utility). Every boundary face is then data.
+        autoPtr<surfaceScalarField> restFlux_;
 
         //- The fit that gives the polynomial of each cell.
         autoPtr<slReconstruction> fit_;
