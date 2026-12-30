@@ -48,7 +48,6 @@ Foam::footPointNewtonLocator::footPointNewtonLocator
 )
 :
     footPointLocator(mesh, dict),
-    firstSteps_(3),
     maxNewton_(20)
 {}
 
@@ -65,27 +64,21 @@ bool Foam::footPointNewtonLocator::newton
     vector grad;
     if (!value(s, f, grad)) { return false; }
     scalar lambda = -((s.x - p) & grad)/magSqr(grad);
-    scalar resOld = GREAT;
-    label beforeAt = -1, beforeCell = -1;
-    bool pinned = false;
+    // step (2), in three dimensions: x - p + lambda grad f = 0, f = 0;
+    // the residual as a length
+    scalar res = mag(s.x - p + lambda*grad) + mag(f)/mag(grad);
     for (label it = 0; it < maxNewton_; ++it)
     {
-        if (!value(s, f, grad)) { return false; }
-        // step (2), in three dimensions: x - p + lambda grad f = 0, f = 0
-        const vector r(s.x - p + lambda*grad);
-        const scalar res = mag(r) + mag(f)/mag(grad);
-        if (!(res < resOld)) { return false; }
-        resOld = res;
-
         // the Jacobian [[I + lambda H, grad f], [grad f^T, 0]] with the
         // Hessian H of the cell quadratic; elimination with pivoting
-        const symmTensor& H = group_[s.at].H[s.cell];
+        const vector r(s.x - p + lambda*grad);
+        const tensor H(group_[s.at].H[s.cell]);
         scalar A[4][5];
         for (direction i = 0; i < 3; ++i)
         {
             for (direction j = 0; j < 3; ++j)
             {
-                A[i][j] = lambda*tensor(H)(i, j) + (i == j ? 1 : 0);
+                A[i][j] = lambda*H(i, j) + (i == j ? 1 : 0);
             }
             A[i][3] = grad[i];
             A[3][i] = grad[i];
@@ -119,27 +112,36 @@ bool Foam::footPointNewtonLocator::newton
             for (label j = k + 1; j < 4; ++j) { sum -= A[k][j]*y[j]; }
             y[k] = sum/A[k][k];
         }
-        const vector dx(y[0], y[1], y[2]);
-        const scalar len = mag(dx);
+        vector dx(y[0], y[1], y[2]);
+        scalar dl = y[3];
+        scalar len = mag(dx);
+        const bool last = (len < eps_*h_);
         // trust region of one cell
-        if (!(len <= h_)) { return false; }
-        ++n.newton;
-        lambda += y[3];
-        if (pinned)
+        if (len > h_) { dx *= h_/len; dl *= h_/len; len = h_; }
+
+        // the step, halved while the residual does not fall (the last step
+        // is below the tolerance and is taken as it is)
+        bool taken = false;
+        scalar beta = 1;
+        for (label half = 0; half < 5; ++half)
         {
-            s.x += dx;
-        }
-        else
-        {
-            const label at0 = s.at, cell0 = s.cell;
-            if (!move(s, s.x + dx)) { return false; }
-            if (s.at != at0 || s.cell != cell0)
+            place t(s);
+            scalar ft;
+            vector gt;
+            if (!move(t, s.x + beta*dx) || !value(t, ft, gt)) { return false; }
+            const scalar lt = lambda + beta*dl;
+            const scalar rt = mag(t.x - p + lt*gt) + mag(ft)/mag(gt);
+            if (last || rt < res)
             {
-                pinned = (s.at == beforeAt && s.cell == beforeCell);
-                beforeAt = at0; beforeCell = cell0;
+                s = t; lambda = lt; f = ft; grad = gt; res = rt;
+                taken = true;
+                break;
             }
+            beta *= 0.5;
         }
-        if (len < eps_*h_) { return true; }
+        if (!taken) { return false; }
+        ++n.newton;
+        if (last) { return true; }
     }
     return false;
 }
@@ -153,11 +155,8 @@ Foam::footPointLocator::result Foam::footPointNewtonLocator::footPoint
     counts& n
 ) const
 {
-    // difference 3: a few steps of (FP1) as the stable start
+    // difference 3: from the start point at once
     scalar change;
-    const result r = firstOrder(p, s, firstSteps_, change, n);
-    if (r == CONVERGED || r == STOPPED) { return r; }
-
     const place start(s);
     if (newton(p, s, n)) { return CONVERGED; }
 

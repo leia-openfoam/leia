@@ -57,16 +57,21 @@ Description
          1): grad f = g_k + H_k d, and H_k is the Hessian, constant in the
          cell. The quadratic is changed when x leaves its cell, with the rule
          of the base class for a point that goes back.
-      3. The start is not x0 of step (1) alone: at most 3 steps of (FP1) of
-         the base class come first (a stable start near the foot point).
+      3. The start x0 is the surface point of the start of the base class
+         (its difference 2), as in step (1) of the source. No step of (FP1)
+         comes first: with 3 steps of (FP1) first, 3360 of 32768 cells left
+         the Newton iteration in the test with the ellipsoid at N = 32,
+         because (FP1) moves away from the foot point where the distance is
+         above the radius of curvature (MEASURED, STATUS.md 11.52 item 17).
          lambda starts from -((x - p).grad f)/(grad f)^2.
       4. Bounds, in cell sizes h, one value for every case: the iteration
-         ends at |dx| < 1e-6 h, after at most 20 steps.
-      5. Fallback to (FP1) of the base class, from the point where the
-         Newton iteration started: if a step is longer than one cell (trust
-         region), if the residual |x - p + lambda grad f| + |f|/|grad f| does
-         not fall, if the matrix is singular, at a critical point, or with
-         no convergence in 20 steps. Counted in the log.
+         ends at |dx| < 1e-6 h, after at most 20 steps. A step is cut to one
+         cell (trust region), and it is halved, at most 4 times, while the
+         residual |x - p + lambda grad f| + |f|/|grad f| does not fall.
+      5. Fallback to (FP1) of the base class, from the start point: if the
+         residual does not fall after 4 halvings, if the matrix is singular,
+         at a critical point or a patch, or with no convergence in 20 steps.
+         Counted in the log.
       6. Parallel: as the base class.
 
     Dictionary: that of footPointTangentParabola, with
@@ -91,7 +96,7 @@ class footPointNewtonLocator
 :
     public footPointLocator
 {
-    label firstSteps_, maxNewton_;
+    label maxNewton_;
 
     //- Step (2): the Newton iteration on (x, lambda) from s. False: fallback
     bool newton(const point& p, place& s, counts& n) const;
