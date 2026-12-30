@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes config/slAmr/veo*.yaml (STATUS.md 11.52): the velocity extension in the kinematic solver with the points of
-the EXACT level set (exactFlowLevelSet, a diagnostic) and with no band cell without a point (interfaceBandFilled).
+the EXACT level set (exactFlowLevelSet, a diagnostic), with no band cell without a point (interfaceBandFilled) and
+with the closest points of the EXACT interface (exactFlowInterfaceMarkers, a diagnostic).
 Reversed deformation flow (settings of rfNull) and, as the unit gate, the rigid motion in the turning frame (rfWallRigid).
 One study for each arm group, because the workflow builds the product of the axes. Run from the root of the clone."""
 import re
@@ -14,6 +15,8 @@ ARMS = {
     "Fill":         ([JUMP], "interfaceBandFilled", STIFF, "none", ["6", "8", "10"], "inner"),
     "FillPhysical": ([JUMP], "interfaceBandFilled", STIFF, "none", ["10"], "physical"),
     "OracleFill":   ([JUMP], "interfaceBandFilled", "exactFlowLevelSet", STIFF, ["10"], "inner"),
+    # E3 (STATUS.md 11.52 item 6): the closest point of the exact interface (material markers) in every cell
+    "Markers":      ([JUMP], "exactFlowInterfaceMarkers", "none", "none", ["6"], "inner"),
 }
 
 
@@ -54,3 +57,4 @@ write("veoNp4Control", "veDeformation", "4-rank check of the arm C2.", "Control"
 write("veoNp4Oracle", "veDeformation", "4-rank check of the arm E1.", "Oracle", (32,), np=4)
 write("veoNp4Fill", "veDeformation", "4-rank check of the arm E2 with 10 layers.", "Fill", (32,), np=4, layers=["10"])
 write("veoNp4OracleFill", "veDeformation", "4-rank check of the arm E12.", "OracleFill", (32,), np=4)
+write("veoNp4Markers", "veDeformation", "4-rank check of the arm E3.", "Markers", (32,), np=4)

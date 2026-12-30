@@ -1455,7 +1455,8 @@ VE_TRACE_LOST         follow;
 VE_TRACE_GROUP        machine;
 VE_TRACE_BEND         0.1;
 // The locators that hold a locator inside (2026-12-30, STATUS.md 11.52; research options, NOT the default; rendered in
-// cases/3Ddeformation only). VE_TRACE_LOCATOR exactFlowLevelSet (a DIAGNOSTIC: the points of the EXACT level set of a
+// cases/3Ddeformation only). VE_TRACE_LOCATOR exactFlowInterfaceMarkers (a DIAGNOSTIC: the closest points of the EXACT
+// interface of a prescribed flow, no entry of its own is rendered), exactFlowLevelSet (a DIAGNOSTIC: the points of the EXACT level set of a
 // prescribed flow) and interfaceBandFilled (no band cell without a point). INNER, INNER2: the chain of the locators
 // inside, e.g. INNER gradientLineStiffExact; none is skipped. BAND_LAYERS: the band of interfaceBandFilled, 6 from the
 // stencils of the transport (3 curvature + 1 travel + 1 fit + 1 velocity gradient). OUTSIDE: inner | physical.
