@@ -613,6 +613,9 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
     // restricted data: position in X and the second moment of the children
     DynamicList<label> restrIdx(n);
     DynamicList<tensor> restrM(n);
+    // ghost data: position in X and the level difference to the coarser cell
+    DynamicList<label> ghostIdx(n);
+    DynamicList<label> ghostLev(n);
 
     // -- data at the own level, and one datum per refined parent
     for (label i = 1; i < n; ++i)
@@ -688,6 +691,7 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
             //    domain next to a boundary patch, and the order of the stencil
             //    then decided it (STATUS 11.36 item 6).
             label iA = -1;
+            label nLevA = 0;
             forAll(coarse, j)
             {
                 const label ij = coarse[j];
@@ -698,6 +702,7 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
                 if (mag(cc.x()) < half && mag(cc.y()) < half && mag(cc.z()) < half)
                 {
                     iA = ij;
+                    nLevA = nLev;
                     break;
                 }
             }
@@ -705,6 +710,7 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
             const point xA = stencilC(c, iA);
             X.append(q);
             V.append(poly(stCoeff_[c][raw(c, iA)], s[iA], q - xA));
+            ghostIdx.append(X.size() - 1); ghostLev.append(nLevA);
             ++nGhost_;
         }
     }
@@ -722,7 +728,13 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
     // -- a cube whose 26 lattice positions hold one datum each: the unit operator
     const label m = X.size();
     // (not with restricted data: their rows carry the second moment, see below)
-    if (haveP_ && cube_[c] && m == 26 && restrIdx.empty())
+    // (and not for cell averages with ghost data: their rows carry the
+    //  difference of the cell sizes)
+    if
+    (
+        haveP_ && cube_[c] && m == 26 && restrIdx.empty()
+     && !(averageRows_ && ghostIdx.size())
+    )
     {
         const tensor invLat = inv(lattice_[c]);
         scalar rl[26];
@@ -760,11 +772,29 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
     // basis over the child centres, basis(centroid) plus the second moment M in
     // the quadratic entries (0.5 M_aa and M_ab). The fit of a quadratic field is
     // exact with it (supervisor, 2026-11-23; leiaTestMeshTransfer).
+    //
+    // CELL AVERAGES (averageRows_, 2026-12-30): the average over a cube of the
+    // size h around x is P(x) + (h^2/24) tr(H). The datum of a cube of the size
+    // h_k, read by a cell of the size h_c, therefore has the row basis(x_k -
+    // x_c) plus (h_k^2 - h_c^2)/24 in the entries of H_aa, and no second moment:
+    // the mean of the averages of the children is the average of their parent
+    // (h_k = 4 sqrt(M_aa), the size of the parent), and a ghost value is the
+    // polynomial of the coarser cell, the average over a cube of ITS size.
+    const scalar hc2 =
+        magSqr(lattice_[c]) > VSMALL
+      ? magSqr(lattice_[c].x())
+      : sqr(Foam::cbrt(mesh_.V()[c]));
     forAll(restrIdx, j)
     {
         scalar* row = B.begin() + restrIdx[j]*ncoeff_;
         const tensor& M = restrM[j];
         label k = nd;
+        if (averageRows_)
+        {
+            const scalar hk2 = 16.0*M(activeDirs_[0], activeDirs_[0]);
+            for (label a = 0; a < nd; ++a) { row[k++] += (hk2 - hc2)/24.0; }
+            continue;
+        }
         for (label a = 0; a < nd; ++a)
         {
             row[k++] += 0.5*M(activeDirs_[a], activeDirs_[a]);
@@ -775,6 +805,16 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::fitCell
             {
                 row[k++] += M(activeDirs_[a], activeDirs_[e]);
             }
+        }
+    }
+    if (averageRows_)
+    {
+        forAll(ghostIdx, j)
+        {
+            scalar* row = B.begin() + ghostIdx[j]*ncoeff_;
+            const scalar hk2 = hc2*scalar(label(1) << (2*ghostLev[j]));
+            label k = nd;
+            for (label a = 0; a < nd; ++a) { row[k++] += (hk2 - hc2)/24.0; }
         }
     }
     scalar x[9];
@@ -900,6 +940,7 @@ cubicLatticeQuadraticWeightedLeastSquaresReconstruction
     nUnitMatched_(0),
     nPerCell_(0),
     nMixed_(0),
+    averageRows_(false),
     nGhost_(0),
     nRestricted_(0),
     nLinear_(0),
@@ -977,10 +1018,15 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update
         buildReach();
     }
 
-    // -- the fit of the same data by another object of this mesh
+    // -- the fit of the same data by another object of this mesh (not for the
+    //    rows of cell averages: the same data give another fit there)
     const auto& cache = cubicLatticeFitCache::New(mesh_);
     scalarField values(cubicLatticeFitCache::valuesOf(psiOld));
-    if (cache.get(values, stencilKey_, coeffFld_.primitiveFieldRef(), order_))
+    if
+    (
+        !averageRows_
+     && cache.get(values, stencilKey_, coeffFld_.primitiveFieldRef(), order_)
+    )
     {
         computeLimiters();
         return;
@@ -1044,9 +1090,23 @@ void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::update
             << returnReduce(nMixed_, sumOp<label>()) << endl;
         reported_ = true;
     }
-    cache.put(std::move(values), stencilKey_, coeffFld_.primitiveField(), order_);
+    if (!averageRows_)
+    {
+        cache.put(std::move(values), stencilKey_, coeffFld_.primitiveField(), order_);
+    }
 
     computeLimiters();
+}
+
+
+void Foam::cubicLatticeQuadraticWeightedLeastSquaresReconstruction::updateAverages
+(
+    const volScalarField& avg
+)
+{
+    averageRows_ = true;
+    this->update(avg);
+    averageRows_ = false;
 }
 
 

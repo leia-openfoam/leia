@@ -189,6 +189,17 @@ protected:
 
         //- Called once before initialFaceValue is read (collective). A derived
         //  class collects the data that its first values need (2026-12-28).
+        //- True if the acceleration of a boundary point takes the time
+        //  difference of the velocity AT THE POINT: the term
+        //  dx . (G - G_old)/dt is added to the time difference of the cell
+        //  centre, with G_old the velocity gradient of the old level
+        //  (2026-12-30, STATUS 11.50 item 1). false = the form of every run
+        //  before that date, which misses this term.
+        virtual bool pointAcceleration() const
+        {
+            return false;
+        }
+
         virtual void prepareInitialFaceValues(const volScalarField& psi)
         {}
 

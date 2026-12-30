@@ -126,6 +126,9 @@ class cubicLatticeQuadraticWeightedLeastSquaresReconstruction
     //- Cells without a lattice that keep coarser cells in their stencil.
     label nMixed_;
 
+    //- True during updateAverages: fitCell builds the rows of cell averages.
+    bool averageRows_;
+
     //- Lattice position 0..25 of the lattice coordinates xi, or -1 if xi is
     //  not within 0.05 of a lattice position other than the centre.
     static label latticeSlot(const vector& xi);
@@ -321,6 +324,11 @@ public:
     virtual ~cubicLatticeQuadraticWeightedLeastSquaresReconstruction() = default;
 
     virtual void update(const volScalarField& psiOld);
+
+    //- The fit of cell averages: the rows of the data of another cell size
+    //  carry (h_k^2 - h_c^2)/24 tr(H) in place of the terms of point values
+    //  (fitCell; 2026-12-30, STATUS 11.50 item 2). The fit cache is not used.
+    virtual void updateAverages(const volScalarField& avg) override;
 
     virtual scalar evaluateRaw(const label c, const point& x) const;
 

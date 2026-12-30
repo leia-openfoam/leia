@@ -411,6 +411,16 @@ public:
         //  Implementations MUST call computeLimiters() at the end.
         virtual void update(const volScalarField& psiOld) = 0;
 
+        //- The fit of a field of CELL AVERAGES (2026-12-30, STATUS 11.50 item
+        //  2). The default is update(): the rows of point values, which are
+        //  exact for the averages of a quadratic field only if every cell of
+        //  the stencil has one size. A class with data of several cell sizes
+        //  may override it with the rows of averages.
+        virtual void updateAverages(const volScalarField& avg)
+        {
+            update(avg);
+        }
+
         //- The UNLIMITED reconstruction at point x, using the arrival cell c's
         //  own polynomial. evaluateRaw(c, C[c]) == psiOld[c].
         virtual scalar evaluateRaw(const label c, const point& x) const = 0;

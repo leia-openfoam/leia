@@ -36,6 +36,17 @@ Description
     The application exits with 1 if the error of a polynomial field near
     the sphere is above 1e-10 in any pass, or if no cell changed its level.
 
+    Option -averages (2026-12-30, STATUS 11.50 item 2): in addition a vector
+    field of CELL AVERAGES of the same polynomial (every component: the exact
+    average over the cube of the cell, the centre value plus (h^2/24) tr(A))
+    goes through storeAverage and applyAverage, as the velocity of the
+    two-phase solver does. The error of the new cells against their exact
+    averages is reported for the cells near the sphere. With this option the
+    application exits with 1 if that error is above 1e-10 for a polynomial
+    field. The rows of point values (every transfer but
+    quadraticFitInteriorExtendedAverageRows) fail this test for `quadratic`
+    where the stencil of a refined cell holds cells of two sizes.
+
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
@@ -52,6 +63,7 @@ int main(int argc, char *argv[])
     argList::addOption("field", "word", "linear | harmonic | quadratic | sphere");
     argList::addOption("passes", "label", "number of mesh updates (default 14)");
     argList::addOption("shift", "scalar", "sphere shift per pass (default 0.04)");
+    argList::addBoolOption("averages", "also transfer a field of cell averages");
 
     #include "setRootCase.H"
     #include "createTime.H"
@@ -60,6 +72,7 @@ int main(int argc, char *argv[])
     const word fieldType(args.getOrDefault<word>("field", "harmonic"));
     const label nPasses = args.getOrDefault<label>("passes", 14);
     const scalar shift = args.getOrDefault<scalar>("shift", 0.04);
+    const bool averages = args.found("averages");
     const scalar radius = 0.15;
     const point x0(1.0, 0.5, 0.5);
     const vector b(0.2, -0.1, 0.4);
@@ -85,6 +98,21 @@ int main(int argc, char *argv[])
     slRefinementBand band(mesh);
     autoPtr<slMeshTransfer> transfer(slMeshTransfer::New(mesh));
 
+    // The field of cell averages (option -averages)
+    volVectorField Uavg
+    (
+        IOobject("UavgTest", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+        mesh,
+        dimensionedVector(dimless, Zero),
+        "zeroGradient"
+    );
+    auto exactAverage = [&](const point& x, const scalar h) -> scalar
+    {
+        return exact(x) + sqr(h)/24.0*tr(A);
+    };
+    scalar worstAvg = 0;
+    label nAvgChanged = 0;
+
     scalar worstNear = 0;
     label nChanged = 0;
     for (label pass = 0; pass < nPasses; ++pass)
@@ -105,8 +133,22 @@ int main(int argc, char *argv[])
             psiBand.correctBoundaryConditions();
         }
 
+        if (averages)
+        {
+            const vectorField& C0 = mesh.C();
+            const scalarField& V0 = mesh.V();
+            vectorField& u = Uavg.primitiveFieldRef();
+            forAll(u, c)
+            {
+                const scalar a = exactAverage(C0[c], Foam::cbrt(V0[c]));
+                u[c] = vector(a, 2*a, -a);
+            }
+            Uavg.correctBoundaryConditions();
+        }
+
         band.calc(psiBand);
         transfer->store(psi);
+        if (averages) { transfer->storeAverage(Uavg); }
         mesh.update();
         if (!mesh.topoChanging())
         {
@@ -114,6 +156,32 @@ int main(int argc, char *argv[])
             continue;
         }
         const label n = transfer->apply(psi);
+        if (averages)
+        {
+            const label na = transfer->applyAverage(Uavg);
+            const boolList& ch = transfer->changedCells();
+            const vectorField& C1 = mesh.C();
+            const scalarField& V1 = mesh.V();
+            scalar eNew = 0, eOld = 0;
+            label nNear = 0;
+            forAll(C1, c)
+            {
+                if (mag(C1[c] - xc) >= radius + 0.15) { continue; }
+                const scalar a = exactAverage(C1[c], Foam::cbrt(V1[c]));
+                const scalar e = mag(Uavg[c] - vector(a, 2*a, -a));
+                if (ch.size() && ch[c]) { eNew = max(eNew, e); ++nNear; }
+                else { eOld = max(eOld, e); }
+            }
+            reduce(eNew, maxOp<scalar>());
+            reduce(eOld, maxOp<scalar>());
+            reduce(nNear, sumOp<label>());
+            worstAvg = max(worstAvg, eNew);
+            nAvgChanged += na;
+            Info<< "pass " << pass << ": cell averages, new cells " << na
+                << " (" << nNear << " near the sphere), largest error of a new"
+                << " cell near the sphere " << eNew << ", of the other cells "
+                << eOld << endl;
+        }
         nChanged += n;
         transfer.clear();
         transfer = slMeshTransfer::New(mesh);
@@ -207,6 +275,17 @@ int main(int argc, char *argv[])
         << ", worst error near the sphere " << worstNear << endl;
 
     const bool exactField = (fieldType != "sphere");
+    if (averages)
+    {
+        Info<< "leiaTestMeshTransfer cell averages, field " << fieldType
+            << ": new cells " << nAvgChanged
+            << ", worst error of a new cell near the sphere " << worstAvg << endl;
+        if (exactField && (nAvgChanged == 0 || worstAvg > 1e-10))
+        {
+            Info<< "FAIL (cell averages)" << nl << endl;
+            return 1;
+        }
+    }
     if (nChanged == 0 || (exactField && worstNear > 1e-10))
     {
         Info<< "FAIL" << nl << endl;

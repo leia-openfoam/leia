@@ -214,7 +214,7 @@ void Foam::slQuadraticFitMeshTransfer::storeAverage
             );
 
             const volScalarField Ui(level->component(i));
-            fit_->update(Ui);
+            updateFitOfAverages(fit_(), Ui);
             vectorField& g = avgGrad_[n].primitiveFieldRef();
             symmTensorField& H = avgHess_[n].primitiveFieldRef();
             forAll(g, c)

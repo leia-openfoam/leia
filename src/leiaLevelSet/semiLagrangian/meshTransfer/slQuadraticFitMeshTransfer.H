@@ -71,6 +71,18 @@ protected:
     volScalarField level_;
     volScalarField size_;
 
+    //- The fit of one component of a field of cell averages (storeAverage).
+    //  The default is fit.update(): the rows of point values, as in every
+    //  run before 2026-12-30 (STATUS 11.50 item 2).
+    virtual void updateFitOfAverages
+    (
+        slReconstruction& fit,
+        const volScalarField& avg
+    ) const
+    {
+        fit.update(avg);
+    }
+
 private:
 
     bool stored_;

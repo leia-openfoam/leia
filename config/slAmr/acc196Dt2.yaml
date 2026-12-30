@@ -1,0 +1,44 @@
+# WRITTEN BY workflow/scripts/make_item196_configs.py. Item 1, the acceleration of a boundary point: time step 2 pi / 1600.
+# Read-outs and predictions: STATUS.md section 11.50.
+study_name: acc196Dt2
+case: 3DsphereRotation
+mesh: hex
+mode: parallel
+np: 8
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  REPORT_WRITE_ONLY: ['true']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart', 'cubicLatticeWallTensorInteriorStartPointAcceleration']
+  BC: ['characteristicProfile']
+  OSCILLATION: ['on']
+  DELTA_T: ['0.003926990816987242']
+  N_CELLS: ['32']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  DYNAMIC_MESH: ['staticMesh']
+  SL_MESH_TRANSFER: ['none']
+  ADJUST_TIME_STEP: ['no']
+  END_TIME: ['6.283185307179586']
+  END_REFERENCE: ['none']
+  PROFILE: ['quadraticSphere']
+  PURGE_WRITE: ['2']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

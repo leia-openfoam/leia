@@ -16,6 +16,7 @@ cubicLatticeFitCache.C
 cubicLatticeWallTensorReconstruction.C
 cubicLatticeWallTensorKeptInflowReconstruction.C
 cubicLatticeWallTensorInteriorStartReconstruction.C
+cubicLatticeWallTensorInteriorStartPointAccelerationReconstruction.C
 cubicLatticeTensorInterpolantReconstruction.C
 cubicLatticeSideScaledReconstruction.C
 cubicLatticeHessianFootReconstruction.C
@@ -51,6 +52,7 @@ meshTransfer/slMeshTransfer.C
 meshTransfer/slQuadraticFitMeshTransfer.C
 meshTransfer/slQuadraticFitSignPreservingMeshTransfer.C
 meshTransfer/slQuadraticFitInteriorExtendedMeshTransfer.C
+meshTransfer/slQuadraticFitInteriorExtendedAverageRowsMeshTransfer.C
 meshTransfer/slRefinementBand.C
 meshTransfer/slCoarseningRule.C
 meshTransfer/slDetailCoarseningRule.C

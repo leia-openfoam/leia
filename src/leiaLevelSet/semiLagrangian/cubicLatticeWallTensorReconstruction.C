@@ -607,22 +607,42 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
         uc.correctBoundaryConditions();
         collectFor(wallCells_, uc, stU);
     }
-    tensorField G(mesh_.nCells(), Zero);
-    forAll(tensor_, c)
+    auto gradientOf = [&](const List<List<vector>>& st, tensorField& Gr)
     {
-        if (!tensor_[c]) { continue; }
-        vector row[3];
-        for (label a = 0; a < 3; ++a)
+        Gr.setSize(mesh_.nCells());
+        Gr = Zero;
+        forAll(tensor_, c)
         {
-            label lo[3] = {1, 1, 1}, hi[3] = {1, 1, 1};
-            scalar span;
-            if (side_[c][a] == 0) { lo[a] = 0; hi[a] = 2; span = 2; }
-            else { lo[a] = 1; hi[a] = 2; span = -side_[c][a]; }   // node 2 is inward
-            const vector uHi = stU[c][tRaw_[c][tIdx(hi[0], hi[1], hi[2])]];
-            const vector uLo = stU[c][tRaw_[c][tIdx(lo[0], lo[1], lo[2])]];
-            row[a] = (uHi - uLo)/(span*h_[c]);
+            if (!tensor_[c]) { continue; }
+            vector row[3];
+            for (label a = 0; a < 3; ++a)
+            {
+                label lo[3] = {1, 1, 1}, hi[3] = {1, 1, 1};
+                scalar span;
+                if (side_[c][a] == 0) { lo[a] = 0; hi[a] = 2; span = 2; }
+                else { lo[a] = 1; hi[a] = 2; span = -side_[c][a]; }   // node 2 is inward
+                const vector uHi = st[c][tRaw_[c][tIdx(hi[0], hi[1], hi[2])]];
+                const vector uLo = st[c][tRaw_[c][tIdx(lo[0], lo[1], lo[2])]];
+                row[a] = (uHi - uLo)/(span*h_[c]);
+            }
+            Gr[c] = tensor(row[0], row[1], row[2]);
         }
-        G[c] = tensor(row[0], row[1], row[2]);
+    };
+    tensorField G;
+    gradientOf(stU, G);
+
+    // The velocity gradient of the old level, for the time difference of the
+    // velocity at a boundary point (pointAcceleration; one more exchange, the
+    // same decision on every rank).
+    const bool pointAcc = pointAcceleration();
+    tensorField Gold;
+    if (pointAcc)
+    {
+        List<List<vector>> stUold;
+        volVectorField uo("wallTensorUold", uOld);
+        uo.correctBoundaryConditions();
+        collectFor(wallCells_, uo, stUold);
+        gradientOf(stUold, Gold);
     }
 
     // departure point of a boundary point at displacement xp (cell sizes) of
@@ -632,7 +652,12 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
         const scalar h = h_[c];
         const vector dx(h*xp);
         const vector up(uNew[c] + (dx & G[c]));
-        const vector acc((uNew[c] - uOld[c])/dt + (up & G[c]));
+        vector acc((uNew[c] - uOld[c])/dt + (up & G[c]));
+        if (pointAcc)
+        {
+            // d/dt of u at the point x_c + dx, not at the cell centre
+            acc += (dx & (G[c] - Gold[c]))/dt;
+        }
         const vector xd(dx - up*dt + 0.5*acc*dt*dt);
         const vector xi(xd/h);
         inside = true;
