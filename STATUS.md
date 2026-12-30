@@ -17597,3 +17597,23 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - KNOWN BEFORE THIS ENTRY (the dry test of the script, m = 2, rho 8, 2 wave lengths): quadratic, eps 0, oblique: delta 5e-16; quadratic, eps 0.3, along the sheet: E = 0.38, delta = 0.70 cells; linear, eps 0, oblique: E = 0.083; linear, eps 0.3, along the sheet: E = 0.98, delta = 7.1 cells. The last number is against the second sentence of P2 for m = 2; P2 stays as written and the run decides it.
    - WHAT THE TEST CANNOT SHOW: a curved sheet, a rim, strain during the motion.
 
+187. **Results of item 186: the sheet with a varying thickness in rigid translation** (MEASURED 2026-12-30, laptop, numpy, `docs/sl-amr/rotating-frame/data/wavy_sheet.txt`). E = the volume of the wrong sign over the sheet volume after 2 wave lengths of the thickness, eps = 0.3.
+
+     | half thickness m (cells) | 0.5 | 1 | 2 | 4 | 8 | 16 | orders |
+     |---|---|---|---|---|---|---|---|
+     | quadratic fit, rho 8, along the sheet | 1.07 | 0.70 | 0.38 | 0.091 | 0.021 | 0.0051 | 0.61, 0.88, 2.06, 2.10, 2.08 |
+     | quadratic fit, rho 8, oblique | 1.04 | 0.64 | 0.37 | 0.096 | 0.023 | 0.0053 | 0.70, 0.82, 1.92, 2.09, 2.09 |
+     | quadratic fit, rho 16, along the sheet | 1.43 | 0.94 | 0.41 | 0.086 | 0.021 | 0.0054 | 0.61, 1.20, 2.24, 2.01, 1.99 |
+     | quadratic fit, rho 16, oblique | 1.26 | 0.96 | 0.41 | 0.093 | 0.023 | 0.0055 | 0.40, 1.21, 2.15, 2.02, 2.07 |
+     | linear fit, rho 8, along the sheet | 2.54 | 1.31 | 0.98 | 0.63 | 0.11 | 0.14 | 0.96, 0.41, 0.64, 2.50, -0.28 |
+     | linear fit, rho 8, oblique | 2.42 | 1.35 | 0.96 | 0.70 | 0.50 | 0.51 | 0.84, 0.49, 0.46, 0.49, -0.04 |
+
+   - CONTROL HOLDS: eps = 0, quadratic fit: E = 0, displacement 1e-16 to 1e-15 in both directions. (The linear fit is exact along the sheet and has E = 0.33 to 0.010 for the oblique shift.)
+   - **P1 HOLDS** for rho 8: the order of the quadratic fit is 2.08 and 2.09 between m = 8 and 16, and 0.88 and 0.82 between m = 1 and 2. For rho 16 the order between m = 1 and 2 is 1.20 and 1.21, at the limit 1.2. The mean displacement over m has the orders 1.92 to 2.10 from m = 2 on.
+   - **P2:** the first two sentences HOLD (the linear fit does not converge between m = 8 and 16, and has 27 times the E of the quadratic fit at m = 16). The third sentence is FALSIFIED: at m <= 1 the linear fit has 2.4 and 1.9 times the E of the quadratic fit. With rho 16 and m = 16 (1707 steps) the linear fit diverges (displacement 1e14 cells). The linear least-squares step on this stencil is the unstable one of the note [[concepts/sl-amplification-symbol]]; it is not a model of a published linear scheme.
+   - **P3 HOLDS:** quadratic fit, m = 4: E = 0.020, 0.040, 0.091, 0.156, 0.351 after 0.5, 1, 2, 4, 8 wave lengths (E after 8 over E after 2: 3.8). At m = 2 it saturates near 0.5 (0.079, 0.164, 0.382, 0.447, 0.505): the modulation of the thickness is then lost.
+   - **THE SCALING (MEASURED in this test, m >= 2).** E does not depend on rho at a travel of 2 wave lengths (0.091 and 0.086 at m = 4), it falls with 1/m^2, and it grows in proportion to the travelled distance: E = 0.73 (D/L) / m^2 for eps = 0.3, with D the travelled distance and L the wave length of the thickness. This is the form (h/a)^2 D/L of the derivation of 2026-12-30.
+   - **WHAT FOLLOWS.** (1) The half order of the deformation flow is the behaviour of this test below m = 2: a sheet of 4 cells or less across. Second order starts at 8 cells across the sheet. (2) For an error of 0.1 after a travel of D/L wave lengths the sheet needs m = sqrt(7.3 D/L) cells of half thickness: 4 for D/L = 2, 8 for D/L = 9. (3) HYPOTHESIS for the turning frame: with D/L between 5 and 10 the sheet needs 12 to 17 cells across; it has 2 to 4 at N = 128, so the finest cell must be about 1/512 to 1/1024. The AMR run tests this.
+   - **The sign of the volume error:** mixed (quadratic fit, rho 8, along the sheet: -8 %, +4 %, -6 %, 0 %; rho 16: +70 % at m = 0.5, then -7 %, -12 %, -1 %). My hypothesis that the under-resolved sheet always gains liquid is NOT supported by this test.
+   - LIMITS: a flat sheet, no strain, no rim, periodic along the sheet; a prototype.
+
