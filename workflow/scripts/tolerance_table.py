@@ -16,7 +16,8 @@ mean = lambda v: sum(v)/len(v) if v else float("nan")
 for s in a.study:
     cs = sorted(glob.glob(f"{a.studies}/{s}/*_0*/"))
     if not cs or not os.path.exists(cs[0] + F): rows.append({"study": s, "state": "no result"}); continue
-    c = cs[0]; r = list(csv.DictReader(open(c + F))); t = [float(x["TIME"]) for x in r]; um = [float(x["maxMagUPrime"]) for x in r]; u2 = [float(x["l2MagUPrime"]) for x in r]
+    c = cs[0]; r = [x for x in csv.DictReader(open(c + F)) if None not in x.values() and "" not in x.values()]   # a running solver leaves a last row that is not complete
+    t = [float(x["TIME"]) for x in r]; um = [float(x["maxMagUPrime"]) for x in r]; u2 = [float(x["l2MagUPrime"]) for x in r]
     d = {"study": s, "steps": len(r), "t_end": t[-1]}
     for lo, hi in W:
         k = [i for i, x in enumerate(t) if lo <= x <= hi]; d[f"umax_{lo}_{hi}"] = mean([um[i] for i in k]); d[f"ul2_{lo}_{hi}"] = mean([u2[i] for i in k]); d[f"umax_top_{lo}_{hi}"] = max([um[i] for i in k], default=float("nan"))
