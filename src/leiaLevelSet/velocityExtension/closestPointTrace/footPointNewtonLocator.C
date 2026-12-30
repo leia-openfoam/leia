@@ -158,7 +158,9 @@ Foam::footPointLocator::result Foam::footPointNewtonLocator::footPoint
     // difference 3: from the start point at once
     scalar change;
     const place start(s);
-    if (newton(p, s, n)) { return CONVERGED; }
+    // the distance guard of the base class (its difference 8a) also sends a
+    // Newton result that is farther than the start back to (FP1)
+    if (newton(p, s, n) && nearer(p, s.x, mag(start.x - p))) { return CONVERGED; }
 
     // difference 5: back to (FP1)
     ++n.fallback;

@@ -98,6 +98,14 @@ Description
          cell without a quadratic, a physical patch or a cell of a rank
          outside the group on the way: the start point is kept, counted.
       8. A cell without a start has no point (it keeps its own velocity).
+     8a. THE DISTANCE GUARD (not in the source): a foot point that is
+         farther from the cell centre than the start point is refused, the
+         start is kept, and the cell is counted as `farther`. Near a middle
+         surface the foot point is not unique, and an iteration can end at
+         another stationary point of the distance (MEASURED by the main
+         session, STATUS.md 11.49 item 210: Newton in 192 of 624 cells
+         within 2 to 5 cells of the middle surface of an ellipsoid; the
+         guard finds 160 of them at N = 32 and all at N = 64).
       9. Parallel: every rank treats its own cells and reads the quadratics
          of the cells of the other ranks of the group from the shared
          memory of lineCellGroup (`group machine`), without a message, so a
@@ -155,7 +163,7 @@ protected:
     };
 
     //- Result for one cell
-    enum result { CONVERGED = 0, STALLED, NOT_CONVERGED, STOPPED };
+    enum result { CONVERGED = 0, STALLED, NOT_CONVERGED, STOPPED, FARTHER };
 
     //- The bounds, in cell sizes
     scalar eps_, alphaMax_, trust_, stalled_;
@@ -163,6 +171,12 @@ protected:
 
     //- The smallest cell size of the mesh
     scalar h_;
+
+    //- The distance guard: x is not farther from p than the start
+    bool nearer(const point& p, const point& x, const scalar startDistance) const
+    {
+        return mag(x - p) <= startDistance + 1e-9*h_;
+    }
 
     //- The cells of the ranks that share their quadratics
     lineCellGroup group_;

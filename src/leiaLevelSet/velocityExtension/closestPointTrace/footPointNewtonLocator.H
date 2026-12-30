@@ -70,8 +70,10 @@ Description
          residual |x - p + lambda grad f| + |f|/|grad f| does not fall.
       5. Fallback to (FP1) of the base class, from the start point: if the
          residual does not fall after 4 halvings, if the matrix is singular,
-         at a critical point or a patch, or with no convergence in 20 steps.
-         Counted in the log.
+         at a critical point or a patch, with no convergence in 20 steps, or
+         if the point that the iteration found is farther from the cell
+         centre than the start (the distance guard of the base class, its
+         difference 8a). Counted in the log.
       6. Parallel: as the base class.
 
     Dictionary: that of footPointTangentParabola, with

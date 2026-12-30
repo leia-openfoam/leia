@@ -73,7 +73,7 @@ Foam::footPointLocator::footPointLocator
         )
     ),
     nBand_(0), nWithout_(0),
-    nResult_(4, Zero),
+    nResult_(5, Zero),
     meanShift_(0), maxShift_(0)
 {}
 
@@ -303,7 +303,7 @@ void Foam::footPointLocator::locate(const volScalarField& psi)
     // -- the foot point of every cell with a start
     const vectorField& C = mesh_.cellCentres();
     counts n;
-    labelList nResult(4, Zero);
+    labelList nResult(5, Zero);
     scalar sumShift = 0, maxShift = 0;
     label nStart = 0;
     forAll(C, c)
@@ -313,10 +313,14 @@ void Foam::footPointLocator::locate(const volScalarField& psi)
         place s;
         s.at = group_.me(); s.cell = c; s.x = C[c];
         result r = STOPPED;
+        scalar startDistance = GREAT;
         if (move(s, points_[c]) && surfacePoint(s, n))
         {
+            startDistance = mag(s.x - C[c]);
             r = footPoint(C[c], s, n);
         }
+        // difference 8a: the distance guard
+        if (r <= STALLED && !nearer(C[c], s.x, startDistance)) { r = FARTHER; }
         scalar f;
         vector grad;
         if (r <= STALLED && value(s, f, grad))
@@ -364,7 +368,8 @@ void Foam::footPointLocator::report(Ostream& os) const
         << nResult_[CONVERGED] << " converged, " << nResult_[STALLED]
         << " stalled below " << stalled_ << " h, " << nResult_[NOT_CONVERGED]
         << " not converged, " << nResult_[STOPPED]
-        << " stopped (start kept); for one cell " << n_.foot/cells
+        << " stopped, " << nResult_[FARTHER]
+        << " farther than the start (start kept); for one cell " << n_.foot/cells
         << " steps of (FP1), " << n_.surface/cells << " of (SP2), "
         << n_.parabola/cells << " parabola steps taken, " << n_.refused/cells
         << " refused";
