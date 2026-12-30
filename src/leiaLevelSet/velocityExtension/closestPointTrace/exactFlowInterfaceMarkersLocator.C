@@ -26,7 +26,8 @@ License
 #include "exactFlowInterfaceMarkersLocator.H"
 #include "addToRunTimeSelectionTable.H"
 #include "mathematicalConstants.H"
-#include "labelVector.H"
+#include "indexedOctree.H"
+#include "treeDataPoint.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -143,39 +144,19 @@ void Foam::exactFlowInterfaceMarkersLocator::locate(const volScalarField& psi)
     // psi is psi^n; the clock shows t^{n+1}
     advance(runTime.value() - runTime.deltaTValue());
 
-    // -- the bins: cubes of two cell sizes over the box of the mesh
-    const boundBox& bb = mesh_.bounds();
+    // -- the search tree of the markers; the same on every rank
+    treeBoundBox bb(xm_);
+    bb.inflate(0.01);
+    const indexedOctree<treeDataPoint> tree
+    (
+        treeDataPoint(xm_),
+        bb,
+        10,     // largest depth
+        10.0,   // points for each leaf
+        3.0
+    );
+    const scalar far = magSqr(mesh_.bounds().span()) + magSqr(bb.span());
     const scalar g = 2.0*Foam::cbrt(gMin(mesh_.V().field()));
-    labelVector n;
-    for (direction d = 0; d < 3; ++d)
-    {
-        n[d] = max(label(1), label(std::ceil(bb.span()[d]/g)));
-    }
-    auto binOf = [&](const point& p)
-    {
-        labelVector b;
-        for (direction d = 0; d < 3; ++d)
-        {
-            b[d] = min(n[d] - 1, max(label(0), label((p[d] - bb.min()[d])/g)));
-        }
-        return b;
-    };
-    const label nBins = n.x()*n.y()*n.z();
-    labelList start(nBins + 1, Zero);
-    forAll(xm_, i)
-    {
-        const labelVector b(binOf(xm_[i]));
-        ++start[b.x() + n.x()*(b.y() + n.y()*b.z()) + 1];
-    }
-    for (label b = 0; b < nBins; ++b) { start[b + 1] += start[b]; }
-    labelList fill(start);
-    labelList ids(xm_.size());
-    forAll(xm_, i)
-    {
-        const labelVector b(binOf(xm_[i]));
-        ids[fill[b.x() + n.x()*(b.y() + n.y()*b.z())]++] = i;
-    }
-    const label rMax = max(n.x(), max(n.y(), n.z()));
 
     const vectorField& C = mesh_.cellCentres();
     const label nC = mesh_.nCells();
@@ -189,44 +170,12 @@ void Foam::exactFlowInterfaceMarkersLocator::locate(const volScalarField& psi)
     forAll(C, c)
     {
         const point& x = C[c];
-        const labelVector b0(binOf(x));
-        scalar best = GREAT;
-        label m = -1;
-        auto visit = [&](const label i, const label j, const label k)
+        const label m = tree.findNearest(x, far).index();
+        if (m < 0)
         {
-            if (i < 0 || j < 0 || k < 0 || i >= n.x() || j >= n.y() || k >= n.z())
-            {
-                return;
-            }
-            const label b = i + n.x()*(j + n.y()*k);
-            for (label q = start[b]; q < start[b + 1]; ++q)
-            {
-                const scalar d = magSqr(xm_[ids[q]] - x);
-                if (d < best || (d == best && ids[q] < m)) { best = d; m = ids[q]; }
-            }
-        };
-        for (label r = 0; r <= rMax; ++r)
-        {
-            // a bin of the ring r is at least (r - 1) g away
-            if (m >= 0 && sqr((r - 1)*g) > best) { break; }
-            for (label di = -r; di <= r; ++di)
-            {
-                for (label dj = -r; dj <= r; ++dj)
-                {
-                    if (mag(di) == r || mag(dj) == r)
-                    {
-                        for (label dk = -r; dk <= r; ++dk)
-                        {
-                            visit(b0.x() + di, b0.y() + dj, b0.z() + dk);
-                        }
-                    }
-                    else
-                    {
-                        visit(b0.x() + di, b0.y() + dj, b0.z() - r);
-                        if (r) { visit(b0.x() + di, b0.y() + dj, b0.z() + r); }
-                    }
-                }
-            }
+            FatalErrorInFunction
+                << "no marker found for the cell centre " << x
+                << exit(FatalError);
         }
         const vector& nrm = nm_[m];
         const vector off(x - xm_[m]);
@@ -250,7 +199,7 @@ void Foam::exactFlowInterfaceMarkersLocator::report(Ostream& os) const
     os  << "exactFlowInterfaceMarkers: closest points of the exact interface"
         << " at t = " << time_ << " for " << nCells_ << " cells, mean distance "
         << meanDistance_ << ", " << nClipped_
-        << " tangential offsets limited to one bin";
+        << " tangential offsets limited to two cell sizes";
 }
 
 // ************************************************************************* //

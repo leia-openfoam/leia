@@ -58,3 +58,8 @@ write("veoNp4Oracle", "veDeformation", "4-rank check of the arm E1.", "Oracle", 
 write("veoNp4Fill", "veDeformation", "4-rank check of the arm E2 with 10 layers.", "Fill", (32,), np=4, layers=["10"])
 write("veoNp4OracleFill", "veDeformation", "4-rank check of the arm E12.", "OracleFill", (32,), np=4)
 write("veoNp4Markers", "veDeformation", "4-rank check of the arm E3.", "Markers", (32,), np=4)
+# the turning frame in the wide box (settings of veWide, 16 ranks; STATUS.md 11.52 item 8)
+write("veoWideControl", "veWide", "Turning frame in the wide box, the controls.", "Control", (32, 64), np=16,
+      extensions=["none", "movingClosestPointTrace"])
+write("veoWideFill", "veWide", "Turning frame in the wide box, the fill with 10 layers.", "Fill", (32, 64), np=16, layers=["10"])
+write("veoWideMarkers", "veWide", "Turning frame in the wide box, the closest points of the exact interface.", "Markers", (32, 64), np=16)

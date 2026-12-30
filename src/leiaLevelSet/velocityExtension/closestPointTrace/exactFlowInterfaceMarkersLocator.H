@@ -44,11 +44,11 @@ Description
     of the two moved tangents is the exact normal of the interface at the
     point. Every rank moves all points, with the same bits.
 
-    THE CLOSEST POINT of a cell centre x: the nearest marker m (a search in a
-    uniform grid of bins of two cell sizes, ring by ring), then the
-    projection of x onto the tangent plane of the marker,
+    THE CLOSEST POINT of a cell centre x: the nearest marker m (an octree of
+    the markers, built again in every search), then the projection of x onto
+    the tangent plane of the marker,
         p = x_m + (I - n n).(x - x_m).
-    The tangential part is limited to one bin size. The error is the spacing
+    The tangential part is limited to two cell sizes. The error is the spacing
     of the markers squared times the curvature.
 
     THE TIME is that of exactFlowLevelSet: t^n = value() - deltaTValue().
