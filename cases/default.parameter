@@ -479,6 +479,8 @@ SL_MESH_TRANSFER none;  // levelSet.semiLagrangian.meshTransfer: none | quadrati
                         // new child cells and merged cells from the quadratic fit, exact
                         // for a quadratic field). Read on a dynamic mesh only.
                         // Measured: open, STATUS 11.44.
+DOMAIN_PAD_XY 0;        // cases/3Ddeformation blockMeshDict: the box is wider by this length on each side along x and
+                        // y (problem data; 0 = the unit box, every run before 2026-12-30; STATUS 11.49 item 195)
 PURGE_WRITE 0;          // controlDict purgeWrite: 0 keeps every written time (the value of
                         // every template before 2026-11-18, so the default is inert); 2 keeps
                         // the last two written times, enough to look at the state before a
