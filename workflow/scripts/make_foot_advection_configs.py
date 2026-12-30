@@ -44,3 +44,12 @@ write("fpDeformationFootNp4", "qvDeformation", "Deformation: the foot point loca
 for tag, base in (("Translation", "qvTranslationExactNp4"), ("Rotation", "qvRotationN72"), ("Shear", "qvShear")):
     write("fpGate" + tag, base, tag + ": C0 at N = 32, the gate of the template change.", ["none"], STIFF, "none", "none",
           "6", ("32",), 8)
+# the warm start of the foot point locator (STATUS.md 11.52 item 20): arm Fw, and the gate W0 (F at N = 32 in the new tree)
+for tag, base in (("Translation", "qvTranslationExactNp4"), ("Rotation", "qvRotationN72"), ("Shear", "qvShear"),
+                  ("Deformation", "qvDeformation")):
+    write("fp%sWarm" % tag, base, tag + ": the foot point locator with the warm start.", ["movingClosestPointTrace"],
+          "footPointNewtonWarm", "interfaceBandFilled", STIFF, "1000", ("32", "64"), 8)
+write("fpDeformationWarmNp4", "qvDeformation", "Deformation: the warm start on 4 ranks.", ["movingClosestPointTrace"],
+      "footPointNewtonWarm", "interfaceBandFilled", STIFF, "1000", ("32",), 4)
+write("fpGateDeformationFoot", "qvDeformation", "Deformation: F at N = 32, the gate of the division of the class.",
+      ["movingClosestPointTrace"], "footPointNewton", "interfaceBandFilled", STIFF, "1000", ("32",), 8)
