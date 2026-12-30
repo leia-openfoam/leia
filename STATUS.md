@@ -17864,6 +17864,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - Pre-print version 17 states the three one-method cases (oscillating droplet of 11.51, these two) in the paragraph "Pressure tolerance".
    - ASSESSMENT for the decision on the default (the supervisor decides): 1e-13 lowers the velocity at rest by 1000 at no cost, lowers the error velocity of the translating droplet by 2 to 4 %, and costs 9 to 28 % of the run time of the moving cases. Open before a default: the 1 s runs at rest (they run now), the 2D method gate, and the regeneration of every coupled table.
 
+210. **Small exact test of the foot point algorithm of Hartmann on an ellipsoid with a quadratic level set** (MEASURED 2026-12-31, laptop, numpy; `docs/sl-amr/rotating-frame/foot_point_ellipsoid.py`, output `data/foot_point_ellipsoid.txt`; order of the supervisor: "can you run the foot point test first, a small one?"; the expectation is in the script header, written before the run).
+   - SOURCE: E. Hartmann, Geometry and Algorithms for Computer Aided Design, lecture notes, Department of Mathematics, Darmstadt University of Technology, 2003: procedure surfacepoint, step (SP2) of Section 5.8.2; the foot point algorithm, steps (FP0), (FP1) of Sections 4.5.3.2 and 5.8.2 with the tangent parabola; the Newton iteration on the full system, step (2) of Section 4.5.2. DIFFERENCES FROM THE SOURCE in this test: f is ONE quadratic (no change of the polynomial between cells); the tolerance is 1e-10 of the cell size; the full system is written for a surface with a multiplier (x - p + lambda grad f = 0, f = 0), the notes give it for a planar curve.
+   - SETUP: psi = sum ((x_i - c_i)/s_i)^2 - 1, s = (0.35, 0.25, 0.15), cubic cells h = 1/N, the cell centres within 6 cells of the interface (11144 at N = 32, 39592 at N = 64). Reference: the closest point from the scalar equation of the multiplier, by bisection.
+   - RESULT outside the ellipsoid, distance to the closest point in cells, mean (largest), by the distance of the cell from the interface:
+
+     | layer | end of the gradient line, N = 32 | N = 64 | surfacepoint (FP0), N = 32 | first order with the parabola (FP1), N = 32 | Newton with the Hessian, N = 32 | iterations FP1, Newton (N = 32; N = 64) |
+     |---|---|---|---|---|---|---|
+     | 0 to 1 | 0.012 (0.052) | 0.006 (0.030) | 0.023 (0.099) | 7e-11 (1e-8) | 1e-15 | 8.1, 3.4; 6.8, 3.1 |
+     | 1 to 2 | 0.064 (0.17) | 0.037 (0.12) | 0.12 (0.30) | 2e-10 (2e-8) | 1e-15 | 12.5, 3.9; 9.6, 3.7 |
+     | 2 to 3 | 0.15 (0.31) | 0.091 (0.22) | 0.27 (0.58) | 1e-10 (1e-8) | 1e-15 | 18.6, 4.2; 11.8, 3.9 |
+     | 3 to 4 | 0.24 (0.48) | 0.16 (0.37) | 0.42 (0.82) | 7e-10 (3e-7) | 1e-15 | 30.5, 4.5; 14.2, 4.0 |
+     | 4 to 5 | 0.34 (0.67) | 0.24 (0.51) | 0.59 (1.1) | 6e-10 (2e-7) | 1e-15 | 37.4, 4.7; 17.5, 4.1 |
+     | 5 to 6 | 0.45 (0.81) | 0.33 (0.66) | 0.74 (1.3) | 8e-10 (4e-7) | 1e-15 | 42.0, 4.8; 23.4, 4.4 |
+
+   - **The end of the gradient line is not the closest point (not falsified: the error in the outer layers is 0.3 to 0.8 cells, the limit was 0.01).** The error grows with the distance of the cell, about with its square, and it falls between N = 32 and 64 by 1.4 to 2. My expectation "about the same in cells on both meshes" was wrong: in cells the error scales with the cell size times the variation of |grad psi| along the interface.
+   - The surface point of step (SP2) is about twice as far from the closest point as the end of the gradient line; it is a start, as the notes use it.
+   - **Both foot point iterations reach the closest point** outside the ellipsoid and inside it away from the middle surface: the first-order one to 4e-7 cells at most, with 7 to 42 iterations at N = 32 (7 to 23 at N = 64, more in the outer layers); the Newton iteration with the Hessian to round-off in 3 to 5 iterations.
+   - **Near the middle surface both can fail, and the Newton iteration fails more often.** Inside the ellipsoid (smallest semi-axis 4.8 cells at N = 32, 9.6 at N = 64), from 2 cells (N = 32) and 4 cells (N = 64) of distance: the Newton iteration ends at another stationary point in 192 of 624 cells (N = 32, layers 2 to 5) and 216 of 2808 (N = 64, layers 4 to 6), with errors up to hundreds of cells; the guard "a foot point is not farther from the cell than the start" finds 160 of 192 and 216 of 216. The first-order iteration is wrong in 40 and 8 cells; these points are local minima on the other side of the middle surface, and the guard does not find them. The closest point is not unique on the middle surface, so a locator needs a rule for these cells (the present one: no point).
+   - CONSEQUENCE for the locator of section 11.52: the Newton iteration needs the first-order iteration as its fallback and the guard; the first-order iteration alone needs many iterations in the outer layers. Sent to the sub-agent that builds the class.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
