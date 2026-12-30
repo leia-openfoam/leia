@@ -88,7 +88,7 @@ solvers
     {
         solver          smoothSolver;
         smoother        symGaussSeidel;
-        tolerance       1e-08;
+        tolerance       @!U_TOLERANCE!@;
         relTol          0;
     }
 

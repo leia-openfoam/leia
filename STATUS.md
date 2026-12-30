@@ -17753,3 +17753,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      G3 (only after a pass of G2): a refinement band that adds levels where the sheet is thin, from the fit: half thickness a = |grad psi| / (n . H . n), refine while a/h is below 4 (the count of item 187). A new class of the band family, inert unless selected. Pass: the error of the uniform finest band at a lower cell count.
      G4 (only after a pass of G1): G2 or G3 with the extension.
    - STOP AND REPORT: when G2 is falsified (order below 0.8), when a gate needs a new default or a change of a table of the pre-print, or when the budget of 4000 CPUh is used.
+
+### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
+
+Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
+
+1. **The present values** (read in `cases/{stationaryDroplet3D,translatingDroplet3D,oscillatingDroplet3D,risingBubble3D}/system/fvSolution.template`).
+   - Pressure `p_rgh`: GAMG with the smoother DIC, absolute tolerance 1e-9, relTol 0.01; `p_rghFinal`: the same with relTol 0; `minIter` 0 (`P_RGH_MIN_ITER`). 2 pressure correctors, 2 outer iterations, 1 non-orthogonal corrector.
+   - Momentum `U`: smoothSolver with symGaussSeidel, absolute tolerance 1e-8, relTol 0; `UFinal` the same.
+   - Not varied here: `pcorr` (PCG, 1e-8; the flux correction after a mesh change), `Uext` and `kappa` (not solved by the models of the one method).
+   - OpenFOAM divides the residual by sum(|A x - A xbar| + |b - A xbar|), so the absolute tolerance is a relative size of the source.
+   - KNOWN (items 118 and 124 of section 11.49): at rest at N_f = 80 the start residual of `p_rgh` is 4.9e-10, below the tolerance, so most pressure solves do no iteration; with at least one iteration the L2 velocity was equal to three digits to 10 ms. With the binary start the velocity is 1.1e-10 m/s (largest) and 6e-12 m/s (L2) at 100 ms without growth. Basilisk has about 1e-3 m/s on this case, so the criterion "at or below Basilisk" holds by seven orders already; the question here is the level itself.
+2. **One change of the case files, inert by construction:** the absolute tolerances are tokens. `P_RGH_TOLERANCE` (existing, default 1e-09) is now rendered by all four cases; `U_TOLERANCE` (new, default 1e-08) by all four. With the defaults the rendered `fvSolution` text is equal to the text before the change (checked with diff for the four templates).
+3. **PRE-REGISTERED: the droplet at rest** (water in air, the one method, adapted mesh, binary start, to 200 ms; base `omStatAmrN60Bin`, then `omStatAmrN80BinT100`). Studies `config/slAmr/tolStat60{A,B,P10,P100,U10,U100,Both}.yaml` (generator `workflow/scripts/make_tolerance_configs.py`): A and B the present tolerances twice; P10, P100 the pressure tolerance 1e-10, 1e-11; U10, U100 the momentum tolerance 1e-9, 1e-10; Both 1e-11 and 1e-10. One variable for each arm against A.
+   - READ-OUT: the largest and the L2 velocity over time (means over 20 to 100 ms and over 100 to 200 ms, and the ratio of the two means as the growth), the pressure jump, the curvature error, the iterations of `p_rgh` and of `U` for each step, steps, wall clock, CPU hours, ranks. The plot of the largest velocity over time goes with the table.
+   - NOISE FLOOR: the difference of A and B. An effect counts if it is larger than 3 times this difference and larger than 10 % of the value.
+   - T1 (HYPOTHESIS, from item 118: the velocity at rest is not limited by the linear solvers): in every tighter arm the mean L2 velocity over 100 to 200 ms is within a factor 2 of arm A. FALSIFIED if an arm with a 100 times tighter tolerance has less than one fifth of the L2 velocity of A: then the level at rest is the residual of that solver.
+   - T2: no arm grows: the mean over 100 to 200 ms is at most 2 times the mean over 20 to 100 ms.
+   - T3, cost: no prediction of a number. The arm P100 forces iterations in every pressure solve; the ratio of the wall clock to arm A is reported.
+   - N_f = 80 runs only if an arm at N_f = 60 shows an effect (by the rule above) or if A and B differ by more than a factor 2 (then the coarse mesh cannot decide).
+4. **PRE-REGISTERED: the other cases**, cheapest mesh of the pre-print, the present tolerances twice (A, B) and the tightest arm (Both): `tolTrans60*` (translating droplet, `omTransAmrN60`), `tolOsc60*` (oscillating droplet, 10 %, `omOsc10AmrN60`), `tolBubble32*` (rising bubble, case A, `omBubbleAN32`).
+   - READ-OUT: the columns of the pre-print: translating: L2 and largest error velocity, shape and volume error; oscillating: period and decay rate (`ke_peaks_rate.py`), volume error; bubble: rise velocity and volume error; and the cost of each run.
+   - T4 (HYPOTHESIS): no column changes by more than 3 times the difference of A and B and by more than 1 % of its value. An arm that changes a column beyond this is reported as an effect of the tolerance.
+   - The tight arms of the other cases start only after the first steps of `tolStat60Both` show that the solvers reach the tight tolerances (no stall at the iteration limit).
