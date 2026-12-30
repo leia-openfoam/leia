@@ -17642,3 +17642,20 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - **The transfer of the velocity at a mesh change is exact for the cell averages of a quadratic field only if every cell of the stencil has one size** (DERIVED by the revision session, confirmed in the code). `slQuadraticFitMeshTransfer::storeAverage` calls `fit_->update(U_i)`, the fit of point values, with no other treatment of averages; the row of a restricted datum adds 0.5 H:M (the second moment of the child centres, h^2/32 tr H for a parent of size h), which is right for point values and an error for averages, because the mean of the child averages is the parent average. Cells of another size in the stencil add (h_k^2 - h_c^2)/24 tr H in the same way. The child formula itself (minus h_c^2/8 tr H) is exact and conservative for exact g and H. No unit test covers the averages (`leiaTestMeshTransfer` tests point values). The statement of STATUS 11.44 item 3 ("exact for the cell averages of a quadratic field") holds for a stencil of one cell size; otherwise the error is of second order and NOT MEASURED.
    - **The pressure-jump error of the droplet at rest is the threshold of the diagnostic** (MEASURED, `workflow/scripts/edp_alpha.py` on `omStatAmrN80BinT100`, the case at rest with N_f = 80 on the FE host; the run `mvStatAmrN80` of the table is not on this machine). For p = sigma kappa alpha + const the diagnostic returns sigma kappa (mean of alpha over alpha > 0.99 minus mean of alpha over alpha < 0.01, weighted with the volume). 1 minus this difference is 6.3427e-5 at t = 0 and at t = 0.1 s (240 cells with 0.99 < alpha < 1, 264 with 0 < alpha < 0.01; 6.105e-5 from the liquid side, 2.4e-6 from the gas side). The table has 6.3e-5 at N_f = 80.
 
+191. **Item 189, the reversed deformation flow with the velocity extension (`veDeformation`): MEASURED** (2026-12-30, FE host, tree of commit 65d10cb8 with the case template of b02d1ad8, 8 ranks, the four runs COMPLETED; read-out `docs/sl-amr/rotating-frame/ve_table.py`). Over V0:
+
+     | N | arm | shape at T/2 | volume at T/2 | shape at T | volume at T | wall clock |
+     |---|---|---|---|---|---|---|
+     | 32 | none | 1.734 | +1.366 | 0.364 | -0.081 | 7 s |
+     | 32 | movingClosestPointTrace | 0.504 | +0.328 | 0.175 | -0.063 | 29 s |
+     | 64 | none | 0.984 | +0.748 | 0.152 | -0.034 | 86 s |
+     | 64 | movingClosestPointTrace | 0.365 | +0.287 | 0.158 | +0.002 | 506 s |
+
+   - K1 HOLDS: the arm `none` differs by 0 from `rfNull` of the tree 1fe8130a at both N (8 against 16 ranks). The template change is inert.
+   - K2 HOLDS: the log of the arm with the extension has `closestPointTrace: locator gradientLineStiffExact, sampler cellPoint, projection fullVector` and its counters, and the results differ.
+   - **H2 HOLDS:** at T/2 and N = 64 the shape error with the extension is 0.37 of the arm `none` (limit 0.8); at N = 32 it is 0.29. The excess of liquid at T/2 falls from 137 % and 75 % to 33 % and 29 %.
+   - At T the error is 0.48 of the arm `none` at N = 32 and 1.04 at N = 64. The arm `none` has its cancellation of the reversed flow there.
+   - AGAINST: the order of the shape error at T/2 between N = 32 and 64 is 0.47 with the extension and 0.82 without it. One more mesh is needed before a statement on the order: `veDeformationN128` and `veTurnedN128` (the arm with the extension, 16 ranks) run. The reference without the extension at N = 128 is 0.317 at T/2.
+   - COST: the arm with the extension takes 4.1 and 5.9 times the wall clock. In the later steps the log counts 58e3 band cells with a point and 203e3 cells without one at N = 64, so the extension acts in a band around the interface and the other cells keep the physical velocity.
+   - `veTurned` (the turning frame) still runs.
+
