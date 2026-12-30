@@ -17686,3 +17686,25 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      At N = 128 the level set takes 3.6 times the wall clock of `plicRDF` and 7.3 times the one of `isoAlpha`, with 0.68 of the steps: the limit 0.3 of `maxAlphaCo` gives 1.46 times more steps than the Courant number 0.3 of the level-set solver (two definitions of the Courant number).
    - N = 256 is not run (the published value of `plicRDF` is 0.016 V0).
 
+193. **Results of item 180: `quadricRoots` on the kinematic ladder** (MEASURED 2026-12-30, FE host, tree of commit 65d10cb8, 16 ranks, all 30 runs COMPLETED; `docs/sl-amr/rotating-frame/data/quadric_roots_ladder.txt`). Shape error over V0, `detrixheAslam` | `quadricRoots`:
+
+     | flow | instant | coarse | middle | fine | order of the two finest, both arms |
+     |---|---|---|---|---|---|
+     | turning frame (N = 32, 64, 128) | T/2 | 1.973 \| 2.493 | 1.483 \| 1.762 | 0.934 \| 1.052 | 0.67 \| 0.74 |
+     | turning frame | T | 2.448 \| 2.973 | 1.936 \| 2.140 | 1.380 \| 1.474 | 0.49 \| 0.54 |
+     | deformation (32, 64, 128) | T/2 | 1.734 \| 2.427 | 0.984 \| 1.144 | 0.317 \| 0.366 | 1.63 \| 1.65 |
+     | deformation | T | 0.364 \| 0.414 | 0.152 \| 0.171 | 0.0580 \| 0.0597 | 1.39 \| 1.52 |
+     | shear (32, 64, 128) | T/2 | 0.534 \| 0.615 | 0.145 \| 0.154 | 0.0372 \| 0.0380 | 1.96 \| 2.02 |
+     | shear | T | 0.0357 \| 0.0383 | 0.00542 \| 0.00553 | 0.000786 \| 0.000809 | 2.79 \| 2.77 |
+     | rotation (72, 102, 144), relative | T | 4.596e-5 \| 4.555e-5 | 2.287e-5 \| 2.280e-5 | 1.147e-5 \| 1.148e-5 | 2.00 \| 1.99 |
+
+   - K0 HOLDS in every pair: the columns of psi and the other CSV files are equal (after the correction of item 183: `L_INF_E_PSI` is not a column of psi). K1 HOLDS: the arm `detrixheAslam` differs by 0 from the tree 1fe8130a. K2: no edge with the linear root and no fit of lower order in any run; cut cells with a boundary face only in the turning frame at N = 32 (68).
+   - P1 (change below 15 % at T of the deformation flows, order within 0.1): HOLDS for the deformation flow in the error (+14 %, +13 %, +3 %); MISSES in the turning frame at N = 32 (+21 %; +10.5 % and +6.8 % at N = 64 and 128); the orders differ by up to 0.13.
+   - P2 (the error at T/2 rises by 0 to 40 %): HOLDS (turning frame +26 %, +19 %, +13 %; deformation +40 %, +16 %, +15 %).
+   - P3 (shear, changes below 10 %): MISSES at N = 32, T/2 (+15 %); +6 % and +2 % at N = 64 and 128; at T +7 %, +2 %, +3 %.
+   - P4 HOLDS: the rotation has equal errors within 1 % and the order 2.00 and 1.99.
+   - P5 HOLDS: the rotation, which calls the phase indicator in every step, takes 1.29, 1.15 and 1.16 times the wall clock at N = 72, 102, 144. The other studies call it at the report times only (ratio 1.00).
+   - READING. psi is the same in the two arms, so every difference is the read-out of the volume fraction. With the roots the errors of the deformation flows are 3 to 40 % larger, and the difference falls with the resolution: the plane of `detrixheAslam` removed thin liquid that the transported psi holds in the wrong place. Where the interface is resolved (shear at N = 128, rotation) the two agree within 3 %.
+   - The volume at T of the turning frame: +94 %, +64 %, +37 % | +145 %, +84 %, +45 %.
+   - NOT DECIDED: the use of `quadricRoots`. For: the volume fraction of a smooth interface has one tenth of the error (item 178), 15 to 29 % more cost where it is called in every step. Against: none of the transport errors gets smaller; the tables of the pre-print would change by the percentages above.
+

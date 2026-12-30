@@ -9,7 +9,7 @@ K1: the arm detrixheAslam equals the reference study of the earlier tree in ever
 Counters of the class from the solver log; wall clock of the two arms."""
 import sys, os, glob, csv, json, math, re
 R = 0.15; V0 = 4/3*math.pi*R**3; D = sys.argv[1]; REF = sys.argv[2] if len(sys.argv) > 2 else None
-F = "leiaSemiLagrangeLevelSetFoam.csv"; TIMING = ("ELAPSED_CPU_TIME", "ELAPSED_CLOCK_TIME"); PSI = ("TIME", "DELTA_X", "L_INF_E_PSI", "MAX_CFL", "MAX_ABS_SUM_VOL_FLUXES")
+F = "leiaSemiLagrangeLevelSetFoam.csv"; TIMING = ("ELAPSED_CPU_TIME", "ELAPSED_CLOCK_TIME"); PSI = ("TIME", "DELTA_X", "MAX_CFL", "MAX_ABS_SUM_VOL_FLUXES")   # not L_INF_E_PSI: its cell set depends on alpha (STATUS 11.49 item 183)
 def cases(path):
     out = {}
     for c in sorted(glob.glob(path + "/*_0*/")):
