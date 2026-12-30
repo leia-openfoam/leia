@@ -86,3 +86,10 @@ write("veoErrorN128", "veDeformation", "The error table at t = 0 at N = 128 (a r
 write("veoQuadric", "veDeformation", "Reversed flow, the closest point on the quadratic of an interface cell.", "Quadric", (32, 64))
 write("veoWideQuadricN32", "veWide", "Turning frame in the wide box, N = 32, the closest point on the quadratic of an interface cell.",
       "Quadric", (32,), np=16)
+# the third mesh for E3 (STATUS.md 11.52 item 15): reversed flow on 16 ranks, wide box on 24 ranks, and the wide-box run
+# without an extension on 8 ranks (no control at N = 128 exists for the wide box)
+write("veoMarkersN128", "veDeformation", "Reversed flow, N = 128, the closest points of the exact interface.", "Markers", (128,), np=16)
+write("veoWideMarkersN128", "veWide", "Turning frame in the wide box, N = 128, the closest points of the exact interface.",
+      "Markers", (128,), np=24)
+write("veoWideControlN128", "veWide", "Turning frame in the wide box, N = 128, no extension.", "Control", (128,), np=8,
+      extensions=["none"])
