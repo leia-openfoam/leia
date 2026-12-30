@@ -7,6 +7,7 @@ gate196Amr       the same flow on a dynamic mesh, base 16, 2 levels, T = 0.6, 8 
                  restricted and ghost data (default rows) between the old and the new binaries.
 gate196TwoPhase  the droplet at rest on a dynamic mesh (mvStatAmrN60Bin, the study of the pre-print), 2 ms, 8 ranks: identity gate of the
                  two-phase solver; the new column pLaplacePureCells.
+gate196Unit      the rendered case for leiaTestMeshTransfer -averages (item 2): as gate196Amr with blastAMR and the band interface.
 acc196Dt<k>      item 1: rigid rotation with omega(t) = cos(pi t/T), T = 2 pi, N = 32, exact values on the walls
                  (characteristicProfile), time steps 2 pi/(400 2^k), two arms of the wall treatment."""
 import re, math
@@ -21,6 +22,8 @@ def write(name, b, what, np=8):
 write("gate196Kin", setaxes(body("rfWall"), N_CELLS="32"), "Identity gate, kinematic, static mesh.")
 write("gate196Amr", setaxes(body("amrTurnedF128"), N_CELLS="16", END_TIME="0.6"), "Identity gate, kinematic, dynamic mesh.")
 write("gate196TwoPhase", setaxes(body("mvStatAmrN60Bin"), END_TIME="0.002", WRITE_INTERVAL="0.001"), "Identity gate, two-phase solver, dynamic mesh.")
+write("gate196Unit", setaxes(body("amrTurnedF128"), N_CELLS="16", END_TIME="0.6", DYNAMIC_MESH="blastAMR", SL_REFINEMENT_BAND="interface"),
+      "The case of the unit test leiaTestMeshTransfer -averages (item 2): base 16, blastAMR, the band interface.")
 rot = body("qvRotationN72")
 for k in range(5):
     b = setaxes(rot, N_CELLS="32", DELTA_T=repr(2*math.pi/(400*2**k)), OSCILLATION="on", BC="characteristicProfile",
