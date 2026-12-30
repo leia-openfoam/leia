@@ -17878,6 +17878,35 @@ Order of the supervisor: reduce the tolerances of the linear solvers further, se
    - THE CANDIDATE of this study: `P_RGH_TOLERANCE 1e-13` (the smallest value with a flat velocity; one decade above the residual floor 2e-16 is not needed: 1e-14 is reached too, but gains nothing).
 10. **PRE-REGISTERED: the other cases with the candidate alone** (`tolTrans60P1e4`, `tolOsc60P1e4`, `tolBubble32P1e4`: the pressure tolerance 1e-13, the momentum at its present 1e-8). T5: no column of the read-out of item 4 changes by more than 0.1 % against arm A; the cost is reported. FALSIFIED if a column changes by more than 1 %.
    - Added before its run: `tolStat80P1e4` (N_f = 80, 1e-13). E4: its L2 velocity over 100 to 200 ms is within a factor 3 of the floor at N_f = 60 (4.3e-15 m/s), without growth.
+11. **RESULTS of items 7 (N_f = 80) and 10** (MEASURED 2026-12-30, 16 ranks, clone at 157225f8 to 0d7619b6; jobs 60062501, 60062503, 60062506, 60065440, 60065441, 60065443, 60065465, all COMPLETED).
+
+    Droplet at rest, adapted, N_f = 80, binary start, 6585 steps to 200 ms:
+
+    | p_rgh tolerance | L2 velocity, 20 to 100 ms | L2, 100 to 200 ms | largest, mean over 100 to 200 ms | p_rgh iterations per step | wall clock | CPUh |
+    |---|---|---|---|---|---|---|
+    | 1e-9 (present) | 5.48e-12 | 5.40e-12 | 1.00e-10 | 0.947 | 1728 s | 7.68 |
+    | 1e-10 | 5.47e-13 | 5.44e-13 | 1.00e-11 | 0.948 | 1714 s | 7.62 |
+    | 1e-11 | 5.51e-14 | 5.72e-14 | 9.9e-13 | 0.947 | 1657 s | 7.36 |
+    | 1e-13 | 1.55e-14 | 1.64e-14 | 1.9e-13 | 0.988 | 2068 s | 9.19 |
+
+    - E1 HOLDS: 9.9 and 9.5 times less for each factor 10 of the tolerance, at equal cost.
+    - E4 MISSES: the floor at N_f = 80 is 1.6e-14 m/s (L2), 3.8 times the floor at N_f = 60 (4.3e-15; the limit was a factor 3).
+    - The run with 1e-13 took 20 % more wall clock than arm A with an equal count of pressure iterations and half the momentum iterations; the two jobs did not share their nodes, so I cannot assign this to the tolerance (NOT ESTABLISHED).
+    - **AGAINST THE FLOOR: the largest velocity rises slowly there.** Means of the largest velocity over 20 to 40, 80 to 100, 130 to 150 and 180 to 200 ms: N_f = 60, 1e-13: 4.9e-14, 6.0e-14, 9.2e-14, 1.08e-13 m/s; N_f = 60, 1e-14: 3.1e-14, 9.1e-14, 1.10e-13, 1.14e-13; N_f = 80, 1e-13: 8.0e-14, 1.17e-13, 1.84e-13, 2.13e-13. With 1e-11 it is flat (N_f = 60: 9.4e-13, 9.4e-13, 7.7e-13, 9.6e-13; N_f = 80: 1.03e-12, 9.6e-13, 9.9e-13, 9.6e-13). The L2 velocity is flat within 50 %. The criterion at rest of the project asks for no growth from 100 to 200 ms; 200 ms cannot say if this rise is a linear drift or a slow exponential growth. Item 12 tests it.
+
+    The moving cases with the candidate 1e-13 alone, against arm A:
+
+    | case | read-out, A | read-out, 1e-13 | largest relative difference of a column | p_rgh iterations per step A, 1e-13 | wall clock A, 1e-13 |
+    |---|---|---|---|---|---|
+    | translating droplet, N_f = 60 | L2 error velocity 3.787e-7 and 5.994e-6 m/s (10 to 30, 30 to 50 ms), volume error 4.068e-5 | 3.783e-7, 5.993e-6 m/s, 4.068e-5 | 1.0e-3 (shape error) | 41.4, 72.5 | 748 s, 723 s |
+    | oscillating droplet 10 %, N_f = 60 | period 8.3610 ms, decay rate 8.19 1/s | 8.3610 ms, 8.19 1/s | 2.0e-4 (centroid error, a value of 4e-11) | 47.9, 80.1 | 142 s, 145 s |
+    | rising bubble A, N = 32 | largest rise velocity 0.349839 | 0.349839 | 2.9e-5 (lateral centroid, a value of 1e-8) | 47.0, 73.8 | 47 s, 45 s |
+
+    - T5 HOLDS at its limit: the largest change is 0.10 % (shape error of the translating droplet). The pressure iterations rise by 57 to 75 %; the wall clock changes by -4 to +2 %, inside the variation between nodes.
+12. **PRE-REGISTERED: the floor over 1 s** (`tolStat60P1e4Long`, 1e-13, and the control `tolStat60P100Long`, 1e-11; N_f = 60, 16 ranks, about 21000 steps each).
+    - CONTROL: the first 200 ms of each run equal the run to 200 ms of the same tolerance in every column.
+    - G1 (HYPOTHESIS: a linear drift from round-off, about 4e-14 m/s for each 100 ms): with 1e-13 the mean of the largest velocity over 900 to 1000 ms is below 1e-12 m/s. A slow exponential growth (doubling in 100 ms, as between 20 and 200 ms) would give 3e-11 m/s; above 5e-12 m/s the tolerance 1e-13 FAILS the criterion at rest, and the candidate is then the smallest tolerance with a flat velocity.
+    - G2: with 1e-11 the mean of the largest velocity over 900 to 1000 ms is within a factor 1.5 of its mean over 100 to 200 ms (9e-13 m/s).
 
 ### 11.50 Code items of the pre-print revision (2026-12-30)
 

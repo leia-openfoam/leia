@@ -39,3 +39,5 @@ for a, p in (("P1e7", "1e-16"), ("P1e9", "1e-18")): write(f"tolStat60{a}", "omSt
 # Item 9: the other cases with the candidate of the study, the pressure tolerance 1e-13 alone
 for tag, base, label in (("Trans60", "omTransAmrN60", "Translating droplet, N_f = 60"), ("Osc60", "omOsc10AmrN60", "Oscillating droplet, 10 %, N_f = 60"), ("Bubble32", "omBubbleAN32", "Rising bubble, case A, N = 32")):
     write(f"tol{tag}P1e4", base, f"{label}: pressure tolerance 1e-13.", "1e-13", "1e-08")
+# Item 12: the floor over 1 s (does the largest velocity grow?), with the arm 1e-11 as the control
+for a, p in (("P100Long", "1e-11"), ("P1e4Long", "1e-13")): write(f"tolStat60{a}", "omStatAmrN60Bin", f"Droplet at rest, N_f = 60, binary start, 1 s: pressure tolerance {p}.", p, "1e-08", end="1.0", runtime=2880)
