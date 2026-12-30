@@ -17890,6 +17890,26 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - (c) THE GRADIENT MAGNITUDE does not find these cells for THIS level set. A cell is near the middle surface if its foot point moves by more than one cell under a shift of 0.25 cells (32 cells at N = 32, 544 at N = 64). r = |grad psi(p)| / |grad psi(foot point)| is 0.53 to 0.86 in these cells and 0.11 to 1.00 in the other cells; the threshold 0.7 finds 24 of 32 and 216 of 544 and flags 800 of 1784 and 4320 of 11856 other cells. The angle of the two gradients separates no better. CAUSE (DERIVED): the quadratic of an ellipsoid has ONE critical point, its centre, and the middle surface is a region of the plane through it; |grad psi| is small only near the centre. For a sheet whose psi has a ridge along its middle surface the gradient magnitude would mark the middle surface; that case is NOT tested here.
    - NOT in the solver class (order of the supervisor). The class keeps a deterministic rule and counts these cells.
 
+212. **Where the wall clock of the kinematic tests goes: READ from the logs of finished runs** (2026-12-31; remark of the supervisor: "We are way to slow in our calculations, isoAdvector runs these tests in minutes on like 8 cores"; FE host, a shared machine with a load of 184 on 192 cores; no new run).
+
+   | run | mesh, steps, ranks | execution time | core-microseconds for each cell and step |
+   |---|---|---|---|
+   | reversed deformation, no extension (`veDeformation`) | 32^3, 542, 8 | 6.0 s | 2.7 |
+   | | 64^3, 1046, 8 | 84 s | 2.5 |
+   | the same with the present extension | 32^3, 542, 8 | 28 s | 12.8 |
+   | | 64^3, 1046, 8 | 500 s | 14.6 |
+   | turning frame, unit box, no extension (`veTurned`, `rfWallN128`) | 32^3, 1031, 16 | 61 s | 28.7 |
+   | | 64^3, 2050, 16 | 576 s | 17.1 |
+   | | 128^3, 4088, 16 | 3803 s | 7.1 |
+   | interFlow plicRDF, turning frame (item 192) | 128^3, 5980, 16 | 1058 s | 1.35 |
+   | interFlow isoAlpha, turning frame | 128^3, 5980, 16 | 525 s | 0.67 |
+
+   - **The transport itself is 1.9 times plicRDF for each cell and step** (2.5 against 1.35 core-microseconds), with 0.68 of its steps at the same Courant number. It updates every cell of the mesh with the 27-point fit; a geometric Volume-of-Fluid step works in the interface cells only.
+   - **The velocity extension multiplies the run time by 4.7 (N = 32) and 6.0 (N = 64).** Its cost is 42 core-microseconds for each band cell and step at N = 64 (75446 band cells near T/2), which is 17 cell updates of the transport. This is the line search of every band cell in every step.
+   - **The turning-frame test adds a cost that scales with the boundary faces, not with the cells:** the excess over 2.5 core-microseconds is 140, 156 and 98 core-microseconds for each boundary face and step at N = 32, 64, 128 (DERIVED from the three rows; the exact level set is prescribed on the faces where the flow enters, and each value is a path integral of the exact flow). This is a cost of the test, not of the method. NOT MEASURED by a profile.
+   - The foot point locator adds about 10 % to the run with the extension (translation test of section 11.52: 147 s against 132 s at N = 64, 20 s without the extension).
+   - CANDIDATE for the cost of the extension (HYPOTHESIS, not tested): the foot point of a cell in the new step starts from its foot point of the last step, moved with the interface velocity; the Newton iteration with the Hessian then needs 1 to 2 steps (3 to 5 from the end of a gradient line, item 210), and the line search runs only for cells that enter the band. Sent to the sub-agent as the step after the four advection tests, with a timer of the locator in the log.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
