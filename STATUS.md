@@ -17843,6 +17843,27 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - The adapted run still needs 2.3 times the wall clock of the uniform mesh with 0.68 of its cells at most. The remaining cost is not the count of the mesh changes alone: one third of the changes left one half of the time. NOT MEASURED: the share of a mesh change, of the transfer and of the load balancing in the 8636 s.
    - CONSEQUENCE for the travel band (item 205): for an interface that moves by 0.3 cells in a step, the band without the travel rule and with an interval of ceil(1 / maxCo) steps is the cheaper setting with the same guarantee. This is a rule from the Courant number, not a case value. It is not a default; a default needs the gates of the coupled cases (the translating droplet has 82 mesh changes in 1290 steps with the travel rule, which a fixed interval of 3 would raise to 430).
 
+209. **RESULT: the pressure tolerance 1e-13 on the translating droplet and the rising bubble with the one method** (MEASURED 2026-12-30, FE host, tree `leia-kz11`, 16 ranks on cores 0 to 15, one run after the other, all four COMPLETED; pre-registered in item 207; read-out `tmp/kz13/tol_cmp.py` and `tol_read.py` on the FE host, not committed: they print column differences of the solver CSV).
+   - CONTROL: arm A equals the existing runs `omTransAmrN80` and `omBubbleAN64` of the tree `leia-kz5` in every column of the solver CSV (difference 0, the timing columns skipped). The tree `leia-kz11` (the code items of section 11.50, defaults unchanged) reproduces the runs of the pre-print bit for bit.
+   - The rendered `fvSolution` has the tolerance 1e-09 and 1e-13 for `p_rgh` and 1e-08 for `U` (read in the case folders).
+
+   | case | read-out | 1e-9 (A) | 1e-13 | relative change | p_rgh iterations for each step | execution time |
+   |---|---|---|---|---|---|---|
+   | translating droplet, adapted, N_f = 80, 50 ms, 1646 steps | mean L2 error velocity, 10 to 30 ms | 4.590e-7 m/s | 4.512e-7 m/s | -1.7 % | 40.0, 69.8 (+75 %) | 1322 s, 1436 s (+8.6 %) |
+   | | mean L2 error velocity, 30 to 50 ms | 6.252e-7 m/s | 6.023e-7 m/s | -3.7 % | | |
+   | | mean largest error velocity, 30 to 50 ms | 8.893e-6 m/s | 8.896e-6 m/s | +0.03 % | | |
+   | | volume error at the end | 3.006826e-5 | 3.006839e-5 | +4e-6 | | |
+   | rising bubble A, N = 64, t = 3, 575 steps | height of the centre of mass at the end | 1.462147 | 1.462147 | 7e-10 | 72.2, 136.0 (+88 %) | 821 s, 1055 s (+28 %) |
+   | | volume error at the end | 1.026205e-3 | 1.026206e-3 | 2e-6 | | |
+   | | lateral position of the centre (a value of 1e-7) | | | 2e-4 of its largest value | | |
+
+   - **T5' is FALSIFIED for the translating droplet, in the direction of a smaller error:** the mean L2 error velocity falls by 1.7 % and 3.7 % (limit of the prediction 0.1 %, falsified above 1 %). The residual of the pressure solve is a part of the error velocity of the translating droplet (about 2e-8 of 6e-7 m/s). The largest error velocity, the volume and the centroid do not change.
+   - T5' HOLDS for the rising bubble (largest change of a read-out 2e-6; the lateral centroid, a value of 1e-7, 2e-4).
+   - COST (one sample each, the same cores, no other job on them): +75 % and +88 % pressure iterations, +8.6 % and +28 % execution time. The cost at rest is zero (section 11.51).
+   - Columns that change by their whole size are the divergence of the flux in the band (`divPhiBand*`, the residual itself) and `rhoClipFraction`; they are not read-outs.
+   - Pre-print version 17 states the three one-method cases (oscillating droplet of 11.51, these two) in the paragraph "Pressure tolerance".
+   - ASSESSMENT for the decision on the default (the supervisor decides): 1e-13 lowers the velocity at rest by 1000 at no cost, lowers the error velocity of the translating droplet by 2 to 4 %, and costs 9 to 28 % of the run time of the moving cases. Open before a default: the 1 s runs at rest (they run now), the 2D method gate, and the regeneration of every coupled table.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
