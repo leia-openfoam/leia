@@ -8,6 +8,9 @@ values
     VELOCITY_MODEL (deformation3D);
     FRAME_FLOW (deformation3D);
     FRAME_TURNS (1);
+    // The velocity of the flow `translation` of rotatingFrame, the same value in x, y and z (problem data; 0: the
+    // rotation alone, as before 2026-12-30; STATUS.md 11.52 item 16 uses 0.1 with FRAME_TURNS 0 for a pure translation)
+    FRAME_SPEED (0);
 
     END_TIME (3.0);
 

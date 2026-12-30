@@ -104,14 +104,18 @@ inline labelList interfaceCellLayers
             }
         }
         syncTools::syncPointList(mesh, marked, orEqOp<bool>(), false);
+        label nNew = 0;
         forAll(marked, p)
         {
             if (!marked[p]) { continue; }
             for (const label c : pc[p])
             {
-                if (layer[c] < 0) { layer[c] = k; }
+                if (layer[c] < 0) { layer[c] = k; ++nNew; }
             }
         }
+        // no rank has a new cell: every cell that the layers can reach has
+        // its layer (a large nLayers then costs nothing more)
+        if (!returnReduce(nNew, sumOp<label>())) { break; }
     }
 
     return layer;

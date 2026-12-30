@@ -62,7 +62,7 @@ velocityModel
     turns @!FRAME_TURNS!@;
     point (0.5 0.5 0.5);
     axis (0 0 1);
-    velocity (0 0 0); 
+    velocity (@!FRAME_SPEED!@ @!FRAME_SPEED!@ @!FRAME_SPEED!@); 
     oscillation @!OSCILLATION!@;
     fluxProjection @!FLUX_PROJECTION!@;   // none | helmholtz (polyhedral meshes, STATUS 11.25)
 }
