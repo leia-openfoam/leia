@@ -17743,3 +17743,13 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - Nothing of this list is started.
    - **K1 of item 195 HOLDS** (MEASURED 2026-12-30): `veWidePad0` (the token `DOMAIN_PAD_XY 0`) differs by 0 from `rfWall` at N = 32.
 
+197. **Campaign: the advection error of the deformation flow, without a substantial change of the method: PLAN** (2026-12-30; order of the supervisor: "try to solve the issue of the deformation case advection error, but do not change the method substantially, work independently until I return"; 5000 CPUh on Lichtenberg, of which 1000 go to the tolerance study of a sub-agent (section 11.51), and the cores of the FE host).
+   - WHAT STAYS: the quadratic level-set function, the compact quadratic fit, the semi-Lagrangian step, the dynamic mesh. WHAT MAY CHANGE: the resolution where the sheet is thin, the use of the velocity extension that the two-phase method already has, small run-time-selectable options. NOT in this campaign: carried departure points (outlook, decision of the supervisor), a signed distance, a conserved companion field.
+   - THE NUMBER: the shape error at T of the deformation flow in the turning frame over V0: 2.448, 1.936, 1.380, 0.986 at N = 32 to 256, order 0.5; plicRDF 0.743, 0.367, 0.131 (item 192). AIM: an observed order of 1.2 or more, and the error of plicRDF at N = 128 (0.131) on an adapted mesh, with the cost stated.
+   - WHAT IS KNOWN (items 173 to 196): the error is the position of the interface, not the volume (183); the transport is second order from 8 cells across a sheet and half order below 4, E = 0.73 (D/L)/m^2 (187); the volume fraction step hides a part of it (174, 193); the velocity extension removes two thirds at T/2 and fails at T in the unit box (191, 194).
+   - GATES, cheapest first, each with its pre-registration:
+     G1 (item 195, runs on the FE host): the turning frame in the wide box, with and without the extension. Pass: W1.
+     G2 (item 188): resolution by the dynamic mesh, finest cell 1/128 (smoke, FE host, runs), then 1/256 and 1/512 on Lichtenberg (clone `leia-def1`, commit b0cd6039). Pass: R1, the order at T/2 between 1/256 and 1/512 is 1.2 or more.
+     G3 (only after a pass of G2): a refinement band that adds levels where the sheet is thin, from the fit: half thickness a = |grad psi| / (n . H . n), refine while a/h is below 4 (the count of item 187). A new class of the band family, inert unless selected. Pass: the error of the uniform finest band at a lower cell count.
+     G4 (only after a pass of G1): G2 or G3 with the extension.
+   - STOP AND REPORT: when G2 is falsified (order below 0.8), when a gate needs a new default or a change of a table of the pre-print, or when the budget of 4000 CPUh is used.
