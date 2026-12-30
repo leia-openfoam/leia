@@ -17659,3 +17659,30 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - COST: the arm with the extension takes 4.1 and 5.9 times the wall clock. In the later steps the log counts 58e3 band cells with a point and 203e3 cells without one at N = 64, so the extension acts in a band around the interface and the other cells keep the physical velocity.
    - `veTurned` (the turning frame) still runs.
 
+192. **Results of item 184: interFlow on the deformation flow in the turning frame** (MEASURED 2026-12-30, FE host, tree `TwoPhaseFlowRFV2`, 16 ranks on the cores 24 to 39, all nine runs ended; `advectorVoF`).
+   - THE CODE, a change against item 184: the branch of the paper (865555a2) does not compile with OpenFOAM v2606 (one line of `plicRDF.C`, a copy of a boundary field). The tree is the fork branch `performance-engineering` 7564767 (which has this line for v2606) with the files of the paper branch on top: `movingFrameFlow`, `movingFrameFlow3D`, `advectorVoF.C`, `createFields.H`, `src/VoF/Make/files`, the template `test-Leveque` and the workflow `verification/leveque3d`. The function object `volumeFractionError` is built alone as `libpostProcess` (the other function objects of that library need the phase-change libraries).
+   - **C1 HOLDS, exactly:** `plicRDF` with `maxAlphaCo` 0.2 gives 1.053e-2, 5.326e-3, 1.917e-3 at N = 32, 64, 128: the values of Table 6 of arXiv:2611.30464 in every printed digit (their runs: 1, 4, 16 ranks; here 16).
+   - Shape error at T over V0, `maxAlphaCo` 0.3, and the level set of this work (items 162, 179: CFL 0.3):
+
+     | N | plicRDF | isoAlpha | level set (`rfWall`) | level set over plicRDF | level set over isoAlpha |
+     |---|---|---|---|---|---|
+     | 32 | 0.743 | 0.701 | 2.448 | 3.3 | 3.5 |
+     | 64 | 0.367 | 0.294 | 1.936 | 5.3 | 6.6 |
+     | 128 | 0.131 | 0.121 | 1.380 | 10.5 | 11.4 |
+     | order 32-64, 64-128 | 1.02, 1.49 | 1.26, 1.28 | 0.34, 0.49 | | |
+
+   - P1 HOLDS: with 0.3 `plicRDF` has 0.997, 0.975 and 0.965 of its errors with 0.2.
+   - **P2 is FALSIFIED:** `isoAlpha` has the SMALLER shape error at every N (0.94, 0.80, 0.92 of `plicRDF`).
+   - P3 HOLDS: the level set has 3.3, 5.3 and 10.5 times the error of `plicRDF`.
+   - VOLUME: both VoF schemes conserve it to 1e-15 (`Emass`); the level set ends with 94 %, 64 % and 37 % too much liquid.
+   - COST, 16 ranks each (the level set on the cores 0 to 15, interFlow on 24 to 39; the noise of two equal runs on this machine is 5 to 11 %):
+
+     | N | plicRDF: steps, wall clock | isoAlpha: steps, wall clock | level set: steps, wall clock |
+     |---|---|---|---|
+     | 32 | 1496, 12 s | 1496, 4 s | 1031, 39 s |
+     | 64 | 2992, 107 s | 2992, 41 s | 2050, 375 s |
+     | 128 | 5980, 1058 s (4.7 CPUh) | 5980, 525 s (2.3 CPUh) | 4088, 3816 s (17.0 CPUh) |
+
+     At N = 128 the level set takes 3.6 times the wall clock of `plicRDF` and 7.3 times the one of `isoAlpha`, with 0.68 of the steps: the limit 0.3 of `maxAlphaCo` gives 1.46 times more steps than the Courant number 0.3 of the level-set solver (two definitions of the Courant number).
+   - N = 256 is not run (the published value of `plicRDF` is 0.016 V0).
+
