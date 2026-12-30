@@ -1454,6 +1454,15 @@ VE_TRACE_LOST         follow;
 // default for every case since 2026-12-29 (supervisor); rank was the default until then.
 VE_TRACE_GROUP        machine;
 VE_TRACE_BEND         0.1;
+// The locators that hold a locator inside (2026-12-30, STATUS.md 11.52; research options, NOT the default; rendered in
+// cases/3Ddeformation only). VE_TRACE_LOCATOR exactFlowLevelSet (a DIAGNOSTIC: the points of the EXACT level set of a
+// prescribed flow) and interfaceBandFilled (no band cell without a point). INNER, INNER2: the chain of the locators
+// inside, e.g. INNER gradientLineStiffExact; none is skipped. BAND_LAYERS: the band of interfaceBandFilled, 6 from the
+// stencils of the transport (3 curvature + 1 travel + 1 fit + 1 velocity gradient). OUTSIDE: inner | physical.
+VE_TRACE_INNER        none;
+VE_TRACE_INNER2       none;
+VE_TRACE_BAND_LAYERS  6;
+VE_TRACE_OUTSIDE      inner;
 VE_TRACE_SAMPLER      cellPoint;
 VE_TRACE_PROJECTION   normalSpeed;
 // THE REFERENCE SOLVER interFlow in cases/interFlowRisingBubble{2D,3D} (2026-12-27, STATUS.md 11.49 item 90), not a setting

@@ -35,6 +35,9 @@ closestPointTrace/forceConjugateTraceSampler.C
 closestPointTrace/traceProjection.C
 closestPointTrace/closestPointTrace.C
 closestPointTrace/movingClosestPointTrace.C
+closestPointTrace/exactFlowLevelSetLocator.C
+closestPointTrace/bandFilledLocator.C
+closestPointTrace/movingClosestPointTraceJumpReport.C
 
 leiaStamp_leiaVelocityExtension.C
 

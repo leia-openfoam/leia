@@ -205,7 +205,9 @@ levelSet
         w2          @!PB_W2!@;
         // The models that act on the trace (closestPointTrace, movingClosestPointTrace) read these three
         // blocks, as in the droplet cases; every other type does not read them (added 2026-12-30, STATUS 11.49 item 189).
-        traceLocator    { type @!VE_TRACE_LOCATOR!@; layers @!VE_TRACE_LAYERS!@; lost @!VE_TRACE_LOST!@; group @!VE_TRACE_GROUP!@; bend @!VE_TRACE_BEND!@; }
+        traceLocator    { type @!VE_TRACE_LOCATOR!@; layers @!VE_TRACE_LAYERS!@; lost @!VE_TRACE_LOST!@; group @!VE_TRACE_GROUP!@; bend @!VE_TRACE_BEND!@;
+                          // read by the locators that hold a locator inside only (2026-12-30, STATUS 11.52)
+                          inner (@!VE_TRACE_INNER!@ @!VE_TRACE_INNER2!@); bandLayers @!VE_TRACE_BAND_LAYERS!@; outside @!VE_TRACE_OUTSIDE!@; }
         traceSampler    { type @!VE_TRACE_SAMPLER!@; }
         traceProjection { type @!VE_TRACE_PROJECTION!@; }
     }
