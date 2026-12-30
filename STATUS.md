@@ -17548,3 +17548,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - C3 (the question "what about linear methods"): the same step with a linear least-squares fit of the same stencil (weights 1/d^2, anchored) has a LARGER one-step error in the cut cells at both N, because it misses the quadratic term, whose coefficient across the sheet is about R/a^2. If this holds, the small error of a linear scheme at T of the reversed flow is cancellation and not accuracy of one step (the note of 2026-12-01 on the linear line: equal error at T/2, 12 times smaller at T at N = 128).
    - CONTROL: for a quadratic field under a rigid translation e1 is at round-off, and e3 of a pure cubic test field equals e1 to round-off.
 
+183. **Instrument: the error at T of the turning frame after a constant shift of psi that restores the volume** (MEASURED 2026-12-30, question of the supervisor: is it the volume conservation alone; `docs/sl-amr/rotating-frame/volume_shift.py` on the fields at T of `qrTurned` (arm `detrixheAslam`) and `rfWallN128`; cell centres, sign of psi; not a method, not pre-registered).
+
+     | N | cells with psi < 0 over the exact count | wrong sign over V0, computed | wrong sign over V0, after the shift | shift |
+     |---|---|---|---|---|
+     | 32 | 2.62 | 3.17 | 1.83 | +5.5 h |
+     | 64 | 1.89 | 2.20 | 1.64 | +4.9 h |
+     | 128 | 1.47 | 1.51 | 1.29 | +4.7 h |
+
+   - The shift removes 42 %, 25 % and 14 % of the cells with the wrong sign. At N = 128 the error is the position of the interface; the volume is a consequence. A conservative correction of the volume would not give the accuracy of plicRDF.
+   - The count of the cells with psi < 0 gives 47 % too much liquid at N = 128; the volume fraction of `detrixheAslam` gives 37 % (item 179).
+   - The column `L_INF_E_PSI` is NOT a column of psi alone (my error in K0 of item 180): `advectionErrors.H` takes the largest |psi - psi_ref| over the cells with 0 < alpha < 1 or with a changed sign, so the set depends on the phase indicator. In `qrDeformation` at N = 64 it is 0.616 and 0.584 at T/2 in the two arms and equal at T; the files `psi` at T of the two arms are equal byte for byte, and `gradPsiError.csv` is equal. K0 is read from these.
+
+184. **interFlow on the deformation flow in the turning frame: PRE-REGISTERED** (2026-12-30; the supervisor agreed: plicRDF and isoAlpha, like for like, with wall clock and CPU hours). Code: the TwoPhaseFlow fork, branch `feature/reverse-flow-verification` 865555a2 (the code and the workflow `verification/leveque3d` of arXiv:2611.30464, with `movingFrameFlow3D` and `advectorVoF`), built with OpenFOAM v2606 in the image of the FE host. This branch does not hold the commits of `performance-engineering` (efficientPlicRDF, the fix of the RDF curvature model 7564767); the advection does not call the curvature model.
+   - RUNS: frame A (one revolution about the axis through (0.5 0.5) along z), cubic cells, T = 3, schemes `plicRDF` and `isoAlpha`, N = 32, 64, 128, 16 ranks for every N (the ranks of our runs). Two time step limits: `maxAlphaCo` 0.2 (the paper) and 0.3 (our Courant number). Only the rule `solve` of their workflow.
+   - READ-OUT: their shape error `volumeFractionError` over V0 at T, the volume error, steps, wall clock, CPU hours, next to our rows of items 179 and 181.
+   - C1 (control): `plicRDF` with 0.2 gives the values of their Table 6 (1.053e-2, 5.326e-3, 1.917e-3) within 5 %. Their runs had 1, 4 and 16 ranks, ours have 16; a larger difference means that the set-up or the build is not theirs, and the comparison is void until it is found.
+   - P1 (HYPOTHESIS): with 0.3 the errors of `plicRDF` stay within 30 % of the values with 0.2.
+   - P2: `isoAlpha` has a larger shape error than `plicRDF` at every N.
+   - P3: our shape error is between 3 and 12 times the one of `plicRDF` at the matched limit 0.3 for N = 32 to 128.
+   - Cost: no prediction. Reported with the ranks, the step count and the core set of each run; the noise of two equal runs on this machine is 5 to 11 %.
+
