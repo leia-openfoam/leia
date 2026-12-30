@@ -17531,3 +17531,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - P5, cost: the wall clock of the arm `quadricRoots` is at most 1.4 times the one of `detrixheAslam` at N = 128 (one more fit update for each step and each reference). The noise of two equal runs on this machine is 5 to 11 %.
    - FALSIFIED for the further use of the class: K0 fails, a run does not complete, or an order at T is lower by more than 0.3.
 
+181. **Item 180, S0 and the smoke study `qrTurned`** (MEASURED 2026-12-30, FE host, tree of commit 65d10cb8, 16 ranks; the four runs COMPLETED, 1031 and 2050 steps).
+   - S0 HOLDS: the three tables of the static tests are identical after the rebuild and with `inflowOnly` of the base case (zero flux of the class).
+   - K0 HOLDS: the psi columns differ by 0 between the two arms, and `gradPsiError.csv` is equal, at N = 32 and 64. K1 HOLDS: the arm `detrixheAslam` differs by 0 from `rfWall` of the tree 1fe8130a.
+   - K2: no edge with the linear root, no fit of lower order. Cut cells with a boundary face: 68 at N = 32 (largest value of the report times), 0 at N = 64. With `REPORT_WRITE_ONLY true` the solver calls the phase indicator at the report times only (7 calls), so these runs do not measure the cost: wall clock 39 s and 42 s, 375 s and 374 s.
+   - Deformation flow in the turning frame, over V0, `detrixheAslam` | `quadricRoots`: shape at T/2 1.973 | 2.493 (N = 32), 1.483 | 1.762 (N = 64); shape at T 2.448 | 2.973, 1.936 | 2.140; volume at T +0.944 | +1.446, +0.643 | +0.844.
+   - P2 HOLDS so far (the error at T/2 rises by 26 % and 19 %). P1 is MISSED at N = 32 (the error at T rises by 21 %, limit 15 %) and holds at N = 64 (10.5 %). The order between the two meshes at T is 0.47 for 0.34.
+   - READING (DERIVED from K0: psi is the same field in the two arms): the larger error is the error of psi, which the plane of `detrixheAslam` hid in part. The transported psi has thin spurious liquid at T; the plane removes the share 0.405/w^2 of a sheet of w cells and all of a sheet without a cell centre inside, the roots keep it.
+   - The other studies of item 180 run on three lanes of 16 cores.
+
