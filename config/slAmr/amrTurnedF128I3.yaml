@@ -1,0 +1,47 @@
+# WRITTEN BY workflow/scripts/make_amr_turned_configs.py from rfWall.yaml. As amrTurnedF128 with AMR_ADAPT_INTERVAL 3 (floor(1/CFL)): the band holds one layer of travel for 3 steps at CFL 0.3.
+# Base mesh 32^3, 2 levels: the finest cell is 1/128. Predictions, controls and what falsifies them: STATUS.md 11.49 item 188.
+study_name: amrTurnedF128I3
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  AMR_ADAPT_INTERVAL: ['3']
+  SL_REFINEMENT_BAND_GUARD_LAYERS: ['5']
+  SL_REFINEMENT_BAND: ['interfaceStencilAndWallsTravel']
+  AMR_MAX_LEVEL: ['2']
+  SL_MESH_TRANSFER: ['quadraticFitInteriorExtended']
+  DYNAMIC_MESH: ['blastAMRgraded']
+  VELOCITY_MODEL: ['rotatingFrame']
+  BC: ['characteristicProfile']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  N_CELLS: ['32']
+  END_TIME: ['3.0']
+  PROFILE: ['quadraticSphere']
+  END_REFERENCE: ['characteristic']
+  SL_RESCALE_EVENTS: ['0']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: processors
+studies_dir: studies/slAmr
