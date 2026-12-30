@@ -59,15 +59,16 @@ Description
       G  the least-squares cell gradient of the foot integrator
          taylorCellGradient for the field u_e of the cell centres against the
          gradient of u_e from central differences over h/2 (the operator of
-         the code that differentiates the extended velocity). The closest
-         point of the markers has an error of the marker spacing squared
-         times the curvature, about 1e-6 for the 800000 markers of this
-         class; a difference over less than about 0.1 h would divide this
-         error by its own size.
+         the code that differentiates the extended velocity).
+
+    THE REFERENCE is exactFlowInterfaceMarkers with `secondOrder true` and
+    400000 markers. The first-order point of that class has the error
+    d kappa s, which was as large as the errors F and G of this table
+    (MEASURED, STATUS.md 11.52 item 9).
 
     Dictionary: that of movingClosestPointTraceJumpReport, and
         errorInterval   50;
-        errorReference  { markers 800000; }
+        errorReference  { markers 400000; secondOrder true; }
 
 SourceFiles
     movingClosestPointTraceErrorReport.C
@@ -94,8 +95,8 @@ class movingClosestPointTraceErrorReport
 
     label interval_;
 
-    //- The dictionary of the markers: `errorReference`, with 800000 markers
-    //  unless it names a count
+    //- The dictionary of the markers: `errorReference`, second order with
+    //  400000 markers unless it says otherwise
     static dictionary referenceDict(const dictionary& dict);
 
 public:

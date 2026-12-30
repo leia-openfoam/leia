@@ -50,7 +50,8 @@ Foam::dictionary Foam::movingClosestPointTraceErrorReport::referenceDict
 )
 {
     dictionary d(dict.subOrEmptyDict("errorReference"));
-    if (!d.found("markers")) { d.add("markers", label(800000)); }
+    if (!d.found("markers")) { d.add("markers", label(400000)); }
+    if (!d.found("secondOrder")) { d.add("secondOrder", true); }
     return d;
 }
 

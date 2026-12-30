@@ -51,11 +51,24 @@ Description
     The tangential part is limited to two cell sizes. The error is the spacing
     of the markers squared times the curvature.
 
+    THE ERROR of this point is d kappa s/sqrt(2) at most (d the distance of x
+    to the interface, kappa the curvature, s the marker spacing): the normal
+    of the marker is not that of the foot. It is below 0.1 cell sizes for the
+    cells that the transport reads.
+
+    `secondOrder true` (used by movingClosestPointTraceErrorReport as the
+    reference of an error table): five companions for each marker at the
+    distance 1e-3 R give the first and second derivatives of the map from two
+    material coordinates of the marker to the space, and the point of this
+    quadratic patch nearest to x follows by Newton steps. The error is of
+    third order in the marker spacing.
+
     THE TIME is that of exactFlowLevelSet: t^n = value() - deltaTValue().
 
     Dictionary:
         type      exactFlowInterfaceMarkers;
-        markers   200000;
+        markers      200000;
+        secondOrder  false;
 
 SourceFiles
     exactFlowInterfaceMarkersLocator.C
@@ -93,6 +106,10 @@ class exactFlowInterfaceMarkersLocator
 
     //- Initial distance of a companion
     scalar eps_;
+
+    //- Second order in the marker spacing: five companions for each marker
+    bool secondOrder_;
+    label stride_;
 
     //- The search tree of the markers of the last locate, the start distance
     //  of a search (squared) and the limit of the tangential offset

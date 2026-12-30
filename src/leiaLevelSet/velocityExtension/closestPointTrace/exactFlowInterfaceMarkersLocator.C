@@ -57,6 +57,8 @@ Foam::exactFlowInterfaceMarkersLocator::exactFlowInterfaceMarkersLocator
     nm_(),
     time_(0),
     eps_(0),
+    secondOrder_(dict.getOrDefault<bool>("secondOrder", false)),
+    stride_(secondOrder_ ? 6 : 3),
     tree_(nullptr),
     far_(0), limit_(0),
     nCells_(0), nClipped_(0),
@@ -76,8 +78,9 @@ Foam::exactFlowInterfaceMarkersLocator::exactFlowInterfaceMarkersLocator
     const scalar pi = constant::mathematical::pi;
     const scalar golden = pi*(3.0 - Foam::sqrt(5.0));
 
-    eps_ = 1e-5*R;
-    x_.setSize(3*M);
+    // the second-order form takes second differences: a larger distance
+    eps_ = (secondOrder_ ? 1e-3 : 1e-5)*R;
+    x_.setSize(stride_*M);
     for (label i = 0; i < M; ++i)
     {
         const scalar z = 1.0 - (2.0*i + 1.0)/M;
@@ -87,16 +90,25 @@ Foam::exactFlowInterfaceMarkersLocator::exactFlowInterfaceMarkersLocator
         const vector a(mag(N.z()) < 0.9 ? vector(0, 0, 1) : vector(1, 0, 0));
         const vector e1(normalised(N ^ a));
         const vector e2(N ^ e1);
-        x_[3*i] = centre + R*N;
-        x_[3*i + 1] = centre + R*normalised(N + (eps_/R)*e1);
-        x_[3*i + 2] = centre + R*normalised(N + (eps_/R)*e2);
+        const label j = stride_*i;
+        x_[j] = centre + R*N;
+        x_[j + 1] = centre + R*normalised(N + (eps_/R)*e1);
+        x_[j + 2] = centre + R*normalised(N + (eps_/R)*e2);
+        if (secondOrder_)
+        {
+            x_[j + 3] = centre + R*normalised(N - (eps_/R)*e1);
+            x_[j + 4] = centre + R*normalised(N - (eps_/R)*e2);
+            x_[j + 5] = centre + R*normalised(N + (eps_/R)*(e1 + e2));
+        }
     }
     xm_.setSize(M);
     nm_.setSize(M);
 
     Info<< "exactFlowInterfaceMarkers: " << M << " material points of the"
         << " sphere give the closest point of the EXACT interface"
-        << " (a diagnostic)" << endl;
+        << " (a diagnostic)"
+        << (secondOrder_ ? ", second order in the marker spacing" : "")
+        << endl;
 }
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
@@ -130,11 +142,9 @@ void Foam::exactFlowInterfaceMarkersLocator::advance(const scalar t)
     }
     forAll(xm_, i)
     {
-        xm_[i] = x_[3*i];
-        nm_[i] = normalised
-        (
-            (x_[3*i + 1] - x_[3*i]) ^ (x_[3*i + 2] - x_[3*i])
-        );
+        const label j = stride_*i;
+        xm_[i] = x_[j];
+        nm_[i] = normalised((x_[j + 1] - x_[j]) ^ (x_[j + 2] - x_[j]));
     }
 }
 
@@ -153,11 +163,64 @@ bool Foam::exactFlowInterfaceMarkersLocator::closest
         FatalErrorInFunction
             << "no marker found for the point " << x << exit(FatalError);
     }
+    if (secondOrder_)
+    {
+        // the map of the two material coordinates (a, b) of the marker to
+        // the space, to second order: X = X0 + a T1 + b T2
+        //   + (a^2 T11 + 2 a b T12 + b^2 T22)/2; the point of X nearest to x
+        //   by Newton steps for (a, b)
+        const label j = stride_*m;
+        const point& X0 = x_[j];
+        const vector T1((x_[j + 1] - x_[j + 3])/(2*eps_));
+        const vector T2((x_[j + 2] - x_[j + 4])/(2*eps_));
+        const vector T11((x_[j + 1] - 2*X0 + x_[j + 3])/sqr(eps_));
+        const vector T22((x_[j + 2] - 2*X0 + x_[j + 4])/sqr(eps_));
+        const vector T12
+        (
+            (x_[j + 5] - X0 - eps_*(T1 + T2) - 0.5*sqr(eps_)*(T11 + T22))
+           /sqr(eps_)
+        );
+        scalar a = 0, b = 0;
+        vector Xa(T1), Xb(T2);
+        point X(X0);
+        bool ok = true;
+        for (label it = 0; it < 12; ++it)
+        {
+            const vector r(X - x);
+            const scalar ga = r & Xa, gb = r & Xb;
+            scalar haa = (Xa & Xa) + (r & T11);
+            scalar hab = (Xa & Xb) + (r & T12);
+            scalar hbb = (Xb & Xb) + (r & T22);
+            scalar det = haa*hbb - hab*hab;
+            if (haa <= 0 || det <= 0)
+            {
+                // beyond a centre of curvature: the step of Gauss and Newton
+                haa = Xa & Xa; hab = Xa & Xb; hbb = Xb & Xb;
+                det = haa*hbb - hab*hab;
+            }
+            const scalar da = -(hbb*ga - hab*gb)/det;
+            const scalar db = -(haa*gb - hab*ga)/det;
+            a += da; b += db;
+            Xa = T1 + a*T11 + b*T12;
+            Xb = T2 + a*T12 + b*T22;
+            X = X0 + a*T1 + b*T2 + 0.5*(a*a*T11 + 2*a*b*T12 + b*b*T22);
+            if (mag(X - X0) > limit_) { ok = false; break; }
+            if (mag(da*Xa) + mag(db*Xb) < 1e-13) { break; }
+        }
+        if (ok)
+        {
+            p = X;
+            n = normalised(Xa ^ Xb);
+            return false;
+        }
+        // else: the first-order point below, counted
+    }
+
     const vector& nrm = nm_[m];
     const vector off(x - xm_[m]);
     vector t(off - (off & nrm)*nrm);
-    const bool clipped = (mag(t) > limit_);
-    if (clipped) { t *= limit_/mag(t); }
+    const bool clipped = secondOrder_ || (mag(t) > limit_);
+    if (mag(t) > limit_) { t *= limit_/mag(t); }
     p = xm_[m] + t;
     n = nrm;
     return clipped;
