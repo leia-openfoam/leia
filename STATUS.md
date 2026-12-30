@@ -17810,6 +17810,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PRE-REGISTERED, `amrTurnedF128I3` (the same run with `AMR_ADAPT_INTERVAL 3` = floor(1/CFL); the travel layer of the band covers 3 steps at CFL 0.3, so the layer count does not change): P1 the shape error at T/2 and at T is within 3 % of `amrTurnedF128` (0.994, 1.427); P2 the wall clock is at most 0.6 of 17169 s. FALSIFIED for the cost if it stays above 0.8: then the mesh changes are not the main overhead.
    - NOT tested here: a wall zone on coarser cells (it needs a wall treatment for cells of two sizes), and a narrower interface band (the guard of 5 layers is a measured value, STATUS 11.47).
 
+205. **`amrTurnedF128I3` is a LAUNCH FAILURE, not a result; the travel band renews in every step of a moving interface** (2026-12-30).
+   - The run of item 204 stopped at start: `the band interfaceStencilAndWallsTravel needs refineInterval 1` (the class refuses another interval). No number of it exists.
+   - READ from the log of `amrTurnedF128` and from the class header: the band `interfaceStencilAndWallsTravel` is renewed when the interface can have moved by one finest cell, and after a renewal "the band is computed again in every step until the mesh does not change any more". In the turning frame the interface moves in every step, so the mesh never stops changing after a renewal, and the log has `band renewed after a travel of 0.30 finest cells` in every step (0.30 = the Courant number). The rule saves mesh changes only for an interface that is almost at rest. This is the cause of the 4043 mesh changes in 4072 steps.
+   - PRE-REGISTERED again, `amrTurnedF128W3`: the band `interfaceStencilAndWalls` (no travel rule; its travel layers are ceil(refineInterval maxCo) = 1 for 3 steps at CFL 0.3, the same layer count) with `AMR_ADAPT_INTERVAL 3`. P1 and P2 of item 204 unchanged (error within 3 % of `amrTurnedF128`, wall clock at most 0.6).
+   - OPEN, not built: a travel band that holds the band of the renewal fixed while the mesh settles (a new class of the band family).
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
