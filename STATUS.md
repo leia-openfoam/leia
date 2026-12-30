@@ -17830,6 +17830,19 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - NOT CHANGED, each disclosed in the text or noted for the supervisor: the droplet tables come from `mv*` and `ix*` runs (the text says so and gives the comparison with the one-method runs: decay rates within 1e-4 1/s, translating -0.6 %); the kinematic tables come from `qv*` runs with `cubicLatticeWallTensorKeptInflow` (shear and deformation were reproduced digit for digit with `InteriorStart`, item 168; rotation, exact translation and the adapted kinematic runs were not repeated). OPEN for the supervisor: the tag name and the FigShare DOI (placeholders), the acknowledgement names only Lichtenberg, no CRediT statement, no e-mail of one author.
    - Build: 47 pages, 17 generated blocks equal their files, 0 undefined references, 0 overfull boxes.
 
+208. **RESULT `amrTurnedF128W3`: a mesh change in every third step halves the wall clock and does not change the error** (MEASURED 2026-12-30, FE host, tree `leia-kz10`, 16 ranks on cores 0 to 15, COMPLETED, 4072 steps; pre-registered in items 204 and 205).
+
+   | run | band | mesh changes | shape error over V0 at T/2, T | volume error (E_VOL_ALPHA) at T | largest cell count | execution time |
+   |---|---|---|---|---|---|---|
+   | `amrTurnedF128` | `interfaceStencilAndWallsTravel`, interval 1 | 4043 | 0.994, 1.427 | 5.746e-3 | 1 421 295 | 17 169 s |
+   | `amrTurnedF128W3` | `interfaceStencilAndWalls`, interval 3 | 1392 | 0.994, 1.427 | 5.742e-3 | 1 421 827 | 8636 s |
+   | uniform N = 128 (`rfWallN128`, item 162) | none | 0 | 0.934, 1.380 | | 2 097 152 | 3816 s |
+
+   - P1 HOLDS: the shape error is equal in four digits at T/2 and at T, the volume error differs by 0.07 % (allowed 3 %).
+   - P2 HOLDS: 0.503 of the wall clock (allowed 0.6).
+   - The adapted run still needs 2.3 times the wall clock of the uniform mesh with 0.68 of its cells at most. The remaining cost is not the count of the mesh changes alone: one third of the changes left one half of the time. NOT MEASURED: the share of a mesh change, of the transfer and of the load balancing in the 8636 s.
+   - CONSEQUENCE for the travel band (item 205): for an interface that moves by 0.3 cells in a step, the band without the travel rule and with an interval of ceil(1 / maxCo) steps is the cheaper setting with the same guarantee. This is a rule from the Courant number, not a case value. It is not a default; a default needs the gates of the coupled cases (the translating droplet has 82 mesh changes in 1290 steps with the travel rule, which a fixed interval of 3 would raise to 430).
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
