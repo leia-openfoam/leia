@@ -17569,3 +17569,20 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - P3: our shape error is between 3 and 12 times the one of `plicRDF` at the matched limit 0.3 for N = 32 to 128.
    - Cost: no prediction. Reported with the ranks, the step count and the core set of each run; the noise of two equal runs on this machine is 5 to 11 %.
 
+185. **Results of item 182: the one-step error against the cubic Taylor term** (MEASURED 2026-12-30 by a sub-agent, FE host, prototype `docs/sl-amr/rotating-frame/one_step_check.cpp`, output `data/one_step_check.txt`; 4367, 5672, 17556 and 27050 cut cells for (N, t) = (64, T/4), (64, T/2), (128, T/4), (128, T/2)).
+
+     | N, t | share of e1 that the cubic term explains: thickness below 2, 2 to 4, 4 to 8, above 8 cells, all cut cells | mean displacement of one step in h, quadratic fit, same classes | sum of the absolute one-step error, linear fit over quadratic fit, all cut cells |
+     |---|---|---|---|
+     | 64, T/4 | 0.48, -0.41, 0.66, 0.89, -0.21 | 5.0e-3, 8.9e-3, 9.4e-3, 1.8e-2 | 0.87 |
+     | 64, T/2 | -1.15, -0.07, 0.51, 0.91, -0.85 | 1.5e-2, 6.0e-3, 1.0e-2, 1.2e-2 | 0.65 |
+     | 128, T/4 | 0.94, 0.68, 0.62, 0.90, 0.63 | 2.0e-3, 1.4e-3, 1.8e-3, 1.0e-3 | 0.97 |
+     | 128, T/2 | -0.48, -0.07, 0.59, 0.38, -0.32 | 1.1e-2, 8.3e-3, 1.5e-3, 5.7e-3 | 0.54 |
+
+   - **C1 MISSES** (not falsified): at N = 128, T/2, thickness 4 cells or more, the cubic term explains 0.57 of the one-step error (12340 cells; limit 0.70, falsification 0.50).
+   - **C2:** the first part holds in three of four cases (the cubic term explains less in the thin class). The second part MISSES everywhere: the mean displacement of one step in the class below 2 cells is 0.29, 1.21, 1.95 and 1.89 times the one above 8 cells (limit 5).
+   - **C3 is FALSIFIED.** The linear least-squares fit of the same stencil has a one-step error that is equal to or smaller than the one of the quadratic fit: 0.54 to 0.97 over all cut cells, about one half in sheets below 4 cells at T/2, about equal where the sheet has 4 cells or more. My prediction (the linear fit misses the large quadratic term across the sheet) was wrong.
+   - CONTROL HOLDS: quadratic field under a translation, |e1| = 2.2e-15; cubic test field, |e1 - e3| = 1.7e-13 for |e1| = 1.9e-2.
+   - **Limits of the test, found by the sub-agent.** (1) The registered thickness (two zero crossings along the gradient) puts the cells at the middle surface of a sheet, where the gradient is tangential, into the class above 8. With a thickness along the dominant eigenvector of the Hessian (NOT pre-registered) the class above 8 explains 0.80 at N = 128, T/2, and the displacement ratio thin over thick is 18.9 (6.4 at N = 64). (2) The third derivatives come from a least-squares cubic on 5^3 points with the spacing h/8; half the spacing changes e3 by 1 to 6 % at 4 cells or more, by 26 % at 2 to 4 cells and by 130 % below 2 cells. (3) The time step follows from the largest Courant number 0.3; near T/2 it is larger than the one of the solver, whose step growth is limited.
+   - **READING.** (a) In the parts of the interface with 4 cells or more across the sheet the cubic term is the larger part of the one-step error (0.57 to 0.90), so the derivation of 2026-12-30 describes these parts in the main. (b) Below 4 cells the Taylor expansion at the cell centre says nothing (negative shares): the error there is the error of a fit to data that the stencil does not resolve, and a quadratic fit with 9 coefficients is hit harder by such data than a linear fit with 3 (HYPOTHESIS for the cause; the factor one half is MEASURED). (c) One step of the quadratic fit is not more accurate than one step of a linear fit on this field, also in the resolved parts. The advantage of the quadratic fit is exactness for the quadratic initial data and for rigid motion, and its curvature; it is not a smaller transport error of a strained sheet.
+   - NOT MEASURED: the accumulation over the steps for the two fits (the note of 2026-12-01 has the errors of the two lines at T/2 and T), sheets below one cell.
+
