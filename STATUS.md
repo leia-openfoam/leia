@@ -17877,6 +17877,7 @@ Order of the supervisor: reduce the tolerances of the linear solvers further, se
    - With 1e-14 the L2 velocity rises from 4.0e-15 to 5.7e-15 m/s between the two windows (ratio 1.42, below the limit 2 of T2); with 1e-12 and 1e-13 it does not rise.
    - THE CANDIDATE of this study: `P_RGH_TOLERANCE 1e-13` (the smallest value with a flat velocity; one decade above the residual floor 2e-16 is not needed: 1e-14 is reached too, but gains nothing).
 10. **PRE-REGISTERED: the other cases with the candidate alone** (`tolTrans60P1e4`, `tolOsc60P1e4`, `tolBubble32P1e4`: the pressure tolerance 1e-13, the momentum at its present 1e-8). T5: no column of the read-out of item 4 changes by more than 0.1 % against arm A; the cost is reported. FALSIFIED if a column changes by more than 1 %.
+   - Added before its run: `tolStat80P1e4` (N_f = 80, 1e-13). E4: its L2 velocity over 100 to 200 ms is within a factor 3 of the floor at N_f = 60 (4.3e-15 m/s), without growth.
 
 ### 11.50 Code items of the pre-print revision (2026-12-30)
 
