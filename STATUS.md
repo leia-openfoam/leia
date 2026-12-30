@@ -17776,6 +17776,9 @@ Order of the supervisor: reduce the tolerances of the linear solvers further, se
    - READ-OUT: the columns of the pre-print: translating: L2 and largest error velocity, shape and volume error; oscillating: period and decay rate (`ke_peaks_rate.py`), volume error; bubble: rise velocity and volume error; and the cost of each run.
    - T4 (HYPOTHESIS): no column changes by more than 3 times the difference of A and B and by more than 1 % of its value. An arm that changes a column beyond this is reported as an effect of the tolerance.
    - The tight arms of the other cases start only after the first steps of `tolStat60Both` show that the solvers reach the tight tolerances (no stall at the iteration limit).
+5. **The clone and the 4-rank check** (MEASURED 2026-12-30). Clone `leia-tol1` on Lichtenberg at commit 73d71d0b, build job 60058481 (binaries of 14:28 to 14:31, dependency check PASS). `tolStat60ANp4` and `tolStat60BothNp4` (4 ranks, 2 ms, 43 steps each, jobs 60059283 and 60059284): both COMPLETED; the rendered `fvSolution` has 1e-09 and 1e-08, and 1e-11 and 1e-10.
+   - FIRST READING, 2 ms only, not the registered read-out: the largest and the L2 velocity at 2 ms are 2.8e-11 and 6.3e-12 m/s with the present tolerances and 3.7e-13 and 7.1e-14 m/s with both tolerances 100 times tighter. The pressure jump is equal in 10 digits (145.4725328 Pa). The pressure solves: 345 in both runs, 305 and 304 of them without an iteration, 85 and 97 iterations in total; momentum (x): 454 and 558 iterations in 86 solves.
+   - The tight tolerances are reached, so the tight arms of the other cases start with the arms at rest: 16 jobs, 60059883 to 60059937 (ledger `.my_jobs` of the clone).
 
 ### 11.50 Code items of the pre-print revision (2026-12-30)
 
