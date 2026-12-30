@@ -17784,6 +17784,20 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - AGAINST, and decisive: with a shift across the sheet the cap is worse at m <= 1 (0.80 for 0.64; the sheet of one cell is lost completely), the sheet loses 10 to 30 % of its liquid, and the sheet between two planes, which the method transports exactly, has an error of 0.75 at m = 1 and 0.12 at m = 2 with the cap. The cap moves a non-quadratic transition to within about one half thickness of the interface.
    - VERDICT: not pursued. The far values matter along the sheet (the cap removes up to 0.7 of the error there), but a bounded far field costs the exactness of the quadratic across the sheet, which is the larger loss.
 
+201. **Results of item 195: the turning frame in the wide box** (MEASURED 2026-12-30, FE host, 16 ranks, the four runs of `veWide` COMPLETED). Shape error and signed volume error over V0:
+
+     | N | arm | shape at T/2 | shape at T | volume at T | wall clock | unit box, arm `none`: T/2, T |
+     |---|---|---|---|---|---|---|
+     | 32 | none | 2.517 | 3.882 | +2.334 | 97 s | 1.973, 2.448 |
+     | 32 | movingClosestPointTrace | 1.729 | 4.816 | +3.701 | 169 s | |
+     | 64 | none | 1.549 | 2.332 | +1.045 | 969 s | 1.483, 1.936 |
+     | 64 | movingClosestPointTrace | 1.207 | 3.099 | +2.253 | 2328 s | |
+
+   - K1 HOLDS (item 196). **K2 FAILS** (item 199): without the extension the wide box has 1.28 and 1.04 times the error of the unit box at T/2 and 1.59 and 1.20 times at T (N = 32, 64). The effect of the refresh through the walls falls with the resolution.
+   - **W1 FAILS, W2 HOLDS:** with the extension the error at T in the wide box is 1.24 and 1.33 times the arm `none` (N = 32, 64), and the liquid at T has 265 components for 43 (N = 64; 16888 liquid cells for 9241; the exact sphere has 3743). The wall data are NOT the cause of the failure of the extension at T; the cause is inside the sheets (candidate 2 of item 194). At T/2 the extension has 0.69 and 0.78 of the error.
+   - The order of the arm `none` in the wide box between N = 32 and 64: 0.70 at T/2 and 0.74 at T.
+   - G1 of item 197 is closed: no pass. G4 is closed with it.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
