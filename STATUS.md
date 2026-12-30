@@ -17503,3 +17503,17 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - LIMITS: static fields, cubes, no moving interface, no two-phase run. Cost: `leiaSetFields` at N = 128 takes 22.7 s instead of 5.8 s; this includes the one-time construction of the fit for 2.1e6 cells and is not a cost per time step (NOT MEASURED). The flux field for `inflowOnly` in `leiaSetFields` is open (item 177).
    - NOT DECIDED: the next gate (kinematic ladder with `PHASE_INDICATOR quadricRoots`: rotation, shear, deformation, deformation in the turning frame; the advection regression set).
 
+179. **Turning frame, deformation flow, N = 256 (item 157, `rfWallN256`): MEASURED** (2026-12-30, FE host, tree of commit 1fe8130a, 48 ranks, COMPLETED, 8167 steps, 21419 s wall clock, 286 CPUh). All values over V0.
+
+     | N | shape at T/2 | shape at T | order at T | volume at T | prototype at T | plicRDF at T (Bothe and Maric, Table 6) |
+     |---|---|---|---|---|---|---|
+     | 32 | 1.973 | 2.448 | | +0.944 | 2.21 | 0.745 |
+     | 64 | 1.483 | 1.936 | 0.34 | +0.643 | 1.90 | 0.377 |
+     | 128 | 0.934 | 1.380 | 0.49 | +0.374 | 1.36 | 0.136 |
+     | 256 | 0.628 | 0.986 | 0.48 | +0.188 | 0.983 | 0.016 |
+
+   - The prediction "within 10 % of the prototype" HOLDS at N = 256 (0.3 %). The order stays below 0.7 as predicted: 0.48 at T and 0.57 at T/2 between N = 128 and 256. Not falsified.
+   - The error is 3.3, 5.1, 10.2 and 62 times the one of plicRDF. The order of plicRDF between N = 128 and 256 is 3.1 in their table, so the last ratio is not the trend of the first three.
+   - The read-out at T/2 has the limit of item 174: its reference passes through the same phase indicator.
+   - The ladder is complete. The supervisor decides on the sentences for the pre-print (the limit on thin sheets, and one sentence in the outlook).
+
