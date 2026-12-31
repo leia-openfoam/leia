@@ -17974,6 +17974,31 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - DERIVED, for the next step: a single layer with psi = (n . x)^2 - w^2 / 4 in a LINEAR flow stays a quadratic, so the step is exact for it at any thickness (the two-plane result of item 173); the error of the 3D case needs content that is not quadratic (a velocity gradient that varies over the stencil, or two parts of the interface in one stencil).
    - NEXT (pre-registered in item 217): the 3D case itself at 64^3, the cells with the wrong sign followed back in time and sorted by where they are (between two exact liquid layers, next to one layer, at the rim, far from the exact liquid).
 
+217. **Ridge regression in the quadratic fit does not reduce the generated liquid; the large far-field values of psi are a part of the cause** (MEASURED 2026-12-31, laptop, numpy, about one minute for each set; `docs/sl-amr/thin-gap/ridge_fit_deformation.py`, output `data_ridge_fit.txt`; question of the supervisor: "Are we not doing weighted quadratic least squares approximation? If we are, would ridge regression help?"; the expectations are in the script header, each written before its runs).
+   - THE FIT: yes, a weighted least-squares quadratic with 9 unknowns on the 26 point neighbours, weights 1/|d|^2, one 9 x 26 matrix for every regular cube.
+   - MODEL AND CONTROL: the same step in Python on 32^3 and 64^3 cells, exact departure points, reversed deformation flow, CFL 0.3. It gives 3734 generated and 738 lost cells at T/2 for N = 64 (solver: 3733 and 742) and 1063 and 190 for N = 32 (solver: 1069 and 190). It takes 1 to 2 minutes and is a cheap test bed for changes of the fit.
+   - RIDGE: minimise sum w (P - psi)^2 + lambda sum D_j a_j^2 with D_j the diagonal of the normal matrix. Form H penalises the second derivatives, form A all nine coefficients.
+
+     | N = 64, form H | generated, lost at T/2 | generated, lost at T | cells below the exact minimum at T/2 | largest growth of a Fourier mode for one step |
+     |---|---|---|---|---|
+     | lambda = 0 | 3734, 738 | 298, 385 | 3106 | 1.00000 |
+     | 0.01 | 3722, 754 | 256, 406 | 3068 | 1.00000 |
+     | 0.1 | 3653, 822 | 158, 870 | 2782 | 1.00086 |
+     | 1 | 3505, 980 | 166, 1970 | 2250 | 1.01424 |
+
+     N = 32: lambda from 0.001 to 1 changes the generated cells by at most 7 %; lambda = 100 (nearly linear) gives 11 % more; form A changes them by at most 2 % and loses more.
+   - WHY (DERIVED, with the condition number MEASURED): ridge repairs an ill-conditioned fit. The normal matrix of a cube has the condition number 8.7, so there is nothing to repair. Ridge gives up the exactness for a quadratic, and with form H from lambda = 0.03 on it amplifies Fourier modes. It could still help on cfMesh polyhedra, where the condition number reaches 1e12 (NOT tested; the amplifying cells there were found to be well conditioned).
+   - THE COMPUTED MINIMUM OF psi IS 7.5 TIMES THE EXACT ONE at T/2 (N = 64; 9.4 times at N = 32). SECOND TEST, a diagnostic: the same zero set with other initial profiles.
+
+     | initial psi | N = 64: generated, lost at T/2 | (generated - lost) / exact cells | generated, lost at T | minimum over exact | N = 32: generated, lost at T/2 |
+     |---|---|---|---|---|---|
+     | quadratic (the method) | 3734, 738 | +84 % | 298, 385 | 7.5 | 1063, 190 |
+     | quadratic up to R/2, then a smooth rise to R at most | 2348, 1782 | +16 % | 50, 373 | 1.7 | 424, 331 |
+     | signed distance | 2720, 933 | +50 % | 141, 250 | 1.8 | 706, 232 |
+
+   - VERDICT by the registered limits: the hypothesis "the flow presses the large far-field values against the sheet and the step undershoots there" is supported at N = 32 (generated cells -60 %) and only in part at N = 64 (-37 %; the limit for "supported" was -50 %, for "falsified" -25 %). The deep undershoots go away with both profiles. The net gain of liquid falls from +84 % to +16 %, but a part of this is more lost liquid.
+   - LIMITS: two meshes, a prototype, one flow, counts of cells and not the volume of the phase indicator. The capped profile is not a quadratic beyond 1.4 R, so the exact translation of the sphere is lost (NOT measured). The bounded far field of item 200 was closed at 75 % on another criterion (the exactness of a two-plane sheet).
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
