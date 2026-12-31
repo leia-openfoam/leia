@@ -11,7 +11,8 @@ studies differ (workflow/scripts/make_one_configuration_kinematic_configs.py wri
                       the settings that the table names differ from the one configuration)
   rotation_ladder     k1RotationN72, k1RotationN102, k1RotationN144
   kinematic_ladders   k1Shear, k1ShearN256, k1Deformation, k1DeformationN256
-  static_geometry     k1CurvatureSphere, k1CurvatureEllipsoid
+  static_geometry     k1CurvatureSphere, k1CurvatureEllipsoid; also as two blocks, static_sphere and static_ellipsoid
+                      (the second one with the observed order of the curvature error)
   amr_translation     k1AmrTranslationUniform, k1AmrTranslation, k1AmrTranslationNoCoarsening
   amr_deformation     k1Deformation, k1DeformationN256, k1AmrDeformation, k1AmrDeformationNoCoarsening
 
@@ -76,6 +77,32 @@ def write(out, name, header, recs, colspec, head_rows, body, prov, cmid=None):
             prov = prov.replace(old, new[0])
     assert "qv" not in prov and "exactShear" not in prov, prov
     _write(out, name, header, recs, colspec, head_rows, body, prov, cmid)
+    if name == "static_geometry":
+        static_split(out, recs, prov)
+
+
+def static_split(out, recs, prov):
+    """The static table as two blocks (supervisor, 2026-12-31): static_sphere and static_ellipsoid, the second one
+    with the observed order of the curvature error. Same numbers as static_geometry."""
+    num, ordr = t3.num, t3.ordr
+    for shape in ("sphere", "ellipsoid"):
+        sel = sorted([r for r in recs if r["shape"] == shape], key=lambda r: r["N"])
+        for i, r in enumerate(sel):
+            for k in ("E_L1_REL", "E_L2_REL"):
+                r["O_" + k] = m1.order(sel[i - 1].get(k), r.get(k), sel[i - 1]["h"], r["h"]) if i else None
+        if shape == "sphere":      # the curvature of the sphere is at round-off: no order
+            body = [[f"${r['N']}$", num(r.get("E_L1_REL")), num(r.get("E_L2_REL")), num(r.get("E_VOL")), ordr(r.get("O_E_VOL"))] for r in sel]
+            m1.write_tex(os.path.join(out, "static_sphere.tex"), "rcccc",
+                         [["$N$", r"$E_\kappa^{L_1}$", r"$E_\kappa^{L_2}$", r"$\Ev$", r"$\mathcal{O}$"]], body,
+                         prov.replace(", k1CurvatureEllipsoid", "") + " The block of the sphere of static_geometry.")
+        else:
+            body = [[f"${r['N']}$", num(r.get("E_L1_REL")), ordr(r.get("O_E_L1_REL")), num(r.get("E_L2_REL")), ordr(r.get("O_E_L2_REL")),
+                     num(r.get("E_VOL")), ordr(r.get("O_E_VOL"))] for r in sel]
+            m1.write_tex(os.path.join(out, "static_ellipsoid.tex"), "rcccccc",
+                         [["$N$", r"$E_\kappa^{L_1}$", r"$\mathcal{O}$", r"$E_\kappa^{L_2}$", r"$\mathcal{O}$", r"$\Ev$", r"$\mathcal{O}$"]], body,
+                         prov.replace("k1CurvatureSphere, ", "") + " The block of the ellipsoid of static_geometry, with the observed orders of the curvature error.")
+    m1.write_csv(os.path.join(out, "static_split.csv"),
+                 ["shape", "study", "case", "N", "h", "E_L1_REL", "O_E_L1_REL", "E_L2_REL", "O_E_L2_REL", "E_VOL", "O_E_VOL"], recs)
 
 
 def table_rotation(sd, out):
