@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generated_liquid_birth.py CASE OUTPREFIX [--jobs 8 | --extra DT0]: where and when the generated liquid of the reversed deformation
+"""generated_liquid_birth.py CASE OUTPREFIX [--jobs 8 | --extra DT0 | --reach]: where and when the generated liquid of the reversed deformation
 flow is born (STATUS.md 11.58: question, classes, thresholds).      generated_liquid_birth.py --self-test
 
 Reads CASE/<time>/psi (N^3 cubes of the unit box, serial fields) at every written time up to T/2. The exact psi comes
@@ -329,6 +329,25 @@ def extra(pre, dt0):
     open(pre + "_extra.txt", "w").write("\n".join(out).strip() + "\n"); print("\n".join(out))
 
 
+def reach(pre):
+    """An upper estimate for a bound that keeps psi above its smallest initial value -R/2 (STATUS.md 11.58 item 6). Such a
+    bound changes no sign by itself; it can act on a SPUR cell only through values below -R/2 that the step read. For
+    every SPUR cell at T/2: is there a value below -R/2 among the 27 cells around its material point at the last written
+    time before the material birth; at any time up to the birth; at any time up to T/2."""
+    names, times, psis = load(sys.argv[1].rstrip("/")); N = psis[0].shape[0]; h = 1.0/N; CFG["N"] = N; K = len(times) - 1
+    x = (np.arange(N) + 0.5)*h; Z, Y, X = np.meshgrid(x, x, x, indexing="ij"); spur = (psis[K] < 0) & (phi(np.stack([X, Y, Z]), times[K]) >= 0)
+    P = centres(np.argwhere(spur), h); mn = -CFG["R"]/2; low = np.zeros((K + 1, P.shape[1]), bool); val = np.zeros(low.shape); offs = [np.array(o) - 1 for o in np.ndindex(3, 3, 3)]
+    for k in range(K, -1, -1):
+        i = np.clip(np.floor(P/h).astype(int), 1, N - 2); low[k] = np.stack([psis[k][i[2] + o[2], i[1] + o[1], i[0] + o[0]] for o in offs]).min(0) < 1.01*mn
+        val[k] = psis[K][spur] if k == K else fit_value(psis[k], P, h)
+        if k:
+            P = E.trace_back(P, CFG["v0"], pseudo(times[k]) - pseudo(times[k - 1]), 0.005)
+    tm = np.cumprod(val[::-1] < 0, 0)[::-1].argmax(0); j = np.arange(tm.size); cum = np.maximum.accumulate(low, 0); prev = np.maximum(tm - 1, 0)
+    out = (f"N {N}: SPUR {tm.size}; a value below -R/2 among the 27 cells around the material point: at the last time before the birth {100*low[prev, j].mean():.1f} %, "
+           f"at any time before the birth {100*cum[prev, j].mean():.1f} %, at any time up to T/2 {100*cum[K].mean():.1f} %; the cell itself below -R/2 at T/2 {100*(psis[K][spur] < 1.01*mn).mean():.1f} %")
+    open(pre + "_reach.txt", "w").write(out + "\n"); print(out)
+
+
 def pictures(pre, spur, idx, cls, psi, t, N):
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     from matplotlib.colors import ListedColormap; from matplotlib.patches import Patch; from matplotlib.lines import Line2D
@@ -384,4 +403,4 @@ def self_test():
 
 
 if __name__ == "__main__":
-    self_test() if sys.argv[1] == "--self-test" else extra(sys.argv[2], float(sys.argv[4])) if "--extra" in sys.argv else main()
+    self_test() if sys.argv[1] == "--self-test" else reach(sys.argv[2]) if "--reach" in sys.argv else extra(sys.argv[2], float(sys.argv[4])) if "--extra" in sys.argv else main()
