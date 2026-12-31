@@ -9,6 +9,9 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
 | 01 | 200 / 200, `slls` | 9.0 % | 9.5 % | 1.5 % | 2.5 % | 13 | 9.5 of 10, two defects that mislead | 1.47 million, 6 |
 | 02 | 240 / 85, `slls` | 9.2 % (random part 7.1 %) | 12.9 % (random part 7.1 %) | 2.5 % | 1.7 % | 8 | 9.5 of 10, no answer wrong; one output that could mislead (the locator) | 1.78 million, 7 |
 | 03 | 240 / 240, `slls` | 13.3 % | 5.8 % | 2.1 % | 1.3 % | 12 | 9.5 of 10, no output that misled | 1.82 million, 7 |
+| 04 | 240 / 240, `slls` | 3.8 % (8.8 % before the chats could be read) | 3.8 % | 2.1 % | 0.8 % | 9 | 9.5 of 10, no output that misled | 2.35 million, 9 |
+| 04, checked before | 40 / 40, `slls` | 7.5 % (3 claims) | 0 % | 0 % | 0 % | 0 | | |
+| 04, list of `verify` | 46 | 8.7 % (4 claims; 24 pointers corrected) | 2.2 % | 0 % | 0 % | 0 | | |
 
 ## Round 01 (2026-12-31)
 
@@ -49,3 +52,15 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
   `kb.py verify` lists the claims whose number does not stand in the cited evidence (53 of 1535), and `kb.py add` prints the same for a draft.
 - **Tool changed:** `src` prints the section, the slide, the lines or the header that a file pointer names; one line for an unknown command.
 - **Next round:** 240 more `slls` claims, one reviewer on 40 claims that an earlier round checked (what a check leaves behind), one on the list of `verify`.
+
+## Round 04 (2026-12-31)
+
+- 240 random `slls` claims that no round checked, most of them from the end of the conversion. 12 of the 21 "wrong" ones had only a chat as evidence, which the reviewers could not open.
+  With the text files of the chats (`KB_CHATS`), all 12 were found there; 2 of round 03 also. A chat stays evidence, but only on the machine that has it.
+- **What a check leaves behind:** 3 of 40 claims that an earlier round had checked still had an error: a misread config (`slls-wall-0026`, retracted) and two overturning tests that already ran.
+- **Causes:** the overturning test that already ran (again the most frequent); two workers wrote the same fact; a pointer to the pre-registration and not to the result.
+- The main session corrected METHOD.md and STATUS.md during the round (list `FOR-THE-MAIN-SESSION.md`); the claims that cite the changed rows were compared again (one number changed).
+- **Tool changed:** `src` and `verify` read commits and, with `KB_CHATS`, chats; `why` prints the reason of each edge; `find` names the words that a hit lacks and adds partial matches when
+  few claims match; an item number that stands in several lettered blocks needs its letter.
+- Tokens above 1.5 million: two more reviewers than planned (claims checked before, and the list of `verify`).
+- **Next round:** the other methods (`common`, `eulerian-ls`, `vof`, `davof`, `lent`), which no round checked.

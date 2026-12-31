@@ -178,7 +178,7 @@
 {"type": "depends_on", "from": "common-ver-0053", "to": "common-st-0027", "weight": 0.6, "why": "The published equilibrium needs the viscous time."}
 {"type": "supports", "from": "common-st-0028", "to": "slls-st-0051", "weight": 0.5, "why": "Another interface representation shows the same split between constant and computed curvature."}
 {"type": "supports", "from": "common-st-0029", "to": "common-st-0019", "weight": 0.5, "why": "It answers the question for another method: larger step, but damping."}
-{"type": "supports", "from": "common-of-0021", "to": "slls-st-0053", "weight": 0.4, "why": "The pressure correction uses this operator, the only change that moved the residual velocity."}
+{"type": "supports", "from": "common-of-0021", "to": "slls-st-0053", "weight": 0.4, "why": "The pressure correction uses this operator; it is the one operator that no run removed."}
 {"type": "supports", "from": "common-of-0021", "to": "slls-ext-0028", "weight": 0.5, "why": "Another case where the operator loses its order."}
 {"type": "contradicts", "from": "common-st-0014", "to": "common-st-0030", "weight": 0.9, "why": "The force uses the advected level set, so the coupling is symplectic and neutral."}
 {"type": "contradicts", "from": "common-st-0018", "to": "common-st-0030", "weight": 0.7, "why": "The semi-implicit force gave no benefit beyond the projected trace."}
@@ -288,3 +288,4 @@
 {"type": "depends_on", "from": "common-ver-0056", "to": "slls-cpl-0087", "weight": 0.5, "why": "it tests the time order of the departure point over the outer iterations"}
 {"type": "supports", "from": "common-ver-0058", "to": "common-ver-0009", "weight": 0.4, "why": "the exact unit gate itself needed the correct reference"}
 {"type": "depends_on", "from": "common-ver-0072", "to": "common-ver-0006", "weight": 0.3, "why": "metrics give the size of an error, fields its place"}
+{"type": "contradicts", "from": "common-visc-0009", "to": "slls-cpl-0053", "weight": 0.3, "why": "The one 3D comparison (N = 80, oscillating droplet) gives alg_lin less dissipation in the interface cells and a smaller period error at nearly the same damping."}

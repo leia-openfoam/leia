@@ -164,7 +164,7 @@
 {"type": "decided_by", "from": "slls-cpl-0019", "to": "slls-cpl-0018", "weight": 1.0, "why": "divergence of the default models"}
 {"type": "contradicts", "from": "slls-cpl-0018", "to": "slls-cpl-0016", "weight": 1.0, "why": "the evidence covered the final setup in 3D only"}
 {"type": "supersedes", "from": "slls-cpl-0019", "to": "slls-cpl-0016", "weight": 1.0, "why": "same day correction"}
-{"type": "decided_by", "from": "slls-cpl-0020", "to": "slls-cpl-0017", "weight": 0.7, "why": "no growth at the large step with the one method"}
+{"type": "decided_by", "from": "slls-cpl-0020", "to": "slls-cpl-0017", "weight": 0.7, "why": "the added damping at the large step falls with the mesh"}
 {"type": "supports", "from": "slls-adv-0074", "to": "slls-adv-0073", "weight": 0.7, "why": "proof for one direction of the velocity"}
 {"type": "depends_on", "from": "slls-adv-0075", "to": "slls-adv-0074", "weight": 0.4, "why": "the proof covers one direction"}
 {"type": "supports", "from": "slls-adv-0073", "to": "slls-adv-0076", "weight": 1.0, "why": "the interior is neutral, so the growth needs another place"}
@@ -324,11 +324,9 @@
 {"type": "same_mechanism", "from": "slls-wall-0023", "to": "slls-wall-0038", "weight": 0.2, "why": "both numbers come from variants where second-layer cells read wall faces"}
 {"type": "contradicts", "from": "slls-wall-0039", "to": "slls-wall-0038", "weight": 1.0, "why": "the corrected stencil has no such growth"}
 {"type": "contradicts", "from": "slls-wall-0025", "to": "slls-ver-0022", "weight": 1.0, "why": "the rung N = 256 of the same configuration is destroyed"}
-{"type": "confounded_by", "from": "slls-wall-0025", "to": "slls-wall-0026", "weight": 0.5, "why": "exact patch values do not remove the transient of this fit"}
 {"type": "supports", "from": "slls-wall-0028", "to": "slls-wall-0025", "weight": 0.7, "why": "a stable inflow rule removes the growth, so the growth comes from the inflow boundary"}
 {"type": "supports", "from": "slls-wall-0027", "to": "slls-wall-0028", "weight": 0.7, "why": "both reach 1.21e-4 at T at N = 256"}
 {"type": "same_mechanism", "from": "slls-wall-0024", "to": "slls-wall-0025", "weight": 0.5, "why": "a zeroGradient value at an inflow enters the transport"}
-{"type": "same_mechanism", "from": "slls-wall-0029", "to": "slls-wall-0026", "weight": 0.2, "why": "both read exact patch values as data of the least-squares fit"}
 {"type": "supports", "from": "slls-wall-0029", "to": "slls-wall-0030", "weight": 0.2, "why": "boundary data as fit rows were the suspected source at the outlet"}
 {"type": "supports", "from": "slls-wall-0031", "to": "slls-wall-0020", "weight": 0.5, "why": "a second defect of the same option"}
 {"type": "supports", "from": "slls-wall-0032", "to": "slls-wall-0034", "weight": 1.0, "why": "the defect acts with flow through the boundary and several outer iterations"}
@@ -768,7 +766,6 @@
 {"type": "remedy_for", "from": "slls-st-0028", "to": "slls-cpl-0021", "weight": 0.9, "why": "The mean-density face coefficient was the missing third part."}
 {"type": "remedy_for", "from": "slls-st-0028", "to": "slls-ext-0010", "weight": 0.95, "why": "The interface-point Hessian was the missing part."}
 {"type": "remedy_for", "from": "slls-st-0028", "to": "slls-cpl-0003", "weight": 0.9, "why": "The extension and the Hessian remove the remaining capillary sink."}
-{"type": "remedy_for", "from": "slls-st-0011", "to": "slls-st-0009", "weight": 0.99, "why": "Below a tolerance of 1e-12 the velocity reaches the floor."}
 {"type": "remedy_for", "from": "slls-st-0017", "to": "slls-ext-0045", "weight": 1.0, "why": "The common fit removes the growth of the fluxBalance setup."}
 {"type": "remedy_for", "from": "slls-curv-0070", "to": "slls-ext-0046", "weight": 1.0, "why": "The same fit in the curvature completes the conjugate pair."}
 {"type": "remedy_for", "from": "slls-st-0017", "to": "slls-st-0041", "weight": 0.95, "why": "The fitted curvature no longer feeds the growth at rest."}
@@ -805,7 +802,7 @@
 {"type": "decided_by", "from": "slls-cpl-0044", "to": "slls-cpl-0025", "weight": 1.0, "why": "Two iterations give the numbers of three."}
 {"type": "decided_by", "from": "slls-cpl-0044", "to": "slls-cpl-0026", "weight": 0.7, "why": "One iteration loses the convergence of the volume error."}
 {"type": "decided_by", "from": "slls-cpl-0047", "to": "slls-cpl-0026", "weight": 0.4, "why": "Without a second transport the volume error does not converge."}
-{"type": "decided_by", "from": "slls-cpl-0048", "to": "slls-cpl-0017", "weight": 1.0, "why": "The one method shows no growth at this step in 3D."}
+{"type": "decided_by", "from": "slls-cpl-0048", "to": "slls-cpl-0017", "weight": 0.7, "why": "the added damping at this step falls with the mesh in 3D"}
 {"type": "decided_by", "from": "slls-cpl-0043", "to": "slls-cpl-0020", "weight": 1.0, "why": "The setting states the decision."}
 {"type": "decided_by", "from": "slls-curv-0073", "to": "slls-curv-0042", "weight": 1.0, "why": "The setting states the decision."}
 {"type": "decided_by", "from": "slls-curv-0071", "to": "slls-curv-0060", "weight": 1.0, "why": "This delivery is second order on the static ellipsoid."}
@@ -1027,7 +1024,7 @@
 {"type": "supports", "from": "slls-adv-0159", "to": "slls-adv-0155", "weight": 0.7, "why": "the tensor space on lattice points does not grow"}
 {"type": "tested_by", "from": "slls-amr-0090", "to": "slls-amr-0021", "weight": 0.4, "why": "the growth at transitions of the cell-centered fit was computed for this reason"}
 {"type": "depends_on", "from": "slls-wall-0057", "to": "slls-adv-0076", "weight": 0.8, "why": "the maximum at the boundary has no matched model"}
-{"type": "depends_on", "from": "slls-cost-0042", "to": "slls-ext-0093", "weight": 0.8, "why": "only the quadratic form keeps the order"}
+{"type": "depends_on", "from": "slls-cost-0042", "to": "slls-ext-0093", "weight": 0.8, "why": "the linear form is not enough; second order of the quadratic form in 3D is not shown"}
 {"type": "depends_on", "from": "slls-cost-0042", "to": "slls-ext-0094", "weight": 0.7, "why": "the gain comes from the many far cells"}
 {"type": "supports", "from": "slls-curv-0102", "to": "slls-cost-0013", "weight": 0.8, "why": "small checks of the proposal"}
 {"type": "depends_on", "from": "slls-cost-0013", "to": "slls-ext-0094", "weight": 0.6, "why": "the force cells are few against all cells with a line"}
@@ -1411,3 +1408,13 @@
 {"type": "same_mechanism", "from": "slls-adv-0209", "to": "slls-adv-0091", "weight": 0.4, "why": "the quadratic fit reads psi across a kink in both cases"}
 {"type": "same_mechanism", "from": "slls-wall-0060", "to": "slls-wall-0066", "weight": 0.5, "why": "transport without patch faces in the fit diverges"}
 {"type": "supports", "from": "slls-adv-0131", "to": "common-ver-0034", "weight": 0.8, "why": "measured: the centred error fell while the curvature error grew"}
+{"type": "contradicts", "from": "slls-cost-0024", "to": "slls-cost-0034", "weight": 0.4, "why": "A decomposition weighted near the interface gave no gain on a uniform 64^3 kinematic run with the extension (8 ranks); the adapted two-phase run is not tested."}
+{"type": "contradicts", "from": "slls-amr-0024", "to": "slls-amr-0109", "weight": 0.5, "why": "The coarse-region data are the cause (exact psi there removes 87 % of the excess); only the two parcel flags fail to select the affected parcels."}
+{"type": "remedy_for", "from": "slls-st-0028", "to": "slls-curv-0075", "weight": 0.9, "why": "Velocity extension, interface-point Hessian and mean-density coefficient together remove the over-damping; the per-cell curvature delivery is not rejected in that setup."}
+{"type": "contradicts", "from": "slls-wall-0029", "to": "slls-wall-0012", "weight": 0.6, "why": "With patch values in the fit, a fixed psi fails on an outflow patch and, at Courant number 1, on an inflow patch."}
+{"type": "supersedes", "from": "slls-adv-0059", "to": "slls-adv-0058", "weight": 0.8, "why": "Item 164 derives the rule: renew when the displacements of two neighbours at the interface differ by one cell; it passed its three predictions in the prototype."}
+{"type": "confounded_by", "from": "slls-st-0071", "to": "slls-st-0068", "weight": 0.7, "why": "The pMesh ladder with projectedFlux and the later viscosity model ran to 25 ms; mesh, trace and viscous term all differ."}
+{"type": "confounded_by", "from": "slls-cpl-0081", "to": "slls-cpl-0090", "weight": 0.5, "why": "the same harness and short window: 18.8 1/s over 0.55 periods became 13.4 1/s over one period"}
+{"type": "contradicts", "from": "slls-adv-0213", "to": "slls-adv-0177", "weight": 0.7, "why": "with the pivot test at 0.3 the full horizon still diverged on three pMesh meshes"}
+{"type": "contradicts", "from": "slls-wall-0025", "to": "slls-wall-0026", "weight": 0.6, "why": "the run with the band gradient 1.5e4 had zeroGradient patch values, the same datum as this claim"}
+{"type": "depends_on", "from": "slls-adv-0238", "to": "slls-adv-0237", "weight": 1, "why": "the only run did not select QR"}
