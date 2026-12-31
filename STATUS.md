@@ -237,7 +237,8 @@ These did not run on `translatingDroplet2D` and are unaffected:
 
 - **`rhoLENT` is safe on the stationary droplet.** `config/rhoLENTStationary2D`, all 6
   arms complete, control reproducing the shared ladder to five digits; neutral-to-better
-  (+1.0% / -22% / +0.1% at N=32/64/128), volume and shape matching to three digits.
+  (+1.0% / -22% / +0.1% at N=32/64/128). CORRECTED 2026-12-31: volume and shape do not match to
+  three digits; they differ by -3.3 / +9.6 / +0.2 % and +1.6 / -36 / +0.3 %. Only N=128 agrees.
   `rhoLENT` remains the shared `MASS_FLUX` default.
 - **`geometricFaceDensity` carries a mass residual of 0.04-0.56 relative on the
   STATIONARY droplet** and does no harm there. That measurement holds the residual fixed
@@ -16680,7 +16681,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
      | largest false velocity | 8.8e-6 | 2.52e-5 | 1.74e-5 |
 
      The gradient per phase removes 35 % of the excess of linearUpwind over upwind in L2 and 47 % in the largest velocity. Upwind has the lowest value in both. No scheme grows in the largest velocity; the L2 grows for all three (upwind 4.1e-7 to 6.4e-7 from the second to the fifth window of 10 ms).
-   - THE PEAKS: the largest velocity has one peak each 1.50 ms in all three runs (32 or 33 peaks, spread 0.015 ms). The droplet crosses one fine cell in h/U = 7.5e-5/0.05 = 1.50 ms. The largest velocity therefore depends on the position of the interface in the cell. HYPOTHESIS, not tested: the change of the upwind cell or of the refined region at each crossing. An instant is not a valid read-out of this metric.
+   - THE PEAKS: the largest velocity has one peak each 1.50 ms in all three runs (32 or 33 peaks, spread 0.015 ms). The droplet crosses one fine cell in h/U = 7.5e-5/0.05 = 1.50 ms. The largest velocity therefore depends on the position of the interface in the cell. HYPOTHESIS, not tested: the change of the upwind cell or of the refined region at each crossing. CORRECTED 2026-12-31: the refined region is not the cause (for the upwind scheme): the uniform mesh has the same peaks (`data/tables-v2/one_configuration_max_velocity.csv`). An instant is not a valid read-out of this metric.
 
 137. **The comments of the supervisor on version 4 of the pre-print are in the pre-print** (2026-12-28; 19 highlights, 17 with a text; annotated PDF of the supervisor).
    - TEXT. The verification starts with the static test. The abstract and the conclusions list the cases in the order of complexity with the positive findings, and the open questions are in the outlook.
