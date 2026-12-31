@@ -18086,6 +18086,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
 
 225. **RESULT: the droplet at rest does not change with the tensor interpolant** (MEASURED 2026-12-31, `tiStatAmrN60Bin` against `p2StatAmrN60Bin`, FE host, 16 ranks, 2138 steps to 0.1 s, COMPLETED). Mean L2 velocity from 20 to 100 ms 5.945e-12 m/s in both, largest velocity 7.388e-11 and 7.389e-11 m/s, no growth, pressure jump 145.4725 Pa and shape error equal in ten digits. PASS by item 224 (limit: a factor 1.2). With items 221, 223 and 224 every case of the pre-print has run once with the interpolant except the rotation, the adapted kinematic runs, the droplets at N_f = 104 and the oscillation with 5 %. The choice of the transport is with the supervisor.
 
+226. **A pressure tolerance of 1e-12 is not reachable for the droplet at rest at N_f = 80 on the FE host** (MEASURED 2026-12-31, `t2StatAmrN80BinTol1e-12`, tree `leia-kz15`, 16 ranks; the run was stopped at t = 0.091 s after 2995 steps and is not a result of the tolerance ladder).
+   - The normalised residual of `p_rgh` stalls at 2.6e-12. Nearly every solve ends at the limit of 1000 iterations, from the first steps on, and one step takes 11 s. The run with 1e-11 needed about half an hour for 0.2 s; this one would have needed about 20 h. `t2StatAmrN80BinTol1e-13` was not started for the same reason.
+   - THIS DIFFERS FROM THE CLUSTER: there the run with 1e-13 on the same case reached its tolerance with 0.99 iterations for each step (section 11.51 item 11). At N_f = 60 the FE host reaches 1e-13. The cause of the difference is NOT known.
+   - CONSEQUENCE: the lowest reachable tolerance depends on the mesh and the machine. The sentence of the pre-print "the normalized residual does not fall below 2e-16" holds for the cluster runs at N_f = 60 that it describes, not in general. This supports the decision to keep 1e-9 as the setting of the method. For the next version: the ladder at N_f = 80 ends at 1e-11 on the FE host.
+   - ALSO: `p2TransUniN104` had failed at its launch (its config was not on the host). It runs now on the cores 24 to 39; the finishing driver of section 11.55 writes the tables after it.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
