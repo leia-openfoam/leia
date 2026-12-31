@@ -19081,6 +19081,12 @@ THE ONE CONFIGURATION of the kinematic solver: no velocity extension (`VELOCITY_
 10. **RESULT: the shear flow at N = 256** (MEASURED 2026-12-31, second machine, tree `leia-kz16`, `k1ShearN256`, 16 ranks, 2686 steps, 9351 s, COMPLETED; the rendered `fvSolution` has `reconstruction cubicLatticeWallTensorInteriorStart`).
    - Shape error 9.53e-3 at T/2 (order 2.00) and 1.21e-4 at T (2.70), volume error 1.91e-5 (3.05): EVERY PRINTED DIGIT of the present row stays. PREDICTION HOLDS (within 1 %). The old row was a run of the base class `cubicLatticeWallTensor`; with this run all four rows of the shear flow come from the one configuration.
    - OPEN: the row N = 256 of the deformation flow (`k1DeformationN256`), next on the same lane. `kinematic_ladders` goes into `tables-v2` when that row is read, so that no incomplete table lies there.
+11. **RESULT: the deformation flow at N = 256, and the end of the campaign** (MEASURED 2026-12-31, second machine, tree `leia-kz16`, `k1DeformationN256`, 16 ranks, 4069 steps, 12720 s, COMPLETED at 19:10 UTC; the rendered `fvSolution` has `reconstruction cubicLatticeWallTensorInteriorStart`, `footIntegrator taylorCellGradient`, `velocityExtension type none`).
+   - Shape error 9.35e-2 at T/2 (order 1.91) and 1.75e-2 at T (1.73), volume error 9.64e-3 (0.98): EVERY PRINTED DIGIT of the present row stays. PREDICTION HOLDS (within 1 %).
+   - `kinematic_ladders` of `tables-v2` (committed in dfef06aa) is complete: all eight rows are runs of the one configuration, and its body is IDENTICAL to the present block (`diff` without the first line). In full precision (the two CSV files) the largest relative change of an entry is 1.5e-5 (deformation flow, N = 32, T/2); both rows N = 256 agree to 3e-10.
+   - THE CAMPAIGN: of all regenerated blocks ONE printed entry differs from the present tables, the volume error of the adapted translation at N_f = 64 (7.50e-10 for 7.84e-10, item 7). The conclusions of the pre-print do not change.
+   - COST: 155.6 core-hours of completed runs and 4.7 of stopped ones on the second machine (execution time times ranks, summed over the logs); 0 on the cluster. CORRECTED: item 9 estimated 80 and 130.
+   - LEFT FOR THE MAIN SESSION: to take `tables-v2` and `figures-v2` into the manuscript, with the changes of `agent-review/one-configuration-kinematic-prose.md`. No run of this campaign computes any more. The four variant studies stay on hold (item 3). NOT VERIFIED: the adapted runs on another rank count.
 
 ### 11.57 The narrow band with a harmonic far field (2026-12-31)
 

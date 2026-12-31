@@ -11,7 +11,7 @@ is not synchronized with them.
 | `rotation_ladder.{csv,tex}` | `k1RotationN72`, `N102`, `N144` | regenerated; equal |
 | `amr_translation.{csv,tex}` | `k1AmrTranslationUniform`, `k1AmrTranslation` | regenerated; one entry differs (volume error at N_f = 64: 7.50e-10 for 7.84e-10) |
 | `amr_deformation.{csv,tex}` | `k1Deformation`, `k1AmrDeformation` | regenerated; equal |
-| `kinematic_ladders.{csv,tex}` | `k1Shear`, `k1ShearN256`, `k1Deformation`, `k1DeformationN256` | written when the two runs at N = 256 are done |
+| `kinematic_ladders.{csv,tex}` | `k1Shear`, `k1ShearN256`, `k1Deformation`, `k1DeformationN256` | regenerated, N = 256 included; equal |
 | `kinematic_cfl.tex` | `dfmShear`, `dfmDeformation`, `cfl*` (2026-12-29) | COPIED from `data/tables/`: these studies have the one configuration already |
 | `wall_symbol.{csv,tex}` | a symbol computed with sympy, no run | COPIED from `data/tables/` |
 

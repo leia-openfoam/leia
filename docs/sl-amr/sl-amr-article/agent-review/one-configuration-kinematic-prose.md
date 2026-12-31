@@ -51,11 +51,11 @@ excluded): identical in every printed digit.
 | 2178 to 2181 (caption of `tab:kinematic-ladders`) | "At $N = 256$, the shear flow uses the implementation of the wall treatment for prescribed inflow values only. On $N \in (32, 64, 128)$, both implementations give equal values in every column of the output except one entry of a maximum norm, which differs by $6\times10^{-12}$ relative." | In `tables-v2` every row of the table, $N = 256$ included, is a run of the one class `cubicLatticeWallTensorInteriorStart` (`k1ShearN256`, `k1DeformationN256`). | Delete both sentences when the block of `tables-v2` replaces the present one. |
 | 2756 (data availability) | "... \path{make_sl_amr_v3_tables.py}, \path{make_sl_amr_v4_tables.py}, ..." | The kinematic blocks of `tables-v2` come from other scripts. | Add `make_one_configuration_kinematic_configs.py` (configuration files), `make_sl_amr_k1_tables.py` and `make_sl_amr_k1_blocks.py` (tables). |
 
-## 4. Open when this list was written
+## 4. State at the end (2026-12-31)
 
-- `kinematic_ladders`, rows $N = 256$: the two runs are computing (STATUS 11.56). The present entries are shear
-  $9.53\times10^{-3}$, $1.21\times10^{-4}$, $1.91\times10^{-5}$ and deformation $9.35\times10^{-2}$,
-  $1.75\times10^{-2}$, $9.64\times10^{-3}$ with their orders; this list is updated when the runs are read.
+- `kinematic_ladders` is complete, rows $N = 256$ included (`k1ShearN256`, `k1DeformationN256`): every printed entry
+  equals the present block, so no number in the prose changes because of it. The two caption sentences named in
+  section 3 can be deleted when the block is taken over (STATUS 11.56 items 10 and 11).
 - On hold by decision of the supervisor (the pre-print shows the method only): the two variant blocks of the time-step
   table of the rotation and the rows without coarsening of the adapted tables. Their studies (`k1RotationDtGauss`,
   `k1RotationDtStandard`, `k1AmrTranslationNoCoarsening`, `k1AmrDeformationNoCoarsening`) have configuration files
