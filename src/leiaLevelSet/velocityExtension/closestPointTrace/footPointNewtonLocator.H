@@ -100,10 +100,10 @@ class footPointNewtonLocator
 {
     label maxNewton_;
 
+protected:
+
     //- Step (2): the Newton iteration on (x, lambda) from s. False: fallback
     bool newton(const point& p, place& s, counts& n) const;
-
-protected:
 
     virtual result footPoint(const point& p, place& s, counts& n) const;
 

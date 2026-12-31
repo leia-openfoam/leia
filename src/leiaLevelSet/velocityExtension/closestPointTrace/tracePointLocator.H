@@ -91,9 +91,27 @@ public:
     //- Find the band, the points and the normals for this level set
     virtual void locate(const volScalarField& psi) = 0;
 
+    //- As locate(), for the listed cells of this rank only: a cell that is
+    //  not listed is left without a point. The default is the search of all
+    //  cells (a locator that cannot search a part). Collective: every rank
+    //  calls it, also with an empty list (STATUS.md 11.53)
+    virtual void locateCells
+    (
+        const volScalarField& psi,
+        const labelUList& cells
+    )
+    {
+        locate(psi);
+    }
+
     const boolList& inBand() const { return inBand_; }
     const pointField& points() const { return points_; }
     const vectorField& normals() const { return normals_; }
+
+    //- Per cell: the rank and the cell that hold the point, where the locator
+    //  knows them (a hint for a sampler; -1: not known). Default: empty lists
+    virtual const labelList& pointRank() const { return labelList::null(); }
+    virtual const labelList& pointCell() const { return labelList::null(); }
 
     //- Global count of the band cells of the last locate
     virtual label nBand() const = 0;

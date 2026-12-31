@@ -342,6 +342,22 @@ void Foam::gradientLineLocator::locate(const volScalarField& psi)
 }
 
 
+void Foam::gradientLineLocator::locateCells
+(
+    const volScalarField& psi,
+    const labelUList& cells
+)
+{
+    prepare(psi);
+    const label nC = mesh_.nCells();
+    points_.setSize(nC); points_ = Zero;
+    normals_.setSize(nC); normals_ = Zero;
+    inBand_.setSize(nC); inBand_ = false;
+    state_.setSize(nC); state_ = label(ON_WAY);
+    trace(psi, cells);
+}
+
+
 void Foam::gradientLineLocator::finish
 (
     const tracer& t,

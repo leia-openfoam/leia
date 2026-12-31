@@ -102,6 +102,11 @@ public:
     //  the registered one; nullptr: the registered one. Base: not read.
     virtual void setLevelSet(const volScalarField* psi) {}
 
+    //- Per cell of the mask: the rank and the cell that held the point of
+    //  the cell, or a point near it (-1 or an empty list: not known). A
+    //  sampler can start its search there. Base: not read (STATUS.md 11.53)
+    virtual void setHints(const labelUList& rank, const labelUList& cell) {}
+
     //- Global counts of the last sample: points held by another rank, and
     //  points that no rank holds
     virtual label nRemote() const = 0;

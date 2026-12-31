@@ -73,6 +73,7 @@ Foam::tmp<Foam::volVectorField> Foam::closestPointTrace::extend
     volVectorField& Ue = tUe.ref();
 
     vectorField values;
+    sampler.setHints(locator.pointRank(), locator.pointCell());
     sampler.sample(U, locator.inBand(), locator.points(), values, extended);
 
     const vectorField& n = locator.normals();

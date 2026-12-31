@@ -101,6 +101,14 @@ public:
 
     virtual void locate(const volScalarField& psi);
 
+    //- The search of the locator inside for the listed cells, WITHOUT the
+    //  fill (the fill needs the points of the cells that are not searched)
+    virtual void locateCells
+    (
+        const volScalarField& psi,
+        const labelUList& cells
+    );
+
     virtual label nBand() const { return nBand_; }
 
     virtual label nWithoutPoint() const { return nWithout_; }

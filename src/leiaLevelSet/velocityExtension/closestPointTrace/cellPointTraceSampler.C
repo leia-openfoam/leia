@@ -61,6 +61,35 @@ Foam::cellPointTraceSampler::cellPointTraceSampler
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
+const Foam::List<Foam::treeBoundBox>& Foam::cellPointTraceSampler::boxes()
+{
+    // kept while the cell centres are the same bits (a rank decides for
+    // itself: the boxes are local data)
+    const fvMesh& mesh = mesh_;
+    const vectorField& C = mesh.C().primitiveField();
+    const bool same =
+        box_.size() == C.size() && boxCentres_.size() == C.size()
+     && (
+            C.empty()
+         || !std::memcmp(C.cdata_bytes(), boxCentres_.cdata_bytes(), C.size_bytes())
+        );
+    if (!same)
+    {
+        box_.setSize(C.size());
+        const labelListList& cp = mesh.cellPoints();
+        forAll(box_, c)
+        {
+            treeBoundBox& b = box_[c];
+            b = treeBoundBox();
+            for (const label p : cp[c]) { b.add(mesh.points()[p]); }
+            b.grow(1e-6*b.mag());
+        }
+        boxCentres_ = C;
+    }
+    return box_;
+}
+
+
 void Foam::cellPointTraceSampler::place
 (
     const boolList& mask,
@@ -93,14 +122,7 @@ void Foam::cellPointTraceSampler::place
     // The test of polyMesh::pointInCell builds the tetrahedra of the cell. The
     // box of the cell (with a margin for round-off) comes first: it rejects
     // almost all cells that do not hold the point.
-    List<treeBoundBox> box(C.size());
-    const labelListList& cp = mesh.cellPoints();
-    forAll(box, c)
-    {
-        treeBoundBox& b = box[c];
-        for (const label p : cp[c]) { b.add(mesh.points()[p]); }
-        b.grow(1e-6*b.mag());
-    }
+    const List<treeBoundBox>& box = boxes();
     auto holds = [&](const point& x, const label c)
     {
         return box[c].contains(x) && mesh.pointInCell(x, c, polyMesh::CELL_TETS);

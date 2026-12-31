@@ -242,6 +242,13 @@ public:
 
     virtual void locate(const volScalarField& psi);
 
+    //- The lines of the listed cells only
+    virtual void locateCells
+    (
+        const volScalarField& psi,
+        const labelUList& cells
+    );
+
     virtual label nBand() const { return nBand_; }
     virtual label nWithoutPoint() const { return nWithout_; }
     virtual void report(Ostream& os) const;

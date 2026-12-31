@@ -30,6 +30,7 @@ closestPointTrace/stiffExactGradientLineLocator.C
 closestPointTrace/movedPointGradientLineLocator.C
 closestPointTrace/tracePointSampler.C
 closestPointTrace/cellPointTraceSampler.C
+closestPointTrace/cellPointHintedTraceSampler.C
 closestPointTrace/fluxBalanceTraceSampler.C
 closestPointTrace/forceConjugateTraceSampler.C
 closestPointTrace/traceProjection.C
@@ -41,6 +42,7 @@ closestPointTrace/bandFilledLocator.C
 closestPointTrace/footPointLocator.C
 closestPointTrace/footPointNewtonLocator.C
 closestPointTrace/footPointNewtonWarmLocator.C
+closestPointTrace/footPointNewtonCarriedLocator.C
 closestPointTrace/movingClosestPointTraceJumpReport.C
 closestPointTrace/movingClosestPointTraceErrorReport.C
 

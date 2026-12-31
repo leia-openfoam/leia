@@ -56,6 +56,7 @@ SourceFiles
 
 #include "tracePointSampler.H"
 #include "cellPointWeight.H"
+#include "treeBoundBox.H"
 #include <vector>
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -67,6 +68,8 @@ class cellPointTraceSampler
 :
     public tracePointSampler
 {
+protected:
+
     label nRemote_, nNotFound_;
 
     //- The input of the last search for the places
@@ -74,6 +77,11 @@ class cellPointTraceSampler
     pointField lastPoints_;
     vectorField lastCentres_;
     bool placed_;
+
+    //- The boxes of the cells for the test of polyMesh::pointInCell, and the
+    //  cell centres they were built for (kept while the mesh does not change)
+    List<treeBoundBox> box_;
+    vectorField boxCentres_;
 
     //- The points that this rank holds itself: cell of the trace, weights
     labelList ownCell_;
@@ -89,7 +97,10 @@ class cellPointTraceSampler
     labelList nHolders_;
 
     //- Find the places, unless the input is that of the last search
-    void place(const boolList& mask, const pointField& points);
+    virtual void place(const boolList& mask, const pointField& points);
+
+    //- The boxes of the cells, built again if the mesh changed
+    const List<treeBoundBox>& boxes();
 
 
 public:

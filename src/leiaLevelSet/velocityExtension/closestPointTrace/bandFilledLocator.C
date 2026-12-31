@@ -63,6 +63,19 @@ Foam::bandFilledLocator::bandFilledLocator
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
+void Foam::bandFilledLocator::locateCells
+(
+    const volScalarField& psi,
+    const labelUList& cells
+)
+{
+    inner_->locateCells(psi, cells);
+    inBand_ = inner_->inBand();
+    points_ = inner_->points();
+    normals_ = inner_->normals();
+}
+
+
 void Foam::bandFilledLocator::locate(const volScalarField& psi)
 {
     inner_->locate(psi);

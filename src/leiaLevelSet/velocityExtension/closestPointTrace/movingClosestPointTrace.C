@@ -63,6 +63,7 @@ Foam::tmp<Foam::volVectorField> Foam::movingClosestPointTrace::extendAt
     volVectorField& Ue = tUe.ref();
 
     vectorField values;
+    sampler_->setHints(locator_->pointRank(), locator_->pointCell());
     sampler_->sample(U, locator_->inBand(), points, values, found);
     const vectorField& n = locator_->normals();
     vectorField& ue = Ue.primitiveFieldRef();
