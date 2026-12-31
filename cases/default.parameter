@@ -478,6 +478,10 @@ SL_FAR_FIELD_INTERVAL 1; // levelSet.semiLagrangian.farFieldInterval, read ONLY 
 // a static mesh: psi outside a band of this many cell layers is rebuilt from the band, not transported). 6 = the band
 // of the velocity extension (VE_TRACE_BAND_LAYERS); a larger count is a pad. Rendered in the four kinematic 3D cases.
 SL_FAR_FIELD_BAND_LAYERS 6;
+// levelSet.semiLagrangian.farFieldOutside, read ONLY by farField interfaceBandRebuild: rebuilt (psi outside the band is the
+// quadratic of the nearest band cell) | signGuard (the transported psi, except where it has the other sign than its owner)
+// | kept (the first form, failed; STATUS 11.54 item 4).
+SL_FAR_FIELD_OUTSIDE rebuilt;
                         // applied at the time indices that are multiples of it.
 SL_MESH_TRANSFER none;  // levelSet.semiLagrangian.meshTransfer: none | quadraticFit (psi on
                         // new child cells and merged cells from the quadratic fit, exact

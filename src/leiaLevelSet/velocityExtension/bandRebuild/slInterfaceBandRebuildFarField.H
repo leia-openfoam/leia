@@ -47,6 +47,12 @@ Description
     when it arrives. shellLayers = 3 was derived for it (a departure point at
     most one cell away, one layer of its fit, one layer of band motion).
 
+    `farFieldOutside signGuard` (STATUS.md 11.54 item 7): psi outside the band
+    stays the TRANSPORTED psi. Only a cell whose psi has the other sign than
+    the psi of its owner takes the value of the owner. An interface moves by
+    less than one cell in a step, so a sign change beyond the band is not an
+    interface; this option removes such sign changes and nothing else.
+
     GUARD. A rebuilt value whose sign differs from the sign of psi of its
     owner would be a new zero crossing outside the band. The value is then the
     value of the owner. Counted in the log; the count must be zero where psi
@@ -55,7 +61,7 @@ Description
     Dictionary (levelSet.semiLagrangian):
         farField            interfaceBandRebuild;
         farFieldBandLayers  6;      // as the band of the velocity extension
-        farFieldOutside     rebuilt;    // or kept (first form, failed)
+        farFieldOutside     rebuilt;    // or signGuard, or kept (first form, failed)
         farFieldShellLayers 3;      // read by `kept` only
         farFieldFit         cubicLatticeQuadraticWeightedLeastSquares;
 
@@ -85,6 +91,10 @@ class slInterfaceBandRebuildFarField
 
     //- farFieldOutside kept: the cells beyond the shell keep their psi
     bool keepFar_;
+
+    //- farFieldOutside signGuard: psi outside stays the transported psi,
+    //  except where its sign differs from the sign of its owner
+    bool signOnly_;
     autoPtr<slReconstruction> fit_;
 
     //- psi after the last call; empty before the first call

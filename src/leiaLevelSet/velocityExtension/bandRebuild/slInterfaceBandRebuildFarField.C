@@ -37,6 +37,7 @@ Foam::slInterfaceBandRebuildFarField::slInterfaceBandRebuildFarField
     bandLayers_(6),
     shellLayers_(3),
     keepFar_(false),
+    signOnly_(false),
     fit_(),
     last_()
 {
@@ -48,13 +49,14 @@ Foam::slInterfaceBandRebuildFarField::slInterfaceBandRebuildFarField
     bandLayers_ = sl.getOrDefault<label>("farFieldBandLayers", 6);
     shellLayers_ = sl.getOrDefault<label>("farFieldShellLayers", 3);
     const word outside(sl.getOrDefault<word>("farFieldOutside", "rebuilt"));
-    if (outside != "rebuilt" && outside != "kept")
+    if (outside != "rebuilt" && outside != "kept" && outside != "signGuard")
     {
         FatalIOErrorInFunction(sl)
-            << "farFieldOutside must be rebuilt or kept, not " << outside
-            << exit(FatalIOError);
+            << "farFieldOutside must be rebuilt, kept or signGuard, not "
+            << outside << exit(FatalIOError);
     }
     keepFar_ = (outside == "kept");
+    signOnly_ = (outside == "signGuard");
     if (bandLayers_ < 1 || shellLayers_ < 1)
     {
         FatalIOErrorInFunction(sl)
@@ -91,6 +93,8 @@ Foam::slInterfaceBandRebuildFarField::slInterfaceBandRebuildFarField
         << " layer " << bandLayers_ - 1
         << (keepFar_ ? word(" in a shell of ") + Foam::name(shellLayers_)
               + " layers, psi beyond it kept" : word(" in every cell"))
+        << (signOnly_ ? " (signGuard: only where the transported psi has"
+              " the other sign than its owner)" : "")
         << endl;
 }
 
@@ -264,6 +268,14 @@ void Foam::slInterfaceBandRebuildFarField::apply(volScalarField& psiF)
             const scalar quad =
                 hd.x()*d.x()*d.x() + hd.y()*d.y()*d.y() + hd.z()*d.z()*d.z()
               + 2*(ho.x()*d.x()*d.y() + ho.y()*d.x()*d.z() + ho.z()*d.y()*d.z());
+            if (signOnly_)
+            {
+                // the transported psi stays, unless it has the other sign
+                // than the psi of its owner: a zero crossing outside the band
+                if ((psi[c] > 0) != (s.y() > 0)) { psi[c] = s.y(); ++nGuard; }
+                ++nShell;
+                continue;
+            }
             scalar v = s.y() + (g & d) + 0.5*quad;
             if ((v > 0) != (s.y() > 0)) { v = s.y(); ++nGuard; }
             psi[c] = v;
