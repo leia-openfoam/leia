@@ -13,6 +13,7 @@ study <prefix><run><variant> and writes into <tables dir>:
   one_configuration_rest_series.csv   RUN,TIME,maxMagUPrime,l2MagUPrime for make_sl_amr_rest_figure.py
   one_configuration_bubble.csv        the rows of tab:bubble (the table is written by hand in ms.tex)
   one_configuration_runs.csv          every study: state, steps, ranks, execution time, CPU hours
+  one_configuration_prose_numbers.csv  values that the text states and no table prints (translating and resting droplet)
   one_configuration_max_velocity.csv  run,t_ms,umax,ul2 of every finished study (also the tolerance study t2*), at most 500 points
                                       for each run, for plot_max_velocity.py (droplets: the velocity relative to the exact one)
 Without --variants the file momentum_variants.csv is not touched (the variant studies are on hold, STATUS 11.55 item 6).
@@ -238,5 +239,22 @@ if __name__ == "__main__":
             step = max(1, len(r) // 500)
             for x in r[::step]:
                 fh.write("%s,%.4f,%s,%s\n" % (study, 1e3 * float(x["TIME"]), x[ku], x.get(kl, "")))
+    # ---- numbers of the prose that no table prints (one_configuration_prose_numbers.csv)
+    with open(os.path.join(td, "one_configuration_prose_numbers.csv"), "w") as fh:
+        fh.write("quantity,value,study\n")
+        for study in sorted(os.path.basename(d) for d in glob.glob(os.path.join(sd, P + "Trans*"))):
+            c = None if ("_VOID_" in study or "_STOPPED_" in study) else done(sd, study)
+            if c:
+                r = rows(c)
+                fh.write("largest L2 error velocity of the run,%.4e,%s\n" % (max(float(x["l2MagUPrime"]) for x in r), study))
+                fh.write("largest velocity error of the run after 1 ms,%.4e,%s\n" % (max(float(x["maxMagUPrime"]) for x in r if float(x["TIME"]) > 1e-3), study))
+                fh.write("L2 error velocity at 0.02 s,%.4e,%s\n" % (float(min(r, key=lambda x: abs(float(x["TIME"]) - 0.02))["l2MagUPrime"]), study))
+        for study in (f"{P}StatAmrN80Bin", f"{P}StatUniN80Bin", f"{P}StatUniN104Bin"):
+            c = done(sd, study)
+            if c:
+                r = rows(c)
+                fh.write("largest velocity at the end (t = %s),%.4e,%s\n" % (r[-1]["TIME"], float(r[-1]["maxMagUPrime"]), study))
+                late = [float(x["maxMagUPrime"]) for x in r if float(x["TIME"]) > 0.02]
+                fh.write("largest velocity after 20 ms: smallest and largest,%.3e %.3e,%s\n" % (min(late), max(late), study))
     for k in kept:
         print("NOT REGENERATED: %s: %s is not finished; kept: %s" % k)

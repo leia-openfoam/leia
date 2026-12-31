@@ -3,8 +3,8 @@ slls_stat,max_20ms,6.1574e-11
 slls_stat,L2_20ms,5.5327e-12
 slls_stat,max_100ms,3.7759e-11
 slls_stat,L2_100ms,3.4180e-12
-slls_trans,max_20ms,7.6584e-06
-slls_trans,L2_20ms,2.0117e-07
+slls_trans,max_20ms,7.6574e-06
+slls_trans,L2_20ms,2.0128e-07
 slls_osc10,decay_rate,7.3973
 slls_osc10,peaks,6
 slls_osc05,decay_rate,6.7562
