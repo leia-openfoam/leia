@@ -975,3 +975,140 @@
 {"type": "supports", "from": "slls-curv-0083", "to": "slls-curv-0040", "weight": 0.7, "why": "the overturning test of the two-sided normals ran and lost the stiffness"}
 {"type": "supports", "from": "slls-ext-0089", "to": "slls-ext-0045", "weight": 0.7, "why": "the wrong sign feeds the growth between 4 and 8 cells"}
 {"type": "contradicts", "from": "slls-ext-0089", "to": "slls-ext-0043", "weight": 0.7, "why": "the correction has the wrong sign for short waves at rest"}
+{"type": "supports", "from": "slls-adv-0195", "to": "slls-adv-0003", "weight": 0.6, "why": "the second renormalization of the same scheme also fails on the vortex"}
+{"type": "supports", "from": "slls-adv-0141", "to": "slls-adv-0195", "weight": 0.5, "why": "a strain rate that takes its normal from psi corrugates the interface"}
+{"type": "supports", "from": "slls-ver-0076", "to": "slls-adv-0195", "weight": 0.5, "why": "the translation gate did not show this failure"}
+{"type": "supports", "from": "slls-curv-0111", "to": "slls-curv-0011", "weight": 0.4, "why": "one more face curvature delivery that does not hold the coupled droplets"}
+{"type": "supports", "from": "slls-st-0060", "to": "slls-ver-0030", "weight": 0.9, "why": "the more accurate face curvature diverges first"}
+{"type": "supports", "from": "slls-st-0060", "to": "slls-curv-0011", "weight": 0.8, "why": "the delivery changes the start level and not the growth"}
+{"type": "supports", "from": "slls-st-0061", "to": "slls-st-0060", "weight": 0.4, "why": "the drift of psi remains when the curvature error at the start is removed"}
+{"type": "depends_on", "from": "slls-ind-0012", "to": "slls-ind-0011", "weight": 0.8, "why": "the fix changed the test and not the solve"}
+{"type": "depends_on", "from": "slls-curv-0084", "to": "slls-st-0060", "weight": 0.5, "why": "the guard of the face correction can switch in each step"}
+{"type": "same_mechanism", "from": "slls-adv-0146", "to": "slls-adv-0031", "weight": 0.6, "why": "a bound on the fit costs accuracy where psi is smooth"}
+{"type": "supports", "from": "slls-curv-0085", "to": "slls-proc-0019", "weight": 0.7, "why": "the same principle for the curvature, before the single configuration"}
+{"type": "supports", "from": "slls-curv-0086", "to": "slls-curv-0069", "weight": 0.4, "why": "The fit cannot supply the missing term, so the inverse stays first order on non-parallel level sets."}
+{"type": "supports", "from": "slls-curv-0087", "to": "slls-curv-0069", "weight": 0.8, "why": "The formula gives the first-order error that the static ellipsoid shows."}
+{"type": "depends_on", "from": "slls-curv-0086", "to": "slls-curv-0087", "weight": 0.8, "why": "D needs third derivatives; the fit returns kappa^2 - 2K in place of D."}
+{"type": "supports", "from": "slls-curv-0087", "to": "slls-curv-0004", "weight": 0.4, "why": "A smooth angular variation of |grad psi| gives an error of first order in d, as measured."}
+{"type": "confounded_by", "from": "slls-curv-0088", "to": "slls-curv-0071", "weight": 0.5, "why": "The foot-point value is good on a quadratic psi; on a signed distance it is first order."}
+{"type": "supports", "from": "slls-st-0062", "to": "common-st-0016", "weight": 0.4, "why": "The growth starts while the profile of psi is still smooth."}
+{"type": "supports", "from": "slls-curv-0089", "to": "slls-curv-0011", "weight": 0.8, "why": "One of the deliveries that did not prevent the blow-up."}
+{"type": "supports", "from": "slls-curv-0089", "to": "slls-ver-0030", "weight": 0.8, "why": "The delivery with the lowest static error on the circle diverged first."}
+{"type": "confounded_by", "from": "slls-curv-0089", "to": "slls-adv-0014", "weight": 0.7, "why": "The cell-velocity trace alone makes the droplet at rest grow."}
+{"type": "supports", "from": "slls-curv-0090", "to": "slls-ver-0030", "weight": 0.6, "why": "The static accuracy is lost in the coupled run."}
+{"type": "supports", "from": "slls-curv-0091", "to": "slls-st-0050", "weight": 0.4, "why": "The error along the interface is the kick of the first step."}
+{"type": "supports", "from": "slls-curv-0092", "to": "slls-ver-0025", "weight": 0.6, "why": "Another open-loop measure that does not predict the closed loop."}
+{"type": "depends_on", "from": "slls-curv-0093", "to": "slls-adv-0078", "weight": 0.4, "why": "The one-ring lattice stencil limits the polynomial degree."}
+{"type": "depends_on", "from": "slls-curv-0096", "to": "slls-curv-0095", "weight": 0.6, "why": "The rotation alone changes nothing; only the dropped coefficients can."}
+{"type": "depends_on", "from": "slls-curv-0096", "to": "slls-curv-0027", "weight": 0.4, "why": "Other fits of the same psi did not remove the grid-scale error, which lowers the expectation."}
+{"type": "supports", "from": "slls-curv-0097", "to": "slls-curv-0042", "weight": 0.6, "why": "The inverse with the Gaussian curvature removes this offset error in 3D."}
+{"type": "same_mechanism", "from": "slls-curv-0008", "to": "slls-curv-0098", "weight": 0.6, "why": "The Hessian of one cell fit is constant, so the move to the foot point does not move the curvature there."}
+{"type": "remedy_for", "from": "slls-curv-0072", "to": "slls-curv-0098", "weight": 0.5, "why": "The convex Hessian of the neighbour fits replaces the Hessian of the own fit at the interface point."}
+{"type": "contradicts", "from": "slls-adv-0073", "to": "slls-adv-0147", "weight": 0.4, "why": "The interior fit amplifies no Fourier mode on a perfect lattice, so the measured growth needs another source; not reconciled."}
+{"type": "confounded_by", "from": "slls-adv-0147", "to": "slls-wall-0040", "weight": 0.4, "why": "The old boundary data of the fit grow in translation; their part in this run was not separated."}
+{"type": "supports", "from": "slls-curv-0099", "to": "slls-st-0051", "weight": 0.5, "why": "Prescribed curvature on the same wobbly interface is quiet."}
+{"type": "supports", "from": "slls-adv-0147", "to": "slls-curv-0099", "weight": 0.5, "why": "The corrugation of the translation run is the wobble that the curvature reads."}
+{"type": "supports", "from": "slls-st-0064", "to": "slls-st-0063", "weight": 0.7, "why": "The correction is dominated by the error of its own estimator at every relaxation factor."}
+{"type": "decided_by", "from": "slls-cpl-0047", "to": "slls-cpl-0068", "weight": 1.0, "why": "The setting carries out the request of the supervisor; the default changed on 2026-08-28."}
+{"type": "supports", "from": "slls-cpl-0068", "to": "slls-st-0058", "weight": 0.5, "why": "A force at the new time level is the end-step form of the capillary force."}
+{"type": "supports", "from": "slls-curv-0100", "to": "slls-curv-0069", "weight": 0.7, "why": "The parallel-surface inverse is first order on the quadratic form of the ellipse in 2D too."}
+{"type": "remedy_for", "from": "slls-curv-0101", "to": "slls-curv-0069", "weight": 0.2, "why": "The term is the part that the parallel-surface relation drops; one quadratic fit cannot supply it."}
+{"type": "supports", "from": "slls-adv-0149", "to": "slls-adv-0073", "weight": 0.4, "why": "the closed form gives |G| <= 1 to Courant number one in 1D"}
+{"type": "supports", "from": "slls-adv-0150", "to": "slls-adv-0052", "weight": 0.4, "why": "the damping of short waves cannot be avoided by weights"}
+{"type": "supports", "from": "slls-adv-0151", "to": "slls-adv-0073", "weight": 0.8, "why": "the same symbol, extended past Courant number one"}
+{"type": "supports", "from": "slls-adv-0152", "to": "slls-adv-0157", "weight": 0.6, "why": "the limit follows the reach of the data"}
+{"type": "supports", "from": "slls-wall-0053", "to": "slls-wall-0002", "weight": 1, "why": "the growth formula is zero at Courant number 0.5 because the cell copies its own value"}
+{"type": "supports", "from": "slls-wall-0054", "to": "slls-wall-0002", "weight": 0.8, "why": "the growth does not depend on the weight"}
+{"type": "depends_on", "from": "slls-wall-0055", "to": "slls-wall-0002", "weight": 0.8, "why": "the growth for each cell width comes from this formula"}
+{"type": "remedy_for", "from": "slls-wall-0004", "to": "slls-wall-0056", "weight": 0.6, "why": "the advected boundary values replace the zeroGradient copy at the wall"}
+{"type": "same_mechanism", "from": "slls-adv-0153", "to": "slls-adv-0079", "weight": 0.5, "why": "another choice of fit weights with no effect on the growth"}
+{"type": "confounded_by", "from": "slls-adv-0079", "to": "slls-adv-0154", "weight": 0.6, "why": "its perturbed values come from one stencil applied everywhere, which is not a mesh"}
+{"type": "contradicts", "from": "slls-adv-0157", "to": "slls-adv-0156", "weight": 1, "why": "the nine-point set grows with the departure point inside its data"}
+{"type": "contradicts", "from": "slls-adv-0155", "to": "slls-adv-0156", "weight": 1, "why": "same points and departure point, only the space differs"}
+{"type": "contradicts", "from": "slls-adv-0078", "to": "slls-adv-0156", "weight": 0.7, "why": "the linear fit grows with the departure point inside its data"}
+{"type": "supports", "from": "slls-adv-0158", "to": "slls-amr-0080", "weight": 0.8, "why": "the power bound is one of the three numerical criteria"}
+{"type": "supports", "from": "slls-adv-0159", "to": "slls-adv-0155", "weight": 0.7, "why": "the tensor space on lattice points does not grow"}
+{"type": "tested_by", "from": "slls-amr-0090", "to": "slls-amr-0021", "weight": 0.4, "why": "the growth at transitions of the cell-centered fit was computed for this reason"}
+{"type": "depends_on", "from": "slls-wall-0057", "to": "slls-adv-0076", "weight": 0.8, "why": "the maximum at the boundary has no matched model"}
+{"type": "depends_on", "from": "slls-cost-0042", "to": "slls-ext-0093", "weight": 0.8, "why": "only the quadratic form keeps the order"}
+{"type": "depends_on", "from": "slls-cost-0042", "to": "slls-ext-0094", "weight": 0.7, "why": "the gain comes from the many far cells"}
+{"type": "supports", "from": "slls-curv-0102", "to": "slls-cost-0013", "weight": 0.8, "why": "small checks of the proposal"}
+{"type": "depends_on", "from": "slls-cost-0013", "to": "slls-ext-0094", "weight": 0.6, "why": "the force cells are few against all cells with a line"}
+{"type": "supports", "from": "slls-ext-0092", "to": "slls-ext-0049", "weight": 0.8, "why": "the derivation of the first-order volume drift"}
+{"type": "supports", "from": "slls-amr-0091", "to": "slls-amr-0062", "weight": 0.7, "why": "exact data at a level edge are needed for the exact transfer"}
+{"type": "remedy_for", "from": "slls-amr-0091", "to": "slls-amr-0006", "weight": 0.8, "why": "the second moment removes the error of the plain mean"}
+{"type": "supports", "from": "slls-st-0065", "to": "slls-st-0015", "weight": 0.8, "why": "explains why the pressure-jump error rises there"}
+{"type": "supports", "from": "slls-ver-0078", "to": "slls-st-0015", "weight": 0.7, "why": "the converging shape error at rest is that of the metric"}
+{"type": "depends_on", "from": "slls-cpl-0070", "to": "slls-cpl-0048", "weight": 0.6, "why": "the limit in use is the one of another method"}
+{"type": "supports", "from": "slls-cpl-0069", "to": "slls-cpl-0048", "weight": 0.4, "why": "an implicit force would not lift the limit"}
+{"type": "depends_on", "from": "slls-cpl-0070", "to": "slls-cpl-0069", "weight": 0.4, "why": "the sampling argument is known, the constant of the method is not"}
+{"type": "supports", "from": "slls-st-0066", "to": "slls-ver-0047", "weight": 0.9, "why": "the fourth mesh continues the fall of the excess"}
+{"type": "supports", "from": "slls-wall-0059", "to": "slls-wall-0028", "weight": 0.8, "why": "the same inflow without data on three meshes"}
+{"type": "supports", "from": "slls-adv-0160", "to": "slls-adv-0101", "weight": 0.7, "why": "without a clip only the cap could act, and it did not"}
+{"type": "supports", "from": "slls-amr-0092", "to": "slls-amr-0023", "weight": 0.8, "why": "the same growth of the ratio with a later configuration"}
+{"type": "supports", "from": "slls-amr-0092", "to": "slls-amr-0085", "weight": 0.5, "why": "the ratios at 1/64 and 1/128 are those of the one method"}
+{"type": "contradicts", "from": "slls-adv-0161", "to": "slls-adv-0050", "weight": 0.9, "why": "at the same resolution the exact values have 3 to 4 times less error, so the transport makes most of it"}
+{"type": "supports", "from": "slls-adv-0161", "to": "slls-adv-0051", "weight": 0.6, "why": "the transport and not the representation carries the error at T/2"}
+{"type": "supports", "from": "slls-adv-0162", "to": "slls-adv-0084", "weight": 0.9, "why": "the first order of the volume error comes from two parts that cancel"}
+{"type": "depends_on", "from": "slls-adv-0163", "to": "slls-adv-0162", "weight": 0.8, "why": "asks for the origin of the lost part"}
+{"type": "supports", "from": "slls-adv-0165", "to": "slls-adv-0053", "weight": 0.6, "why": "the turning frame removes the retraced path"}
+{"type": "supports", "from": "slls-adv-0166", "to": "slls-adv-0053", "weight": 0.6, "why": "the gain at T does not exist without the reversal"}
+{"type": "same_mechanism", "from": "slls-adv-0166", "to": "slls-adv-0165", "weight": 0.6, "why": "two tests in which the path is not retraced"}
+{"type": "same_mechanism", "from": "slls-adv-0167", "to": "slls-adv-0078", "weight": 0.5, "why": "cubic information on the one-ring stencil grows"}
+{"type": "supports", "from": "slls-adv-0168", "to": "slls-adv-0051", "weight": 0.5, "why": "the instrument that shows the mechanism is no usable step"}
+{"type": "contradicts", "from": "slls-adv-0169", "to": "slls-adv-0055", "weight": 0.4, "why": "without retrace the interpolant is better; the volume error stays the objection"}
+{"type": "supports", "from": "slls-adv-0170", "to": "slls-adv-0055", "weight": 0.8, "why": "the larger volume loss appears in the coupled bubble too"}
+{"type": "same_mechanism", "from": "slls-adv-0164", "to": "slls-adv-0079", "weight": 0.3, "why": "another change of the fit weights"}
+{"type": "supports", "from": "slls-ver-0081", "to": "slls-ver-0014", "weight": 0.4, "why": "the retraced flow hides the gap that the turning frame shows"}
+{"type": "supports", "from": "slls-adv-0161", "to": "slls-adv-0047", "weight": 0.4, "why": "the transport, not only the cell size, limits the thin sheet"}
+{"type": "supports", "from": "slls-ver-0082", "to": "slls-adv-0084", "weight": 0.4, "why": "the loss of volume is of similar size and order"}
+{"type": "supports", "from": "slls-adv-0171", "to": "slls-adv-0001", "weight": 1.0, "why": "the iterated variant grows in the same flow"}
+{"type": "same_mechanism", "from": "slls-adv-0172", "to": "slls-adv-0171", "weight": 0.7, "why": "iteration of an operator that amplifies"}
+{"type": "supports", "from": "slls-adv-0173", "to": "slls-adv-0001", "weight": 0.7, "why": "the same reconstruction fails in 3D"}
+{"type": "depends_on", "from": "slls-adv-0174", "to": "slls-adv-0001", "weight": 0.4, "why": "the untested variants remove the unstable gradient injection"}
+{"type": "supports", "from": "slls-curv-0107", "to": "common-st-0005", "weight": 0.7, "why": "static accuracy does not predict the coupled stability"}
+{"type": "same_mechanism", "from": "slls-curv-0105", "to": "slls-curv-0098", "weight": 0.7, "why": "a foot-point delivery of the same fit"}
+{"type": "confounded_by", "from": "slls-curv-0104", "to": "slls-adv-0014", "weight": 0.7, "why": "the runs used the cell-velocity trace"}
+{"type": "confounded_by", "from": "slls-curv-0106", "to": "slls-adv-0014", "weight": 0.7, "why": "the runs used the cell-velocity trace"}
+{"type": "supports", "from": "slls-curv-0109", "to": "slls-curv-0108", "weight": 0.4, "why": "grid-scale content of psi enters the second derivatives"}
+{"type": "supports", "from": "slls-cpl-0072", "to": "common-st-0017", "weight": 0.7, "why": "the feedback is necessary for the growth"}
+{"type": "confounded_by", "from": "slls-cpl-0073", "to": "slls-adv-0014", "weight": 0.7, "why": "the budget comes from runs with the cell-velocity trace"}
+{"type": "confounded_by", "from": "slls-cpl-0074", "to": "slls-adv-0014", "weight": 0.7, "why": "the runs used the cell-velocity trace"}
+{"type": "supports", "from": "slls-cpl-0073", "to": "slls-st-0042", "weight": 0.4, "why": "the sign of the capillary power decides the growth"}
+{"type": "depends_on", "from": "slls-cpl-0076", "to": "common-st-0016", "weight": 0.4, "why": "the drift is the late state of the growing disturbance"}
+{"type": "supports", "from": "slls-ver-0085", "to": "slls-ver-0012", "weight": 0.7, "why": "the value at T hides the defect that T/2 shows"}
+{"type": "supports", "from": "slls-ver-0085", "to": "slls-adv-0148", "weight": 0.7, "why": "the 2D vortex shows the same saturation"}
+{"type": "confounded_by", "from": "slls-adv-0176", "to": "slls-adv-0086", "weight": 0.7, "why": "the shape metric of the ladder was retracted"}
+{"type": "confounded_by", "from": "slls-adv-0016", "to": "slls-adv-0177", "weight": 0.5, "why": "well-conditioned cells still amplify after the pivot test"}
+{"type": "supports", "from": "slls-adv-0178", "to": "slls-ver-0039", "weight": 0.7, "why": "kinematic gates with zero wall velocity miss the defect"}
+{"type": "depends_on", "from": "slls-adv-0177", "to": "slls-adv-0178", "weight": 1.0, "why": "the pivot test detects these cells"}
+{"type": "supports", "from": "slls-amr-0093", "to": "slls-amr-0016", "weight": 0.7, "why": "the same result on hexahedra"}
+{"type": "depends_on", "from": "slls-amr-0093", "to": "slls-ver-0086", "weight": 0.5, "why": "the comparison needs equal cell size at the interface"}
+{"type": "confounded_by", "from": "slls-adv-0179", "to": "slls-ver-0012", "weight": 0.7, "why": "orders at T of a reversed flow hide transport errors"}
+{"type": "contradicts", "from": "slls-adv-0023", "to": "slls-adv-0180", "weight": 1.0, "why": "the fit amplifies on polyhedra when the flow moves the cells"}
+{"type": "depends_on", "from": "slls-cpl-0077", "to": "slls-adv-0014", "weight": 0.7, "why": "the gain at N = 128 reverses at N = 64"}
+{"type": "depends_on", "from": "slls-adv-0182", "to": "slls-adv-0181", "weight": 1.0, "why": "the label means quadraticTaylor in the code"}
+{"type": "confounded_by", "from": "slls-adv-0009", "to": "slls-adv-0182", "weight": 0.7, "why": "the order 1.070 of the linear fit rests on these rows"}
+{"type": "depends_on", "from": "slls-adv-0183", "to": "slls-adv-0181", "weight": 1.0, "why": "the article calls this scheme the linear fit"}
+{"type": "same_mechanism", "from": "slls-adv-0183", "to": "slls-adv-0010", "weight": 0.4, "why": "both expand psi from a differentiated field"}
+{"type": "depends_on", "from": "slls-adv-0184", "to": "slls-adv-0181", "weight": 1.0, "why": "the article calls this scheme the linear fit"}
+{"type": "supports", "from": "slls-curv-0110", "to": "slls-curv-0088", "weight": 0.7, "why": "the position of the inverse decides the order"}
+{"type": "contradicts", "from": "slls-adv-0078", "to": "slls-adv-0185", "weight": 1.0, "why": "the symbol of the linear fit amplifies at every Courant number"}
+{"type": "contradicts", "from": "slls-adv-0181", "to": "slls-adv-0185", "weight": 0.7, "why": "the stable 3D results are not from the linear fit"}
+{"type": "supports", "from": "slls-adv-0186", "to": "slls-adv-0031", "weight": 0.5, "why": "bounds do not repair an amplifying reconstruction"}
+{"type": "contradicts", "from": "slls-adv-0031", "to": "slls-adv-0187", "weight": 0.7, "why": "the clip costs accuracy in the measured runs"}
+{"type": "confounded_by", "from": "slls-cpl-0078", "to": "common-ver-0048", "weight": 1.0, "why": "at rest the transport order hardly matters, so the curvature can cause the gain"}
+{"type": "supports", "from": "slls-adv-0188", "to": "slls-adv-0003", "weight": 0.7, "why": "the scheme also fails in a deforming flow"}
+{"type": "supports", "from": "slls-adv-0189", "to": "slls-adv-0004", "weight": 0.4, "why": "the trace is clean, so the failure is in the write-back"}
+{"type": "same_mechanism", "from": "slls-adv-0190", "to": "slls-adv-0188", "weight": 0.7, "why": "both write a fitted distance back each step"}
+{"type": "supports", "from": "slls-ind-0013", "to": "slls-ind-0003", "weight": 0.4, "why": "the corrected formula gives the second-order indicator"}
+{"type": "supports", "from": "slls-adv-0191", "to": "slls-adv-0111", "weight": 0.9, "why": "It gives the reason for the volume loss, from the same runs."}
+{"type": "contradicts", "from": "slls-adv-0192", "to": "slls-adv-0111", "weight": 0.3, "why": "The volume loss needs an unresolved filament; the resolved flow does not show it."}
+{"type": "depends_on", "from": "slls-adv-0193", "to": "slls-adv-0127", "weight": 0.3, "why": "The static test measures the same sawtooth without a flow."}
+{"type": "supports", "from": "slls-ind-0014", "to": "slls-ind-0010", "weight": 0.6, "why": "It explains the measured second order."}
+{"type": "supports", "from": "slls-adv-0194", "to": "slls-ext-0044", "weight": 0.8, "why": "The same first-order volume growth of the normal speed."}
+{"type": "contradicts", "from": "slls-adv-0194", "to": "slls-adv-0189", "weight": 0.4, "why": "In one exact step both traces agree; over a horizon at finite CFL they do not."}
+{"type": "supports", "from": "slls-cpl-0080", "to": "common-st-0022", "weight": 0.7, "why": "The same dependence on the time step, for one mode."}
+{"type": "supports", "from": "slls-cpl-0080", "to": "common-st-0030", "weight": 0.4, "why": "The measured rates stay; only their explanation failed."}
+{"type": "depends_on", "from": "slls-cpl-0081", "to": "slls-cpl-0080", "weight": 0.7, "why": "The same harness and mode."}
+{"type": "confounded_by", "from": "slls-adv-0191", "to": "eulerian-ls-ver-0013", "weight": 0.5, "why": "The gradient column comes from before the repair of the metric (2026-08-07)."}

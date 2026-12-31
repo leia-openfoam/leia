@@ -24,6 +24,7 @@ WRITE
   kb.py add <draft.jsonl> [--dry]     validate and append claims, edges, links and updates
   kb.py rate <id> <confidence|keep> [--by supervisor]      record a review of a rating
   kb.py sample <round-NN> [-n 200] [--reviewers 5]         draw the claims of a review round
+  kb.py renumber <git ref>            before a rebase: new ids for own claims whose id is taken there
   kb.py unconverted [negative|decision|retraction]         log lines without a claim id
   kb.py build                         write the state pages (state/*.md) from the claims
   kb.py check                         validate the graph (check_kb.py calls it too)
@@ -1420,6 +1421,50 @@ def cmd_rate(args):
     return 0
 
 
+def cmd_renumber(args):
+    """Give new ids to own claims whose id another branch also gave to another claim (before a rebase)."""
+    if len(args) != 1:
+        print("usage: kb.py renumber <git ref, for example origin/main>")
+        return 2
+    repo = repo_root()
+    rel = os.path.relpath(os.path.abspath(VAULT), repo).replace(os.sep, "/")
+    git = lambda *a: subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True).stdout
+    base = git("merge-base", "HEAD", args[0]).strip()
+
+    def at(ref):
+        out = {}
+        for f in git("ls-tree", "-r", "--name-only", ref, rel + "/claims").split("\n"):
+            if f.endswith(".jsonl"):
+                for line in git("show", f"{ref}:{f}").splitlines():
+                    c = json.loads(line)
+                    out[c["id"]] = c
+        return out
+    old, other = at(base), at(args[0])
+    claims, _ = load_graph()
+    top = {}
+    for cid in list(other) + [c["id"] for c in claims]:
+        a, n = cid.rsplit("-", 1)
+        top[a] = max(top.get(a, 0), int(n))
+    new = {}
+    for c in claims:
+        if c["id"] in other and c["id"] not in old and other[c["id"]]["text"] != c["text"]:
+            a = c["id"].rsplit("-", 1)[0]
+            top[a] += 1
+            new[c["id"]] = f"{a}-{top[a]:04d}"
+    if new:
+        files = glob.glob(vpath("claims", "*", "*.jsonl")) + glob.glob(vpath("edges", "*.jsonl"))
+        for p in files + [vpath(x + ".md") for x in LOGS if os.path.isfile(vpath(x + ".md"))]:
+            text = open(p, encoding="utf-8").read()
+            done = ID_RE.sub(lambda m: new.get(m.group(0), m.group(0)), text)
+            if done != text:
+                with open(p, "w", encoding="utf-8") as f:
+                    f.write(done)
+    for a, b in new.items():
+        print(f"{a} -> {b}")
+    print(f"-- {len(new)} id(s) changed" + ("; run kb.py build" if new else ""))
+    return 0
+
+
 def cmd_unconverted(args):
     total = 0
     for log in LOGS:
@@ -1617,7 +1662,7 @@ def cmd_since(args):
 COMMANDS = {
     "src": cmd_src, "sample": cmd_sample, "state": cmd_state, "route": cmd_route, "find": cmd_find, "why": cmd_why, "num": cmd_num,
     "brief": cmd_brief, "review": cmd_review, "stale": cmd_stale, "methods": cmd_methods,
-    "add": cmd_add, "rate": cmd_rate, "unconverted": cmd_unconverted, "build": cmd_build, "check": cmd_check,
+    "add": cmd_add, "rate": cmd_rate, "unconverted": cmd_unconverted, "renumber": cmd_renumber, "build": cmd_build, "check": cmd_check,
     "search": cmd_search, "show": cmd_show, "open": cmd_open, "since": cmd_since,
     "negative": lambda a: cmd_log("negative-log", a), "decisions": lambda a: cmd_log("decision-log", a),
     "retractions": lambda a: cmd_log("retraction-log", a),

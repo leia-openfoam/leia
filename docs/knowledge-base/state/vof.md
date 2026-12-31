@@ -21,4 +21,4 @@ Write the first claim with `kb.py add` (see `claims/README.md`).
 
 ## Parts
 
-- [[state/vof-curvature|curvature]] (1), [[state/vof-coupling|coupling]] (3), [[state/vof-verification|verification]] (8), [[state/vof-process|process]] (1): `kb.py state vof/<part>`
+- [[state/vof-curvature|curvature]] (4), [[state/vof-coupling|coupling]] (3), [[state/vof-verification|verification]] (8), [[state/vof-process|process]] (1): `kb.py state vof/<part>`

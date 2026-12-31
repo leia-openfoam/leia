@@ -47,4 +47,4 @@ The Eulerian line transports psi with finite-volume fluxes. It controls |grad ps
 
 ## Parts
 
-- [[state/eulerian-ls-advection|advection]] (11), [[state/eulerian-ls-source-terms|source-terms]] (31), [[state/eulerian-ls-extension|extension]] (44), [[state/eulerian-ls-redistancing|redistancing]] (8), [[state/eulerian-ls-phase-indicator|phase-indicator]] (1), [[state/eulerian-ls-curvature|curvature]] (6), [[state/eulerian-ls-coupling|coupling]] (6), [[state/eulerian-ls-verification|verification]] (8), [[state/eulerian-ls-process|process]] (10): `kb.py state eulerian-ls/<part>`
+- [[state/eulerian-ls-advection|advection]] (14), [[state/eulerian-ls-source-terms|source-terms]] (69), [[state/eulerian-ls-extension|extension]] (67), [[state/eulerian-ls-redistancing|redistancing]] (17), [[state/eulerian-ls-phase-indicator|phase-indicator]] (1), [[state/eulerian-ls-curvature|curvature]] (6), [[state/eulerian-ls-coupling|coupling]] (7), [[state/eulerian-ls-verification|verification]] (14), [[state/eulerian-ls-process|process]] (10): `kb.py state eulerian-ls/<part>`

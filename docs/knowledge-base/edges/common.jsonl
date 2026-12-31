@@ -156,3 +156,39 @@
 {"type": "supports", "from": "common-of-0003", "to": "common-cpl-0019", "weight": 1.0, "why": "The same measurement, with the rule for non-orthogonal meshes."}
 {"type": "supports", "from": "common-ver-0017", "to": "common-cpl-0014", "weight": 0.4, "why": "The distance to the outlet separated the fast phase from the slow growth."}
 {"type": "decided_by", "from": "common-ver-0028", "to": "vof-ver-0007", "weight": 1.0, "why": "The displaced shape of the reference run gave this rule."}
+{"type": "supports", "from": "common-curv-0002", "to": "common-curv-0001", "weight": 0.6, "why": "the control: an error that is not smooth on the grid loses the order"}
+{"type": "same_mechanism", "from": "common-clu-0017", "to": "common-clu-0012", "weight": 0.4, "why": "the state of a file does not show if a case is complete"}
+{"type": "supports", "from": "common-st-0020", "to": "slls-st-0051", "weight": 0.7, "why": "The identity shows that a constant curvature leaves no rest."}
+{"type": "depends_on", "from": "common-st-0021", "to": "common-st-0020", "weight": 0.7, "why": "The potential form is the absorbed part of the split."}
+{"type": "supports", "from": "common-cpl-0023", "to": "common-cpl-0021", "weight": 1.0, "why": "The predictor is one of the causes that were removed before the rest was read."}
+{"type": "supports", "from": "common-cpl-0024", "to": "slls-st-0051", "weight": 0.7, "why": "Only the variation of the curvature survives the projection; the predictor does not change it."}
+{"type": "supports", "from": "common-cpl-0026", "to": "common-cpl-0025", "weight": 0.4, "why": "The constant step costs nothing; the Courant limit acted only after the blow-up."}
+{"type": "supports", "from": "common-st-0022", "to": "common-st-0015", "weight": 0.8, "why": "The same sweep at three meshes: no fraction of the time step removes the growth."}
+{"type": "supports", "from": "common-ver-0047", "to": "common-ver-0037", "weight": 0.8, "why": "The number of ranks alone changes the blow-up time by a factor of two."}
+{"type": "supports", "from": "common-cpl-0027", "to": "common-cpl-0019", "weight": 0.8, "why": "The path of the linear solver does not carry the parasitic current."}
+{"type": "same_mechanism", "from": "common-clu-0018", "to": "common-clu-0015", "weight": 0.7, "why": "Ranks that share a core wait for each other in busy loops."}
+{"type": "same_mechanism", "from": "common-clu-0019", "to": "common-clu-0018", "weight": 0.6, "why": "the ranks shared cores without a message; that rule uses no binding, this run shows its limit"}
+{"type": "same_mechanism", "from": "common-clu-0019", "to": "common-clu-0015", "weight": 0.8, "why": "ranks that share a core stall the others"}
+{"type": "contradicts", "from": "common-cpl-0002", "to": "slls-cpl-0075", "weight": 0.7, "why": "BDF2 is the scheme of the coupled solver on matched runs"}
+{"type": "supports", "from": "common-st-0024", "to": "common-st-0003", "weight": 0.4, "why": "the drift of |grad psi| is uncapped in a transport without reinitialisation"}
+{"type": "supports", "from": "common-st-0025", "to": "common-st-0016", "weight": 0.5, "why": "The growth law is the envelope of this wave."}
+{"type": "depends_on", "from": "common-st-0026", "to": "common-st-0014", "weight": 0.6, "why": "The time coupling is neutral, so the growth needs another source."}
+{"type": "supports", "from": "common-st-0026", "to": "common-st-0017", "weight": 0.5, "why": "Freezing the curvature removes this work and stops the growth."}
+{"type": "supports", "from": "common-st-0025", "to": "common-st-0027", "weight": 0.5, "why": "The same kind of wave, there with four lobes and damped."}
+{"type": "depends_on", "from": "common-ver-0053", "to": "common-st-0027", "weight": 0.6, "why": "The published equilibrium needs the viscous time."}
+{"type": "supports", "from": "common-st-0028", "to": "slls-st-0051", "weight": 0.5, "why": "Another interface representation shows the same split between constant and computed curvature."}
+{"type": "supports", "from": "common-st-0029", "to": "common-st-0019", "weight": 0.5, "why": "It answers the question for another method: larger step, but damping."}
+{"type": "supports", "from": "common-of-0021", "to": "slls-st-0053", "weight": 0.4, "why": "The pressure correction uses this operator, the only change that moved the residual velocity."}
+{"type": "supports", "from": "common-of-0021", "to": "slls-ext-0028", "weight": 0.5, "why": "Another case where the operator loses its order."}
+{"type": "contradicts", "from": "common-st-0014", "to": "common-st-0030", "weight": 0.9, "why": "The force uses the advected level set, so the coupling is symplectic and neutral."}
+{"type": "contradicts", "from": "common-st-0018", "to": "common-st-0030", "weight": 0.7, "why": "The semi-implicit force gave no benefit beyond the projected trace."}
+{"type": "supports", "from": "common-st-0031", "to": "slls-st-0051", "weight": 0.5, "why": "The curvature, not the form of the force, sets the velocity."}
+{"type": "supports", "from": "common-curv-0003", "to": "slls-curv-0111", "weight": 0.7, "why": "The same curvature along the connected contour."}
+{"type": "supports", "from": "common-curv-0004", "to": "slls-ver-0030", "weight": 0.6, "why": "A static pass did not predict the coupled run."}
+{"type": "supports", "from": "common-curv-0004", "to": "slls-curv-0111", "weight": 0.7, "why": "The same contour curvature fails in the same oscillating case."}
+{"type": "supports", "from": "common-cpl-0028", "to": "common-cpl-0021", "weight": 0.7, "why": "Two more causes excluded."}
+{"type": "confounded_by", "from": "common-cpl-0028", "to": "common-cpl-0020", "weight": 0.6, "why": "The multigrid error is larger than the remaining velocity at N = 64 and 128."}
+{"type": "supports", "from": "common-cpl-0029", "to": "slls-st-0053", "weight": 0.6, "why": "The interface geometry is not the source of the residual velocity."}
+{"type": "supports", "from": "common-cpl-0030", "to": "common-cpl-0020", "weight": 0.7, "why": "Only the conjugate-gradient solve serves as the strict reference."}
+{"type": "supports", "from": "common-st-0032", "to": "common-st-0009", "weight": 0.8, "why": "The face-flux form of the same force."}
+{"type": "contradicts", "from": "common-st-0033", "to": "slls-st-0053", "weight": 0.4, "why": "The published balance reaches machine level on skew meshes; leia keeps a residual velocity."}
