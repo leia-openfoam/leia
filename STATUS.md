@@ -17941,6 +17941,20 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - The guard removes a part of the loss of the extension (shear at T: 0.28 of F), and the run without an extension stays the best arm at T in both flows on this mesh. In the last step the guard took back 319 cells in the shear flow and 0 in the deformation flow.
    - With section 11.53 item 15 (the second-order model in time does not remove the pieces of the shear flow) the remedies for the loss of the extension in resolved flows are all measured: the foot point on the own zero set, the second-order model, the band with a rebuilt outside, the sign guard. None brings an arm with an extension to the level of the plain transport in the shear flow or in the deformation flow at N = 128.
 
+215. **RESULT of item 198, the prototype of the step on uniform meshes to N = 512: R1' is FALSIFIED** (MEASURED on Lichtenberg, clone `leia-def1`, commit b0cd6039, `carried_points.cpp` with K = 1, the deformation flow in the turning frame with exact wall data, OpenMP on 96 cores; jobs 60060079, 60060080, 60060081, all COMPLETED; read on 2026-12-31 after the login nodes answered again; they had closed every connection from 2026-12-30 18:14 CET).
+
+   | N | steps | shape error over V0 at T/2 | at T | liquid volume over V0 at T/2, T (exact field read the same way) | CPU hours |
+   |---|---|---|---|---|---|
+   | 256 | 4608 | 0.602 | 0.911 | 1.172, 1.173 (0.971, 0.999) | 141 |
+   | 384 | 6912 | 0.438 | 0.693 | 1.117, 1.125 (0.987, 1.000) | 505 |
+   | 512 | 9216 | 0.346 | 0.548 | 1.089, 1.093 (0.992, 1.000) | 1238 |
+
+   - ORDERS of the shape error: at T/2 0.78 (256 to 384), 0.82 (384 to 512), 0.80 (256 to 512); at T 0.67, 0.82, 0.73.
+   - **R1' is FALSIFIED by its registered form:** the order at T/2 between N = 256 and 512 is 0.80 (0.799), below the limit 0.8 and far below the 1.2 of the hypothesis. The order does not rise with the resolution up to N = 512: the error of this flow without the cancellation of the reversal falls at about first order minus 0.2. The excess of liquid falls from 17 % to 9 %.
+   - CONTROL: N = 256 is 0.602 and 0.911 against 0.628 and 0.986 of the solver (`rfWallN256`): within 4 % and 8 %, inside the registered 10 %.
+   - CONSEQUENCE, as registered: resolution in the reach of the method (also an adapted mesh with a finest cell of 1/512) does not bring this error to the level of a geometric Volume-of-Fluid method at N = 128 (0.14, plicRDF, item 162). G3 of item 197 (the adapted runs `amrTurnedF256`, `amrTurnedF512`) does not start. For scale: the oracle with the exact closest points has 0.46 at N = 64 in the wide box (section 11.52 item 12).
+   - COST: 1885 CPU hours for the three runs (my estimate before the runs was 790).
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
