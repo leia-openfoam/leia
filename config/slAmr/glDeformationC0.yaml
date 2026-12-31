@@ -1,0 +1,57 @@
+# Deformation flow, the plain transport (arm C0 of fpDeformationControlK) with psi kept at about 40 times from 0 to T/2.
+# Question, classes, predictions and what falsifies them: STATUS.md 11.58 (pre-registered 2026-12-31, before the run).
+# The template of controlDict has no token for the write interval (it writes T/2 and T). PURGE_WRITE is the entry after
+# writeInterval, so its value here adds a second writeInterval; OpenFOAM takes the last entry of a dictionary.
+# The solver sets deltaT itself after the write adjustment, so the write interval must not change psi: the control is
+# the errors table of fpDeformationControlK (C0) at tolerance 0 and the counts 3733 and 742 of STATUS.md 11.52 item 11.
+study_name: glDeformationC0
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 8
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  VELOCITY_EXTENSION: ['none']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
+  VE_TRACE_INNER: ['none']
+  VE_TRACE_INNER2: ['none']
+  VE_TRACE_BAND_LAYERS: ['6']
+  VE_TRACE_OUTSIDE: ['inner']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_LOST: ['follow']
+  VE_TRACE_GROUP: ['machine']
+  VE_TRACE_BEND: ['0.1']
+  VE_TRACE_SAMPLER: ['cellPoint']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  DYNAMIC_MESH: ['staticMesh']
+  SL_MESH_TRANSFER: ['none']
+  N_CELLS: ['32', '64']
+  END_TIME: ['3.0']
+  PROFILE: ['quadraticSphere']
+  END_REFERENCE: ['characteristic']
+  SL_RESCALE_EVENTS: ['0']
+  PURGE_WRITE: ['0; writeInterval 0.0375']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
