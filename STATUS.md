@@ -18888,6 +18888,10 @@ THE ONE CONFIGURATION of the kinematic solver: no velocity extension (`VELOCITY_
    - **Shear and deformation, N = 32, 64, 128** (`k1Shear`, `k1Deformation`, 16 ranks): BIT-IDENTICAL to the arm `cubicLatticeWallTensorInteriorStart` of `dfmShear` and of `dfmDeformation` (`workflow/scripts/k1_identity_check.py`, `compare_metrics_csv.py --tol 0`, timing columns skipped, all six pairs PASS). PREDICTION HOLDS: every printed digit of `kinematic_ladders` for these meshes stays, and the rows with Co = 0.3 of `kinematic_cfl` (class (a)) are those of the same runs. The tree `leia-kz16` reproduces the tree of 2026-12-29 bit for bit. Run times on 16 ranks: shear N = 128 about 6 minutes, deformation N = 128 about 13 minutes.
    - **Figure of the interfaces** (`data/figures-v2/interfaces.png` from the fields of `k1Shear` and `k1Deformation`, blocks in `data/figures-v2/interface_blocks/`, `extract_interface_block.py` and `make_sl_amr_interface_figure.py` unchanged): the same picture; 919 of 3.45 million pixels differ from the present figure.
    - NOT READ YET: rotation, adapted meshes, N = 256.
+5. **RESULT: the rotation ladder** (MEASURED 2026-12-31, FE host, tree `leia-kz16`, `k1RotationN72`, `N102`, `N144`, 12 ranks on one NUMA node, 1501, 2126 and 3001 steps, all COMPLETED; the sources had 16 ranks).
+   - The body of `rotation_ladder` is IDENTICAL to the present table in every printed digit (`diff` of the two files without the first line): h E_L1 in the interface cells 2.30e-6, 1.15e-6, 5.76e-7 with the orders 2.00, 2.00; h E_L2 2.67e-6, 1.33e-6, 6.64e-7 (2.01, 2.00); h E_L1 in the wall cells 2.63e-6, 1.27e-6, 6.21e-7 (2.09, 2.08). PREDICTION HOLDS (within 1 %).
+   - The body of `static_geometry` of item 4 is identical to the present table too (the same `diff`).
+   - Run times: about 2, 7 and 29 minutes on 12 ranks.
 
 ### 11.57 The narrow band with a harmonic far field (2026-12-31)
 
