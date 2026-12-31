@@ -15,7 +15,9 @@ D = sys.argv[1]; F = "leiaSemiLagrangeLevelSetFoam.csv"; TIMING = ("ELAPSED_CPU_
 
 
 def arm(p):
-    if p.get("VELOCITY_EXTENSION", "none") == "none": return "C0"
+    birth = p.get("SL_FAR_FIELD", "transported") == "interfaceBandRebuild" and p.get("SL_FAR_FIELD_OUTSIDE", "rebuilt") == "birthGuard"
+    if p.get("VELOCITY_EXTENSION", "none") == "none": return "C0G" if birth else "C0"
+    if birth: return "G%d" % (int(p["SL_FAR_FIELD_BAND_LAYERS"]) - 6)
     rebuilt = p.get("SL_FAR_FIELD", "transported") == "interfaceBandRebuild"
     banded = p.get("VE_TRACE_OUTSIDE", "inner") == "physical"
     if banded: return ("B%d" if rebuilt else "P%d") % (int(p["VE_TRACE_BAND_LAYERS"]) - 6)
@@ -28,7 +30,9 @@ def rebuild(log):
     for l in open(log, errors="replace"):
         m = re.match(r"interfaceBandRebuild: (\d+) band cells, (\d+) cells outside rebuilt from (\d+) owners in (\d+) sweeps, (\d+) with the sign guard", l)
         if m: b.append(int(m.group(1))); s.append(int(m.group(4))); g.append(int(m.group(5)))
-    return "band cells first %d, largest %d, last %d; sign guard largest %d; sweeps mean %.1f" % (b[0], max(b), b[-1], max(g), sum(s)/len(s)) if b else ""
+    if b: return "band cells first %d, largest %d, last %d; sign guard largest %d; sweeps mean %.1f" % (b[0], max(b), b[-1], max(g), sum(s)/len(s))
+    n = [int(m.group(1)) for m in (re.search(r"birthGuard: \d+ cells outside the band of the last step, (\d+) of them", l) for l in open(log, errors="replace")) if m]
+    return "birth guard: %d cells in all, in %d of %d steps, largest %d in a step" % (sum(n), sum(1 for x in n if x), len(n), max(n)) if n else ""
 
 
 def largest(a, b):

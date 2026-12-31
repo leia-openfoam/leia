@@ -38,7 +38,9 @@ Foam::slInterfaceBandRebuildFarField::slInterfaceBandRebuildFarField
     shellLayers_(3),
     keepFar_(false),
     signOnly_(false),
+    birthOnly_(false),
     fit_(),
+    lastLayer_(),
     last_()
 {
     const dictionary sl
@@ -49,12 +51,17 @@ Foam::slInterfaceBandRebuildFarField::slInterfaceBandRebuildFarField
     bandLayers_ = sl.getOrDefault<label>("farFieldBandLayers", 6);
     shellLayers_ = sl.getOrDefault<label>("farFieldShellLayers", 3);
     const word outside(sl.getOrDefault<word>("farFieldOutside", "rebuilt"));
-    if (outside != "rebuilt" && outside != "kept" && outside != "signGuard")
+    if
+    (
+        outside != "rebuilt" && outside != "kept" && outside != "signGuard"
+     && outside != "birthGuard"
+    )
     {
         FatalIOErrorInFunction(sl)
-            << "farFieldOutside must be rebuilt, kept or signGuard, not "
-            << outside << exit(FatalIOError);
+            << "farFieldOutside must be rebuilt, kept, signGuard or"
+            << " birthGuard, not " << outside << exit(FatalIOError);
     }
+    birthOnly_ = (outside == "birthGuard");
     keepFar_ = (outside == "kept");
     signOnly_ = (outside == "signGuard");
     if (bandLayers_ < 1 || shellLayers_ < 1)
@@ -103,6 +110,34 @@ void Foam::slInterfaceBandRebuildFarField::apply(volScalarField& psiF)
 {
     const fvMesh& mesh = mesh_;
     scalarField& psi = psiF.primitiveFieldRef();
+
+    if (birthOnly_)
+    {
+        // A cell that was outside the band BEFORE the transport of this step
+        // and has changed its sign in the step takes its psi back: an
+        // interface moves by less than one cell in a step, so this sign
+        // change is the birth of a piece away from every interface.
+        label nBirth = 0, nOut = 0;
+        if (lastLayer_.size() == mesh.nCells())
+        {
+            forAll(psi, c)
+            {
+                if (lastLayer_[c] >= 0) { continue; }
+                ++nOut;
+                if ((psi[c] > 0) != (last_[c] > 0)) { psi[c] = last_[c]; ++nBirth; }
+            }
+            psiF.correctBoundaryConditions();
+        }
+        lastLayer_ = interfaceCellLayers(psiF, bandLayers_);
+        last_ = psi;
+        reduce(nBirth, sumOp<label>());
+        reduce(nOut, sumOp<label>());
+        Info<< "interfaceBandRebuild birthGuard: " << nOut
+            << " cells outside the band of the last step, " << nBirth
+            << " of them changed their sign in this step and took their psi"
+            << " back" << endl;
+        return;
+    }
     const vectorField& C = mesh.C().primitiveField();
     const label nCells = mesh.nCells();
     const label ownerLayer = bandLayers_ - 1;
