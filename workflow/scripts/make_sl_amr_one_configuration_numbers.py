@@ -101,10 +101,8 @@ def bubble_errors(c):
 def run_info(c):
     log = open(os.path.join(c, "log." + TP), errors="ignore").read()
     ex = re.findall(r"ExecutionTime = ([0-9.]+) s", log)
-    n = len(glob.glob(os.path.join(c, "processor[0-9]*")))
-    if not n:
-        m = re.search(r"nProcs\s*:\s*(\d+)", log)
-        n = int(m.group(1)) if m else 0
+    m = re.search(r"^nProcs\s*:\s*(\d+)", log, flags=re.M)      # the banner of the solver; the processor folders are removed after the run
+    n = int(m.group(1)) if m else len(glob.glob(os.path.join(c, "processor[0-9]*")))
     steps = len(re.findall(r"^Time = ", log, flags=re.M))
     t = float(ex[-1]) if ex else float("nan")
     return dict(steps=steps, ranks=n, execution_time_s=t, cpu_hours=round(t * n / 3600, 2))
@@ -219,8 +217,8 @@ if __name__ == "__main__":
     # ---- every run
     with open(os.path.join(td, "one_configuration_runs.csv"), "w") as fh:
         fh.write("study,state,steps,ranks,execution_time_s,cpu_hours\n")
-        for d in sorted(glob.glob(os.path.join(sd, P + "*"))):
-            if "_VOID_" in d:
+        for d in sorted(glob.glob(os.path.join(sd, P + "*")) + glob.glob(os.path.join(sd, "t2*"))):
+            if "_VOID_" in d or "_STOPPED_" in d:
                 continue
             c = case_dir(sd, os.path.basename(d))
             if not c or not os.path.isfile(os.path.join(c, "log." + TP)):
@@ -232,7 +230,7 @@ if __name__ == "__main__":
         fh.write("run,t_ms,umax,ul2\n")
         for d in sorted(glob.glob(os.path.join(sd, P + "*")) + glob.glob(os.path.join(sd, "t2*"))):
             study = os.path.basename(d)
-            c = None if "_VOID_" in d else done(sd, study)
+            c = None if ("_VOID_" in d or "_STOPPED_" in d) else done(sd, study)
             if not c:
                 continue
             r = rows(c)
