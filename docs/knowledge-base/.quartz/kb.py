@@ -775,10 +775,11 @@ def cmd_sample(args):
     """The claims of a review round: random, stratified by part and type; negatives, mechanisms and
     settings at twice the rate. Claims of one source stay together, so that a reviewer reads it once."""
     opt, words = options(args, {"--method": str, "-n": int, "--part": T_PART, "--type": T_TYPE, "--reviewers": int,
-                                "--again": bool, "--whole": str})
+                                "--again": bool, "--whole": str, "--recheck": int})
     if len(words) != 1 or not ROUND.match(words[0]):
         print("usage: kb.py sample round-NN [-n 200] [--reviewers 5] [--method M] [--part P] [--type T] [--again] [--whole <part or type>,...]\n"
-              "--again draws from the checked claims too; --whole takes every claim of a part or a type first (a weak group)")
+              "--again draws from the checked claims too; --whole takes every claim of a part or a type first (a weak group);\n"
+              "--recheck 40 adds one reviewer with claims that an earlier round checked: what does a check leave behind?")
         return 2
     n, k, m = opt.get("-n", 200), max(1, opt.get("--reviewers", 5)), methods_arg(opt.get("--method"))
     d = vpath(".quartz", "review", words[0])
@@ -807,6 +808,9 @@ def cmd_sample(args):
     with open(os.path.join(d, "sample.txt"), "w", encoding="utf-8") as f:
         for i in range(0, len(take), size):
             f.write(f"reviewer-{i // size + 1}: " + " ".join(c["id"] for c in take[i:i + size]) + "\n")
+        old = sorted(c["id"] for c in load_graph()[0] if c.get("checked") and c["status"] == "holds" and (not m or c["method"] in m))
+        if opt.get("--recheck"):
+            f.write(f"reviewer-{-(-len(take) // size) + 1}: " + " ".join(rnd.sample(old, min(len(old), opt["--recheck"]))) + "\n")
     print(f"-- {len(take)} of {sum(map(len, pool.values()))} claims for {words[0]}: {os.path.relpath(d)}/sample.txt")
     return 0
 

@@ -145,11 +145,12 @@ class Toy(unittest.TestCase):
         self.assertIn("60%*", out)
         self.assertIn("(result*)", self.run_cmd(kb.cmd_find, "exact")[1])
         self.assertIn("60%?", self.run_cmd(kb.cmd_find, "clip")[1])
-        rc, out = self.run_cmd(kb.cmd_sample, "round-02", "-n", "9", "--reviewers", "2")
+        rc, out = self.run_cmd(kb.cmd_sample, "round-02", "-n", "9", "--reviewers", "2", "--recheck", "1")
         self.assertIn("1 of 1 claims", out)
         rc, out = self.add({"from": "toy-adv-0002", "to": "toy-adv-0001", "type": "supersedes", "weight": 1, "why": "x"}, name="h.jsonl")
         self.assertTrue(any("still holds for its own scope" in e for e in kb.check_graph(False)))
-        self.assertIn("toy-adv-0002", open(kb.vpath(".quartz/review/round-02/sample.txt")).read())
+        text = open(kb.vpath(".quartz/review/round-02/sample.txt")).read()
+        self.assertIn("reviewer-1: toy-adv-0002\nreviewer-2: ", text)
         self.assertEqual(self.add({"update": "toy-adv-0002", "set": {"text": "Another fact."}}, name="g.jsonl")[0], 1)
 
     def test_src(self):
