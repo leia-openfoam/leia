@@ -7,9 +7,9 @@ capillary step (ll23_ifh_stat, its best run at rest) come from the committed ser
 writes <out dir>/rest_velocity.csv (every value plotted) and rest_velocity.tex (the \\addplot lines; an inline block of ms.tex, sync_tables.py)."""
 import csv, math, os, sys
 src, out = sys.argv[1:3]
-RUNS = (("mvStatUniN80Bin", "restOwn", "this work, uniform, $N_f = 80$"), ("mvStatAmrN80Bin", "restOwn, densely dashed", "this work, adapted, $N_f = 80$"), ("mvStatUniN104Bin", "restOwn, dotted", "this work, uniform, $N_f = 104$"),
+RUNS = (("p2StatUniN80Bin", "restOwn", "this work, uniform, $N_f = 80$"), ("p2StatAmrN80Bin", "restOwn, densely dashed", "this work, adapted, $N_f = 80$"), ("p2StatUniN104Bin", "restOwn, dotted", "this work, uniform, $N_f = 104$"),   # the one configuration (STATUS 11.55); mvStat*Bin until 2026-12-31
         ("ll_bas_stat", "restBas", "Basilisk"), ("ll23_ifh_stat", "restIfl", "interFlow"))
-KEEP = ("statLongUniN80", "statLongAmrN80", "statLongUniN104")   # in the CSV, not in the figure: the speed from the wetted faces, an earlier configuration
+KEEP = ("statLongUniN80", "statLongAmrN80", "statLongUniN104", "mvStatUniN80Bin", "mvStatAmrN80Bin", "mvStatUniN104Bin")   # in the CSV, not in the figure: the speed from the wetted faces, an earlier configuration
 OTHER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../docs/sl-amr/sl-amr-technical-report/data/tables/solver_comparison_rest_uMax.csv")   # Basilisk and interFlow (run,t_ms,umax)
 D = {}; KEPT = set()
 for r in (csv.DictReader(open(src)) if src != "none" else []): D.setdefault(r["RUN"], []).append((1e3 * float(r["TIME"]), float(r["maxMagUPrime"])))

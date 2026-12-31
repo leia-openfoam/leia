@@ -75,6 +75,10 @@ G["variants_decay"] = ([(f"Osc{a}AmrN{n}", "LU", None) for a in ("10", "05") for
                        + [(f"Osc05AmrN{n}", "NoFCPhaseLU", None) for n in N])
 G["variants_decay_N136"] = ([(f"Osc{a}AmrN136", v, None) for a in ("10", "05") for v in ("", "NoFC")]
                             + [("Osc05AmrN136", "NoFCLU", None), ("Osc05AmrN136", "NoFCPhaseLU", None)])
+# the comparison with Basilisk and interFlow reads uniform meshes with N_f = 80 (caption of tab:comparison); the pre-print
+# had no uniform run of the 5 % oscillation: it is the 10 % config with the axes of the 5 % ellipsoid (mvOsc05AmrN80)
+G["comparison"] = [("Osc05UniN80", "", None)]
+BASES = {"Osc05UniN80": ("Osc10UniN80", {"DROPLET_AXIS_X": "1.05e-3", "DROPLET_AXIS_Y": "0.9759001e-3", "DROPLET_AXIS_Z": "0.9759001e-3"})}
 G["text_diagnostics"] = ([("StatUniN80Bin", "NoFit", None), ("Osc10AmrN80", "NoFit", None), ("Osc05AmrN80", "NoFit", None),
                           ("StatAmrN80BinT100", "Ascii", None)]
                          + [(f"BubbleAN{n}", "OldLevel", None) for n in (32, 48, 64)] + [("BubbleAN48", "OldLevelHalfDt", None)])
@@ -98,7 +102,10 @@ def setk(s, key, val):
 
 
 def write(run, variant):
-    s = "\n".join(l for l in open(f"config/slAmr/mv{run}.yaml").read().split("\n") if not l.lstrip().startswith("#"))
+    base, problem = BASES.get(run, (run, {}))
+    s = "\n".join(l for l in open(f"config/slAmr/mv{base}.yaml").read().split("\n") if not l.lstrip().startswith("#"))
+    for k, v in problem.items():
+        s = setk(s, k, v)
     name = f"p2{run}{variant}"
     s = re.sub(r"^study_name: .*$", f"study_name: {name}", s, flags=re.M)
     s = re.sub(r"^np: .*$", f"np: {ranks(run)}", s, flags=re.M)

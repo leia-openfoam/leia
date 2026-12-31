@@ -2,7 +2,7 @@
 """Kinetic energy of the oscillating droplet over time against the decay of the exact linear solution (pre-print, fig:oscillation).
 
     make_sl_amr_oscillation_figure.py <own.csv> <basilisk.csv> <interflow.csv> <out dir>
-own.csv: leiaSemiLagrangianLevelSetTwoPhaseFoam.csv of omOsc10AmrN80 (TIME, kineticEnergy); the other two: columns t, ek (runs m_bas_osc10 and
+own.csv: leiaSemiLagrangianLevelSetTwoPhaseFoam.csv of p2Osc10AmrN80 (the one configuration, STATUS 11.55; omOsc10AmrN80 until 2026-12-31) (TIME, kineticEnergy); the other two: columns t, ek (runs m_bas_osc10 and
 x23_ifh_osc10, the runs of tab:comparison). An input "none" keeps the points of the committed CSV. Every series is divided by its own first
 peak E_1 (parabola through three points), and the time runs from that peak, so that the envelope exp(-2 lambda_ref (t - t_1)) is the same curve for all.
 writes osc_energy.csv (every value plotted) and osc_energy.tex (the \\addplot lines; an inline block of ms.tex, sync_tables.py)."""
@@ -12,7 +12,7 @@ import os
 import sys
 
 src, out = sys.argv[1:4], sys.argv[4]
-RUNS = (("omOsc10AmrN80", "oscOwn", "this work"), ("m_bas_osc10", "oscBas", "Basilisk"), ("x23_ifh_osc10", "oscIfl", "interFlow"))
+RUNS = (("p2Osc10AmrN80", "oscOwn", "this work"), ("m_bas_osc10", "oscBas", "Basilisk"), ("x23_ifh_osc10", "oscIfl", "interFlow"))
 LREF = 5.24          # 1/s, two_fluid_droplet_mode.py
 path = os.path.join(out, "osc_energy.csv")
 old = {}
