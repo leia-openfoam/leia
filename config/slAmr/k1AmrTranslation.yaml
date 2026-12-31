@@ -1,11 +1,11 @@
 # WRITTEN BY workflow/scripts/make_one_configuration_kinematic_configs.py from qvAmrTranslation.yaml.
 # The kinematic and static results of the pre-print with ONE configuration (STATUS.md 11.56; predictions there, written
-# before the first run). The one configuration. Against the source study: SL_RECONSTRUCTION cubicLatticeWallTensorKeptInflow -> cubicLatticeWallTensorInteriorStart; SL_REFINEMENT_BAND interfaceStencilAndWalls -> interfaceStencilAndWallsTravel; SL_MESH_TRANSFER quadraticFit -> quadraticFitInteriorExtended; np 16 -> 12.
+# before the first run). The one configuration. Against the source study: SL_RECONSTRUCTION cubicLatticeWallTensorKeptInflow -> cubicLatticeWallTensorInteriorStart; SL_REFINEMENT_BAND interfaceStencilAndWalls -> interfaceStencilAndWallsTravel; SL_MESH_TRANSFER quadraticFit -> quadraticFitInteriorExtended.
 study_name: k1AmrTranslation
 case: 3Dtranslation
 mesh: hex
 mode: parallel
-np: 12
+np: 16
 solver: leiaSemiLagrangeLevelSetFoam
 theme: sl-amr
 solve_runtime: 600
