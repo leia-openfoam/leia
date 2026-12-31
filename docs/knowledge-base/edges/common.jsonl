@@ -1,0 +1,158 @@
+{"type": "supports", "from": "common-proc-0002", "to": "slls-adv-0006", "weight": 0.7, "why": "the decision PSI_FILTER none applies this rule to the level set"}
+{"type": "supports", "from": "common-ver-0007", "to": "common-proc-0004", "weight": 0.6, "why": "the inert default of a new class is a claim that only the tolerance-0 run confirms"}
+{"type": "depends_on", "from": "common-proc-0005", "to": "common-proc-0004", "weight": 0.7, "why": "a selectable class needs a solver that calls only the interface"}
+{"type": "supports", "from": "common-proc-0006", "to": "common-proc-0003", "weight": 0.6, "why": "a tuned coefficient is a free parameter that hides a defect"}
+{"type": "supports", "from": "common-ver-0008", "to": "common-ver-0003", "weight": 0.7, "why": "a prediction needs the quantity and its present value"}
+{"type": "supports", "from": "common-ver-0009", "to": "common-ver-0010", "weight": 0.4, "why": "each step of the ladder isolates one mechanism"}
+{"type": "supports", "from": "common-ver-0001", "to": "slls-ver-0038", "weight": 0.8, "why": "the regression set applies the three-mesh rule to every change of the advection"}
+{"type": "depends_on", "from": "common-ver-0006", "to": "common-ver-0004", "weight": 0.6, "why": "every entry of the vector is an L2 or L1 norm"}
+{"type": "supports", "from": "common-proc-0007", "to": "common-ver-0005", "weight": 0.5, "why": "a void study makes the claims that rest on it false"}
+{"type": "supports", "from": "common-proc-0008", "to": "common-proc-0003", "weight": 0.5, "why": "the per-case layer holds problem data only"}
+{"type": "supports", "from": "common-ver-0002", "to": "slls-cpl-0065", "weight": 0.6, "why": "the collective evaluation of mesh data is a defect of the class that this gate must find"}
+{"type": "supports", "from": "common-proc-0009", "to": "common-ver-0009", "weight": 0.6, "why": "the gate is the executable form of the ladder from cheap to expensive"}
+{"type": "supports", "from": "common-ver-0011", "to": "common-ver-0010", "weight": 0.7, "why": "the same commit and binaries leave the tokens as the only difference"}
+{"type": "supports", "from": "common-ver-0012", "to": "common-proc-0009", "weight": 0.6, "why": "the limits give the pass that opens the 3D gate"}
+{"type": "supports", "from": "common-ver-0013", "to": "common-ver-0011", "weight": 0.6, "why": "a candidate of tokens is tested only if the solver reads them"}
+{"type": "same_mechanism", "from": "common-ver-0013", "to": "slls-ver-0062", "weight": 0.7, "why": "tokens that a case does not render give a run of another method"}
+{"type": "supports", "from": "common-ver-0014", "to": "common-ver-0001", "weight": 0.8, "why": "it fixes how the three meshes are chosen"}
+{"type": "supports", "from": "common-ver-0017", "to": "slls-ver-0072", "weight": 0.7, "why": "the late growth of the translating droplet came from the outlet near its front"}
+{"type": "supports", "from": "common-ver-0018", "to": "common-ver-0005", "weight": 0.6, "why": "the check finds a wrong set-up before it produces data"}
+{"type": "supports", "from": "common-ver-0020", "to": "common-ver-0007", "weight": 0.7, "why": "it fixes which solvers the comparison covers"}
+{"type": "supports", "from": "common-ver-0021", "to": "common-ver-0007", "weight": 0.7, "why": "a wrong start state looks like a change of the code"}
+{"type": "supports", "from": "common-ver-0022", "to": "common-ver-0002", "weight": 0.7, "why": "it gives the limit of the parallel comparison"}
+{"type": "supports", "from": "common-ver-0023", "to": "common-ver-0002", "weight": 0.9, "why": "four ranks around a centred droplet all hold interface cells and hide the hang"}
+{"type": "supports", "from": "common-ver-0023", "to": "slls-cpl-0065", "weight": 0.8, "why": "the measured hang came from ranks without band cells"}
+{"type": "depends_on", "from": "common-ver-0028", "to": "slls-curv-0050", "weight": 0.9, "why": "the band of low curvature at processor boundaries is the measured reason"}
+{"type": "supports", "from": "common-ver-0027", "to": "common-ver-0028", "weight": 0.6, "why": "the unread offset of the fit was the sign of the decomposition defect"}
+{"type": "supports", "from": "common-ver-0029", "to": "slls-curv-0037", "weight": 0.5, "why": "the nearest-cell continuation is the run that showed the rough result"}
+{"type": "same_mechanism", "from": "common-ver-0026", "to": "slls-ver-0009", "weight": 0.6, "why": "a short run at rest does not show late growth"}
+{"type": "depends_on", "from": "common-ver-0031", "to": "slls-cpl-0054", "weight": 0.8, "why": "the constant time step after a mesh change is the measured cause"}
+{"type": "supports", "from": "common-ver-0031", "to": "common-ver-0010", "weight": 0.6, "why": "an unequal time step is a second difference"}
+{"type": "supports", "from": "common-ver-0019", "to": "common-ver-0001", "weight": 0.4, "why": "a difference at the level of the mesh noise gives no order"}
+{"type": "supports", "from": "common-ver-0030", "to": "common-ver-0003", "weight": 0.7, "why": "it makes the registered limit exact"}
+{"type": "confounded_by", "from": "common-ver-0034", "to": "common-ver-0006", "weight": 0.5, "why": "the gradient entry of the vector can be small while psi oscillates from cell to cell"}
+{"type": "confounded_by", "from": "common-ver-0033", "to": "common-proc-0009", "weight": 0.5, "why": "a pass of the exact arm says little for these candidates"}
+{"type": "supports", "from": "common-ver-0032", "to": "common-ver-0006", "weight": 0.6, "why": "it fixes the definition of the pressure entry"}
+{"type": "supports", "from": "common-ver-0016", "to": "common-ver-0003", "weight": 0.4, "why": "the conditions of a valid reading belong into the registered read-out"}
+{"type": "same_mechanism", "from": "common-of-0002", "to": "common-of-0004", "weight": 0.8, "why": "both come from a residual that is normalised by a quantity larger than the signal"}
+{"type": "remedy_for", "from": "common-ver-0025", "to": "common-of-0004", "weight": 1.0, "why": "one forced iteration solves the diagonal matrix"}
+{"type": "tested_by", "from": "common-of-0003", "to": "common-of-0002", "weight": 0.7, "why": "the tighter solve is the test of the margin on cubic meshes"}
+{"type": "supports", "from": "common-of-0005", "to": "common-ver-0007", "weight": 0.9, "why": "a block that looked inert changed the result"}
+{"type": "supports", "from": "common-of-0006", "to": "common-ver-0018", "weight": 1.0, "why": "the missing message is the reason for the check"}
+{"type": "supports", "from": "common-of-0007", "to": "slls-ver-0035", "weight": 1.0, "why": "it explains the error of grad(U) at processor boundaries"}
+{"type": "supports", "from": "common-of-0007", "to": "slls-curv-0050", "weight": 0.9, "why": "RDF wrote the face normal into the processor patch of the cell normal"}
+{"type": "remedy_for", "from": "common-of-0008", "to": "common-of-0007", "weight": 1.0, "why": "without the assignment the patch keeps the neighbour cell values"}
+{"type": "supports", "from": "common-of-0009", "to": "common-ver-0002", "weight": 1.0, "why": "the hang of 2026-08-28 produced the rule"}
+{"type": "same_mechanism", "from": "common-of-0010", "to": "common-of-0009", "weight": 0.9, "why": "the first call contains a hidden collective exchange"}
+{"type": "same_mechanism", "from": "common-of-0010", "to": "slls-cpl-0065", "weight": 0.9, "why": "both are mesh data that OpenFOAM computes on demand with an exchange"}
+{"type": "supports", "from": "common-of-0010", "to": "common-ver-0023", "weight": 0.8, "why": "only a rank without interface cells shows the hang"}
+{"type": "remedy_for", "from": "common-of-0011", "to": "slls-cpl-0063", "weight": 1.0, "why": "the start step is Euler again when the index is set back"}
+{"type": "supports", "from": "common-of-0001", "to": "slls-cpl-0042", "weight": 0.8, "why": "the setting of the coupled solver applies this rule"}
+{"type": "supports", "from": "common-of-0006", "to": "common-ver-0005", "weight": 0.9, "why": "the closed box produced the rule"}
+{"type": "supports", "from": "common-clu-0008", "to": "common-of-0013", "weight": 0.5, "why": "a build in one clone cannot make the binary of another clone stale"}
+{"type": "supports", "from": "common-clu-0011", "to": "common-proc-0008", "weight": 0.7, "why": "one place holds the common settings"}
+{"type": "supports", "from": "common-ver-0002", "to": "common-ver-0007", "weight": 0.5, "why": "the parallel test is a part of the inertness test for each change of a matrix"}
+{"type": "depends_on", "from": "common-clu-0002", "to": "common-clu-0001", "weight": 0.8, "why": "the classifier reads the end line and the growth of the log"}
+{"type": "depends_on", "from": "common-clu-0003", "to": "common-clu-0001", "weight": 0.8, "why": "the classifier separates the two states"}
+{"type": "depends_on", "from": "common-clu-0004", "to": "common-clu-0001", "weight": 0.5, "why": "its wait option replaces a loop written by hand"}
+{"type": "contradicts", "from": "common-clu-0014", "to": "common-clu-0003", "weight": 0.6, "why": "a full storage gives the state DIVERGED without a physical cause"}
+{"type": "supports", "from": "common-clu-0010", "to": "common-clu-0012", "weight": 0.3, "why": "both concern the start of a study"}
+{"type": "supports", "from": "common-clu-0006", "to": "common-clu-0005", "weight": 0.6, "why": "the ids of the solver jobs must be in the ledger"}
+{"type": "supports", "from": "common-clu-0007", "to": "common-clu-0008", "weight": 0.5, "why": "both make sure that the run uses the code of the clone"}
+{"type": "same_mechanism", "from": "common-clu-0009", "to": "common-clu-0005", "weight": 0.5, "why": "both protect the work of other sessions on the shared account"}
+{"type": "supports", "from": "common-clu-0012", "to": "common-ver-0005", "weight": 0.4, "why": "the renamed folder keeps the evidence of the defect"}
+{"type": "supports", "from": "common-clu-0013", "to": "common-ver-0006", "weight": 0.3, "why": "each reported number can be made again"}
+{"type": "supports", "from": "common-proc-0010", "to": "common-proc-0012", "weight": 0.8, "why": "the vault is the memory that all sessions share"}
+{"type": "supersedes", "from": "common-proc-0011", "to": "common-ver-0002", "weight": 0.3, "why": "only the place of the 4-rank test changes: it runs on the cluster, not on the laptop"}
+{"type": "supports", "from": "common-proc-0013", "to": "common-ver-0003", "weight": 0.5, "why": "the supervisor decides on a registered read-out"}
+{"type": "depends_on", "from": "common-proc-0015", "to": "common-ver-0004", "weight": 0.6, "why": "the plot is a history and gives no order"}
+{"type": "supports", "from": "common-proc-0016", "to": "common-proc-0012", "weight": 0.3, "why": "saved units reach the shared memory"}
+{"type": "supports", "from": "common-proc-0014", "to": "common-proc-0013", "weight": 0.3, "why": "short text lets the supervisor decide without a second explanation"}
+{"type": "supports", "from": "common-proc-0017", "to": "common-clu-0009", "weight": 0.2, "why": "both protect the shared branches and clones"}
+{"type": "supports", "from": "common-ver-0024", "to": "slls-ver-0009", "weight": 0.3, "why": "both bind the test at rest to the conditions of a moving case"}
+{"type": "depends_on", "from": "common-ver-0024", "to": "common-proc-0004", "weight": 0.3, "why": "a model that uses a static interface is not a model for every case"}
+{"type": "supports", "from": "common-proc-0001", "to": "slls-ver-0066", "weight": 0.4, "why": "the rule asks for polyhedral meshes, where the droplet results are open"}
+{"type": "supports", "from": "common-clu-0016", "to": "common-clu-0007", "weight": 0.6, "why": "the test checks that every target exists and does not trust the exit code"}
+{"type": "supports", "from": "common-of-0014", "to": "common-clu-0007", "weight": 0.6, "why": "a build script that stops at this line leaves an old binary"}
+{"type": "supports", "from": "common-of-0012", "to": "common-ver-0010", "weight": 0.6, "why": "a rounded number is a second difference between a run and its control"}
+{"type": "decided_by", "from": "common-proc-0018", "to": "eulerian-ls-curv-0001", "weight": 0.5, "why": "the first count derived from a stencil"}
+{"type": "decided_by", "from": "common-proc-0003", "to": "common-proc-0018", "weight": 1, "why": "the decision that made the rule repository-wide"}
+{"type": "supports", "from": "common-st-0002", "to": "common-st-0001", "weight": 0.7, "why": "The attribution of the measured factors to the options."}
+{"type": "supports", "from": "common-st-0001", "to": "common-st-0005", "weight": 0.5, "why": "Two of the four deliveries: better at the start, earlier failure."}
+{"type": "supports", "from": "common-st-0003", "to": "common-st-0005", "weight": 0.5, "why": "The best static balance and the earliest failure at N = 128."}
+{"type": "contradicts", "from": "common-st-0004", "to": "common-st-0003", "weight": 0.5, "why": "The equilibrium exists on the coarse mesh only."}
+{"type": "same_mechanism", "from": "common-st-0005", "to": "slls-ver-0030", "weight": 0.5, "why": "Static accuracy does not rank force deliveries for coupled stability."}
+{"type": "remedy_for", "from": "common-st-0007", "to": "common-st-0006", "weight": 1.0, "why": "The signed jump shows the inverted sign at once."}
+{"type": "supports", "from": "common-st-0008", "to": "common-st-0003", "weight": 0.5, "why": "The model fails with the exact curvature too."}
+{"type": "same_mechanism", "from": "common-st-0009", "to": "common-st-0003", "weight": 0.5, "why": "A cell force through interpolation is not the gradient of one pressure jump."}
+{"type": "supports", "from": "common-st-0010", "to": "common-st-0011", "weight": 0.5, "why": "The operator without the transport and the state of interFoam runs away."}
+{"type": "supports", "from": "common-st-0011", "to": "slls-st-0052", "weight": 0.4, "why": "The variational force asks for the same pairing by construction."}
+{"type": "contradicts", "from": "common-st-0014", "to": "common-st-0013", "weight": 1.0, "why": "The force is not at the old time level."}
+{"type": "supports", "from": "common-st-0014", "to": "slls-st-0058", "weight": 1.0, "why": "The endStep form is already neutral."}
+{"type": "contradicts", "from": "common-ver-0036", "to": "common-ver-0035", "weight": 1.0, "why": "The baseline does not reproduce on the later code."}
+{"type": "decided_by", "from": "common-ver-0037", "to": "common-ver-0036", "weight": 1.0, "why": "The control shows a shift by 1.9 times."}
+{"type": "confounded_by", "from": "common-st-0001", "to": "common-ver-0036", "weight": 0.5, "why": "The verdict uses blow-up times."}
+{"type": "confounded_by", "from": "common-st-0003", "to": "common-ver-0036", "weight": 0.5, "why": "The verdict uses blow-up times."}
+{"type": "supports", "from": "common-st-0015", "to": "common-st-0016", "weight": 0.5, "why": "The step changes the exponent weakly and leaves the kick."}
+{"type": "depends_on", "from": "common-st-0016", "to": "slls-st-0050", "weight": 0.7, "why": "The curvature error is the first-step kick."}
+{"type": "supports", "from": "common-st-0017", "to": "slls-st-0041", "weight": 0.7, "why": "Without the live computed curvature there is no growth."}
+{"type": "depends_on", "from": "common-st-0018", "to": "slls-adv-0014", "weight": 1.0, "why": "The projected-flux trace already removes the growth in this study."}
+{"type": "tested_by", "from": "common-st-0019", "to": "common-st-0018", "weight": 0.5, "why": "The study used the term at the small time step only."}
+{"type": "decided_by", "from": "common-ver-0039", "to": "slls-st-0027", "weight": 1.0, "why": "The exact curvature isolates the assembly from the estimator."}
+{"type": "decided_by", "from": "common-cpl-0001", "to": "common-cpl-0002", "weight": 1.0, "why": "BDF2 costs nothing and is formally right."}
+{"type": "decided_by", "from": "common-cpl-0001", "to": "common-cpl-0003", "weight": 0.4, "why": "Equal schemes in both equations remove the false force."}
+{"type": "contradicts", "from": "common-cpl-0002", "to": "slls-cpl-0030", "weight": 0.3, "why": "At rest upwind is inert; on the oscillating droplet it makes most of the excess damping."}
+{"type": "tested_by", "from": "common-cpl-0004", "to": "common-cpl-0005", "weight": 0.2, "why": "No valid run of the alternatives exists."}
+{"type": "confounded_by", "from": "common-cpl-0005", "to": "common-ver-0041", "weight": 1.0, "why": "The only runs used the closed box."}
+{"type": "decided_by", "from": "common-cpl-0006", "to": "common-cpl-0007", "weight": 1.0, "why": "The droplet at rest is the only valid basis."}
+{"type": "confounded_by", "from": "common-cpl-0008", "to": "common-ver-0041", "weight": 1.0, "why": "The gate ran on the closed box."}
+{"type": "contradicts", "from": "common-ver-0041", "to": "common-ver-0040", "weight": 1.0, "why": "The case did not have a free stream."}
+{"type": "same_mechanism", "from": "common-ver-0041", "to": "common-of-0015", "weight": 1.0, "why": "The fields had inlet and outlet entries, the mesh did not."}
+{"type": "contradicts", "from": "common-cpl-0010", "to": "common-cpl-0009", "weight": 1.0, "why": "The residual changes by nine orders, the velocity error does not."}
+{"type": "contradicts", "from": "common-cpl-0011", "to": "common-cpl-0009", "weight": 0.7, "why": "The density ratio decides the stability at every residual."}
+{"type": "contradicts", "from": "common-cpl-0010", "to": "common-cpl-0006", "weight": 0.3, "why": "Consistency is necessary, but it gives no measured gain on the translating droplet."}
+{"type": "supports", "from": "common-cpl-0012", "to": "common-cpl-0011", "weight": 0.7, "why": "Without the curvature error the density ratio amplifies nothing."}
+{"type": "supports", "from": "common-cpl-0012", "to": "slls-st-0041", "weight": 0.5, "why": "The same finding with the one method in 3D."}
+{"type": "depends_on", "from": "common-cpl-0011", "to": "slls-st-0050", "weight": 0.7, "why": "The curvature error is the source that the ratio amplifies."}
+{"type": "contradicts", "from": "common-cpl-0014", "to": "common-cpl-0013", "weight": 1.0, "why": "The run in the long box degrades without an outlet nearby."}
+{"type": "tested_by", "from": "common-cpl-0014", "to": "common-cpl-0015", "weight": 0.5, "why": "The present method did not run in this box."}
+{"type": "confounded_by", "from": "common-cpl-0011", "to": "common-cpl-0016", "weight": 0.3, "why": "The runs are parallel and precede the change of the face density."}
+{"type": "supports", "from": "common-cpl-0017", "to": "common-cpl-0016", "weight": 1.0, "why": "It explains why the residual of rhoLENT did not show the defect."}
+{"type": "depends_on", "from": "common-ver-0043", "to": "common-cpl-0016", "weight": 1.0, "why": "The defect sets the doubt on the older studies."}
+{"type": "depends_on", "from": "common-ver-0043", "to": "common-ver-0042", "weight": 1.0, "why": "The metrics carry a bias of several percent."}
+{"type": "same_mechanism", "from": "common-ver-0042", "to": "slls-ver-0004", "weight": 0.7, "why": "A metric that reads internal faces only depends on the decomposition."}
+{"type": "supports", "from": "common-cpl-0018", "to": "slls-st-0051", "weight": 0.7, "why": "Only the variation of the curvature stays after the projection."}
+{"type": "depends_on", "from": "common-cpl-0019", "to": "common-cpl-0018", "weight": 0.7, "why": "The curvature error leaves a rest that no solver removes."}
+{"type": "same_mechanism", "from": "common-of-0016", "to": "slls-st-0009", "weight": 0.5, "why": "The force balance is a small difference of large fluxes."}
+{"type": "supports", "from": "common-of-0016", "to": "common-cpl-0020", "weight": 0.7, "why": "On perturbed meshes the solver error exceeds the structural rest."}
+{"type": "contradicts", "from": "common-cpl-0020", "to": "common-cpl-0019", "weight": 0.5, "why": "The finding on cubes does not hold on non-orthogonal meshes."}
+{"type": "supports", "from": "common-cpl-0021", "to": "slls-st-0053", "weight": 1.0, "why": "The measured rest behind the open question."}
+{"type": "supports", "from": "common-cpl-0022", "to": "common-cpl-0021", "weight": 0.7, "why": "The number of correctors is not the cause of the rest."}
+{"type": "contradicts", "from": "common-of-0018", "to": "common-of-0017", "weight": 1.0, "why": "The code did not run."}
+{"type": "depends_on", "from": "common-of-0018", "to": "common-cpl-0022", "weight": 0.7, "why": "The sweep gives the value eight."}
+{"type": "confounded_by", "from": "common-of-0019", "to": "common-st-0019", "weight": 0.3, "why": "The first cluster runs of the term stopped here."}
+{"type": "same_mechanism", "from": "common-of-0020", "to": "common-of-0015", "weight": 0.2, "why": "A case folder does not show what the run used."}
+{"type": "decided_by", "from": "common-visc-0001", "to": "common-visc-0002", "weight": 1.0, "why": "The ladder of 36 runs."}
+{"type": "depends_on", "from": "common-visc-0003", "to": "common-visc-0002", "weight": 1.0, "why": "The same runs."}
+{"type": "confounded_by", "from": "common-visc-0002", "to": "common-cpl-0016", "weight": 0.5, "why": "The ladder ran on 4 to 16 ranks before the change of the face density."}
+{"type": "contradicts", "from": "common-visc-0002", "to": "slls-cpl-0053", "weight": 0.5, "why": "The 2D ranking prefers alg_lin; the setting takes geo_lin for one method in all cases."}
+{"type": "contradicts", "from": "common-visc-0005", "to": "common-visc-0004", "weight": 1.0, "why": "The divergence came from the frozen viscosity."}
+{"type": "same_mechanism", "from": "common-visc-0006", "to": "common-visc-0005", "weight": 1.0, "why": "A stored face field behind a condition freezes without a message."}
+{"type": "contradicts", "from": "common-visc-0007", "to": "common-visc-0008", "weight": 1.0, "why": "A lower face viscosity raises the dissipation."}
+{"type": "supports", "from": "common-visc-0003", "to": "common-visc-0007", "weight": 0.5, "why": "Neither flow favours the harmonic mean."}
+{"type": "contradicts", "from": "common-visc-0009", "to": "common-visc-0008", "weight": 0.7, "why": "The value changes with the curvature delivery at one face viscosity."}
+{"type": "supports", "from": "common-visc-0011", "to": "common-visc-0010", "weight": 0.5, "why": "Basilisk has the term and a low dissipation."}
+{"type": "confounded_by", "from": "common-visc-0014", "to": "common-visc-0005", "weight": 1.0, "why": "The row precedes commit 39e59b3."}
+{"type": "tested_by", "from": "common-visc-0013", "to": "common-visc-0014", "weight": 0.5, "why": "The gain rests on the row in question."}
+{"type": "depends_on", "from": "common-visc-0015", "to": "common-visc-0002", "weight": 0.7, "why": "The ladder is the only ranking."}
+{"type": "same_mechanism", "from": "common-visc-0012", "to": "common-cpl-0011", "weight": 0.2, "why": "Both read what sets the level of the current of the translating droplet."}
+{"type": "contradicts", "from": "common-ver-0045", "to": "common-ver-0044", "weight": 1.0, "why": "The mesh does not hold a uniform stream."}
+{"type": "remedy_for", "from": "common-ver-0046", "to": "common-ver-0045", "weight": 1.0, "why": "simpleFoam without an interface shows the defect."}
+{"type": "remedy_for", "from": "common-ver-0046", "to": "common-ver-0041", "weight": 1.0, "why": "The same test shows the closed box in the first step."}
+{"type": "same_mechanism", "from": "common-ver-0041", "to": "common-of-0006", "weight": 1.0, "why": "The fields had inlet and outlet entries, the mesh did not."}
+{"type": "remedy_for", "from": "common-ver-0018", "to": "common-ver-0041", "weight": 1.0, "why": "The comparison of the patch names shows the closed box before the run."}
+{"type": "same_mechanism", "from": "common-of-0002", "to": "slls-st-0009", "weight": 0.5, "why": "The force balance is a small difference of large fluxes."}
+{"type": "supports", "from": "common-of-0002", "to": "common-cpl-0020", "weight": 0.7, "why": "On perturbed meshes the solver error exceeds the structural rest."}
+{"type": "supports", "from": "common-of-0003", "to": "common-cpl-0019", "weight": 1.0, "why": "The same measurement, with the rule for non-orthogonal meshes."}
+{"type": "supports", "from": "common-ver-0017", "to": "common-cpl-0014", "weight": 0.4, "why": "The distance to the outlet separated the fast phase from the slow growth."}
+{"type": "decided_by", "from": "common-ver-0028", "to": "vof-ver-0007", "weight": 1.0, "why": "The displaced shape of the reference run gave this rule."}

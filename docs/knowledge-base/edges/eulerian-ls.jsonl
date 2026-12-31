@@ -1,0 +1,148 @@
+{"type": "contradicts", "from": "eulerian-ls-adv-0001", "to": "eulerian-ls-adv-0003", "weight": 1, "why": "the band gradient error converges where the exact psi stays a distance"}
+{"type": "contradicts", "from": "eulerian-ls-adv-0002", "to": "eulerian-ls-adv-0003", "weight": 1, "why": "order 2 against the exact q under strain"}
+{"type": "contradicts", "from": "eulerian-ls-adv-0004", "to": "eulerian-ls-adv-0003", "weight": 1, "why": "the exact psi of the vortex is not a distance"}
+{"type": "supports", "from": "eulerian-ls-adv-0002", "to": "eulerian-ls-adv-0004", "weight": 1, "why": "the error against the exact drifting q converges"}
+{"type": "decided_by", "from": "eulerian-ls-adv-0006", "to": "eulerian-ls-adv-0005", "weight": 1, "why": "the difference follows the tolerance"}
+{"type": "decided_by", "from": "eulerian-ls-adv-0007", "to": "eulerian-ls-adv-0001", "weight": 1, "why": "control arms with 3 and 6 passes"}
+{"type": "confounded_by", "from": "eulerian-ls-adv-0009", "to": "slls-ver-0012", "weight": 0.7, "why": "the shape error is read at T of a reversed flow"}
+{"type": "depends_on", "from": "eulerian-ls-adv-0009", "to": "eulerian-ls-adv-0010", "weight": 0.5, "why": "the diffusion of linearUpwind is the named cause"}
+{"type": "depends_on", "from": "eulerian-ls-adv-0011", "to": "eulerian-ls-adv-0001", "weight": 0.5, "why": "the next steps after the translation"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0004", "to": "eulerian-ls-ext-0006", "weight": 0.5, "why": "the Taylor sample sets the size of the error"}
+{"type": "supports", "from": "eulerian-ls-ext-0005", "to": "eulerian-ls-ext-0001", "weight": 1, "why": "the same model with the Newton step, more inputs, per layer"}
+{"type": "supports", "from": "eulerian-ls-ext-0005", "to": "eulerian-ls-ext-0006", "weight": 1, "why": "closestPoint interpolates at the foot point and does not show the growth"}
+{"type": "supports", "from": "eulerian-ls-ext-0002", "to": "eulerian-ls-ext-0001", "weight": 1, "why": "the same static ladder"}
+{"type": "supports", "from": "eulerian-ls-ext-0003", "to": "eulerian-ls-ext-0002", "weight": 0.7, "why": "the same static ladder"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0009", "to": "eulerian-ls-ext-0007", "weight": 1, "why": "the distance step loses one order"}
+{"type": "remedy_for", "from": "eulerian-ls-ext-0009", "to": "eulerian-ls-ext-0007", "weight": 1, "why": "the Newton step divides by |grad psi|"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0010", "to": "eulerian-ls-ext-0008", "weight": 1, "why": "failed descents and band growth"}
+{"type": "remedy_for", "from": "eulerian-ls-ext-0010", "to": "eulerian-ls-ext-0008", "weight": 1, "why": "layers do not read the value of psi"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0011", "to": "eulerian-ls-ext-0007", "weight": 1, "why": "q test of step A"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0011", "to": "eulerian-ls-ext-0008", "weight": 1, "why": "q test of step A"}
+{"type": "supports", "from": "eulerian-ls-src-0003", "to": "eulerian-ls-src-0002", "weight": 0.9, "why": "without the curvature seed the same runs stay at rest"}
+{"type": "supports", "from": "eulerian-ls-src-0001", "to": "eulerian-ls-src-0002", "weight": 0.3, "why": "a kinematic pass did not predict the coupled result"}
+{"type": "contradicts", "from": "eulerian-ls-src-0004", "to": "eulerian-ls-src-0001", "weight": 0.4, "why": "the divergence term removes the convergence of the strain source"}
+{"type": "supports", "from": "eulerian-ls-src-0006", "to": "eulerian-ls-src-0001", "weight": 0.5, "why": "it derives why the gradient stays near one"}
+{"type": "supports", "from": "eulerian-ls-src-0006", "to": "slls-adv-0134", "weight": 0.3, "why": "the restoring term was added to remove this drift"}
+{"type": "supports", "from": "eulerian-ls-src-0007", "to": "eulerian-ls-src-0001", "weight": 0.6, "why": "the order of the gradient is limited by the transport"}
+{"type": "supports", "from": "eulerian-ls-src-0008", "to": "eulerian-ls-src-0001", "weight": 0.4, "why": "the time treatment changes the shape order of the source"}
+{"type": "supports", "from": "eulerian-ls-src-0003", "to": "slls-adv-0128", "weight": 0.3, "why": "the loop is real for the strain source and was transferred to laws that read no velocity"}
+{"type": "contradicts", "from": "eulerian-ls-src-0001", "to": "slls-adv-0141", "weight": 0.4, "why": "the same strain term keeps converging in the Eulerian transport, which is more dissipative"}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0005", "to": "eulerian-ls-src-0012", "weight": 0.6, "why": "beta equals the linear law with rate 1"}
+{"type": "supports", "from": "eulerian-ls-src-0022", "to": "eulerian-ls-src-0005", "weight": 0.7, "why": "the identity transfers results between the two names"}
+{"type": "decided_by", "from": "eulerian-ls-src-0010", "to": "eulerian-ls-src-0002", "weight": 0.9, "why": "the source fails under coupling"}
+{"type": "supports", "from": "eulerian-ls-src-0013", "to": "eulerian-ls-src-0012", "weight": 1.0, "why": "the growth of extrema destroys the profile before it is restored"}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0013", "to": "slls-adv-0116", "weight": 0.8, "why": "the centred gradient is blind to the grid scale on both lines"}
+{"type": "supports", "from": "eulerian-ls-src-0014", "to": "eulerian-ls-src-0012", "weight": 0.5, "why": "the same laws fail on the whole domain"}
+{"type": "supports", "from": "eulerian-ls-src-0013", "to": "eulerian-ls-src-0014", "weight": 0.8, "why": "the kink gives a gradient below one and starts the growth"}
+{"type": "supports", "from": "eulerian-ls-src-0016", "to": "eulerian-ls-src-0012", "weight": 0.7, "why": "the flat laws do not act on the perturbed profiles"}
+{"type": "contradicts", "from": "eulerian-ls-src-0015", "to": "eulerian-ls-src-0017", "weight": 1.0, "why": "the repeated study gives 0.080 h at N = 256, not zero"}
+{"type": "contradicts", "from": "eulerian-ls-src-0018", "to": "eulerian-ls-src-0017", "weight": 1.0, "why": "the source had done nothing in 40960 steps"}
+{"type": "remedy_for", "from": "eulerian-ls-src-0019", "to": "eulerian-ls-src-0018", "weight": 1.0, "why": "one iteration solves the diagonal system"}
+{"type": "contradicts", "from": "eulerian-ls-src-0021", "to": "eulerian-ls-src-0020", "weight": 1.0, "why": "measured for each law"}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0021", "to": "slls-adv-0114", "weight": 0.6, "why": "the soft wall amplifies round-off on both lines"}
+{"type": "supports", "from": "eulerian-ls-ind-0001", "to": "eulerian-ls-src-0012", "weight": 0.4, "why": "a volume change does not prove a moved zero set"}
+{"type": "supports", "from": "eulerian-ls-src-0009", "to": "eulerian-ls-src-0001", "weight": 0.3, "why": "a condition for its parallel check"}
+{"type": "depends_on", "from": "eulerian-ls-src-0011", "to": "eulerian-ls-src-0010", "weight": 0.3, "why": "the token acts only with a source"}
+{"type": "contradicts", "from": "eulerian-ls-ver-0001", "to": "eulerian-ls-ext-0014", "weight": 1, "why": "the record behind the verdict is confounded"}
+{"type": "contradicts", "from": "eulerian-ls-ext-0013", "to": "eulerian-ls-ext-0014", "weight": 0.5, "why": "the band gradient at T/2 is better with the extension, the volume is not"}
+{"type": "confounded_by", "from": "eulerian-ls-ext-0012", "to": "eulerian-ls-ver-0001", "weight": 1, "why": "the audit lists the confounders of this run"}
+{"type": "confounded_by", "from": "eulerian-ls-ext-0015", "to": "eulerian-ls-ver-0002", "weight": 0.7, "why": "the plain transport gains from the reversal at T"}
+{"type": "supports", "from": "eulerian-ls-ext-0016", "to": "eulerian-ls-ver-0002", "weight": 0.4, "why": "without a resolved baseline there is no cancellation to lose"}
+{"type": "supports", "from": "eulerian-ls-ver-0002", "to": "slls-ver-0012", "weight": 0.5, "why": "why the shape at T misleads"}
+{"type": "same_mechanism", "from": "eulerian-ls-ver-0002", "to": "slls-amr-0025", "weight": 0.7, "why": "errors of the plain transport cancel in the reversal"}
+{"type": "remedy_for", "from": "eulerian-ls-ext-0018", "to": "eulerian-ls-ext-0017", "weight": 1, "why": "an extension equal to U gives the exact flux bit for bit"}
+{"type": "confounded_by", "from": "eulerian-ls-ext-0015", "to": "eulerian-ls-ext-0017", "weight": 0.1, "why": "measured, small"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0021", "to": "eulerian-ls-ext-0019", "weight": 1, "why": "the jump goes and the order returns"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0021", "to": "eulerian-ls-ext-0022", "weight": 1, "why": "the second read-out of the decision"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0021", "to": "eulerian-ls-ext-0023", "weight": 0.5, "why": "the remaining first order has a known cause"}
+{"type": "remedy_for", "from": "eulerian-ls-ext-0020", "to": "eulerian-ls-ext-0019", "weight": 1, "why": "24 times smaller flux error"}
+{"type": "remedy_for", "from": "eulerian-ls-ext-0020", "to": "slls-ext-0087", "weight": 0.3, "why": "measured on the Eulerian line, not on the runs of the gate"}
+{"type": "contradicts", "from": "eulerian-ls-ext-0025", "to": "eulerian-ls-ext-0026", "weight": 1, "why": "the same fill, measured with forced failures"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0027", "to": "eulerian-ls-ext-0024", "weight": 1, "why": "no gain of the other fill"}
+{"type": "supports", "from": "eulerian-ls-ext-0025", "to": "eulerian-ls-ext-0024", "weight": 1, "why": "the shipped fill is already second order"}
+{"type": "supports", "from": "eulerian-ls-adv-0002", "to": "eulerian-ls-ext-0028", "weight": 1, "why": "the plain transport is sound under the same flow, so the growth belongs to the extension"}
+{"type": "supports", "from": "eulerian-ls-ver-0003", "to": "eulerian-ls-ext-0028", "weight": 0.5, "why": "the null arm passes, so the test itself is sound"}
+{"type": "supports", "from": "eulerian-ls-ver-0004", "to": "eulerian-ls-ext-0028", "weight": 0.5, "why": "excludes the decomposition as a cause"}
+{"type": "supports", "from": "eulerian-ls-ext-0029", "to": "eulerian-ls-adv-0004", "weight": 1, "why": "the extension removes most of the strain drift"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0029", "to": "eulerian-ls-ext-0028", "weight": 0.5, "why": "the gain is lost under refinement"}
+{"type": "supports", "from": "eulerian-ls-ext-0036", "to": "eulerian-ls-ext-0037", "weight": 1, "why": "names the component that needs a cause"}
+{"type": "supports", "from": "eulerian-ls-ext-0030", "to": "eulerian-ls-ext-0031", "weight": 1, "why": "the time step does not move the error"}
+{"type": "supports", "from": "eulerian-ls-ext-0031", "to": "eulerian-ls-ext-0028", "weight": 0.7, "why": "excluded causes"}
+{"type": "supports", "from": "eulerian-ls-ext-0032", "to": "eulerian-ls-ext-0034", "weight": 1, "why": "a wider band delays the onset"}
+{"type": "supports", "from": "eulerian-ls-ext-0035", "to": "eulerian-ls-ext-0034", "weight": 0.7, "why": "a blend that stays wide in cells converges"}
+{"type": "supports", "from": "eulerian-ls-ext-0034", "to": "eulerian-ls-ext-0028", "weight": 1, "why": "a fixed cell count is thinner in length on a finer mesh"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0034", "to": "slls-ext-0070", "weight": 0.5, "why": "an error at the band edge walks inward to the interface"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0034", "to": "slls-ext-0042", "weight": 0.5, "why": "a band of a fixed count of layers is not enough"}
+{"type": "supports", "from": "eulerian-ls-ext-0033", "to": "eulerian-ls-ext-0037", "weight": 0.7, "why": "one excluded cause"}
+{"type": "supports", "from": "eulerian-ls-ext-0031", "to": "eulerian-ls-ext-0037", "weight": 0.7, "why": "excluded causes"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0033", "to": "slls-ext-0030", "weight": 0.2, "why": "the jump at a middle surface is real, but it is not the cause here"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0035", "to": "slls-ext-0050", "weight": 0.2, "why": "an unexplained error of an extension under strain that the time step does not change"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0037", "to": "eulerian-ls-ext-0028", "weight": 1, "why": "the open cause of the failed step"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0038", "to": "eulerian-ls-ext-0034", "weight": 1, "why": "the candidate cure of the edge disturbance"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0038", "to": "slls-ext-0081", "weight": 0.3, "why": "the semi-Lagrangian line removes the edge with an unlimited band"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0039", "to": "eulerian-ls-ext-0037", "weight": 0.3, "why": "a smaller non-solenoidal flux is a cheap discriminator"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0039", "to": "slls-ext-0080", "weight": 0.3, "why": "there the normal part alone gives a first-order time error"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0040", "to": "eulerian-ls-curv-0001", "weight": 0.7, "why": "the depth of the face stencil"}
+{"type": "contradicts", "from": "eulerian-ls-ext-0041", "to": "eulerian-ls-ext-0040", "weight": 0.5, "why": "the fade begins one layer closer than the derivation of the value assumed"}
+{"type": "depends_on", "from": "eulerian-ls-curv-0003", "to": "eulerian-ls-ext-0040", "weight": 1, "why": "the test that fixes the value"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0042", "to": "eulerian-ls-ext-0004", "weight": 1, "why": "second order on layers 0 to 3"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0043", "to": "eulerian-ls-ext-0004", "weight": 0.7, "why": "the arm that passed the static test"}
+{"type": "confounded_by", "from": "eulerian-ls-ext-0044", "to": "eulerian-ls-ext-0042", "weight": 0.5, "why": "the blend width is a distance, not a layer count"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0044", "to": "eulerian-ls-ext-0008", "weight": 0.7, "why": "a band that reads the value of psi"}
+{"type": "depends_on", "from": "eulerian-ls-curv-0002", "to": "eulerian-ls-curv-0001", "weight": 1, "why": "inside this depth only"}
+{"type": "supports", "from": "eulerian-ls-ext-0023", "to": "eulerian-ls-curv-0002", "weight": 0.4, "why": "why the fade must stay outside the curvature stencil"}
+{"type": "contradicts", "from": "eulerian-ls-curv-0005", "to": "eulerian-ls-curv-0004", "weight": 1, "why": "the offset is a root of the fit"}
+{"type": "depends_on", "from": "eulerian-ls-curv-0006", "to": "eulerian-ls-proc-0002", "weight": 1, "why": "the gate that the decision waits for"}
+{"type": "supports", "from": "eulerian-ls-curv-0005", "to": "eulerian-ls-curv-0006", "weight": 0.4, "why": "names the variation that costs"}
+{"type": "depends_on", "from": "eulerian-ls-ver-0005", "to": "eulerian-ls-ext-0004", "weight": 1, "why": "escalation of the 2D test"}
+{"type": "decided_by", "from": "eulerian-ls-proc-0002", "to": "eulerian-ls-adv-0004", "weight": 0.3, "why": "q drifts, so a tolerance range is needed"}
+{"type": "decided_by", "from": "eulerian-ls-proc-0001", "to": "eulerian-ls-ver-0001", "weight": 1, "why": "the old verdicts mixed several parts"}
+{"type": "supports", "from": "eulerian-ls-proc-0003", "to": "eulerian-ls-proc-0001", "weight": 0.5, "why": "the goal of the same plan"}
+{"type": "supports", "from": "eulerian-ls-proc-0004", "to": "common-proc-0018", "weight": 1, "why": "the rule became repository-wide"}
+{"type": "tested_by", "from": "eulerian-ls-proc-0005", "to": "eulerian-ls-ver-0003", "weight": 0.7, "why": "the marker test was built and run"}
+{"type": "tested_by", "from": "eulerian-ls-proc-0005", "to": "eulerian-ls-ext-0004", "weight": 1, "why": "the Newton-point extension was measured"}
+{"type": "depends_on", "from": "eulerian-ls-proc-0006", "to": "eulerian-ls-proc-0003", "weight": 0.7, "why": "refined meshes belong to the goal"}
+{"type": "decided_by", "from": "eulerian-ls-proc-0007", "to": "eulerian-ls-ext-0004", "weight": 1, "why": "second order on the curvature layers"}
+{"type": "decided_by", "from": "eulerian-ls-proc-0007", "to": "eulerian-ls-ext-0005", "weight": 1, "why": "second order on the curvature layers"}
+{"type": "supports", "from": "eulerian-ls-ver-0006", "to": "eulerian-ls-proc-0007", "weight": 0.5, "why": "the failed read-out was a defect of the test"}
+{"type": "depends_on", "from": "eulerian-ls-proc-0008", "to": "eulerian-ls-ext-0028", "weight": 1, "why": "the pre-registered stop"}
+{"type": "depends_on", "from": "eulerian-ls-proc-0008", "to": "eulerian-ls-proc-0006", "weight": 0.5, "why": "the first refinement step is part of it"}
+{"type": "supports", "from": "eulerian-ls-ext-0023", "to": "common-proc-0003", "weight": 0.5, "why": "the fade of fixed physical width was the case that led to the rule"}
+{"type": "depends_on", "from": "eulerian-ls-cpl-0002", "to": "eulerian-ls-cpl-0001", "weight": 1.0, "why": "The frozen density is the defect."}
+{"type": "supports", "from": "eulerian-ls-src-0023", "to": "eulerian-ls-src-0024", "weight": 0.3, "why": "the map itself is right; the repetition fails"}
+{"type": "supports", "from": "eulerian-ls-src-0026", "to": "eulerian-ls-src-0024", "weight": 0.9, "why": "the sawtooth part doubles in each event"}
+{"type": "contradicts", "from": "eulerian-ls-src-0026", "to": "eulerian-ls-src-0025", "weight": 1.0, "why": "the linearised map amplifies the sawtooth"}
+{"type": "contradicts", "from": "eulerian-ls-src-0024", "to": "eulerian-ls-src-0025", "weight": 1.0, "why": "measured divergence from the first events"}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0026", "to": "eulerian-ls-src-0013", "weight": 0.9, "why": "both read a centred gradient that vanishes at a grid-scale extremum"}
+{"type": "supports", "from": "eulerian-ls-src-0027", "to": "eulerian-ls-src-0026", "weight": 0.7, "why": "the amplifier is the gradient and not the Hessian"}
+{"type": "supports", "from": "eulerian-ls-src-0028", "to": "eulerian-ls-src-0024", "weight": 0.6, "why": "a first-order estimate has a fixed point that is not the distance"}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0024", "to": "eulerian-ls-src-0012", "weight": 0.6, "why": "it was tested as the alternative to a source and fails for the same reason"}
+{"type": "depends_on", "from": "eulerian-ls-src-0029", "to": "eulerian-ls-src-0023", "weight": 0.5, "why": "the one-time result holds with Euler"}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0024", "to": "slls-amr-0038", "weight": 0.4, "why": "repeated events damage the shape on the semi-Lagrangian line too"}
+{"type": "depends_on", "from": "eulerian-ls-src-0030", "to": "slls-amr-0037", "weight": 0.2, "why": "a trigger on the largest deviation is not cleared by one event"}
+{"type": "depends_on", "from": "eulerian-ls-src-0031", "to": "eulerian-ls-src-0023", "weight": 0.5, "why": "the second-order result holds on hexahedra only"}
+{"type": "supports", "from": "eulerian-ls-red-0003", "to": "eulerian-ls-red-0001", "weight": 0.9, "why": "the shift of each event times one event per step gives the volume loss"}
+{"type": "supports", "from": "eulerian-ls-red-0004", "to": "eulerian-ls-red-0001", "weight": 0.9, "why": "events are not rare"}
+{"type": "supports", "from": "eulerian-ls-red-0005", "to": "eulerian-ls-red-0002", "weight": 0.9, "why": "the interface did not move, and the volume still grew"}
+{"type": "supports", "from": "eulerian-ls-red-0002", "to": "eulerian-ls-red-0001", "weight": 0.6, "why": "to freeze the interface cells does not save the route"}
+{"type": "contradicts", "from": "eulerian-ls-red-0006", "to": "eulerian-ls-red-0001", "weight": 0.3, "why": "a good event at rest did not predict the transport result"}
+{"type": "supports", "from": "eulerian-ls-red-0007", "to": "eulerian-ls-red-0002", "weight": 0.3, "why": "the frozen variant needs the Godunov form"}
+{"type": "decided_by", "from": "eulerian-ls-red-0008", "to": "eulerian-ls-red-0001", "weight": 1.0, "why": "every redistancer failed under transport"}
+{"type": "decided_by", "from": "eulerian-ls-red-0008", "to": "eulerian-ls-red-0002", "weight": 0.8, "why": "the variant with a frozen band failed too"}
+{"type": "decided_by", "from": "eulerian-ls-proc-0009", "to": "eulerian-ls-ver-0007", "weight": 1.0, "why": "the replacement is identical"}
+{"type": "supports", "from": "eulerian-ls-ver-0007", "to": "eulerian-ls-red-0001", "weight": 0.3, "why": "the old results stay valid for the new solver"}
+{"type": "confounded_by", "from": "eulerian-ls-src-0002", "to": "eulerian-ls-cpl-0003", "weight": 0.5, "why": "the coupled strain-source runs used the frozen density"}
+{"type": "remedy_for", "from": "eulerian-ls-cpl-0004", "to": "eulerian-ls-cpl-0003", "weight": 1.0, "why": "the droplet moves with the stream"}
+{"type": "depends_on", "from": "eulerian-ls-cpl-0005", "to": "eulerian-ls-cpl-0003", "weight": 1.0, "why": "the defect decides the status of the studies"}
+{"type": "supports", "from": "eulerian-ls-cpl-0005", "to": "eulerian-ls-src-0002", "weight": 0.5, "why": "the main coupled result of the strain source is among them"}
+{"type": "depends_on", "from": "eulerian-ls-cpl-0006", "to": "eulerian-ls-cpl-0004", "weight": 0.6, "why": "the mass flux is done; two items remain"}
+{"type": "supports", "from": "eulerian-ls-ver-0008", "to": "eulerian-ls-ver-0007", "weight": 0.2, "why": "the two solvers are equal at the same number of ranks, so both carry it"}
+{"type": "depends_on", "from": "eulerian-ls-proc-0010", "to": "slls-adv-0112", "weight": 0.6, "why": "the proposals come from the failure of all candidates"}
+{"type": "supersedes", "from": "eulerian-ls-proc-0001", "to": "slls-adv-0143", "weight": 0.8, "why": "since 2026-11-12 the extension comes first, on the Eulerian line, and the source follows it"}
+{"type": "same_mechanism", "from": "eulerian-ls-cpl-0001", "to": "common-visc-0006", "weight": 0.7, "why": "The Eulerian solver kept the same field at its start value."}
+{"type": "supersedes", "from": "eulerian-ls-cpl-0001", "to": "eulerian-ls-cpl-0003", "weight": 1.0, "why": "the same fact, written at the same time by two sessions"}
+{"type": "supersedes", "from": "eulerian-ls-cpl-0002", "to": "eulerian-ls-cpl-0005", "weight": 1.0, "why": "the same question, written at the same time by two sessions"}
+{"type": "confounded_by", "from": "eulerian-ls-src-0002", "to": "eulerian-ls-cpl-0001", "weight": 0.5, "why": "the coupled strain-source runs used the frozen density"}
+{"type": "remedy_for", "from": "eulerian-ls-cpl-0004", "to": "eulerian-ls-cpl-0001", "weight": 1.0, "why": "the droplet moves with the stream"}
+{"type": "supports", "from": "eulerian-ls-cpl-0002", "to": "eulerian-ls-src-0002", "weight": 0.5, "why": "the main coupled result of the strain source is among these studies"}
+{"type": "same_mechanism", "from": "eulerian-ls-cpl-0003", "to": "common-visc-0006", "weight": 0.7, "why": "The Eulerian solver kept the same field at its start value."}

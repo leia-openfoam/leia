@@ -1031,6 +1031,11 @@ def check_graph(pages=True):
             errors.append(f"{c['_file']}: {c['id']}: superseded_by '{s}' does not exist")
         if c.get("status") == "superseded" and not s:
             errors.append(f"{c['_file']}: {c['id']}: a superseded claim names its successor (superseded_by)")
+        walk, hops = c, 0
+        while walk and walk.get("status") == "superseded" and hops <= len(ids):
+            walk, hops = ids.get(walk.get("superseded_by")), hops + 1
+        if hops > len(ids):
+            errors.append(f"{c['_file']}: {c['id']}: the chain superseded_by is a circle")
     for log in LOGS:
         for i, line in enumerate(ev.log(log).splitlines(), 1):
             m = re.search(r"· claim ([a-z0-9, -]+)$", line)

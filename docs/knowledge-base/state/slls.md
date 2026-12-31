@@ -39,14 +39,15 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 ## What failed (the overturning tests: `kb.py route`)
 
 - 90%? More resolution alone does not cure the thin-sheet error of the deformation flow in the turning frame. (slls-adv-0047)
+- 90%? The centred gradient estimate in the semi-Lagrangian source step does not keep the interface at zero velocity; the interface cells flatten. (slls-adv-0116)
 - 85%? A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. (slls-ext-0011)
 - 85%? A narrow band with a quadratic continuation outside diverges in the shear and deformation flows with the present transport. (slls-ext-0067)
 - 80%? Clips and bounds of the reconstructed value do not repair the transport: they cost accuracy or let the polyhedral failure return. (slls-adv-0031)
+- 70%? The combined source (strain term plus restoring term, one-sided estimate, band of 3 cells) does not keep the shape order of the 2D shear flow. (slls-adv-0134)
 - 60%? A cubic least-squares fit with neighbour gradients from the present quadratic fit does not reduce the transport error of a thin sheet. (slls-adv-0056)
 - 60%? The coarsening rule `detail` (merge only if eight children are one quadratic) does not reduce the coarsening deficit at T of the deformation flow. (slls-amr-0027)
 - 60%? A pressure multigrid that coarsens by the coefficient (algebraicPair) does not lower the wall clock; the density jump does not cause the slow V-cycles. (slls-cost-0006)
-- 60%? Another quadric fit of the same transported psi does not remove the grid-scale curvature error of the per-cell curvature. (slls-curv-0027)
-- 60%? linearUpwind and phaseLinearUpwind without the flux correction do not pass the 2D method gate: the translating droplet gets a larger velocity error. (slls-ver-0051)
+- 2 more: `kb.py route <words> --method slls`
 
 ## Open
 
@@ -56,6 +57,7 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 - Why does the adapted mesh give the translating droplet a larger velocity error than the uniform mesh, and more so on finer meshes? (slls-amr-0047)
 - The curvature of the one method is not verified on polyhedral meshes: the cubicLattice classes need cubic cells. (slls-curv-0068)
 - What is the update of a wall cell with advected boundary values on a general unstructured mesh? The tensor set exists on cubic cells only. (slls-wall-0006)
+- 1 more: `kb.py find --type open --method slls`
 
 ## Last decisions
 
@@ -67,4 +69,4 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 
 ## Parts
 
-- [[state/slls-advection|advection]] (110), [[state/slls-phase-indicator|phase-indicator]] (10), [[state/slls-walls|walls]] (52), [[state/slls-amr|amr]] (89), [[state/slls-extension|extension]] (82), [[state/slls-curvature|curvature]] (82), [[state/slls-surface-tension|surface-tension]] (58), [[state/slls-coupling|coupling]] (65), [[state/slls-verification|verification]] (74), [[state/slls-cost|cost]] (39), [[state/slls-process|process]] (20): `kb.py state slls/<part>`
+- [[state/slls-advection|advection]] (144), [[state/slls-phase-indicator|phase-indicator]] (10), [[state/slls-walls|walls]] (52), [[state/slls-amr|amr]] (89), [[state/slls-extension|extension]] (87), [[state/slls-curvature|curvature]] (82), [[state/slls-surface-tension|surface-tension]] (59), [[state/slls-coupling|coupling]] (66), [[state/slls-verification|verification]] (75), [[state/slls-cost|cost]] (39), [[state/slls-process|process]] (20): `kb.py state slls/<part>`

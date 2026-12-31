@@ -9,3 +9,16 @@
 {"type": "remedy_for", "from": "vof-proc-0001", "to": "slls-curv-0050", "weight": 1.0, "why": "The fork branch holds the fix of the RDF curvature at processor boundaries."}
 {"type": "remedy_for", "from": "vof-ver-0004", "to": "vof-cpl-0001", "weight": 0.95, "why": "At 0.232 of the step interFlow stays bounded to 200 ms."}
 {"type": "decided_by", "from": "vof-proc-0001", "to": "slls-curv-0050", "weight": 1.0, "why": "The defect at processor boundaries decided the branch."}
+{"type": "contradicts", "from": "vof-ver-0007", "to": "vof-ver-0006", "weight": 1.0, "why": "The case has a defect of the decomposition."}
+{"type": "supports", "from": "vof-curv-0001", "to": "vof-ver-0007", "weight": 1.0, "why": "With the change of this loop the offset disappears."}
+{"type": "decided_by", "from": "vof-proc-0001", "to": "vof-curv-0001", "weight": 1.0, "why": "The branch has the corrected loop."}
+{"type": "supports", "from": "vof-ver-0008", "to": "vof-curv-0001", "weight": 0.5, "why": "The defect is in the RDF path only."}
+{"type": "same_mechanism", "from": "vof-curv-0001", "to": "common-cpl-0016", "weight": 0.7, "why": "A processor face treated as a boundary face of one cell."}
+{"type": "confounded_by", "from": "vof-cpl-0002", "to": "vof-ver-0007", "weight": 0.5, "why": "Every run of the comparison has the displaced shape."}
+{"type": "confounded_by", "from": "vof-cpl-0003", "to": "vof-ver-0007", "weight": 0.3, "why": "Every run of the comparison has the displaced shape."}
+{"type": "contradicts", "from": "vof-cpl-0002", "to": "slls-cpl-0030", "weight": 0.3, "why": "In the one method upwind makes a large part of the excess, which is much smaller there."}
+{"type": "supports", "from": "vof-cpl-0003", "to": "common-cpl-0001", "weight": 0.5, "why": "It shows a cost of Euler that the droplet at rest does not show."}
+{"type": "contradicts", "from": "vof-cpl-0003", "to": "common-cpl-0002", "weight": 0.3, "why": "At rest the time scheme is inert; on the oscillating drop Euler dissipates."}
+{"type": "supports", "from": "vof-ver-0008", "to": "slls-st-0034", "weight": 0.7, "why": "interFlow with the height function over-damps on a second case."}
+{"type": "supports", "from": "vof-curv-0001", "to": "common-of-0007", "weight": 1.0, "why": "One measured case of a face value in a processor patch."}
+{"type": "confounded_by", "from": "vof-cpl-0002", "to": "common-of-0012", "weight": 0.1, "why": "The first runs are void for this reason; the repeat runs have every digit."}

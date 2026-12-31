@@ -895,3 +895,71 @@
 {"type": "supersedes", "from": "slls-cost-0013", "to": "slls-cost-0037", "weight": 1.0, "why": "Same proposal and same predicted gain."}
 {"type": "supersedes", "from": "slls-proc-0018", "to": "slls-proc-0020", "weight": 1.0, "why": "The final decision on the version replaces the waiting state."}
 {"type": "supports", "from": "slls-adv-0047", "to": "slls-amr-0089", "weight": 1, "why": "the uniform ladder to N = 512 falsified the prediction"}
+{"type": "supports", "from": "slls-adv-0111", "to": "eulerian-ls-adv-0008", "weight": 0.5, "why": "the conservative form loses volume"}
+{"type": "supports", "from": "slls-adv-0112", "to": "slls-adv-0113", "weight": 0.5, "why": "the same laws and extension fail in the kinematic and in the coupled arm"}
+{"type": "supports", "from": "slls-adv-0115", "to": "slls-adv-0114", "weight": 0.4, "why": "a nearly discontinuous map amplifies round-off differences between the ranks"}
+{"type": "supports", "from": "slls-adv-0114", "to": "slls-adv-0112", "weight": 0.5, "why": "the soft wall fails the gate also through its rank dependence"}
+{"type": "supports", "from": "slls-adv-0117", "to": "slls-adv-0116", "weight": 0.7, "why": "the envelope arrives at the interface cells and flattens them"}
+{"type": "supports", "from": "slls-adv-0117", "to": "slls-adv-0121", "weight": 0.5, "why": "the own fit is a centred stencil too"}
+{"type": "supports", "from": "slls-adv-0118", "to": "slls-adv-0117", "weight": 0.7, "why": "a wider band collects more of the envelope"}
+{"type": "supports", "from": "slls-adv-0119", "to": "slls-adv-0116", "weight": 0.5, "why": "the band edge is not the main cause"}
+{"type": "supports", "from": "slls-adv-0116", "to": "slls-adv-0112", "weight": 0.5, "why": "the defect of the estimate is present in every law of the gate"}
+{"type": "remedy_for", "from": "slls-adv-0123", "to": "slls-adv-0116", "weight": 1.0, "why": "the interface cells keep psi/d = 0.998 at N = 100 where the centred control falls to 0.33"}
+{"type": "remedy_for", "from": "slls-adv-0123", "to": "slls-adv-0122", "weight": 0.8, "why": "the weighted mean removes the switch between neighbours"}
+{"type": "supports", "from": "slls-adv-0120", "to": "slls-adv-0123", "weight": 0.4, "why": "one-sided is stable; second order needs the neighbour fits"}
+{"type": "depends_on", "from": "slls-adv-0124", "to": "slls-adv-0116", "weight": 1.0, "why": "the default keeps the failed estimate for bit identity with old runs"}
+{"type": "contradicts", "from": "slls-adv-0127", "to": "slls-adv-0126", "weight": 1.0, "why": "no growth at exp(mu t) in OpenFOAM and in the numpy copy"}
+{"type": "supersedes", "from": "slls-adv-0117", "to": "slls-adv-0126", "weight": 0.8, "why": "the mode is the envelope that arrives from larger distance; a band cuts it off"}
+{"type": "contradicts", "from": "slls-adv-0129", "to": "slls-adv-0128", "weight": 1.0, "why": "the strain weight is zero and the rate has no velocity argument"}
+{"type": "supports", "from": "slls-adv-0127", "to": "slls-adv-0130", "weight": 0.7, "why": "the retraction leaves the coupled rates without an explanation"}
+{"type": "supports", "from": "slls-adv-0113", "to": "slls-adv-0130", "weight": 0.7, "why": "the rates come from these runs"}
+{"type": "supports", "from": "slls-adv-0131", "to": "slls-adv-0132", "weight": 0.8, "why": "the gate metric missed the damage"}
+{"type": "contradicts", "from": "slls-adv-0133", "to": "slls-adv-0112", "weight": 0.4, "why": "the shift is one order of h and cannot give errors of order 0.02 to 0.06"}
+{"type": "decided_by", "from": "slls-adv-0125", "to": "slls-adv-0112", "weight": 0.8, "why": "every source candidate failed the 2D gate"}
+{"type": "supports", "from": "slls-adv-0135", "to": "slls-adv-0134", "weight": 1.0, "why": "both parts fail alone on the same arm"}
+{"type": "supports", "from": "slls-adv-0136", "to": "slls-adv-0134", "weight": 0.8, "why": "the band is not the cause of the 2D loss"}
+{"type": "supports", "from": "slls-adv-0134", "to": "slls-adv-0112", "weight": 0.7, "why": "the failure stays after the repair of the estimate"}
+{"type": "supports", "from": "slls-adv-0137", "to": "slls-adv-0134", "weight": 0.5, "why": "the band breaks the strain term in 1D"}
+{"type": "tested_by", "from": "slls-adv-0137", "to": "slls-adv-0136", "weight": 0.7, "why": "the whole domain repairs 1D but not 2D"}
+{"type": "supports", "from": "slls-adv-0138", "to": "slls-adv-0133", "weight": 0.8, "why": "no source at the zero crossing, and the loss stays"}
+{"type": "supports", "from": "slls-adv-0138", "to": "slls-adv-0134", "weight": 0.5, "why": "the direct shift is excluded as the cause"}
+{"type": "supports", "from": "slls-adv-0139", "to": "slls-adv-0141", "weight": 0.5, "why": "exclusion of the other causes"}
+{"type": "supports", "from": "slls-adv-0140", "to": "slls-adv-0141", "weight": 0.7, "why": "the error has the cell scale of the normal of psi"}
+{"type": "supports", "from": "slls-adv-0141", "to": "slls-adv-0135", "weight": 1.0, "why": "the fixed direction restores the shape of the strain arm"}
+{"type": "supports", "from": "slls-adv-0142", "to": "slls-adv-0141", "weight": 0.4, "why": "it derives how the normal of psi feeds errors back"}
+{"type": "same_mechanism", "from": "slls-adv-0117", "to": "slls-adv-0142", "weight": 0.4, "why": "centred differences reverse the sawtooth, across and along the level sets"}
+{"type": "supports", "from": "slls-adv-0141", "to": "slls-ext-0083", "weight": 0.6, "why": "a strain rate from the zero set does not read the cell-scale normal of psi"}
+{"type": "supports", "from": "slls-adv-0123", "to": "slls-adv-0143", "weight": 0.7, "why": "the repaired estimate opened the kinematic gate"}
+{"type": "tested_by", "from": "slls-adv-0143", "to": "slls-adv-0134", "weight": 1.0, "why": "the kinematic gate failed on the same day"}
+{"type": "decided_by", "from": "slls-adv-0144", "to": "slls-adv-0134", "weight": 0.8, "why": "the kinematic arms fail, so a coupled run gives no information"}
+{"type": "depends_on", "from": "slls-cpl-0066", "to": "slls-adv-0144", "weight": 1.0, "why": "the coupled run waits for a kinematic pass"}
+{"type": "tested_by", "from": "slls-adv-0130", "to": "slls-cpl-0066", "weight": 0.7, "why": "the run gives the scaling with the source rate"}
+{"type": "supports", "from": "slls-ver-0075", "to": "slls-adv-0137", "weight": 0.4, "why": "a closed form showed this failure for the strain term"}
+{"type": "contradicts", "from": "slls-ver-0012", "to": "common-ver-0015", "weight": 0.6, "why": "the shape error at T of a reversed flow does not measure the transport"}
+{"type": "supports", "from": "slls-ext-0085", "to": "slls-ext-0084", "weight": 1, "why": "the 1D arm measures the derived band mean"}
+{"type": "confounded_by", "from": "slls-ext-0084", "to": "slls-ver-0012", "weight": 0.7, "why": "read at T of a reversed flow"}
+{"type": "confounded_by", "from": "slls-ext-0086", "to": "slls-ver-0012", "weight": 0.7, "why": "read at T of a reversed flow"}
+{"type": "supports", "from": "slls-ext-0086", "to": "slls-ext-0084", "weight": 0.5, "why": "an extension without a shell loses the same order"}
+{"type": "supports", "from": "slls-ext-0086", "to": "slls-ext-0015", "weight": 0.5, "why": "the later closest-point trace also loses accuracy at T of a reversed 2D flow"}
+{"type": "supports", "from": "slls-ext-0087", "to": "slls-ext-0086", "weight": 0.3, "why": "a second defect of the same runs"}
+{"type": "same_mechanism", "from": "slls-ext-0087", "to": "slls-ext-0016", "weight": 0.3, "why": "a foot-point search that depends on the rank count"}
+{"type": "confounded_by", "from": "slls-ext-0086", "to": "eulerian-ls-ver-0001", "weight": 0.7, "why": "the audit lists the confounders of this run"}
+{"type": "confounded_by", "from": "slls-ext-0084", "to": "eulerian-ls-ver-0001", "weight": 0.5, "why": "the audit lists the confounders of this run"}
+{"type": "depends_on", "from": "slls-st-0052", "to": "common-st-0012", "weight": 0.4, "why": "Without the volume constraint a residual stays."}
+{"type": "supports", "from": "slls-st-0059", "to": "common-st-0014", "weight": 0.4, "why": "The midpoint form has the same eigenvalues and gives no gain in stability."}
+{"type": "same_mechanism", "from": "slls-cpl-0018", "to": "common-st-0015", "weight": 0.4, "why": "The model set, not the step, decides the stability at the capillary limit."}
+{"type": "remedy_for", "from": "slls-st-0017", "to": "common-st-0016", "weight": 0.7, "why": "One common fit for curvature and interface velocity removes the exponential growth."}
+{"type": "decided_by", "from": "slls-cpl-0042", "to": "common-cpl-0001", "weight": 1.0, "why": "The setting carries the decision."}
+{"type": "decided_by", "from": "slls-cpl-0052", "to": "common-cpl-0001", "weight": 1.0, "why": "The setting carries the decision."}
+{"type": "decided_by", "from": "slls-cpl-0050", "to": "common-cpl-0004", "weight": 1.0, "why": "The setting carries the decision."}
+{"type": "decided_by", "from": "slls-cpl-0049", "to": "common-cpl-0006", "weight": 1.0, "why": "The setting carries the decision."}
+{"type": "same_mechanism", "from": "slls-ver-0072", "to": "common-cpl-0014", "weight": 0.3, "why": "In 3D the outlet triggers the fast phase as well."}
+{"type": "supports", "from": "slls-amr-0038", "to": "eulerian-ls-src-0030", "weight": 0.4, "why": "scheduled events failed there, so the expectation is low"}
+{"type": "confounded_by", "from": "slls-adv-0112", "to": "slls-ext-0084", "weight": 0.5, "why": "the linear laws ran together with this extension, which fails alone"}
+{"type": "confounded_by", "from": "slls-adv-0113", "to": "slls-ext-0084", "weight": 0.3, "why": "the extension alone keeps the stationary droplet, so the source is needed for the failure"}
+{"type": "contradicts", "from": "slls-st-0009", "to": "common-cpl-0019", "weight": 0.5, "why": "With the one method the curvature error does not drive the velocity at rest, and the solver tolerance sets it."}
+{"type": "remedy_for", "from": "slls-amr-0012", "to": "common-of-0018", "weight": 0.7, "why": "The renderer now refuses or raises the value, with a check script."}
+{"type": "supersedes", "from": "slls-cpl-0053", "to": "common-visc-0001", "weight": 1.0, "why": "One face viscosity for every case, 2026-12-15."}
+{"type": "supports", "from": "slls-cpl-0004", "to": "common-visc-0009", "weight": 0.5, "why": "The face coefficient of the pressure equation sets a large part of this dissipation."}
+{"type": "supports", "from": "slls-curv-0050", "to": "vof-curv-0001", "weight": 1.0, "why": "The measured curvature band next to the boundary."}
+{"type": "confounded_by", "from": "slls-wall-0030", "to": "common-ver-0045", "weight": 1.0, "why": "The two runs of this claim (steps 1151 and 1301) used the void mesh."}
