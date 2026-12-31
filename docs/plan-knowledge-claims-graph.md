@@ -187,3 +187,7 @@ need the supervisor at each step.
 11. **Claims from slides, articles and chats are weaker.** Review round 03: 18 % with a wrong detail, against 10.6 % for claims
    from STATUS, METHOD and the logs; of 8 claims with only a chat as evidence, 6 were not correct. When the mining ended,
    54 claims had only a chat as evidence. Do not base a decision on one of them before a check.
+
+## State on 2026-12-31
+
+Done: WP 0, 1, 2, 6 (target of a factor 10 missed: 2.1 to 3.6), WP 7 (the short guide is in place). In part: WP 3 (settings are claims, `METHOD.md` is not generated), WP 5 (numbers of SLLS only). Not started: WP 4, 8, 9, 10.
