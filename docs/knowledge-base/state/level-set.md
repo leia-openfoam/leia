@@ -25,7 +25,7 @@ What each line is for, what is settled, what failed, what is open, and how the l
 - Failed: 85%* A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. (slls-ext-0011)
 - Failed: 80%* A narrow band with a quadratic continuation outside diverges in the shear and deformation flows with the present transport. (slls-ext-0067)
 - Open: No measure is known against the generation of wrong-sign liquid in the plain transport itself. (slls-adv-0072)
-- Open: Where does the plain transport generate the liquid of the deformation flow: between two layers, beside one, at the rim, or far away? (slls-adv-0239)
+- Open: Why does the adapted mesh give the translating droplet a larger velocity error than the uniform mesh, and more so on finer meshes? (slls-amr-0047)
 
 ## Eulerian level set (`kb.py state eulerian-ls`)
 

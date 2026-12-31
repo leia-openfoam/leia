@@ -51,8 +51,6 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 ## Open
 
 - No measure is known against the generation of wrong-sign liquid in the plain transport itself. (slls-adv-0072)
-- Where does the plain transport generate the liquid of the deformation flow: between two layers, beside one, at the rim, or far away? (slls-adv-0239)
-- Whether the one method drops the ddtCorr correction (backward 0) is open: the 3D cases pass, the 2D method gate fails by a small margin. (slls-cpl-0024)
 - Why does the adapted mesh give the translating droplet a larger velocity error than the uniform mesh, and more so on finer meshes? (slls-amr-0047)
 - The curvature of the one method is not verified on polyhedral meshes: the cubicLattice classes need cubic cells. (slls-curv-0068)
 - What is the update of a wall cell with advected boundary values on a general unstructured mesh? The tensor set exists on cubic cells only. (slls-wall-0006)
@@ -67,4 +65,4 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 
 ## Parts
 
-- [[state/slls-advection|advection]] (258), [[state/slls-phase-indicator|phase-indicator]] (19), [[state/slls-walls|walls]] (68), [[state/slls-amr|amr]] (120), [[state/slls-extension|extension]] (101), [[state/slls-curvature|curvature]] (140), [[state/slls-surface-tension|surface-tension]] (78), [[state/slls-coupling|coupling]] (111), [[state/slls-verification|verification]] (111), [[state/slls-cost|cost]] (51), [[state/slls-process|process]] (24): `kb.py state slls/<part>`
+- [[state/slls-advection|advection]] (260), [[state/slls-phase-indicator|phase-indicator]] (20), [[state/slls-walls|walls]] (68), [[state/slls-amr|amr]] (120), [[state/slls-extension|extension]] (101), [[state/slls-curvature|curvature]] (140), [[state/slls-surface-tension|surface-tension]] (78), [[state/slls-coupling|coupling]] (111), [[state/slls-verification|verification]] (111), [[state/slls-cost|cost]] (51), [[state/slls-process|process]] (24): `kb.py state slls/<part>`

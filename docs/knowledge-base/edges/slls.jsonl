@@ -1262,7 +1262,7 @@
 {"type": "supports", "from": "slls-wall-0065", "to": "slls-adv-0152", "weight": 0.4, "why": "same lattice, wall cell in place of the interior cell"}
 {"type": "depends_on", "from": "slls-adv-0231", "to": "slls-adv-0033", "weight": 0.4, "why": "the clip fails at the extrema; the wider bound is designed for them"}
 {"type": "depends_on", "from": "slls-amr-0112", "to": "slls-adv-0099", "weight": 0.4, "why": "the trace reads this reconstructed velocity"}
-{"type": "decided_by", "from": "slls-adv-0233", "to": "slls-amr-0113", "weight": 0.4, "why": "The symbol favours the interpolant at a transition, but no solver run exists"}
+{"type": "decided_by", "from": "slls-adv-0233", "to": "slls-amr-0113", "weight": 0.4, "why": "The symbol favours the interpolant at a transition; on 2026-11-23 no solver run existed (the first ran on 2026-12-29)"}
 {"type": "decided_by", "from": "slls-adv-0233", "to": "slls-adv-0232", "weight": 0.7, "why": "On cells that are not cubes the least-squares fit amplifies less"}
 {"type": "depends_on", "from": "slls-adv-0234", "to": "slls-amr-0113", "weight": 0.5, "why": "The symbol is the reason to try the scheme"}
 {"type": "supports", "from": "slls-adv-0232", "to": "slls-adv-0080", "weight": 0.5, "why": "The interpolant fails on irregular data, here with displaced vertices"}
@@ -1433,3 +1433,11 @@
 {"type": "confounded_by", "from": "slls-ext-0098", "to": "slls-ext-0070", "weight": 0.5, "why": "The leak through the fit at the band edge carries outside values inward also without compression; no run separates the two."}
 {"type": "tested_by", "from": "slls-cpl-0099", "to": "common-st-0001", "weight": 0.3, "why": "The sharp force alone, with a smooth density, ran in 2D and did not keep the droplet at rest stable longer."}
 {"type": "limits", "from": "slls-ext-0069", "to": "slls-ext-0071", "weight": 0.8, "why": "the maximum principle holds outside the band, but the band loses the exact flows and exchanges generated liquid for lost liquid"}
+{"type": "supersedes", "from": "slls-cpl-0037", "to": "slls-cpl-0024", "weight": 1.0, "why": "The supervisor kept the flux correction in the one method (STATUS 11.49 item 146, 2026-12-29)."}
+{"type": "limits", "from": "slls-curv-0004", "to": "slls-curv-0101", "weight": 0.5, "why": "For a smooth angular variation the first-order error is at most 0.8 % of the restoring curvature, so the correction gains little there."}
+{"type": "limits", "from": "slls-adv-0055", "to": "slls-adv-0233", "weight": 0.8, "why": "The interpolating quadratic was built and run in the solver on 2026-12-29; it is no longer only a roadmap item."}
+{"type": "limits", "from": "slls-ver-0027", "to": "slls-ver-0104", "weight": 0.8, "why": "Since 2026-12-28 the reference rate is 5.24 1/s from two viscous fluids, not Lamb's 5.0 1/s without air."}
+{"type": "supersedes", "from": "slls-adv-0259", "to": "slls-adv-0239", "weight": 1.0, "why": "The test that the question asked for ran on the same day."}
+{"type": "supersedes", "from": "slls-adv-0260", "to": "slls-adv-0234", "weight": 1.0, "why": "The solver ran the interpolant on 2026-12-29 and 2026-12-31 in the kinematic flows; only the coupled cases are open."}
+{"type": "tested_by", "from": "slls-adv-0055", "to": "slls-adv-0260", "weight": 0.7, "why": "The rejection of 2026-12-29 rested on the volume error; the coupled runs decide whether it stands."}
+{"type": "supports", "from": "slls-ind-0020", "to": "slls-ind-0003", "weight": 0.5, "why": "The second half of the older claim, with its own scope."}

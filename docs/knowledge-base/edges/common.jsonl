@@ -291,3 +291,4 @@
 {"type": "contradicts", "from": "common-visc-0009", "to": "slls-cpl-0053", "weight": 0.3, "why": "The one 3D comparison (N = 80, oscillating droplet) gives alg_lin less dissipation in the interface cells and a smaller period error at nearly the same damping."}
 {"type": "confounded_by", "from": "common-st-0026", "to": "slls-adv-0014", "weight": 0.7, "why": "The measured power comes from runs with the cell-velocity trace, which makes the droplet at rest grow."}
 {"type": "contradicts", "from": "common-st-0052", "to": "common-st-0014", "weight": 0.7, "why": "the neutral coupling holds for Euler with one outer iteration only"}
+{"type": "confounded_by", "from": "common-visc-0013", "to": "common-visc-0005", "weight": 0.9, "why": "The numbers 36 % and 0.64 come from the arm with the frozen face viscosity."}
