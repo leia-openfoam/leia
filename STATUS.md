@@ -18052,6 +18052,21 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PREDICTION: the mean L2 error velocity of the translating droplet changes by less than 10 %, its volume and shape errors by less than a factor 1.5. Oscillating droplet: decay rate within 2 %. Bubble: rise velocity within 0.2 %, volume error at most 0.25 %.
    - FALSIFIED as a transport for the coupled method: the mean L2 error velocity of the translating droplet grows by more than 25 % on one mesh, or the velocity grows in time where the control does not.
 
+223. **RESULTS: the tensor interpolant at N = 128 PASSES, the translating droplet does not change, and a capped initial psi has a real price** (MEASURED 2026-12-31).
+   - N = 128 (items 220, 221; FE host, 8 ranks, COMPLETED; errors over V0, signed volume error in brackets):
+
+     | flow | method T/2 | tensor T/2 | method T | tensor T |
+     |---|---|---|---|---|
+     | deformation | 0.318 (+0.195) | 0.193 (+0.132) | 0.0581 (-0.019) | 0.0823 (-0.027) |
+     | shear | 0.0373 (+0.017) | 0.0204 (+0.014) | 7.9e-4 (-2e-4) | 8.4e-4 (-3e-4) |
+     | turning frame | 0.936 (+0.445) | 0.582 (+0.323) | 1.384 (+0.375) | 1.034 (+0.226) |
+
+     Turning frame at T: 0.747 of the method (limit 0.9), as registered (1.00 to 1.10). All predictions of item 221 hold. The orders at T there are 0.50 and 0.45 for the tensor form and 0.38 and 0.50 for the method: a smaller constant, not a better order. Cells at T/2 of the deformation flow: 5054 generated and 2093 lost (method 8238, 2808); at T 918 and 1695 (method 632, 1162). Over the three meshes the generated cells fall by 34, 45 and 39 %.
+   - TRANSLATING DROPLET, coupled, adapted, N_f = 60, 8 ranks (item 222): the mean L2 error velocity in five windows from 5 to 50 ms is 0.996 to 1.009 of the control, the largest velocity 0.999 to 1.009, shape and curvature errors equal in four digits, volume error 6.6e-7 for 6.2e-7. PASS on this mesh. N_f = 80, the oscillating droplet and the bubble are queued.
+   - A CAPPED INITIAL psi IN A RIGID TRANSLATION (numpy, `docs/sl-amr/thin-gap/cap_translation.py`; quadratic up to R/2, then at most R; the sphere moves by 0.4). Root mean square displacement of the interface over R at N = 32, 64, 128: least squares 7.6e-2, 8.6e-3, 3.9e-3; tensor 3.4e-2, 5.9e-3, 1.4e-3. The quadratic has 2e-15. FALSIFIED as a small price: the limit was 5e-3 at N = 64. The order between 64 and 128 is 1.1 (least squares) and 2.1 (tensor). The error of the shell where psi stops being a quadratic reaches the interface. A coupled droplet would lose the exact transport on which its velocity error rests.
+   - CONSEQUENCE: the tensor interpolant is the candidate for the transport. The cap in this form is not; it stays a diagnostic. A smoother or more distant cap has not been tested.
+   - THE CAUSE, from the independent work of Astra (branch `astra/thin-sheet-liquid`, `ASTRA-REPORT.md`): the initial gas values and the initial liquid values were transported separately. The gas part is negative and the larger one in 92, 86 and 75 % of the generated cells (N = 32, 64, 128). The interpolation has negative weights, so large positive gas values alone give a negative sum. This explains why bounds do not help (the wrong value lies inside the range of the stencil) and why the cap does.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
