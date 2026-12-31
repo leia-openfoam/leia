@@ -66,7 +66,7 @@ for study in sorted(glob.glob(D + "/nb*/")):
             float(e["E_GEOM_ALPHA"])/V0, float(e["E_VOL_ALPHA_SIGNED"])/V0, steps, wall, np, cost, st.group(1) if st else "?", rebuild(log)))
 if len(sys.argv) > 2:
     for study in sorted(glob.glob(D + "/nbGate*/")):
-        name = os.path.basename(study.rstrip("/")); other = "fp" + name[6:-2] + ("Control" if name.endswith("C0") else "Foot")
+        name = os.path.basename(study.rstrip("/")); other = "fp" + (name[6:-2] + "Control" if name.endswith("C0") else name[6:-1] + "Foot")
         for c in sorted(glob.glob(study + "*_0*/")):
             p = json.load(open(c + "case_params.json"))["tokens"]
             for o in sorted(glob.glob(sys.argv[2] + "/" + other + "/*_0*/")):

@@ -1,10 +1,10 @@
-# WRITTEN BY workflow/scripts/make_narrow_band_configs.py from fpShearFoot.yaml. Arm G, pad 2, N = 128.
+# WRITTEN BY workflow/scripts/make_narrow_band_configs.py from fpShearFoot.yaml. Arm G, pad 2, N = 128, 16 ranks.
 # Prediction and what falsifies it: STATUS.md 11.54 (written before the run).
 study_name: nbShearBirthP2N128
 case: 3Dshear
 mesh: hex
 mode: parallel
-np: 8
+np: 16
 solver: leiaSemiLagrangeLevelSetFoam
 theme: sl-amr
 solve_runtime: 600

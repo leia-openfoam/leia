@@ -77,7 +77,7 @@ for t in TESTS:
         if pad == 2:
             write(f"nb{t}BirthP2Np4", re.sub(r"^np: .*$", "np: 4", s, flags=re.M), f"fp{t}Foot", "Arm G, pad 2, N = 32 on 4 ranks.", ncells="['32']", fields=False)
             if t != "Rotation":
-                write(f"nb{t}BirthP2N128", s, f"fp{t}Foot", "Arm G, pad 2, N = 128.", ncells="['128']", fields=False)
+                write(f"nb{t}BirthP2N128", re.sub(r"^np: .*$", "np: 16", s, flags=re.M), f"fp{t}Foot", "Arm G, pad 2, N = 128, 16 ranks.", ncells="['128']", fields=False)
     # Arm G with the smallest band that the rule allows (STATUS 11.54 item 9): 2 layers, from the Courant number below 1.
     if t in ("Shear", "Deformation"):
         s = setv(setv(setv(f, "SL_FAR_FIELD", "interfaceBandRebuild"), "SL_FAR_FIELD_BAND_LAYERS", 2), "SL_FAR_FIELD_OUTSIDE", "birthGuard")
