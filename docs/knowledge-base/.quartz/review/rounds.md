@@ -16,6 +16,7 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
 | 05, checked before | 40 / 40, `slls` | 2.5 % (1 claim) | 0 % | 0 % | 0 % | 1 | | |
 | 06 | 240 / 194, all methods | 6.3 % | 2.1 % | 3.8 % | 0.8 % | 6 | 9.5 of 10, no output that misled | 2.09 million, 8 |
 | 06, checked before | 40 / 40, all methods | 5.0 % (2 claims) | 0 % | 2.5 % | 0 % | 1 | | |
+| 07 | 307 / 307, all methods, every claim that was left | 9.4 % | 1.3 % | 0.7 % | 0.3 % | 20 | not run | 3.9 million characters read, 8 |
 
 ## Round 01 (2026-12-31)
 
@@ -103,3 +104,15 @@ its words are wider than the arm that ran. The machine checks find wrong numbers
 
 **What follows.** Check the 307 claims that are left in one or two more rounds; do not wait for 3 % on unchecked samples. Trust `*` more than `?`, and read the evidence of either before a decision
 depends on it. A session that finishes a test should search the claims for it (`kb.py find <class or topic>`) and correct their `overturn` and `confounders` in the same commit: this removes the main cause.
+
+## Round 07 (2026-12-31): the rest of the claims
+
+- Full coverage of the 307 claims that no round had checked, not a sample: 271 correct, 29 with a wrong detail, 0 without support, 4 overstated, 2 understated, 1 with two facts. After it every claim that existed before the round has been compared
+  with its evidence once. Three claims are new from this round (`slls-adv-0259`, `slls-adv-0260`, `slls-ind-0020`) and not checked by a second agent.
+- The lead compared 28 of the 36 claims that were not correct with the quoted evidence again. All 28 were confirmed in substance; one was narrowed (`common-visc-0014`: the reviewer's extrapolated value stays marked as derived, and the question stays open).
+- **Causes:** a question, a confounder or an overturning test that a later run had already answered (11 claims, again the most frequent; `slls-adv-0239` was answered on the day it was written); the instant T/2 or T missing beside a number;
+  a summary sentence of the source that its own table contradicts (`common-cpl-0007`); an effect given to one of two changes that ran together (`eulerian-ls-ext-0050`).
+- **Good groups:** rules (1 of 64 not correct), the parts `cluster`, `openfoam` and `process`, `amr`, `cost`. **Weak groups:** viscosity of `common` (3 of 7), source terms of the Eulerian line (7 of 33), open questions (12 of 41).
+- A mixed number outside the sample was found on the way, in a claim that round 06 had checked (`eulerian-ls-ext-0013`: gradient of the run with T = 2 beside the volume of the run with T = 8).
+- **What the check cannot see:** results that stand only on other branches (`origin/davof-*`). Reviewers found them with `git log`, not with the tool.
+- **Next:** no round for coverage is needed. Start one when `kb.py check` counts more than 100 unchecked claims again, or after a merge of the DAVOF branches.

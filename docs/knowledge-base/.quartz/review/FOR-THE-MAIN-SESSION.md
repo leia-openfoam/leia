@@ -27,3 +27,18 @@ The review does not change these files. Each line names the claim and the place.
    runs after it; the plan (`docs/plan-curvature-stabilization.md` section 16.1) voids the older ones. Claim `common-st-0015`.
 
 Done by the main session on 2026-12-31: items 1 to 6, 8, 10, 11 and 13. For item 13 the voiding source is `docs/plan-shannon-parasitic-currents.md`, section "Post-fix results, and what they retract", and not section 16.1 of the other plan. Left as they are: items 7, 9 and 12.
+
+New from round 07 (2026-12-31), open:
+
+14. **`METHOD.md` 8.1 row `MASS_FLUX` (line 455), `STATUS.md` line 240, the note `decisions/mass-flux-rholent` and the header of `config/rhoLENTStationary2D.yaml`**: "volume and shape equal to three digits".
+   The table in that header gives, for rhoLENT against geometricFaceDensity at N = 32, 64, 128: volume error -3.3, +9.6, +0.2 %, shape error +1.6, -36, +0.3 %. Only N = 128 agrees to about 0.3 %. The verdict
+   "neutral to better" stands. Claim `common-cpl-0007`.
+15. **`STATUS.md` 11.49 item 136, paragraph THE PEAKS**: the hypothesis names the upwind cell or the refined region as the cause of the velocity peaks at each cell crossing. The committed table
+   `docs/sl-amr/sl-amr-article/data/tables-v2/one_configuration_max_velocity.csv` has the same peaks on the uniform mesh: strongest period after 10 ms 1.50 ms (N = 80) and 2.00 ms (N = 60) on the uniform and on the adapted mesh,
+   mean largest velocity 8.9e-6 and 1.04e-5 m/s on both. So refinement is not the cause, for upwind. A reviewer found it and the lead repeated the spectrum. Claim `slls-cpl-0111`.
+16. **`docs/semi-lagrangian-level-set/sl-level-set-article/semiLagrangianLevelSet.tex` line 819, tab:viscous**: the row "mu_f interpolated" (7.013e-3) ran with a face viscosity frozen at the start value (between commits 4267d7b7 and 39e59b3a). A fit
+   of the later ladder gives about 1.0e-2 at N = 128, that is 0.93 times the framework form and not 0.64; this value is derived, not measured. The row needs a new run or a remark. Claims `common-visc-0014`, `common-visc-0013`, `common-visc-0005`.
+17. **`STATUS.md` 11.29 item 1**: "read at T/2 the extensions win in every data set found (bench N = 512: band gradient error 0.87 against 1.67)". This is the run with T = 2. In the run with T = 8 the gradient error at T/2 is equal
+   (8.57 against 8.50), and at T/2 the volume error is about 3 times larger with closestPoint in both runs. Claim `eulerian-ls-ext-0013`.
+18. **More DAVOF results that stand on `origin/davof-*` only** (extends item 12): the jet in cross flow (commits 2cf0ed70, 5770d664), the 3D dam break against plicRDF (ebc5601d: 0.745 of the execution time), the rules for interface cells
+   (e1d11045, bb14d0c5). Neither `STATUS.md` nor the logs of this branch hold them, so `kb.py find` does not either; the claims now name the commits. Claims `davof-cpl-0001`, `davof-rec-0012`, `davof-adv-0031`.
