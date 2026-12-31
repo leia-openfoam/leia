@@ -9,12 +9,12 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
 | 01 | 200 / 200, `slls` | 9.0 % | 9.5 % | 1.5 % | 2.5 % | 13 | 9.5 of 10, two defects that mislead | 1.47 million, 6 |
 | 02 | 240 / 85, `slls` | 9.2 % (random part 7.1 %) | 12.9 % (random part 7.1 %) | 2.5 % | 1.7 % | 8 | 9.5 of 10, no answer wrong; one output that could mislead (the locator) | 1.78 million, 7 |
 | 03 | 240 / 240, `slls` | 13.3 % | 5.8 % | 2.1 % | 1.3 % | 12 | 9.5 of 10, no output that misled | 1.82 million, 7 |
-| 04 | 240 / 240, `slls` | 3.8 % (8.8 % before the chats could be read) | 3.8 % | 2.1 % | 0.8 % | 9 | 9.5 of 10, no output that misled | 2.35 million, 9 |
+| 04 | 240 / 240, `slls` | 3.8 % (8.8 % before the chats could be read) | 3.8 % | 2.1 % | 0.8 % | 10 | 9.5 of 10, no output that misled | 2.35 million, 9 |
 | 04, checked before | 40 / 40, `slls` | 7.5 % (3 claims) | 0 % | 0 % | 0 % | 0 | | |
 | 04, list of `verify` | 46 | 8.7 % (4 claims; 24 pointers corrected) | 2.2 % | 0 % | 0 % | 0 | | |
-| 05 | 240 / 240, the other methods | 10.0 % | 3.3 % | 2.9 % | 0.4 % | 11 | 9 of 10, no output that misled | 2.30 million, 8 |
-| 05, checked before | 40 / 40, `slls` | 2.5 % (1 claim) | 0 % | 0 % | 0 % | 2 | | |
-| 06 | 240 / 173, all methods | 6.3 % | 2.1 % | 3.8 % | 0.8 % | 6 | 9.5 of 10, no output that misled | 2.09 million, 8 |
+| 05 | 240 / 240, the other methods | 10.0 % | 3.3 % | 2.5 % | 0.4 % | 13 | 9 of 10, no output that misled | 2.30 million, 8 |
+| 05, checked before | 40 / 40, `slls` | 2.5 % (1 claim) | 0 % | 0 % | 0 % | 1 | | |
+| 06 | 240 / 194, all methods | 6.3 % | 2.1 % | 3.8 % | 0.8 % | 6 | 9.5 of 10, no output that misled | 2.09 million, 8 |
 | 06, checked before | 40 / 40, all methods | 5.0 % (2 claims) | 0 % | 2.5 % | 0 % | 1 | | |
 
 ## Round 01 (2026-12-31)
@@ -88,7 +88,7 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
 
 # Result after six rounds: not converged
 
-The stop rule of the review (six rounds) applies. 1440 claims were checked for the first time or in a targeted group, 120 of them again, and 46 from the list of `verify`; 307 of 1726 claims are not checked yet.
+The stop rule of the review (six rounds) applies. The rounds made 1566 checks on 1418 different claims: 1400 in the samples, 120 on claims that an earlier round had checked, 46 from the list of `verify`; 307 of 1726 claims are not checked yet.
 
 | criterion | limit | rounds 05, 06 | reached |
 |---|---|---|---|
