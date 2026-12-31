@@ -18042,6 +18042,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - THE PRICE: at T of the reversed deformation flow the lost liquid grows (619 for 380 cells).
    - PRE-REGISTERED, N = 128 (`tiDeformationN128`, `tiShearN128`, `tiTurnedN128`, 8 ranks; controls 0.318 and 0.0581, 0.0373 and 7.9e-4, and 0.934 and 1.380 at T/2 and T): deformation at T/2 0.19 to 0.20, shear at T/2 0.020 to 0.021, turning frame at T 1.00 to 1.10. FALSIFIED as a general gain: the turning frame at T above 0.9 of its control (1.24).
 
+222. **The tensor interpolant in the coupled solver: PRE-REGISTERED** (2026-12-31, before the runs; studies `tiTransAmrN60R8` with the control `tcTransAmrN60R8` on 8 ranks, `tiTransAmrN80`, `tiOsc10AmrN80`, `tiBubbleAN64` on 16 ranks with the controls `p2*`; tree `leia-kz15`; one token differs).
+   - DECIDED (supervisor, 2026-12-31): "0.2% is nothing for volume loss on a rising bubble". The larger volume loss of the bubble (item 156: -0.21 against -0.10 % at N = 64) is no reason to reject the interpolant.
+   - KNOWN from 2026-12-29 (older configuration, `docs/sl-amr/deformation-diagnosis/report.md`): the droplet at rest does not change (4.8e-12 m/s at 0.1 s), the decay rate of the oscillating droplet is 8.21 against 8.19 1/s (N = 60) and 7.35 against 7.40 1/s (N = 80). The translating droplet has never run. The method gate in 2D cannot test the class: a 2D case has no 27-point stencil and keeps the least-squares fit.
+   - PREDICTION: the mean L2 error velocity of the translating droplet changes by less than 10 %, its volume and shape errors by less than a factor 1.5. Oscillating droplet: decay rate within 2 %. Bubble: rise velocity within 0.2 %, volume error at most 0.25 %.
+   - FALSIFIED as a transport for the coupled method: the mean L2 error velocity of the translating droplet grows by more than 25 % on one mesh, or the velocity grows in time where the control does not.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
