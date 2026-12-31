@@ -182,3 +182,32 @@ MEASURED. Mixed gave 17.2034 and 0.627183, with 430/156 and
 2/12. Advance mixed to the solver. Among these passing arms it
 lost the fewest centers in deformation at 64³. At 32³ it still
 lost 451 of 459 on return. No general accuracy claim follows.
+
+## 6. OpenFOAM verification
+
+Before the solver runs. Use OpenFOAM v2606 with the existing
+SL_RECONSTRUCTION token. Plain selects cubicLatticeWallTensorKeptInflow.
+Mixed selects residualUpwind with the same tensor wall treatment and
+the compact cell stencil, including remote cells. Defer to the base
+evaluation where the fit order is below two. No changes to the selector,
+the old models, the wall states, the input profile or the default.
+Use only Snakemake reconstruction targets so no article files change.
+
+First run plain 32³ translation on 8 ranks with the original binary.
+Expect the translation error to remain at round-off (about 1.5 × 10⁻¹¹).
+After rebuilding, repeat this case. Reject any unequal CSV metric at
+fixed rank count except elapsed times. Compare the rebuilt plain 32³
+deformation with the original tlDeformation under the same test.
+For the candidate run translation at 32³ on 4 ranks, serial and 8 ranks.
+Require matching step counts and agreement to round-off. Check 64³
+translation against plain (about 3.2 × 10⁻¹¹). Predictions refer to
+the initial-volume-normalized shape error unless indicated. Check
+the actual translation metric against the original before interpreting it.
+
+MEASURED. Plain translation on 8 ranks before the build completed
+215 steps. The T value 1.5089411 × 10⁻¹¹ is E_GEOM_ALPHA_REL.
+The drop center reaches x = 2.1 outside the domain. The denominator
+at T is the remaining reference volume, not the initial volume.
+Use the final CSV relative shape error for translation, as in the
+handover, and the original normalization for the two reversed flows.
+Original library stamp ends in 38241def-dirty.
