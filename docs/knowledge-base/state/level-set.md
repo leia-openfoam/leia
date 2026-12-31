@@ -57,10 +57,10 @@ What each line is for, what is settled, what failed, what is open, and how the l
 - common-st-0014 -supports-> slls-st-0058 (1): The endStep form is already neutral.
 - common-st-0018 -depends_on-> slls-adv-0014 (1): The projected-flux trace already removes the growth in this study.
 - common-ver-0039 -decided_by-> slls-st-0027 (1): The exact curvature isolates the assembly from the estimator.
+- eulerian-ls-ext-0064 -supports-> common-of-0008 (1): A raw flux on a coupled patch is a case of this rule.
 - eulerian-ls-proc-0004 -supports-> common-proc-0018 (1): the rule became repository-wide
+- eulerian-ls-ver-0010 -depends_on-> slls-ver-0035 (1): The velocity gradient was wrong at processor boundaries.
+- eulerian-ls-ver-0012 -supports-> common-ver-0015 (1): The reversal cancels the gradient error at T.
 - slls-cpl-0042 -decided_by-> common-cpl-0001 (1): The setting carries the decision.
 - slls-cpl-0049 -decided_by-> common-cpl-0006 (1): The setting carries the decision.
-- slls-cpl-0050 -decided_by-> common-cpl-0004 (1): The setting carries the decision.
-- slls-cpl-0052 -decided_by-> common-cpl-0001 (1): The setting carries the decision.
-- slls-cpl-0053 -supersedes-> common-visc-0001 (1): One face viscosity for every case, 2026-12-15.
-- 64 more in `edges/`
+- 95 more in `edges/`
