@@ -482,6 +482,9 @@ SL_FAR_FIELD_BAND_LAYERS 6;
 // quadratic of the nearest band cell) | signGuard (the transported psi, except where it has the other sign than its owner)
 // | kept (the first form, failed; STATUS 11.54 item 4).
 SL_FAR_FIELD_OUTSIDE rebuilt;
+// levelSet.semiLagrangian.farFieldHarmonicSolver, read ONLY by farField interfaceBandHarmonic (2026-12-31, STATUS 11.57): the linear
+// solver of the harmonic continuation, PCG (DIC) or GAMG (DIC smoother). Inert for every other far field.
+SL_FAR_FIELD_HARMONIC_SOLVER PCG;
                         // applied at the time indices that are multiples of it.
 SL_MESH_TRANSFER none;  // levelSet.semiLagrangian.meshTransfer: none | quadraticFit (psi on
                         // new child cells and merged cells from the quadratic fit, exact

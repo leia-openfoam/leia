@@ -353,6 +353,7 @@ levelSet
         farFieldInterval    @!SL_FAR_FIELD_INTERVAL!@;
         farFieldBandLayers  @!SL_FAR_FIELD_BAND_LAYERS!@;   // read ONLY by farField interfaceBandRebuild (2026-12-31, STATUS 11.54)
         farFieldOutside     @!SL_FAR_FIELD_OUTSIDE!@;   // interfaceBandRebuild only: rebuilt | signGuard | kept
+        farFieldHarmonicSolver @!SL_FAR_FIELD_HARMONIC_SOLVER!@;   // read ONLY by farField interfaceBandHarmonic: PCG | GAMG (2026-12-31, STATUS 11.57)
 
         // Reconstruction stencil: point = cell-point-cell (default; required on
         // hex), face = cell-face-cell (polyhedra only -- compact, ~3-4x smaller).

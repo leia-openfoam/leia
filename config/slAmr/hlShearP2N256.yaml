@@ -1,0 +1,56 @@
+# WRITTEN BY workflow/scripts/make_harmonic_far_field_configs.py from fpShearControl.yaml. Lichtenberg: arm P2, N = 256, 48 ranks.
+# Prediction and what falsifies it: STATUS.md 11.57 (written before the run).
+study_name: hlShearP2N256
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 48
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: "-alphaName alpha"
+axes_override:
+  SL_FAR_FIELD_BAND_LAYERS: ['8']
+  SL_FAR_FIELD: ['interfaceBandHarmonic']
+  VELOCITY_EXTENSION: ['none']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
+  VE_TRACE_INNER: ['none']
+  VE_TRACE_INNER2: ['none']
+  VE_TRACE_BAND_LAYERS: ['6']
+  VE_TRACE_OUTSIDE: ['inner']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_LOST: ['follow']
+  VE_TRACE_GROUP: ['machine']
+  VE_TRACE_BEND: ['0.1']
+  VE_TRACE_SAMPLER: ['cellPoint']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorKeptInflow']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_TRACE_VELOCITY: ['projectedFlux']
+  FLUX_PROJECTION: ['none']
+  CFL: ['0.3']
+  DYNAMIC_MESH: ['staticMesh']
+  SL_MESH_TRANSFER: ['none']
+  BC: ['characteristicProfile']
+  N_CELLS: ['256']
+  END_TIME: ['3.0']
+  PROFILE: ['quadraticSphere']
+  END_REFERENCE: ['characteristic']
+  SL_RESCALE_EVENTS: ['0']
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
