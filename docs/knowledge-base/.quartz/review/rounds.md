@@ -8,6 +8,7 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
 |---|---|---|---|---|---|---|---|---|
 | 01 | 200 / 200, `slls` | 9.0 % | 9.5 % | 1.5 % | 2.5 % | 13 | 9.5 of 10, two defects that mislead | 1.47 million, 6 |
 | 02 | 240 / 85, `slls` | 9.2 % (random part 7.1 %) | 12.9 % (random part 7.1 %) | 2.5 % | 1.7 % | 8 | 9.5 of 10, no answer wrong; one output that could mislead (the locator) | 1.78 million, 7 |
+| 03 | 240 / 240, `slls` | 13.3 % | 5.8 % | 2.1 % | 1.3 % | 12 | 9.5 of 10, no output that misled | 1.82 million, 7 |
 
 ## Round 01 (2026-12-31)
 
@@ -34,3 +35,17 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
 - **Tool changed:** `src` takes words and keeps the tables; `find` counts the words of a token name and prints a weak match first; `why` prints the limits first and names claims of the
   same class without an edge; `brief` follows the edges and lists the remedies that exist.
 - **Next round:** the claims that no round checked, from every method.
+
+## Round 03 (2026-12-31)
+
+- A random sample of the `slls` claims that no round checked. 89 of the 240 came from slides, articles and chats (added on the same day): 18 % wrong,
+  10 % overstated. The 151 from STATUS, METHOD and the logs: 10.6 % wrong, 3.3 % overstated. The overstated share falls; the wrong share does not.
+- **Weak groups:** evidence that is only a chat (6 of 8 not correct), claims of July 2026 (5 of 11), ratings of 80 % and more (15 of 30).
+- **Causes:** (1) the scope of a setting: "kinematic and coupled solver" for a token that one solver reads, or a config that does not set the token
+  (18 claims, all corrected); (2) a number of another arm or another column; (3) an overturning test that already ran; (4) a result of an earlier setup in the present tense.
+- **A finding outside the graph:** the polyhedral run with `householderQR` never selected QR (`slls-adv-0237`); `slls-adv-0016` is retracted. The order 1.070 of the
+  "linear fit" belongs to `quadraticTaylor` (`slls-adv-0182`). See `FOR-THE-MAIN-SESSION.md`.
+- **Checks added:** `check_kb.py` compares the token of a setting with the case templates and with the config that the scope names; the label of a LaTeX section must exist;
+  `kb.py verify` lists the claims whose number does not stand in the cited evidence (53 of 1535), and `kb.py add` prints the same for a draft.
+- **Tool changed:** `src` prints the section, the slide, the lines or the header that a file pointer names; one line for an unknown command.
+- **Next round:** 240 more `slls` claims, one reviewer on 40 claims that an earlier round checked (what a check leaves behind), one on the list of `verify`.

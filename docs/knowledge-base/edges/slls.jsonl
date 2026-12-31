@@ -10,8 +10,6 @@
 {"type": "supports", "from": "slls-adv-0010", "to": "slls-adv-0009", "weight": 0.5, "why": "the second linear member fails too"}
 {"type": "decided_by", "from": "slls-adv-0013", "to": "slls-adv-0014", "weight": 1.0, "why": "the full-horizon matrix"}
 {"type": "supports", "from": "slls-adv-0015", "to": "slls-adv-0014", "weight": 1.0, "why": "split of the gain between the operator and the flux"}
-{"type": "decided_by", "from": "slls-adv-0018", "to": "slls-adv-0016", "weight": 1.0, "why": "no gain from QR"}
-{"type": "supports", "from": "slls-adv-0017", "to": "slls-adv-0016", "weight": 1.0, "why": "nothing to repair by better arithmetic"}
 {"type": "supports", "from": "slls-adv-0019", "to": "slls-adv-0012", "weight": 0.4, "why": "a first-order foot would bound the order in unsteady flows"}
 {"type": "supports", "from": "slls-amr-0002", "to": "slls-amr-0001", "weight": 0.4, "why": "the symbol predicts growth at the transition; the solver run is destroyed there"}
 {"type": "supports", "from": "slls-amr-0003", "to": "slls-amr-0002", "weight": 0.7, "why": "the solver agrees in sense: stable with ghost cells, destroyed without them"}
@@ -611,7 +609,6 @@
 {"type": "same_mechanism", "from": "slls-curv-0020", "to": "slls-curv-0027", "weight": 0.5, "why": "another fit of the same transported level set does not remove its curvature error"}
 {"type": "depends_on", "from": "slls-curv-0068", "to": "slls-curv-0057", "weight": 0.8, "why": "the selected Hessian class needs cubic cells"}
 {"type": "depends_on", "from": "slls-st-0053", "to": "slls-st-0051", "weight": 0.4, "why": "the exact balance of a constant curvature is measured on orthogonal meshes only"}
-{"type": "decided_by", "from": "slls-adv-0097", "to": "slls-adv-0016", "weight": 1.0, "why": "QR did not cure the divergence."}
 {"type": "decided_by", "from": "slls-adv-0099", "to": "slls-adv-0014", "weight": 1.0, "why": "The two trace velocities were compared at N = 128."}
 {"type": "decided_by", "from": "slls-adv-0100", "to": "slls-adv-0042", "weight": 1.0, "why": "The decision on polyhedral meshes."}
 {"type": "decided_by", "from": "slls-adv-0101", "to": "slls-adv-0031", "weight": 1.0, "why": "The clip gate decided."}
@@ -1282,3 +1279,17 @@
 {"type": "remedy_for", "from": "slls-adv-0235", "to": "slls-amr-0037", "weight": 0.2, "why": "An event restores the reference mean and so clears its own trigger; not run"}
 {"type": "depends_on", "from": "slls-adv-0236", "to": "slls-wall-0016", "weight": 0.7, "why": "With the wall treatment the rotation error is second order in the time step"}
 {"type": "decided_by", "from": "slls-wall-0004", "to": "slls-wall-0068", "weight": 1, "why": "The wall treatment was chosen after this requirement"}
+{"type": "contradicts", "from": "slls-adv-0178", "to": "slls-adv-0017", "weight": 0.5, "why": "Without the pivot tolerance the boundary cells of the same kind of mesh have condition numbers up to 1e12; 'well conditioned' holds only after their demotion."}
+{"type": "supersedes", "from": "slls-amr-0091", "to": "slls-amr-0073", "weight": 0.9, "why": "The row of a child mean carries the second moment of the children, so the fit is exact for a quadratic without the corrected ghost value."}
+{"type": "supports", "from": "slls-wall-0013", "to": "slls-wall-0011", "weight": 0.7, "why": "Completes the rule: an inflow point without a datum keeps its old value."}
+{"type": "contradicts", "from": "slls-st-0029", "to": "slls-st-0019", "weight": 0.7, "why": "In the final setup without the fit the rate is 2.63 and 3.90 1/s against 5.24, so it does not agree with the exact value."}
+{"type": "contradicts", "from": "slls-st-0041", "to": "slls-curv-0029", "weight": 0.5, "why": "With the exact curvature, which restores nothing, the resting droplet does not grow to 60 ms when the velocity extension is on."}
+{"type": "contradicts", "from": "slls-ext-0045", "to": "slls-curv-0062", "weight": 0.5, "why": "The extension and the interface-point Hessian together still grow at rest, about 180 1/s; the common fit (slls-st-0017) is needed too."}
+{"type": "contradicts", "from": "slls-ext-0045", "to": "slls-cpl-0017", "weight": 0.7, "why": "The same setup at the step of Basilisk grows at rest with about 180 1/s over 60 ms; the common fit removes it."}
+{"type": "tested_by", "from": "slls-cost-0035", "to": "slls-cost-0012", "weight": 1.0, "why": "The warm start with its limit was built, holds the accuracy limits and stays an option, not a default."}
+{"type": "contradicts", "from": "slls-st-0036", "to": "slls-st-0006", "weight": 0.8, "why": "The corrected budget between zero crossings replaces the sizes in nJ; the order of the methods holds."}
+{"type": "depends_on", "from": "slls-curv-0093", "to": "slls-curv-0108", "weight": 0.4, "why": "A full quartic fit was already worse than the quadratic fit on the field of a run; the mixed-degree fit must beat it on the same field."}
+{"type": "contradicts", "from": "slls-cpl-0081", "to": "slls-st-0061", "weight": 0.7, "why": "at rest a drift of |grad psi| raises the growth of the mode but does not start it"}
+{"type": "contradicts", "from": "slls-adv-0237", "to": "slls-adv-0016", "weight": 1, "why": "the comparison that the verdict rests on compares the normal equations with themselves"}
+{"type": "supports", "from": "slls-adv-0182", "to": "slls-adv-0009", "weight": 0.7, "why": "the rows with order 1.070 are not of the linear fit"}
+{"type": "supports", "from": "slls-curv-0140", "to": "slls-curv-0084", "weight": 0.4, "why": "the only run with relaxation in time"}

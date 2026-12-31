@@ -29,7 +29,7 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 - The plain transport generates liquid at a sheet that the mesh does not resolve. (slls-adv-0044 90%*)
 - The one configuration converges on the reversed 3D shear flow with an order near 2.7 in shape and 3 in volume at T. (slls-adv-0083)
 - The one method holds the water droplet at rest without growth to 0.2 s, about seven orders of magnitude below Basilisk. (slls-st-0014)
-- The one method passes bubble case A on three meshes. The volume error is 0.1 % and the rise speed error falls with first order. (slls-ver-0041)
+- The one method passes bubble case A at N = 48 and 64, not at N = 32. The rise error has first order. (slls-ver-0041)
 - The one method damps the oscillating droplet too fast. The excess over the exact rate falls with about first order in h. (slls-ver-0047)
 - A boundary that the flow enters needs a prescribed psi: `PSI_BOUNDARY rigidMotionProfile` for a moving droplet, `characteristicProfile` for a prescribed flow. (slls-wall-0012)
 - Velocity extension, interface-point Hessian and mean-density face coefficient together remove the over-damping; no part does it alone. [3.57 against 26.6 1/s over six peaks at 10 %, N = 80] (slls-st-0028)
@@ -65,8 +65,8 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 - 2026-12-31 The velocity extension stays in the code and in the coupled method; the kinematic tests of the pre-print do not use it. (slls-ext-0037)
 - 2026-12-31 The pre-print shows one configuration for every case and only the best results, not the variants that were discarded. (slls-proc-0016)
 - 2026-12-28 The droplet at rest passes only if its velocity does not grow from 100 to 200 ms and stays at or below Basilisk. (slls-ver-0005)
-- 70 more: `kb.py find --type decision --method slls`
+- 69 more: `kb.py find --type decision --method slls`
 
 ## Parts
 
-- [[state/slls-advection|advection]] (236), [[state/slls-phase-indicator|phase-indicator]] (15), [[state/slls-walls|walls]] (68), [[state/slls-amr|amr]] (115), [[state/slls-extension|extension]] (96), [[state/slls-curvature|curvature]] (138), [[state/slls-surface-tension|surface-tension]] (74), [[state/slls-coupling|coupling]] (94), [[state/slls-verification|verification]] (101), [[state/slls-cost|cost]] (47), [[state/slls-process|process]] (22): `kb.py state slls/<part>`
+- [[state/slls-advection|advection]] (238), [[state/slls-phase-indicator|phase-indicator]] (15), [[state/slls-walls|walls]] (68), [[state/slls-amr|amr]] (116), [[state/slls-extension|extension]] (96), [[state/slls-curvature|curvature]] (140), [[state/slls-surface-tension|surface-tension]] (74), [[state/slls-coupling|coupling]] (94), [[state/slls-verification|verification]] (102), [[state/slls-cost|cost]] (47), [[state/slls-process|process]] (22): `kb.py state slls/<part>`

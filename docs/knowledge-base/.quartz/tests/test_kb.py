@@ -170,6 +170,13 @@ class Toy(unittest.TestCase):
             self.assertIn("y 12", t, ev)
             self.assertNotIn("x", t, ev)
 
+    def test_verify(self):
+        self.write("../../STATUS.md", "## 1. Head\n### 1.2 Section\n\n1. one 0.1234\n2. two 5.6 %\n")
+        self.add(neg("a", "A route.", number="0.123 and 5.6 % at N = 64"), neg("b", "Another path.", number="0.77 of it"))
+        out = self.run_cmd(kb.cmd_verify)[1]
+        self.assertIn("toy-adv-0002? not in the evidence: 0.77", out)
+        self.assertNotIn("toy-adv-0001", out)
+
     def test_num(self):
         self.write("numbers/toy.csv", ",".join(kb.NUM_COLS) + "\nshape error at T,1.5e-3,V0,shear,N 64,plain,2026-01-02,STATUS 1.2\n"
                    "shape error at T,1.5e-4,V0,shear,N 128,plain,2026-01-02,STATUS 1.2\n")

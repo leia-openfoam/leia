@@ -16,6 +16,7 @@ CLAIM GRAPH (start here; each answer has a hard limit of lines)
   kb.py num <words>                   measured numbers by quantity, case, N, configuration
   kb.py brief <topic> [--budget 3000] a brief for a sub-agent (budget in tokens)
   kb.py review [-n 30] [--counts]     ratings that the supervisor has not reviewed
+  kb.py verify [<id> ...] [--unchecked]   claims whose number does not stand in the cited evidence
   kb.py stale                         claims older than the last change of a file that they name
   kb.py methods                       the methods, their parts, and the counts of claims
   Every one of these takes --method <method>. The mark after a type or a confidence: "?" nobody checked
@@ -43,6 +44,7 @@ import difflib
 import fcntl
 import glob
 import json
+import math
 import os
 import random
 import re
@@ -535,7 +537,7 @@ def file_passage(ev, repo):
     ls = open(p, encoding="utf-8", errors="replace").read().split("\n")
     a, b = 0, len(ls)
     lab = re.search(r"\b((?:sec|subsec|ssec|tab|fig|eq|app)[:.][\w:.-]+)", rest)
-    sec = re.search(r"(?:\bsections?|\u00a7)\s*([A-Z]?\d*(?:\.\d+)*[a-z]?)", rest)
+    sec = re.search(r"(?:\bsections?|\u00a7)\s*([A-Z]?\d+(?:\.\d+)*[a-z]?)\b", rest)
     sli = re.search(r"slide\s+['\"\u201c]?(.+?)['\"\u201d]?$", rest)
     lin = re.search(r"\b(?:lines?|L)\s*(\d+)(?:\s*-\s*L?(\d+))?", rest)
     if lab and p.endswith(".tex"):
@@ -619,6 +621,71 @@ def excerpt(text, c, limit, more=()):
         out.append(cut(parts[i][0], 300 if i == 0 else 600))
         last = i
     return "\n".join(out), True
+
+
+NUMBER = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?:e[+-]?\d+)?(?![\w.]*\d)")
+
+
+def evidence_text(c, repo, cache_={}):
+    """All text that the pointers of a claim name; None if a pointer names something that cannot be read here."""
+    out = []
+    for ev in c["evidence"]:
+        k = (repo, ev, c["id"] if ev.split()[0] in LOGS else "")
+        if k not in cache_:
+            w = ev.split()
+            if w[0] in LOGS:
+                t = "\n".join(l for l in open(vpath(w[0] + ".md"), encoding="utf-8") if c["id"] in l)
+            elif w[0] in ("commit", "session"):
+                t = None
+            elif w[0] in ("note", "skill"):
+                f = vpath(w[-1] + ".md") if w[0] == "note" else os.path.expanduser(os.path.join("~/skills/claude", w[-1]))
+                t = open(f, encoding="utf-8").read() if os.path.isfile(f) else None
+            else:
+                got = passages(ev, repo) or file_passage(ev, repo)
+                t = "\n".join(g[3] for g in got) if got else None
+                p = os.path.join(repo, w[0])
+                if t is not None and p.endswith((".yaml", ".yml", ".csv")):
+                    t = open(p, encoding="utf-8", errors="replace").read()
+            cache_[k] = t
+        out.append(cache_[k])
+    return None if None in out else "\n".join(out)
+
+
+def missing_numbers(c, repo):
+    """The numbers of a claim that its cited evidence does not contain (as printed, or rounded to the same digits)."""
+    text = evidence_text(c, repo)
+    if text is None or not c.get("number"):
+        return []
+    text = re.sub(r"(\d)[ ,](\d{3})\b", r"\1\2", text.replace("\u2212", "-").replace("\\,", "").replace("$", ""))
+    text = re.sub(r"\s*(?:\\times|\\cdot|x)\s*10\^\{?(-?\d+)\}?", r"e\1", text)
+    have = [abs(float(x)) for x in set(NUMBER.findall(text))]
+    out = []
+    for x in dict.fromkeys(NUMBER.findall(re.sub(r"(\d)[ ,](\d{3})\b", r"\1\2", str(c["number"])))):
+        v, digits = abs(float(x)), len(re.sub(r"e.*|\D", "", x).lstrip("0"))
+        if digits < 2 or re.search(rf"N(?:_f)?\s*=[^;:]*\b{re.escape(x)}\b", str(c["number"])):
+            continue
+        tol = 0.6 * 10.0 ** (math.floor(math.log10(v)) - digits + 1) if v else 0
+        if not any(abs(v * k - h) <= tol * k for h in have for k in (1, 0.01, 100)):
+            out.append(x)
+    return out
+
+
+def cmd_verify(args):
+    """Claims whose number does not stand in the cited evidence: a wrong pointer, a wrong number, or a derived value."""
+    opt, words = options(args, {"--method": str, "--part": T_PART, "--unchecked": bool, "-n": int})
+    m, repo, hits, k = methods_arg(opt.get("--method")), repo_root(), [], 0
+    for c in load_graph()[0]:
+        if words and c["id"] not in words or m and c["method"] not in m or opt.get("--part") not in (None, c["part"]) \
+                or opt.get("--unchecked") and c.get("checked"):
+            continue
+        k += 1
+        miss = missing_numbers(c, repo)
+        if miss:
+            hits.append((c, miss))
+    for c, miss in hits[:opt.get("-n", 40)]:
+        print(cut(f"{c['id']}{mark(c)} not in the evidence: {', '.join(miss)} | number: {c['number']} | {'; '.join(c['evidence'])}", 330))
+    print(f"-- {len(hits)} of {k} claim(s) have a number that the cited evidence does not contain")
+    return 0
 
 
 def cmd_src(args):
@@ -1101,7 +1168,7 @@ class Evidence:
                 wanted = []
                 for a, b in re.findall(r"(\d+)(?:\s*-\s*(\d+))?", i.group(1)):
                     wanted += [int(a), int(b or a)]
-                bad = [w for w in wanted if w not in secs[key]]
+                bad = [] if re.match(r"\s+[A-Z]\b", m.group(3)) else [w for w in wanted if w not in secs[key]]
                 if bad:
                     return f"{m.group(1)} {key} has no item {bad[0]}"
                 if not re.match(r"\s+[A-Z]\d*\b", m.group(3)) and self.lettered(key, wanted[0], ev):
@@ -1494,6 +1561,10 @@ def cmd_add(args):
         for v, c in old:
             if len(w & v) > 0.7 * len(w | v):
                 print(f"line {i} ({key}): near duplicate of {c['id']}: {c['text']}")
+    for i, key, d in new:
+        miss = missing_numbers(d, repo_root())
+        if miss:
+            print(f"line {i} ({key}): the cited evidence does not contain {', '.join(miss)}; check the number and the pointer")
     if opt.get("--dry"):
         print(f"-- valid: {len(new)} claim(s), {len(newe)} edge(s); nothing is written (--dry)")
         return 0
@@ -1774,7 +1845,7 @@ def cmd_since(args):
 
 COMMANDS = {
     "src": cmd_src, "sample": cmd_sample, "state": cmd_state, "route": cmd_route, "find": cmd_find, "why": cmd_why, "num": cmd_num,
-    "brief": cmd_brief, "review": cmd_review, "stale": cmd_stale, "methods": cmd_methods,
+    "brief": cmd_brief, "review": cmd_review, "stale": cmd_stale, "verify": cmd_verify, "methods": cmd_methods,
     "add": cmd_add, "rate": cmd_rate, "unconverted": cmd_unconverted, "renumber": cmd_renumber, "build": cmd_build, "check": cmd_check,
     "search": cmd_search, "show": cmd_show, "open": cmd_open, "since": cmd_since,
     "negative": lambda a: cmd_log("negative-log", a), "decisions": lambda a: cmd_log("decision-log", a),
