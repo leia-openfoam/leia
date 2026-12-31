@@ -662,3 +662,76 @@ separates the two evaluations on common input. It does not assign
 a fraction of the full error to the last step. Effective Δs and
 the sheet thickness in cells both vary with N. No spatial order
 can be inferred from this one-step comparison.
+
+## 15. Fine mesh and regression results
+
+MEASURED at 139bad5f with the corrected mesh axis from dbc04f84.
+The two 64-rank polyhedral runs used 347073 cells. The plain solver
+diverged after 165 steps. Mixed completed 1989 steps with T shape
+error 30.9668002172, signed volume error +30.2034403016 and zero
+bound error. All six patches are present, including in the velocity
+field after reconstruction. Use only the corrected sweep of Section 9.
+
+The corrected polyhedral shear runs give the following relative errors
+at T. The plain arm diverges before T on all three meshes.
+
+| Requested maximum size | Cells | Ranks | Plain divergence step | Mixed steps | Mixed shape | Mixed signed volume |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.08 | 8947 | 8 | 191 | 512 | 43.397 | +41.467 |
+| 0.04 | 49911 | 8 | 177 | 967 | 33.542 | +31.545 |
+| 0.02 | 347073 | 64 | 165 | 1989 | 30.967 | +30.203 |
+
+Using h = (1 / cell count)^(1/3) in the unit box, the successive
+orders are 0.45 and 0.12 for shape, 0.48 and 0.07 for signed volume.
+The final α values are bounded. The finest mesh still contains about
+31 times the reference liquid volume.
+
+The corresponding 2D translation orders are 4.07 and 6.41 for shape
+and 4.77 and 6.10 for signed volume. The two arms have identical
+non-timing metrics in that regression.
+
+MEASURED. The plain repeats on 96 ranks with core binding finished
+2053, 1362 and 720 steps in deformation, shear and translation.
+The mixed runs on 96 ranks matched those step counts. The final
+relative translation error in both solver CSVs was 1.6106413 × 10⁻¹¹.
+At 128³ the plain shear shape errors were 0.0373345 and 0.000787568.
+The final shape error in deformation rose from 0.0581263 to 0.447860,
+with signed errors −0.0189935 and −0.435885. The two plain and
+mixed deformation read-outs are still tracing the T/2 references.
+
+MEASURED. At 128³ the mixed arm at t = 1.501541 gave 3847 generated
+and 9671 lost centers out of 29584 exact liquid centers. The excess
+was 0.11256 V₀ and the deficit 0.25795 V₀. The signed error changed
+sign between N = 64 and N = 128. The shape errors decreased with
+orders 0.45 and 0.79 at T/2, 0.50 and 0.65 at T. The generated count
+times h³ decreased with orders 1.07 and 1.67, the lost count times
+h³ with orders 0.49 and 0.54. At T, 216 centers were generated and
+12934 lost. The recovered volume was 0.56412 V₀. Both 128 translation
+runs had zero sign errors. The 128³ mixed shear arm gave 860/313
+at T/2 and 2/28 at T with shape orders 1.87 and 1.97 at T/2,
+3.55 and 2.84 at T. For the full set of orders see ASTRA-TABLES.md.
+
+MEASURED. The last paired read-out completed. At 128³ the plain
+case gave 8238 generated and 2808 lost centers at T/2. The prototype
+difference of ten generated centers is 0.12%, within the registered
+5%. At T the solver gave 632 and 1162. At T/2 plain had 0.25659 V₀
+in excess and 0.06160 V₀ missing. Mixed more than halved the excess
+but more than quadrupled the deficit. The shape error increased from
+0.31819 to 0.37050. All V/V₀ − D checks passed. The normalization
+uses the largest reference volume inferred from the CSV as in the
+original read-out. At 128³ it differs from using the exact T row
+alone by less than two parts per million in deformation.
+
+All eight- and 96-rank paired uniform cases differed in their rendered
+tokens only by SL_RECONSTRUCTION. The library version is 139bad5f
+in both arms. The same token comparison held for the corrected
+polyhedra and the circle. The cluster ledger closed with 201.992
+allocated CPU hours including the build, failed and cancelled jobs
+and read-outs. There are no pending jobs in this study.
+
+Decision. The five uniform checks in Section 5 of the handover pass
+with the four- and eight-rank comparisons at N = 32 and 64. The
+counterexamples at 64³ and 128³ exclude a guarantee against new
+liquid. The return losses and the polyhedral results rule out adopting
+this reconstruction as the method. Keep the default. The paired
+measurements and their limits are in ASTRA-TABLES.md and ASTRA-REPORT.md.

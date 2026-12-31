@@ -19,7 +19,11 @@ def load(paths):
                 arm = {"cubicLatticeWallTensorKeptInflow": "plain",
                        "residualUpwind": "mixed"}[row["model"]]
                 n, ranks = int(row["N"]), int(row["ranks"])
-                when = "T/2" if float(row["time"]) < 1.6 else "T"
+                horizon = 1.6 if flow == "translation" else 3.
+                when = "T" if float(row["time"]) == horizon else "T/2"
+                if when == "T/2":
+                    assert flow != "translation"
+                    assert abs(float(row["time"]) - horizon/2) <= 1/math.sqrt(n)
                 key = flow, when, arm, n, ranks
                 assert key not in rows, key
                 rows[key] = {k: float(v) for k, v in row.items()
@@ -32,6 +36,7 @@ def load(paths):
 
 def check(rows):
     for (flow, when, arm, n, ranks), a in rows.items():
+        assert all(map(math.isfinite, a.values()))
         b = rows[flow, when, "plain", n, 8 if n < 128 else 96]
         for field in ("steps", "time", "exact"):
             assert a[field] == b[field], (field, a, b)
@@ -47,6 +52,10 @@ def check(rows):
             for field in ("shape", "volume"):
                 tol = 1e-13 if flow == "translation" else 1e-10
                 assert abs(a[field] - c[field]) < tol, (field, a, c)
+    for n, ranks in ((32, 8), (64, 8), (128, 96)):
+        for arm in ("plain", "mixed"):
+            t = rows["translation", "T", arm, n, ranks]
+            assert t["shape"] < 1e-10 and t["generated"] == t["lost"] == 0
     for n in (32, 64):
         t = rows["translation", "T", "mixed", n, 8]
         assert abs(t["shape"] - {32: 1.509e-11, 64: 3.204e-11}[n]) < 1e-13
