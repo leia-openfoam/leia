@@ -128,3 +128,11 @@ for t_ in TESTS:
 for n, ranks in ((64, 16), (128, 32)):
     for order in (1, 2):
         write(f"hnWideL{order}P2N{n}", setnp(lin(w0, order, 2), ranks), "veWide", f"The turning frame in the wide box, arm L{order}, pad 2, N = {n}, {ranks} ranks.", ncells=f"['{n}']", fields=True)
+
+# N = 128 with GAMG (STATUS 11.57 item 9): PCG needs about 300 iterations for each step at N = 128 and the runs do not end in the day
+for t_ in ("Shear", "Deformation"):
+    c0 = setv(base(f"fp{t_}Control"), "VELOCITY_EXTENSION", "none")
+    for pad in (0, 2):
+        if t_ == "Deformation" and pad == 2: continue      # hfDeformationP2GamgN128 is written above; it keeps its fields below
+        write(f"hf{t_}P{pad}GamgN128", harm(c0, pad, "GAMG"), f"fp{t_}Control", f"Arm H, pad {pad}, GAMG, N = 128, 8 ranks.", ncells="['128']")
+write("hfDeformationP2GamgN128", harm(setv(base("fpDeformationControl"), "VELOCITY_EXTENSION", "none"), 2, "GAMG"), "fpDeformationControl", "Arm H, pad 2, GAMG, N = 128, 8 ranks.", ncells="['128']")
