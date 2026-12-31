@@ -22,7 +22,7 @@ Write the first claim with `kb.py add` (see `claims/README.md`).
 - The face fractions of the paraboloid loop take their order from the normal that the loop uses. (davof-adv-0019 80%*)
 - The plane-clipped DAVOF loop with the ring normal translated a sphere along x bounded, with the position and shape errors of plicRDF. (davof-adv-0003)
 - A quadric through one ring of recovered normals (`normalsOnly`) gives a converging curvature on a static ellipsoid; the order falls with refinement. (davof-curv-0001)
-- The recovered normal has the order of the face fractions as fractions: face crossings of order h^2 give only a first-order normal. (davof-rec-0003 90%?)
+- The recovered normal has the order of the face fractions as fractions: face crossings of order h^2 give only a first-order normal. (davof-rec-0003 90%*)
 - DAVOF transports the wetted fraction of every face area together with the volume fraction of every cell. (davof-adv-0001)
 
 ## What failed (the overturning tests: `kb.py route`)

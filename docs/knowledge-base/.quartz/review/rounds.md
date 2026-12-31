@@ -14,6 +14,8 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
 | 04, list of `verify` | 46 | 8.7 % (4 claims; 24 pointers corrected) | 2.2 % | 0 % | 0 % | 0 | | |
 | 05 | 240 / 240, the other methods | 10.0 % | 3.3 % | 2.9 % | 0.4 % | 11 | 9 of 10, no output that misled | 2.30 million, 8 |
 | 05, checked before | 40 / 40, `slls` | 2.5 % (1 claim) | 0 % | 0 % | 0 % | 2 | | |
+| 06 | 240 / 173, all methods | 6.3 % | 2.1 % | 3.8 % | 0.8 % | 6 | 9.5 of 10, no output that misled | 2.09 million, 8 |
+| 06, checked before | 40 / 40, all methods | 5.0 % (2 claims) | 0 % | 2.5 % | 0 % | 1 | | |
 
 ## Round 01 (2026-12-31)
 
@@ -77,3 +79,27 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
 - The writing rule of the repository changed during the round (Simplified Technical English was dropped); the review never counted style.
 - **Tool changed:** `brief` prints the rules of the topic; `src` prints less of chats and whole files; `review/chat_text.py` makes the private text files of the chats for `KB_CHATS`.
 - **Next round:** redistancing and surface tension as whole groups, and a random rest of every method.
+
+## Round 06 (2026-12-31)
+
+- Redistancing and surface tension as whole groups, and a random rest of every method. Surface tension: 4 of 28 `common` claims not correct, redistancing 1 of 8.
+- **Causes:** words wider than the test (one flow or one arm written as all); an overturning test that already ran (4 claims); a number that mixes two metrics or runs from before and after a repair.
+- **Tool changed:** the edge type `limits`; `find` and `route` name the query words that no claim contains and the hits in the other methods; a LaTeX section is read with its subsections.
+
+# Result after six rounds: not converged
+
+The stop rule of the review (six rounds) applies. 1440 claims were checked for the first time or in a targeted group, 120 of them again, and 46 from the list of `verify`; 307 of 1726 claims are not checked yet.
+
+| criterion | limit | rounds 05, 06 | reached |
+|---|---|---|---|
+| wrong or without support, new sample | 3 % | 10.0, 6.3 % | no |
+| overstated, new sample | 5 % | 3.3, 2.1 % | yes (also round 04: 3.8 %) |
+| cold test | 9 of 10, nothing misled | 9, 9.5 | yes (also rounds 03, 04) |
+| wrong, claims that were checked before | (no limit was set) | 2.5, 5.0 % (04: 7.5 %) | 6 of 120 = 5 % |
+
+**What does not converge, and why.** Each new sample holds claims that nobody has checked, so its error rate is that of the writers (4 to 13 %), and the review of other claims does not change it. A check
+lowers the rate to about 5 %, not to zero. The remaining errors are of one kind: a claim lists as open a test, a confounder or a question that a later part of the record has answered, or
+its words are wider than the arm that ran. The machine checks find wrong numbers, pointers, scopes of settings and edges; they do not find this kind. No defect of the schema was found.
+
+**What follows.** Check the 307 claims that are left in one or two more rounds; do not wait for 3 % on unchecked samples. Trust `*` more than `?`, and read the evidence of either before a decision
+depends on it. A session that finishes a test should search the claims for it (`kb.py find <class or topic>`) and correct their `overturn` and `confounders` in the same commit: this removes the main cause.

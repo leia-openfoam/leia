@@ -18,8 +18,10 @@ The review does not change these files. Each line names the claim and the place.
 7. LEFT AS IT IS. **`STATUS.md` 11.49 item 185 and the line of the retraction log**: "only where the sheet has 4 cells or more"; the table has one of four cases below 4 cells with 0.94 and 0.68. Claim `slls-adv-0067`.
 8. DONE. **`STATUS.md` 11.49 item 208, last line**: `ceil(1/maxCo)`; the run used `floor(1/CFL)` = 3. Claim `slls-amr-0087`.
 9. LEFT AS IT IS. **`STATUS.md`: the blocks O to U of section 11.47** stand after the heading 11.48. `kb.py src` finds them; a reader who searches section 11.47 does not.
-10. **The note `concepts/linear-semi-lagrangian`**: the `description` in the front matter, the verdict paragraph and the alias `nestedLSQ` still give the order 1.070 to the linear value fit;
+10. DONE (commit 4a0a4da8). **The note `concepts/linear-semi-lagrangian`**: the `description` in the front matter, the verdict paragraph and the alias `nestedLSQ` still give the order 1.070 to the linear value fit;
    only the row of the table was corrected (found by the cold test of round 05). Claims `slls-adv-0182`, `slls-adv-0009`.
-11. **`decision-log.md`, line of 2026-09-05 (`SL_FIT`)**: it still gives "householderQR blows up identically" as the reason, without a mark that the measurement is retracted. Claim `slls-adv-0018`.
+11. DONE (commit 4a0a4da8). **`decision-log.md`, line of 2026-09-05 (`SL_FIT`)**: it still gives "householderQR blows up identically" as the reason, without a mark that the measurement is retracted. Claim `slls-adv-0018`.
 12. **The DAVOF comparisons of 2026-12-06 and 2026-12-07** (3D shear and deformation on perturbed and polyhedral meshes) stand on the davof branches only, not on this branch, and no claim holds
    them. Claim `davof-ver-0009` (open) says what was found.
+13. **The note `concepts/capillary-time-step`**: the exponent dt^0.35 ("halving the growth exponent costs about seven times the steps") compares runs from before the filter fix f83a1ab with
+   runs after it; the plan (`docs/plan-curvature-stabilization.md` section 16.1) voids the older ones. Claim `common-st-0015`.

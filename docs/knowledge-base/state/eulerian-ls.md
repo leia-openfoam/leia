@@ -25,7 +25,7 @@ The Eulerian line transports psi with finite-volume fluxes. It controls |grad ps
 - projectionBlend is second order against the velocity at the Newton point in the layers that the curvature reads, for q from 0.3 to 1.25. (eulerian-ls-ext-0004)
 - The compact curvature div(grad psi/|grad psi|) reads psi in layers 0 to 2 for cells and 0 to 3 for faces. (eulerian-ls-curv-0001 95%?)
 - No verdict on velocity extension before 2026-11-12 compared with the exact extended velocity, and each advected one has a confounder. (eulerian-ls-ver-0001)
-- The strain source psi n.D.n (SDPLS, word R) makes the gradient of psi converge in kinematic Eulerian transport, but it costs shape and volume. (eulerian-ls-src-0001)
+- The strain source psi n.D.n (R) makes the gradient of psi converge in 2D vortex and 3D shear; in 3D deformation its error stays flat. (eulerian-ls-src-0001)
 - The Eulerian transport has 20 times the shape error of the semi-Lagrangian transport at T of the long reversed 2D vortex. (eulerian-ls-adv-0009)
 
 ## What failed (the overturning tests: `kb.py route`)

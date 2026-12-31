@@ -80,6 +80,7 @@ without a measured mechanism is 60 or below.
   never as an error. A value of another method stands with its own mesh and instant.
 - **A confounder or an overturning test that already ran** (the most frequent mistake of round 02). Read the RESULT block, the
   neighbour items and every later item with the same class name before you list it as open.
+  When you finish a test, search the claims for its class and topic and correct their `overturn`, `confounders` and open questions in the same commit.
 - **A summary sentence copied from the source.** Compare it with the table below it; the table wins.
 - **A setting without its scope.** Say for which cases it is valid, and name the other value that is in use.
 - **Two facts in one claim.** If one can become false alone, write two claims.

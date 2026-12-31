@@ -23,7 +23,7 @@ Write the first claim with `kb.py add` (see `claims/README.md`).
 
 ## What failed (the overturning tests: `kb.py route`)
 
-- 60%? interFlow with the height function does not stay stable at the capillary time step of Basilisk. (vof-cpl-0001)
+- 60%* interFlow with the height function does not stay stable at the capillary time step of Basilisk. (vof-cpl-0001)
 
 ## Last decisions
 
@@ -31,4 +31,4 @@ Write the first claim with `kb.py add` (see `claims/README.md`).
 
 ## Parts
 
-- [[state/vof-advection|advection]] (1), [[state/vof-reconstruction|reconstruction]] (5), [[state/vof-curvature|curvature]] (4), [[state/vof-coupling|coupling]] (6), [[state/vof-verification|verification]] (12), [[state/vof-process|process]] (1): `kb.py state vof/<part>`
+- [[state/vof-advection|advection]] (1), [[state/vof-reconstruction|reconstruction]] (5), [[state/vof-curvature|curvature]] (4), [[state/vof-coupling|coupling]] (6), [[state/vof-verification|verification]] (13), [[state/vof-process|process]] (1): `kb.py state vof/<part>`

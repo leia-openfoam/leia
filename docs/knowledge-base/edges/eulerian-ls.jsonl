@@ -342,3 +342,7 @@
 {"type": "contradicts", "from": "eulerian-ls-ext-0034", "to": "eulerian-ls-ext-0040", "weight": 0.7, "why": "under pure strain 3 layers give a q error of 2.5e-2 at T and 5 layers 2.4e-3 (N = 256): a fixed count of 3 is not enough"}
 {"type": "supports", "from": "eulerian-ls-red-0017", "to": "eulerian-ls-red-0001", "weight": 0.7, "why": "The trigger on the extremes leaves the same volume error near 6 with planeFootWave."}
 {"type": "remedy_for", "from": "eulerian-ls-src-0070", "to": "eulerian-ls-src-0004", "weight": 0.6, "why": "The same flux in one upwind operator converges (0.705, 1.411, 1.213); only the accuracy deficit against R remains."}
+{"type": "supersedes", "from": "eulerian-ls-adv-0005", "to": "eulerian-ls-ver-0008", "weight": 1.0, "why": "the difference falls 2e4 times with the psi tolerance: solver noise, not a defect at the processor boundaries"}
+{"type": "supports", "from": "eulerian-ls-src-0089", "to": "eulerian-ls-src-0088", "weight": 0.4, "why": "derived, not measured: a rate proportional to 1/dt costs one order, so this candidate is the weakest of the three"}
+{"type": "confounded_by", "from": "eulerian-ls-src-0003", "to": "eulerian-ls-cpl-0001", "weight": 0.4, "why": "The coupled droplet runs of the strain source used the solver with density and mass flux frozen at t = 0."}
+{"type": "confounded_by", "from": "eulerian-ls-ext-0062", "to": "eulerian-ls-ext-0032", "weight": 0.7, "why": "The measured rate falls from 28 to 6 per unit time with a wider band, so its distance to the linear theory depends on the band."}
