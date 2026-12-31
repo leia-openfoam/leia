@@ -1358,3 +1358,56 @@
 {"type": "depends_on", "from": "slls-amr-0118", "to": "slls-adv-0047", "weight": 0.7, "why": "the gate before it needed an order of 1.2 from resolution"}
 {"type": "depends_on", "from": "slls-ver-0109", "to": "slls-ver-0012", "weight": 0.4, "why": "the error at T of the reversed flow does not rank the schemes"}
 {"type": "supports", "from": "slls-ver-0110", "to": "slls-adv-0049", "weight": 0.4, "why": "the study that the decision asked for"}
+{"type": "decided_by", "from": "slls-adv-0097", "to": "slls-adv-0018", "weight": 1.0, "why": "the setting is this decision"}
+{"type": "supports", "from": "slls-adv-0237", "to": "slls-adv-0238", "weight": 1.0, "why": "the only polyhedral run of this comparison did not run QR"}
+{"type": "confounded_by", "from": "slls-adv-0175", "to": "slls-ind-0015", "weight": 0.5, "why": "same flow and N = 200: the corrected start fraction alone changed this error"}
+{"type": "same_mechanism", "from": "slls-adv-0196", "to": "slls-adv-0004", "weight": 0.3, "why": "noise through the fitted normals is the suspected cause here too"}
+{"type": "supports", "from": "slls-amr-0094", "to": "slls-amr-0017", "weight": 0.5, "why": "the layer count must count complete layers, not dilations"}
+{"type": "contradicts", "from": "slls-amr-0111", "to": "slls-amr-0039", "weight": 0.4, "why": "keeping the fine-scale information in a coarse cell saves no data"}
+{"type": "supports", "from": "slls-amr-0116", "to": "slls-amr-0019", "weight": 0.4, "why": "published schemes also constrain the hanging node"}
+{"type": "supports", "from": "slls-cost-0040", "to": "slls-cost-0010", "weight": 0.3, "why": "memory allocation is a small part of the cost"}
+{"type": "supports", "from": "slls-cost-0051", "to": "slls-cost-0038", "weight": 0.4, "why": "memory-limited field operations gain little from wider vectors"}
+{"type": "supports", "from": "slls-cost-0041", "to": "slls-cost-0019", "weight": 0.5, "why": "the same class also depends on the rank count"}
+{"type": "supports", "from": "slls-cost-0043", "to": "slls-adv-0011", "weight": 0.4, "why": "less memory is the reason for the uncached fit"}
+{"type": "depends_on", "from": "slls-cost-0044", "to": "slls-adv-0206", "weight": 0.7, "why": "same study: equal shape error at a higher cost"}
+{"type": "supports", "from": "slls-cost-0045", "to": "slls-cost-0007", "weight": 0.3, "why": "the pressure multigrid is the suspected cause here too"}
+{"type": "depends_on", "from": "slls-cpl-0071", "to": "slls-st-0023", "weight": 0.7, "why": "this is the linear analysis with the limited scope"}
+{"type": "supports", "from": "slls-cpl-0079", "to": "slls-cpl-0081", "weight": 0.4, "why": "neutral disturbances of psi do not start a growth alone"}
+{"type": "confounded_by", "from": "slls-st-0061", "to": "slls-cpl-0089", "weight": 0.2, "why": "the July runs started from the inexact initial pressure"}
+{"type": "same_mechanism", "from": "slls-curv-0103", "to": "slls-curv-0029", "weight": 0.4, "why": "in both cases the force does not see grid-scale deformations"}
+{"type": "depends_on", "from": "slls-ext-0062", "to": "slls-curv-0139", "weight": 0.7, "why": "the test removes these points of the second sheet"}
+{"type": "same_mechanism", "from": "slls-ext-0088", "to": "slls-ext-0099", "weight": 0.7, "why": "two markers from |grad psi| miss the same cells"}
+{"type": "supports", "from": "slls-ext-0090", "to": "slls-ext-0030", "weight": 0.5, "why": "both follow from the closest point that is not unique"}
+{"type": "supports", "from": "slls-ext-0091", "to": "slls-ext-0096", "weight": 0.4, "why": "the published PDE extension is expensive and not normal-constant"}
+{"type": "depends_on", "from": "slls-ver-0072", "to": "slls-ver-0077", "weight": 0.4, "why": "without cyclic patches the case needs an outlet"}
+{"type": "depends_on", "from": "slls-ver-0079", "to": "slls-amr-0079", "weight": 0.5, "why": "the adapted coupled runs that exist have small deformations"}
+{"type": "supports", "from": "slls-ver-0080", "to": "slls-ver-0012", "weight": 0.4, "why": "a reading at T/2 needs a stated reference volume"}
+{"type": "depends_on", "from": "slls-ver-0083", "to": "slls-ver-0012", "weight": 0.5, "why": "the rule asks for T/2, where published data are missing"}
+{"type": "same_mechanism", "from": "slls-ver-0087", "to": "slls-st-0025", "weight": 0.6, "why": "rounded digits of a written psi enter the curvature"}
+{"type": "supports", "from": "slls-ver-0088", "to": "slls-ver-0041", "weight": 0.7, "why": "the volume part of the same bubble runs"}
+{"type": "supports", "from": "slls-ver-0102", "to": "slls-curv-0006", "weight": 0.5, "why": "the fallback cells are a 2D defect"}
+{"type": "supports", "from": "slls-ver-0111", "to": "slls-adv-0083", "weight": 0.3, "why": "the kink of the velocity does not reach the sphere"}
+{"type": "depends_on", "from": "slls-wall-0058", "to": "slls-wall-0004", "weight": 0.5, "why": "the transport has the tensor interpolant, the curvature does not"}
+{"type": "supports", "from": "slls-st-0029", "to": "slls-ver-0047", "weight": 0.8, "why": "the common fit raises the rate above the exact value"}
+{"type": "supports", "from": "slls-curv-0076", "to": "slls-ver-0030", "weight": 0.5, "why": "exact on a static quadratic, unstable in the coupled droplets"}
+{"type": "supports", "from": "slls-curv-0120", "to": "slls-ver-0030", "weight": 0.4, "why": "statically exact, but less stable in the coupled droplet"}
+{"type": "supports", "from": "slls-wall-0052", "to": "slls-amr-0042", "weight": 0.6, "why": "the level transition in the wall stencil makes the fit grow"}
+{"type": "same_mechanism", "from": "slls-amr-0036", "to": "slls-adv-0165", "weight": 0.5, "why": "the corrected step raises the error on both mesh types"}
+{"type": "remedy_for", "from": "slls-amr-0113", "to": "slls-amr-0002", "weight": 0.8, "why": "the interpolant has no growth from Courant number 0.3, symbol only"}
+{"type": "contradicts", "from": "slls-st-0068", "to": "slls-adv-0208", "weight": 0.6, "why": "the later repeat on cfMesh polyhedra reached 25 ms on three meshes"}
+{"type": "supports", "from": "slls-adv-0178", "to": "slls-st-0071", "weight": 0.2, "why": "ill-conditioned boundary fits are a possible cause, not traced"}
+{"type": "confounded_by", "from": "slls-adv-0208", "to": "slls-adv-0178", "weight": 0.5, "why": "the fit had no pivot test in the boundary cells"}
+{"type": "confounded_by", "from": "slls-st-0067", "to": "slls-adv-0014", "weight": 0.4, "why": "the run used the trace with the cell velocity"}
+{"type": "confounded_by", "from": "slls-cpl-0067", "to": "slls-adv-0014", "weight": 0.4, "why": "the cell-velocity trace makes the droplet grow by itself"}
+{"type": "confounded_by", "from": "slls-curv-0092", "to": "slls-adv-0014", "weight": 0.4, "why": "the cell-velocity trace feeds the growth in all runs"}
+{"type": "confounded_by", "from": "slls-curv-0107", "to": "slls-adv-0014", "weight": 0.5, "why": "the baseline ran with the cell-velocity trace"}
+{"type": "confounded_by", "from": "slls-st-0063", "to": "slls-adv-0014", "weight": 0.4, "why": "the runs used the older trace velocity"}
+{"type": "supports", "from": "slls-st-0073", "to": "slls-curv-0062", "weight": 0.5, "why": "the extension alone turns the sink into a growing source"}
+{"type": "supports", "from": "slls-cpl-0102", "to": "slls-cpl-0037", "weight": 0.5, "why": "linearUpwind reads this gradient"}
+{"type": "tested_by", "from": "slls-curv-0068", "to": "slls-curv-0126", "weight": 0.2, "why": "static polyhedra are tested with another delivery only"}
+{"type": "supports", "from": "slls-adv-0093", "to": "slls-adv-0072", "weight": 0.4, "why": "a one-sided polynomial is no stable measure"}
+{"type": "confounded_by", "from": "slls-ver-0014", "to": "slls-ind-0016", "weight": 0.3, "why": "the indicator itself loses liquid of a thin sheet"}
+{"type": "supports", "from": "slls-cpl-0095", "to": "slls-cpl-0020", "weight": 0.4, "why": "the default step has a margin of two"}
+{"type": "same_mechanism", "from": "slls-adv-0209", "to": "slls-adv-0091", "weight": 0.4, "why": "the quadratic fit reads psi across a kink in both cases"}
+{"type": "same_mechanism", "from": "slls-wall-0060", "to": "slls-wall-0066", "weight": 0.5, "why": "transport without patch faces in the fit diverges"}
+{"type": "supports", "from": "slls-adv-0131", "to": "common-ver-0034", "weight": 0.8, "why": "measured: the centred error fell while the curvature error grew"}

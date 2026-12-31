@@ -111,4 +111,4 @@ without a measured mechanism is 60 or below.
 Add an entry under `methods` in `claims/methods.json`: title, role, about, parts (and an
 abbreviation under `abbr` for a new part). The first `kb.py add` creates the files.
 `kb.py build` writes the pages. Add the method to a group if it shares a page with others.
-Prepared and empty: `lent`, `vof`.
+Prepared, with only a few claims: `lent`, `vof`.

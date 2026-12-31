@@ -75,3 +75,24 @@
 {"type": "depends_on", "from": "davof-cost-0005", "to": "davof-cost-0001", "weight": 0.5, "why": "part of the cost reduction"}
 {"type": "supports", "from": "davof-cost-0007", "to": "davof-cost-0006", "weight": 0.8, "why": "the serial ratio 1.9 grows to 3"}
 {"type": "depends_on", "from": "davof-cpl-0001", "to": "davof-adv-0001", "weight": 0.5, "why": "the coupled use of the method"}
+{"type": "same_mechanism", "from": "davof-rec-0005", "to": "slls-ind-0014", "weight": 0.5, "why": "both cut a chord of the curved interface"}
+{"type": "same_mechanism", "from": "davof-rec-0005", "to": "eulerian-ls-ind-0002", "weight": 0.5, "why": "the same linear cut formula sets a one-sided error"}
+{"type": "same_mechanism", "from": "davof-curv-0003", "to": "vof-curv-0003", "weight": 0.4, "why": "position errors of separate PLIC planes are probably not smooth between cells"}
+{"type": "same_mechanism", "from": "davof-curv-0003", "to": "slls-curv-0099", "weight": 0.5, "why": "cell-to-cell errors of the interface position spoil the curvature under refinement"}
+{"type": "same_mechanism", "from": "davof-curv-0003", "to": "slls-curv-0010", "weight": 0.6, "why": "a quadric fit needs data errors that are smooth between cells"}
+{"type": "same_mechanism", "from": "davof-curv-0001", "to": "slls-curv-0060", "weight": 0.4, "why": "a compact quadric fit gives a converging curvature on a static ellipsoid"}
+{"type": "supports", "from": "davof-curv-0002", "to": "slls-curv-0126", "weight": 0.4, "why": "both static curvatures converge on cfMesh polyhedra"}
+{"type": "depends_on", "from": "davof-curv-0007", "to": "slls-curv-0135", "weight": 0.5, "why": "for the level set the static accuracy was lost under transport"}
+{"type": "remedy_for", "from": "davof-rec-0006", "to": "vof-rec-0001", "weight": 0.6, "why": "second-order normal, but from exact signed distances"}
+{"type": "remedy_for", "from": "davof-rec-0007", "to": "vof-rec-0002", "weight": 0.6, "why": "second-order normal on polyhedra, from exact signed distances"}
+{"type": "remedy_for", "from": "davof-rec-0007", "to": "vof-rec-0004", "weight": 0.5, "why": "second-order normal on polyhedra where isoAlpha does not converge"}
+{"type": "remedy_for", "from": "davof-rec-0001", "to": "vof-rec-0005", "weight": 0.6, "why": "face fractions give the plane exactly; volume fractions alone do not"}
+{"type": "same_mechanism", "from": "davof-rec-0014", "to": "slls-adv-0226", "weight": 0.3, "why": "a repeated reconstruction at zero velocity is not the identity"}
+{"type": "same_mechanism", "from": "davof-adv-0008", "to": "slls-adv-0025", "weight": 0.4, "why": "one-sided data give weights that amplify in single cells"}
+{"type": "same_mechanism", "from": "davof-adv-0014", "to": "slls-cpl-0083", "weight": 0.3, "why": "two transported quantities must come from one flux and surface"}
+{"type": "supports", "from": "davof-adv-0026", "to": "slls-adv-0065", "weight": 0.4, "why": "the error of a VOF scheme also grows with the travelled distance"}
+{"type": "supports", "from": "davof-cost-0006", "to": "slls-cpl-0093", "weight": 0.5, "why": "swept prisms clipped by the interface plane cost two to three times plicRDF"}
+{"type": "supports", "from": "davof-cost-0007", "to": "slls-cost-0034", "weight": 0.4, "why": "interface cells on few ranks make the other ranks wait"}
+{"type": "same_mechanism", "from": "davof-ver-0011", "to": "common-ver-0023", "weight": 0.4, "why": "four ranks do not show a defect that only processor corners have"}
+{"type": "depends_on", "from": "davof-ver-0009", "to": "vof-ver-0012", "weight": 0.4, "why": "it is the plicRDF reference for a deformation flow"}
+{"type": "contradicts", "from": "davof-proc-0002", "to": "common-proc-0011", "weight": 0.4, "why": "the later decision permits no such run on the laptop"}

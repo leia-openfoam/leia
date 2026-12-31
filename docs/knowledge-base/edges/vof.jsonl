@@ -33,3 +33,11 @@
 {"type": "supports", "from": "vof-ver-0012", "to": "slls-ver-0014", "weight": 0.7, "why": "a second VOF scheme is also far below the level set"}
 {"type": "supports", "from": "vof-rec-0002", "to": "vof-rec-0001", "weight": 0.7, "why": "the same order on two further mesh classes"}
 {"type": "supports", "from": "vof-rec-0005", "to": "vof-rec-0001", "weight": 0.3, "why": "plicRDF has an error already for a plane"}
+{"type": "supports", "from": "vof-ver-0005", "to": "slls-st-0005", "weight": 0.8, "why": "it is the measured over-damping of the solver without a transported psi"}
+{"type": "supports", "from": "vof-ver-0012", "to": "slls-adv-0046", "weight": 0.5, "why": "geometric VOF breaks the sheet and conserves the volume"}
+{"type": "same_mechanism", "from": "vof-cpl-0003", "to": "slls-cpl-0017", "weight": 0.5, "why": "the capillary step of Basilisk adds damping that depends on the step"}
+{"type": "supports", "from": "vof-cpl-0006", "to": "slls-ver-0049", "weight": 0.4, "why": "a less dissipative momentum convection may explain the smaller damping of Basilisk"}
+{"type": "contradicts", "from": "vof-ver-0001", "to": "common-st-0027", "weight": 0.4, "why": "the literature reports decay to round-off, this Basilisk run a slow growth"}
+{"type": "supports", "from": "vof-rec-0003", "to": "vof-curv-0002", "weight": 0.6, "why": "a normal that does not converge cannot give a converging curvature"}
+{"type": "supports", "from": "vof-rec-0004", "to": "vof-rec-0001", "weight": 0.2, "why": "both static normals from volume fractions stay below second order"}
+{"type": "contradicts", "from": "vof-curv-0004", "to": "vof-rec-0001", "weight": 0.4, "why": "the literature gives second order, the measurement first order"}

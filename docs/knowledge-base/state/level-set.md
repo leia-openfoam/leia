@@ -21,11 +21,11 @@ What each line is for, what is settled, what failed, what is open, and how the l
 - Holds: The plain transport generates liquid at a sheet that the mesh does not resolve. (slls-adv-0044 90%*)
 - Holds: The one configuration converges on the reversed 3D shear flow with an order near 2.7 in shape and 3 in volume at T. (slls-adv-0083)
 - Holds: The one method holds the water droplet at rest without growth to 0.2 s, about seven orders of magnitude below Basilisk. (slls-st-0014)
-- Failed: 90%* The centred gradient estimate in the semi-Lagrangian source step does not keep the interface at zero velocity; the interface cells flatten. (slls-adv-0116)
 - Failed: 85%* More resolution alone does not cure the thin-sheet error of the deformation flow in the turning frame. (slls-adv-0047)
 - Failed: 85%* A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. (slls-ext-0011)
+- Failed: 80%* A narrow band with a quadratic continuation outside diverges in the shear and deformation flows with the present transport. (slls-ext-0067)
 - Open: No measure is known against the generation of wrong-sign liquid in the plain transport itself. (slls-adv-0072)
-- Open: The shares of mesh change, transfer and load balancing in the remaining cost of the adapted turning-frame run are not measured. (slls-amr-0053)
+- Open: Where does the plain transport generate the liquid of the deformation flow: between two layers, beside one, at the rim, or far away? (slls-adv-0239)
 
 ## Eulerian level set (`kb.py state eulerian-ls`)
 
@@ -46,21 +46,21 @@ What each line is for, what is settled, what failed, what is open, and how the l
 
 - For: cases, numerics of OpenFOAM, cluster and process rules
 - Holds: No free parameters: a method setting is a dimensionless number in mesh units with one default for every case, or it comes from local fields. (common-proc-0003)
-- Holds: Run a new surface tension force or pressure coupling first with the prescribed exact curvature: the velocity must stay at the level of the solver. [3.8e-9 to 1.0e-8 m/s after one step, uniform meshes] (common-ver-0039)
 - Holds: New behaviour is a new run-time selectable class with an inert default. Existing model classes, solver equations and selectors are not edited. [four breaks of the rule found on 2026-09-26] (common-proc-0004)
+- Holds: No statement about a method from one resolution: use three meshes or more, equal horizon and time-step law, and report the observed order. (common-ver-0001)
 
 ## Connections between the methods
 
-- common-cpl-0021 -supports-> slls-st-0053 (1): The measured rest behind the open question.
-- common-of-0007 -supports-> slls-ver-0035 (1): it explains the error of grad(U) at processor boundaries
-- common-of-0011 -remedy_for-> slls-cpl-0063 (1): the start step is Euler again when the index is set back
-- common-st-0014 -supports-> slls-st-0058 (1): The endStep form is already neutral.
-- common-st-0018 -depends_on-> slls-adv-0014 (1): The projected-flux trace already removes the growth in this study.
-- common-ver-0039 -decided_by-> slls-st-0027 (1): The exact curvature isolates the assembly from the estimator.
-- eulerian-ls-ext-0064 -supports-> common-of-0008 (1): A raw flux on a coupled patch is a case of this rule.
-- eulerian-ls-ext-0081 -depends_on-> common-proc-0018 (1): the rule decides whether the length is allowed
-- eulerian-ls-proc-0004 -supports-> common-proc-0018 (1): the rule became repository-wide
 - eulerian-ls-ver-0010 -depends_on-> slls-ver-0035 (1): The velocity gradient was wrong at processor boundaries.
-- eulerian-ls-ver-0012 -supports-> common-ver-0015 (1): The reversal cancels the gradient error at T.
-- slls-cpl-0042 -decided_by-> common-cpl-0001 (1): The setting carries the decision.
-- 147 more in `edges/`
+- eulerian-ls-curv-0002 -supports-> slls-ext-0097 (0.8): a first-order psi in a curvature layer gives a curvature error of 1/h
+- eulerian-ls-proc-0001 -supersedes-> slls-adv-0143 (0.8): since 2026-11-12 the extension comes first, on the Eulerian line, and the source follows it
+- eulerian-ls-src-0013 -same_mechanism-> slls-adv-0116 (0.8): the centred gradient is blind to the grid scale on both lines
+- eulerian-ls-adv-0009 -confounded_by-> slls-ver-0012 (0.7): the shape error is read at T of a reversed flow
+- eulerian-ls-ext-0069 -same_mechanism-> slls-ext-0049 (0.7): both take the velocity at an interface point of the old time
+- eulerian-ls-red-0001 -supports-> slls-proc-0002 (0.7): redistancing under transport loses volume and shape
+- eulerian-ls-red-0003 -supports-> slls-proc-0002 (0.7): each event that rewrites interface cells moves the interface
+- eulerian-ls-ver-0002 -same_mechanism-> slls-amr-0025 (0.7): errors of the plain transport cancel in the reversal
+- slls-ext-0086 -confounded_by-> eulerian-ls-ver-0001 (0.7): the audit lists the confounders of this run
+- eulerian-ls-adv-0012 -same_mechanism-> slls-adv-0071 (0.6): A constant shift does not repair the shape.
+- eulerian-ls-adv-0012 -supports-> slls-adv-0109 (0.6): No general gain in shape.
+- 196 more in `edges/`

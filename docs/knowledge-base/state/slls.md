@@ -31,14 +31,13 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 - The one method holds the water droplet at rest without growth to 0.2 s, about seven orders of magnitude below Basilisk. (slls-st-0014)
 - The one method passes bubble case A at N = 48 and 64, not at N = 32. The rise error has first order. (slls-ver-0041)
 - The one method damps the oscillating droplet too fast. The excess over the exact rate falls with about first order in h. (slls-ver-0047)
+- One common fit along the interface for the force curvature and the interface velocity removes the exponential growth of the droplet at rest. (slls-st-0017)
 - A boundary that the flow enters needs a prescribed psi: `PSI_BOUNDARY rigidMotionProfile` for a moving droplet, `characteristicProfile` for a prescribed flow. (slls-wall-0012)
-- Velocity extension, interface-point Hessian and mean-density face coefficient together remove the over-damping; no part does it alone. [3.57 against 26.6 1/s over six peaks at 10 %, N = 80] (slls-st-0028)
 - The adapted mesh gives the results of the uniform mesh for the coupled droplets at rest and in oscillation, with equal orders, and runs faster. (slls-amr-0079)
 - Do not judge the transport by the shape error at T of a reversed flow. Read T/2 against the exact field, or the turning frame. (slls-ver-0012)
 
 ## What failed (the overturning tests: `kb.py route`)
 
-- 90%* The centred gradient estimate in the semi-Lagrangian source step does not keep the interface at zero velocity; the interface cells flatten. (slls-adv-0116)
 - 85%* More resolution alone does not cure the thin-sheet error of the deformation flow in the turning frame. (slls-adv-0047)
 - 85%* A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. (slls-ext-0011)
 - 80%* A narrow band with a quadratic continuation outside diverges in the shear and deformation flows with the present transport. (slls-ext-0067)
@@ -46,26 +45,25 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 - 60%* A cubic least-squares fit with neighbour gradients from the present quadratic fit does not reduce the transport error of a thin sheet. (slls-adv-0056)
 - 60%* The combined source (strain term plus restoring term, one-sided estimate, band of 3 cells) does not keep the shape order of the 2D shear flow. (slls-adv-0134)
 - 60%* The coarsening rule `detail` (merge only if eight children are one quadratic) does not reduce the coarsening deficit at T of the deformation flow. (slls-amr-0027)
-- 60%* A pressure multigrid that coarsens by the coefficient (algebraicPair) does not lower the wall clock of the oscillating droplet. (slls-cost-0006)
-- 2 more: `kb.py route <words> --method slls`
+- 60%* The side-scaled fit and the 5x5x5 fit of the transported psi do not lower the grid-scale curvature error of the per-cell curvature. (slls-curv-0027)
+- 60%* linearUpwind and phaseLinearUpwind without the flux correction do not pass the 2D method gate: the translating droplet gets a larger velocity error. (slls-ver-0051)
 
 ## Open
 
 - No measure is known against the generation of wrong-sign liquid in the plain transport itself. (slls-adv-0072)
-- The shares of mesh change, transfer and load balancing in the remaining cost of the adapted turning-frame run are not measured. (slls-amr-0053)
+- Where does the plain transport generate the liquid of the deformation flow: between two layers, beside one, at the rim, or far away? (slls-adv-0239)
 - Whether the one method drops the ddtCorr correction (backward 0) is open: the 3D cases pass, the 2D method gate fails by a small margin. (slls-cpl-0024)
 - Why does the adapted mesh give the translating droplet a larger velocity error than the uniform mesh, and more so on finer meshes? (slls-amr-0047)
 - The curvature of the one method is not verified on polyhedral meshes: the cubicLattice classes need cubic cells. (slls-curv-0068)
 - What is the update of a wall cell with advected boundary values on a general unstructured mesh? The tensor set exists on cubic cells only. (slls-wall-0006)
-- 1 more: `kb.py find --type open --method slls`
 
 ## Last decisions
 
 - 2026-12-31 An unresolved sheet may break up as in a Volume-of-Fluid method, but the method must not generate liquid. (slls-adv-0046)
 - 2026-12-31 The velocity extension stays in the code and in the coupled method; the kinematic tests of the pre-print do not use it. (slls-ext-0037)
 - 2026-12-31 The pre-print shows one configuration for every case and only the best results, not the variants that were discarded. (slls-proc-0016)
-- 2026-12-28 The droplet at rest passes only if its velocity does not grow from 100 to 200 ms and stays at or below Basilisk. (slls-ver-0005)
-- 75 more: `kb.py find --type decision --method slls`
+- 2026-12-27 One algorithm and one set of settings runs every case, droplets and rising bubble included. (slls-proc-0006)
+- 74 more: `kb.py find --type decision --method slls`
 
 ## Parts
 

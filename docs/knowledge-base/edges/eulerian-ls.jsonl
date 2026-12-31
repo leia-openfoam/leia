@@ -305,3 +305,35 @@
 {"type": "supports", "from": "eulerian-ls-ind-0002", "to": "eulerian-ls-ind-0001", "weight": 1.0, "why": "the volume error of the exact distance is the reference of the profile effect"}
 {"type": "supports", "from": "eulerian-ls-curv-0007", "to": "eulerian-ls-src-0033", "weight": 0.4, "why": "a gain in curvature would justify the rescaled copy"}
 {"type": "depends_on", "from": "eulerian-ls-curv-0007", "to": "eulerian-ls-src-0023", "weight": 0.4, "why": "the test uses the map of second order"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0074", "to": "slls-ext-0030", "weight": 0.6, "why": "the closest point is not unique at the middle plane"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0055", "to": "slls-ext-0030", "weight": 0.5, "why": "a band that overlaps itself crosses a middle surface"}
+{"type": "supports", "from": "eulerian-ls-ext-0012", "to": "slls-ext-0015", "weight": 0.4, "why": "a closest-point extension loses accuracy at T of the 2D vortex in both solvers"}
+{"type": "supports", "from": "eulerian-ls-ext-0067", "to": "slls-ext-0086", "weight": 0.5, "why": "the same extension class raises the shape error of the reversed 2D flow"}
+{"type": "supports", "from": "eulerian-ls-ext-0015", "to": "slls-ext-0013", "weight": 0.4, "why": "another extension also exceeds the plain error at T of a reversed flow"}
+{"type": "supports", "from": "eulerian-ls-ext-0059", "to": "slls-ext-0084", "weight": 0.6, "why": "the model hardly extends the velocity, so it cannot control the gradient"}
+{"type": "supports", "from": "eulerian-ls-ext-0057", "to": "slls-ext-0090", "weight": 0.5, "why": "theory gives the signed distance only in a tube around the interface"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0061", "to": "slls-ext-0035", "weight": 0.4, "why": "a point along the gradient of psi is not the closest point"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0019", "to": "slls-ext-0040", "weight": 0.5, "why": "the velocity jumps where the extension band ends"}
+{"type": "remedy_for", "from": "eulerian-ls-ext-0020", "to": "slls-ext-0040", "weight": 0.2, "why": "a fade removes the jump at the band edge; not tested in the coupled solver"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0065", "to": "slls-ext-0087", "weight": 0.6, "why": "the same class depends on the decomposition in both solvers"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0064", "to": "slls-ver-0035", "weight": 0.6, "why": "raw face values were written into processor patches"}
+{"type": "supports", "from": "eulerian-ls-curv-0002", "to": "slls-ext-0097", "weight": 0.8, "why": "a first-order psi in a curvature layer gives a curvature error of 1/h"}
+{"type": "supports", "from": "eulerian-ls-curv-0001", "to": "slls-amr-0110", "weight": 0.4, "why": "both count the layers from the stencil of the curvature"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0053", "to": "slls-adv-0247", "weight": 0.4, "why": "liquid thinner than about one cell is lost and does not return"}
+{"type": "supports", "from": "eulerian-ls-adv-0014", "to": "eulerian-ls-ext-0053", "weight": 0.7, "why": "the same flow loses all liquid at N = 64 and 24 % at 128"}
+{"type": "same_mechanism", "from": "eulerian-ls-cost-0001", "to": "slls-cost-0021", "weight": 0.5, "why": "a search from a known cell replaces a global search with equal bits"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0046", "to": "eulerian-ls-adv-0008", "weight": 0.6, "why": "the conservative form adds a source where the convecting velocity has a divergence"}
+{"type": "remedy_for", "from": "eulerian-ls-red-0011", "to": "eulerian-ls-red-0012", "weight": 0.5, "why": "the plane of the donor cell makes the fill exact for a plane"}
+{"type": "supports", "from": "eulerian-ls-src-0059", "to": "eulerian-ls-src-0008", "weight": 0.6, "why": "it gives the coefficient of the implicit exponential form"}
+{"type": "supports", "from": "eulerian-ls-red-0001", "to": "slls-proc-0002", "weight": 0.7, "why": "redistancing under transport loses volume and shape"}
+{"type": "supports", "from": "eulerian-ls-red-0003", "to": "slls-proc-0002", "weight": 0.7, "why": "each event that rewrites interface cells moves the interface"}
+{"type": "same_mechanism", "from": "eulerian-ls-red-0005", "to": "slls-ext-0025", "weight": 0.4, "why": "the band treats spurious sign changes in the bulk as an interface"}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0024", "to": "slls-st-0063", "weight": 0.4, "why": "a repeated division by an estimated gradient feeds back the estimate error"}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0024", "to": "slls-adv-0188", "weight": 0.4, "why": "a gradient correction repeated in every step does not converge"}
+{"type": "supports", "from": "eulerian-ls-src-0013", "to": "common-ver-0034", "weight": 0.6, "why": "the centred gradient is zero at a grid-scale extremum"}
+{"type": "supports", "from": "eulerian-ls-ind-0002", "to": "slls-ind-0014", "weight": 0.5, "why": "the fraction lies on one side of the exact value in every cut cell"}
+{"type": "supports", "from": "eulerian-ls-cpl-0007", "to": "common-cpl-0018", "weight": 0.7, "why": "the Eulerian solver also leaves only a small part with exact curvature"}
+{"type": "supports", "from": "eulerian-ls-cpl-0007", "to": "slls-st-0051", "weight": 0.6, "why": "a constant exact curvature is absorbed by the pressure"}
+{"type": "depends_on", "from": "eulerian-ls-src-0003", "to": "slls-st-0050", "weight": 0.4, "why": "the curvature error starts the spurious current that the source reads"}
+{"type": "supports", "from": "eulerian-ls-cpl-0004", "to": "common-cpl-0006", "weight": 0.6, "why": "the same mass flux moves the heavy droplet correctly in the Eulerian solver"}
+{"type": "depends_on", "from": "eulerian-ls-proc-0006", "to": "slls-amr-0002", "weight": 0.4, "why": "the growth at a 2:1 transition is known only for the semi-Lagrangian fit"}

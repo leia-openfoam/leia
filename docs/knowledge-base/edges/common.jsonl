@@ -253,3 +253,38 @@
 {"type": "supports", "from": "common-of-0032", "to": "slls-adv-0042", "weight": 0.5, "why": "the adopted projection is divergence-free only after the balance of the boundary flux"}
 {"type": "supports", "from": "common-clu-0032", "to": "common-clu-0003", "weight": 0.5, "why": "these failures are launch failures and not results"}
 {"type": "supports", "from": "common-clu-0033", "to": "common-clu-0007", "weight": 1.0, "why": "the first pass ended with exit code 0 without the standard solvers"}
+{"type": "remedy_for", "from": "common-ver-0025", "to": "eulerian-ls-src-0018", "weight": 0.9, "why": "counting the solves without an iteration shows the frozen psi"}
+{"type": "tested_by", "from": "common-of-0002", "to": "common-cpl-0019", "weight": 0.5, "why": "the tighter solve tests how much signal the tolerance hides"}
+{"type": "supports", "from": "common-ver-0034", "to": "slls-adv-0132", "weight": 0.7, "why": "the rule asks for the second-difference norm that is missing"}
+{"type": "same_mechanism", "from": "common-curv-0002", "to": "vof-curv-0002", "weight": 0.6, "why": "the second derivative of a steep volume fraction amplifies its error"}
+{"type": "same_mechanism", "from": "common-st-0026", "to": "slls-cpl-0073", "weight": 0.6, "why": "net capillary work feeds the current at rest"}
+{"type": "same_mechanism", "from": "common-st-0026", "to": "slls-cpl-0022", "weight": 0.4, "why": "a force that does not match the interface motion does net work"}
+{"type": "supports", "from": "common-st-0021", "to": "slls-st-0027", "weight": 0.8, "why": "a constant curvature makes the flux a discrete gradient"}
+{"type": "same_mechanism", "from": "common-st-0011", "to": "slls-st-0042", "weight": 0.4, "why": "one set of data must build the force and move the interface"}
+{"type": "contradicts", "from": "common-cpl-0037", "to": "slls-curv-0001", "weight": 0.4, "why": "the exact normal strain is continuous; the measured jump needs an unresolved layer"}
+{"type": "supports", "from": "common-cpl-0037", "to": "slls-cpl-0002", "weight": 0.4, "why": "a continuous normal strain cannot make a one-sided drift"}
+{"type": "same_mechanism", "from": "common-cpl-0003", "to": "slls-cpl-0011", "weight": 0.6, "why": "mass and momentum that do not match give a false force in moving interface cells"}
+{"type": "supports", "from": "common-cpl-0035", "to": "slls-ver-0051", "weight": 0.5, "why": "sharper convection schemes also failed before upwind on the translating droplet"}
+{"type": "same_mechanism", "from": "common-cpl-0015", "to": "slls-st-0049", "weight": 0.4, "why": "both ask for the slow growth of the translating droplet"}
+{"type": "contradicts", "from": "common-ver-0032", "to": "slls-st-0065", "weight": 0.6, "why": "the sets with threshold 0.01 still contain cut cells"}
+{"type": "depends_on", "from": "common-visc-0010", "to": "slls-st-0002", "weight": 0.5, "why": "it splits the viscous work of the interface cells"}
+{"type": "supports", "from": "common-clu-0020", "to": "common-clu-0002", "weight": 0.8, "why": "the state of the job list proves nothing about the study"}
+{"type": "same_mechanism", "from": "common-clu-0029", "to": "common-proc-0004", "weight": 0.5, "why": "extension by a new selectable part, without edits of the old ones"}
+{"type": "supports", "from": "common-clu-0031", "to": "common-clu-0013", "weight": 0.5, "why": "a wrong folder overwrites curated files"}
+{"type": "same_mechanism", "from": "common-of-0024", "to": "common-clu-0007", "weight": 0.5, "why": "exit code 0 does not show that the output exists"}
+{"type": "same_mechanism", "from": "common-of-0025", "to": "common-clu-0028", "weight": 0.7, "why": "the words on and off are converted to the wrong type without an error"}
+{"type": "same_mechanism", "from": "common-of-0026", "to": "slls-curv-0138", "weight": 0.5, "why": "a local numbering has no meaning on another rank"}
+{"type": "tested_by", "from": "common-of-0027", "to": "common-ver-0059", "weight": 0.7, "why": "the initial volume against the analytic volume shows the wrong shape"}
+{"type": "supports", "from": "common-of-0028", "to": "common-ver-0002", "weight": 0.4, "why": "the 4-rank test shows a reader that fails only in parallel"}
+{"type": "confounded_by", "from": "common-of-0030", "to": "slls-ver-0074", "weight": 0.2, "why": "a comparison of rank counts needs reconstructed fields"}
+{"type": "same_mechanism", "from": "common-of-0034", "to": "common-ver-0025", "weight": 0.3, "why": "zero velocity needs its own solver settings"}
+{"type": "same_mechanism", "from": "common-of-0035", "to": "common-of-0012", "weight": 0.5, "why": "the expansion of an include changes the dictionary"}
+{"type": "depends_on", "from": "common-proc-0019", "to": "common-ver-0001", "weight": 0.6, "why": "only a mesh series shows which model converges"}
+{"type": "supports", "from": "common-ver-0050", "to": "common-st-0023", "weight": 0.8, "why": "the check finds a face curvature field that nobody fills"}
+{"type": "depends_on", "from": "common-cpl-0011", "to": "common-ver-0038", "weight": 0.7, "why": "the ratio pair kept the sum of the densities fixed"}
+{"type": "same_mechanism", "from": "common-ver-0049", "to": "common-ver-0041", "weight": 0.4, "why": "a set-up entry had no effect and gave no message"}
+{"type": "same_mechanism", "from": "common-ver-0052", "to": "slls-ver-0086", "weight": 0.7, "why": "the nominal cell count is not the cell size of a polyhedral mesh"}
+{"type": "supports", "from": "common-ver-0055", "to": "slls-ver-0104", "weight": 0.6, "why": "both score the droplet against the theory of Lamb"}
+{"type": "depends_on", "from": "common-ver-0056", "to": "slls-cpl-0087", "weight": 0.5, "why": "it tests the time order of the departure point over the outer iterations"}
+{"type": "supports", "from": "common-ver-0058", "to": "common-ver-0009", "weight": 0.4, "why": "the exact unit gate itself needed the correct reference"}
+{"type": "depends_on", "from": "common-ver-0072", "to": "common-ver-0006", "weight": 0.3, "why": "metrics give the size of an error, fields its place"}

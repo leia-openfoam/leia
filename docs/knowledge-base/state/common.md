@@ -18,14 +18,14 @@ Rules and facts that bind every method line.
 ## What holds
 
 - No free parameters: a method setting is a dimensionless number in mesh units with one default for every case, or it comes from local fields. (common-proc-0003)
-- Run a new surface tension force or pressure coupling first with the prescribed exact curvature: the velocity must stay at the level of the solver. [3.8e-9 to 1.0e-8 m/s after one step, uniform meshes] (common-ver-0039)
 - New behaviour is a new run-time selectable class with an inert default. Existing model classes, solver equations and selectors are not edited. [four breaks of the rule found on 2026-09-26] (common-proc-0004)
 - No statement about a method from one resolution: use three meshes or more, equal horizon and time-step law, and report the observed order. (common-ver-0001)
 - Write the prediction, the pass limit and the result that falsifies the idea into the config header before the launch. (common-ver-0003)
-- Before a moving-droplet study on a new mesh, check that a uniform stream stays uniform to round-off without an interface. (common-ver-0046)
 - Report L2 and L1 norms only, never L_inf: the maximum is one cell set by the sub-cell interface position and does not converge. (common-ver-0004)
 - Report the whole error vector together: shape, volume, |grad psi| in the band or bounds of alpha, spurious current, pressure jump; with commit and binaries. (common-ver-0006)
 - Of six face viscosities only alg_lin gives positive orders in velocity (L1, L2) and shape at both viscosity ratios, 54.8 and 1000. (common-visc-0002)
+- A wrong set-up voids every number of its study. Rename the study `_VOID_<reason>_<date>`, repair the set-up and run it again. [nine wrong set-ups in the record to 2026-09-29] (common-ver-0005)
+- Every method works on unstructured OpenFOAM meshes with compact stencils and MPI domain decomposition; no structured index, named mode, wide stencil or interface shape. (common-proc-0001)
 - 4 more: `kb.py find --method common`
 
 ## Last decisions

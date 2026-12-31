@@ -1090,7 +1090,9 @@ def render(claims, edges):
         cross = [e for e in edges if e["from"] in by and e["to"] in by
                  and by[e["from"]]["method"] != by[e["to"]]["method"]
                  and by[e["from"]]["method"] in have and by[e["to"]]["method"] in have]
-        cross.sort(key=lambda e: (-e["weight"], e["from"], e["to"]))
+        # links between two interface methods first; most links to `common` are rules
+        cross.sort(key=lambda e: ("common" in (by[e["from"]]["method"], by[e["to"]]["method"]),
+                                  -e["weight"], e["from"], e["to"]))
         if cross:
             t += ["", "## Connections between the methods", ""]
             t += [cut(f"- {e['from']} -{e['type']}-> {e['to']} ({e['weight']:g}): {e.get('why', '')}", 260)
