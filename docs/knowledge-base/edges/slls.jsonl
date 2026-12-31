@@ -1181,3 +1181,104 @@
 {"type": "supports", "from": "slls-curv-0126", "to": "slls-curv-0042", "weight": 0.5, "why": "The inverse with K is second order on polyhedra too."}
 {"type": "supports", "from": "slls-curv-0127", "to": "slls-curv-0069", "weight": 0.7, "why": "The same first order on polyhedra."}
 {"type": "supports", "from": "slls-ver-0092", "to": "common-ver-0015", "weight": 1.0, "why": "The instant of the reading decides the order."}
+{"type": "supports", "from": "slls-st-0072", "to": "slls-st-0005", "weight": 0.5, "why": "interFlow also keeps its rate: 18.7 against 20.7 1/s"}
+{"type": "supports", "from": "slls-curv-0128", "to": "slls-curv-0025", "weight": 0.7, "why": "the amplitude dependence is a spatial error, not one of the time step"}
+{"type": "tested_by", "from": "slls-ext-0096", "to": "slls-ext-0001", "weight": 0.7, "why": "the quadratic closest-point extension of the replay follows this order"}
+{"type": "depends_on", "from": "slls-adv-0209", "to": "slls-curv-0001", "weight": 0.7, "why": "the jump comes from the strain"}
+{"type": "supports", "from": "slls-curv-0129", "to": "slls-curv-0024", "weight": 0.4, "why": "a second defect of the same pair"}
+{"type": "contradicts", "from": "slls-curv-0130", "to": "slls-curv-0065", "weight": 0.4, "why": "a purely linear defect with a fixed rate does not grow with time at every amplitude"}
+{"type": "supports", "from": "slls-ver-0094", "to": "slls-ver-0084", "weight": 0.7, "why": "the same benchmark and mesh; the sweep contains its N = 64 run"}
+{"type": "supports", "from": "slls-cpl-0093", "to": "slls-cpl-0049", "weight": 0.4, "why": "the density equation keeps a cheap face fraction"}
+{"type": "supports", "from": "slls-st-0051", "to": "common-ver-0071", "weight": 0.8, "why": "only the variation of the curvature along the interface drives the current"}
+{"type": "confounded_by", "from": "slls-st-0050", "to": "common-visc-0016", "weight": 0.3, "why": "the size of the first-step velocity also depends on the face viscosity model; its arms shared one model"}
+{"type": "supports", "from": "slls-adv-0210", "to": "slls-adv-0157", "weight": 0.5, "why": "sets that enclose the departure point grow least; higher degrees overshoot"}
+{"type": "supports", "from": "slls-adv-0211", "to": "slls-adv-0159", "weight": 0.7, "why": "the advantage on perfect cubes stays on displaced vertices"}
+{"type": "depends_on", "from": "slls-adv-0212", "to": "slls-adv-0159", "weight": 0.5, "why": "the scheme exists only where a tensor set exists"}
+{"type": "supports", "from": "slls-adv-0210", "to": "slls-adv-0212", "weight": 0.5, "why": "the honeycomb is the first cell shape without a tensor set, and no tested space reached growth factor one"}
+{"type": "supports", "from": "slls-amr-0096", "to": "slls-amr-0020", "weight": 0.7, "why": "the ghost-cell scheme needs the 27-cell stencil"}
+{"type": "supports", "from": "slls-proc-0021", "to": "slls-amr-0020", "weight": 0.7, "why": "the scheme was chosen for the AMR line on hexahedra"}
+{"type": "remedy_for", "from": "slls-cost-0046", "to": "slls-cost-0001", "weight": 0.5, "why": "the repeated fit was the largest serial cost; the unit operator removes it in regular cells"}
+{"type": "remedy_for", "from": "slls-cost-0047", "to": "slls-cost-0002", "weight": 0.2, "why": "proposed change, not built; the current cubicLattice class still exchanges the coefficients between the levels"}
+{"type": "supports", "from": "slls-st-0073", "to": "slls-st-0003", "weight": 0.7, "why": "Without the jump of |grad psi| the grid-scale sink goes, before the growth starts."}
+{"type": "supports", "from": "slls-st-0073", "to": "slls-ext-0008", "weight": 0.5, "why": "The same run: the sink turns into the growing source that ends it."}
+{"type": "supports", "from": "slls-curv-0131", "to": "slls-curv-0029", "weight": 0.4, "why": "The estimators without a restoring force at 3.5 cells are those that ignore the jump."}
+{"type": "supports", "from": "slls-curv-0083", "to": "slls-curv-0131", "weight": 0.7, "why": "The liquid-side contour integral is the softest estimator of the set."}
+{"type": "depends_on", "from": "slls-curv-0132", "to": "slls-curv-0001", "weight": 0.5, "why": "The level sets off the interface leave the phase of the shape because the velocity strains the two sides differently."}
+{"type": "supports", "from": "slls-curv-0132", "to": "slls-curv-0008", "weight": 0.5, "why": "Both read-outs trace the curvature error to psi off the interface."}
+{"type": "confounded_by", "from": "slls-ver-0095", "to": "slls-curv-0053", "weight": 0.2, "why": "A replay is a clean control only for a level set close to that of the recorded run."}
+{"type": "tested_by", "from": "slls-proc-0022", "to": "slls-amr-0037", "weight": 0.7, "why": "the first trigger on the largest deviation did not clear itself, and the map repeated in every step"}
+{"type": "supports", "from": "slls-curv-0133", "to": "slls-ver-0025", "weight": 0.8, "why": "the best open-loop capillary power, but the droplet at rest is lost"}
+{"type": "supports", "from": "slls-curv-0134", "to": "slls-ver-0025", "weight": 0.6, "why": "the open-loop half of the example: best power on the stored states"}
+{"type": "same_mechanism", "from": "slls-curv-0133", "to": "slls-curv-0012", "weight": 0.3, "why": "both fits read data beyond the cell's own 27 values and both grow at rest; the common cause is a hypothesis"}
+{"type": "supports", "from": "slls-curv-0137", "to": "slls-curv-0012", "weight": 1.0, "why": "diagnostic of the same instability on the uniform and the adapted mesh"}
+{"type": "supports", "from": "slls-curv-0135", "to": "slls-curv-0075", "weight": 0.8, "why": "the power deficit belongs to the foot-point evaluation; the parallel surface stays within 2.5 % on the same states"}
+{"type": "depends_on", "from": "slls-curv-0136", "to": "slls-curv-0135", "weight": 0.8, "why": "measured as the part of this deficit that remains"}
+{"type": "depends_on", "from": "slls-curv-0012", "to": "slls-curv-0138", "weight": 0.5, "why": "the screens ran the class after this repair"}
+{"type": "supports", "from": "slls-amr-0097", "to": "slls-amr-0023", "weight": 0.8, "why": "the part of the excess at 1/256 that is not cancellation of the uniform error"}
+{"type": "supports", "from": "slls-amr-0098", "to": "slls-amr-0026", "weight": 1.0, "why": "time history of the same oracle arm"}
+{"type": "tested_by", "from": "slls-amr-0024", "to": "slls-amr-0099", "weight": 0.3, "why": "a flow with strain alone and an exact psi separates the coarse data from the folding of the deformation flow"}
+{"type": "supports", "from": "slls-adv-0213", "to": "slls-adv-0023", "weight": 0.7, "why": "coupled runs on three pMesh meshes diverge in the far field"}
+{"type": "supports", "from": "slls-adv-0214", "to": "slls-adv-0026", "weight": 1.0, "why": "the transport alone fails, so the bound of the fit is the relevant quantity"}
+{"type": "supports", "from": "slls-adv-0214", "to": "slls-adv-0213", "weight": 1.0, "why": "the capillary force is not needed for the onset"}
+{"type": "supports", "from": "slls-adv-0215", "to": "slls-adv-0031", "weight": 1.0, "why": "the clip stops the polyhedral failure; its cost is on hexahedra"}
+{"type": "supports", "from": "slls-wall-0060", "to": "slls-wall-0001", "weight": 0.5, "why": "growth at a boundary with one-sided fits, another flow"}
+{"type": "confounded_by", "from": "slls-wall-0060", "to": "slls-ver-0002", "weight": 0.5, "why": "multi-rank runs with exclude had a rank defect"}
+{"type": "supports", "from": "slls-wall-0061", "to": "slls-wall-0030", "weight": 0.4, "why": "the outlet error does not reach the droplet, so its removal cannot cure the failure"}
+{"type": "supports", "from": "slls-cpl-0094", "to": "slls-amr-0012", "weight": 0.7, "why": "one corrector is enough on two pMesh cases"}
+{"type": "supports", "from": "slls-cpl-0094", "to": "slls-amr-0014", "weight": 0.3, "why": "a corrector sweep on another mesh family shows no effect"}
+{"type": "supports", "from": "slls-adv-0216", "to": "slls-adv-0024", "weight": 1.0, "why": "the hexahedral mesh family has no strongly amplifying cell"}
+{"type": "confounded_by", "from": "slls-adv-0216", "to": "slls-adv-0029", "weight": 0.7, "why": "the bound does not separate snapped from aligned meshes"}
+{"type": "depends_on", "from": "slls-adv-0217", "to": "slls-adv-0103", "weight": 0.7, "why": "the exemption by stencil extremum gives the defect its cells"}
+{"type": "confounded_by", "from": "slls-adv-0218", "to": "slls-adv-0030", "weight": 0.7, "why": "no quadratic fit off the nodes has Lambda <= 1"}
+{"type": "depends_on", "from": "slls-adv-0218", "to": "slls-adv-0017", "weight": 0.5, "why": "conditioning does not find the amplifying cells"}
+{"type": "confounded_by", "from": "slls-adv-0218", "to": "slls-adv-0219", "weight": 0.5, "why": "the rule would act on hexahedra"}
+{"type": "supports", "from": "slls-adv-0032", "to": "slls-adv-0219", "weight": 0.4, "why": "the clip acts on hexahedra and is off"}
+{"type": "supports", "from": "slls-amr-0100", "to": "slls-amr-0017", "weight": 0.7, "why": "the band layers are counted from this seed"}
+{"type": "depends_on", "from": "slls-ver-0096", "to": "slls-wall-0045", "weight": 1.0, "why": "a contact-angle condition is not built"}
+{"type": "supports", "from": "slls-amr-0101", "to": "slls-amr-0016", "weight": 1.0, "why": "the same ladder with a second level"}
+{"type": "supports", "from": "slls-amr-0102", "to": "slls-amr-0016", "weight": 1.0, "why": "the inner transition is harmless too"}
+{"type": "supports", "from": "slls-amr-0103", "to": "slls-amr-0015", "weight": 0.7, "why": "transition cells add no rank dependence"}
+{"type": "supports", "from": "slls-st-0074", "to": "common-st-0016", "weight": 0.7, "why": "the first kick converges, the later growth does not"}
+{"type": "supports", "from": "slls-adv-0220", "to": "slls-adv-0063", "weight": 0.5, "why": "The quadratic profile is more accurate on the shear flow."}
+{"type": "contradicts", "from": "slls-adv-0221", "to": "slls-adv-0063", "weight": 0.5, "why": "The signed distance is more accurate at T of the deformation flow."}
+{"type": "supports", "from": "slls-adv-0222", "to": "slls-adv-0220", "weight": 0.7, "why": "The gradient error has the same ranking on the shear flow."}
+{"type": "supports", "from": "slls-adv-0223", "to": "slls-adv-0045", "weight": 0.4, "why": "The local patch at T agrees with an error made at the thin part of the sheet."}
+{"type": "supports", "from": "slls-adv-0225", "to": "slls-adv-0224", "weight": 0.4, "why": "A step without damping loses less amplitude, which the error at T of a reversed flow measures."}
+{"type": "supports", "from": "slls-adv-0224", "to": "slls-ver-0012", "weight": 1.0, "why": "Two schemes with equal errors at T/2 differ 12 times at T."}
+{"type": "remedy_for", "from": "slls-wall-0016", "to": "slls-wall-0062", "weight": 1.0, "why": "The gradient from cell values gives second order in the wall cells."}
+{"type": "supports", "from": "slls-amr-0104", "to": "slls-amr-0106", "weight": 0.5, "why": "Excludes the 2:1 faces as the cause of the gap."}
+{"type": "supports", "from": "slls-amr-0105", "to": "slls-amr-0106", "weight": 0.5, "why": "Excludes the coarsening as the cause of the gap."}
+{"type": "remedy_for", "from": "slls-amr-0063", "to": "slls-amr-0106", "weight": 1.0, "why": "Five guard layers close the gap at N = 104."}
+{"type": "supports", "from": "slls-amr-0107", "to": "slls-amr-0024", "weight": 0.4, "why": "The deficit does not follow the band width; it follows the psi data outside the band."}
+{"type": "supports", "from": "slls-amr-0108", "to": "slls-amr-0024", "weight": 0.7, "why": "The coarse cells are where the excess error is made."}
+{"type": "depends_on", "from": "slls-amr-0109", "to": "slls-amr-0108", "weight": 0.4, "why": "Same runs and parcels; the path from the coarse cells to the interface stays open."}
+{"type": "depends_on", "from": "slls-amr-0058", "to": "slls-amr-0110", "weight": 1.0, "why": "The guard layers are part of this band rule."}
+{"type": "confounded_by", "from": "slls-ind-0006", "to": "slls-ind-0015", "weight": 0.7, "why": "The metric that failed the candidate also moves with a small change of the start state."}
+{"type": "supports", "from": "slls-adv-0226", "to": "slls-adv-0011", "weight": 0.4, "why": "an anchored value fit is the identity at zero velocity; the reprojecting fit is not"}
+{"type": "supports", "from": "slls-adv-0227", "to": "slls-adv-0035", "weight": 0.5, "why": "the bound admits the extremum of a grid-scale wave, and it is also worse in pure advection"}
+{"type": "supports", "from": "slls-adv-0227", "to": "slls-adv-0032", "weight": 0.5, "why": "the growth of the bound is one reason against it"}
+{"type": "supports", "from": "slls-adv-0228", "to": "slls-adv-0014", "weight": 0.3, "why": "the difference of the traces needs a solved flux; the droplet at rest shows it, the uniform stream does not"}
+{"type": "supports", "from": "slls-ver-0097", "to": "slls-adv-0027", "weight": 0.5, "why": "the values there come from converged iterations"}
+{"type": "supports", "from": "slls-ver-0098", "to": "slls-proc-0006", "weight": 0.5, "why": "the list of flows that one set of settings must run"}
+{"type": "depends_on", "from": "slls-ver-0099", "to": "common-cpl-0039", "weight": 0.6, "why": "a frame velocity that changes in time needs the extra force; a constant one does not"}
+{"type": "depends_on", "from": "slls-adv-0229", "to": "slls-adv-0023", "weight": 0.5, "why": "full pMesh meshes fail; the mixed mesh is the open case"}
+{"type": "depends_on", "from": "slls-adv-0230", "to": "slls-adv-0150", "weight": 0.6, "why": "Courant number one is the shift by a whole cell that keeps every wave"}
+{"type": "supports", "from": "slls-wall-0063", "to": "slls-wall-0053", "weight": 0.5, "why": "the false zero slope makes the face value a copy of the cell value"}
+{"type": "supports", "from": "slls-wall-0064", "to": "slls-wall-0056", "weight": 0.4, "why": "the linear form needs no curvature term"}
+{"type": "supports", "from": "slls-wall-0065", "to": "slls-adv-0152", "weight": 0.4, "why": "same lattice, wall cell in place of the interior cell"}
+{"type": "depends_on", "from": "slls-adv-0231", "to": "slls-adv-0033", "weight": 0.4, "why": "the clip fails at the extrema; the wider bound is designed for them"}
+{"type": "depends_on", "from": "slls-amr-0112", "to": "slls-adv-0099", "weight": 0.4, "why": "the trace reads this reconstructed velocity"}
+{"type": "decided_by", "from": "slls-adv-0233", "to": "slls-amr-0113", "weight": 0.4, "why": "The symbol favours the interpolant at a transition, but no solver run exists"}
+{"type": "decided_by", "from": "slls-adv-0233", "to": "slls-adv-0232", "weight": 0.7, "why": "On cells that are not cubes the least-squares fit amplifies less"}
+{"type": "depends_on", "from": "slls-adv-0234", "to": "slls-amr-0113", "weight": 0.5, "why": "The symbol is the reason to try the scheme"}
+{"type": "supports", "from": "slls-adv-0232", "to": "slls-adv-0080", "weight": 0.5, "why": "The interpolant fails on irregular data, here with displaced vertices"}
+{"type": "supports", "from": "slls-amr-0114", "to": "slls-amr-0021", "weight": 0.7, "why": "Same symbol, other buffer widths"}
+{"type": "confounded_by", "from": "slls-amr-0059", "to": "slls-amr-0115", "weight": 1, "why": "The ladder of STATUS 11.44 item 9 ran with the defective fit; its studies were renamed VOID on the same day"}
+{"type": "remedy_for", "from": "slls-amr-0091", "to": "slls-amr-0115", "weight": 1, "why": "The row of a restricted datum is the mean of the basis over the present children"}
+{"type": "supports", "from": "slls-wall-0066", "to": "slls-wall-0001", "weight": 0.7, "why": "Four further runs grow without patch faces, also on a uniform mesh"}
+{"type": "same_mechanism", "from": "slls-wall-0067", "to": "slls-wall-0029", "weight": 0.4, "why": "The patch datum on an outflow face disturbs the fit of the wall cells"}
+{"type": "supports", "from": "slls-ver-0100", "to": "slls-wall-0067", "weight": 0.7, "why": "The exact field showed that the error starts at the patches"}
+{"type": "decided_by", "from": "slls-ver-0101", "to": "slls-amr-0115", "weight": 0.7, "why": "The unit test that followed found the defect at once"}
+{"type": "remedy_for", "from": "slls-adv-0235", "to": "slls-amr-0037", "weight": 0.2, "why": "An event restores the reference mean and so clears its own trigger; not run"}
+{"type": "depends_on", "from": "slls-adv-0236", "to": "slls-wall-0016", "weight": 0.7, "why": "With the wall treatment the rotation error is second order in the time step"}
+{"type": "decided_by", "from": "slls-wall-0004", "to": "slls-wall-0068", "weight": 1, "why": "The wall treatment was chosen after this requirement"}

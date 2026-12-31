@@ -237,3 +237,13 @@
 {"type": "depends_on", "from": "common-st-0048", "to": "common-st-0047", "weight": 0.2, "why": "Both ask what remains of the term after convergence."}
 {"type": "supports", "from": "common-st-0050", "to": "common-st-0049", "weight": 0.4, "why": "Both fix the form of the same term."}
 {"type": "same_mechanism", "from": "common-cpl-0034", "to": "common-of-0005", "weight": 0.2, "why": "Both change the number or the role of outer iterations through residualControl."}
+{"type": "supports", "from": "common-ver-0068", "to": "common-ver-0002", "weight": 0.4, "why": "a pass on 4 ranks is empty if the exchange carries no data"}
+{"type": "supports", "from": "common-cpl-0035", "to": "common-cpl-0011", "weight": 0.6, "why": "the same eight runs at density ratio 838.8 diverge with each convection scheme"}
+{"type": "depends_on", "from": "common-cpl-0035", "to": "common-cpl-0036", "weight": 0.4, "why": "the scheme changes the damping, not the consistency of the uniform stream"}
+{"type": "supports", "from": "common-ver-0069", "to": "common-ver-0054", "weight": 0.5, "why": "gives the scale of the velocity error in the same report"}
+{"type": "supports", "from": "common-ver-0070", "to": "common-ver-0037", "weight": 0.5, "why": "both rules bind the comparison of runs that diverge"}
+{"type": "confounded_by", "from": "common-cpl-0012", "to": "common-ver-0071", "weight": 0.5, "why": "its bounded runs use a constant exact curvature"}
+{"type": "supports", "from": "common-cpl-0037", "to": "slls-ext-0005", "weight": 0.4, "why": "A symmetric interpolation is adequate for the normal speed, so the extension leaves the interface motion unchanged."}
+{"type": "supports", "from": "common-ver-0073", "to": "common-ver-0051", "weight": 0.5, "why": "SI units change the scale of absolute metrics"}
+{"type": "supports", "from": "common-of-0029", "to": "slls-adv-0216", "weight": 0.5, "why": "the first snappyHexMesh arm had no layers and was repeated"}
+{"type": "supports", "from": "common-cpl-0038", "to": "slls-ver-0099", "weight": 0.4, "why": "the subtraction costs no divergence error"}

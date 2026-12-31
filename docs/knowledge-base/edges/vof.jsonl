@@ -25,3 +25,7 @@
 {"type": "supports", "from": "vof-curv-0002", "to": "common-st-0010", "weight": 0.4, "why": "The same curvature operator diverges on a static circle."}
 {"type": "supports", "from": "vof-curv-0004", "to": "vof-curv-0003", "weight": 0.6, "why": "leia measured the same loss of convergence on a static circle."}
 {"type": "supports", "from": "vof-ver-0009", "to": "vof-ver-0010", "weight": 0.5, "why": "the observed abort"}
+{"type": "confounded_by", "from": "vof-cpl-0004", "to": "vof-cpl-0003", "weight": 0.3, "why": "The outer correctors ran with the Euler scheme, whose own dissipation is about 24 to 28 1/s."}
+{"type": "confounded_by", "from": "vof-ver-0011", "to": "vof-ver-0008", "weight": 0.3, "why": "The higher rate of the height function holds on the benchmark drop only."}
+{"type": "confounded_by", "from": "vof-ver-0011", "to": "slls-st-0005", "weight": 0.3, "why": "The order of the two curvatures changes with the drop."}
+{"type": "depends_on", "from": "vof-cpl-0005", "to": "slls-cpl-0004", "weight": 0.4, "why": "The mechanism was measured in the semi-Lagrangian solver, not in interFlow."}

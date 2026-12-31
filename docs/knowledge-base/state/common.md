@@ -34,8 +34,8 @@ Rules and facts that bind every method line.
 - 2026-10-31 Nothing runs on the laptop: solver runs, smoke tests, the 4-rank test and metrics scripts run on the cluster. (common-proc-0011)
 - 2026-10-13 The operating rules that came from incidents are kept in the vault, not only in the memory of one session. (common-proc-0010)
 - 2026-09-26 A change of a level-set method runs the 2D method gate before any other coupled study, and the 3D gate only after a 2D pass. (common-proc-0009)
-- 12 more: `kb.py find --type decision --method common`
+- 13 more: `kb.py find --type decision --method common`
 
 ## Parts
 
-- [[state/common-verification|verification]] (67), [[state/common-coupling|coupling]] (34), [[state/common-surface-tension|surface-tension]] (50), [[state/common-curvature|curvature]] (4), [[state/common-viscosity|viscosity]] (15), [[state/common-openfoam|openfoam]] (28), [[state/common-cluster|cluster]] (28), [[state/common-process|process]] (18): `kb.py state common/<part>`
+- [[state/common-verification|verification]] (73), [[state/common-coupling|coupling]] (39), [[state/common-surface-tension|surface-tension]] (50), [[state/common-curvature|curvature]] (4), [[state/common-viscosity|viscosity]] (16), [[state/common-openfoam|openfoam]] (30), [[state/common-cluster|cluster]] (29), [[state/common-process|process]] (19): `kb.py state common/<part>`
