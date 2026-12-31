@@ -42,6 +42,11 @@ search cache from them.
 | `code` | list of source paths; `kb.py stale` compares their last change with `verified` |
 | `date`, `verified` | the date of the fact; the date of the last check |
 | `rated_by`, `reviewed` | `agent`, `main-session` or `supervisor`; `true` only after `kb.py rate` with the word of the supervisor |
+| `checked` | the last review round (`round-NN`) in which an agent compared the claim with its evidence |
+| `history` | written by the tool: the old value of each corrected field, with the date, the reason and the round |
+
+The queries print the state of the check as a mark after the type or the confidence: `?` nobody
+checked the claim after it was written, `*` an agent checked it, no mark: the supervisor reviewed it.
 
 ## An edge
 
@@ -67,10 +72,13 @@ without a measured mechanism is 60 or below.
    Edges of the draft use the keys or existing ids.
 2. `log_refs: ["negative-log:207"]` (file and line number) puts the id at the end of that log line.
 3. `{"link": "<id>", "log_refs": [...]}` connects a second log line to an existing claim.
-   `{"update": "<id>", "set": {...}}` changes fields, for example the status of an older claim.
+   `{"update": "<id>", "set": {...}, "why": "..."}` changes fields, for example the status of an older
+   claim; the old values go to `history`, and `null` removes a field.
+   `{"edge": ["<from>", "<to>", "<type>"], "set": {...}, "why": "..."}` changes an edge; `"set": null` removes a wrong one.
 4. `kb.py add draft.jsonl --dry` validates. `kb.py add draft.jsonl` writes everything or nothing.
 5. `kb.py build`, then `check_kb.py docs/knowledge-base`, then the commit, with the result that the claim states.
 6. Never delete a claim and never change its text to another fact. Change the status and add an edge.
+   A wrong detail of the same fact is corrected with `update` and `why`.
 7. After a rebase that brought new claims, run `kb.py check`. If two claims have one id, take your
    lines out, take the remote file, and run `kb.py add` again.
 

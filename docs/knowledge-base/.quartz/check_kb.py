@@ -274,6 +274,7 @@ def main():
         print(e)
     n = sum(1 for r, x in notes.items() if x["fm"] and x["fm"].get("kind") != "index")
     print(f"check_kb: {len(notes)} files, {n} notes, {len(errors)} problem(s)")
+    kb.warn_unchecked(kb.load_graph()[0])
     return 1 if errors else 0
 
 

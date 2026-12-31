@@ -11,15 +11,19 @@ CLAIM GRAPH (start here; each answer has a hard limit of lines)
   kb.py route <words> [-n 8] [--full] failed routes: number, confidence, overturning test
   kb.py find <words> [--type T] [--part P] [--status S] [-n 8]    claims of every type
   kb.py why <id> [--depth 1]          one claim in full, and the claims connected to it
+  kb.py src <id> [<id> ...] [--full]  the claim in full, and the text of its evidence with file and lines
   kb.py num <words>                   measured numbers by quantity, case, N, configuration
   kb.py brief <topic> [--budget 3000] a brief for a sub-agent (budget in tokens)
   kb.py review [-n 30] [--counts]     ratings that the supervisor has not reviewed
   kb.py stale                         claims older than the last change of a file that they name
   kb.py methods                       the methods, their parts, and the counts of claims
-  Every one of these takes --method <method>. "85%?" means: not reviewed by the supervisor.
+  Every one of these takes --method <method>. The mark after a type or a confidence: "?" nobody checked
+  the claim after it was written, "*" an agent checked it against its evidence, no mark: the supervisor
+  reviewed it.
 WRITE
   kb.py add <draft.jsonl> [--dry]     validate and append claims, edges, links and updates
   kb.py rate <id> <confidence|keep> [--by supervisor]      record a review of a rating
+  kb.py sample <round-NN> [-n 200] [--reviewers 5]         draw the claims of a review round
   kb.py unconverted [negative|decision|retraction]         log lines without a claim id
   kb.py build                         write the state pages (state/*.md) from the claims
   kb.py check                         validate the graph (check_kb.py calls it too)
@@ -32,10 +36,12 @@ NOTES AND LOGS
 Schema and rules: claims/README.md of the vault.
 """
 import csv
+import datetime
 import fcntl
 import glob
 import json
 import os
+import random
 import re
 import sqlite3
 import subprocess
@@ -52,10 +58,14 @@ RATED = ("agent", "main-session", "supervisor")
 LOGS = ("negative-log", "decision-log", "retraction-log")
 REQUIRED = ("id", "method", "part", "type", "text", "status", "evidence", "date", "rated_by", "reviewed")
 OPTIONAL = ("confidence", "scope", "number", "confounders", "overturn", "note", "verified", "key_claim",
-            "superseded_by", "token", "value", "code", "by")
+            "superseded_by", "token", "value", "code", "by", "checked", "history")
 ORDER = ("id", "method", "part", "type", "text", "status", "superseded_by", "confidence", "key_claim", "by",
          "token", "value", "scope", "number", "confounders", "overturn", "evidence", "note", "code",
-         "date", "verified", "rated_by", "reviewed")
+         "date", "verified", "rated_by", "reviewed", "checked", "history")
+UNCHECKED = 100      # more unchecked claims than this: "kb.py check" asks for a review round
+ROUND = re.compile(r"round-\d{2}$")
+LEGEND = ("Mark: `?` nobody checked the claim after it was written, `*` an agent checked it against its evidence, "
+          "no mark: the supervisor reviewed it.")
 MAX_WORDS = 25
 HOLD = 80            # a rated claim is shown under "holds" and "closed" from this confidence on
 LINE = 420           # the longest printed line of a query
@@ -227,10 +237,12 @@ def search_claims(db, words, method=None, types=None, part=None, status=None):
 
 
 # ---------------------------------------------------------------- printing
+def mark(c):
+    return "" if c.get("reviewed") else "*" if c.get("checked") else "?"
+
+
 def conf(c):
-    if c.get("confidence") is None:
-        return ""
-    return f"{c['confidence']}%" + ("" if c.get("reviewed") else "?")
+    return "" if c.get("confidence") is None else f"{c['confidence']}%{mark(c)}"
 
 
 def cut(s, n=LINE):
@@ -249,7 +261,7 @@ def head(c, number=True, db=None):
     n = ""
     if number and c.get("number"):
         n = f" [{c['number'] if number is True else cut(c['number'], number)}]"
-    k = " ".join(x for x in (c["type"], conf(c)) if x) + (f" of the {c['by']}, {c['date']}" if c.get("by") else "")
+    k = (f"{c['type']} {conf(c)}" if conf(c) else c["type"] + mark(c)) + (f" of the {c['by']}, {c['date']}" if c.get("by") else "")
     v = f"{c['token']} = {c.get('value', '')}: " if c.get("token") else ""
     return cut(f"{c['id']} ({k}{st}) {v}{c['text']}{n}")
 
@@ -400,7 +412,8 @@ def cmd_why(args):
     for d in details(c) + ["evidence: " + flat(c["evidence"])] + (["note: " + c["note"]] if c.get("note") else []):
         print("    " + cut(d))
     print(f"    dated {c['date']}, verified {c.get('verified', c['date'])}, rated by {c['rated_by']}, "
-          + ("reviewed" if c["reviewed"] else "not reviewed"))
+          + ("reviewed" if c["reviewed"] else f"checked by an agent in {c['checked']}" if c.get("checked") else "not checked")
+          + (f"; text or fields corrected {len(c['history'])} time(s), old text: kb.py src {c['id']}" if c.get("history") else ""))
     seen, lines, limit = {c["id"]}, [], 8 if opt.get("--depth", 1) < 2 else 24
 
     def walk(cid, depth, w0, ind):
@@ -424,6 +437,113 @@ def cmd_why(args):
     for l in lines[:limit]:
         print(l)
     print(f"-- {len(lines)} connected claim(s)" + (f", {limit} shown; --depth 2 shows more" if len(lines) > limit else ""))
+    return 0
+
+
+def passages(ev, repo):
+    """The text that a pointer names, as [(file, first line, last line, text)]."""
+    m = re.match(r"(STATUS|METHOD) (\S+)(.*)", ev)
+    if not m:
+        return []
+    doc, key, rest = m.group(1) + ".md", m.group(2).rstrip(",;:"), m.group(3)
+    p = os.path.join(repo, doc)
+    ls = open(p, encoding="utf-8").read().split("\n") if os.path.isfile(p) else []
+    heads = [(i, re.match(r"(#{2,5}) (\d+(?:\.\d+)*[a-z]?)\.? ", l)) for i, l in enumerate(ls)]
+    heads = [(i, h.group(2)) for i, h in heads if h] + [(len(ls), "")]
+    out = []
+    for (a, k), (b, _) in zip(heads, heads[1:]):
+        if k != key:
+            continue
+        row = re.search(r"\brow (\S+)", rest)
+        i = re.search(r"\bitems? ([\d, -]+)", rest)
+        if row:
+            hits = [n for n in range(a, b) if ls[n].startswith("|") and row.group(1).strip("`") in ls[n]]
+            out += [(doc, n + 1, n + 1, ls[n]) for n in hits]
+        elif i:
+            want = set()
+            for x, y in re.findall(r"(\d+)(?:\s*-\s*(\d+))?", i.group(1)):
+                want |= set(range(int(x), int(y or x) + 1))
+            tops = [(n, int(re.match(r"\d+", ls[n]).group())) for n in range(a, b) if re.match(r"\d+\. ", ls[n])] + [(b, -1)]
+            out += [(doc, n + 1, e, "\n".join(ls[n:e])) for (n, no), (e, _) in zip(tops, tops[1:]) if no in want]
+        else:
+            out.append((doc, a + 1, b, "\n".join(ls[a:b])))
+    return out
+
+
+def cmd_src(args):
+    opt, words = options(args, {"--method": str, "--full": bool})
+    if not words:
+        print("usage: kb.py src <id> [<id> ...] [--full]")
+        return 2
+    claims, edges = load_graph()
+    by, repo, limit, shown = {c["id"]: c for c in claims}, repo_root(), 20000 if opt.get("--full") else 1800, {}
+    for cid in words:
+        c = by.get(cid)
+        if not c:
+            print(f"no claim '{cid}'")
+            continue
+        print(f"=== {cid}")
+        print("\n".join(f"  {k}: {flat(c[k]) if k != 'history' else json.dumps(c[k], ensure_ascii=False)}"
+                        for k in ORDER if k in c and k not in ("id", "method", "part", "rated_by", "reviewed", "key_claim")))
+        for e in edges:
+            if cid in (e["from"], e["to"]):
+                o = by.get(e["to"] if e["from"] == cid else e["from"], {})
+                print(cut(f"  edge: {e['from']} {e['type']} {e['to']} ({e['weight']:g}): {e['why']} | {o.get('text', '')}", 300))
+        for ev in c["evidence"]:
+            w = ev.split()
+            if w[0] in LOGS:
+                got = [(w[0] + ".md", n, n, l) for n, l in enumerate(open(vpath(w[0] + ".md"), encoding="utf-8"), 1)
+                       if cid in ID_RE.findall(l.rsplit("· claim ", 1)[1] if "· claim " in l else "")]
+            elif w[0] in ("note", "commit", "session", "skill"):
+                got = []
+            else:
+                got = passages(ev, repo)
+            if not got:
+                hint = {"note": f"read {os.path.relpath(vpath(w[-1]), repo)}.md", "commit": f"git show {w[-1]}"}.get(w[0], "open it")
+                print(f"--- {ev} ({hint})")
+            for f, a, b, t in got:
+                if (f, a) in shown:
+                    print(f"--- {ev} = {f}:{a}-{b}, printed above for {shown[f, a]}")
+                    continue
+                shown[f, a] = cid
+                more = f" ... {len(t) - limit} characters more: sed -n '{a},{b}p' {f}, or --full" if len(t) > limit else ""
+                print(f"--- {ev} = {f}:{a}-{b}\n{t[:limit].rstrip()}{more}")
+    return 0
+
+
+def cmd_sample(args):
+    """The claims of a review round: random, stratified by part and type; negatives, mechanisms and
+    settings at twice the rate. Claims of one source stay together, so that a reviewer reads it once."""
+    opt, words = options(args, {"--method": str, "-n": int, "--part": T_PART, "--type": T_TYPE, "--reviewers": int,
+                                "--again": bool})
+    if len(words) != 1 or not ROUND.match(words[0]):
+        print("usage: kb.py sample round-NN [-n 200] [--reviewers 5] [--method M] [--part P] [--type T] [--again]")
+        return 2
+    n, k, m = opt.get("-n", 200), max(1, opt.get("--reviewers", 5)), methods_arg(opt.get("--method"))
+    d = vpath(".quartz", "review", words[0])
+    if os.path.exists(os.path.join(d, "sample.txt")):
+        print(f"{words[0]} has a sample; take the next number")
+        return 1
+    pool = {}
+    for c in load_graph()[0]:
+        if (opt.get("--again") or not c.get("checked")) and (not m or c["method"] in m) \
+                and opt.get("--part") in (None, c["part"]) and (not opt.get("--type") or c["type"] in opt["--type"].split(",")):
+            pool.setdefault((c["method"], c["part"], c["type"]), []).append(c)
+    rnd = random.Random(words[0])
+    rate = lambda key: 2 if key[2] in ("negative", "mechanism", "setting") else 1
+    order_ = []
+    for key, cs in sorted(pool.items()):
+        rnd.shuffle(cs)
+        order_ += [((i + rnd.random()) / len(cs) / rate(key), rnd.random(), c) for i, c in enumerate(cs)]
+    # the position in the shuffled stratum, divided by the rate: the first n are proportional to size and rate
+    take = [c for _, _, c in sorted(order_, key=lambda x: x[:2])[:n]]
+    take.sort(key=lambda c: (c["method"], str(next((e for e in c["evidence"] if e[:6] in ("STATUS", "METHOD")), c["evidence"][0])), c["id"]))
+    os.makedirs(d, exist_ok=True)
+    size = -(-len(take) // k) if take else 1
+    with open(os.path.join(d, "sample.txt"), "w", encoding="utf-8") as f:
+        for i in range(0, len(take), size):
+            f.write(f"reviewer-{i // size + 1}: " + " ".join(c["id"] for c in take[i:i + size]) + "\n")
+    print(f"-- {len(take)} of {sum(map(len, pool.values()))} claims for {words[0]}: {os.path.relpath(d)}/sample.txt")
     return 0
 
 
@@ -545,8 +665,8 @@ def cmd_brief(args):
             room -= size
             used += size
     print(f"# Brief: {' '.join(words)}" + (f" (method {opt['--method']})" if m else ""))
-    print("Generated from the claim graph. (type confidence): 85%? = 85 %, not reviewed by the supervisor.")
-    used += 160
+    print("Generated from the claim graph. " + LEGEND)
+    used += 210
     rules = [c for c in search_claims(db, [], scope, ("rule",), None, "holds") if c.get("key_claim")]
     section("Rules that bind every task", rules, 0.2)
     seen = {c["id"] for c in rules}
@@ -626,7 +746,7 @@ def st_neg(c):
 def frontmatter(title, desc, date):
     return ["---", f'title: "{title}"', f'description: "{desc}"', "kind: index", "status: settled", "part: all",
             "tags: [index, generated]", f"date: {date}", "---", f"# {title}", "", "[[index]] <- back", "",
-            "GENERATED by `kb.py build` from `claims/`. Do not edit. `85%?`: not reviewed by the supervisor."]
+            "GENERATED by `kb.py build` from `claims/`. Do not edit. " + LEGEND]
 
 
 def groups_of(cs):
@@ -844,6 +964,8 @@ def claim_errors(c, reg, ev):
         out.append("reviewed is true or false")
     elif c["reviewed"] and c["rated_by"] != "supervisor":
         out.append("reviewed: true needs rated_by: supervisor (kb.py rate)")
+    if c.get("checked") and not ROUND.match(str(c["checked"])):
+        out.append("checked names a review round: round-NN")
     for k in ("date", "verified"):
         if c.get(k) and not DATE.match(str(c[k])):
             out.append(f"{k} is not YYYY-MM-DD")
@@ -946,6 +1068,13 @@ def check_graph(pages=True):
     return errors
 
 
+def warn_unchecked(claims):
+    n = sum(not c.get("checked") and not c.get("reviewed") for c in claims)
+    if n > UNCHECKED:
+        print(f"WARNING: {n} claims were never checked against their evidence (limit {UNCHECKED}). Start a review round: "
+              "skill method-knowledge-graph, section 'Review rounds'.")
+
+
 def cmd_check(args):
     errors = check_graph()
     for e in errors:
@@ -953,6 +1082,7 @@ def cmd_check(args):
     claims, edges = load_graph([])
     print(f"claim graph: {len(claims)} claims, {len(edges)} edges, {len(load_numbers())} numbers, "
           f"{len(errors)} problem(s)")
+    warn_unchecked(claims)
     return 1 if errors else 0
 
 
@@ -970,10 +1100,29 @@ def write_jsonl(rel, rows):
     os.replace(tmp, vpath(rel))
 
 
+def record(c, new, why=None, round_=None):
+    """Set the fields of a claim; the old values of the changed fields stay in 'history'."""
+    old = {k: c.get(k) for k, v in new.items() if c.get(k) != v}
+    if old:
+        h = {"date": datetime.date.today().isoformat(), "old": old}
+        h.update({k: v for k, v in (("why", why), ("round", round_)) if v})
+        c["history"] = (c.get("history") or []) + [h]
+    for k, v in new.items():
+        if v is None:
+            c.pop(k, None)
+        else:
+            c[k] = v
+    if round_:
+        c["checked"] = round_
+
+
 def cmd_add(args):
     """Draft lines: a claim ('key' = a local name in place of 'id'; 'log_refs': ["negative-log:207"]), an
     edge ('from'/'to' = a key or an id), {"link": id, "log_refs": [...]}, or
-    {"update": id, "set": {...}}. Everything is validated first; on one error nothing is written."""
+    {"update": id, "set": {...}, "why": "...", "round": "round-NN"}: the old values go to 'history'; null removes a
+    field. {"checked": [ids], "round": "round-NN"} records a check without a change. {"edge": [from, to, type],
+    "set": {...} or null, "why": "..."} changes or removes an edge. Everything is validated first; on one error
+    nothing is written."""
     opt, files = {"--dry": "--dry" in args}, [a for a in args if a != "--dry"]
     if len(files) != 1:
         print("usage: kb.py add <draft.jsonl> [--dry]")
@@ -997,7 +1146,7 @@ def cmd_add(args):
         print(f"{memo} exists: this draft was added before; use a new file for new lines")
         return 1
     for i, d in enumerate(draft, 1):
-        if "from" in d or "link" in d or "update" in d:
+        if any(k in d for k in ("from", "link", "update", "checked", "edge")):
             continue
         key = d.pop("key", None)
         x = reg["methods"].get(d.get("method"), {}).get("parts", {})
@@ -1038,8 +1187,22 @@ def cmd_add(args):
             refs.append((i, r, cid))
             if r.split(":")[0] not in c["evidence"]:
                 c["evidence"].append(r.split(":")[0])
-        c.update({k: ref(v) if k == "superseded_by" else v for k, v in (d.get("set") or {}).items()})
+        new_ = {k: ref(v) if k == "superseded_by" else v for k, v in (d.get("set") or {}).items()}
+        bad = set(new_) & {"id", "history", "checked", "reviewed", "method", "part"}
+        if bad:
+            errors.append(f"line {i} ({cid}): the update cannot set {', '.join(sorted(bad))}")
+            continue
+        if "text" in new_ and new_["text"] != c["text"] and not d.get("why"):
+            errors.append(f"line {i} ({cid}): a change of the text needs 'why'")
+        record(c, new_, d.get("why"), d.get("round"))
         changed[cid] = i
+    for i, d in enumerate(draft, 1):
+        for cid in d.get("checked", []):
+            if cid not in ids:
+                errors.append(f"line {i}: no claim '{cid}'")
+            else:
+                ids[cid]["checked"] = d.get("round")
+                changed[cid] = i
     logs = {}
     for i, r, cid in refs:
         name, _, no = r.partition(":")
@@ -1061,6 +1224,20 @@ def cmd_add(args):
         errors += [f"line {i} ({key}): {x}" for x in claim_errors(d, reg, ev)]
     for cid, i in changed.items():
         errors += [f"line {i} ({cid}): {x}" for x in claim_errors(ids[cid], reg, ev)]
+    drop = []
+    for i, d in enumerate(draft, 1):
+        if "edge" not in d:
+            continue
+        e = next((e for e in edges if [e["from"], e["to"], e["type"]] == [ref(x) for x in d["edge"]]), None)
+        if not e:
+            errors.append(f"line {i}: no edge {d['edge']}")
+        elif d.get("set") is None:
+            drop.append(e)
+        else:
+            e.update(d["set"])
+            errors += [f"line {i} (edge): {x}" for x in edge_errors(e, ids)]
+            drop.append(None)
+    edges = [e for e in edges if not any(e is x for x in drop)]
     have, newe = {(e["from"], e["to"], e["type"]) for e in edges}, []
     for i, d in enumerate(draft, 1):
         if "from" not in d:
@@ -1093,7 +1270,7 @@ def cmd_add(args):
     for f in sorted({(d["method"], d["part"]) for _, _, d in new}
                     | {(ids[c]["method"], ids[c]["part"]) for c in changed}):
         write_jsonl(f"claims/{f[0]}/{f[1]}.jsonl", [c for c in allc if (c["method"], c["part"]) == f])
-    for m in sorted({ids[e["from"]]["method"] for e in newe}):
+    for m in sorted({ids[e["from"]]["method"] for e in (edges if drop else newe)} | {ids[e["from"]]["method"] for e in drop if e}):
         write_jsonl(f"edges/{m}.jsonl", [e for e in edges + newe if ids[e["from"]]["method"] == m])
     for name in logs:
         with open(vpath(name + ".md"), "w", encoding="utf-8") as f:
@@ -1108,10 +1285,10 @@ def cmd_add(args):
 
 
 def cmd_rate(args):
-    opt, w = options(args, {"--by": str})
+    opt, w = options(args, {"--by": str, "--why": str})
     by = opt.get("--by", "supervisor")
     if len(w) != 2 or by not in RATED or not (w[1] == "keep" or w[1].isdigit() and int(w[1]) <= 100):
-        print("usage: kb.py rate <id> <confidence|keep> [--by supervisor|main-session|agent]")
+        print("usage: kb.py rate <id> <confidence|keep> [--by supervisor|main-session|agent] [--why <reason>]")
         return 2
     claims, _ = load_graph()
     c = next((c for c in claims if c["id"] == w[0]), None)
@@ -1119,7 +1296,7 @@ def cmd_rate(args):
         print(f"no claim '{w[0]}'")
         return 1
     if w[1] != "keep":
-        c["confidence"] = int(w[1])
+        record(c, {"confidence": int(w[1])}, opt.get("--why"))
     c["rated_by"], c["reviewed"] = by, by == "supervisor"
     write_jsonl(c["_file"], [x for x in claims if x["_file"] == c["_file"]])
     print(head(c))
@@ -1321,7 +1498,7 @@ def cmd_since(args):
 
 
 COMMANDS = {
-    "state": cmd_state, "route": cmd_route, "find": cmd_find, "why": cmd_why, "num": cmd_num,
+    "src": cmd_src, "sample": cmd_sample, "state": cmd_state, "route": cmd_route, "find": cmd_find, "why": cmd_why, "num": cmd_num,
     "brief": cmd_brief, "review": cmd_review, "stale": cmd_stale, "methods": cmd_methods,
     "add": cmd_add, "rate": cmd_rate, "unconverted": cmd_unconverted, "build": cmd_build, "check": cmd_check,
     "search": cmd_search, "show": cmd_show, "open": cmd_open, "since": cmd_since,

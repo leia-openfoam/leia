@@ -127,6 +127,36 @@ class Toy(unittest.TestCase):
         self.assertIn("1 rating(s)", out)
         self.assertEqual({c["id"]: c for c in kb.load_graph()[0]}["toy-adv-0001"]["confidence"], 70)
 
+    def test_check_round(self):
+        self.good()
+        rc, out = self.add({"update": "toy-adv-0001", "set": {"text": "A harmonic far field loses the exact rotation.", "confidence": 60},
+                            "why": "the source says rotation", "round": "round-01"},
+                           {"checked": ["other-adv-0001"], "round": "round-01"},
+                           {"edge": ["toy-adv-0002", "toy-adv-0001", "same_mechanism"], "set": None, "why": "not shown"},
+                           {"edge": ["toy-adv-0001", "other-adv-0001", "contradicts"], "set": {"weight": 0.7}}, name="f.jsonl")
+        self.assertEqual(rc, 0, out)
+        claims, edges = kb.load_graph()
+        c = {x["id"]: x for x in claims}
+        self.assertEqual(c["toy-adv-0001"]["history"][0]["old"]["text"], "A harmonic far field loses the exact translation.")
+        self.assertEqual([e["weight"] for e in edges], [0.7])
+        self.run_cmd(kb.cmd_build)
+        self.assertEqual(kb.check_graph(), [])
+        out = self.run_cmd(kb.cmd_route, "harmonic")[1]
+        self.assertIn("60%*", out)
+        self.assertIn("(result*)", self.run_cmd(kb.cmd_find, "exact")[1])
+        self.assertIn("60%?", self.run_cmd(kb.cmd_find, "clip")[1])
+        rc, out = self.run_cmd(kb.cmd_sample, "round-02", "-n", "9", "--reviewers", "2")
+        self.assertIn("1 of 1 claims", out)
+        self.assertIn("toy-adv-0002", open(kb.vpath(".quartz/review/round-02/sample.txt")).read())
+        self.assertEqual(self.add({"update": "toy-adv-0002", "set": {"text": "Another fact."}}, name="g.jsonl")[0], 1)
+
+    def test_src(self):
+        self.good()
+        out = self.run_cmd(kb.cmd_src, "toy-adv-0001")[1]
+        self.assertIn("STATUS.md:4-4\n1. one", out)
+        self.assertIn("negative-log.md:3-3", out)
+        self.assertIn("scope: mesh: N 32", out)
+
     def test_num(self):
         self.write("numbers/toy.csv", ",".join(kb.NUM_COLS) + "\nshape error at T,1.5e-3,V0,shear,N 64,plain,2026-01-02,STATUS 1.2\n"
                    "shape error at T,1.5e-4,V0,shear,N 128,plain,2026-01-02,STATUS 1.2\n")
