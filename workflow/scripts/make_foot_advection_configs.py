@@ -62,3 +62,7 @@ for tag, base in (("Shear", "qvShear"), ("Deformation", "qvDeformation")):
     for arm, locator in (("Foot", "footPointNewton"), ("Warm", "footPointNewtonWarm")):
         write("fp%s%sK" % (tag, arm), base, tag + ": %s, fields kept." % locator, ["movingClosestPointTrace"], locator,
               "interfaceBandFilled", STIFF, "1000", ("32", "64"), 8, keep="all")
+# the controls at N = 128 on 16 ranks (suffix R16): on 8 ranks C1 needs about 6 h (measured rate, 2026-12-31 00:08 UTC)
+for tag, base in (("Shear", "qvShear"), ("Deformation", "qvDeformation")):
+    write("fp%sControlN128R16" % tag, base, tag + ": C0 and C1 at N = 128, 16 ranks.", ["none", "movingClosestPointTrace"],
+          STIFF, "none", "none", "6", ("128",), 16)
