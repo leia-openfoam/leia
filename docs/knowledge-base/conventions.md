@@ -66,7 +66,7 @@ template of the kind (`templates/`). `## Log` is the last section: append-only, 
 
 1. A claim without a `status` does not exist here.
 2. Every number carries a link to the place where it lives.
-3. Write in ASD-STE100 Simplified Technical English.
+3. Write with the `tomislav-paper-writing` skill (supervisor, 2026-12-31; ASD-STE100 before that).
 4. Never rename or delete a note. Repurpose it and add an alias.
 5. A decision, a retraction, a failed route, a closed or opened question, a finished gate: write
    the note or the log line in the same commit as the result. Decisions go to [[decision-log]],

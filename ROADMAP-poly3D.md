@@ -4,7 +4,7 @@ Hand-off for another session. Written 2026-09-09 at commit `f4324c2`, branch `de
 Read [CLAUDE.md](CLAUDE.md) first (rules), then [CLUSTER.md](CLUSTER.md) (cluster), then
 [STATUS.md](STATUS.md) (full state). This file is the polyhedral 3D plan only.
 
-All communication uses ASD-STE100 Simplified Technical English.
+Writing rules: `CLAUDE.md`, section "Writing".
 
 ---
 

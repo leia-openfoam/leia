@@ -13,20 +13,14 @@ OpenFOAM level-set library + solvers, a Snakemake verification suite, and
 thematic docs (reveal decks + Elsevier articles) fed by a single per-theme
 `docs/<theme>/<slug>-article/data/`.
 
-## Communication: ASD-STE100 Simplified Technical English
+## Writing
 
-All communication uses ASD-STE100 Simplified Technical English (STE): chat replies,
-STATUS.md, README files, commit messages, config headers, code comments and article
-prose. The rules that matter most:
-
-- One topic per sentence. Maximum 20 words in a procedure, 25 words in a description.
-- Active voice. Name the agent: "the solver writes the CSV", not "the CSV is written".
-- One approved meaning per word. Use the technical name of a thing every time (level
-  set, narrow band, BDF2, Brackbill limit). Do not use synonyms for variety.
-- No slang, no idioms, no analogies. No noun cluster of more than three words. Keep the
-  articles: "the mesh", not "mesh".
-- Write a sequence as a numbered list, one instruction per item.
-- Write "the run diverged at step 508", not "the run blew up at 508".
+- **Chat:** write with the `humanizer` skill. Say things the way a colleague in this field would.
+- **Documents** (articles, technical reports, `STATUS.md`, knowledge-base notes, README files):
+  write with the `tomislav-paper-writing` skill.
+- **Commit messages, config headers and code comments:** short and plain.
+- Everywhere: one name for one thing (level set, narrow band, BDF2, Brackbill limit), a formula
+  for a new quantity, no analogies.
 
 ## Execution environment
 

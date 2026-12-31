@@ -15,9 +15,8 @@ retracted, and why something failed or why we think so.
    `[a, b]`; no nested maps). `## Log` is the last section of every note.
 2. Write ONLY the files assigned to you in the manifest (`.quartz/manifest.md`). Do not edit any other
    file. Do not run git commands that change the repository (no add, commit, stash, checkout).
-3. Write in ASD-STE100 Simplified Technical English: short sentences (max 25 words), active
-   voice, one meaning per word, no idioms, no analogies, numbered procedures. Use only known
-   CFD/FVM/multiphase terms; give a formula for a new quantity.
+3. Write with the `tomislav-paper-writing` skill (supervisor, 2026-12-31). Use only known
+   CFD/FVM/multiphase terms, one name for one thing, no analogies; give a formula for a new quantity.
 4. Every number carries a link to where it lives (a STATUS/METHOD line range pinned to commit
    8867581, an article section, a curated table, a config header). Never invent a number. If you
    cannot find a number in the sources, write "not recorded" rather than a guess. Never report an
