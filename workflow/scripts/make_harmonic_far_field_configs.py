@@ -19,6 +19,8 @@ No velocity extension in any arm. Arms, tokens only:
              case is its own job: the four tests at N = 128 on 16 ranks (C0, P0, P2, P4); the deformation flow with GAMG at
              N = 64 and 128; N = 32 on 4 ranks and N = 64 on 16 ranks (a rank without band cells); the turning frame in the
              wide box (DOMAIN_PAD_XY 0.25, study veWide) at N = 64 (16 ranks) and N = 128 (32 ranks); N = 256 (48 ranks).
+  hn*        the continuation with the slope of the band (SL_FAR_FIELD interfaceBandLinear, SL_FAR_FIELD_ORDER 1 | 2; STATUS 11.57
+             item 5): hn<Test>L<order>P<pad>, N = 32 and 64, the translation with every written time kept; hnGate<Test>C0.
 8 ranks; `keep_fields: all` for the topology and the wrong-sign counts at T/2."""
 import re
 TESTS = ("Translation", "Rotation", "Shear", "Deformation")
@@ -103,3 +105,24 @@ w0 = setv(base("veWide"), "VELOCITY_EXTENSION", "none")
 for n, ranks in ((64, 16), (128, 32)):
     for arm, s in [("C0", w0)] + [(f"P{p}", harm(w0, p)) for p in (0, 2, 4)]:
         write(f"hlWide{arm}N{n}", setnp(s, ranks), "veWide", f"Lichtenberg: the turning frame in the wide box, arm {arm}, N = {n}, {ranks} ranks.", ncells=f"['{n}']", fields=True)
+
+
+# ---- the continuation with the slope of the band (STATUS 11.57 item 5) ----
+def lin(s, order, pad):
+    return setv(setv(setv(s, "SL_FAR_FIELD", "interfaceBandLinear"), "SL_FAR_FIELD_BAND_LAYERS", 6 + pad), "SL_FAR_FIELD_ORDER", order)
+
+
+for t_ in TESTS:
+    c0 = setv(base(f"fp{t_}Control"), "VELOCITY_EXTENSION", "none")
+    if t_ == "Translation": c0 = setv(c0, "PURGE_WRITE", "0")
+    write(f"hnGate{t_}C0", setv(base(f"fp{t_}Control"), "VELOCITY_EXTENSION", "none"), f"fp{t_}Control", "Gate: C0 at N = 32 in the tree of the linear continuation.", ncells="['32']", fields=False)
+    for order in (1, 2):
+        for pad in (0, 2, 4):
+            write(f"hn{t_}L{order}P{pad}", lin(c0, order, pad), f"fp{t_}Control", f"Arm L{order}, pad {pad}: psi outside a band of {6 + pad} layers continues the band with its slope, order {order}.")
+        write(f"hn{t_}L{order}P2Np4", setnp(lin(c0, order, 2), 4), f"fp{t_}Control", f"Arm L{order}, pad 2, N = 32 on 4 ranks.", ncells="['32']", fields=False)
+        if t_ in ("Shear", "Deformation"):
+            write(f"hn{t_}L{order}P2N128", lin(c0, order, 2), f"fp{t_}Control", f"Arm L{order}, pad 2, N = 128, 8 ranks.", ncells="['128']", fields=True)
+            write(f"hn{t_}L{order}P2N128R16", setnp(lin(c0, order, 2), 16), f"fp{t_}Control", f"Arm L{order}, pad 2, N = 128, 16 ranks.", ncells="['128']", fields=True)
+for n, ranks in ((64, 16), (128, 32)):
+    for order in (1, 2):
+        write(f"hnWideL{order}P2N{n}", setnp(lin(w0, order, 2), ranks), "veWide", f"The turning frame in the wide box, arm L{order}, pad 2, N = {n}, {ranks} ranks.", ncells=f"['{n}']", fields=True)
