@@ -19015,3 +19015,18 @@ Idea of the supervisor (2026-12-31, verbatim): "Would it make sense to do narrow
    - ORDER 1 (the proposal of the main session) is not exact in the translation: layer 0 has 1.6e-5, 3.3e-3, 0.097, 0.77 cells at t = 0.1, 0.3, 0.6, 0.9 (N = 32, pad 2), the same walk as the harmonic field with a smaller start (mismatch at the edge 0.1 layers). The predictions m1, m2, m3 of the main session are FALSIFIED.
    - WHY the bound does not help (HYPOTHESIS): the bound keeps psi OUTSIDE away from zero. The pieces are born INSIDE the band (the counter of cells born outside the last band stays small against the growth of the band): the continuation has kinks between the regions of two owners and where order 2 falls back to order 1, the transport fits quadratics through them, and each new sign change gets a band of its own.
    - ASSESSMENT of the narrow band with a replaced outside, all forms of sections 11.54 and 11.57: the outermost band layers read the outside through the fit in every step. A continuation that is not the transported field enters the band (harmonic: bounded and stable, the band relaxes to it within tens of steps; slope or quadratic of the band: exact for a quadratic, and unstable in a flow that deforms the field). The transported far field of the plain method is the only tested outside that is consistent with the band.
+8. **More rows of the two classes, the gate of the solver token, and the cost of the solve: MEASURED** (2026-12-31, FE host, 8 ranks).
+   - ROTATION with `interfaceBandLinear`, pad 2, shape error at T (C0 4.648e-5, 4.586e-5 at N = 32, 64): order 2 4.649e-5 and 4.575e-5 (C0 within 0.3 %, the band stays at 15 to 48 % of the cells); order 1 diverges (21 at N = 32, the band fills the mesh on both meshes). So order 2 passes both exact gates and fails in the two flows that deform the field (item 7).
+   - GATE of the template change (the token `SL_FAR_FIELD_HARMONIC_SOLVER`, default PCG, in the four case templates): `hfGate<Test>C0` at N = 32 against `hf<Test>C0` (rendered before the change): `compare_metrics_csv.py --tol 0`: PASS for the four tests.
+   - THE COST OF THE HARMONIC SOLVE (PCG with DIC, tolerance 1e-10, the start value is the transported psi; N = 64, 8 ranks):
+
+     | test, pad | band cells of all cells | iterations for each step, mean (largest) | solve, core-microseconds for each cell and step | whole step, H against C0 (core-microseconds for each cell and step) |
+     |---|---|---|---|---|
+     | translation, 2 | 2 to 10 % | 85.6 (104) | 1.8 | 4.2 against 2.0 |
+     | rotation, 2 | 15 to 19 % | 58.2 (76) | 1.0 | 3.6 against 2.3 |
+     | shear, 2 | 15 to 43 % | 58.6 (85) | 1.0 | 5.5 against 4.0 |
+     | deformation, 0 | 11 to 29 % | 127.9 (175) | 2.0 | 4.5 against 2.5 |
+     | deformation, 2 | 16 to 43 % | 114.9 (162) | 1.8 | 4.4 against 2.5 |
+
+     At N = 32 the solve needs 20 to 51 iterations and 0.5 to 0.9 core-microseconds: the iterations of PCG grow in proportion to N. GAMG (`hfDeformationP2Gamg`, N = 64): 12.8 iterations for 114.9, the same results in every printed digit, and 466 core-seconds for 500: no gain at this size on 8 ranks.
+   - H3 (the transport in the band only) is NOT built: the main session withdrew it after item 7, and the transport path has no cell mask (the foot integrator, the corrector and the fit work on every cell; a mask is a change of three classes). What the measured parts say (DERIVED): with the transport of every cell at 1.7 core-microseconds for each cell and step (section 11.53 item 13) and a band of 16 to 43 % of the cells, a narrow-band step would cost about 0.3 to 0.8 for the transport plus 1.8 for the solve at N = 64, that is more than the transport of every cell; the solve alone costs as much as the whole plain step.
