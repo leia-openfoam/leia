@@ -27,6 +27,7 @@ License
 #include "fvMesh.H"
 #include "volFields.H"
 #include "syncTools.H"
+#include "interfaceCellLayers.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -38,6 +39,20 @@ namespace Foam
     (
         tracePointLocator,
         footPointNewtonCarriedLocator,
+        dictionary
+    );
+    defineTypeNameAndDebug(footPointNewtonCarriedCheckLocator, 0);
+    addToRunTimeSelectionTable
+    (
+        tracePointLocator,
+        footPointNewtonCarriedCheckLocator,
+        dictionary
+    );
+    defineTypeNameAndDebug(footPointNewtonCarriedNearColdLocator, 0);
+    addToRunTimeSelectionTable
+    (
+        tracePointLocator,
+        footPointNewtonCarriedNearColdLocator,
         dictionary
     );
     defineTypeNameAndDebug(footPointNewtonCarriedLeanLocator, 0);
@@ -60,6 +75,7 @@ Foam::footPointNewtonCarriedLocator::footPointNewtonCarriedLocator
     footPointNewtonLocator(mesh, dict),
     rankOf_(), cellOf_(),
     nCarried_(0), nKept_(0), nNeighbour_(0), nSweeps_(0), nNew_(0), nCold_(0),
+    nNear_(0),
     cold_(true)
 {}
 
@@ -139,7 +155,8 @@ void Foam::footPointNewtonCarriedLocator::reportMethod
             << " cells keep the carried point, " << nNeighbour_
             << " changes by the neighbour test in " << nSweeps_ << " sweeps, "
             << nNew_ << " cells got their first point, " << nCold_
-            << " cold starts with a line of grad(psi)";
+            << " cold starts with a line of grad(psi), " << nNear_
+            << " cells near the interface started cold";
     }
 }
 
@@ -169,11 +186,50 @@ void Foam::footPointNewtonCarriedLocator::locate(const volScalarField& psi)
     labelList nResult(5, Zero);
     scalar sumShift = 0, maxShift = 0;
 
+    // -- 0. the cells near the interface (coldLayers() > 0): the cold start
+    //    of footPointNewton in every search, from the end of their line
+    boolList near(nC, false);
+    scalar dStart = 0;
+    label nNear = 0;
+    if (coldLayers() > 0)
+    {
+        const labelList layer(interfaceCellLayers(psi, coldLayers()));
+        DynamicList<label> cells;
+        forAll(layer, c) { if (layer[c] >= 0) { cells.append(c); } }
+        const scalar t1 = runTime.elapsedCpuTime();
+        inner_->locateCells(psi, cells);
+        dStart += runTime.elapsedCpuTime() - t1;
+        for (const label c : cells)
+        {
+            // a line without an end: the carried path of this cell
+            if (!inner_->inBand()[c]) { continue; }
+            near[c] = true;
+            ++nNear;
+            const point start(inner_->points()[c]);
+            point foot;
+            vector normal;
+            const result r = footOf(c, start, foot, normal, n);
+            if (r <= STALLED)
+            {
+                points_[c] = foot; normals_[c] = normal;
+                foot_[c] = true;
+            }
+            else
+            {
+                points_[c] = start; normals_[c] = inner_->normals()[c];
+                foot_[c] = false;
+            }
+            inBand_[c] = true;
+            rankOf_[c] = -1; cellOf_[c] = -1;
+        }
+    }
+
     // -- 1. the carried start of every cell with a point
     label nCarried = 0;
     boolList onSurf(nC, false);
     forAll(C, c)
     {
+        if (near[c]) { onSurf[c] = true; continue; }
         if (!inBand_[c]) { foot_[c] = false; continue; }
         point foot, surf;
         vector normal, surfNormal;
@@ -267,7 +323,7 @@ void Foam::footPointNewtonCarriedLocator::locate(const volScalarField& psi)
         label nChanged = 0;
         forAll(C, c)
         {
-            if (!(best[c] < GREAT)) { continue; }
+            if (near[c] || !(best[c] < GREAT)) { continue; }
             const scalar mine = foot_[c] ? mag(points_[c] - C[c]) : GREAT;
             if (!(best[c] < mine - 1e-6*h_)) { continue; }
             // a start that failed is not tried again in this search
@@ -309,14 +365,16 @@ void Foam::footPointNewtonCarriedLocator::locate(const volScalarField& psi)
     // -- 3. the cells that are left: the cold start of footPointNewton, with
     //    the lines of grad(psi) of THESE cells only
     DynamicList<label> left;
-    forAll(inBand_, c) { if (inBand_[c] && !foot_[c]) { left.append(c); } }
-    scalar dStart = 0;
+    forAll(inBand_, c)
+    {
+        if (inBand_[c] && !foot_[c] && !near[c]) { left.append(c); }
+    }
     label nCold = 0;
     if (returnReduce(left.size(), sumOp<label>()))
     {
         scalar t1 = runTime.elapsedCpuTime();
         inner_->locateCells(psi, left);
-        dStart = runTime.elapsedCpuTime() - t1;
+        dStart += runTime.elapsedCpuTime() - t1;
         t1 = runTime.elapsedCpuTime();
         for (const label c : left)
         {
@@ -368,6 +426,8 @@ void Foam::footPointNewtonCarriedLocator::locate(const volScalarField& psi)
     }
     reduce(nCold, sumOp<label>());
     nCold_ = nCold;
+    reduce(nNear, sumOp<label>());
+    nNear_ = nNear;
     reduce(dStart, sumOp<scalar>());
     secondsStart_ += dStart;
     reduce(nCarried, sumOp<label>());
@@ -379,6 +439,76 @@ void Foam::footPointNewtonCarriedLocator::locate(const volScalarField& psi)
     finish(n, nResult, nStart, sumShift, maxShift);
     reduce(dFoot, sumOp<scalar>());
     secondsFoot_ += dFoot;
+}
+
+// * * * * * * * * * * * * * * * The diagnostic  * * * * * * * * * * * * * * //
+
+Foam::footPointNewtonCarriedCheckLocator::footPointNewtonCarriedCheckLocator
+(
+    const fvMesh& mesh,
+    const dictionary& dict
+)
+:
+    footPointNewtonCarriedLocator(mesh, dict),
+    cold_(mesh, dict),
+    count_(16, Zero)
+{}
+
+
+void Foam::footPointNewtonCarriedCheckLocator::locate(const volScalarField& psi)
+{
+    footPointNewtonCarriedLocator::locate(psi);
+    cold_.locate(psi);
+    const vectorField& C = mesh_.cellCentres();
+    const boolList& coldFoot = cold_.isFoot();
+    const pointField& coldP = cold_.points();
+    // 0: both have a foot point; 1: of these, more than 1e-3 h apart;
+    // 2..6: (1) by the distance of the cell from its cold point: below 1, 2,
+    // 4, 8 cells, and above; 7: carried nearer to the cell; 8: cold nearer;
+    // 9: equal distance within 1e-6 h; 10: foot point in the cold search
+    // only; 11: in the carried search only; 12: neither; 13: (10) where the
+    // two points are more than 1e-3 h apart
+    labelList n(16, Zero);
+    forAll(C, c)
+    {
+        const bool a = isFoot()[c], b = coldFoot[c];
+        if (a && b)
+        {
+            ++n[0];
+            if (mag(points_[c] - coldP[c]) > 1e-3*h_)
+            {
+                ++n[1];
+                const scalar dc = mag(coldP[c] - C[c])/h_;
+                ++n[dc < 1 ? 2 : dc < 2 ? 3 : dc < 4 ? 4 : dc < 8 ? 5 : 6];
+                const scalar dd = (mag(points_[c] - C[c]) - mag(coldP[c] - C[c]))/h_;
+                ++n[dd < -1e-6 ? 7 : dd > 1e-6 ? 8 : 9];
+            }
+        }
+        else if (b)
+        {
+            ++n[10];
+            if (inBand_[c] && mag(points_[c] - coldP[c]) > 1e-3*h_) { ++n[13]; }
+        }
+        else if (a) { ++n[11]; }
+        else { ++n[12]; }
+    }
+    forAll(n, i) { reduce(n[i], sumOp<label>()); }
+    count_ = n;
+}
+
+
+void Foam::footPointNewtonCarriedCheckLocator::report(Ostream& os) const
+{
+    footPointNewtonCarriedLocator::report(os);
+    os  << "; CHECK against the cold search: both have a foot point "
+        << count_[0] << ", of these more than 1e-3 h apart " << count_[1]
+        << " (distance of the cell below 1, 2, 4, 8 cells, above: "
+        << count_[2] << ", " << count_[3] << ", " << count_[4] << ", "
+        << count_[5] << ", " << count_[6] << "; the carried point nearer "
+        << count_[7] << ", the cold point nearer " << count_[8]
+        << ", equal distance " << count_[9] << "); cold only " << count_[10]
+        << " (" << count_[13] << " of them with another point), carried only "
+        << count_[11] << ", neither " << count_[12];
 }
 
 // ************************************************************************* //

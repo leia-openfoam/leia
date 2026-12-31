@@ -113,7 +113,7 @@ class footPointNewtonCarriedLocator
     labelList rankOf_, cellOf_;
 
     //- Global counts of the last search
-    label nCarried_, nKept_, nNeighbour_, nSweeps_, nNew_, nCold_;
+    label nCarried_, nKept_, nNeighbour_, nSweeps_, nNew_, nCold_, nNear_;
     bool cold_;
 
     //- The foot point of the centre of the cell c from the point `start` in
@@ -142,6 +142,11 @@ protected:
     //- (FP1) as the fallback of the cold start (rule 3). The class
     //  footPointNewtonCarriedLean returns false
     virtual bool coldFallback() const { return true; }
+
+    //- The count of cell layers around the interface (interfaceCellLayers)
+    //  whose cells start cold in EVERY search, as in footPointNewton. 0:
+    //  none. The class footPointNewtonCarriedNearCold returns 6
+    virtual label coldLayers() const { return 0; }
 
     virtual void reportMethod(Ostream& os, const counts& n, const label nCells) const;
 
@@ -188,6 +193,74 @@ public:
     {}
 
     virtual ~footPointNewtonCarriedLeanLocator() = default;
+};
+
+
+/*---------------------------------------------------------------------------*\
+             Class footPointNewtonCarriedNearColdLocator Declaration
+\*---------------------------------------------------------------------------*/
+
+//- footPointNewtonCarried with the cold start of footPointNewton, in every
+//  search, for the cells of the 6 layers around the interface (STATUS.md
+//  11.53 item 12). The lines of grad(psi) of these cells are short. The
+//  count 6 is the count of layers whose velocity the transport of the
+//  curvature layers reads (DERIVED in STATUS.md 11.52 item 3): in these
+//  cells the points are those of footPointNewton; the cells beyond them
+//  carry their points.
+//      type    footPointNewtonCarriedNearCold;
+class footPointNewtonCarriedNearColdLocator
+:
+    public footPointNewtonCarriedLocator
+{
+protected:
+
+    virtual label coldLayers() const { return 6; }
+
+public:
+
+    TypeName("footPointNewtonCarriedNearCold");
+
+    footPointNewtonCarriedNearColdLocator(const fvMesh& mesh, const dictionary& dict)
+    :
+        footPointNewtonCarriedLocator(mesh, dict)
+    {}
+
+    virtual ~footPointNewtonCarriedNearColdLocator() = default;
+};
+
+
+/*---------------------------------------------------------------------------*\
+              Class footPointNewtonCarriedCheckLocator Declaration
+\*---------------------------------------------------------------------------*/
+
+//- A DIAGNOSTIC (STATUS.md 11.53 item 12): footPointNewtonCarried, and after
+//  each search a cold search of footPointNewton on the same psi. One line in
+//  the log counts the cells whose carried point is more than 1e-3 cell sizes
+//  from the cold one, by the distance of the cell from its cold point, and
+//  says which of the two points is nearer to the cell. The points that the
+//  model uses are the carried ones. Not for production: the cold search
+//  costs what footPointNewton costs.
+//      type    footPointNewtonCarriedCheck;
+class footPointNewtonCarriedCheckLocator
+:
+    public footPointNewtonCarriedLocator
+{
+    footPointNewtonLocator cold_;
+
+    //- The counts of the last search (global)
+    labelList count_;
+
+public:
+
+    TypeName("footPointNewtonCarriedCheck");
+
+    footPointNewtonCarriedCheckLocator(const fvMesh& mesh, const dictionary& dict);
+
+    virtual ~footPointNewtonCarriedCheckLocator() = default;
+
+    virtual void locate(const volScalarField& psi);
+
+    virtual void report(Ostream& os) const;
 };
 
 } // End namespace Foam

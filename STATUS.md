@@ -18502,6 +18502,65 @@ Order of the supervisor (2026-12-31, through the main session): "Run extension p
    - GATES. Identity: the arms C0 and C1 of the rotation and of the deformation flow at N = 32 in the new build equal the build before at tolerance 0 (the solver and the family interface changed).
    - PREDICTIONS (rotation of the quadratic sphere, foot point locator `footPointNewtonCarried` with `cellPointHinted`, and `footPointNewton` at N = 32): the shape error at T is within a factor 2 of the run without an extension (4.65e-5 at N = 32), and the ratio for half the time step is about 4 (3.5 to 4.5). Translation at N = 32: exact as before (1.509e-11). FALSIFIED if the ratio stays near 2 (below 3) or the error at N = 32 is above 4 times that of the run without an extension. N = 64: the base time step only (3000 steps), within a factor 2 of its run without an extension.
    - THEN, no prediction beyond "not worse than 1.1 times": the deformation flow at N = 32 and 64 with `footPointNewton` and the new model against `footPointNewton` with the old model (item 9: 5.187e-3 at T/2, 0.0622 at T at N = 64; 6.782e-3, 0.1051 at N = 32): T/2, T, signed volume, liquid components at T, cost.
+11. **RESULT of block A: the rotation with the two-pass model** (MEASURED 2026-12-31, laptop, 8 ranks, build of commit 8f1de035 plus the classes of item 12; rotation of the quadratic sphere, N = 32, 1502 steps and 3002 steps; every run COMPLETED by the classifier but `lpRot32T2Fdt`, which I stopped by its process ids for the time: it is no result, its folder is renamed).
+   - IDENTITY GATES of the solver change: PASS. The arms C0 and C1 of the rotation and of the deformation flow at N = 32 in the new build equal the build before in every column at tolerance 0 (`lpRot32Cg`, `lpDef32Cg`).
+
+   | arm | model | shape error at T, 1502 steps | 3002 steps | ratio |
+   |---|---|---|---|---|
+   | C0, no extension | | 4.648e-5 | 1.162e-5 | 4.00 |
+   | C1, end of the gradient line | `movingClosestPointTrace` | 4.991e-3 | 2.551e-3 | 1.96 |
+   | `footPointNewtonCarried`, `cellPointHinted` | `movingClosestPointTrace` | 6.14e-3 | not run | |
+   | `footPointNewtonCarried`, `cellPointHinted` | `movingClosestPointTraceTwoPass` | 6.675e-4 | 4.142e-4 | 1.61 |
+   | `footPointNewton` | `movingClosestPointTraceTwoPass` | 6.679e-4 | stopped | |
+
+   - **The first-order term is removed: the error falls 9.2 times at the base time step** (6.14e-3 to 6.68e-4), with either locator.
+   - **THE PREDICTION IS FALSIFIED in both parts:** the error is 14 times that of the run without an extension (the limit was 2, falsified above 4), and the ratio for half the time step is 1.61 (expected about 4, falsified below 3). A ratio of 1.61 is neither first nor second order in the time step: a part of the error does not fall with the time step. With e = a + b dt^2 the two runs give a = 3.3e-4 and b dt^2 = 3.4e-4 at the base step.
+   - CAUSE of the part that stays (HYPOTHESIS, DERIVED, the check at N = 64 is in item 14): in a rigid rotation the full velocity is LINEAR in x. The foot integrator (`taylorCellGradient`: the cell gradient of the transport velocity) and the interpolation are exact for a linear field, so the run without an extension has only its time error (ratio 4.00). The extended velocity u(p(x)) is NOT linear in x, because the interface point p(x) is the projection onto the sphere: its cell gradient and its path have an error of the mesh. A velocity that is constant along the normal therefore cannot be "exact like the full velocity" in a rotation on a mesh; the translation is exact because its velocity is uniform (1.509e-11 with the two-pass model, `lpTrans32T2K`).
+   - COST of the two-pass model in the kinematic solver (rotation, N = 32): 94.6 s against 66.8 s with the carried foot point (1.42 times), 186.1 s against 98.5 s with `footPointNewton` (1.89 times); the run without an extension 33.5 s.
+   - **Deformation flow, the two-pass model against the one-pass model** (N = 32; N = 64 in item 14):
+
+     | locator | model | E_GEOM_ALPHA at T/2 | E_GEOM_ALPHA_REL at T | signed volume error at T | CPU |
+     |---|---|---|---|---|---|
+     | `footPointNewton` | one pass | 6.782e-3 | 0.1051 | -6.7 % | 49.5 s |
+     | `footPointNewton` | two passes | 6.665e-3 | 0.1134 | -9.2 % | 94.5 s |
+     | `footPointNewtonCarried`, hinted | one pass | 6.971e-3 | 0.1508 | +1.3 % | 34.5 s |
+     | `footPointNewtonCarried`, hinted | two passes | 6.826e-3 | 0.1592 | -5.1 % | 63.2 s |
+
+     At T/2 the two-pass model is 1.7 to 2.1 % better, at T 5.6 to 7.9 % worse (inside the limit 1.1), at 1.8 to 1.9 times the cost. In this flow the first-order term is not the leading error.
+   - **STOP for the supervisor (the order of the main session: stop after the measurement if the method of the pre-print is touched):** the same first-order term is in the path of the two-phase solver with `movingClosestPointTrace` (item 10, read in the code). The class `movingClosestPointTraceTwoPass` removes it there without a change of the solver (the outer iterations exist), but it changes the velocity that transports the level set in every coupled case of the pre-print. NOT RUN in the two-phase solver. The decision is the supervisor's.
+12. **Block B: where the carried points differ from those of the cold search, and the class `footPointNewtonCarriedNearCold`** (2026-12-31; the target of the main session: the shape error at T within 1.05 of F at N = 32 and 64).
+   - THE DIAGNOSTIC (class `footPointNewtonCarriedCheck`: after every search of the carried class a cold search of `footPointNewton` on the same psi; exploratory, not pre-registered; deformation flow at N = 32, 32768 cells, `lpDef32Chk`, whose error rows equal those of K in every digit). Cells whose two points are more than 1e-3 cell sizes apart, where both searches have a foot point:
+
+     | time | both have a foot point | more than 1e-3 h apart | of these: cell below 2 cells, 2 to 4, 4 to 8, above 8 cells from its point | carried point nearer to the cell | cold point nearer | foot point in the carried search only | in the cold search only |
+     |---|---|---|---|---|---|---|---|
+     | 0.15 | 30090 | 573 | 11, 25, 66, 471 | 498 | 72 | 995 | 110 |
+     | 0.45 | 28224 | 965 | 26, 29, 103, 807 | 817 | 134 | 2411 | 209 |
+     | 1.09 | 25183 | 4631 | 214, 348, 1406, 2663 | 4139 | 483 | 3977 | 53 |
+     | 1.83 | 23814 | 4374 | 215, 479, 1517, 2163 | 3917 | 453 | 4529 | 50 |
+     | 2.52 | 27057 | 5023 | 74, 161, 809, 3979 | 4801 | 219 | 3062 | 181 |
+     | 3.00 | 20528 | 6546 | 93, 253, 1159, 5041 | 6311 | 229 | 8724 | 364 |
+
+   - **READ: the carried class does not have the worse foot points.** Where the two searches differ, the CARRIED point is the nearer one in 85 to 96 % of the cells (6311 of 6546 at T), and the carried search has a foot point in 2000 to 8700 cells where the cold search has none (the cold start from the end of a long line fails there and keeps the end of the line). The differences sit far from the interface: 77 % of them in cells more than 8 cells from their point, 1.4 % within 2 cells. So the cold search of `footPointNewton` does not deliver the closest point in up to a fifth of the cells; it delivers the foot point near the end of the line of grad(psi). The premise "the cold points are the reference" holds near the interface only.
+   - THE CAUSE of the larger error at T of the carried class is then not a wrong foot point far away. Named candidates: (1) the few cells near the interface that differ (93 to 215 cells within 2 cells), where a carried point keeps its branch; (2) the points of the cells that enter the layers near the interface.
+   - THE CHANGE, class `footPointNewtonCarriedNearCold`: the cells of the 6 layers around the interface (`interfaceCellLayers`; 6 is the count of layers whose velocity the transport of the curvature layers reads, DERIVED in 11.52 item 3, not a new number) start cold in EVERY search, as in `footPointNewton` (the line of grad(psi) of these cells only, which is short, then (SP2), Newton, (FP1), the guard; the end of the line is kept if the foot point fails). In these cells the points ARE those of `footPointNewton`, by the same code. Every other cell carries its point as in item 5.
+   - THE TARGET of the order: shape error at T within 1.05 of F at N = 32 and 64; FALSIFIED above 1.05. (Written after the run at N = 32 was read, before the run at N = 64 was read.)
+13. **Block C: the cost without the per-step function objects, and with a decomposition that spreads the interface over the ranks** (MEASURED 2026-12-31, laptop, 8 ranks, reversed deformation flow at 64^3, the first 300 steps, runs WITHOUT hpcrun unless stated; driver `studies/laptop-profile/prof2.sh` of the main clone. Two set-ups of the test, no change of the method: `fo write`: every function object of `system/fobjects` (iso-surface topology, gradient error and its CSV, total variation CSV) gets `executeControl writeTime; writeControl writeTime;` in the copy of the case; the file has no token today, a token with the present behaviour as its default is the proper form. `dec weighted`: scotch with the cell weights of a field, 1 in every cell and 1 + 40 in the 2328 cells within one cell size of the initial sphere, so that the ranks share the interface, where every sampled point lies; the cells of the ranks are then 6772 to 44388 (scotch without weights: 32768 each).)
+
+   | run | function objects | decomposition | execution time | core-microseconds for one cell and one step |
+   |---|---|---|---|---|
+   | C0, no extension | every step | scotch | 24.07 s | 2.42 |
+   | C0 | write times | scotch | 16.86 s | 1.70 |
+   | C0 | every step | weighted | 28.91 s | 2.90 |
+   | C0 | write times | weighted | 21.19 s | 2.13 |
+   | NC, `footPointNewtonCarriedNearCold` with `cellPointHinted` | every step | scotch | 136.05 s | 13.79 |
+   | NC | write times | scotch | 134.21 s | 13.56 |
+   | NC | every step | weighted | 140.29 s (under hpcrun) | 14.18 |
+   | NC | write times | weighted | 133.99 s | 13.59 |
+
+   - **The transport alone costs 1.70 core-microseconds for one cell and one step; the function objects of the test add 0.72 (30 % of the run without an extension).** plicRDF: 1.35 (11.49 item 212, another machine).
+   - **The extension with the foot point costs 11.4 core-microseconds for one cell and one step above the run without it** (every cell of the mesh has a point: 262144 cells with a point; the cells of the 6 layers that start cold are 42895 at step 300). With the function objects at the write times the run with the extension gains 1.4 % only: the time of the function objects is hidden in the waiting of the ranks.
+   - **The weighted decomposition does not shorten the run** (133.99 s against 134.21 s; 140.29 s under hpcrun against 145.35 s). The parallel profiles (`ranks_c_nc_w.txt`): the largest sampler time of a rank falls from 44.7 s to 32.7 s, the largest foot point time rises from 30.7 s to 40.3 s, because the ranks now have unequal counts of cells and the foot points are work of every cell. Every rank still waits at least 46.7 s of 139.8 s, and the waiting is 50 % of the CPU time as before.
+   - READ: the waiting is not one imbalance that a decomposition removes. The step is a chain of phases with a collective call between them (lines, foot points, two searches of the sampler, the transport), and each phase waits for ITS slowest rank; the slowest rank is another one in each phase. The sum of the largest times of the phases is 108 s of the 140 s (sampler 32.7, foot points 40.3, lines 14.5, transport 8.1, rest 12.5). The answer to the question of the order "how much of the 50 % waiting is the imbalance": a decomposition for the interface moves it from the sampler to the foot points and removes none of it. NOT TESTED: a weight field that balances both loads at once; sharing the foot point work between the ranks of a node as the lines do.
 
 ### 11.54 The narrow band with a rebuilt outside (2026-12-31)
 

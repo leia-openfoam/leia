@@ -270,6 +270,10 @@ public:
 
     virtual void locate(const volScalarField& psi);
 
+    //- Per cell: the point is a foot point of the last search (a diagnostic
+    //  reads it)
+    const boolList& isFoot() const { return foot_; }
+
     virtual label nBand() const { return nBand_; }
 
     virtual label nWithoutPoint() const { return nWithout_; }
