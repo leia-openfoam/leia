@@ -38,9 +38,9 @@ What each line is for, what is settled, what failed, what is open, and how the l
 - Failed: 60%? The strain source does not keep a stationary droplet in the coupled Eulerian solver when the production curvature drives the force. (eulerian-ls-src-0002)
 - Open: What part of the extension makes the q error grow under strain? A frozen extension against the updated one is the next test. (eulerian-ls-ext-0037)
 
-## Level set / front tracking (LENT) (`lent`)
+## Level set / front tracking (LENT) (`kb.py state lent`)
 
-- No claims yet. Write the first claim with `kb.py add` (see `claims/README.md`).
+- For: a triangulated front carries the interface, a level set in a band gives the phase indicator and the curvature
 
 ## Common to every method (`kb.py state common`)
 
@@ -63,4 +63,4 @@ What each line is for, what is settled, what failed, what is open, and how the l
 - eulerian-ls-ver-0012 -supports-> common-ver-0015 (1): The reversal cancels the gradient error at T.
 - slls-cpl-0042 -decided_by-> common-cpl-0001 (1): The setting carries the decision.
 - slls-cpl-0049 -decided_by-> common-cpl-0006 (1): The setting carries the decision.
-- 95 more in `edges/`
+- 129 more in `edges/`

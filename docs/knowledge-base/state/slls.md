@@ -69,4 +69,4 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 
 ## Parts
 
-- [[state/slls-advection|advection]] (198), [[state/slls-phase-indicator|phase-indicator]] (14), [[state/slls-walls|walls]] (59), [[state/slls-amr|amr]] (95), [[state/slls-extension|extension]] (95), [[state/slls-curvature|curvature]] (111), [[state/slls-surface-tension|surface-tension]] (66), [[state/slls-coupling|coupling]] (81), [[state/slls-verification|verification]] (88), [[state/slls-cost|cost]] (43), [[state/slls-process|process]] (20): `kb.py state slls/<part>`
+- [[state/slls-advection|advection]] (208), [[state/slls-phase-indicator|phase-indicator]] (14), [[state/slls-walls|walls]] (59), [[state/slls-amr|amr]] (95), [[state/slls-extension|extension]] (95), [[state/slls-curvature|curvature]] (127), [[state/slls-surface-tension|surface-tension]] (71), [[state/slls-coupling|coupling]] (92), [[state/slls-verification|verification]] (93), [[state/slls-cost|cost]] (45), [[state/slls-process|process]] (20): `kb.py state slls/<part>`
