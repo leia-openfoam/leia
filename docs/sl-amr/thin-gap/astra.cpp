@@ -96,7 +96,8 @@ int main(int argc,char** argv)
     bool shear=flow=="shear";
     if ((!shear && flow!="deformation") || n<4) return 1;
     Arm arm;
-    if (method=="plain") arm=plain;
+    const bool split=method=="split" && !shear;
+    if (method=="plain" || split) arm=plain;
     else if (method=="residual") arm=residual;
     else if (method=="spacing") arm=spacing;
     else if (method=="ratio") arm=ratio;
@@ -149,6 +150,14 @@ int main(int argc,char** argv)
             }
         }
     }
+    Field gas, liquid;
+    if (split)
+    {
+        gas=p;
+        liquid=p;
+        for (auto& f:gas) f=std::max(f,0.);
+        for (auto& f:liquid) f=std::min(f,0.);
+    }
     for (int sign:{1,-1})
     {
         #pragma omp parallel for
@@ -159,7 +168,7 @@ int main(int argc,char** argv)
             d[f]=n*(trace(x,-sign*S/steps,shear)+(-1.)*x);
             if (sign<0) ref[f]=profile(x,shear);
         }
-        for (int it=0;it<steps;it++)
+        auto advance = [&](Field& p, int it)
         {
             auto ghost=[&](int f,int a){p[f]=3*(p[f+a]-p[f+2*a])+p[f+3*a];};
             for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
@@ -188,6 +197,15 @@ int main(int argc,char** argv)
                 q[f]=step(&p[f],d[f],st,arm,1./n);
             }
             p.swap(q);
+        };
+        for (int it=0;it<steps;it++)
+        {
+            advance(p,it);
+            if (split)
+            {
+                advance(gas,it);
+                advance(liquid,it);
+            }
         }
         int spur=0,lost=0,exact=0,below=0;
         double depth=0, band=0;
@@ -205,5 +223,25 @@ int main(int argc,char** argv)
         printf("%d %s %s %s steps/half=%d unit=%.2g SPUR=%d LOST=%d exact=%d depth=%.3g below=%d bandSum=%.6g\n",
             n,argv[2],argv[3],sign>0?"half":"end",steps,err,spur,lost,exact,depth,below,band);
         fflush(stdout);
+        if (split)
+        {
+            double discrepancy=0;
+            int negative=0, alone=0, dominant=0;
+            for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+            {
+                int f=(i*l+j)*l+z;
+                discrepancy+=fabs(p[f]-gas[f]-liquid[f]);
+                if (p[f]<0 && ref[f]>=0)
+                {
+                    negative+=gas[f]<0;
+                    alone+=liquid[f]>=0 && gas[f]<0;
+                    dominant+=-gas[f]>fabs(liquid[f]);
+                }
+            }
+            discrepancy/=n*n*n;
+            printf("negativeGas=%d nonnegativeLiquid=%d dominantGas=%d discrepancy=%.6g\n",
+                   negative,alone,dominant,discrepancy);
+            return discrepancy<1e-12 ? 0 : 4;
+        }
     }
 }

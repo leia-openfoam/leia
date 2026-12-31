@@ -461,3 +461,97 @@ Before Plain polyhedral shear, label 32 V2, 8 ranks. Expect plain to diverge and
 MEASURED. DIVERGED steps=191 on 8947 cells. No final error.
 
 Before Mixed polyhedral shear, label 32 V2, 8 ranks. Expect plain to diverge and mixed to lose accuracy. Reject divergence prediction if plain finishes, and the loss prediction if mixed T shape error is below one.
+
+MEASURED. COMPLETED steps=512 on 8947 cells. Relative T shape, signed volume, bound errors 43.397397763 41.467077123 0
+
+Before Plain polyhedral shear, label 64 V2, 8 ranks. Expect plain to diverge and mixed to lose accuracy. Reject divergence prediction if plain finishes, and the loss prediction if mixed T shape error is below one.
+
+MEASURED. Cancelled only the two void cluster allocations after
+matching them against the ledger. Both ended CANCELLED. Preserved
+the runs under _VOID_axis_20261231. For the corrected 0.02 pair
+use 64 ranks to fit the short partition. Keep Section 9's predictions.
+On 32³ shear the remote four-rank candidate completed 374 steps
+and matched the eight-rank shape and volume errors at both writes.
+
+Before the remote read-out. Require matching initial fields to
+within 10⁻⁸, the same mesh and field patches, the requested
+reconstruction and a completed run. Reject incomplete data.
+Use the same gradient and count definitions as on the laptop.
+
+MEASURED. DIVERGED steps=177 on 49911 cells. No final error.
+
+Before Plain polyhedral shear, label 64 V2Null, 8 ranks. Expect plain to diverge and mixed to lose accuracy. Reject divergence prediction if plain finishes, and the loss prediction if mixed T shape error is below one.
+
+MEASURED. DIVERGED steps=177 on 49911 cells. No final error.
+
+Before Mixed polyhedral shear, label 64 V2, 8 ranks. Expect plain to diverge and mixed to lose accuracy. Reject divergence prediction if plain finishes, and the loss prediction if mixed T shape error is below one.
+
+MEASURED. COMPLETED steps=967 on 49911 cells. Relative T shape, signed volume, bound errors 33.5421658959 31.5453598228 0
+
+MEASURED. Four and eight ranks gave identical counts and steps for
+both reversed flows at 32³ and 64³. All reported shape and signed
+volume differences were zero at CSV precision there. Translation
+also had equal counts, with relative shape errors differing by
+3.3 × 10⁻¹⁵ at N = 32 and 8.4 × 10⁻¹⁶ at N = 64. At 64³ the
+four-rank candidate gave 1534/1756 in deformation and 429/151 in
+shear at T/2. At T the pairs were 32/2591 and 1/11.
+
+## 10. Separate the initial gas and liquid contributions
+
+Before the diagnostic, on dbc04f84 plus the split prototype.
+The plain prototype is linear, including the wall extrapolation.
+Let A denote the full sequence of steps to T/2. In addition to
+Aψ₀, transport G = A max(ψ₀, 0) and L = A min(ψ₀, 0) independently.
+The split is an accounting identity. It makes no change to the plain
+update. In an exact gas cell, G should be nonnegative and L zero.
+Where Aψ₀ is negative, a negative G proves a negative contribution
+from initially positive samples. If L is nonnegative there too, the
+gas contribution alone explains the sign.
+
+Prediction for 32³ and 64³ deformation on eight threads. In more
+than half of generated cells G is negative. Falsify separately on
+each mesh at or below half. Count how often L is nonnegative and
+how often −G exceeds |L|. Reject the implementation unless the mean
+absolute discrepancy |Aψ₀ − G − L| is below 10⁻¹² and the original
+counts are reproduced. If valid on both meshes, run 128³ with the
+same criterion and compare the unsplit counts with the solver.
+This identity does not hold for the nonlinear candidate.
+
+MEASURED. Plain counts were 1063/190 and 3734/738. On 32³ G was
+negative in 1021 of 1063 generated cells, L was nonnegative in 192
+and −G exceeded |L| in 981. On 64³ the respective counts were 3497,
+656 and 3221 of 3734. The mean discrepancies were 6.66 × 10⁻¹⁶ and
+5.34 × 10⁻¹⁶. Proceed with the registered 128³ test. Expect the
+dominant contribution in more than half, with less than 5% relative
+difference in generated counts against the 128³ solver.
+
+## 11. Cluster pace and matched repeats
+
+The corrected 0.02 mesh has 347073 cells. The plain arm diverged
+at step 165. At N = 128 mixed shear completed 1362 steps.
+The plain 128³ deformation run advanced from 1051 to 1089 steps
+between 4.5 and 8.6 minutes of a 30 minute allocation. At that rate
+it cannot finish. The two other plain arms slowed down as well.
+Repeat the three plain cases in fresh directories with the same
+96 ranks and the same inputs, binding each rank to a core in the
+standalone allocation. The numerical predictions in Section 7
+still apply. No Snakemake Slurm jobstep wraps these allocations.
+Expect over one step per second during the solve. Reject for a
+timeout or an incomplete horizon. Use only a completed case for
+each comparison. Keep the 500 CPU hour limit including repeats.
+
+MEASURED, split at 128³. 8248 generated and 2810 lost centers out
+of 29584 exact liquid centers after 1010 steps. G was negative in
+7032 generated centers, L nonnegative in 1153 and −G larger than
+|L| in 6162. Mean absolute discrepancy 3.78 × 10⁻¹⁶.
+The contribution from initial gas dominated 92.3%, 86.3% and
+74.7% of the generated centers on the three meshes. The calculation
+isolates the sign of a cumulative contribution. It does not locate
+the particular time step or prove that every gas sample was far away.
+
+MEASURED. The 96-rank repeats are pending. With the slow jobs still
+active, the start estimate is over 20 minutes away. Stop the
+incomplete plain runs whose pace projects beyond the 30 minute
+allocation and release the resources. Keep their output separate.
+Recheck scheduling with core binding. Count the spent time against
+the allocation.
