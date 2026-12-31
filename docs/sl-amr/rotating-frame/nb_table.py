@@ -17,7 +17,7 @@ D = sys.argv[1]; F = "leiaSemiLagrangeLevelSetFoam.csv"; TIMING = ("ELAPSED_CPU_
 def arm(p):
     birth = p.get("SL_FAR_FIELD", "transported") == "interfaceBandRebuild" and p.get("SL_FAR_FIELD_OUTSIDE", "rebuilt") == "birthGuard"
     if p.get("VELOCITY_EXTENSION", "none") == "none": return "C0G" if birth else "C0"
-    if birth: return "G%d" % (int(p["SL_FAR_FIELD_BAND_LAYERS"]) - 6)
+    if birth: return ("G%d" % (int(p["SL_FAR_FIELD_BAND_LAYERS"]) - 6)) if int(p["SL_FAR_FIELD_BAND_LAYERS"]) >= 6 else "GL%s" % p["SL_FAR_FIELD_BAND_LAYERS"]
     rebuilt = p.get("SL_FAR_FIELD", "transported") == "interfaceBandRebuild"
     banded = p.get("VE_TRACE_OUTSIDE", "inner") == "physical"
     if banded: return ("B%d" if rebuilt else "P%d") % (int(p["VE_TRACE_BAND_LAYERS"]) - 6)
