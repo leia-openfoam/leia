@@ -211,3 +211,129 @@ at T is the remaining reference volume, not the initial volume.
 Use the final CSV relative shape error for translation, as in the
 handover, and the original normalization for the two reversed flows.
 Original library stamp ends in 38241def-dirty.
+
+MEASURED. After the build at 139bad5f the plain 32³ translation
+on 8 ranks matched every non-timing CSV column with zero tolerance.
+Proceed to the registered plain deformation identity test.
+
+MEASURED. Plain deformation at 32³ on 8 ranks matched the prior
+CSV at zero tolerance, excluding elapsed times. Proceed with
+the registered candidate translation on four ranks.
+
+MEASURED. At 139bad5f on 4 ranks, 32³ translation completed 215 steps,
+relative T shape error 1.508616 × 10⁻¹¹. Processors 0 and 1 had
+uniform zero initial α. Both checks of the rebuilt plain choice above
+passed with the same step counts as before.
+
+Before astraMixedTranslation1, N = 32, 1 rank(s), 139bad5f. Expect 215 steps and a relative T shape error within 1e-13 of 1.509e-11. Reject a larger difference.
+
+MEASURED. COMPLETED steps=215. Relative T shape error 1.50910875445e-11.
+
+Before astraMixedTranslation8, N = 32, 8 rank(s), 139bad5f. Expect 215 steps and a relative T shape error within 1e-13 of 1.509e-11. Reject a larger difference.
+
+MEASURED. COMPLETED steps=215. Relative T shape error 1.50894108714e-11.
+
+Before astraMixedDeformation4, N = 32, 4 rank(s), 139bad5f. Expect 542 steps, 400 generated and 309 lost within 30 centers each. Reject a rank-dependent count.
+
+MEASURED. COMPLETED steps=542. Shape and signed volume errors at the two writes
+- t = 1.49674085388, 0.873547, +0.1635824
+- t = 3, 0.9976506, -0.9976506
+
+Before astraMixedDeformation8, N = 32, 8 rank(s), 139bad5f. Expect 542 steps, 400 generated and 309 lost within 30 centers each. Reject a rank-dependent count.
+
+MEASURED. COMPLETED steps=542. Shape and signed volume errors at the two writes
+- t = 1.49674085388, 0.873547, +0.1635824
+- t = 3, 0.9976506, -0.9976506
+
+Before astraMixedTranslation8, N = 64, 8 rank(s), 139bad5f. Expect T relative shape error within 1e-13 of 3.204e-11. Reject a larger difference.
+
+MEASURED. COMPLETED steps=382. Relative T shape error 3.20464184523e-11.
+
+Before astraMixedDeformation8, N = 64, 8 rank(s), 139bad5f. Expect 1046 steps, fewer than 1867 generated and absolute volume error below 0.7549 at halfway. Reject otherwise.
+
+MEASURED. The 32³ candidate on four and eight ranks gave identical
+non-timing CSV entries at zero tolerance, with 403/309 at T/2 and
+0/451 at T. The initial reference has 459 liquid centers. The
+return volume was only 0.235% of the initial volume. The existing
+read-out calls both reconstructions A0 because it labels the value
+bound alone. The fvSolution reconstruction was residualUpwind.
+
+Before the extended read-out of the runs in Section 6, require the
+same counts as value_bound_liquid_table.py at the same written
+times. Compare the fit gradients of computed and traced reference
+fields on the same stencil. Expect a smaller mean error at T/2
+where the residual is large, but a larger one at T in deformation.
+The opposite ordering falsifies this diagnostic prediction.
+
+MEASURED. The 32³ counts matched. Over the exact material shell
+|ψ_exact| < h on complete stencils, the L1 difference of the two
+fitted gradients fell from 4.288 to 2.984 at T/2 and rose from
+0.497 to 1.988 at T. The read-out stopped at translation because
+only the last two writes remain. Read translation at T alone.
+Expect zero wrong signs and the same final relative shape errors
+as in the solver CSV. Reject the read-out if these differ.
+
+MEASURED. COMPLETED steps=1046. Shape and signed volume errors at the two writes
+- t = 1.49759219944, 0.6392632, +0.01748254
+- t = 3, 0.7045402, -0.6913632
+
+MEASURED. Translation gave zero generated and zero lost in all four
+runs. Relative shape errors agreed within 10⁻²¹ absolute error.
+Check the deformation counts at 64³ as registered above, then
+proceed to the shear screen only for a pass.
+
+MEASURED. At 64³ the candidate gave 1534/1756 at T/2 and 32/2591 at T.
+
+Before astraPlainShear8, N = 32, 8 rank(s), 139bad5f. Expect the handover shear errors within 2% at both times. Reject a larger difference.
+
+MEASURED. COMPLETED steps=374. Shape and signed volume errors at the two writes
+- t = 1.49598590322, 0.555834, +0.405746
+- t = 3, 0.03722472, -0.01102524
+
+Before astraMixedShear8, N = 32, 8 rank(s), 139bad5f. Expect at most twice the plain shape error at each time. The 64³ limit decides acceptance.
+
+MEASURED. COMPLETED steps=374. Shape and signed volume errors at the two writes
+- t = 1.49598590322, 0.535654, +0.3800292
+- t = 3, 0.06647718, -0.06346551
+
+Before astraPlainShear8, N = 64, 8 rank(s), 139bad5f. Expect the handover shear errors within 2% at both times. Reject a larger difference.
+
+The baseline shear write at 64³ falls at 1.51607, more than 1/N from
+1.5. Near reversal the velocity vanishes and the adaptive time step
+increases. Use the nearest write, as in the original script. Check that
+it lies within 1/√N of T/2 and that both arms have identical times.
+At 64³ deformation the gradient L1 error fell from 3.041 to 3.007
+at T/2 but L2 rose from 3.856 to 3.930. The L1 error at T rose from
+0.335 to 1.629. The sign counts improved more than the profile.
+
+## 7. Additional runs with the same solver source
+
+Before the remaining checks at 139bad5f. For each of the three
+flows repeat the candidate on four ranks at N = 64. Also repeat
+shear at N = 32 on four ranks. Require identical steps and sign
+counts on four and eight ranks, and shape and signed volume errors
+equal to round-off (absolute difference below 10⁻¹⁰). At translation
+compare the T error alone, with an absolute tolerance of 10⁻¹³.
+Check the rank comparison at the acceptance resolution before
+interpreting the 128³ results.
+
+At 128³ test plain and mixed for all three flows, using a larger
+allocation to stay within memory and the short partition. I expect
+the shape errors of the reversed flows to decrease at both times.
+An increase or a mismatch in steps between the two arms invalidates
+the corresponding order claim. For translation expect T shape
+error below 10⁻¹⁰ and no sign errors. The comparison of orders uses
+p = log₂(E_N / E_2N), with the magnitude of signed volume error
+and with generated and lost counts divided by N³.
+
+For the additional advection regressions compare plain and mixed in
+2D translation at 32, 64, 128 and 3D polyhedral shear at requested
+maximum cell sizes 0.06, 0.04, 0.025. Repeat the middle polyhedral
+plain study as a null arm. The mesh spacing for order is the cube
+root of volume per cell. I expect a decrease of the shape error
+or a round-off floor and bounded α. An increase above the null
+spread, a divergence, or α outside [0,1] by more than 10⁻¹²
+falsifies this expectation. Use corrected Laplacians and snGrad
+with one non-orthogonal corrector and the Helmholtz projection on
+polyhedra. The uniform cube studies use zero non-orthogonal
+correctors. No momentum equation is solved in these tests.
