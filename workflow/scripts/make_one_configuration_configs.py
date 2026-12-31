@@ -59,7 +59,8 @@ VARIANTS = {"": {},
             "NoFit": {"CURVATURE_TRACE": "none", "VE_TRACE_SAMPLER": "cellPoint"},                 # without the fit along the interface
             "OldLevel": {"VELOCITY_EXTENSION": "closestPointTrace"},                               # extended velocity of the old time level
             "OldLevelHalfDt": {"VELOCITY_EXTENSION": "closestPointTrace", "TIME_STEP_CAPILLARY_FACTOR": "0.5", "TIME_STEP_COURANT": "0.25"},
-            "Ascii": {"WRITE_FORMAT": "ascii"}}                                                   # start fields with 8 digits
+            "Ascii": {"WRITE_FORMAT": "ascii"},
+            "KeptBoundary": {"PSI_BOUNDARY": "zeroGradient"}}                                      # no prescribed level set where the flow enters                                                   # start fields with 8 digits
 
 # group -> [(run of the pre-print = name of mv<run>.yaml, variant, end time or None)]
 G = {}
@@ -86,6 +87,11 @@ def ranks(run):
     return 8 if re.search(r"BubbleAN(32|48)|UniN(60|80)", run) else 16
 
 
+# the runs behind further sentences of sec:variants and sec:droplets (other meshes of the variants, the kept boundary values)
+G["text_diagnostics_2"] = ([("TransAmrN60", "NoFC", None), ("TransAmrN104", "NoFC", None), ("BubbleAN32", "NoFC", None), ("BubbleAN48", "NoFC", None),
+                            ("StatAmrN80Bin", "NoFC", None), ("TransAmrN60", "NoFCLU", None), ("TransAmrN104", "NoFCLU", None),
+                            ("TransAmrN80", "NoFCPhaseLU", None), ("BubbleAN48", "NoFCLU", None), ("BubbleAN48", "NoFCPhaseLU", None),
+                            ("TransAmrN80", "KeptBoundary", None)])
 HEAD = """# THE ONE CONFIGURATION OF THE PRE-PRINT (order of the supervisor, 2026-12-31; STATUS 11.55, pre-registered there).
 # mv{0} with the settings of the one method since 2026-12-29 and the tolerances 1e-09 (p_rgh) and 1e-08 (U) written out; {2} ranks{1}.
 # Written by workflow/scripts/make_one_configuration_configs.py. Do not edit.
