@@ -18067,6 +18067,23 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - CONSEQUENCE: the tensor interpolant is the candidate for the transport. The cap in this form is not; it stays a diagnostic. A smoother or more distant cap has not been tested.
    - THE CAUSE, from the independent work of Astra (branch `astra/thin-sheet-liquid`, `ASTRA-REPORT.md`): the initial gas values and the initial liquid values were transported separately. The gas part is negative and the larger one in 92, 86 and 75 % of the generated cells (N = 32, 64, 128). The interpolation has negative weights, so large positive gas values alone give a negative sum. This explains why bounds do not help (the wrong value lies inside the range of the stencil) and why the cap does.
 
+224. **RESULT of item 222: the tensor interpolant PASSES in the coupled solver** (MEASURED 2026-12-31, FE host, tree `leia-kz15`, 16 ranks (the pair at N_f = 60: 8 ranks), all COMPLETED at equal step counts; controls `p2*`, one token differs).
+
+   | case | read-out | method | tensor |
+   |---|---|---|---|
+   | translating, adapted, N_f = 60 | mean L2 error velocity, five windows from 5 to 50 ms | 2.98e-7 to 3.81e-7 m/s | 0.996 to 1.009 of it |
+   | translating, adapted, N_f = 80 | the same | 3.34e-7 to 6.34e-7 m/s | 1.000 to 1.010 of it |
+   | | volume error at the end, shape error | 3.007e-5, 5.099e-7 | 3.006e-5, 5.098e-7 |
+   | oscillating 10 %, adapted, N_f = 80 | decay rate, period | 7.40 1/s (item 156) | 7.35 1/s, 8.298 ms |
+   | | largest volume error | 2.557e-4 | 2.583e-4 |
+   | rising bubble A, N = 64 | largest rise velocity, height at the end | 0.35462, 1.46215 | 0.35454, 1.46211 |
+   | | volume error at t = 3 | 0.103 % | 0.215 % |
+
+   - VERDICT by item 222: PASS. No error velocity grows by more than 1 % (limit 25 %), the decay rate changes by 0.7 % (2 %), the rise velocity by 0.02 % (0.2 %), the volume error of the bubble is below 0.25 % and accepted by the supervisor. Execution time: 1194, 332 and 834 s for 1248, 353 and 1094 s (single runs at different times, no claim of a speed-up).
+   - WHERE IT ACTS: at N_f = 60, adapted, 68 552 of 86 556 cells use the 27-point interpolant, 5048 the wall tensor and 12 956 at level edges the least-squares fit.
+   - PRE-REGISTERED, the droplet at rest with the present configuration (`tiStatAmrN60Bin`, control `p2StatAmrN60Bin`): the L2 and the largest velocity from 20 to 100 ms within a factor 1.2 of the control and no growth. FALSIFIED if one of them exceeds a factor 2.
+   - PROPOSAL to the supervisor, not decided: `SL_RECONSTRUCTION cubicLatticeTensorInterpolant` becomes the transport of the one method. This changes the kinematic tables, `METHOD.md` and the section on the transport, so it belongs to a version after the present pre-print. It stays limited to cube cells; walls, level edges, 2D cases and polyhedra keep the present operators.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
