@@ -23,6 +23,8 @@ no file except your output file. No git command that writes, no simulation, no r
    output gives (`sed -n 'a,bp' STATUS.md`). Never read `STATUS.md` whole (19 000 lines).
    For a pointer of the form "note x" open the note; for a path open the file. Read the RAW evidence
    (a table, a config header) where the claim quotes a number.
+   `python3 docs/knowledge-base/.quartz/kb.py verify <id> ...` names the numbers that the cited evidence does not contain (a wrong number, or a pointer to the wrong place:
+   then `fix` holds the correct `evidence`, also with the verdict `ok`).
 2. Compare every part: the sentence, the words "each", "all", "only", "never", "exactly", the numbers and
    their units, the mesh, the flow, the date, the scope, the token and its value, the person who decided.
    A dated finding in the present tense, a number of another mesh or arm, and a mean that is
@@ -38,8 +40,10 @@ no file except your output file. No git command that writes, no simulation, no r
    in `docs/knowledge-base/retraction-log.md`, `decision-log.md`, `negative-log.md` and in `STATUS.md` (words `RETRACTED`,
    `CORRECTED`, `superseded`, a later date), and `kb.py find <words>`. If a later source changes the claim, and the claim
    does not show it by its status or an edge, that is a missing edge.
-   A pointer `session <date>` is a chat that you cannot open: judge the claim by its other pointers and by the committed files
-   on the topic. If no committed text supports it, the verdict is `evidence_missing`, with `"reason": "session only: ..."`.
+   A pointer `session <date>` is a chat that is not in git. If your caller gives a folder of chat texts, set `KB_CHATS=<folder>` in front of
+   every `kb.py` command: `src` then prints the matching lines of that day, and you judge the claim by them. The text of a chat stays private: quote
+   at most ten words, no name, no host. Without the folder judge by the other pointers and the committed files; if none supports the claim: `evidence_missing`, "session only".
+   If a committed text (config header, table, commit message: `git log --grep`) says the same, give the better pointer in `fix.evidence`.
 5. If you cannot find the evidence, say so (`evidence_missing`). Never guess, never fill a gap from general knowledge.
 
 ## Verdicts (choose the most serious one)

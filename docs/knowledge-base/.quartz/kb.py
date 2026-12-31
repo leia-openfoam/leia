@@ -240,7 +240,10 @@ def search_claims(db, words, method=None, types=None, part=None, status=None):
     out.sort(key=lambda r: r[:3])
     best = -out[0][0] if out else 0
     floor = max(1, -(-2 * best // 3)) if toks else 0     # at least two thirds of the best match
-    return [r[3] for r in out if -r[0] >= floor]
+    hits = [r for r in out if -r[0] >= floor]
+    if len(hits) < 5 and floor > 1:          # few full matches: add the next ones, the reader sees the words that they lack
+        hits += [r for r in out if -r[0] == floor - 1][:5 - len(hits)]
+    return [r[3] for r in hits]
 
 
 # ---------------------------------------------------------------- printing
@@ -371,6 +374,11 @@ def cmd_state(args):
     return 0
 
 
+def lacking(words, c):
+    have = words_of(flat({k: v for k, v in c.items() if k != "history"}))
+    return [w for w in words if words_of(w) and words_of(w)[0] not in STOP and not any(x.startswith(words_of(w)[0][:5]) for x in have)]
+
+
 def thin(words, hits):
     """Says that the hits match only a part of the query."""
     toks = [t for w in words for t in words_of(w) if t not in STOP]
@@ -423,7 +431,8 @@ def cmd_find(args):
                          opt.get("--part"), opt.get("--status"))
     thin(words, hits)
     for c in hits[:n]:
-        print(head(c, 120, db) if not c.get("token") else setting_line(c))
+        lack = [w for w in lacking(words, c)] if len(words) > 1 else []
+        print((head(c, 120, db) if not c.get("token") else setting_line(c)) + (f" (lacks: {', '.join(lack)})" if lack else ""))
     tail(min(n, len(hits)), len(hits), "; -n shows more")
     return 0
 
@@ -462,7 +471,7 @@ def cmd_why(args):
                 continue
             arrow = f"<-{e['type']}-" if d else f"-{e['type']}->"
             why = f" | resolved by {e['resolved_by']}" if e.get("resolved_by") else ""
-            lines.append("  " * ind + cut(f"{arrow} {e['weight']:g} " + head(json.loads(r[0]), 60) + why, 300))
+            lines.append("  " * ind + cut(f"{arrow} {e['weight']:g} " + cut(head(json.loads(r[0]), 50), 250) + f" | because: {e['why']}" + why, 400))
             if depth > 1:
                 walk(other, depth - 1, w0 * e["weight"], ind + 1)
     walk(c["id"], opt.get("--depth", 1), 1.0, 1)
@@ -581,6 +590,19 @@ def file_passage(ev, repo):
     return [(path, a + 1, b, t)]
 
 
+def chat_passage(ev):
+    """The messages of one day from the text files of the chats in $KB_CHATS (private, never in git), with
+    headers such as '## USER 2026-07-29T19:13'. Without the folder: nothing, and a session cannot be checked."""
+    d, day, out = os.environ.get("KB_CHATS", ""), ev.split()[1] if len(ev.split()) > 1 else "", []
+    for p in sorted(glob.glob(os.path.join(d, "*.txt"))) if d else []:
+        ls = open(p, encoding="utf-8", errors="replace").read().split("\n")
+        heads = [i for i, l in enumerate(ls) if re.match(r"## \w+ \d{4}-\d{2}-\d{2}T", l)] + [len(ls)]
+        got = [(a, b) for a, b in zip(heads, heads[1:]) if f" {day}T" in ls[a]]
+        if got:
+            out.append((os.path.basename(p), got[0][0] + 1, got[-1][1], "\n".join(ls[got[0][0]:got[-1][1]])))
+    return out
+
+
 def excerpt(text, c, limit, more=()):
     """The lines of a long passage that carry the numbers and the words of the claim, in their order."""
     if len(text) <= limit:
@@ -635,8 +657,10 @@ def evidence_text(c, repo, cache_={}):
             w = ev.split()
             if w[0] in LOGS:
                 t = "\n".join(l for l in open(vpath(w[0] + ".md"), encoding="utf-8") if c["id"] in l)
-            elif w[0] in ("commit", "session"):
-                t = None
+            elif w[0] == "session":
+                t = "\n".join(g[3] for g in chat_passage(ev)) or None
+            elif w[0] == "commit":
+                t = subprocess.run(["git", "-C", repo, "show", "-s", "--format=%B", w[1]], capture_output=True, text=True).stdout
             elif w[0] in ("note", "skill"):
                 f = vpath(w[-1] + ".md") if w[0] == "note" else os.path.expanduser(os.path.join("~/skills/claude", w[-1]))
                 t = open(f, encoding="utf-8").read() if os.path.isfile(f) else None
@@ -657,6 +681,7 @@ def missing_numbers(c, repo):
     if text is None or not c.get("number"):
         return []
     text = re.sub(r"(\d)[ ,](\d{3})\b", r"\1\2", text.replace("\u2212", "-").replace("\\,", "").replace("$", ""))
+    text = re.sub(r"\\[a-zA-Z]+|&\w+;|\.\.", " ", text.replace("\\times", "x").replace("\\cdot", "x").replace("&minus;", "-"))
     text = re.sub(r"\s*(?:\\times|\\cdot|x)\s*10\^\{?(-?\d+)\}?", r"e\1", text)
     have = [abs(float(x)) for x in set(NUMBER.findall(text))]
     out = []
@@ -665,7 +690,7 @@ def missing_numbers(c, repo):
         if digits < 2 or re.search(rf"N(?:_f)?\s*=[^;:]*\b{re.escape(x)}\b", str(c["number"])):
             continue
         tol = 0.6 * 10.0 ** (math.floor(math.log10(v)) - digits + 1) if v else 0
-        if not any(abs(v * k - h) <= tol * k for h in have for k in (1, 0.01, 100)):
+        if not any(abs(v * k - h) <= tol * k for h in have for k in (1, 0.01, 100, 0.001, 1000)):
             out.append(x)
     return out
 
@@ -682,6 +707,9 @@ def cmd_verify(args):
         miss = missing_numbers(c, repo)
         if miss:
             hits.append((c, miss))
+    blind = sum(evidence_text(c, repo) is None for c in load_graph()[0] if words and c["id"] in words)
+    if blind:
+        print(f"{blind} claim(s) cannot be compared: a pointer is a chat without $KB_CHATS, or a file that has no text")
     for c, miss in hits[:opt.get("-n", 40)]:
         print(cut(f"{c['id']}{mark(c)} not in the evidence: {', '.join(miss)} | number: {c['number']} | {'; '.join(c['evidence'])}", 330))
     print(f"-- {len(hits)} of {k} claim(s) have a number that the cited evidence does not contain")
@@ -714,7 +742,12 @@ def cmd_src(args):
             if w[0] in LOGS:
                 got = [(w[0] + ".md", n, n, l) for n, l in enumerate(open(vpath(w[0] + ".md"), encoding="utf-8"), 1)
                        if cid in ID_RE.findall(l.rsplit("· claim ", 1)[1] if "· claim " in l else "")]
-            elif w[0] in ("note", "commit", "session", "skill"):
+            elif w[0] == "session":
+                got = chat_passage(ev)
+            elif w[0] == "commit":
+                t = subprocess.run(["git", "-C", repo, "show", "-s", "--format=%h %cs %B", w[1]], capture_output=True, text=True).stdout
+                got = [(f"commit {w[1]}", 1, t.count("\n") + 1, t)] if t else []
+            elif w[0] in ("note", "skill"):
                 f = {"note": vpath(w[-1] + ".md"), "skill": os.path.expanduser(os.path.join("~/skills/claude", w[-1]))}.get(w[0], "")
                 t = open(f, encoding="utf-8").read() if os.path.isfile(f) else ""
                 got = [(os.path.relpath(f, repo) if w[0] == "note" else f.replace(os.path.expanduser("~"), "~"),
@@ -722,7 +755,8 @@ def cmd_src(args):
             else:
                 got = passages(ev, repo) or file_passage(ev, repo)
             if not got:
-                hint = {"note": f"read {os.path.relpath(vpath(w[-1]), repo)}.md", "commit": f"git show {w[-1]}"}.get(w[0], "open it")
+                hint = {"note": f"read {os.path.relpath(vpath(w[-1]), repo)}.md", "commit": f"git show {w[-1]}",
+                        "session": "a chat; not in git. The folder of the chat texts goes into $KB_CHATS"}.get(w[0], "open it")
                 print(f"--- {ev} ({hint})")
             for f, a, b, t in got:
                 if (f, a, b) in shown and shown[f, a, b] == cid:
@@ -811,7 +845,7 @@ def cmd_num(args):
         if near:
             print("claims with a number on these words:")
             print("\n".join("  " + head(c, 160) for c in near))
-    found = [] if toks and best * 2 < len(toks) else found
+    found = [] if toks and best * 2 < len(toks) else found[:3] if toks and best < len(toks) else found
     seen = None
     for _, (q, u, case, cfg, src, date), rows in found[:n]:
         print(cut(f"{q} [{u}] | {case} | {cfg}: " + ", ".join(
