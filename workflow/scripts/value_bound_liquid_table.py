@@ -43,7 +43,9 @@ def main():
         fs = open(f"{case}/system/fvSolution").read(); c = np.array(re.search(r"\bcenter\s*\(([^)]*)\)", fs).group(1).split(), float)
         R = float(re.search(r"\bradius\s+([0-9.eE+-]+)\s*;", fs).group(1)); T = float(p["END_TIME"])
         rows = list(csv.DictReader(open(f"{case}/{F}.csv")))
-        ref = max(rows, key=lambda r: float(r["E_VOL_ALPHA_REL"])); V0 = float(ref["E_VOL_ALPHA"])/float(ref["E_VOL_ALPHA_REL"])
+        # E / E_REL is the volume of the exact phase indicator at that time. A thin sheet loses volume in the indicator, so at T/2 this
+        # is only 0.52 (N = 32) and 0.75 (N = 64) of the drop. V0 is the largest one: the undeformed drop, the same for every arm.
+        V0 = max(float(r["E_GEOM_ALPHA"])/float(r["E_GEOM_ALPHA_REL"]) for r in rows if float(r["E_GEOM_ALPHA_REL"]) > 0)
         log = open(f"{case}/log.{F}", errors="replace").read()
         fired = re.findall(r"(\d+) cell-steps bounded in total", log); delta = [float(x) for x in re.findall(r"max \|delta\| (\S+),", log)]
         steps = len(re.findall(r"^Time = ", log, re.M))
