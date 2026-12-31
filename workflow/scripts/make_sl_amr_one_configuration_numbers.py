@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The curated numbers of the coupled results of the pre-print from the studies of ONE configuration (STATUS.md 11.55).
 
-    make_sl_amr_one_configuration_numbers.py <studies dir> <tables dir> [<prefix, default p2>]
+    make_sl_amr_one_configuration_numbers.py <studies dir> <tables dir> [<prefix, default p2>] [--variants]
     make_sl_amr_one_configuration_numbers.py --check <studies dir> NAME=study ...     prints the numbers of single studies (validation on older runs)
 
 Run where the studies are (FE host, in the container, from the root of the tree). It reads the solver CSV of every finished
@@ -13,6 +13,7 @@ study <prefix><run><variant> and writes into <tables dir>:
   one_configuration_rest_series.csv   RUN,TIME,maxMagUPrime,l2MagUPrime for make_sl_amr_rest_figure.py
   one_configuration_bubble.csv        the rows of tab:bubble (the table is written by hand in ms.tex)
   one_configuration_runs.csv          every study: state, steps, ranks, execution time, CPU hours, mean cells
+Without --variants the file momentum_variants.csv is not touched (the variant studies are on hold, STATUS 11.55 item 6).
 A study that is not finished gives no row; the old row of the CSV is then KEPT and listed on stdout as NOT REGENERATED.
 Definitions (unchanged): decay rate = ln(E_1/E_n)/(2 (t_n - t_1)) between the first and the last peak of the kinetic energy
 (make_sl_amr_v5_tables.ke_rate); at rest: l2MagUPrime of the last row (0.1 s); translating: the means of l2MagUPrime and
@@ -125,12 +126,14 @@ if __name__ == "__main__":
                 out.append(" ".join("%s %.2f" % kv for kv in bubble_errors(c).items()))
             print(" | ".join(out))
         sys.exit(0)
-    sd, td = sys.argv[1:3]
-    P = sys.argv[3] if len(sys.argv) > 3 else "p2"
+    variants = "--variants" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--variants"]
+    sd, td = args[0:2]
+    P = args[2] if len(args) > 2 else "p2"
     kept = []
     # ---- momentum_variants.csv
     f = os.path.join(td, "momentum_variants.csv")
-    old = list(csv.DictReader(open(f)))
+    old = list(csv.DictReader(open(f))) if variants else []
     new = []
     for r in old:
         v = VAR[(r["flux_correction"], r["scheme"])]
@@ -155,9 +158,10 @@ if __name__ == "__main__":
             new.append(r)
         else:
             new.append({**r, "value": val, "study": study})
-    w = csv.DictWriter(open(f, "w"), fieldnames=list(old[0].keys()), lineterminator="\n")
-    w.writeheader()
-    w.writerows(new)
+    if variants:
+        w = csv.DictWriter(open(f, "w"), fieldnames=list(old[0].keys()), lineterminator="\n")
+        w.writeheader()
+        w.writerows(new)
     # ---- comparison_numbers.csv (the rows slls_*)
     f = os.path.join(td, "comparison_numbers.csv")
     old = list(csv.reader(open(f)))

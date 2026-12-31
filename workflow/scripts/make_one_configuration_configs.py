@@ -60,7 +60,9 @@ VARIANTS = {"": {},
             "OldLevel": {"VELOCITY_EXTENSION": "closestPointTrace"},                               # extended velocity of the old time level
             "OldLevelHalfDt": {"VELOCITY_EXTENSION": "closestPointTrace", "TIME_STEP_CAPILLARY_FACTOR": "0.5", "TIME_STEP_COURANT": "0.25"},
             "Ascii": {"WRITE_FORMAT": "ascii"},
-            "KeptBoundary": {"PSI_BOUNDARY": "zeroGradient"}}                                      # no prescribed level set where the flow enters                                                   # start fields with 8 digits
+            "KeptBoundary": {"PSI_BOUNDARY": "zeroGradient"},
+            # the tolerance study of the droplet at rest (prefix t2): NOT a setting of the method (STATUS 11.55 item 5)
+            **{f"Tol1e-{k}": {"P_RGH_TOLERANCE": f"1e-{k}"} for k in ("09", "10", "11", "12", "13")}}                                      # no prescribed level set where the flow enters                                                   # start fields with 8 digits
 
 # group -> [(run of the pre-print = name of mv<run>.yaml, variant, end time or None)]
 G = {}
@@ -92,6 +94,10 @@ G["text_diagnostics_2"] = ([("TransAmrN60", "NoFC", None), ("TransAmrN104", "NoF
                             ("StatAmrN80Bin", "NoFC", None), ("TransAmrN60", "NoFCLU", None), ("TransAmrN104", "NoFCLU", None),
                             ("TransAmrN80", "NoFCPhaseLU", None), ("BubbleAN48", "NoFCLU", None), ("BubbleAN48", "NoFCPhaseLU", None),
                             ("TransAmrN80", "KeptBoundary", None)])
+# the tolerance study of the droplet at rest, adapted mesh, binary start, to 0.2 s; N_f = 80 with 1e-09 is p2StatAmrN80Bin
+G["tolerance_ladder"] = ([("StatAmrN60BinT200", f"Tol1e-{k}", None) for k in ("09", "10", "11", "12", "13")]
+                         + [("StatAmrN80Bin", f"Tol1e-{k}", None) for k in ("10", "11", "12", "13")])
+BASES["StatAmrN60BinT200"] = ("StatAmrN60Bin", {"END_TIME": "0.2"})
 HEAD = """# THE ONE CONFIGURATION OF THE PRE-PRINT (order of the supervisor, 2026-12-31; STATUS 11.55, pre-registered there).
 # mv{0} with the settings of the one method since 2026-12-29 and the tolerances 1e-09 (p_rgh) and 1e-08 (U) written out; {2} ranks{1}.
 # Written by workflow/scripts/make_one_configuration_configs.py. Do not edit.
@@ -112,7 +118,7 @@ def write(run, variant):
     s = "\n".join(l for l in open(f"config/slAmr/mv{base}.yaml").read().split("\n") if not l.lstrip().startswith("#"))
     for k, v in problem.items():
         s = setk(s, k, v)
-    name = f"p2{run}{variant}"
+    name = f"{'t2' if variant.startswith('Tol') else 'p2'}{run}{variant}"
     s = re.sub(r"^study_name: .*$", f"study_name: {name}", s, flags=re.M)
     s = re.sub(r"^np: .*$", f"np: {ranks(run)}", s, flags=re.M)
     s = re.sub(r"^solve_runtime: .*$", "solve_runtime: 2880", s, flags=re.M)
