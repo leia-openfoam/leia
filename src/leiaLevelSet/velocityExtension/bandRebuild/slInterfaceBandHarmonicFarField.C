@@ -179,19 +179,26 @@ void Foam::slInterfaceBandHarmonicFarField::apply(volScalarField& psiF)
         types
     );
     h.primitiveFieldRef() = psi;
+    scalar patchMin = GREAT, patchMax = -GREAT;
     forAll(types, pi)
     {
         if (types[pi] == fixedValueFvPatchScalarField::typeName)
         {
             h.boundaryFieldRef()[pi] == psiF.boundaryField()[pi];
+            // local extrema here, ONE reduction after the loop: a rank
+            // without a face of the patch must not skip a collective call
             const scalarField& pv = psiF.boundaryField()[pi];
             if (pv.size())
             {
-                edgeMin = min(edgeMin, gMin(pv));
-                edgeMax = max(edgeMax, gMax(pv));
+                patchMin = min(patchMin, min(pv));
+                patchMax = max(patchMax, max(pv));
             }
         }
     }
+    reduce(patchMin, minOp<scalar>());
+    reduce(patchMax, maxOp<scalar>());
+    edgeMin = min(edgeMin, patchMin);
+    edgeMax = max(edgeMax, patchMax);
     h.correctBoundaryConditions();
 
     surfaceScalarField one
