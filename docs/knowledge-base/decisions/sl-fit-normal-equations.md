@@ -1,6 +1,6 @@
 ---
-title: "SL_FIT: normal equations, because QR blows up identically"
-description: "SL_FIT normalEquations, decided by config/popinet3D_La12000_poly_dump4_qr.yaml on 2026-09-05: householderQR diverges on the same step with the same phase volume to six figures, and the amplifying polyhedral cells are well conditioned (pivot 0.757)"
+title: "SL_FIT: normal equations; the QR test on polyhedra did not run QR"
+description: "SL_FIT normalEquations is the default. Householder QR gives the same error in 2D. The polyhedral run of 2026-09-05 that decided the setting did not select QR (retracted 2026-12-31), so QR on polyhedra is open"
 aliases: [SL_FIT normalEquations]
 kind: decision
 status: settled
@@ -12,7 +12,9 @@ decided_by: [config/popinet3D_La12000_poly_dump4_qr.yaml]
 code: [src/leiaLevelSet/semiLagrangian/uncachedQuadraticWeightedLeastSquaresReconstruction.C, cases/default.parameter]
 sources: ["METHOD 8.1 row SL_FIT (L377)", "STATUS 4 (L2269-L2286)", "STATUS 4 (L1566-L1575)", "MC article L275-L280", "DP L263-L264"]
 ---
-# SL_FIT: normal equations, because QR blows up identically
+# SL_FIT: normal equations; the QR test on polyhedra did not run QR
+
+> **RETRACTED 2026-12-31:** the first row of the table below. The case `popinetTranslating3D` has never rendered the token `SL_FIT`, so the arm `householderQR` used the normal equations. Its mesh is void too. The equality to six figures compares the same solver on two builds of the mesh. The 2D row (equal to the last digit) stands. The setting does not change; QR on polyhedra is open.
 
 > `SL_FIT normalEquations` in the global default since 0f02aea (2026-07-30) ([DP L263-L264](https://github.com/leia-openfoam/leia/blob/8867581/cases/default.parameter#L263-L264)). Decided by `config/popinet3D_La12000_poly_dump4_qr.yaml` on 2026-09-05 ([METHOD 8.1 L377](https://github.com/leia-openfoam/leia/blob/8867581/METHOD.md#L377)): with `householderQR` the polyhedral Popinet 3D case blows up identically, with a step-3 phase volume of 0.017512193 against 0.017512208 for the normal equations, about six significant figures. The pivot census of 2026-09-09 explains it: the worst amplifying cell has `Lambda = 1.2608` and a scaled pivot of 0.757, six times the admissibility tolerance 0.3, so better arithmetic has nothing to repair ([STATUS L2269-L2278](https://github.com/leia-openfoam/leia/blob/8867581/STATUS.md#L2269-L2278)). On hexahedra and on a 10 %-perturbed 2D mesh the two solvers are at bit parity ([MC article L275-L280](https://github.com/leia-openfoam/leia/blob/8867581/docs/method-comparison/method-comparison-article/methodComparison.tex#L275-L280)).
 
@@ -45,3 +47,6 @@ Pre-registered read-out ([config header L14-L16](https://github.com/leia-openfoa
 
 ### 2026-09-28
 SETTLED on the gate of 2026-09-05, explained by the census of 2026-09-09. Entered in [[decision-log#2026-09]].
+
+### 2026-12-31
+RETRACTED the polyhedral measurement: found by the independent review of the claim graph, confirmed from the history of the case templates (no commit ever rendered `SL_FIT` in `popinetTranslating3D`). Entered in [[retraction-log]].

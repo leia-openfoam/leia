@@ -11935,6 +11935,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    convection 3.3, capillary + pressure on the cell velocity -9.8 (face flux -12.9, cell minus face +3.2). S2 as
    pre-registered (per cell against the parallel surface): part (i) carries 1.08 of the difference, part (ii) -0.08:
    PASSES. The parallel surface damps at Lamb's rate only because a capillary source of 10 1/s cancels the other sinks.
+   CORRECTED 2026-12-31: "at Lamb's rate" does not hold. The terms of the budget sum to 0.55 1/s and the fit of the amplitude gives 2.70 1/s, against 5.24 1/s of Lamb. The cancellation stands; the droplet damps BELOW the exact rate.
 51. **The face viscosity at the interface of the oscillating droplet: PRE-REGISTERED, MEASURED 2026-12-21 (P1 FALSIFIED)** (2026-12-20; follows the
    regional split of item 50: the interface cells dissipate 5.1 1/s in the per-cell run).
    - HYPOTHESIS H-MU: the excess is the shear between the two fluids carried across the interface cells with the
@@ -17841,7 +17842,7 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - P1 HOLDS: the shape error is equal in four digits at T/2 and at T, the volume error differs by 0.07 % (allowed 3 %).
    - P2 HOLDS: 0.503 of the wall clock (allowed 0.6).
    - The adapted run still needs 2.3 times the wall clock of the uniform mesh with 0.68 of its cells at most. The remaining cost is not the count of the mesh changes alone: one third of the changes left one half of the time. NOT MEASURED: the share of a mesh change, of the transfer and of the load balancing in the 8636 s.
-   - CONSEQUENCE for the travel band (item 205): for an interface that moves by 0.3 cells in a step, the band without the travel rule and with an interval of ceil(1 / maxCo) steps is the cheaper setting with the same guarantee. This is a rule from the Courant number, not a case value. It is not a default; a default needs the gates of the coupled cases (the translating droplet has 82 mesh changes in 1290 steps with the travel rule, which a fixed interval of 3 would raise to 430).
+   - CONSEQUENCE for the travel band (item 205): for an interface that moves by 0.3 cells in a step, the band without the travel rule and with an interval of floor(1 / maxCo) steps (CORRECTED 2026-12-31: written as ceil; the run used 3 = floor(1/0.3), and 4 steps need a second travel layer) is the cheaper setting with the same guarantee. This is a rule from the Courant number, not a case value. It is not a default; a default needs the gates of the coupled cases (the translating droplet has 82 mesh changes in 1290 steps with the travel rule, which a fixed interval of 3 would raise to 430).
 
 209. **RESULT: the pressure tolerance 1e-13 on the translating droplet and the rising bubble with the one method** (MEASURED 2026-12-30, FE host, tree `leia-kz11`, 16 ranks on cores 0 to 15, one run after the other, all four COMPLETED; pre-registered in item 207; read-out `tmp/kz13/tol_cmp.py` and `tol_read.py` on the FE host, not committed: they print column differences of the solver CSV).
    - CONTROL: arm A equals the existing runs `omTransAmrN80` and `omBubbleAN64` of the tree `leia-kz5` in every column of the solver CSV (difference 0, the timing columns skipped). The tree `leia-kz11` (the code items of section 11.50, defaults unchanged) reproduces the runs of the pre-print bit for bit.
