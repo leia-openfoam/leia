@@ -14,3 +14,16 @@ only new text. The tokens of the coordinating agent are not measured. "Character
 | Connections between the units | 1 | 220 | 180 | 5 min | 0 | 176 |
 | WP 6 benchmark with the graph (2 runs) and the grading | 3 | 404 | 139 | 5 min | 0 | 0 |
 | **phase 1** | **14** | **2998** | | | **688** | **908** |
+| phase 2, step 1: the Eulerian line, common physics, rules (4 units) | 4 | 954 | 1120 | 6 min | 329 | 387 |
+| phase 2, step 2: slides, articles, reports, plans (4 units) | 4 | 765 | - | 9 min | 204 | 213 |
+| phase 2, step 3: session transcripts, option A (30 parts) | 30 | 6730 | 4170 | 13 min, four waves | 382 | 420 |
+| phase 2, step 4: DAVOF | 1 | 297 | 330 | 6 min | 90 | 80 |
+| phase 2, step 4: consolidation and links across methods | 2 | 511 | 270 | 4 min | 0 | 151 |
+| benchmark on the full graph | 1 | 119 | 94 | 1.5 min | 0 | 0 |
+| **phase 2** | **42** | **9376** | | | **1005** | **1251** |
+| **total** | **56** | **12374** | | about 80 min from start to end | | |
+
+The transcripts cost 6.7 million tokens; the estimate was 5 to 6 million. The fixed start of each agent (system text,
+guide of the repository, briefs) is a large part of its tokens, so larger parts would probably have been cheaper. The review
+loop is another agent and has its own ledger (`../review/rounds.md`). The sums of this table differ from
+`kb.py methods`, because the review agent also adds edges.

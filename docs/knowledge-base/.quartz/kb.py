@@ -902,7 +902,8 @@ def cmd_stale(args):
         if c["status"] != "holds" or m and c["method"] not in m:
             continue
         seen = c.get("verified") or c["date"]
-        for p in list(c.get("code") or []) + [e.split()[0] for e in c["evidence"] if "/" in e.split()[0]]:
+        for p in list(c.get("code") or []) + [e.split()[0] for e in c["evidence"] if "/" in e.split()[0]
+                                          and not e.startswith("docs/")]:     # a document changes often; code decides
             hits = [f for f in last if f == p or f.startswith(p.rstrip("/") + "/")] if "*" not in p else []
             newest = max((last[f] for f in hits), default="")
             if newest > seen:

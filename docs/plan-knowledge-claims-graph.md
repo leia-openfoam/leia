@@ -179,3 +179,11 @@ need the supervisor at each step.
    correctness (8.5 of 10 for both; `.quartz/benchmark/correctness.md`). The second form was tuned after the
    first run on the same questions. The baseline agent was economical: it cut every
    output. The factor counts what the commands print, not the whole cost of a session.
+9. **On the full graph (1711 claims) the ten questions took 93 806 characters**, a factor of 2.1. Two calls of the
+   command `src`, which prints the evidence of a claim for a reviewer, made 32 995 of them; without these two calls the sum
+   is 60 811 (a factor of 3.3). The answers of this run were not graded. The larger saving is expected in the brief of a
+   sub-agent (3 000 tokens in place of an inherited conversation); that is NOT measured yet (WP 9).
+10. **Two branches can give one id to two claims.** `kb.py renumber <ref>` repairs the own side before a rebase.
+11. **Claims from slides, articles and chats are weaker.** Review round 03: 18 % with a wrong detail, against 10.6 % for claims
+   from STATUS, METHOD and the logs; of 8 claims with only a chat as evidence, 6 were not correct. When the mining ended,
+   54 claims had only a chat as evidence. Do not base a decision on one of them before a check.
