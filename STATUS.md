@@ -19148,3 +19148,43 @@ Idea of the supervisor (2026-12-31, verbatim): "Would it make sense to do narrow
    - HYPOTHESES. H-gap (the supervisor's): the gas gap between two folds closes. H-thick: the sheet is too thick, with gas far away on its other side. H-rim: the liquid is at the edge of the sheet. H-far: the liquid comes from errors of psi away from the sheet. Each is SUPPORTED if its class holds more than 50 % of SPUR at T/2 at N = 64, FALSIFIED as the main cause below 20 %, and PARTIAL between.
    - H-oblique: the 27-point fit smooths where the sheet normal is oblique to the mesh axes. Read-out: the ratio oblique / aligned of the material births over the same ratio of the exact interface cells at the same times. SUPPORTED above 2, FALSIFIED below 1.25. The class shares do not answer it.
    - N = 32 AGREES if the share of each class is within 10 points of N = 64.
+2. **Where the liquid is generated: MEASURED** (2026-12-31, FE host, tree `leia-kz12i` of commit 9c4cbd12, 8 ranks, both runs COMPLETED by the classifier; data `docs/sl-amr/thin-gap/generated_liquid_N{32,64}_{summary,history,extra}`). CONTROL: PASS. psi at T/2 and at T equals that of `fpDeformationControlK` in every printed digit on both meshes; the counts at T/2 are 3733 and 742 (N = 64), 1069 and 190 (N = 32).
+
+     | SPUR cells at T/2, % | N = 64 | N = 32 | verdict at N = 64 by the registered limits |
+     |---|---|---|---|
+     | GAP (upper bound, any of 13 directions) | 0.0 (4.4) | 0.0 (9.9) | H-gap FALSIFIED as the main cause |
+     | ONE LAYER | 41.7 | 16.7 | H-thick PARTIAL |
+     | RIM | 47.1 | 70.7 | H-rim PARTIAL |
+     | FAR | 11.2 | 12.6 | H-far FALSIFIED as the main cause |
+
+     | material birth, % (the exact interface at the same times in brackets) | N = 64 | N = 32 |
+     |---|---|---|
+     | sheet thinner than 1 cell | 23.0 (23.6) | 36.9 (31.8) |
+     | 1 to 2 cells | 23.5 (20.2) | 24.9 (37.8) |
+     | 2 to 3 cells | 12.1 (19.5) | 11.5 (16.2) |
+     | above 3 cells | 27.4 (36.8) | 8.1 (14.2) |
+     | no liquid within 3 cells | 13.9 | 18.6 |
+     | sheet normal aligned, above 0.9 | 11.7 (20.8) | 7.9 (27.9) |
+     | between | 38.7 (45.1) | 40.2 (42.4) |
+     | oblique, below 0.75 | 49.7 (34.1) | 51.8 (29.8) |
+     | ratio oblique / aligned over that of the interface | 2.60 | 6.12 |
+     | the same ratio, definition CELL | 0.79 | 1.29 |
+
+   - N = 32 and N = 64 AGREE (10 points) for GAP and FAR and do NOT agree for ONE LAYER and RIM.
+   - DISTANCE at N = 64: 58 % of the SPUR cells lie within 1 cell of the exact liquid, 79 % within 2, 89 % within 3 (N = 32: 49, 75, 87 %).
+   - WHEN: the generation is gradual, without an event. SPUR at N = 64 is 154 at t = 0.30, 629 at 0.60, 1578 at 0.90, 3235 at 1.20, 3733 at T/2; LOST is 9, 60, 379, 630, 742. The median birth is at t = 0.98 (CELL) and 1.05 (MATERIAL); 70 % of the material births lie between 0.9 and 1.5. By the definition CELL, 34 % of the cells were exact liquid at their birth: the liquid passed and the computed psi stayed negative.
+   - SIZE OF psi at N = 64 (quartiles): one layer -0.178, -0.104, -0.051 for an exact psi of 0.018, 0.044, 0.079 and an exact trough of the sheet of about -0.066; rim -0.076, -0.041, -0.019 for 0.011, 0.020, 0.032 and a trough of about -0.016. The median of psi over the trough is 1.6 (one layer) and 2.5 (rim): the wrong value is DEEPER than the liquid next to it.
+3. **Read-outs added AFTER the first table: MEASURED, not pre-registered** (files `*_extra.txt`).
+   - THE RIM TEST OF ITEM 1 COUNTS BENT SHEETS. It uses the flat tangent plane. A walk along the curved sheet gives, at N = 64, 24.5 % at the rim, 64.3 % at one layer, 11.2 % far (N = 32: 64.7, 22.6, 12.6). The rim has a higher rate: within 1 cell of the liquid 52 % of the gas cells at the rim are SPUR and 41 % of the others (N = 32: 47 and 27 %).
+   - THE FLOW HAS ALMOST NO GAPS. Of the exact gas cells near the liquid at T/2 about 18 of 39009 at N = 64 (sample of every 6th cell) and 98 of 11091 at N = 32 lie in a gap, and none of them is SPUR. This case therefore does not test whether a gap closes; it shows that its generated liquid does not come from gaps.
+   - **NEW MINIMA.** The exact psi is never below -R/2 = -0.075. At T/2 at N = 64, 3062 cells of the field are below this value (6560 cells are negative; the exact liquid has 3569); 0 at t = 0.19, 69 at 0.37, 732 at 0.56, 2144 at 0.94. Of the SPUR cells 38 % are below it (one layer 63 %, rim 25 %, far 1 %); N = 32: 58 %. The step makes values that no initial cell had, and it makes them inside the liquid and next to it.
+   - SPREAD, NOT NUCLEATION: at the written time before the material birth, 99.1 % of the points have a cell with psi < 0 among the 27 cells around them (62.6 % a cell of the exact liquid); N = 32: 99.8 and 49.0 %. The generated liquid grows out of liquid that is already there.
+   - THE LOCAL ERROR OF THE FIT IS NOT ENOUGH: the sum of its one-step errors on the EXACT psi along the path is negative for 91 % of the SPUR cells (the right sign), but its median is -0.021 for an error of -0.095 (N = 32: -0.068 for -0.196), and the ranks do not correlate (0.04 and 0.07). The remainder comes from the step on the already wrong psi, or from the foot point (not separated).
+4. **ASSESSMENT** (2026-12-31; confidence as in section 8 of the skill, rated by the agent, not reviewed).
+   - H-gap is not the cause of the generated liquid of THIS flow at N = 32 and 64: MEASURED, 75 % (two meshes, one session). Confounders: the gap is defined with the exact zero set, so folds of the gas level sets without liquid are not seen; the flow has almost no gaps. Overturning test: the read-out at N = 128, or a flow that presses two sheets together.
+   - H-far is not the main cause: MEASURED, 75 %. The strips that lie apart from the sheet (slice y = 0.398) are in part closer than 3 cells and count as one layer.
+   - H-thick is the largest part at N = 64: 60 %. The registered result is PARTIAL (41.7 %); 64.3 % needs the walk, which was added later. H-rim is a second source with a higher rate and a smaller count (at N = 32 it is the largest): 60 %. Both are one picture: the computed sheet is thicker than the exact one and runs on beyond its edge.
+   - H-oblique is SUPPORTED by the registered limit (2.60, above 2), confidence 50 %: the definition CELL gives 0.79, and the obliquity of the sheet, its strain and its curvature are not separated in this flow. Overturning test: the flow turned by 45 degrees against the mesh.
+   - MECHANISM (HYPOTHESIS, 60 %): the quadratic step has no bound, so it makes values below the smallest value of its data at the thin bent sheet; the too deep trough then spreads to the gas cells next to it. The 1D model of 11.49 item 216 does not have it, because the parabola across a plane layer is nearly exact for its data.
+   - WHAT A FIX WOULD HAVE TO CHANGE: the interpolation at the minimum of psi inside a thin sheet, so that no new minimum appears, without the loss of the liquid that a plain clip causes (the record: `slls-adv-0031`, `slls-adv-0039`; 11.49 item 216). A treatment of gaps or of the far field would act on 0 to 11 % of the cells. CHEAPEST NEXT TEST (not run): the existing value bounds in this flow at N = 64 with this read-out: whether SPUR falls with the count of cells below -R/2, and what LOST does.
+   - NOT VERIFIED: N = 128; the causal step from the new minima to the generated liquid (no arm removes them); the share of the foot point error; other flows; a polyhedral mesh; the way back from T/2 to T.

@@ -1,0 +1,46 @@
+N 64, T/2 read at t = 1.497592199436315, 41 written times; SPUR 3733, LOST 742, exact liquid cells 3569
+
+(a) distance of the SPUR cells to the exact liquid, % at <= 1, <= 2, <= 3, > 3 cells
+to the nearest exact-liquid cell centre: 43.2 | 18.6 | 17.6 | 20.7
+to the nearest exact liquid point (quarter-cell points): 58.2 | 20.6 | 9.9 | 11.2
+
+(b) class at T/2, %: GAP | ONE LAYER | RIM | FAR
+0.0 | 41.7 | 47.1 | 11.2
+GAP from the cell centres alone 0.0; GAP upper bound (any of 13 directions) 4.4; rim inside GAP: 0.0
+
+(d) psi of the SPUR cells at T/2, quartiles 25 50 75 for each class: psi | exact psi | exact trough of the nearest sheet | psi / trough
+ONE LAYER (1556): -0.178 -0.104 -0.0506 | 0.0176 0.0443 0.0788 | -0.0717 -0.0655 -0.0549 | 0.843 1.61 2.86
+RIM (1759): -0.0756 -0.0411 -0.019 | 0.0107 0.0196 0.0318 | -0.0264 -0.0163 -0.00879 | 0.986 2.53 6.51
+FAR (418): -0.0369 -0.0196 -0.0095 | 0.0535 0.0621 0.0766 | none | none
+
+(c) births, definition CELL: quartiles of the birth time 10 25 50 75 90 %: 0.675 0.825 0.976 1.162 1.315
+class at birth, %: GAP | ONE LAYER | RIM | FAR | INSIDE
+0.0 | 12.8 | 44.5 | 8.4 | 34.2
+sheet thickness at birth, %: below 1 | 1 to 2 | 2 to 3 | above 3 | none within 3
+7.9 | 10.6 | 18.4 | 54.6 | 8.4
+the exact interface at the same times: 21.4 | 21.7 | 22.5 | 34.4 | 0.0
+normal of the sheet at birth, %: aligned > 0.9 | between | oblique < 0.75
+26.4 | 37.6 | 36.0
+the exact interface at the same times: 20.4 | 44.7 | 34.9
+ratio oblique / aligned over the ratio of the interface: 0.79
+class at T/2 against the birth thickness, counts (rows GAP, ONE LAYER, RIM, FAR)
+0 | 0 | 0 | 0 | 0
+227 | 136 | 251 | 942 | 0
+68 | 234 | 411 | 1046 | 0
+0 | 27 | 24 | 52 | 315
+
+(c) births, definition MATERIAL: quartiles of the birth time 10 25 50 75 90 %: 0.600 0.825 1.050 1.272 1.346
+class at birth, %: GAP | ONE LAYER | RIM | FAR | INSIDE
+0.0 | 45.3 | 40.8 | 13.9 | 0.0
+sheet thickness at birth, %: below 1 | 1 to 2 | 2 to 3 | above 3 | none within 3
+23.0 | 23.5 | 12.1 | 27.4 | 13.9
+the exact interface at the same times: 23.6 | 20.2 | 19.5 | 36.8 | 0.0
+normal of the sheet at birth, %: aligned > 0.9 | between | oblique < 0.75
+11.7 | 38.7 | 49.7
+the exact interface at the same times: 20.8 | 45.1 | 34.1
+ratio oblique / aligned over the ratio of the interface: 2.60
+class at T/2 against the birth thickness, counts (rows GAP, ONE LAYER, RIM, FAR)
+0 | 0 | 0 | 0 | 0
+715 | 553 | 128 | 140 | 20
+145 | 318 | 311 | 874 | 111
+0 | 8 | 12 | 10 | 388

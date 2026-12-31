@@ -1,0 +1,19 @@
+(e) ALL exact gas cells near the liquid at T/2 (every 6th of 39009), added after the first table
+distance to the liquid | class: all gas cells, SPUR cells, SPUR share of the gas cells in %
+0 to 1 | GAP: 0, 0, 0
+0 to 1 | ONE LAYER: 2964, 1141, 38
+0 to 1 | RIM: 2106, 1033, 49
+1 to 2 | GAP: 0, 0, 0
+1 to 2 | ONE LAYER: 2952, 302, 10
+1 to 2 | RIM: 3114, 468, 15
+2 to 3 | GAP: 18, 0, 0
+2 to 3 | ONE LAYER: 2760, 113, 4
+2 to 3 | RIM: 3864, 258, 7
+RIM by the walk along the curved sheet, % of the SPUR cells: 24.5; one layer then 64.3
+0 to 1 | rim by the walk: gas cells 912, SPUR 475; not rim: gas cells 4158, SPUR 1699
+1 to 2 | rim by the walk: gas cells 1578, SPUR 246; not rim: gas cells 4488, SPUR 524
+2 to 3 | rim by the walk: gas cells 1824, SPUR 194; not rim: gas cells 4818, SPUR 177
+(f) SPUR cells at T/2 with psi below the smallest exact value -R/2 = -0.075: 38.4 %; by class: ONE LAYER 63.2, RIM 25.4, FAR 1.0
+    cells of the whole field with psi below -R/2 (1 % margin) at every 5th time: 0.00:0 0.19:0 0.37:69 0.56:732 0.75:1449 0.94:2144 1.13:2717 1.31:2960 1.50:3062
+(g) the 27 cells around the material point at the written time BEFORE its birth: a cell with psi < 0 in 99.1 %, a cell of the exact liquid in 62.6 %
+(h) sum of the one-step errors of the fit on the exact psi along the path, dt0 = 0.001894: quartiles -0.0402 -0.0208 -0.00914; the error psi - exact psi: -0.165 -0.0954 -0.0583; negative sum in 90.7 %; sum below -exact psi (enough for the sign change) in 42.8 %; correlation of the ranks 0.04

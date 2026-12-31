@@ -1418,3 +1418,5 @@
 {"type": "contradicts", "from": "slls-adv-0213", "to": "slls-adv-0177", "weight": 0.7, "why": "with the pivot test at 0.3 the full horizon still diverged on three pMesh meshes"}
 {"type": "contradicts", "from": "slls-wall-0025", "to": "slls-wall-0026", "weight": 0.6, "why": "the run with the band gradient 1.5e4 had zeroGradient patch values, the same datum as this claim"}
 {"type": "depends_on", "from": "slls-adv-0238", "to": "slls-adv-0237", "weight": 1, "why": "the only run did not select QR"}
+{"type": "supports", "from": "slls-adv-0251", "to": "slls-adv-0252", "weight": 0.5, "why": "the wrong-sign cells are deeper than the exact trough and grow from cells that are already negative"}
+{"type": "supports", "from": "slls-adv-0252", "to": "slls-adv-0045", "weight": 0.4, "why": "explains why the wrong-sign liquid lies at the thin sheet"}

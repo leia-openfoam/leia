@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generated_liquid_birth.py CASE OUTPREFIX [--jobs 8]: where and when the generated liquid of the reversed deformation
+"""generated_liquid_birth.py CASE OUTPREFIX [--jobs 8 | --extra DT0]: where and when the generated liquid of the reversed deformation
 flow is born (STATUS.md 11.58: question, classes, thresholds).      generated_liquid_birth.py --self-test
 
 Reads CASE/<time>/psi (N^3 cubes of the unit box, serial fields) at every written time up to T/2. The exact psi comes
@@ -34,7 +34,7 @@ def _phi_chunk(a):
 def phi(P, t):
     """Exact psi at the points P[3, ...] at time t."""
     s = pseudo(t); Q = P.reshape(3, -1); n = Q.shape[1]
-    ch = [(Q[:, i:i + 40000], s) for i in range(0, n, 40000)]
+    ch = [(Q[:, i:i + 4000], s) for i in range(0, n, 4000)]
     r = CFG["pool"].map(_phi_chunk, ch, chunksize=1) if CFG.get("pool") and len(ch) > 1 else [_phi_chunk(a) for a in ch]
     return (np.concatenate(r) if r else np.zeros(0)).reshape(P.shape[1:])
 
@@ -112,6 +112,7 @@ def classify(P, t, h):
     thick = np.where(has, li + lo, np.nan)
     trough = np.minimum(fi.min(-1, where=np.cumsum(fi >= 0, -1) == 0, initial=np.inf), fo.min(-1, where=np.cumsum(fo >= 0, -1) == 0, initial=np.inf))
     M = A + h*m*(lo - li)/2
+    CFG["last"] = (M, m)
     # rim: a tangential direction without liquid within 1.5 cells of the tangent plane
     a0 = np.eye(3)[np.abs(m).argmin(0)].T; t1 = np.cross(m, a0, axis=0); t1 /= np.sqrt((t1**2).sum(0)); t2 = np.cross(m, t1, axis=0)
     Z = np.arange(-15, 16)/10.0; rim = np.zeros(n, bool)
@@ -185,15 +186,20 @@ def by_time(tb, P_of, times, h, les):
     return out
 
 
-def main():
-    case, pre = sys.argv[1].rstrip("/"), sys.argv[2]
-    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 8
+def load(case):
     setup(case)
     names = sorted([d for d in os.listdir(case) if re.fullmatch(r"[0-9.e+-]+", d) and os.path.exists(f"{case}/{d}/psi")], key=float)
     end = min(names, key=lambda d: abs(float(d) - CFG["T"]/2)); names = [d for d in names if float(d) <= float(end)]
     times = [float(d) for d in names]; psis = []
     for d in names:
         v = G.read_scalar(f"{case}/{d}/psi"); N = round(v.size**(1/3)); assert N**3 == v.size; psis.append(v.reshape(N, N, N))
+    return names, times, psis
+
+
+def main():
+    case, pre = sys.argv[1].rstrip("/"), sys.argv[2]
+    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 8
+    names, times, psis = load(case); N = psis[0].shape[0]
     h = 1.0/N; CFG["N"] = N; CFG["pool"] = Pool(jobs)
     x = (np.arange(N) + 0.5)*h; Z, Y, X = np.meshgrid(x, x, x, indexing="ij"); C = np.stack([X, Y, Z])
     pes = [phi(C, t) for t in times]; les = [p < 0 for p in pes]
@@ -257,6 +263,72 @@ def main():
     pictures(pre, spur, idx, r["cls"], psis[-1], times[-1], N)
 
 
+def rim_walk(M, m, t, h):
+    """The sheet ends within 3 cells, read by a walk along the CURVED sheet: 6 steps of 0.5 cells in 8 tangential
+    directions, back to the middle of the liquid after every step (liquid within 1 cell along the normal). The test of
+    classify() uses the flat tangent plane and also reports a strongly bent sheet."""
+    n = M.shape[1]; a0 = np.eye(3)[np.abs(m).argmin(0)].T; t1 = np.cross(m, a0, axis=0); t1 /= np.sqrt((t1**2).sum(0)); t2 = np.cross(m, t1, axis=0)
+    Z = np.arange(-20, 21)*0.05; end = np.zeros(n, bool)
+    for w in np.arange(8)*np.pi/4:
+        q = np.cos(w)*t1 + np.sin(w)*t2; P = M.copy(); nn = m.copy(); ok = np.ones(n, bool)
+        for _ in range(6):
+            P = P + 0.5*h*q; liq = phi(P[:, :, None] + h*nn[:, :, None]*Z, t) < 0; ok &= liq.any(-1)
+            z = np.where(ok, np.where(liq, Z, 0).sum(-1)/np.maximum(liq.sum(-1), 1), 0.0); P = P + h*nn*z
+            side = P + 0.25*h*nn; g, _ = normal(side, t, h); g *= np.where((g*nn).sum(0) < 0, -1.0, 1.0); nn = np.where(ok, g, nn)
+            q = q - nn*(q*nn).sum(0); q = q/np.maximum(np.sqrt((q**2).sum(0)), 1e-12)
+        end |= ~ok
+    return end
+
+
+def extra(pre, dt0):
+    """Read-outs that were added AFTER the first table (not pre-registered): the class shares of ALL exact gas cells near
+    the liquid (is a class frequent because the liquid is generated there, or because most gas cells near the sheet are of
+    that class), the values below the smallest exact value -R/2, the neighbourhood at the material birth, and the sum of
+    the one-step errors of the quadratic fit on the EXACT psi along the path (dt0 = time step at t = 0)."""
+    case = sys.argv[1].rstrip("/"); names, times, psis = load(case); N = psis[0].shape[0]; h = 1.0/N; CFG["N"] = N; CFG["pool"] = Pool(8)
+    x = (np.arange(N) + 0.5)*h; Z, Y, X = np.meshgrid(x, x, x, indexing="ij"); C = np.stack([X, Y, Z]); K = len(times) - 1
+    pes = [phi(C, t) for t in times]; le = pes[K] < 0; CFG["le"] = le; spur = (psis[K] < 0) & ~le
+    D = list(csv.DictReader(open(pre + "_cells.csv"))); cl = np.array([r["CLASS"] for r in D]); ds = np.array([float(r["DIST_POINT"]) for r in D])
+    idx = np.argwhere(spur); assert len(idx) == len(D); out = []; say = out.append
+    near = ~le
+    g = le.copy()
+    for _ in range(4):
+        g = E.dilate(g)
+    I = np.argwhere(near & g); stride = max(1, len(I)//6000); J = I[::stride]; r = classify(centres(J, h), times[K], h)
+    rwg = rim_walk(*CFG["last"], times[K], h); rs = classify(centres(idx, h), times[K], h); rws = rim_walk(*CFG["last"], times[K], h) & (cl != "FAR")
+    say(f"\n(e) ALL exact gas cells near the liquid at T/2 (every {stride}th of {len(I)}), added after the first table")
+    say("distance to the liquid | class: all gas cells, SPUR cells, SPUR share of the gas cells in %")
+    for a, b in ((0, 1), (1, 2), (2, 3)):
+        for i, c in enumerate(CLASSES[:3]):
+            na = stride*((r["cls"] == i) & (r["dist"] > a) & (r["dist"] <= b)).sum(); ns = ((cl == c) & (ds > a) & (ds <= b)).sum()
+            say(f"{a} to {b} | {c}: {na}, {ns}, {100*ns/max(na, 1):.0f}")
+    say("RIM by the walk along the curved sheet, % of the SPUR cells: " + f"{100*rws.mean():.1f}; one layer then {100*((cl != 'FAR') & (cl != 'GAP') & ~rws).mean():.1f}")
+    for a, b in ((0, 1), (1, 2), (2, 3)):
+        wa = (r["dist"] > a) & (r["dist"] <= b); wb = (ds > a) & (ds <= b)
+        say(f"{a} to {b} | rim by the walk: gas cells {stride*(wa & rwg).sum()}, SPUR {(wb & rws).sum()}; not rim: gas cells {stride*(wa & ~rwg).sum()}, SPUR {(wb & ~rws).sum()}")
+    v = psis[K][spur]; mn = -CFG["R"]/2
+    say(f"(f) SPUR cells at T/2 with psi below the smallest exact value -R/2 = {mn:.3f}: {100*(v < mn).mean():.1f} %; by class: " + ", ".join(f"{c} {100*(v[cl == c] < mn).mean():.1f}" for c in CLASSES[:4] if (cl == c).any()))
+    say("    cells of the whole field with psi below -R/2 (1 % margin) at every 5th time: " + " ".join(f"{t:.2f}:{(q < 1.01*mn).sum()}" for t, q in list(zip(times, psis))[::5]))
+    XM = [None]*(K + 1); XM[K] = centres(idx, h)
+    for k in range(K, 0, -1):
+        XM[k - 1] = E.trace_back(XM[k], CFG["v0"], pseudo(times[k]) - pseudo(times[k - 1]), 0.005)
+    val = np.stack([fit_value(q, XM[k], h) for k, q in enumerate(psis)]); val[K] = v
+    tm = np.cumprod(val[::-1] < 0, 0)[::-1].argmax(0); m = tm > 0; prev = np.maximum(tm - 1, 0); n = len(idx)
+    ii = lambda k: np.clip(np.floor(XM[k]/h).astype(int), 1, N - 2); offs = [np.array(o) - 1 for o in np.ndindex(3, 3, 3)]
+    mins = np.zeros(n); lex = np.zeros(n, bool)
+    for k in np.unique(prev):
+        w = prev == k; i = ii(k)[:, w]; st = np.stack([psis[k][i[2] + o[2], i[1] + o[1], i[0] + o[0]] for o in offs]); se = np.stack([pes[k][i[2] + o[2], i[1] + o[1], i[0] + o[0]] for o in offs])
+        mins[w] = st.min(0); lex[w] = (se < 0).any(0)
+    say(f"(g) the 27 cells around the material point at the written time BEFORE its birth: a cell with psi < 0 in {100*(mins[m] < 0).mean():.1f} %, a cell of the exact liquid in {100*lex[m].mean():.1f} %")
+    acc = np.zeros((K + 1, n))
+    for k in range(K):
+        i = ii(k); c = (i + 0.5)*h; Xd = E.trace_back(c, CFG["v0"], dt0, dt0)
+        acc[k + 1] = acc[k] + (fit_value(pes[k], Xd, h) - phi(Xd, times[k]))*(pseudo(times[k + 1]) - pseudo(times[k]))/dt0
+    pe = pes[K][spur]; e = v - pe; q = lambda a: " ".join(f"{z:.3g}" for z in np.percentile(a, (25, 50, 75)))
+    say(f"(h) sum of the one-step errors of the fit on the exact psi along the path, dt0 = {dt0}: quartiles {q(acc[K])}; the error psi - exact psi: {q(e)}; negative sum in {100*(acc[K] < 0).mean():.1f} %; sum below -exact psi (enough for the sign change) in {100*(acc[K] < -pe).mean():.1f} %; correlation of the ranks {np.corrcoef(acc[K].argsort().argsort(), e.argsort().argsort())[0, 1]:.2f}")
+    open(pre + "_extra.txt", "w").write("\n".join(out).strip() + "\n"); print("\n".join(out))
+
+
 def pictures(pre, spur, idx, cls, psi, t, N):
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     from matplotlib.colors import ListedColormap; from matplotlib.patches import Patch; from matplotlib.lines import Line2D
@@ -301,8 +373,15 @@ def self_test():
     x = (np.arange(N) + 0.5)*h; Z, Y, X = np.meshgrid(x, x, x, indexing="ij"); f = lambda P: P[0]**2 + 2*P[1]*P[2] - P[2]
     Q = np.random.default_rng(1).uniform(0.1, 0.9, (3, 50)); assert np.abs(fit_value(f(np.stack([X, Y, Z])), Q, h) - f(Q)).max() < 1e-12
     assert len(OFF13) == 13
+    keep = phi
+    try:                                                           # a bent shell without an end, radius 4 cells: no rim; the edge of a plate: rim
+        M0, m0 = np.array([[0.5 + 4*h], [0.5], [0.5]]), np.array([[1.0], [0.0], [0.0]])
+        phi = lambda P, t: np.abs(np.sqrt(((P - 0.5)**2).sum(0))/h - 4.0) - 0.6; assert not rim_walk(M0, m0, 0.0, h)[0]
+        phi = lambda P, t: np.maximum(np.abs(P[0] - 0.5 - 4*h)/h - 0.6, (P[1] - 0.5)/h - 2.0); assert rim_walk(M0, m0, 0.0, h)[0]
+    finally:
+        phi = keep
     print("SELF-TEST PASS: gap, one layer, rim, far, inside, thickness, the fit of a quadratic")
 
 
 if __name__ == "__main__":
-    self_test() if sys.argv[1] == "--self-test" else main()
+    self_test() if sys.argv[1] == "--self-test" else extra(sys.argv[2], float(sys.argv[4])) if "--extra" in sys.argv else main()
