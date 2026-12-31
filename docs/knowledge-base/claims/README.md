@@ -53,7 +53,7 @@ checked the claim after it was written, `*` an agent checked it, no mark: the su
 
 `{"from", "to", "type", "weight", "why", "resolved_by"}`. Types: `supports`, `contradicts`,
 `depends_on`, `confounded_by`, `supersedes`, `tested_by`, `same_mechanism`, `decided_by`, `remedy_for` (`from` removes or reduces the defect that `to` states; the weight is
-the part that it removes). Read it as a
+the part that it removes), `limits` (`from` states where `to` stops being true; both hold). Read it as a
 sentence: `from` supports `to`. Weight: a measurement on the same configuration 1.0, on a
 neighbouring flow or mesh 0.5 to 0.7, a derivation 0.4, a hypothesis 0.2.
 
@@ -84,7 +84,7 @@ without a measured mechanism is 60 or below.
 - **A setting without its scope.** Say for which cases it is valid, and name the other value that is in use.
 - **Two facts in one claim.** If one can become false alone, write two claims.
 - **`supersedes`** only if the older claim is no longer true or no longer in use; set its status too. If it still holds for its
-  own method or scope, use `remedy_for` or `contradicts`.
+  own method or scope, use `remedy_for`, `limits` or `contradicts`.
 - **`by: supervisor`** where the source says "author", "supervisor" or "decision of the user".
 - **An item number in a section with lettered blocks** needs the letter: `STATUS 11.47 K item 3` or `STATUS 11.47 K3`.
 

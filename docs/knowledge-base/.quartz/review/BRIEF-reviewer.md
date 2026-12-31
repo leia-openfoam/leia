@@ -69,7 +69,7 @@ every 4 to 8 claims, because a stop of the session loses what is not on disk:
 - An `overturn` or a `confounders` entry that already ran: verdict `wrong_detail` if it would send a reader to repeat the test, with the corrected field.
 - A correct claim that lacks a field (`by`, `evidence`, `superseded_by`, a scope) is `ok` with a `fix`.
 - `missing_edge`: only for a connection that a reader needs to avoid a wrong decision (a later claim that retracts, supersedes, limits or
-  cures this one). `supersedes` only if the older claim is no longer true at all; else `remedy_for`, `contradicts`, `confounded_by`. Use existing ids; if the other claim does not exist, write the fact and its source in `reason`.
+  cures this one). `supersedes` only if the older claim is no longer true at all; else `limits` (the other claim states where this one stops being true), `remedy_for`, `contradicts`, `confounded_by`. Use existing ids; if the other claim does not exist, write the fact and its source in `reason`.
 
 Then report to your caller in at most 150 words: the count of each verdict, the kinds of mistake that repeat, what in the
 tool or in this brief cost you time. The caller reads the file, so do not repeat the findings.

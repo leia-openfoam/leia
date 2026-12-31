@@ -58,7 +58,7 @@ VAULT = os.environ.get("KB_VAULT") or os.path.dirname(HERE)
 TYPES = ("result", "negative", "decision", "mechanism", "open", "setting", "rule")
 STATUS = ("holds", "retracted", "superseded")
 EDGE_TYPES = ("supports", "contradicts", "depends_on", "confounded_by", "supersedes", "tested_by",
-              "same_mechanism", "decided_by", "remedy_for")
+              "same_mechanism", "decided_by", "remedy_for", "limits")
 RATED = ("agent", "main-session", "supervisor")
 LOGS = ("negative-log", "decision-log", "retraction-log")
 REQUIRED = ("id", "method", "part", "type", "text", "status", "evidence", "date", "rated_by", "reviewed")
@@ -381,9 +381,25 @@ def lacking(words, c):
     return [w for w in words if words_of(w) and words_of(w)[0] not in STOP and not any(x.startswith(words_of(w)[0][:5]) for x in have)]
 
 
+def sisters(db, words, m, types):
+    """The hits on the same words in the other methods, as one line."""
+    n = {}
+    for c in search_claims(db, words, None, types, None, "holds") if m and words else []:
+        if c["method"] not in m:
+            n[c["method"]] = n.get(c["method"], 0) + 1
+    if n:
+        print("-- other methods on these words: " + ", ".join(f"{a} {b}" for a, b in sorted(n.items(), key=lambda x: -x[1]))
+              + " (leave --method out, or name another one)")
+
+
 def thin(words, hits):
     """Says that the hits match only a part of the query."""
     toks = [t for w in words for t in words_of(w) if t not in STOP]
+    db = cache()
+    absent = [t for t in dict.fromkeys(toks) if len(t) > 2 and not db.execute(
+        "select 1 from ft where ft match ? limit 1", (f'"{t}"*',)).fetchone()]
+    if absent:
+        print(f"-- NO CLAIM CONTAINS: {', '.join(absent)}" + ("; the lines below match the other words only" if hits else ""))
     if len(set(toks)) > 1 and hits:
         n = max(sum(any(x.startswith(t[:5]) for x in words_of(flat(c))) for t in set(toks)) for c in hits[:8])
         if n * 2 <= len(set(toks)):
@@ -410,6 +426,7 @@ def cmd_route(args):
             x = json.loads(js)
             print(f"    CURED ({json.loads(e)['weight']:g}) by " + cut(f"{x['id']}: {x['text']}", 170))
     tail(min(n, len(hits)), len(hits), "; -n shows more, --full adds scope, confounders and source")
+    sisters(db, words, m, ("negative",))
     opens = search_claims(db, words, m, ("open",), opt.get("--part"), "holds")
     if opens:
         print("open (no verdict):")
@@ -462,7 +479,7 @@ def cmd_why(args):
         rows = [(e, dst, "") for dst, e in db.execute("select dst, js from edge where src=?", (cid,))]
         rows += [(e, src, "<-") for src, e in db.execute("select src, js from edge where dst=?", (cid,))]
         rows = sorted(((json.loads(e), o, d) for e, o, d in rows),
-                      key=lambda r: (r[0]["type"] not in ("contradicts", "confounded_by"), r[0]["type"] != "remedy_for",
+                      key=lambda r: (r[0]["type"] not in ("limits", "contradicts", "confounded_by"), r[0]["type"] != "remedy_for",
                                      -r[0]["weight"], r[1]))
         for e, other, d in rows:
             if other in seen:
@@ -556,7 +573,8 @@ def file_passage(ev, repo):
         if hit is not None:
             if lab.group(1).startswith(("sec", "sub", "ss", "app")):
                 a = max((i for i in range(hit + 1) if re.match(r"\s*\\(sub)*section", ls[i])), default=hit)
-                b = next((i for i in range(hit + 1, len(ls)) if re.match(r"\s*\\(sub)*section", ls[i])), len(ls))
+                own = len(re.findall("sub", re.match(r"\s*\\((?:sub)*)section", ls[a]).group(1))) if "section" in ls[a] else 9
+                b = next((i for i in range(hit + 1, len(ls)) if re.match(r"\s*\\(?:sub){0,%d}section" % own, ls[i])), len(ls))
             else:
                 a = max((i for i in range(hit + 1) if "\\begin{" in ls[i]), default=hit)
                 b = next((i + 1 for i in range(hit, len(ls)) if "\\end{" in ls[i]), len(ls))
@@ -992,7 +1010,9 @@ def cmd_brief(args):
     if part and failed and not any(c["part"] == part for c in failed):
         failed = failed[:3]
         print(f"No failed route of the part {part} matches; the routes below come from other parts.")
-    section("Routes that failed (do not repeat; the overturning test is the way in)", failed, 0.32, True)
+    section("Routes that failed (closed only at 80 % or more with a mechanism; below that 'failed as built': run the overturning test)",
+            failed, 0.32, True)
+    sisters(db, words, m, ("negative",))
     section(f"Open (the topic, then the part {part})", pick(("open",), 5) + rest(("open",), 5), 0.15)
     print("## Pointers\nMore: kb.py why <id> | route <words> | find <words> | num <words>. "
           "Write each result as a claim (claims/README.md) in the commit of the result.")
