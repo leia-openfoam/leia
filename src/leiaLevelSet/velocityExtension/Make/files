@@ -47,6 +47,7 @@ closestPointTrace/footPointNewtonCarriedLocator.C
 closestPointTrace/movingClosestPointTraceJumpReport.C
 closestPointTrace/movingClosestPointTraceErrorReport.C
 bandRebuild/slInterfaceBandRebuildFarField.C
+bandRebuild/slInterfaceBandHarmonicFarField.C
 
 leiaStamp_leiaVelocityExtension.C
 

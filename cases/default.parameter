@@ -474,7 +474,7 @@ SL_FAR_FIELD transported; // levelSet.semiLagrangian.farField (2026-12-07): psi 
                         // layer by layer (route 2, STATUS 11.47 U10; a candidate).
 SL_FAR_FIELD_ORDER 1;   // levelSet.semiLagrangian.farFieldOrder, read ONLY by bandExtension: 1 | 2.
 SL_FAR_FIELD_INTERVAL 1; // levelSet.semiLagrangian.farFieldInterval, read ONLY by bandExtension:
-// levelSet.semiLagrangian.farFieldBandLayers, read ONLY by farField interfaceBandRebuild (2026-12-31, STATUS 11.54;
+// levelSet.semiLagrangian.farFieldBandLayers, read by farField interfaceBandRebuild and interfaceBandHarmonic (2026-12-31, STATUS 11.54, 11.57;
 // a static mesh: psi outside a band of this many cell layers is rebuilt from the band, not transported). 6 = the band
 // of the velocity extension (VE_TRACE_BAND_LAYERS); a larger count is a pad. Rendered in the four kinematic 3D cases.
 SL_FAR_FIELD_BAND_LAYERS 6;
