@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Check the rank comparison and print the cube results from astra_measure.py.
+
+python3 astra_results.py LOCAL.csv REMOTE/*.csv > ASTRA-TABLES.md
+All inputs are disjoint partial tables. A missing comparison stops the read-out.
+"""
+import csv
+import math
+import sys
+from pathlib import Path
+
+
+def load(paths):
+    rows = {}
+    for path in paths:
+        with Path(path).open() as stream:
+            for row in csv.DictReader(stream):
+                flow = row["flow"][2:]
+                arm = {"cubicLatticeWallTensorKeptInflow": "plain",
+                       "residualUpwind": "mixed"}[row["model"]]
+                n, ranks = int(row["N"]), int(row["ranks"])
+                when = "T/2" if float(row["time"]) < 1.6 else "T"
+                key = flow, when, arm, n, ranks
+                assert key not in rows, key
+                rows[key] = {k: float(v) for k, v in row.items()
+                             if k not in ("flow", "model", "study")}
+                r = rows[key]
+                r["excess"] = (r["shape"] + r["volume"])/2
+                r["missing"] = (r["shape"] - r["volume"])/2
+    return rows
+
+
+def check(rows):
+    for (flow, when, arm, n, ranks), a in rows.items():
+        b = rows[flow, when, "plain", n, 8 if n < 128 else 96]
+        for field in ("steps", "time", "exact"):
+            assert a[field] == b[field], (field, a, b)
+        assert a["bound"] <= 1e-12
+        assert min(a["excess"], a["missing"]) >= -1e-12
+        if flow != "translation":
+            ref = lambda r: r["liquid"] - r["volume"]
+            assert abs(ref(a) - ref(b)) < 1e-6, (a, b)
+        if arm == "mixed" and n <= 64:
+            c = rows[flow, when, arm, n, 4]
+            for field in ("generated", "lost"):
+                assert a[field] == c[field], (field, a, c)
+            for field in ("shape", "volume"):
+                tol = 1e-13 if flow == "translation" else 1e-10
+                assert abs(a[field] - c[field]) < tol, (field, a, c)
+    for n in (32, 64):
+        t = rows["translation", "T", "mixed", n, 8]
+        assert abs(t["shape"] - {32: 1.509e-11, 64: 3.204e-11}[n]) < 1e-13
+    base = rows["deformation", "T/2", "plain", 64, 8]
+    test = rows["deformation", "T/2", "mixed", 64, 8]
+    assert 2*test["generated"] < base["generated"]
+    assert abs(test["volume"]) < abs(base["volume"])
+    for when in ("T/2", "T"):
+        assert (rows["shear", when, "mixed", 64, 8]["shape"] <=
+                2*rows["shear", when, "plain", 64, 8]["shape"])
+
+
+def order(a, b, field):
+    x, y = abs(a[field]), abs(b[field])
+    if not x or not y:
+        return "n/a"
+    power = 3 if field in ("generated", "lost") else 0
+    return f"{math.log2(x/y) + power:.2f}"
+
+
+def tables(rows):
+    print("""# Transport of a quadratic sphere on uniform hexahedra
+
+The solver source is 139bad5f. The plain arm uses
+`cubicLatticeWallTensorKeptInflow` and the mixed arm uses `residualUpwind`.
+Columns G and L count generated and lost liquid centers. The exact column
+counts negative reference samples. Shape is the L1 volume fraction error.
+Volume is the signed difference from the reference at the same time.
+Both use the initial volume in the reversed flows and the remaining exact
+volume at T in translation. V/V₀ compares computed liquid directly with
+the initial volume. In translation the sphere leaves the box.
+
+The gradient columns give the mean and root mean square of the norm of
+the difference of the two fitted gradients, over |ψ_exact| < h on complete
+stencils. The same fit acts on the computed and the traced reference data.
+For each error the order is log₂ of the coarse to fine ratio of magnitudes.
+G and L use the corresponding cell volumes before taking this ratio.
+Zero counts have no logarithmic order. Round-off orders have no accuracy
+interpretation. The four-rank checks are in ASTRA-LOG.md.
+
+In deformation, excess and missing liquid integrate the positive and
+negative parts of the local volume fraction error, divided by V₀.
+Their sum gives shape and their difference gives signed volume error.
+The reference column gives the volume of the traced indicator over V₀.""")
+    for flow in ("deformation", "shear", "translation"):
+        for when in (("T",) if flow == "translation" else ("T/2", "T")):
+            print(f"\n## {flow.capitalize()} at {when}\n")
+            print("| Arm | N | Ranks | Steps | t | Exact | G | L | Shape | Volume | V/V₀ | Gradient L1 | Gradient L2 |")
+            print("|" + "---|"*13)
+            orders = []
+            for arm in ("plain", "mixed"):
+                prev = None
+                for n, ranks in ((32, 8), (64, 8), (128, 96)):
+                    r = rows[flow, when, arm, n, ranks]
+                    print(f"| {arm} | {n} | {ranks} | {r['steps']:.0f} | {r['time']:.7g} | "
+                          f"{r['exact']:.0f} | {r['generated']:.0f} | {r['lost']:.0f} | "
+                          f"{r['shape']:.6g} | {r['volume']:+.6g} | {r['liquid']:.6g} | "
+                          f"{r['gradL1']:.5g} | {r['gradL2']:.5g} |")
+                    if prev:
+                        cols = ("generated", "lost", "shape", "volume", "gradL1", "gradL2")
+                        p = " | ".join(order(prev, r, k) for k in cols)
+                        orders.append(f"| {arm} | {n//2} to {n} | {p} |")
+                    prev = r
+            print("\n| Arm | N | p(G) | p(L) | p(shape) | p(volume) | p(gradient L1) | p(gradient L2) |")
+            print("|" + "---|"*8)
+            print("\n".join(orders))
+            if flow != "deformation":
+                continue
+            print("\n| Arm | N | Reference | Excess | Missing | p(excess) | p(missing) |")
+            print("|" + "---|"*7)
+            for arm in ("plain", "mixed"):
+                prev = None
+                for n, ranks in ((32, 8), (64, 8), (128, 96)):
+                    r = rows[flow, when, arm, n, ranks]
+                    p = " | ".join(order(prev, r, k) if prev else "–"
+                                   for k in ("excess", "missing"))
+                    print(f"| {arm} | {n} | {r['liquid']-r['volume']:.6g} | "
+                          f"{r['excess']:.6g} | {r['missing']:.6g} | {p} |")
+                    prev = r
+
+
+if __name__ == "__main__":
+    data = load(sys.argv[1:])
+    check(data)
+    tables(data)

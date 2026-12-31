@@ -28,7 +28,7 @@ else
 fi
 if [[ -n ${SLURM_JOB_ID:-} ]]; then
     test "$np" -le "$SLURM_NTASKS"
-    args+=("mpi_launcher=srun --ntasks={np} --overlap --cpu-bind=none --kill-on-bad-exit=1")
+    args+=("mpi_launcher=srun --ntasks={np} --overlap --cpu-bind=${ASTRA_CPU_BIND:-none} --kill-on-bad-exit=1")
 fi
 mkdir -p studies
 file="studies/$name-$size"

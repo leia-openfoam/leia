@@ -555,3 +555,62 @@ incomplete plain runs whose pace projects beyond the 30 minute
 allocation and release the resources. Keep their output separate.
 Recheck scheduling with core binding. Count the spent time against
 the allocation.
+
+## 12. Location of the polyhedral failure
+
+Before inspecting the final fields at pins 0.08 and 0.04, test
+whether the large values concentrate near small point stencils.
+A 3D quadratic with a prescribed center has nine unknowns. Nine
+independent neighbors leave no residual even with bad data.
+On an exactly determined stencil the blend can therefore give full
+weight to an unstable fit. Count cell neighbors only, excluding
+boundary faces, as an indicator of the available data. Also count
+cells touching boundary faces. I expect at least twice the fraction
+of cells with at most nine neighbors in the largest 1% by |ψ| as
+in the whole mesh. Reject this enrichment if the ratio is below two
+or the class is empty. The percentile defines a measurement window.
+Incoming boundary data and propagation can confound this check.
+
+MEASURED at 139bad5f with the corrected mesh axis, eight ranks.
+At 0.08, 380 of 8947 cells had at most nine point neighbors. None
+of the 90 largest |ψ| had so few. At 0.04 the counts were 812 of
+49911 and zero of 500. Only 10 and 51 cells in these two subsets
+touched a boundary. The reconstructed fields had liquid signs in
+4055 and 21210 cells at T. All six patches had field entries.
+Reject the proposed enrichment on both meshes. The location after
+transport cannot exclude initiation at a small stencil. A record of
+the first growth on those stencils could still support that mechanism.
+
+## 13. Excess and missing liquid by volume
+
+DERIVED from reportErrors in advectionErrors.H. With δ = α − α_ref,
+shape S = Σ V |δ| / V₀ and signed error D = Σ V δ / V₀, the volume
+in excess of the reference is (S+D)/2 and the missing volume is
+(S−D)/2. These are integrals of the positive and negative parts of
+δ, each normalized by V₀. They include errors in fractional cells
+whose centers have the right sign. Neither alone measures creation
+along a material trajectory.
+
+Before tabulation I expect the mixed arm at 64³ to reduce the
+excess at half time by more than half, while more than doubling
+the missing volume. Reject either comparison if the corresponding
+factor of two fails. Check the same ratios at 32³ and 128³. Compare
+V/V₀ − D between arms at matched writes to within 10⁻⁶ in the
+reversed flows. A larger discrepancy invalidates the normalization.
+
+MEASURED. The 2D translation regressions at 32, 64 and 128 matched
+all non-timing CSV entries between arms at tolerance zero on eight
+ranks. This includes the intermediate writes.
+
+MEASURED. At 64³ the excess decreased from 0.87444 to 0.32837.
+The deficit increased from 0.11950 to 0.31089. Both factors exceed
+two. At 32³ the corresponding changes were 1.61400 to 0.51856 and
+0.19189 to 0.35498. The missing volume did not double on that mesh.
+At both resolutions V/V₀ − D agrees to within 10⁻⁶ between arms.
+
+The three slow 96-rank plain jobs and their pending dependent
+read-outs ended CANCELLED. Repeat under the same predictions in
+Sections 7 and 11. Read out each of the six completed 128³ cases
+independently. The 96-rank mixed shear T/2 and T shape errors are
+0.0373470 and 0.000792042. The signed errors are +0.0168686 and
+−0.000233436.
