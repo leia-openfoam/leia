@@ -301,7 +301,7 @@
 {"type": "decided_by", "from": "slls-wall-0008", "to": "slls-wall-0019", "weight": 0.7, "why": "the class line follows from the decision of 2026-11-26"}
 {"type": "decided_by", "from": "slls-wall-0019", "to": "slls-wall-0017", "weight": 0.4, "why": "the symbol analysis selected this candidate of three"}
 {"type": "decided_by", "from": "slls-wall-0008", "to": "slls-wall-0016", "weight": 1.0, "why": "the rotation gate shows second order at the walls"}
-{"type": "decided_by", "from": "slls-wall-0008", "to": "slls-wall-0035", "weight": 1.0, "why": "InteriorStart replaces KeptInflow because of the first values on adapted meshes"}
+{"type": "decided_by", "from": "slls-wall-0008", "to": "slls-wall-0035", "weight": 0.5, "why": "InteriorStart replaces KeptInflow because of the first values on adapted meshes"}
 {"type": "supports", "from": "slls-wall-0009", "to": "slls-wall-0008", "weight": 1.0, "why": "definition of the unknowns"}
 {"type": "supports", "from": "slls-wall-0010", "to": "slls-wall-0008", "weight": 1.0, "why": "definition of the wall stencil"}
 {"type": "supports", "from": "slls-wall-0011", "to": "slls-wall-0008", "weight": 1.0, "why": "definition of the transport of the wall values"}
@@ -310,7 +310,7 @@
 {"type": "decided_by", "from": "slls-wall-0012", "to": "slls-wall-0024", "weight": 1.0, "why": "the zeroGradient datum fails"}
 {"type": "decided_by", "from": "slls-wall-0012", "to": "slls-wall-0033", "weight": 0.7, "why": "the arm without a datum has the larger velocity error"}
 {"type": "supports", "from": "slls-wall-0027", "to": "slls-wall-0012", "weight": 1.0, "why": "exact data carry the flow"}
-{"type": "decided_by", "from": "slls-wall-0014", "to": "slls-wall-0035", "weight": 1.0, "why": "the quadratic replaces the patch value that caused the jump"}
+{"type": "decided_by", "from": "slls-wall-0014", "to": "slls-wall-0035", "weight": 0.5, "why": "the quadratic replaces the patch value that caused the jump"}
 {"type": "depends_on", "from": "slls-amr-0041", "to": "slls-wall-0015", "weight": 1.0, "why": "the 27 points must exist at one level"}
 {"type": "decided_by", "from": "slls-amr-0041", "to": "slls-amr-0042", "weight": 0.7, "why": "level edges at an outflow wall gave false sign changes"}
 {"type": "supports", "from": "slls-amr-0044", "to": "slls-amr-0041", "weight": 1.0, "why": "the zone removes the failure of the adapted rotation"}
@@ -756,7 +756,7 @@
 {"type": "remedy_for", "from": "slls-wall-0028", "to": "slls-wall-0024", "weight": 1.0, "why": "The kept inflow value replaces the zeroGradient datum."}
 {"type": "remedy_for", "from": "slls-wall-0011", "to": "slls-wall-0029", "weight": 0.9, "why": "Outflow points take the advected value and not a fixed one."}
 {"type": "remedy_for", "from": "slls-wall-0033", "to": "slls-wall-0032", "weight": 1.0, "why": "Wall values are restored in each outer iteration together with psi."}
-{"type": "remedy_for", "from": "slls-wall-0014", "to": "slls-wall-0035", "weight": 1.0, "why": "The first wall value comes from the quadratic through three interior cells."}
+{"type": "remedy_for", "from": "slls-wall-0014", "to": "slls-wall-0035", "weight": 0.5, "why": "half of the jump: the mesh transfer loses the Hessian in the same cells (STATUS 11.49 item 121)"}
 {"type": "remedy_for", "from": "slls-wall-0043", "to": "slls-wall-0042", "weight": 0.9, "why": "The class with the missing term is built, but not the default."}
 {"type": "remedy_for", "from": "slls-ext-0005", "to": "slls-curv-0001", "weight": 0.95, "why": "A trace velocity constant along the normal removes the kink."}
 {"type": "remedy_for", "from": "slls-ext-0005", "to": "slls-curv-0002", "weight": 0.9, "why": "Without the kink the source of this curvature error is gone."}
@@ -1112,3 +1112,16 @@
 {"type": "supports", "from": "slls-cpl-0080", "to": "common-st-0030", "weight": 0.4, "why": "The measured rates stay; only their explanation failed."}
 {"type": "depends_on", "from": "slls-cpl-0081", "to": "slls-cpl-0080", "weight": 0.7, "why": "The same harness and mode."}
 {"type": "confounded_by", "from": "slls-adv-0191", "to": "eulerian-ls-ver-0013", "weight": 0.5, "why": "The gradient column comes from before the repair of the metric (2026-08-07)."}
+{"type": "contradicts", "from": "slls-st-0053", "to": "slls-st-0051", "weight": 0.7, "why": "On skew meshes a velocity remains with the exact constant curvature. The present depends_on edge does not show that this limits the claim."}
+{"type": "confounded_by", "from": "slls-wall-0035", "to": "slls-amr-0049", "weight": 0.7, "why": "The merge of the outflow cells loses the Hessian at the same instant; the jump of psi stays with InteriorStart until the transfer is repaired."}
+{"type": "contradicts", "from": "slls-ext-0060", "to": "slls-ext-0059", "weight": 0.5, "why": "In bubble case B the same class gains 9 to 10 % volume on three meshes."}
+{"type": "contradicts", "from": "slls-cpl-0030", "to": "slls-curv-0077", "weight": 0.4, "why": "With the curvature of the one method the upwind scheme makes 44 to 68 % of the excess damping."}
+{"type": "contradicts", "from": "slls-adv-0058", "to": "slls-adv-0049", "weight": 0.5, "why": "In the prototype, one interpolation over a path of 3.9 cells keeps 0.39 of the error at N = 64 (items 163, 165)."}
+{"type": "remedy_for", "from": "slls-ext-0032", "to": "slls-ext-0013", "weight": 0.7, "why": "Oracle only: exact interface points give 0.0188 V0 at T for 0.110, N = 128; the excess at T/2 stays."}
+{"type": "contradicts", "from": "slls-cpl-0002", "to": "slls-adv-0020", "weight": 0.7, "why": "On the recorded coupled velocity the strain gives a quarter of the drift; by the registered rule the semi-Lagrangian step makes the rest."}
+{"type": "remedy_for", "from": "slls-ext-0082", "to": "slls-ext-0018", "weight": 0.9, "why": "The two-pass model lowers the rotation error from 6.14e-3 to 6.68e-4 at N = 32; it stays 14 times above the plain transport (STATUS 11.53 item 11)."}
+{"type": "supports", "from": "slls-adv-0197", "to": "slls-adv-0141", "weight": 0.5, "why": "exclusion of another cause"}
+{"type": "supports", "from": "slls-adv-0198", "to": "slls-adv-0141", "weight": 0.5, "why": "exclusion of another cause"}
+{"type": "contradicts", "from": "slls-ext-0095", "to": "slls-ext-0034", "weight": 0.6, "why": "the limit of the round-off accuracy: near the middle surface the iteration finds another point"}
+{"type": "supports", "from": "slls-cpl-0063", "to": "slls-amr-0095", "weight": 1, "why": "the cause of the void runs"}
+{"type": "contradicts", "from": "slls-ext-0017", "to": "slls-ext-0076", "weight": 0.6, "why": "limits the setting: the trace is first order in time where the interface turns"}

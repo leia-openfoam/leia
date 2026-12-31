@@ -61,7 +61,8 @@ neighbouring flow or mesh 0.5 to 0.7, a derivation 0.4, a hypothesis 0.2.
 
 The confidence is the probability that the claim survives a competent second attempt. 95: an exact
 gate or a confirmed derivation, a measured mechanism, two implementations or flows, three meshes.
-80: three meshes and a measured mechanism, one implementation. 60: one or two meshes, the mechanism
+80: three meshes and a measured mechanism, one implementation; an exact symbol or gate that
+names the failure has 90 to 95 without a mesh series. 70: one or two meshes with a MEASURED mechanism. 60: one or two meshes, the mechanism
 is derived or a hypothesis. 40: a second difference in the arm, a known defect elsewhere, a first
 implementation, or an estimate. One step lower for each of: one mesh only; a reversed flow read at T
 only; built and judged in one session; a divergence that was not traced. A rating from old text
@@ -77,8 +78,8 @@ without a measured mechanism is 60 or below.
   "until <date>" and add the `remedy_for` edge.
 - **A number that mixes arms.** Name the mesh, the arm and the instant (T/2 or T) for each value. Write a ratio as "times",
   never as an error. A value of another method stands with its own mesh and instant.
-- **A confounder or an overturning test that already ran.** Read the RESULT block and the later items before you
-  list it as open.
+- **A confounder or an overturning test that already ran** (the most frequent mistake of round 02). Read the RESULT block, the
+  neighbour items and every later item with the same class name before you list it as open.
 - **A summary sentence copied from the source.** Compare it with the table below it; the table wins.
 - **A setting without its scope.** Say for which cases it is valid, and name the other value that is in use.
 - **Two facts in one claim.** If one can become false alone, write two claims.

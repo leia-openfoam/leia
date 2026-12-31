@@ -10,3 +10,19 @@
 8. Which spurious velocity does the method have for a droplet of liquid metal (for example mercury or sodium) at rest?
 9. Which scheme discretises the convection of momentum, who decided it, and what does the alternative do?
 10. Why did the first two-phase runs on a dynamic mesh differ by 0.6 % from the static mesh, and which runs are void because of it?
+
+# Scores (compared with the evidence by the leader of the round)
+
+| question | score | remark |
+|---|---|---|
+| 1 locator | 1 | `find` returned the extension and not the locator, without a warning; the words of a token name count now |
+| 2 guard layers | 1 | |
+| 3 flux projection | 1 | |
+| 4 cost of the harmonic solve | 1 | only with `src --full`; the claim has the value at N = 64 now |
+| 5 limits of `slls-ext-0076` | 1 | `slls-ext-0017` had no edge; the edge is there, and `why` lists claims of the same class without an edge |
+| 6 open in walls | 1 | |
+| 7 brief, damping | 0.5 | the brief lacked settings and gates that an edge connects; it follows the edges now |
+| 8 liquid metal | 1 | "not held" |
+| 9 momentum convection | 1 | |
+| 10 the 0.6 % | 1 | the void runs had no claim; they have one now |
+| **total** | **9.5** | 131 193 characters |
