@@ -7,7 +7,9 @@
 The one configuration: the settings of the one method since 2026-12-29 (STATUS 11.49 item 146, make_one_method_configs.py:
 VE_TRACE_LOCATOR gradientLineStiffExact; on adapted meshes SL_REFINEMENT_BAND interfaceStencilAndWallsTravel and
 SL_MESH_TRANSFER quadraticFitInteriorExtended) PLUS the pressure tolerance P_RGH_TOLERANCE 1e-13 (STATUS 11.51, 11.49 items
-207, 209, 213; U_TOLERANCE 1e-08 is the present value, written out). 16 ranks in every run.
+207, 209, 213; U_TOLERANCE 1e-08 is the present value, written out). 16 ranks in every run on an adapted mesh and on the
+uniform meshes with N_f = 104; 8 ranks on the other static meshes (the bubble, the uniform droplet meshes with N_f = 60 and
+80): the cores of the campaign are one set of 16 and one set of 8 (STATUS 11.55 item 4).
 Every study is written from the config mv<run> of the pre-print (version 5, one method, one build) by the SAME rule, under
 the new prefix p1, and its method tokens are compared with the table METHOD below: a run that differs in a token that is
 not its declared variant stops this script. No config is reused by its name (STATUS 11.49 item 207: several om* files hold
@@ -72,8 +74,12 @@ G["variants_decay_N136"] = ([(f"Osc{a}AmrN136", v, None) for a in ("10", "05") f
 G["text_diagnostics"] = ([("StatUniN80Bin", "NoFit", None), ("Osc10AmrN80", "NoFit", None), ("Osc05AmrN80", "NoFit", None),
                           ("StatAmrN80BinT100", "Ascii", None)]
                          + [(f"BubbleAN{n}", "OldLevel", None) for n in (32, 48, 64)] + [("BubbleAN48", "OldLevelHalfDt", None)])
+def ranks(run):
+    return 8 if ("Bubble" in run or re.search(r"UniN(60|80)", run)) else 16
+
+
 HEAD = """# THE ONE CONFIGURATION OF THE PRE-PRINT (order of the supervisor, 2026-12-31; STATUS 11.55, pre-registered there).
-# mv{0} with the settings of the one method since 2026-12-29 and the pressure tolerance 1e-13; 16 ranks{1}.
+# mv{0} with the settings of the one method since 2026-12-29 and the pressure tolerance 1e-13; {2} ranks{1}.
 # Written by workflow/scripts/make_one_configuration_configs.py. Do not edit.
 """
 
@@ -91,7 +97,7 @@ def write(run, variant):
     s = "\n".join(l for l in open(f"config/slAmr/mv{run}.yaml").read().split("\n") if not l.lstrip().startswith("#"))
     name = f"p1{run}{variant}"
     s = re.sub(r"^study_name: .*$", f"study_name: {name}", s, flags=re.M)
-    s = re.sub(r"^np: .*$", "np: 16", s, flags=re.M)
+    s = re.sub(r"^np: .*$", f"np: {ranks(run)}", s, flags=re.M)
     s = re.sub(r"^solve_runtime: .*$", "solve_runtime: 2880", s, flags=re.M)
     amr = "blastAMRgraded" in s
     for k, v in {**ONE, **(ONE_AMR if amr else {}), **TOL}.items():
@@ -107,7 +113,7 @@ def write(run, variant):
     assert not bad, (name, bad)
     extra = sorted(k for k in t if k not in want)
     open(f"config/slAmr/{name}.yaml", "w").write(
-        HEAD.format(run, ("; VARIANT " + variant + ": " + ", ".join(f"{k} {v}" for k, v in VARIANTS[variant].items())) if variant else "") + s)
+        HEAD.format(run, ("; VARIANT " + variant + ": " + ", ".join(f"{k} {v}" for k, v in VARIANTS[variant].items())) if variant else "", ranks(run)) + s)
     return name, extra
 
 

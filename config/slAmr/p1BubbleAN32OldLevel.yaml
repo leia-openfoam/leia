@@ -1,11 +1,11 @@
 # THE ONE CONFIGURATION OF THE PRE-PRINT (order of the supervisor, 2026-12-31; STATUS 11.55, pre-registered there).
-# mvBubbleAN32 with the settings of the one method since 2026-12-29 and the pressure tolerance 1e-13; 16 ranks; VARIANT OldLevel: VELOCITY_EXTENSION closestPointTrace.
+# mvBubbleAN32 with the settings of the one method since 2026-12-29 and the pressure tolerance 1e-13; 8 ranks; VARIANT OldLevel: VELOCITY_EXTENSION closestPointTrace.
 # Written by workflow/scripts/make_one_configuration_configs.py. Do not edit.
 study_name: p1BubbleAN32OldLevel
 case: risingBubble3D
 mesh: hex
 mode: parallel
-np: 16
+np: 8
 solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
 theme: sl-amr
 setfields_args: "-alphaName alpha.gas"
