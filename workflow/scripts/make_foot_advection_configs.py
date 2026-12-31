@@ -66,3 +66,8 @@ for tag, base in (("Shear", "qvShear"), ("Deformation", "qvDeformation")):
 for tag, base in (("Shear", "qvShear"), ("Deformation", "qvDeformation")):
     write("fp%sControlN128R16" % tag, base, tag + ": C0 and C1 at N = 128, 16 ranks.", ["none", "movingClosestPointTrace"],
           STIFF, "none", "none", "6", ("128",), 16)
+# C0 and C1 at N = 128 as single studies on 8 ranks (the two free sets of 8 cores of the night of 2026-12-31)
+for tag, base in (("Shear", "qvShear"), ("Deformation", "qvDeformation")):
+    write("fp%sC0N128" % tag, base, tag + ": C0 at N = 128, 8 ranks.", ["none"], STIFF, "none", "none", "6", ("128",), 8)
+    write("fp%sC1N128" % tag, base, tag + ": C1 at N = 128, 8 ranks.", ["movingClosestPointTrace"], STIFF, "none", "none",
+          "6", ("128",), 8)
