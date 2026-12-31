@@ -87,3 +87,98 @@ are gone. The step mixes gas into local troughs on both legs.
 This last explanation is a hypothesis. The other branch now reports
 3340/1048 with stencil bounds and no values below −R/2 (f87b5856,
 STATUS 11.58.7), consistent with the distinction in Section 2.
+
+## 3. Scale of the residual
+
+HYPOTHESIS before the next prototype on c6c1dbca plus the spacing arm.
+Dividing by Σ w_i Δ_i² weakens the response precisely where a steep gas
+profile approaches a sheet. Replace only b by min(1, e²/h²), where
+e² = Σ w_i [ψ_i − P(x_i)]² / Σ w_i. The quadratic profile has length
+units and unit interface gradient initially. Thus e = h corresponds to
+a fit error of one initial cell width. Rescaling ψ changes the response.
+Check on 32³ and 64³ that the same quadratic unit test passes and
+generation falls below the first blend. At 64³ expect fewer than 1867
+generated cells. Reject otherwise. If passed, run plain and spacing
+on 64³ shear with exact inflow ghost data. Require the sum of absolute
+errors in |ψ_exact| < h to stay within twice plain at both times as a
+screen before measuring phase fractions. Same 8 threads throughout.
+
+MEASURED. The 32³ run returned 174/363 and 0/459, but the
+64³ unit check stopped before advection. The difference of squared
+norms loses precision when e vanishes, and division by h² magnifies
+the round-off error. Discard these results for method assessment.
+
+Before repeating both meshes, accumulate the sum of squared residuals
+directly. Expect a quadratic error below 10⁻¹² and the same counts
+at 32³. Keep the limits above.
+
+MEASURED. Direct residuals gave zero unit error on both meshes. At 32³
+the counts were unchanged. At 64³ the counts were 798/2237 and 2/2979.
+This passes the count screen at considerable cost. Keep the registered
+shear check, with plain and spacing run consecutively.
+
+MEASURED, shear at 64³, 332 steps per half. The plain errors summed
+over the band were 17.1825 and 0.590674, with 431/155 and 2/10.
+Spacing gave 17.2392 and 0.740101, with 430/157 and 0/24. It passes
+the shear screen. These sums do not measure shape error.
+
+## 4. Separate the slope error of U from the response to the residual
+
+Before the runs, c6c1dbca plus the new arms, 8 threads. The upwind
+estimate in Section 2 can change a linear profile when used alone.
+On the cube Σ w_i x_i x_iᵀ = (26/3) I. The positive half contributes
+half the moment, so replace min(1, |d|/h)/s by min(1/s, 3/13) in
+the spacing arm (moment). For general stencils use the inverse moment
+tensor on d and normalize weights if their sum exceeds one. Without
+paired neighbors the low order estimate is only approximate. Expect
+more diffusion and more than 2237 lost cells at 64³. Separately test
+b = e²/(h²+e²) with the original U (ratio). This compares squared
+error to the sum of the two squared scales and avoids saturation.
+Expect fewer losses and more generated cells. Test both arms at 32³
+and 64³, then shear at 64³ for any arm with fewer losses than spacing
+and fewer than 1867 generated. Keep the same unit and shear screens.
+
+MEASURED. Both unit errors were zero. The first-moment change
+had little effect. The ratio reduced losses slightly. Run both shear
+checks as registered. A sum above 34.365 at T/2 or 1.181348 at T fails.
+
+| arm | N | generated/lost T/2 | generated/lost T |
+|---|---|---|---|
+| ratio | 32 | 191/347 | 0/459 |
+| ratio | 64 | 922/2193 | 10/2939 |
+| moment | 32 | 168/359 | 0/459 |
+| moment | 64 | 784/2233 | 2/2999 |
+
+MEASURED. Ratio gave 17.2388 and 0.739204, moment 17.2307 and
+0.760989. Both pass the prototype screen. The moment change alone
+does not account for the losses.
+
+## 5. Steep profiles away from the trough
+
+Before the runs, c6c1dbca plus slope and mixed, 8 threads. A large
+residual in a region of large |∇P| need not imply a large displacement.
+The slope arm uses the local squared scale h²(1 + |∇P|²) in place of
+h² in ratio. The mixed arm uses the geometric mean of the initial and
+local squared scales, h²√(1 + |∇P|²). This tests whether the response
+should decline linearly or quadratically with slope at high strain.
+Expect slope to return above 1866 generated cells, mixed to stay below
+1867 with fewer than 2193 losses. Check the same quadratic unit test,
+32³ and 64³ deformation, then 64³ shear with the previous limits if
+the arm passes both count limits. Reject for either count at or above
+its limit.
+
+MEASURED. The quadratic unit errors were zero. Slope failed at 64³
+with 1984 generated cells. Mixed passed the count screen. Proceed
+with its registered shear test.
+
+| arm | N | generated/lost T/2 | generated/lost T |
+|---|---|---|---|
+| slope | 32 | 575/250 | 4/417 |
+| slope | 64 | 1984/1370 | 62/2423 |
+| mixed | 32 | 400/309 | 0/451 |
+| mixed | 64 | 1536/1754 | 32/2591 |
+
+MEASURED. Mixed gave 17.2034 and 0.627183, with 430/156 and
+2/12. Advance mixed to the solver. Among these passing arms it
+lost the fewest centers in deformation at 64³. At 32³ it still
+lost 451 of 459 on return. No general accuracy claim follows.

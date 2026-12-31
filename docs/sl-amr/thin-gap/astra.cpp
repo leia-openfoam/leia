@@ -41,11 +41,11 @@ V trace(V x,double dt,bool shear)
 }
 struct Row {V x; double w; int index;};
 using Stencil = std::array<Row,26>;
-enum Arm {plain,residual};
+enum Arm {plain,residual,spacing,moment,ratio,slope,mixed};
 
 // The nine normal equations split by parity. For basis x_i^2 the
 // 3x3 block has diagonal 26/3 and off-diagonal 14/3.
-double step(const double* p,V d,const Stencil& st,Arm arm)
+double step(const double* p,V d,const Stencil& st,Arm arm,double h)
 {
     double gx=0,gy=0,gz=0,xx=0,yy=0,zz=0,xy=0,xz=0,yz=0;
     double energy=0, up=0, s=0;
@@ -68,8 +68,24 @@ double step(const double* p,V d,const Stencil& st,Arm arm)
     if (arm==plain || energy==0 || s==0) return *p+inc;
     double explained=g*(gx*gx+gy*gy+gz*gz)+a*xx+b*yy+c*zz+m*(xy*xy+xz*xz+yz*yz);
     double frac=std::max(0.,1-explained/energy);
+    if (arm!=residual)
+    {
+        double rss=0;
+        for (auto r:st)
+        {
+            auto [i,j,k]=r.x;
+            double fit=g*(i*gx+j*gy+k*gz)+a*i*i+b*j*j+c*k*k+m*(i*j*xy+i*k*xz+j*k*yz);
+            double diff=p[r.index]-*p-fit;
+            rss+=r.w*diff*diff;
+        }
+        frac=arm==ratio ? rss/(44./3*h*h+rss) : std::min(1.,rss/(44./3*h*h));
+        double slope2=g*g*(gx*gx+gy*gy+gz*gz);
+        if (arm==slope) frac=rss/(rss+44./3*(h*h+slope2));
+        if (arm==mixed) frac=rss/(rss+44./3*h*sqrt(h*h+slope2));
+    }
     double length=sqrt(dot(d,d));
     double low=std::min(1.,length)*up/s;
+    if (arm==moment) low=std::min(1./s,3./13)*up;
     return *p+inc+frac*(low-inc);
 }
 int main(int argc,char** argv)
@@ -82,6 +98,11 @@ int main(int argc,char** argv)
     Arm arm;
     if (method=="plain") arm=plain;
     else if (method=="residual") arm=residual;
+    else if (method=="spacing") arm=spacing;
+    else if (method=="ratio") arm=ratio;
+    else if (method=="moment") arm=moment;
+    else if (method=="slope") arm=slope;
+    else if (method=="mixed") arm=mixed;
     else return 1;
     Stencil st;
     int k=0;
@@ -96,7 +117,7 @@ int main(int argc,char** argv)
     *t=poly(V{});
     for (auto r:st) t[r.index]=poly(r.x);
     V test{.1,-.12,.08};
-    double err=fabs(step(t,test,st,arm)-poly(test));
+    double err=fabs(step(t,test,st,arm,1./n)-poly(test));
     if (!(err<1e-12)) return 2;
     double vmax=0, S=3/pi;
     auto coord=[=](int i,int j,int z){return V{(i-.5)/n,(j-.5)/n,(z-.5)/n};};
@@ -164,7 +185,7 @@ int main(int argc,char** argv)
             for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
             {
                 int f=(i*l+j)*l+z;
-                q[f]=step(&p[f],d[f],st,arm);
+                q[f]=step(&p[f],d[f],st,arm,1./n);
             }
             p.swap(q);
         }
