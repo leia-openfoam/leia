@@ -39,6 +39,7 @@ Schema and rules: claims/README.md of the vault.
 """
 import csv
 import datetime
+import difflib
 import fcntl
 import glob
 import json
@@ -524,6 +525,60 @@ def passages(ev, repo):
     return out
 
 
+def file_passage(ev, repo):
+    """The part of a repository file that a pointer names: 'sec:label' (LaTeX), 'section 18.1' (Markdown),
+    "slide '<title>'" (HTML), 'lines 10-20'; for a config its header comments; else the whole text."""
+    path, _, rest = ev.partition(" ")
+    p = os.path.join(repo, path.rstrip(",;"))
+    if not os.path.isfile(p) or os.path.getsize(p) > 3_000_000 or p.endswith((".png", ".pdf", ".gif", ".mp4", ".vtk")):
+        return []
+    ls = open(p, encoding="utf-8", errors="replace").read().split("\n")
+    a, b = 0, len(ls)
+    lab = re.search(r"\b((?:sec|subsec|ssec|tab|fig|eq|app)[:.][\w:.-]+)", rest)
+    sec = re.search(r"(?:\bsections?|\u00a7)\s*([A-Z]?\d*(?:\.\d+)*[a-z]?)", rest)
+    sli = re.search(r"slide\s+['\"\u201c]?(.+?)['\"\u201d]?$", rest)
+    lin = re.search(r"\b(?:lines?|L)\s*(\d+)(?:\s*-\s*L?(\d+))?", rest)
+    if lab and p.endswith(".tex"):
+        hit = next((i for i, l in enumerate(ls) if "\\label{" + lab.group(1) + "}" in l), None)
+        if hit is not None:
+            if lab.group(1).startswith(("sec", "sub", "ss", "app")):
+                a = max((i for i in range(hit + 1) if re.match(r"\s*\\(sub)*section", ls[i])), default=hit)
+                b = next((i for i in range(hit + 1, len(ls)) if re.match(r"\s*\\(sub)*section", ls[i])), len(ls))
+            else:
+                a = max((i for i in range(hit + 1) if "\\begin{" in ls[i]), default=hit)
+                b = next((i + 1 for i in range(hit, len(ls)) if "\\end{" in ls[i]), len(ls))
+    elif lin:
+        a, b = int(lin.group(1)) - 1, int(lin.group(2) or lin.group(1))
+    elif sec and sec.group(1) and p.endswith(".md"):
+        h = re.compile(r"(#+)\s+(?:\W*)" + re.escape(sec.group(1)) + r"(?![\w.]*\d)")
+        hit = next((i for i, l in enumerate(ls) if h.match(l)), None)
+        if hit is not None:
+            depth = len(h.match(ls[hit]).group(1))
+            a = hit
+            b = next((i for i in range(hit + 1, len(ls)) if re.match(r"#{1,%d}\s" % depth, ls[i])), len(ls))
+    elif "section " in rest and p.endswith(".md"):
+        want = words_of(rest.split("section ", 1)[1])[:6]
+        hit = next((i for i, l in enumerate(ls) if l.startswith("#") and words_of(l)[:len(want)] == want
+                    or l.startswith("#") and " ".join(want) in " ".join(words_of(l))), None)
+        if hit is not None:
+            depth = len(ls[hit]) - len(ls[hit].lstrip("#"))
+            a = hit
+            b = next((i for i in range(hit + 1, len(ls)) if re.match(r"#{1,%d}\s" % depth, ls[i])), len(ls))
+    elif sli and ".html" in p:
+        plain = lambda x: " ".join(words_of(re.sub(r"<[^>]+>|&\w+;", " ", x)))
+        want = plain(sli.group(1))[:40]
+        hit = next((i for i, l in enumerate(ls) if want and want in plain(l)), None)
+        if hit is not None:
+            a = max((i for i in range(hit + 1) if "<section" in ls[i]), default=hit)
+            b = next((i + 1 for i in range(hit, len(ls)) if "</section" in ls[i]), len(ls))
+    elif p.endswith((".yaml", ".yml")):
+        b = max((i + 1 for i, l in enumerate(ls) if l.startswith("#")), default=len(ls))
+    t = "\n".join(ls[a:b])
+    if p.endswith(".html") or ".html" in p:
+        t = "\n".join(x for x in (re.sub(r"<[^>]+>", " ", l).strip() for l in ls[a:b]) if x)
+    return [(path, a + 1, b, t)]
+
+
 def excerpt(text, c, limit, more=()):
     """The lines of a long passage that carry the numbers and the words of the claim, in their order."""
     if len(text) <= limit:
@@ -598,7 +653,7 @@ def cmd_src(args):
                 got = [(os.path.relpath(f, repo) if w[0] == "note" else f.replace(os.path.expanduser("~"), "~"),
                         1, t.count("\n") + 1, t)] if t else []
             else:
-                got = passages(ev, repo)
+                got = passages(ev, repo) or file_passage(ev, repo)
             if not got:
                 hint = {"note": f"read {os.path.relpath(vpath(w[-1]), repo)}.md", "commit": f"git show {w[-1]}"}.get(w[0], "open it")
                 print(f"--- {ev} ({hint})")
@@ -685,6 +740,10 @@ def cmd_num(args):
         miss = [t for t in toks if not any(t in (" ".join(f[1]) + " " + " ".join(r["mesh"] for r in f[2])).lower() for f in found)]
         print(f"NO ROW HAS ALL {len(toks)} WORDS; the best rows have {best}"
               + (f" and lack: {', '.join(miss)}" if miss else ", each lacks another word") + ". They do not answer the question as asked.")
+        near = [c for c in search_claims(cache(), words, m) if c.get("number")][:3]
+        if near:
+            print("claims with a number on these words:")
+            print("\n".join("  " + head(c, 160) for c in near))
     found = [] if toks and best * 2 < len(toks) else found
     seen = None
     for _, (q, u, case, cfg, src, date), rows in found[:n]:
@@ -764,7 +823,7 @@ def cmd_brief(args):
         nonlocal used
         room, first = min(budget - used, int(share * budget)), True
         for c in claims:
-            lines = [head(c)] + (["    " + cut(d, 260) for d in details(c)[1:]] if full else [])
+            lines = [setting_line(c) if c["type"] == "setting" else head(c)] + (["    " + cut(d, 260) for d in details(c)[1:]] if full else [])
             size = sum(len(l) + 1 for l in lines) + (len(title) + 4 if first else 0)
             if size > room:
                 break
@@ -819,7 +878,10 @@ def cmd_brief(args):
             l = cut(f"{a['id']}: {a['text']} | cures {b['id']}: {b['text']}", 300)
             used += len(l) + 1
             print(l)
-    section("Routes that failed (do not repeat; the overturning test is the way in)", pick(("negative",), 10), 0.32, True)
+    failed = pick(("negative",), 10)
+    if part and failed and not any(c["part"] == part for c in failed):
+        print(f"No failed route of the part {part} matches; the routes below come from other parts.")
+    section("Routes that failed (do not repeat; the overturning test is the way in)", failed, 0.32, True)
     section(f"Open (the topic, then the part {part})", pick(("open",), 5) + rest(("open",), 5), 0.15)
     print("## Pointers\nMore: kb.py why <id> | route <words> | find <words> | num <words>. "
           "Write each result as a claim (claims/README.md) in the commit of the result.")
@@ -1071,6 +1133,11 @@ class Evidence:
         if p not in self.paths:
             full = os.path.join(self.repo, p)
             self.paths[p] = os.path.exists(full) or bool(glob.glob(full))
+        lab = re.search(r"\bsec:[\w:.-]+", ev)
+        if self.paths[p] and lab and p.endswith(".tex"):
+            with open(os.path.join(self.repo, p), encoding="utf-8", errors="replace") as f:
+                if "\\label{" + lab.group(0) + "}" not in f.read():
+                    return f"{p} has no label {lab.group(0)}"
         return None if self.paths[p] else f"no file '{p}' (forms: STATUS n item k, METHOD n, a log, note, commit, session, path)"
 
 
@@ -1726,7 +1793,9 @@ def main():
         print(__doc__)
         return 0
     if argv[0] not in COMMANDS:
-        print(__doc__)
+        near = difflib.get_close_matches(argv[0], COMMANDS, 3, 0.4)
+        print(f"unknown command '{argv[0]}'" + (f"; do you mean {', '.join(near)}?" if near else "")
+              + f" The commands: {', '.join(COMMANDS)}. Help: kb.py --help")
         return 2
     return COMMANDS[argv[0]](argv[1:])
 

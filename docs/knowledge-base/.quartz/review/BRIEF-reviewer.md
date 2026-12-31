@@ -38,6 +38,8 @@ no file except your output file. No git command that writes, no simulation, no r
    in `docs/knowledge-base/retraction-log.md`, `decision-log.md`, `negative-log.md` and in `STATUS.md` (words `RETRACTED`,
    `CORRECTED`, `superseded`, a later date), and `kb.py find <words>`. If a later source changes the claim, and the claim
    does not show it by its status or an edge, that is a missing edge.
+   A pointer `session <date>` is a chat that you cannot open: judge the claim by its other pointers and by the committed files
+   on the topic. If no committed text supports it, the verdict is `evidence_missing`, with `"reason": "session only: ..."`.
 5. If you cannot find the evidence, say so (`evidence_missing`). Never guess, never fill a gap from general knowledge.
 
 ## Verdicts (choose the most serious one)

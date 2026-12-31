@@ -25,6 +25,7 @@ Checks, each written from a way the vault can silently break:
 Exit code 1 on any failure; every message is "<file>: <message>".
 Standard library only (the same parser feeds build_graph.py).
 """
+import glob
 import os
 import re
 import sys
@@ -253,6 +254,37 @@ def check(vault):
     return errors, notes, aliases
 
 
+def check_settings(repo, claims):
+    """9. a setting names a case token: the templates that render the token agree with the solvers of the scope, and
+    a config file that the scope names contains the token (found by review round 03: scopes "kinematic and coupled
+    solver" on tokens that one solver reads, and tokens credited to a config that does not set them)."""
+    kinds, rendered = {}, {}
+    for t in glob.glob(os.path.join(repo, "cases", "**", "*.template"), recursive=True):
+        text = open(t, encoding="utf-8", errors="ignore").read()
+        case = os.path.relpath(t, repo).split(os.sep + "system")[0].split(os.sep + "0")[0].split(os.sep + "constant")[0]
+        a = re.search(r"^\s*application\s+(\S+?);", text, re.M)
+        if a:
+            kinds[case] = "coupled" if "TwoPhase" in a.group(1) or a.group(1).startswith("inter") else "kinematic"
+        for w in re.findall(r"@!([A-Z][A-Z0-9_]+)!@", text):
+            rendered.setdefault(w, set()).add(case)
+    out = []
+    for c in claims:
+        if c.get("type") != "setting" or c.get("status") != "holds" or not isinstance(c.get("scope") or {}, dict):
+            continue
+        scope = c.get("scope") or {}
+        solver, conf = str(scope.get("solver", "")).split(";")[0], str(scope.get("config", ""))
+        for tok in re.findall(r"\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b", c.get("token", "")):
+            where = {kinds.get(x) for x in rendered.get(tok, ())} - {None}
+            for k in ("kinematic", "coupled"):
+                if where and k not in where and re.search(k, solver) and "not read" not in solver and "does not" not in solver:
+                    out.append(f"{c['_file']}: {c['id']}: the scope names the {k} solver, but no {k} case renders {tok}")
+            for y in re.findall(r"config/[\w/]+\.yaml", conf):
+                f = os.path.join(repo, y)
+                if os.path.isfile(f) and tok not in open(f, encoding="utf-8").read() and "not set in" not in conf:
+                    out.append(f"{c['_file']}: {c['id']}: the scope names {y}, which does not contain {tok}")
+    return out
+
+
 def main():
     if len(sys.argv) != 2:
         print(__doc__)
@@ -270,6 +302,7 @@ def main():
     import kb                 # 8. the claim graph; kb.py is self-contained
     kb.VAULT = os.path.abspath(vault)
     errors += kb.check_graph()
+    errors += check_settings(repo, kb.load_graph()[0])
     for e in errors:
         print(e)
     n = sum(1 for r, x in notes.items() if x["fm"] and x["fm"].get("kind") != "index")

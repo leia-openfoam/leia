@@ -159,6 +159,17 @@ class Toy(unittest.TestCase):
         self.assertIn("negative-log.md:3-3", out)
         self.assertIn("scope: mesh: N 32", out)
 
+    def test_file_passage(self):
+        r = kb.repo_root()
+        for f, t in (("a.tex", "\\section{A}\nx\n\\section{B}\\label{sec:b}\ny 12\n\\section{C}\nz"),
+                     ("p.md", "## 1 A\nx\n### 1.2 B\ny 12\n## 2 C\nz"), ("s.html", "<section>\n<h2>A</h2>\n</section>\n<section>\n<h2>B b</h2>\ny 12\n</section>")):
+            with open(os.path.join(r, f), "w") as h:
+                h.write(t)
+        for ev in ("a.tex sec:b", "p.md section 1.2", "s.html slide 'B b'"):
+            (_, a, b, t), = kb.file_passage(ev, r)
+            self.assertIn("y 12", t, ev)
+            self.assertNotIn("x", t, ev)
+
     def test_num(self):
         self.write("numbers/toy.csv", ",".join(kb.NUM_COLS) + "\nshape error at T,1.5e-3,V0,shear,N 64,plain,2026-01-02,STATUS 1.2\n"
                    "shape error at T,1.5e-4,V0,shear,N 128,plain,2026-01-02,STATUS 1.2\n")

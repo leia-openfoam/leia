@@ -2,7 +2,8 @@
 """Error rates of a review round by part, type and evidence, and the update lines for `kb.py add`.
 
   groups.py round-NN            the shares of each verdict, and the groups with more than two times the mean
-  groups.py round-NN --fixes    the draft lines (updates, edges, checks) that the findings ask for, to stdout
+  groups.py round-NN --fixes    the draft lines (updates, edges, checks) that the findings ask for, to stdout;
+                                a confidence rises only for the ids after --raise
 """
 import collections as C
 import glob
@@ -16,6 +17,7 @@ import kb  # noqa: E402
 
 WRONG = ("wrong_detail", "unsupported", "evidence_missing")
 rnd = sys.argv[1]
+raise_ok = set(sys.argv[sys.argv.index("--raise") + 1].split(",")) if "--raise" in sys.argv else set()
 claims, edges = kb.load_graph()
 by = {c["id"]: c for c in claims}
 found = {}
@@ -33,8 +35,9 @@ if "--fixes" in sys.argv:
         if isinstance(want, int) and c.get("confidence") is not None and want < c["confidence"]:
             new["confidence"] = want
         elif isinstance(want, int) and c.get("confidence") is not None and want > c["confidence"]:
-            new["confidence"] = want
-            print(f"RAISE {cid} {c['confidence']} -> {want}: {r.get('confidence_reason')}", file=sys.stderr)
+            if cid in raise_ok:
+                new["confidence"] = want
+            print(f"{'RAISED' if cid in raise_ok else 'NOT RAISED (needs two measured supports; --raise <ids>)'} {cid} {c['confidence']} -> {want}: {r.get('confidence_reason')}", file=sys.stderr)
         value = new.get("confidence", c.get("confidence")) or 0
         if value >= kb.HOLD and c["type"] in ("negative", "mechanism") and c["status"] == "holds" and not c.get("basis") \
                 and r.get("confidence_reason"):
