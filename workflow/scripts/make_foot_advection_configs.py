@@ -71,3 +71,5 @@ for tag, base in (("Shear", "qvShear"), ("Deformation", "qvDeformation")):
     write("fp%sC0N128" % tag, base, tag + ": C0 at N = 128, 8 ranks.", ["none"], STIFF, "none", "none", "6", ("128",), 8)
     write("fp%sC1N128" % tag, base, tag + ": C1 at N = 128, 8 ranks.", ["movingClosestPointTrace"], STIFF, "none", "none",
           "6", ("128",), 8)
+write("fpShearC1N128R16", "qvShear", "Shear: C1 at N = 128, 16 ranks.", ["movingClosestPointTrace"], STIFF, "none", "none", "6",
+      ("128",), 16)
