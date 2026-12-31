@@ -2,7 +2,8 @@
 """hf_table.py STUDIES_DIR [OTHER_STUDIES_DIR]: the read-out of STATUS.md 11.57 (studies hf*: the narrow band with a harmonic
 far field in the four advection tests, no velocity extension).
 
-Arms from the tokens: C0 = psi outside transported; H<p> = farField interfaceBandHarmonic with a band of 6 + p layers.
+Arms from the tokens: C0 = psi outside transported; H<p> = farField interfaceBandHarmonic with a band of 6 + p layers;
+L<order>P<p> = farField interfaceBandLinear (studies hn*).
 For every case: the signed volume error and the shape error over the initial volume V0 at the row nearest to half of the
 last time and at the last row, steps, wall clock, ranks, core-microseconds for one cell and step; from the lines
 `interfaceBandHarmonic:` of the solver log: band cells (smallest, largest) and their share of all cells, iterations for one
@@ -18,8 +19,26 @@ PAT = re.compile(r"interfaceBandHarmonic: (\d+) band cells fixed, (\d+) cells ou
                  r"smallest \|psi\| outside before (\S+) after (\S+) .*?mismatch in the first layer outside (\S+) layers .*?; (\d+) cells of layer 0 born .*?CPU \S+ s, sum (\S+) s and (\d+) iterations in (\d+) calls")
 
 
+PATL = re.compile(r"interfaceBandLinear: (\d+) band cells, (\d+) cells outside continued from \d+ owners in \d+ sweeps, order \d: (\d+) back to order 1, (\d+) cells against the bound, "
+                  r"(\d+) cells without an owner, \d+ owners without a quadratic, (\d+) cells changed their sign; .*?smallest \|psi\| outside before (\S+) after (\S+); "
+                  r"mismatch in the first layer outside (\S+) layers .*?; (\d+) cells of layer 0 born .*?CPU \S+ s, sum (\S+) s in (\d+) calls")
+
+
 def arm(p):
-    return "H%d" % (int(p["SL_FAR_FIELD_BAND_LAYERS"]) - 6) if p.get("SL_FAR_FIELD", "transported") == "interfaceBandHarmonic" else "C0"
+    ff = p.get("SL_FAR_FIELD", "transported")
+    if ff == "interfaceBandHarmonic": return "H%d" % (int(p["SL_FAR_FIELD_BAND_LAYERS"]) - 6)
+    if ff == "interfaceBandLinear": return "L%sP%d" % (p.get("SL_FAR_FIELD_ORDER", "1"), int(p["SL_FAR_FIELD_BAND_LAYERS"]) - 6)
+    return "C0"
+
+
+def linear(log):
+    r = [m.groups() for m in (PATL.search(l) for l in open(log, errors="replace")) if m]
+    if not r: return ""
+    band = [int(x[0]) for x in r]; tot = int(r[0][0]) + int(r[0][1]); mis = [float(x[8]) for x in r]
+    return ("band cells %d to %d (%.0f to %.0f %%); back to order 1 largest %d of %d outside; against the bound largest %d; without an owner largest %d; sign changed sum %d; "
+            "born %d; edge mismatch first %.2e, mean %.2e layers; continuation CPU %.0f s; smallest |psi| outside before %.2e, after %.2e" % (
+                min(band), max(band), 100.0*min(band)/tot, 100.0*max(band)/tot, max(int(x[2]) for x in r), tot - max(band), max(int(x[3]) for x in r), max(int(x[4]) for x in r),
+                sum(int(x[5]) for x in r), sum(int(x[9]) for x in r), mis[0], sum(mis)/len(mis), float(r[-1][10]), min(float(x[6]) for x in r), min(float(x[7]) for x in r)))
 
 
 def harmonic(log):
@@ -51,7 +70,7 @@ def largest(a, b):
     return m
 
 
-for study in sorted(glob.glob(D + "/hf*/")):
+for study in sorted(glob.glob(D + "/h[fn]*/")):
     for c in sorted(glob.glob(study + "*_0*/")):
         if not os.path.exists(c + F): continue
         rows = list(csv.DictReader(open(c + F)))
@@ -69,10 +88,10 @@ for study in sorted(glob.glob(D + "/hf*/")):
         wall = float(e["ELAPSED_CLOCK_TIME"]); cost = 1e6*wall*np_/max(cells*max(steps, 1), 1)
         print("%-22s N %3d %-3s t = %.4g: volume %+.3e shape %.3e | t = %.4g: volume %+.3e shape %.3e | %d steps, %.0f s, %d ranks, %.1f core-us per cell and step | %s | %s | %s" % (
             os.path.basename(study.rstrip("/")), n, a, float(h["TIME"]), float(h["E_VOL_ALPHA_SIGNED"])/V0, float(h["E_GEOM_ALPHA"])/V0, T,
-            float(e["E_VOL_ALPHA_SIGNED"])/V0, float(e["E_GEOM_ALPHA"])/V0, steps, wall, np_, cost, st.group(1) if st else "?", wrong(c, T/2), harmonic(log)))
+            float(e["E_VOL_ALPHA_SIGNED"])/V0, float(e["E_GEOM_ALPHA"])/V0, steps, wall, np_, cost, st.group(1) if st else "?", wrong(c, T/2), harmonic(log) or linear(log)))
 if len(sys.argv) > 2:
-    for study in sorted(glob.glob(D + "/hf*C0/")):
-        name = os.path.basename(study.rstrip("/")); other = "fp" + name[2:-2] + "Control"
+    for study in sorted(glob.glob(D + "/h[fn]*C0/")):
+        name = os.path.basename(study.rstrip("/")); other = "fp" + name[2:-2].replace("Gate", "").replace("W", "") + "Control"
         for c in sorted(glob.glob(study + "*_0*/")):
             p = json.load(open(c + "case_params.json"))["tokens"]
             for o in sorted(glob.glob(sys.argv[2] + "/" + other + "/*_0*/")):

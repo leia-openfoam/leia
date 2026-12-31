@@ -58,8 +58,10 @@ for t in TESTS:
         if pad == 2:
             write(f"hf{t}P2Np4", re.sub(r"^np: .*$", "np: 4", s, flags=re.M), f"fp{t}Control", "Arm H, pad 2, N = 32 on 4 ranks.", ncells="['32']", fields=False)
             if t in ("Shear", "Deformation"):
-                write(f"hf{t}P2N128", s, f"fp{t}Control", "Arm H, pad 2, N = 128.", ncells="['128']", fields=False)
-                write(f"hf{t}C0N128", c0, f"fp{t}Control", "Arm C0, N = 128, the control of hf*P2N128 on the same binaries.", ncells="['128']", fields=False)
+                write(f"hf{t}P2N128", s, f"fp{t}Control", "Arm H, pad 2, N = 128.", ncells="['128']")
+                write(f"hf{t}C0N128", c0, f"fp{t}Control", "Arm C0, N = 128, the control of hf*P*N128 on the same binaries.", ncells="['128']")
+        if pad == 0 and t in ("Shear", "Deformation"):
+            write(f"hf{t}P0N128", s, f"fp{t}Control", "Arm H, pad 0, N = 128.", ncells="['128']")
 
 # the translation with every written time kept (STATUS 11.57 item 3): the error by layer before the sphere reaches the outflow
 c0 = setv(setv(base("fpTranslationControl"), "VELOCITY_EXTENSION", "none"), "PURGE_WRITE", "0")

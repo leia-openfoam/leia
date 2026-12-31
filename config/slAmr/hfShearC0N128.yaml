@@ -1,4 +1,4 @@
-# WRITTEN BY workflow/scripts/make_harmonic_far_field_configs.py from fpShearControl.yaml. Arm C0, N = 128, the control of hf*P2N128 on the same binaries.
+# WRITTEN BY workflow/scripts/make_harmonic_far_field_configs.py from fpShearControl.yaml. Arm C0, N = 128, the control of hf*P*N128 on the same binaries.
 # Prediction and what falsifies it: STATUS.md 11.57 (written before the run).
 study_name: hfShearC0N128
 case: 3Dshear
@@ -50,5 +50,5 @@ axes_override:
   REPORT_WRITE_ONLY: ['true']
 collapse_other_axes: true
 export_slides: false
-keep_fields: last
+keep_fields: all
 studies_dir: studies/slAmr

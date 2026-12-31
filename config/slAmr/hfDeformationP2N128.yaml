@@ -51,5 +51,5 @@ axes_override:
   REPORT_WRITE_ONLY: ['true']
 collapse_other_axes: true
 export_slides: false
-keep_fields: last
+keep_fields: all
 studies_dir: studies/slAmr
