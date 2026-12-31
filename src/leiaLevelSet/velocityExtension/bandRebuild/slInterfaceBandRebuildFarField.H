@@ -26,27 +26,26 @@ Description
     HOW, after the transport of a step, with the layers of interfaceCellLayers
     on the new psi (layer 0: a sign change across a face; layer k: a point
     neighbour of layer k - 1):
-      band    layers 0 .. bandLayers: psi is the transported psi. Unchanged.
-      shell   layers bandLayers + 1 .. bandLayers + shellLayers: psi is the
-              quadratic of an OWNER cell, evaluated at the cell centre:
-                  psi(x) = psi_o + g_o.(x - x_o) + (x - x_o).H_o.(x - x_o)/2.
-              The owners are the cells of the layer bandLayers - 1: the
-              26-neighbour stencil of their fit lies in the band. A cell takes
-              the owner whose centre is nearest to its own centre. The choice
-              goes from cell to cell over the face neighbours in Jacobi sweeps
-              (processor faces included; at equal distance the owner that is
-              first in (x, y, z) wins), so it does not depend on the order of
-              the cells or on the decomposition. A quadratic psi is
-              reproduced.
-      far     all other cells: psi keeps its value of the last step. Nothing
-              is transported there. (In the first step they keep the
-              transported psi.) A cell that the band approaches is a shell
-              cell first, so it has a rebuilt value before the band reads it.
+      band     layers 0 .. bandLayers: psi is the transported psi. Unchanged.
+      outside  every other cell: psi is the quadratic of an OWNER cell,
+               evaluated at the cell centre:
+                   psi(x) = psi_o + g_o.(x - x_o) + (x - x_o).H_o.(x - x_o)/2.
+               The owners are the cells of the layer bandLayers - 1: the
+               26-neighbour stencil of their fit lies in the band. A cell
+               takes the owner whose centre is nearest to its own centre. The
+               choice goes from cell to cell over the face neighbours
+               (processor faces included; at equal distance the owner that is
+               first in (x, y, z) wins) until no cell changes, so it does not
+               depend on the order of the cells or on the decomposition. A
+               quadratic psi is reproduced in every cell.
 
-    THE COUNT shellLayers = 3 follows from the stencils (DERIVED): the
-    transport of a band cell reads psi at its departure point, at most one
-    cell away (Courant number below 1), with the fit of that cell, one layer
-    more: 2 layers. The band moves by at most one layer in a step: 3.
+    `farFieldOutside kept` (the FIRST FORM, kept for the record): only a shell
+    of shellLayers layers is rebuilt, and the cells beyond it keep their psi
+    of the last step. It FAILED the exact translation (STATUS.md 11.54 item
+    4): the wall treatment of the transport holds boundary values as unknowns
+    of its own, and next to cells with a stale psi they do not fit the band
+    when it arrives. shellLayers = 3 was derived for it (a departure point at
+    most one cell away, one layer of its fit, one layer of band motion).
 
     GUARD. A rebuilt value whose sign differs from the sign of psi of its
     owner would be a new zero crossing outside the band. The value is then the
@@ -56,7 +55,8 @@ Description
     Dictionary (levelSet.semiLagrangian):
         farField            interfaceBandRebuild;
         farFieldBandLayers  6;      // as the band of the velocity extension
-        farFieldShellLayers 3;      // derived, see above
+        farFieldOutside     rebuilt;    // or kept (first form, failed)
+        farFieldShellLayers 3;      // read by `kept` only
         farFieldFit         cubicLatticeQuadraticWeightedLeastSquares;
 
     The class is in libleiaVelocityExtension, because it uses the layers of
@@ -82,6 +82,9 @@ class slInterfaceBandRebuildFarField
 {
     label bandLayers_;
     label shellLayers_;
+
+    //- farFieldOutside kept: the cells beyond the shell keep their psi
+    bool keepFar_;
     autoPtr<slReconstruction> fit_;
 
     //- psi after the last call; empty before the first call

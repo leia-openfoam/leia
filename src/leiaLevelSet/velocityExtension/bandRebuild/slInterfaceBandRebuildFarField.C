@@ -36,6 +36,7 @@ Foam::slInterfaceBandRebuildFarField::slInterfaceBandRebuildFarField
     slFarField(mesh),
     bandLayers_(6),
     shellLayers_(3),
+    keepFar_(false),
     fit_(),
     last_()
 {
@@ -46,6 +47,14 @@ Foam::slInterfaceBandRebuildFarField::slInterfaceBandRebuildFarField
     );
     bandLayers_ = sl.getOrDefault<label>("farFieldBandLayers", 6);
     shellLayers_ = sl.getOrDefault<label>("farFieldShellLayers", 3);
+    const word outside(sl.getOrDefault<word>("farFieldOutside", "rebuilt"));
+    if (outside != "rebuilt" && outside != "kept")
+    {
+        FatalIOErrorInFunction(sl)
+            << "farFieldOutside must be rebuilt or kept, not " << outside
+            << exit(FatalIOError);
+    }
+    keepFar_ = (outside == "kept");
     if (bandLayers_ < 1 || shellLayers_ < 1)
     {
         FatalIOErrorInFunction(sl)
@@ -78,9 +87,11 @@ Foam::slInterfaceBandRebuildFarField::slInterfaceBandRebuildFarField
             << exit(FatalIOError);
     }
     Info<< "slFarField interfaceBandRebuild: band of " << bandLayers_
-        << " layers, shell of " << shellLayers_
-        << " layers rebuilt from the quadratics of the layer "
-        << bandLayers_ - 1 << ", psi outside kept" << endl;
+        << " layers; psi outside is the quadratic of the nearest cell of the"
+        << " layer " << bandLayers_ - 1
+        << (keepFar_ ? word(" in a shell of ") + Foam::name(shellLayers_)
+              + " layers, psi beyond it kept" : word(" in every cell"))
+        << endl;
 }
 
 
@@ -91,7 +102,10 @@ void Foam::slInterfaceBandRebuildFarField::apply(volScalarField& psiF)
     const vectorField& C = mesh.C().primitiveField();
     const label nCells = mesh.nCells();
     const label ownerLayer = bandLayers_ - 1;
-    const label lastLayer = bandLayers_ + shellLayers_;
+    // `rebuilt`: every cell outside the band has a layer (the count of the
+    // layers ends when no cell is left)
+    const label lastLayer =
+        keepFar_ ? bandLayers_ + shellLayers_ : labelMax/2;
 
     const labelList layer(interfaceCellLayers(psiF, lastLayer));
 
@@ -162,8 +176,42 @@ void Foam::slInterfaceBandRebuildFarField::apply(volScalarField& psiF)
         return firstInXYZ(xo, xoOld) && xo != xoOld;
     };
 
+    // In place (Gauss-Seidel), forward and backward over the internal faces,
+    // then one exchange over the processor faces; repeated until no rank
+    // changes a cell. A cell only ever takes a nearer owner (ties by
+    // (x, y, z)), so the result is the fixed point of the rule and does not
+    // depend on the order of the cells or on the decomposition.
+    vectorField& xo = Xo.primitiveFieldRef();
+    vectorField& so = So.primitiveFieldRef();
+    vectorField& go = Go.primitiveFieldRef();
+    vectorField& hd = Hd.primitiveFieldRef();
+    vectorField& ho = Ho.primitiveFieldRef();
+    label nChanged = 0;
+    auto offer = [&]
+    (
+        const label c,
+        const vector& x, const vector& s, const vector& g,
+        const vector& d, const vector& o
+    )
+    {
+        if (s.x() < 0.5 || !takes(c)) { return; }
+        if (better(c, x, so[c].x() > 0.5, xo[c]))
+        {
+            xo[c] = x; so[c] = s; go[c] = g; hd[c] = d; ho[c] = o;
+            ++nChanged;
+        }
+    };
+    auto pair = [&](const label f)
+    {
+        const label a = own[f], b = nei[f];
+        // copies: an offer may overwrite the giver in the same call
+        const vector xa(xo[a]), sa(so[a]), ga(go[a]), da(hd[a]), oa(ho[a]);
+        offer(a, xo[b], so[b], go[b], hd[b], ho[b]);
+        offer(b, xa, sa, ga, da, oa);
+    };
+
     label nSweeps = 0;
-    const label maxSweeps = 3*(shellLayers_ + 2) + 4;
+    const label maxSweeps = 10000;
     while (nSweeps < maxSweeps)
     {
         ++nSweeps;
@@ -173,38 +221,8 @@ void Foam::slInterfaceBandRebuildFarField::apply(volScalarField& psiF)
         Hd.correctBoundaryConditions();
         Ho.correctBoundaryConditions();
 
-        const vectorField xo0(Xo.primitiveField());
-        const vectorField so0(So.primitiveField());
-        const vectorField go0(Go.primitiveField());
-        const vectorField hd0(Hd.primitiveField());
-        const vectorField ho0(Ho.primitiveField());
-        vectorField& xo = Xo.primitiveFieldRef();
-        vectorField& so = So.primitiveFieldRef();
-        vectorField& go = Go.primitiveFieldRef();
-        vectorField& hd = Hd.primitiveFieldRef();
-        vectorField& ho = Ho.primitiveFieldRef();
-
-        label nChanged = 0;
-        auto offer = [&]
-        (
-            const label c,
-            const vector& x, const vector& s, const vector& g,
-            const vector& d, const vector& o
-        )
-        {
-            if (s.x() < 0.5 || !takes(c)) { return; }
-            if (better(c, x, so[c].x() > 0.5, xo[c]))
-            {
-                xo[c] = x; so[c] = s; go[c] = g; hd[c] = d; ho[c] = o;
-                ++nChanged;
-            }
-        };
-        forAll(nei, f)
-        {
-            const label a = own[f], b = nei[f];
-            offer(a, xo0[b], so0[b], go0[b], hd0[b], ho0[b]);
-            offer(b, xo0[a], so0[a], go0[a], hd0[a], ho0[a]);
-        }
+        label nRound = 0;
+        nChanged = 0;
         forAll(Xo.boundaryField(), pi)
         {
             const fvPatchVectorField& px = Xo.boundaryField()[pi];
@@ -217,7 +235,16 @@ void Foam::slInterfaceBandRebuildFarField::apply(volScalarField& psiF)
             const labelUList& fc = px.patch().faceCells();
             forAll(fc, i) { offer(fc[i], nx[i], ns[i], ng[i], nd[i], no[i]); }
         }
-        if (!returnReduce(nChanged, sumOp<label>())) { break; }
+        nRound += nChanged;
+        for (label pass = 0; pass < 1000; ++pass)
+        {
+            nChanged = 0;
+            forAll(nei, f) { pair(f); }
+            forAllReverse(nei, f) { pair(f); }
+            nRound += nChanged;
+            if (!nChanged) { break; }
+        }
+        if (!returnReduce(nRound, sumOp<label>())) { break; }
     }
 
     // The values: shell cells from their owner, far cells from the last step.
@@ -247,7 +274,7 @@ void Foam::slInterfaceBandRebuildFarField::apply(volScalarField& psiF)
         if (hasLast) { psi[c] = last_[c]; }
     }
     psiF.correctBoundaryConditions();
-    last_ = psi;
+    if (keepFar_) { last_ = psi; }
 
     reduce(nBand, sumOp<label>());
     reduce(nShell, sumOp<label>());
@@ -257,9 +284,9 @@ void Foam::slInterfaceBandRebuildFarField::apply(volScalarField& psiF)
     reduce(nOwner, sumOp<label>());
     reduce(nOwnerBad, sumOp<label>());
     Info<< "interfaceBandRebuild: " << nBand << " band cells, " << nShell
-        << " shell cells rebuilt from " << nOwner << " owners in " << nSweeps
+        << " cells outside rebuilt from " << nOwner << " owners in " << nSweeps
         << " sweeps, " << nGuard << " with the sign guard, " << nNoOwner
-        << " shell cells without an owner, " << nOwnerBad
+        << " cells outside without an owner, " << nOwnerBad
         << " owners without a quadratic, " << nFar << " cells kept" << endl;
 }
 
