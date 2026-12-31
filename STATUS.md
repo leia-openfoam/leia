@@ -18024,6 +18024,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - FALSIFIED as a remedy: generated cells at T/2 fall by less than 25 % at N = 64, or the turning frame at T has more than 0.9 of the control on one of the two meshes.
    - KNOWN PRICE, to be judged and not argued away: more lost liquid at T of the reversed flow and more volume loss of the rising bubble. If this item passes, the coupled cases decide.
 
+221. **RESULT of item 220: the tensor interpolant passes on two meshes; the third mesh is PRE-REGISTERED** (MEASURED 2026-12-31, FE host, tree `leia-kz12i`, 8 ranks, all COMPLETED; read-outs `value_bound_liquid_table.py` and `tmp/kz13/turn_read.py`; errors over the volume V0 of the drop, signed volume error in brackets).
+
+   | flow, N | method (least squares) T/2 | tensor T/2 | method T | tensor T |
+   |---|---|---|---|---|
+   | deformation, 32 | 1.806 (+1.42) | 0.902 (+0.73) | 0.379 (-0.084) | 0.420 (-0.257) |
+   | deformation, 64 | 0.994 (+0.755) | 0.485 (+0.382) | 0.153 (-0.034) | 0.208 (-0.098) |
+   | shear, 32 | 0.556 (+0.406) | 0.309 (+0.304) | 0.0372 (-0.011) | 0.0325 (-0.015) |
+   | shear, 64 | 0.146 (+0.071) | 0.0795 (+0.061) | 0.00547 (-0.0012) | 0.00560 (-0.0019) |
+   | turning frame, 32 | 2.054 (+1.531) | 1.478 (+1.078) | 2.549 (+0.983) | 1.993 (+0.502) |
+   | turning frame, 64 | 1.497 (+0.895) | 0.942 (+0.673) | 1.955 (+0.649) | 1.414 (+0.326) |
+
+   - CELLS at T/2, N = 64: deformation 2063 generated and 548 lost (method 3733, 742); shear 281 and 53 (method 432, 150). At T of the deformation flow 262 and 619 (method 298, 380).
+   - TRANSLATION: exact (4e-13). WALL CLOCK: 85 s and 99 s at N = 64 in the reversed flows, 615 s in the turning frame (584 s for the method there): equal within the scatter of the host.
+   - VERDICT by item 220: PASS. The generated cells fall by 45 % (limit 25 %). In the turning frame the shape error at T is 0.78 and 0.72 of the method (limit 0.9), and the gained liquid is half of it. All predictions on N = 64 hold; the turning frame is slightly better than predicted (0.75 to 0.81).
+   - NOT A CURE: the order in the turning frame at T is 0.5 between the two meshes, as for the method (0.4), and plicRDF has 0.37 at N = 64. The generated cells are 58 % of the exact liquid.
+   - THE PRICE: at T of the reversed deformation flow the lost liquid grows (619 for 380 cells).
+   - PRE-REGISTERED, N = 128 (`tiDeformationN128`, `tiShearN128`, `tiTurnedN128`, 8 ranks; controls 0.318 and 0.0581, 0.0373 and 7.9e-4, and 0.934 and 1.380 at T/2 and T): deformation at T/2 0.19 to 0.20, shear at T/2 0.020 to 0.021, turning frame at T 1.00 to 1.10. FALSIFIED as a general gain: the turning frame at T above 0.9 of its control (1.24).
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
