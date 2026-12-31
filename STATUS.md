@@ -17955,6 +17955,24 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - CONSEQUENCE, as registered: resolution in the reach of the method (also an adapted mesh with a finest cell of 1/512) does not bring this error to the level of a geometric Volume-of-Fluid method at N = 128 (0.14, plicRDF, item 162). G3 of item 197 (the adapted runs `amrTurnedF256`, `amrTurnedF512`) does not start. For scale: the oracle with the exact closest points has 0.46 at N = 64 in the wide box (section 11.52 item 12).
    - COST: 1885 CPU hours for the three runs (my estimate before the runs was 790).
 
+216. **Two liquid layers pressed onto each other, a 1D model of the quadratic semi-Lagrangian step** (MEASURED 2026-12-31, laptop, numpy, seconds; `docs/sl-amr/thin-gap/gap_compression_1d.py`, output `data_gap_compression_1d.txt`; idea of the supervisor: "the problem is when two fillaments are pressed onto each other, that there is a sign change. Can't we do like two parabola translated towards each other? Like in python?"; the expectation is in the script header, written before the run).
+   - MODEL: a line across two liquid layers of 8 cells with a gas gap of 8 cells, compressed towards the middle by u = -eps x, exact departure points, the parabola through three cell values (what the 27-point fit is for data that vary along one mesh direction), CFL 0.3. Profiles: two parabolas (the minimum of both; a kink in the gap) and smooth cosine layers with the ratio of the gas bump to the liquid trough B/D = 3, 1, 1/3 (for B/D other than 1 the columns "gap" and "layer" of the output are nominal).
+   - RESULT, liquid length over the exact one minus 1, against the exact thickness of a layer in cells:
+
+     | layer and gap (cells) | two parabolas, quadratic | the same, quadratic with clipping | the same, linear | cosine B/D = 3 | B/D = 1 | B/D = 1/3 |
+     |---|---|---|---|---|---|---|
+     | 4 | -0.03 | -0.03 | -0.30 | +0.01 | +0.03 | +0.04 |
+     | 2 | -0.15 | -0.21 | -1.00 | -0.07 | +0.08 | +0.10 |
+     | 1.5 | -0.31 | -0.51 | -1.00 | -0.31 | +0.09 | +0.09 |
+     | 1 | -0.63 | -0.98 | -1.00 | -0.82 | -0.31 | -0.05 |
+     | 0.75 | -1.00 | -1.00 | -1.00 | -1.00 | -1.00 | -0.46 (the two layers merged into one piece) |
+     | 0.5 | -1.00 | -1.00 | -1.00 | -1.00 | -1.00 | -1.00 |
+
+   - **The 1D compression LOSES the liquid; it does not generate it.** In every variant the layers vanish between 1 and 0.75 cells of thickness; the far field of the compressed line is positive and large, and it replaces the troughs. A merge of the two layers (the sign change of the gap) appears only where the gas bump is three times smaller than the trough, for a short time and with a loss of 46 %. The largest gain is +10 % at 2 cells. The quadratic keeps a layer longer than the clipped quadratic and much longer than the linear interpolation.
+   - The expectation "the side with the smaller |psi| loses" holds in its direction (the gain grows as B/D falls, and only B/D = 1/3 merges) and does not explain the 3D measurement: the deformation flow at N = 64 has +75 % of liquid at T/2 (3733 wrong-sign cells against 742 lost ones), where this model has a loss. So the generated liquid of the 3D case does NOT come from the compression of a plane layer or of a plane gap along a mesh direction. Not in this model: a sheet oblique to the mesh (the 27-point fit is then a least-squares fit over 5 to 7 positions across the sheet and smooths), the stretching along the sheet, the folds and the rim, and the errors of the far field.
+   - DERIVED, for the next step: a single layer with psi = (n . x)^2 - w^2 / 4 in a LINEAR flow stays a quadratic, so the step is exact for it at any thickness (the two-plane result of item 173); the error of the 3D case needs content that is not quadratic (a velocity gradient that varies over the stencil, or two parts of the interface in one stencil).
+   - NEXT (pre-registered in item 217): the 3D case itself at 64^3, the cells with the wrong sign followed back in time and sorted by where they are (between two exact liquid layers, next to one layer, at the rim, far from the exact liquid).
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
