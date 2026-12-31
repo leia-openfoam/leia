@@ -719,3 +719,178 @@
 {"type": "depends_on", "from": "slls-ver-0074", "to": "slls-amr-0061", "weight": 0.5, "why": "The result exists for 16 ranks"}
 {"type": "decided_by", "from": "slls-amr-0058", "to": "slls-amr-0063", "weight": 1.0, "why": "The decision set the value of the guard"}
 {"type": "depends_on", "from": "slls-amr-0080", "to": "slls-amr-0020", "weight": 1.0, "why": "The bound belongs to this scheme"}
+{"type": "remedy_for", "from": "slls-ext-0082", "to": "slls-ext-0017", "weight": 0.9, "why": "the second pass samples the new velocity at the foot point of the new level set"}
+{"type": "remedy_for", "from": "slls-curv-0082", "to": "slls-curv-0006", "weight": 1, "why": "every support cell finds its interface point"}
+{"type": "remedy_for", "from": "slls-adv-0011", "to": "slls-adv-0002", "weight": 0.9, "why": "The quadratic fit interpolates cell values and uses no separate gradient."}
+{"type": "remedy_for", "from": "slls-adv-0011", "to": "slls-adv-0009", "weight": 0.9, "why": "Degree two raises the shape order from 1.1 to about 2.8."}
+{"type": "remedy_for", "from": "slls-adv-0096", "to": "slls-adv-0019", "weight": 0.9, "why": "The integrator is second order in time at the departure point."}
+{"type": "remedy_for", "from": "slls-adv-0024", "to": "slls-adv-0026", "weight": 0.8, "why": "Production uses hexahedra, so the polyhedral far-field failure does not occur."}
+{"type": "remedy_for", "from": "slls-adv-0024", "to": "slls-adv-0025", "weight": 0.8, "why": "Hexahedral meshes have no small cells with one-sided interior stencils."}
+{"type": "remedy_for", "from": "slls-wall-0004", "to": "slls-adv-0076", "weight": 0.95, "why": "Advected boundary values remove the growth of the boundary cells."}
+{"type": "remedy_for", "from": "slls-wall-0004", "to": "slls-adv-0028", "weight": 0.8, "why": "On hexahedra the growth comes from boundary cells; the wall treatment removes it."}
+{"type": "remedy_for", "from": "slls-adv-0032", "to": "slls-adv-0033", "weight": 1.0, "why": "Without a clip the extremum of the stencil is kept."}
+{"type": "remedy_for", "from": "slls-adv-0032", "to": "slls-adv-0037", "weight": 1.0, "why": "Without a bound no wrong Lipschitz constant acts on psi."}
+{"type": "remedy_for", "from": "slls-ext-0032", "to": "slls-adv-0044", "weight": 0.8, "why": "Oracle only: exact interface points remove about 0.8 of the error at T."}
+{"type": "remedy_for", "from": "slls-adv-0059", "to": "slls-adv-0052", "weight": 0.8, "why": "Fewer interpolations damp less; the solver does not use it."}
+{"type": "remedy_for", "from": "slls-ind-0007", "to": "slls-ind-0009", "weight": 0.9, "why": "pointSignChange finds the corner cuts; it is a candidate, not the default."}
+{"type": "remedy_for", "from": "slls-amr-0003", "to": "slls-amr-0001", "weight": 0.9, "why": "With ghost cells the shape error converges with order 1.97."}
+{"type": "remedy_for", "from": "slls-amr-0020", "to": "slls-amr-0002", "weight": 0.95, "why": "Ghost cells give a uniform stencil at the own size of the cell."}
+{"type": "remedy_for", "from": "slls-amr-0010", "to": "slls-amr-0009", "weight": 1.0, "why": "Marked patch faces give the serial result on 4 ranks."}
+{"type": "remedy_for", "from": "slls-ver-0003", "to": "slls-ver-0002", "weight": 1.0, "why": "The distributed flag removes the rank dependence of both options."}
+{"type": "remedy_for", "from": "slls-amr-0012", "to": "slls-amr-0013", "weight": 0.9, "why": "The corrected schemes keep the non-orthogonal part of the gradient."}
+{"type": "remedy_for", "from": "slls-amr-0065", "to": "slls-amr-0024", "weight": 0.75, "why": "Ten layers lower the excess at T from 0.465 to 0.111."}
+{"type": "remedy_for", "from": "slls-ver-0012", "to": "slls-amr-0025", "weight": 0.9, "why": "The reading at T/2 has no cancellation of the reversed flow."}
+{"type": "remedy_for", "from": "slls-amr-0041", "to": "slls-amr-0042", "weight": 1.0, "why": "The wall zone keeps level transitions away from wall stencils."}
+{"type": "remedy_for", "from": "slls-amr-0041", "to": "slls-wall-0052", "weight": 1.0, "why": "One level along the wall removes the transition from the stencil."}
+{"type": "remedy_for", "from": "slls-amr-0060", "to": "slls-wall-0047", "weight": 1.0, "why": "With wall treatment and wall zone the adapted translation equals the uniform mesh."}
+{"type": "remedy_for", "from": "slls-amr-0057", "to": "slls-amr-0046", "weight": 1.0, "why": "The band is derived from the stencil and includes the fourth layer."}
+{"type": "remedy_for", "from": "slls-amr-0056", "to": "slls-amr-0049", "weight": 0.99, "why": "The transfer keeps the Hessian: 3.8e-7 for 4.3e-5 m/s."}
+{"type": "remedy_for", "from": "slls-amr-0050", "to": "slls-amr-0051", "weight": 0.5, "why": "A mesh change in every third step halves the wall clock."}
+{"type": "remedy_for", "from": "slls-amr-0050", "to": "slls-cost-0029", "weight": 0.5, "why": "Halved wall clock, but still 2.3 times the uniform mesh."}
+{"type": "remedy_for", "from": "slls-amr-0073", "to": "slls-amr-0006", "weight": 0.4, "why": "Derived correction with the Hessian trace; its gate has not run."}
+{"type": "remedy_for", "from": "slls-cpl-0058", "to": "slls-cpl-0056", "weight": 1.0, "why": "Exact rows exist, but they change no droplet metric."}
+{"type": "remedy_for", "from": "slls-wall-0005", "to": "slls-wall-0002", "weight": 1.0, "why": "The symbol with advected wall values shows no growth at walls."}
+{"type": "remedy_for", "from": "slls-wall-0005", "to": "slls-wall-0040", "weight": 1.0, "why": "No growth for Courant numbers 0.1 to 0.75, and exact for a quadratic."}
+{"type": "remedy_for", "from": "slls-wall-0016", "to": "slls-wall-0020", "weight": 1.0, "why": "The rotation error along walls falls with order two in dt."}
+{"type": "remedy_for", "from": "slls-wall-0004", "to": "slls-wall-0021", "weight": 1.0, "why": "Advected wall values complete the stencil, so no linear fallback occurs."}
+{"type": "remedy_for", "from": "slls-wall-0004", "to": "slls-wall-0031", "weight": 0.9, "why": "The treatment decides inflow and outflow at each boundary point in each step."}
+{"type": "remedy_for", "from": "slls-wall-0027", "to": "slls-wall-0025", "weight": 1.0, "why": "Exact inflow data and the wall treatment run to N = 256."}
+{"type": "remedy_for", "from": "slls-wall-0028", "to": "slls-wall-0024", "weight": 1.0, "why": "The kept inflow value replaces the zeroGradient datum."}
+{"type": "remedy_for", "from": "slls-wall-0011", "to": "slls-wall-0029", "weight": 0.9, "why": "Outflow points take the advected value and not a fixed one."}
+{"type": "remedy_for", "from": "slls-wall-0033", "to": "slls-wall-0032", "weight": 1.0, "why": "Wall values are restored in each outer iteration together with psi."}
+{"type": "remedy_for", "from": "slls-wall-0014", "to": "slls-wall-0035", "weight": 1.0, "why": "The first wall value comes from the quadratic through three interior cells."}
+{"type": "remedy_for", "from": "slls-wall-0043", "to": "slls-wall-0042", "weight": 0.9, "why": "The class with the missing term is built, but not the default."}
+{"type": "remedy_for", "from": "slls-ext-0005", "to": "slls-curv-0001", "weight": 0.95, "why": "A trace velocity constant along the normal removes the kink."}
+{"type": "remedy_for", "from": "slls-ext-0005", "to": "slls-curv-0002", "weight": 0.9, "why": "Without the kink the source of this curvature error is gone."}
+{"type": "remedy_for", "from": "slls-curv-0072", "to": "slls-curv-0008", "weight": 0.8, "why": "The convex Hessian lowers the false answer from 1.93e-2 to 4.4e-3."}
+{"type": "remedy_for", "from": "slls-curv-0009", "to": "slls-ext-0008", "weight": 0.8, "why": "The interface-point Hessian removes the growth that the extension causes."}
+{"type": "remedy_for", "from": "slls-ext-0076", "to": "slls-curv-0022", "weight": 0.9, "why": "With the velocity extension the same Hessian is stable at rest."}
+{"type": "remedy_for", "from": "slls-curv-0071", "to": "slls-curv-0046", "weight": 1.0, "why": "The mean of two cells is second order on the ellipsoid."}
+{"type": "remedy_for", "from": "slls-curv-0071", "to": "slls-curv-0069", "weight": 1.0, "why": "The foot-point curvature does not assume parallel level sets."}
+{"type": "remedy_for", "from": "slls-st-0028", "to": "slls-st-0001", "weight": 0.9, "why": "The excess falls from 21 1/s to a few 1/s."}
+{"type": "remedy_for", "from": "slls-st-0028", "to": "slls-st-0003", "weight": 0.95, "why": "The grid-scale sink falls from 15.6 to about zero."}
+{"type": "remedy_for", "from": "slls-st-0028", "to": "slls-curv-0065", "weight": 0.9, "why": "The three parts together remove the linear excess damping."}
+{"type": "remedy_for", "from": "slls-st-0028", "to": "slls-cpl-0021", "weight": 0.9, "why": "The mean-density face coefficient was the missing third part."}
+{"type": "remedy_for", "from": "slls-st-0028", "to": "slls-ext-0010", "weight": 0.95, "why": "The interface-point Hessian was the missing part."}
+{"type": "remedy_for", "from": "slls-st-0028", "to": "slls-cpl-0003", "weight": 0.9, "why": "The extension and the Hessian remove the remaining capillary sink."}
+{"type": "remedy_for", "from": "slls-st-0011", "to": "slls-st-0009", "weight": 0.99, "why": "Below a tolerance of 1e-12 the velocity reaches the floor."}
+{"type": "remedy_for", "from": "slls-st-0017", "to": "slls-ext-0045", "weight": 1.0, "why": "The common fit removes the growth of the fluxBalance setup."}
+{"type": "remedy_for", "from": "slls-curv-0070", "to": "slls-ext-0046", "weight": 1.0, "why": "The same fit in the curvature completes the conjugate pair."}
+{"type": "remedy_for", "from": "slls-st-0017", "to": "slls-st-0041", "weight": 0.95, "why": "The fitted curvature no longer feeds the growth at rest."}
+{"type": "remedy_for", "from": "slls-cpl-0005", "to": "slls-cpl-0004", "weight": 0.75, "why": "The mean density lowers the gas velocity 3 to 6 times."}
+{"type": "remedy_for", "from": "slls-cpl-0040", "to": "slls-cpl-0011", "weight": 1.0, "why": "The added mass arrives with the cell velocity, so the false force is zero."}
+{"type": "remedy_for", "from": "slls-cpl-0013", "to": "slls-cpl-0009", "weight": 1.0, "why": "With the momentum of the added mass the translating droplet passes."}
+{"type": "remedy_for", "from": "slls-cpl-0017", "to": "slls-cpl-0018", "weight": 0.95, "why": "The one method runs stably in 3D at this time step."}
+{"type": "remedy_for", "from": "slls-cpl-0025", "to": "slls-cpl-0026", "weight": 1.0, "why": "Two outer iterations equal three."}
+{"type": "remedy_for", "from": "slls-ext-0043", "to": "slls-cpl-0022", "weight": 0.6, "why": "fluxBalance lowers the energy source from 3.15 to 1.14 1/s."}
+{"type": "remedy_for", "from": "slls-cpl-0024", "to": "slls-cpl-0023", "weight": 0.9, "why": "Without the correction its damping is gone; not adopted, the 2D gate fails."}
+{"type": "remedy_for", "from": "slls-cpl-0035", "to": "slls-cpl-0030", "weight": 0.7, "why": "Outlook only: linear-upwind reaches the exact rate, but fails the 2D gate."}
+{"type": "remedy_for", "from": "slls-ext-0077", "to": "slls-ext-0016", "weight": 1.0, "why": "The present locator gives the same result on 1, 4 and 8 ranks."}
+{"type": "remedy_for", "from": "slls-ext-0034", "to": "slls-ext-0035", "weight": 1.0, "why": "The Newton iteration adds the tangential correction."}
+{"type": "remedy_for", "from": "slls-ext-0081", "to": "slls-ext-0040", "weight": 1.0, "why": "A band without an edge has no burst from the edge."}
+{"type": "remedy_for", "from": "slls-ext-0081", "to": "slls-ext-0042", "weight": 1.0, "why": "The extension covers every cell, so no edge error moves inward."}
+{"type": "remedy_for", "from": "slls-ext-0081", "to": "slls-ext-0057", "weight": 0.6, "why": "Without a band end the failure has no starting point."}
+{"type": "remedy_for", "from": "slls-ext-0076", "to": "slls-ext-0049", "weight": 0.95, "why": "The moved interface point lowers the time error 19 times."}
+{"type": "remedy_for", "from": "slls-ext-0059", "to": "slls-ext-0058", "weight": 0.93, "why": "The volume error of bubble A falls from -9.65 to -0.68 %."}
+{"type": "remedy_for", "from": "slls-ext-0052", "to": "slls-ext-0051", "weight": 0.9, "why": "The line of grad(psi) replaces the straight normal."}
+{"type": "remedy_for", "from": "slls-ext-0056", "to": "slls-ext-0055", "weight": 1.0, "why": "gradientLine keeps the bubble in one piece where this locator breaks."}
+{"type": "remedy_for", "from": "slls-cost-0020", "to": "slls-ext-0065", "weight": 0.95, "why": "Failed cells near the interface start again from psi."}
+{"type": "remedy_for", "from": "slls-ext-0037", "to": "slls-ext-0011", "weight": 1.0, "why": "The kinematic tests of the pre-print run without the extension."}
+{"type": "remedy_for", "from": "slls-ver-0058", "to": "slls-ver-0072", "weight": 1.0, "why": "The start 1.5 mm upstream keeps the front away from the outlet."}
+{"type": "remedy_for", "from": "slls-ext-0078", "to": "slls-cost-0010", "weight": 0.4, "why": "Shared lines save 9 to 21 % of the wall clock."}
+{"type": "remedy_for", "from": "slls-cost-0009", "to": "slls-cost-0008", "weight": 0.6, "why": "One search for each step replaces three."}
+{"type": "decided_by", "from": "slls-adv-0096", "to": "slls-wall-0016", "weight": 1.0, "why": "The rotation test shows order two in time with this integrator."}
+{"type": "decided_by", "from": "slls-adv-0098", "to": "slls-adv-0001", "weight": 0.7, "why": "The deferred correction does not stay stable under refinement."}
+{"type": "decided_by", "from": "slls-adv-0102", "to": "slls-adv-0033", "weight": 0.7, "why": "The clip fires at stencil extrema; the band exclusion removes no firing."}
+{"type": "decided_by", "from": "slls-adv-0109", "to": "slls-adv-0071", "weight": 0.4, "why": "A global shift restores the volume but not the shape."}
+{"type": "decided_by", "from": "slls-amr-0056", "to": "slls-amr-0049", "weight": 1.0, "why": "The loss of the Hessian at the outflow led to this transfer."}
+{"type": "decided_by", "from": "slls-amr-0080", "to": "slls-adv-0073", "weight": 0.5, "why": "The interior fit has no growth up to Courant number one."}
+{"type": "decided_by", "from": "slls-cost-0035", "to": "slls-cost-0010", "weight": 1.0, "why": "The search share of the profile is the reason for the warm start."}
+{"type": "decided_by", "from": "slls-cpl-0041", "to": "slls-cpl-0037", "weight": 1.0, "why": "The setting states the decision of the supervisor."}
+{"type": "decided_by", "from": "slls-cpl-0044", "to": "slls-cpl-0025", "weight": 1.0, "why": "Two iterations give the numbers of three."}
+{"type": "decided_by", "from": "slls-cpl-0044", "to": "slls-cpl-0026", "weight": 0.7, "why": "One iteration loses the convergence of the volume error."}
+{"type": "decided_by", "from": "slls-cpl-0047", "to": "slls-cpl-0026", "weight": 0.4, "why": "Without a second transport the volume error does not converge."}
+{"type": "decided_by", "from": "slls-cpl-0048", "to": "slls-cpl-0017", "weight": 1.0, "why": "The one method shows no growth at this step in 3D."}
+{"type": "decided_by", "from": "slls-cpl-0043", "to": "slls-cpl-0020", "weight": 1.0, "why": "The setting states the decision."}
+{"type": "decided_by", "from": "slls-curv-0073", "to": "slls-curv-0042", "weight": 1.0, "why": "The setting states the decision."}
+{"type": "decided_by", "from": "slls-curv-0071", "to": "slls-curv-0060", "weight": 1.0, "why": "This delivery is second order on the static ellipsoid."}
+{"type": "decided_by", "from": "slls-curv-0071", "to": "slls-curv-0055", "weight": 0.7, "why": "The mean of two cells is second order, the cut cell is first order."}
+{"type": "decided_by", "from": "slls-curv-0082", "to": "slls-curv-0007", "weight": 1.0, "why": "The reach removes every fallback cell."}
+{"type": "decided_by", "from": "slls-ext-0076", "to": "slls-ext-0059", "weight": 1.0, "why": "The model removes the first-order volume loss."}
+{"type": "decided_by", "from": "slls-ext-0079", "to": "slls-st-0017", "weight": 1.0, "why": "The common fit removes the growth at rest."}
+{"type": "decided_by", "from": "slls-ext-0079", "to": "slls-st-0042", "weight": 0.7, "why": "One operator on both sides gives the power the correct sign."}
+{"type": "decided_by", "from": "slls-ext-0080", "to": "slls-ext-0044", "weight": 1.0, "why": "The full vector removes the volume growth of the normal speed."}
+{"type": "decided_by", "from": "slls-ext-0081", "to": "slls-ext-0041", "weight": 1.0, "why": "Ten layers and no limit give the same droplet."}
+{"type": "decided_by", "from": "slls-ext-0081", "to": "slls-ext-0042", "weight": 0.7, "why": "A fixed width is not universal."}
+{"type": "decided_by", "from": "slls-st-0056", "to": "slls-st-0026", "weight": 1.0, "why": "The setting states the decision."}
+{"type": "decided_by", "from": "slls-st-0057", "to": "slls-st-0042", "weight": 0.7, "why": "The force must read the curvature with the same fit."}
+{"type": "decided_by", "from": "slls-ver-0027", "to": "slls-ver-0046", "weight": 1.0, "why": "The eigenvalue problem gives the reference rate."}
+{"type": "decided_by", "from": "slls-ver-0060", "to": "slls-ind-0005", "weight": 1.0, "why": "The stale band of the kinematic solver led to the rule."}
+{"type": "decided_by", "from": "slls-wall-0009", "to": "slls-wall-0004", "weight": 1.0, "why": "The decision makes the boundary values unknowns."}
+{"type": "decided_by", "from": "slls-wall-0010", "to": "slls-wall-0005", "weight": 1.0, "why": "The symbol shows no growth when wall cells alone read the wall values."}
+{"type": "decided_by", "from": "slls-wall-0013", "to": "slls-wall-0028", "weight": 1.0, "why": "The kept value removes the growth at N = 256."}
+{"type": "decided_by", "from": "slls-wall-0015", "to": "slls-wall-0004", "weight": 0.7, "why": "The tensor set of the decision exists on cubic cells only."}
+{"type": "decided_by", "from": "slls-adv-0095", "to": "slls-wall-0004", "weight": 1.0, "why": "The class implements the decision on the wall cells."}
+{"type": "decided_by", "from": "slls-adv-0095", "to": "slls-adv-0011", "weight": 0.7, "why": "Interior cells keep the quadratic least-squares fit."}
+{"type": "decided_by", "from": "slls-amr-0057", "to": "slls-amr-0081", "weight": 1.0, "why": "The setting states the decision."}
+{"type": "decided_by", "from": "slls-amr-0057", "to": "slls-amr-0082", "weight": 1.0, "why": "The travel band saves 21 to 32 % at equal errors."}
+{"type": "decided_by", "from": "slls-amr-0017", "to": "slls-amr-0046", "weight": 0.4, "why": "The stencil count gives the lower limit of four layers."}
+{"type": "decided_by", "from": "slls-ind-0010", "to": "slls-ind-0002", "weight": 1.0, "why": "The setting states the decision."}
+{"type": "decided_by", "from": "slls-proc-0016", "to": "slls-proc-0006", "weight": 0.7, "why": "One configuration for every case is the basis of the pre-print."}
+{"type": "same_mechanism", "from": "slls-adv-0076", "to": "slls-amr-0002", "weight": 0.5, "why": "Only stencils that are not the perfect lattice amplify."}
+{"type": "same_mechanism", "from": "slls-adv-0025", "to": "slls-amr-0002", "weight": 0.4, "why": "One-sided or uneven stencils amplify; the perfect lattice does not."}
+{"type": "same_mechanism", "from": "slls-wall-0021", "to": "slls-amr-0049", "weight": 0.8, "why": "A linear fallback fit loses the Hessian of psi in wall cells."}
+{"type": "same_mechanism", "from": "slls-adv-0019", "to": "slls-wall-0042", "weight": 0.5, "why": "A missing second-order term of the point path leaves a time error."}
+{"type": "same_mechanism", "from": "slls-ext-0040", "to": "slls-ext-0057", "weight": 0.6, "why": "Both start at the edge of the extension band."}
+{"type": "same_mechanism", "from": "slls-ext-0058", "to": "slls-ext-0049", "weight": 1.0, "why": "Both state the old interface point as the cause of the volume drift."}
+{"type": "same_mechanism", "from": "slls-st-0052", "to": "slls-st-0021", "weight": 0.4, "why": "Both make the discrete capillary work consistent by an adjoint pair."}
+{"type": "same_mechanism", "from": "slls-adv-0091", "to": "slls-curv-0002", "weight": 0.4, "why": "A fit across a kink of psi gives wrong derivatives."}
+{"type": "same_mechanism", "from": "slls-ver-0004", "to": "slls-amr-0009", "weight": 0.5, "why": "Each rank used the data of its own boundary or internal faces only."}
+{"type": "confounded_by", "from": "slls-adv-0043", "to": "slls-ver-0012", "weight": 0.5, "why": "Shear and deformation are read at T of a reversed flow."}
+{"type": "confounded_by", "from": "slls-ext-0012", "to": "slls-ver-0012", "weight": 0.5, "why": "The ratio is read at T of a reversed flow."}
+{"type": "confounded_by", "from": "slls-ext-0015", "to": "slls-ver-0012", "weight": 0.5, "why": "The shape is read at T of a reversed flow."}
+{"type": "confounded_by", "from": "slls-amr-0023", "to": "slls-amr-0025", "weight": 0.7, "why": "The cancellation of the uniform error raises the ratio at T."}
+{"type": "confounded_by", "from": "slls-amr-0026", "to": "slls-amr-0025", "weight": 0.5, "why": "The arm was read at T, where the uniform error cancels."}
+{"type": "confounded_by", "from": "slls-amr-0027", "to": "slls-amr-0025", "weight": 0.5, "why": "The rule was judged at T, where the uniform error cancels."}
+{"type": "confounded_by", "from": "slls-amr-0030", "to": "slls-amr-0025", "weight": 0.5, "why": "The bound was judged at T, where the uniform error cancels."}
+{"type": "confounded_by", "from": "slls-amr-0036", "to": "slls-ver-0012", "weight": 0.7, "why": "The corrected step gains at T by the reversal on the uniform mesh."}
+{"type": "confounded_by", "from": "slls-curv-0012", "to": "slls-curv-0062", "weight": 0.5, "why": "The test ran without the velocity extension."}
+{"type": "confounded_by", "from": "slls-curv-0021", "to": "slls-curv-0062", "weight": 0.6, "why": "The test ran without the velocity extension that this Hessian needs."}
+{"type": "confounded_by", "from": "slls-curv-0024", "to": "slls-curv-0001", "weight": 0.5, "why": "No velocity extension: the kink of psi was present."}
+{"type": "confounded_by", "from": "slls-curv-0033", "to": "slls-curv-0001", "weight": 0.5, "why": "No velocity extension: the kink of psi was present."}
+{"type": "confounded_by", "from": "slls-curv-0034", "to": "slls-curv-0001", "weight": 0.6, "why": "The gas-side level set was distorted without an extension."}
+{"type": "confounded_by", "from": "slls-curv-0076", "to": "slls-curv-0001", "weight": 0.4, "why": "No velocity extension: the kink of psi was present."}
+{"type": "confounded_by", "from": "slls-curv-0079", "to": "slls-curv-0001", "weight": 0.5, "why": "No velocity extension: the kink of psi was present."}
+{"type": "confounded_by", "from": "slls-curv-0081", "to": "slls-curv-0001", "weight": 0.5, "why": "No velocity extension: the kink of psi was present."}
+{"type": "confounded_by", "from": "slls-curv-0077", "to": "slls-st-0003", "weight": 0.5, "why": "The large capillary sink hides the effect of the scheme."}
+{"type": "confounded_by", "from": "slls-cpl-0053", "to": "slls-ind-0004", "weight": 0.4, "why": "The face fraction uses a first-order offset for a quadratic psi."}
+{"type": "contradicts", "from": "slls-wall-0018", "to": "slls-amr-0080", "weight": 0.4, "why": "At an inflow wall the limit is 1/2, the decision allows 1."}
+{"type": "contradicts", "from": "slls-ver-0049", "to": "slls-ver-0028", "weight": 0.7, "why": "The oscillating droplet does not meet the criterion of equal or better."}
+{"type": "contradicts", "from": "slls-ver-0042", "to": "slls-ver-0028", "weight": 0.4, "why": "Bubble A also has a larger rise speed error than Basilisk."}
+{"type": "supports", "from": "slls-wall-0016", "to": "slls-wall-0004", "weight": 1.0, "why": "The rotation is second order in time also in the wall cells."}
+{"type": "supports", "from": "slls-ver-0020", "to": "slls-wall-0004", "weight": 1.0, "why": "A quadratic crosses the outflow wall to round-off."}
+{"type": "supports", "from": "slls-wall-0009", "to": "slls-adv-0095", "weight": 1.0, "why": "The boundary points are a part of this class."}
+{"type": "supports", "from": "slls-wall-0010", "to": "slls-adv-0095", "weight": 1.0, "why": "The stencil of the wall cell is a part of this class."}
+{"type": "supports", "from": "slls-wall-0027", "to": "slls-adv-0083", "weight": 1.0, "why": "The same ladder with the wall treatment reaches N = 256."}
+{"type": "supports", "from": "slls-adv-0053", "to": "slls-adv-0052", "weight": 0.7, "why": "The corrected step undoes the damping and gains 113 times at T."}
+{"type": "supports", "from": "slls-cpl-0065", "to": "slls-ver-0074", "weight": 0.4, "why": "A hang at 16 ranks passed on 4, so rank counts matter."}
+{"type": "supports", "from": "slls-ver-0069", "to": "slls-amr-0010", "weight": 0.4, "why": "The decomposition gate of the fit uses this normalisation."}
+{"type": "supports", "from": "slls-ver-0073", "to": "slls-ext-0063", "weight": 0.7, "why": "The confirmation runs hold the limits with this locator."}
+{"type": "supports", "from": "slls-ver-0073", "to": "slls-proc-0006", "weight": 0.7, "why": "One configuration holds the limits in eleven coupled runs."}
+{"type": "supports", "from": "slls-cost-0017", "to": "slls-cost-0010", "weight": 0.4, "why": "The fit and the line search explain much of the extra cost."}
+{"type": "supports", "from": "slls-cost-0032", "to": "slls-amr-0088", "weight": 0.5, "why": "A smaller wall zone gives 1.8 times less wall clock."}
+{"type": "supports", "from": "slls-wall-0012", "to": "slls-wall-0011", "weight": 0.7, "why": "The inflow point needs the boundary datum that this rule prescribes."}
+{"type": "depends_on", "from": "slls-ver-0066", "to": "slls-curv-0068", "weight": 1.0, "why": "The droplets need a curvature class for general cells first."}
+{"type": "depends_on", "from": "slls-ver-0066", "to": "slls-wall-0006", "weight": 0.7, "why": "The wall cells need a general update first."}
+{"type": "depends_on", "from": "slls-cpl-0043", "to": "slls-wall-0018", "weight": 0.4, "why": "Half a cell for each step keeps the wall Courant number at 1/2."}
+{"type": "depends_on", "from": "slls-st-0058", "to": "slls-cpl-0047", "weight": 0.4, "why": "The end-step force needs psi of the new level in each iteration."}
+{"type": "depends_on", "from": "slls-ext-0015", "to": "slls-ver-0062", "weight": 0.5, "why": "The trace ran only after the cases rendered its tokens."}
+{"type": "depends_on", "from": "slls-ext-0021", "to": "slls-ext-0076", "weight": 0.7, "why": "The coupled method uses the model with this time error."}
+{"type": "supersedes", "from": "slls-ver-0020", "to": "slls-ver-0032", "weight": 1.0, "why": "Same runs and same numbers."}
+{"type": "supersedes", "from": "slls-wall-0016", "to": "slls-adv-0085", "weight": 1.0, "why": "Same rotation runs and same numbers."}
+{"type": "supersedes", "from": "slls-ext-0015", "to": "slls-ext-0064", "weight": 1.0, "why": "Same 2D gate and same numbers."}
+{"type": "supersedes", "from": "slls-st-0029", "to": "slls-st-0054", "weight": 1.0, "why": "Same rates with and without the fit."}
+{"type": "supersedes", "from": "slls-amr-0058", "to": "slls-amr-0064", "weight": 1.0, "why": "Same token and same value."}
+{"type": "supersedes", "from": "slls-adv-0095", "to": "slls-amr-0005", "weight": 1.0, "why": "The one method uses the class with the wall treatment."}
+{"type": "supersedes", "from": "slls-cost-0013", "to": "slls-cost-0037", "weight": 1.0, "why": "Same proposal and same predicted gain."}
+{"type": "supersedes", "from": "slls-proc-0018", "to": "slls-proc-0020", "weight": 1.0, "why": "The final decision on the version replaces the waiting state."}

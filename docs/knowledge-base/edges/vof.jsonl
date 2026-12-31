@@ -6,3 +6,6 @@
 {"type": "tested_by", "from": "vof-proc-0001", "to": "vof-ver-0002", "weight": 0.5, "why": "the RDF arm of this branch"}
 {"type": "same_mechanism", "from": "vof-cpl-0001", "to": "slls-cpl-0018", "weight": 0.2, "why": "the stable part of the capillary step depends on the curvature model"}
 {"type": "supports", "from": "vof-ver-0005", "to": "slls-ver-0049", "weight": 0.7, "why": "the RDF curvature damps as fast as the height function"}
+{"type": "remedy_for", "from": "vof-proc-0001", "to": "slls-curv-0050", "weight": 1.0, "why": "The fork branch holds the fix of the RDF curvature at processor boundaries."}
+{"type": "remedy_for", "from": "vof-ver-0004", "to": "vof-cpl-0001", "weight": 0.95, "why": "At 0.232 of the step interFlow stays bounded to 200 ms."}
+{"type": "decided_by", "from": "vof-proc-0001", "to": "slls-curv-0050", "weight": 1.0, "why": "The defect at processor boundaries decided the branch."}

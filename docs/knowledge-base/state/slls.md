@@ -17,73 +17,54 @@ SLLS transports psi along characteristics: the value at the departure point come
 The coupled solver takes the curvature and the force from the same psi. The velocity extension belongs to the coupled method only.
 One configuration runs every case: `METHOD.md` section 0 and `config/candidates/OM1.yaml`.
 
-## The configuration
+## Settings
 
-- `P_RGH_TOLERANCE` = `1e-09` (slls-cpl-0045)
-- `SL_RECONSTRUCTION` = `cubicLatticeWallTensorInteriorStart` (slls-adv-0095)
-- `SL_FOOT_INTEGRATOR` = `taylorCellGradient` (slls-adv-0096)
-- `SL_REFINEMENT_BAND` = `interfaceStencilAndWallsTravel` (slls-amr-0057)
-- `MOMENTUM_DIV_SCHEME` = `upwind` (slls-cpl-0041)
-- `CURVATURE_TRACE` = `tangentialFit` (slls-curv-0070)
-- `VE_TRACE_LOCATOR` = `gradientLineStiffExact` (slls-ext-0077)
-- `SL_MESH_TRANSFER` = `quadraticFitInteriorExtended` (slls-amr-0056)
-- `VELOCITY_EXTENSION` = `movingClosestPointTrace` (slls-ext-0076)
-- `PRESSURE_FACE_COEFFICIENT` = `meanDensity` (slls-cpl-0039)
-- `ADDED_MASS_MOMENTUM` = `true` (slls-cpl-0040)
-- `TIME_STEP_RULE` = `smallestLimit` (slls-cpl-0043)
-- `N_OUTER_CORRECTORS` = `2` (slls-cpl-0044)
-- `CURVATURE_EXTENSION` = `cellFootPointEvaluatedFace` (slls-curv-0071)
-- `GEOMETRY_FIT` = `cubicLatticeHessianConvex` (slls-curv-0072)
-- `VE_TRACE_SAMPLER` = `forceConjugate` (slls-ext-0079)
+- `P_RGH_TOLERANCE` `1e-09` (cpl-0045); `SL_RECONSTRUCTION` `cubicLatticeWallTensorInteriorStart` (adv-0095); `SL_FOOT_INTEGRATOR` `taylorCellGradient` (adv-0096); `SL_REFINEMENT_BAND` `interfaceStencilAndWallsTravel` (amr-0057); `MOMENTUM_DIV_SCHEME` `upwind` (cpl-0041)
+- `CURVATURE_TRACE` `tangentialFit` (curv-0070); `VE_TRACE_LOCATOR` `gradientLineStiffExact` (ext-0077); `PHASE_INDICATOR` `detrixheAslam` (ind-0010); `SL_MESH_TRANSFER` `quadraticFitInteriorExtended` (amr-0056); `VELOCITY_EXTENSION` `movingClosestPointTrace` (ext-0076)
+- `PRESSURE_FACE_COEFFICIENT` `meanDensity` (cpl-0039); `ADDED_MASS_MOMENTUM` `true` (cpl-0040); `TIME_STEP_RULE` `smallestLimit` (cpl-0043); `N_OUTER_CORRECTORS` `2` (cpl-0044); `CURVATURE_EXTENSION` `cellFootPointEvaluatedFace` (curv-0071); `GEOMETRY_FIT` `cubicLatticeHessianConvex` (curv-0072)
+- `VE_TRACE_SAMPLER` `forceConjugate` (ext-0079); `SL_REFINEMENT_BAND_GUARD_LAYERS` `5` (amr-0058)
 
 ## What holds
 
-- No velocity extension has a lower shape error at T than the plain quadratic transport in translation, rotation, shear, or deformation (N = 128). [orders at T 2.8 (shear), 1.4 (deformation)] (slls-adv-0043 95%?)
-- The plain transport generates liquid at a sheet that the mesh does not resolve. [+75 % of V0 at T/2 in the reversed flow, +105 % at T in the turning...] (slls-adv-0044 90%?)
-- The one configuration converges on the reversed 3D shear flow with an order near 2.7 in shape and 3 in volume at T. [shape at T 3.72e-2, 5.47e-3, 7.88e-4, 1.21e-4 at N = 32 to 256; ord...] (slls-adv-0083)
-- The plain transport costs 1.3 times plicRDF for each cell and step without the function objects of the test. [1.7 against 1.35 core-microseconds; 2.5 with the function objects] (slls-cost-0022 95%?)
-- The velocity extension multiplies the run time of the kinematic test by about five to six, because every band cell searches its interface point. [4.7 (N = 32), 6.0 (N = 64); 42 core-microseconds for each band cell...] (slls-cost-0028)
-- movingClosestPointTrace is first order in time where the interface turns: it samples the new velocity at the old point moved along the normal. [ratio 1.96 for half the time step; the plain transport has 4.00] (slls-ext-0017 95%?)
-- The one method holds the water droplet at rest without growth to 0.2 s, about seven orders of magnitude below Basilisk. [L2 at 0.1 s: 4.8e-12, 3.6e-12, 5.3e-12 m/s at N_f = 60, 80, 104; Ba...] (slls-st-0014)
-- The one method passes bubble case A on three meshes. The volume error is 0.1 % and the rise speed error falls with first order. [rise speed at t = 3: -2.77, -1.82, -1.33 %; volume -0.68, -0.50, -0...] (slls-ver-0041)
-- The one method damps the oscillating droplet too fast. The excess over the exact rate falls with about first order in h. [10 %: 8.19, 7.40, 6.85 1/s; 5 %: 7.26, 6.76, 6.48 1/s at N_f = 60,...] (slls-ver-0047)
-- A mesh change in every third step halves the wall clock of the turning-frame run at equal error. [8636 s against 17169 s; still 2.3 times the uniform mesh (3816 s);...] (slls-amr-0050 90%?)
-- In the deformation flow the adapted mesh needs more wall clock than the uniform mesh of equal finest cells, although it has fewer cells. [8636 s against 3816 s with at most 0.68 of the cells, 16 ranks] (slls-cost-0029)
-- 14 more: `kb.py find --method slls`
+- The plain transport generates liquid at a sheet that the mesh does not resolve. (slls-adv-0044 90%?)
+- The one configuration converges on the reversed 3D shear flow with an order near 2.7 in shape and 3 in volume at T. (slls-adv-0083)
+- The one method holds the water droplet at rest without growth to 0.2 s, about seven orders of magnitude below Basilisk. (slls-st-0014)
+- The one method passes bubble case A on three meshes. The volume error is 0.1 % and the rise speed error falls with first order. (slls-ver-0041)
+- The one method damps the oscillating droplet too fast. The excess over the exact rate falls with about first order in h. (slls-ver-0047)
+- A boundary that the flow enters needs a prescribed psi: `PSI_BOUNDARY rigidMotionProfile` for a moving droplet, `characteristicProfile` for a prescribed flow. (slls-wall-0012)
+- Velocity extension, interface-point Hessian and mean-density face coefficient together remove the over-damping; no part does it alone. [3.57 against 26.6 1/s over six peaks at 10 %, N = 80] (slls-st-0028)
+- The adapted mesh gives the results of the uniform mesh for the coupled droplets at rest and in oscillation, with equal orders, and runs faster. (slls-amr-0079)
+- Do not judge the transport by the shape error at T of a reversed flow. Read T/2 against the exact field, or the turning frame. (slls-ver-0012)
 
-## What failed
+## What failed (the overturning tests: `kb.py route`)
 
-- 90%? More resolution alone does not cure the thin-sheet error of the deformation flow in the turning frame. Overturn: Repeat the ladder with a transport that does not generate liquid; an order that rises w... (slls-adv-0047)
-- 85%? A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. Overturn: Run an extension that is smooth across middle surfaces; one liquid body and at most the... (slls-ext-0011)
-- 85%? True closest points on the own zero set in place of gradient-line ends do not reach the gain of the exact interface. Overturn: A point source that does not degrade, for example carried markers corrected onto the ze... (slls-ext-0031)
-- 85%? A narrow band with a quadratic continuation outside diverges in the shear and deformation flows with the present transport. Overturn: A continuation that is exact for a quadratic and bounded. (slls-ext-0067)
-- 85%? A narrow band with a harmonic far field does not keep the exact flows and loses more liquid than it removes. Overturn: A band transport that reads no cell outside the band, with one-sided stencils at the ba... (slls-ext-0069)
-- 80%? The per-cell quadratic fit without ghost cells (`uncachedQuadraticWeightedLeastSquares`) does not keep psi stable where an interface crosses a 2:1 level transition. Overturn: Repeat the refined-box gate with another treatment of the transition stencil; ghost cel... (slls-amr-0001)
-- 80%? The locator interfaceCellQuadric does not keep psi regular on the rising bubble, and refinement does not help. Overturn: The same locator with a band that ends outside the liquid region of the break. (slls-ext-0055)
-- 80%? The unit-cube fit that reads zeroGradient face values as data does not survive the 3D shear flow through the boundary at N = 256. Overturn: None: use the wall treatment with an inflow datum or the kept value. (slls-wall-0025)
-- 60%? A cubic least-squares fit with neighbour gradients from the present quadratic fit does not reduce the transport error of a thin sheet. Overturn: Test a compact form with a stable symbol on the same frozen sheet. (slls-adv-0056)
-- 60%? The complete meanDensity model does not pass the translating droplet without the momentum of the added mass. Overturn: Add the fvOption addedMassMomentum: item 85 passes. (slls-cpl-0009)
-- 60%? The velocity extension with the interface-point Hessian and the interFoam face coefficient does not remove the over-damping. Overturn: Change the face coefficient; without that change, repeat with an unlimited band. (slls-cpl-0021)
+- 90%? More resolution alone does not cure the thin-sheet error of the deformation flow in the turning frame. (slls-adv-0047)
+- 85%? A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. (slls-ext-0011)
+- 85%? A narrow band with a quadratic continuation outside diverges in the shear and deformation flows with the present transport. (slls-ext-0067)
+- 80%? Clips and bounds of the reconstructed value do not repair the transport: they cost accuracy or let the polyhedral failure return. (slls-adv-0031)
+- 60%? A cubic least-squares fit with neighbour gradients from the present quadratic fit does not reduce the transport error of a thin sheet. (slls-adv-0056)
+- 60%? The coarsening rule `detail` (merge only if eight children are one quadratic) does not reduce the coarsening deficit at T of the deformation flow. (slls-amr-0027)
+- 60%? A pressure multigrid that coarsens by the coefficient (algebraicPair) does not lower the wall clock; the density jump does not cause the slow V-cycles. (slls-cost-0006)
+- 60%? Another quadric fit of the same transported psi does not remove the grid-scale curvature error of the per-cell curvature. (slls-curv-0027)
+- 60%? linearUpwind and phaseLinearUpwind without the flux correction do not pass the 2D method gate: the translating droplet gets a larger velocity error. (slls-ver-0051)
 
 ## Open
 
 - No measure is known against the generation of wrong-sign liquid in the plain transport itself. (slls-adv-0072)
-- The size of the first-order time error of the extension in coupled two-phase cases is not measured. [the same term is in the coupled code path (read, not run)] (slls-ext-0021)
-- A source of interface points that does not degrade was not tested: markers carried with the flow and corrected onto the zero set. [estimate: 40 % that it reaches half of the gain of the exact interface] (slls-ext-0039)
-- A band transport with one-sided stencils at the band edge, which reads no cell outside the band, was not tested. [estimate: 35 % that it keeps the exact flows and removes generated...] (slls-ext-0072)
 - The shares of mesh change, transfer and load balancing in the remaining cost of the adapted turning-frame run are not measured. (slls-amr-0053)
+- Whether the one method drops the ddtCorr correction (backward 0) is open: the 3D cases pass, the 2D method gate fails by a small margin. (slls-cpl-0024)
+- Why does the adapted mesh give the translating droplet a larger velocity error than the uniform mesh, and more so on finer meshes? (slls-amr-0047)
 - The curvature of the one method is not verified on polyhedral meshes: the cubicLattice classes need cubic cells. (slls-curv-0068)
 - What is the update of a wall cell with advected boundary values on a general unstructured mesh? The tensor set exists on cubic cells only. (slls-wall-0006)
 
 ## Last decisions
 
 - 2026-12-31 An unresolved sheet may break up as in a Volume-of-Fluid method, but the method must not generate liquid. (slls-adv-0046)
-- 2026-12-31 The pressure tolerance of the method stays 1e-9. A tolerance of 1e-13 is not used for applications. (slls-cpl-0014)
 - 2026-12-31 The velocity extension stays in the code and in the coupled method; the kinematic tests of the pre-print do not use it. (slls-ext-0037)
 - 2026-12-31 The pre-print shows one configuration for every case and only the best results, not the variants that were discarded. (slls-proc-0016)
-- 2026-12-29 The momentum of the one method keeps Gauss upwind and BDF2 with the flux correction. linearUpwind stays an outlook. (slls-cpl-0037)
-- 57 more: `kb.py find --type decision --method slls`
+- 2026-12-28 The droplet at rest passes only if its velocity does not grow from 100 to 200 ms and stays at or below Basilisk. (slls-ver-0005)
+- 58 more: `kb.py find --type decision --method slls`
 
 ## Parts
 
-- [[state/slls-advection|advection]] (110), [[state/slls-phase-indicator|phase-indicator]] (10), [[state/slls-walls|walls]] (52), [[state/slls-amr|amr]] (89), [[state/slls-extension|extension]] (80), [[state/slls-curvature|curvature]] (81), [[state/slls-surface-tension|surface-tension]] (58), [[state/slls-coupling|coupling]] (65), [[state/slls-verification|verification]] (74), [[state/slls-cost|cost]] (39), [[state/slls-process|process]] (20): `kb.py state slls/<part>`
+- [[state/slls-advection|advection]] (110), [[state/slls-phase-indicator|phase-indicator]] (10), [[state/slls-walls|walls]] (52), [[state/slls-amr|amr]] (89), [[state/slls-extension|extension]] (82), [[state/slls-curvature|curvature]] (82), [[state/slls-surface-tension|surface-tension]] (58), [[state/slls-coupling|coupling]] (65), [[state/slls-verification|verification]] (74), [[state/slls-cost|cost]] (39), [[state/slls-process|process]] (20): `kb.py state slls/<part>`

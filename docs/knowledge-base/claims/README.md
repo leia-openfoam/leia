@@ -35,6 +35,7 @@ search cache from them.
 | `number` | the measured value with its unit, short |
 | `confounders`, `overturn` | list of what was not removed; the cheapest test that would overturn the claim. Required for `negative` |
 | `token`, `value` | for a `setting` |
+| `by` | for a decision: `supervisor` when the supervisor took it |
 | `evidence` | list of pointers: `STATUS 11.57 items 3-10`, `METHOD 8.1 row SL_CLIP`, `negative-log`, `note concepts/x`, `commit <hash>`, `session <date>`, `skill <path>`, or a repository path |
 | `note` | the vault note that explains it |
 | `key_claim` | `true` for a claim that belongs on the entry page of the method (few) |
@@ -45,7 +46,8 @@ search cache from them.
 ## An edge
 
 `{"from", "to", "type", "weight", "why", "resolved_by"}`. Types: `supports`, `contradicts`,
-`depends_on`, `confounded_by`, `supersedes`, `tested_by`, `same_mechanism`, `decided_by`. Read it as a
+`depends_on`, `confounded_by`, `supersedes`, `tested_by`, `same_mechanism`, `decided_by`, `remedy_for` (`from` removes or reduces the defect that `to` states; the weight is
+the part that it removes). Read it as a
 sentence: `from` supports `to`. Weight: a measurement on the same configuration 1.0, on a
 neighbouring flow or mesh 0.5 to 0.7, a derivation 0.4, a hypothesis 0.2.
 

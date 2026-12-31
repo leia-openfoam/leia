@@ -79,7 +79,7 @@ class Toy(unittest.TestCase):
         self.assertIn("overturn: a one-sided stencil", out)
         self.assertNotIn("clip", out)
         self.assertNotIn("toy-adv", self.run_cmd(kb.cmd_route, "harmonic", "--method", "other")[1])
-        out = self.run_cmd(kb.cmd_why, "other-adv-0001")[1]
+        out = self.run_cmd(kb.cmd_why, "other-adv-0001", "--depth", "2")[1]
         self.assertIn("<-contradicts- 0.5 toy-adv-0001", out)
         self.assertIn("same_mechanism", out)
         self.assertNotIn("same_mechanism", self.run_cmd(kb.cmd_why, "other-adv-0001", "--depth", "1")[1])
@@ -132,7 +132,8 @@ class Toy(unittest.TestCase):
                    "shape error at T,1.5e-4,V0,shear,N 128,plain,2026-01-02,STATUS 1.2\n")
         out = self.run_cmd(kb.cmd_num, "shape", "shear", "64")[1]
         self.assertIn("N 64: 1.5e-3", out)
-        self.assertNotIn("N 128", out)
+        self.assertNotIn("128", out)
+        self.assertIn("N 64: 1.5e-3, 128: 1.5e-4", self.run_cmd(kb.cmd_num, "shape", "error", "at", "T")[1])
         self.assertEqual(kb.check_graph(False), [])
         self.write("numbers/toy.csv", ",".join(kb.NUM_COLS) + "\nx,abc,V0,shear,N 64,plain,2026-01-02,STATUS 1.2\n")
         self.assertEqual(len(kb.check_graph(False)), 1)

@@ -8,10 +8,10 @@ copy it to <vault>/.quartz/kb.py, or name the vault with --vault <dir> or $KB_VA
 
 CLAIM GRAPH (start here; each answer has a hard limit of lines)
   kb.py state [<method>[/<part>]]     the present state: what holds, what failed, what is open
-  kb.py route <words> [-n 8]          failed routes: scope, number, confidence, overturning test
-  kb.py find <words> [--type T] [--part P] [--status S] [-n 12]    claims of every type
-  kb.py why <id> [--depth 2]          one claim in full, and the claims that carry it
-  kb.py num <words>                   rows of the numbers tables, with their source
+  kb.py route <words> [-n 8] [--full] failed routes: number, confidence, overturning test
+  kb.py find <words> [--type T] [--part P] [--status S] [-n 8]    claims of every type
+  kb.py why <id> [--depth 1]          one claim in full, and the claims connected to it
+  kb.py num <words>                   measured numbers by quantity, case, N, configuration
   kb.py brief <topic> [--budget 3000] a brief for a sub-agent (budget in tokens)
   kb.py review [-n 30] [--counts]     ratings that the supervisor has not reviewed
   kb.py stale                         claims older than the last change of a file that they name
@@ -47,13 +47,13 @@ VAULT = os.environ.get("KB_VAULT") or os.path.dirname(HERE)
 TYPES = ("result", "negative", "decision", "mechanism", "open", "setting", "rule")
 STATUS = ("holds", "retracted", "superseded")
 EDGE_TYPES = ("supports", "contradicts", "depends_on", "confounded_by", "supersedes", "tested_by",
-              "same_mechanism", "decided_by")
+              "same_mechanism", "decided_by", "remedy_for")
 RATED = ("agent", "main-session", "supervisor")
 LOGS = ("negative-log", "decision-log", "retraction-log")
 REQUIRED = ("id", "method", "part", "type", "text", "status", "evidence", "date", "rated_by", "reviewed")
 OPTIONAL = ("confidence", "scope", "number", "confounders", "overturn", "note", "verified", "key_claim",
-            "superseded_by", "token", "value", "code")
-ORDER = ("id", "method", "part", "type", "text", "status", "superseded_by", "confidence", "key_claim",
+            "superseded_by", "token", "value", "code", "by")
+ORDER = ("id", "method", "part", "type", "text", "status", "superseded_by", "confidence", "key_claim", "by",
          "token", "value", "scope", "number", "confounders", "overturn", "evidence", "note", "code",
          "date", "verified", "rated_by", "reviewed")
 MAX_WORDS = 25
@@ -222,7 +222,7 @@ def search_claims(db, words, method=None, types=None, part=None, status=None):
         out.append((-n, s - 1.5 * bool(c.get("key_claim")), cid, c))
     out.sort(key=lambda r: r[:3])
     best = -out[0][0] if out else 0
-    floor = max(1, (best + 1) // 2) if toks else 0
+    floor = max(1, -(-2 * best // 3)) if toks else 0     # at least two thirds of the best match
     return [r[3] for r in out if -r[0] >= floor]
 
 
@@ -238,13 +238,20 @@ def cut(s, n=LINE):
     return s if len(s) <= n else s[:n - 3].rstrip() + "..."
 
 
-def head(c, number=True):
+def head(c, number=True, db=None):
+    """One claim on one line. number: True in full, an int cuts the number to this length."""
     st = "" if c["status"] == "holds" else " " + c["status"].upper()
     if c.get("superseded_by"):
         st += f" by {c['superseded_by']}"
-    n = f" [{c['number']}]" if number and c.get("number") else ""
-    k = " ".join(x for x in (c["type"], conf(c)) if x)
-    return cut(f"{c['id']} ({k}{st}) {c['text']}{n}")
+    elif c["status"] == "retracted" and db:
+        r = db.execute("select src from edge where dst=? and type='contradicts' order by weight desc", (c["id"],)).fetchone()
+        st += f" by {r[0]}" if r else ""
+    n = ""
+    if number and c.get("number"):
+        n = f" [{c['number'] if number is True else cut(c['number'], number)}]"
+    k = " ".join(x for x in (c["type"], conf(c)) if x) + (f" of the {c['by']}, {c['date']}" if c.get("by") else "")
+    v = f"{c['token']} = {c.get('value', '')}: " if c.get("token") else ""
+    return cut(f"{c['id']} ({k}{st}) {v}{c['text']}{n}")
 
 
 def tail(shown, total, hint=""):
@@ -326,33 +333,36 @@ def cmd_state(args):
 
 
 def cmd_route(args):
-    opt, words = options(args, {"--method": str, "-n": int, "--part": str})
-    n = min(opt.get("-n", 8), 9)
+    opt, words = options(args, {"--method": str, "-n": int, "--part": str, "--full": bool})
+    n = min(opt.get("-n", 8), 9 if opt.get("--full") else 18)
     db = cache()
     m = methods_arg(opt.get("--method"))
     hits = search_claims(db, words, m, ("negative",), opt.get("--part"))
     for c in hits[:n]:
-        print(head(c))
-        for d in details(c):
-            print("    " + cut(d, 300))
-        print("    src: " + cut(flat(c["evidence"]), 160))
-    tail(min(n, len(hits)), len(hits), "; more words or -n narrow it")
+        if opt.get("--full"):
+            print(head(c))
+            for d in details(c) + ["src: " + flat(c["evidence"])]:
+                print("    " + cut(d, 300))
+        else:
+            print(head(c, 120))
+            print("    overturn: " + cut(c["overturn"], 170))
+    tail(min(n, len(hits)), len(hits), "; -n shows more, --full adds scope, confounders and source")
     opens = search_claims(db, words, m, ("open",), opt.get("--part"), "holds")
     if opens:
         print("open (no verdict):")
         for c in opens[:3]:
-            print("  " + head(c))
+            print("  " + head(c, 60))
     return 0
 
 
 def cmd_find(args):
     opt, words = options(args, {"--method": str, "-n": int, "--type": str, "--part": str, "--status": str})
-    n = min(opt.get("-n", 12), 60)
-    hits = search_claims(cache(), words, methods_arg(opt.get("--method")),
+    n, db = min(opt.get("-n", 8), 60), cache()
+    hits = search_claims(db, words, methods_arg(opt.get("--method")),
                          set(opt["--type"].split(",")) if opt.get("--type") else None,
                          opt.get("--part"), opt.get("--status"))
     for c in hits[:n]:
-        print(head(c))
+        print(head(c, 120, db) if not c.get("token") else cut(f"{c['id']} {c['token']} = {c.get('value', '')} | {c['text']}", 230))
     tail(min(n, len(hits)), len(hits), "; -n shows more")
     return 0
 
@@ -360,7 +370,7 @@ def cmd_find(args):
 def cmd_why(args):
     opt, words = options(args, {"--method": str, "--depth": int})
     if not words:
-        print("usage: kb.py why <id> [--depth 2]")
+        print("usage: kb.py why <id> [--depth 1]")
         return 2
     db = cache()
     row = db.execute("select js from claim where id=?", (words[0],)).fetchone()
@@ -368,17 +378,18 @@ def cmd_why(args):
         print(f"no claim '{words[0]}'")
         return 1
     c = json.loads(row[0])
-    print(head(c))
+    print(head(c, True, db))
     for d in details(c) + ["evidence: " + flat(c["evidence"])] + (["note: " + c["note"]] if c.get("note") else []):
         print("    " + cut(d))
     print(f"    dated {c['date']}, verified {c.get('verified', c['date'])}, rated by {c['rated_by']}, "
           + ("reviewed" if c["reviewed"] else "not reviewed"))
-    seen, lines, limit = {c["id"]}, [], 30
+    seen, lines, limit = {c["id"]}, [], 8 if opt.get("--depth", 1) < 2 else 24
 
     def walk(cid, depth, w0, ind):
         rows = [(e, dst, "") for dst, e in db.execute("select dst, js from edge where src=?", (cid,))]
         rows += [(e, src, "<-") for src, e in db.execute("select src, js from edge where dst=?", (cid,))]
-        rows = sorted(((json.loads(e), o, d) for e, o, d in rows), key=lambda r: (-r[0]["weight"], r[1]))
+        rows = sorted(((json.loads(e), o, d) for e, o, d in rows),
+                      key=lambda r: (r[0]["type"] != "remedy_for", -r[0]["weight"], r[1]))
         for e, other, d in rows:
             if other in seen:
                 continue
@@ -387,42 +398,55 @@ def cmd_why(args):
             if not r:
                 continue
             arrow = f"<-{e['type']}-" if d else f"-{e['type']}->"
-            why = f" | why: {e['why']}" if e.get("why") else ""
-            why += f" | resolved by {e['resolved_by']}" if e.get("resolved_by") else ""
-            lines.append(cut("  " * ind + f"{arrow} {e['weight']:g} " + head(json.loads(r[0]), ind == 1) + why))
+            why = f" | resolved by {e['resolved_by']}" if e.get("resolved_by") else ""
+            lines.append("  " * ind + cut(f"{arrow} {e['weight']:g} " + head(json.loads(r[0]), 60) + why, 300))
             if depth > 1:
                 walk(other, depth - 1, w0 * e["weight"], ind + 1)
-    walk(c["id"], opt.get("--depth", 2), 1.0, 1)
+    walk(c["id"], opt.get("--depth", 1), 1.0, 1)
     for l in lines[:limit]:
         print(l)
-    print(f"-- {len(lines)} connected claim(s)" + (f", {limit} shown" if len(lines) > limit else ""))
+    print(f"-- {len(lines)} connected claim(s)" + (f", {limit} shown; --depth 2 shows more" if len(lines) > limit else ""))
     return 0
 
 
 def cmd_num(args):
     opt, words = options(args, {"--method": str, "-n": int})
-    n = min(opt.get("-n", 25), 60)
+    n = min(opt.get("-n", 8), 40)
     m = methods_arg(opt.get("--method"))
-    toks = [t.lower() for t in words]
-    rows = []
+    toks = [t for t in (w.lower().strip(",") for w in words) if t not in STOP or len(t) == 1 and t != "a"]
+    groups = {}
     for r in load_numbers():
         if m and r["_method"] not in m:
             continue
-        hay = " ".join(str(r.get(k) or "") for k in NUM_COLS).lower()
-        cells = set(re.findall(r"[^\s,;=()]+", hay))
-        if all((t in cells) if re.fullmatch(r"[\d.e+-]+", t) else (t in hay) for t in toks):
-            rows.append(r)
-    last = None
-    for r in rows[:n]:
-        group = (r["quantity"], r["unit"], r["case"], r["config"], r["source"], r["date"])
-        if group != last:
-            print(cut(f"{r['quantity']} [{r['unit']}] | {r['case']} | {r['config']} | {r['date']} | src: {r['source']}"))
-            last = group
-        print(f"    {r['mesh']}: {r['value']}")
-    print(f"-- {len(rows)} row(s)" + (f", {n} shown; add words" if len(rows) > n else ""))
-    if not rows:
-        q = sorted({r["quantity"] for r in load_numbers() if not m or r["_method"] in m})
-        print(cut("quantities: " + "; ".join(q), 1500))
+        g = tuple(r[k] for k in ("quantity", "unit", "case", "config", "source", "date"))
+        groups.setdefault(g, []).append(r)
+    found = []
+    for g, rows in groups.items():
+        hay = " ".join(g).lower()
+        cells = set(re.findall(r"[^\s,;=()/]+", hay))
+        # one letter or a number must be a word of the row; a number can also be the mesh
+        ok = sum((t in cells) if len(t) == 1 or re.fullmatch(r"[\d.e+-]+", t) else (t in hay) for t in toks)
+        mesh = [r for r in rows if any(t in r["mesh"].lower().split() for t in toks if re.fullmatch(r"[\d.]+", t))]
+        if mesh:
+            ok, rows = ok + 1, mesh
+        if ok or not toks:
+            found.append((ok, g, rows))
+    best = max((f[0] for f in found), default=0)
+    # the closest quantity first: "shape error" before "order of the shape error"
+    found = sorted((f for f in found if f[0] == best), key=lambda f: len(f[1][0]))
+    if toks and best < len(toks):
+        print(f"no row has all {len(toks)} words; the best rows have {best}")
+    found = [] if toks and best * 2 < len(toks) else found
+    seen = None
+    for _, (q, u, case, cfg, src, date), rows in found[:n]:
+        print(cut(f"{q} [{u}] | {case} | {cfg}: " + ", ".join(
+            f"{r['mesh']}: {r['value']}" if i == 0 or not r["mesh"].startswith("N ") else f"{r['mesh'][2:]}: {r['value']}"
+            for i, r in enumerate(rows)) + (f" | src: {src}" if src != seen else "")))
+        seen = src
+    print(f"-- {len(found)} series" + (f", {n} shown; add words or -n" if len(found) > n else ""))
+    if not found:
+        q = sorted({g[0] for g in groups})
+        print(cut("quantities: " + "; ".join(q), 700))
     return 0
 
 
@@ -544,7 +568,7 @@ def order(c):
 
 
 def section_lines(title, claims, k, fmt, hint):
-    """A section with at most k claims (title and pointer included in k + 2 lines)."""
+    """A section with at most k claims, and the query that prints the rest."""
     if not claims:
         return []
     out = ["", f"## {title}", ""] + ["- " + fmt(c) for c in claims[:k]]
@@ -553,23 +577,31 @@ def section_lines(title, claims, k, fmt, hint):
     return out
 
 
+def settings_lines(claims):
+    """The settings as running text: about five on a line."""
+    if not claims:
+        return []
+    out, line = ["", "## Settings", ""], ""
+    for c in claims:
+        x = f"`{c['token']}` `{c.get('value', '')}` ({c['id'].split('-', 1)[1]})"
+        if line and len(line) + len(x) > 300:
+            out.append("- " + line)
+            line = ""
+        line += ("; " if line else "") + x
+    return out + ["- " + line]
+
+
 def st_line(c):
-    return cut(f"{c['text']} " + (f"[{cut(c['number'], 70)}] " if c.get("number") else "")
-               + f"({' '.join(x for x in (c['id'], conf(c)) if x)})", 270)
-
-
-def st_set(c):
-    v = f"`{c['token']}` = `{c.get('value', '')}`" if c.get("token") else c["text"]
-    return cut(f"{v} ({c['id']})", 200)
+    n = f" [{c['number']}]" if c.get("number") and len(c["number"]) <= 60 else ""
+    return cut(f"{c['text']}{n} ({' '.join(x for x in (c['id'], conf(c)) if x)})", 230)
 
 
 def st_dec(c):
-    return cut(f"{c['date']} {c['text']} ({c['id']})", 230)
+    return cut(f"{c['date']} {c['text']} ({c['id']})", 210)
 
 
 def st_neg(c):
-    return cut(f"{conf(c)} {c['text']}" + (f" Overturn: {cut(c['overturn'], 90)}" if c.get("overturn") else "")
-               + f" ({c['id']})", 300)
+    return cut(f"{conf(c)} {c['text']} ({c['id']})", 210)
 
 
 def frontmatter(title, desc, date):
@@ -606,24 +638,24 @@ def render(claims, edges):
                 continue
             g, h = groups_of(cs), f"--method {m} --part {p}"
             t = frontmatter(f"State: {x['title']}, {ptitle}", f"Generated state of {m}/{p}", date)
-            t += section_lines("Settings", g["setting"], 8, st_set, f"kb.py find --type setting {h}")
-            t += section_lines("What holds", g["holds"], 9, st_line, f"kb.py find --type result,mechanism,rule {h}")
-            t += section_lines("Below 80 %", g["weak"], 4, st_line, f"kb.py find --type mechanism {h}")
-            t += section_lines("What failed", g["negative"], 9, st_neg, f"kb.py route {h}")
-            t += section_lines("Retracted", g["gone"], 3, st_line, f"kb.py find --status retracted {h}")
-            t += section_lines("Open", g["open"], 5, st_line, f"kb.py find --type open {h}")
-            t += section_lines("Last decisions", g["decision"], 4, st_dec, f"kb.py find --type decision {h}")
+            t += settings_lines(g["setting"])
+            t += section_lines("What holds", g["holds"], 7, st_line, f"kb.py find --type result,mechanism,rule {h}")
+            t += section_lines("Below 80 %", g["weak"], 2, st_line, f"kb.py find --type mechanism {h}")
+            t += section_lines("What failed (the overturning tests: `kb.py route`)", g["negative"], 8, st_neg, f"kb.py route {h}")
+            t += section_lines("Retracted", g["gone"], 2, st_line, f"kb.py find --status retracted {h}")
+            t += section_lines("Open", g["open"], 4, st_line, f"kb.py find --type open {h}")
+            t += section_lines("Last decisions", g["decision"], 3, st_dec, f"kb.py find --type decision {h}")
             # the limit of 60 lines counts the text lines; blank lines carry nothing
             pages[f"state/{m}-{p}.md"] = "\n".join(t) + "\n"
         g = groups_of(mine)
         t = frontmatter(f"State: {x['title']}", f"Generated entry page of the method {m}", date)
         t += ["", *x.get("about", [])]
         key = lambda cs: [c for c in cs if c.get("key_claim")]
-        t += section_lines("The configuration", key(g["setting"]), 16, st_set, f"kb.py find --type setting --method {m}")
-        t += section_lines("What holds", key(g["holds"]), 11, st_line, f"kb.py find --method {m}")
-        t += section_lines("What failed", key(g["negative"]), 11, st_neg, f"kb.py route <words> --method {m}")
-        t += section_lines("Open", key(g["open"]), 7, st_line, f"kb.py find --type open --method {m}")
-        t += section_lines("Last decisions", g["decision"], 5, st_dec, f"kb.py find --type decision --method {m}")
+        t += settings_lines(key(g["setting"]))
+        t += section_lines("What holds", key(g["holds"]), 9, st_line, f"kb.py find --method {m}")
+        t += section_lines("What failed (the overturning tests: `kb.py route`)", key(g["negative"]), 9, st_neg, f"kb.py route <words> --method {m}")
+        t += section_lines("Open", key(g["open"]), 6, st_line, f"kb.py find --type open --method {m}")
+        t += section_lines("Last decisions", g["decision"], 4, st_dec, f"kb.py find --type decision --method {m}")
         t += ["", "## Parts", "", "- " + ", ".join(
             f"[[state/{m}-{p}|{p}]] ({sum(c['part'] == p for c in mine)})" for p in x["parts"]
             if any(c["part"] == p for c in mine)) + f": `kb.py state {m}/<part>`"]
@@ -885,7 +917,7 @@ def check_graph(pages=True):
         want = render(claims, edges)
         have = {os.path.relpath(p, VAULT).replace(os.sep, "/") for p in glob.glob(vpath("state", "*.md"))}
         for rel, text in want.items():
-            n = sum(1 for l in text.split("\n---\n", 1)[1].splitlines() if l.strip())
+            n = sum(1 for x in text.split("\n---\n", 1)[1].splitlines() if x.strip())
             limit = 60 if rel.count("-") and rel[6:-3] not in list(reg["methods"]) + list(reg.get("groups", {})) else 80
             if n > limit:
                 errors.append(f"{rel}: {n} lines, the limit is {limit}")

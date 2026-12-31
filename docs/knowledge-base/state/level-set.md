@@ -18,14 +18,14 @@ What each line is for, what is settled, what failed, what is open, and how the l
 ## Semi-Lagrangian level set (SLLS) (`kb.py state slls`)
 
 - For: the production method: quadratic semi-Lagrangian transport without redistancing, on cubic cells with dynamic AMR
-- Holds: No velocity extension has a lower shape error at T than the plain quadratic transport in translation, rotation, shear, or deformation (N = 128). [orders at T 2.8 (shear), 1.4 (deformation)] (slls-adv-0043 95%?)
-- Holds: The plain transport generates liquid at a sheet that the mesh does not resolve. [+75 % of V0 at T/2 in the reversed flow, +105 % at T in the turning...] (slls-adv-0044 90%?)
-- Holds: The one configuration converges on the reversed 3D shear flow with an order near 2.7 in shape and 3 in volume at T. [shape at T 3.72e-2, 5.47e-3, 7.88e-4, 1.21e-4 at N = 32 to 256; ord...] (slls-adv-0083)
-- Failed: 90%? More resolution alone does not cure the thin-sheet error of the deformation flow in the turning frame. Overturn: Repeat the ladder with a transport that does not generate liquid; an order that rises w... (slls-adv-0047)
-- Failed: 85%? A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. Overturn: Run an extension that is smooth across middle surfaces; one liquid body and at most the... (slls-ext-0011)
-- Failed: 85%? True closest points on the own zero set in place of gradient-line ends do not reach the gain of the exact interface. Overturn: A point source that does not degrade, for example carried markers corrected onto the ze... (slls-ext-0031)
+- Holds: The plain transport generates liquid at a sheet that the mesh does not resolve. (slls-adv-0044 90%?)
+- Holds: The one configuration converges on the reversed 3D shear flow with an order near 2.7 in shape and 3 in volume at T. (slls-adv-0083)
+- Holds: The one method holds the water droplet at rest without growth to 0.2 s, about seven orders of magnitude below Basilisk. (slls-st-0014)
+- Failed: 90%? More resolution alone does not cure the thin-sheet error of the deformation flow in the turning frame. (slls-adv-0047)
+- Failed: 85%? A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. (slls-ext-0011)
+- Failed: 85%? A narrow band with a quadratic continuation outside diverges in the shear and deformation flows with the present transport. (slls-ext-0067)
 - Open: No measure is known against the generation of wrong-sign liquid in the plain transport itself. (slls-adv-0072)
-- Open: The size of the first-order time error of the extension in coupled two-phase cases is not measured. [the same term is in the coupled code path (read, not run)] (slls-ext-0021)
+- Open: The shares of mesh change, transfer and load balancing in the remaining cost of the adapted turning-frame run are not measured. (slls-amr-0053)
 
 ## Eulerian level set (`eulerian-ls`)
 
