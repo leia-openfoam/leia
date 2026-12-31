@@ -7616,7 +7616,10 @@ base: `concepts/pde-level-set-verification`.
    carries at least one confound (the reversed flow read at T, which favours a linear transport with
    a prescribed velocity; the extension and the SL trace changed together; the seam defects fixed on
    2026-08-26; the closed box voided on 2026-09-02); read at T/2 the extensions win in every data set
-   found (bench N = 512: band gradient error 0.87 against 1.67 for `none`). "closestPoint 2185x
+   found (bench N = 512: band gradient error 0.87 against 1.67 for `none`). [CORRECTED 2026-12-31:
+   this holds for the band gradient with T = 2 only. With T = 8 the gradient errors at T/2 are equal,
+   8.57 against 8.50, and the volume error at T/2 is about 3 times larger with the extension in both
+   runs.] "closestPoint 2185x
    worse" is the reversal artefact. (b) The code: every model except `none` and `haloLimited`
    transports psi with `interpolate(Uext) & Sf` on every face (`interfaceExtension.C` 435-468,
    `projectionBlend.C` 172), so the exact prescribed flux is replaced in the far field too, and every

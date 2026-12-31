@@ -42,3 +42,5 @@ New from round 07 (2026-12-31), open:
    (8.57 against 8.50), and at T/2 the volume error is about 3 times larger with closestPoint in both runs. Claim `eulerian-ls-ext-0013`.
 18. **More DAVOF results that stand on `origin/davof-*` only** (extends item 12): the jet in cross flow (commits 2cf0ed70, 5770d664), the 3D dam break against plicRDF (ebc5601d: 0.745 of the execution time), the rules for interface cells
    (e1d11045, bb14d0c5). Neither `STATUS.md` nor the logs of this branch hold them, so `kb.py find` does not either; the claims now name the commits. Claims `davof-cpl-0001`, `davof-rec-0012`, `davof-adv-0031`.
+
+Done by the main session on 2026-12-31, second pass: items 14, 15 and 17. The note and the config header of item 14 record what was thought then and stay. Item 16 needs a new run or a remark in the article. Items 12 and 18 (DAVOF branches) are open.
