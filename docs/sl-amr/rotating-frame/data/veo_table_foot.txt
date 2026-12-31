@@ -1,0 +1,61 @@
+# tree leia-kz12g (commit 77245db3, footPointNewton before the distance guard)
+== veoFootNewton
+  N  32 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.4852 volume +0.2802 | t = 3: shape 0.10416 volume -0.05396 | 55 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without, 1968 filled, 0 left; band 22490 cells, 0 without; 64782 faces mean du 0.0466 (physical 0.0429); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 14955 filled, 0 left; band 10804 cells, 0 without; 30887 faces mean du 0.0781 (physical 0.122); 0 mixed faces mean du 0 (physical 0)
+  N  64 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.3709 volume +0.2816 | t = 3: shape 0.06651 volume +0.01302 | 986 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without, 32388 filled, 0 left; band 75349 cells, 0 without; 219126 faces mean du 0.0167 (physical 0.0169); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without, 133279 filled, 0 left; band 29624 cells, 0 without; 85725 faces mean du 0.0565 (physical 0.0681); 0 mixed faces mean du 0 (physical 0)
+== veoNp4Control
+  N  32 report gradientLineStiffExact                                                    T/2: shape 0.5031 volume +0.3270 | t = 3: shape 0.17116 volume -0.06111 | 47 s | 3Ddeformation_00000
+        mid: 26687 with a point, 6081 without; band 22689 cells, 2880 without; 65366 faces mean du 0.0568 (physical 0.0427); 4602 mixed faces mean du 0.237 (physical 0.0413)
+        end: 14006 with a point, 18762 without; band 12033 cells, 3229 without; 34435 faces mean du 0.188 (physical 0.121); 3561 mixed faces mean du 0.934 (physical 0.114)
+== veoNp4FootNewton
+  N  32 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.4861 volume +0.2729 | t = 3: shape 0.09930 volume -0.05554 | 80 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without, 2006 filled, 0 left; band 22478 cells, 0 without; 64747 faces mean du 0.0475 (physical 0.0429); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 15250 filled, 0 left; band 10826 cells, 0 without; 30951 faces mean du 0.078 (physical 0.122); 0 mixed faces mean du 0 (physical 0)
+== veoRigidFootNewton
+  N  32 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.0031 volume +0.0024 | t = 3: shape 0.01123 volume +0.00879 | 68 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without, 0 filled, 0 left; band 10663 cells, 0 without; 30476 faces mean du 0.0212 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 0 filled, 0 left; band 10736 cells, 0 without; 30690 faces mean du 0.0212 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+  N  64 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.0005 volume +0.0003 | t = 3: shape 0.00345 volume +0.00280 | 1263 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without, 0 filled, 0 left; band 27983 cells, 0 without; 80968 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without, 0 filled, 0 left; band 28083 cells, 0 without; 81263 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+== veoTransControl
+  N  32 C0 none                                                                          T/2: shape 0.0003 volume -0.0000 | t = 3: shape 0.00025 volume +0.00000 | 2 s | 3Ddeformation_00000
+  N  32 present gradientLineStiffExact                                                   T/2: shape 0.0003 volume -0.0000 | t = 3: shape 0.00025 volume +0.00000 | 10 s | 3Ddeformation_00001
+        mid: 32768 with a point, 0 without
+        end: 32768 with a point, 0 without
+  N  64 C0 none                                                                          T/2: shape 0.0001 volume +0.0000 | t = 3: shape 0.00007 volume +0.00000 | 21 s | 3Ddeformation_00002
+  N  64 present gradientLineStiffExact                                                   T/2: shape 0.0001 volume +0.0000 | t = 3: shape 0.00007 volume +0.00000 | 134 s | 3Ddeformation_00003
+        mid: 262144 with a point, 0 without
+        end: 262144 with a point, 0 without
+== veoTransFootNewton
+  N  32 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.0003 volume -0.0000 | t = 3: shape 0.00025 volume +0.00000 | 12 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without, 0 filled, 0 left; band 11316 cells, 0 without; 32346 faces mean du 1.23e-17 (physical 0); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 0 filled, 0 left; band 10734 cells, 0 without; 30684 faces mean du 1.32e-17 (physical 0); 0 mixed faces mean du 0 (physical 0)
+  N  64 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.0001 volume +0.0000 | t = 3: shape 0.00007 volume +0.00000 | 148 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without, 0 filled, 0 left; band 27999 cells, 0 without; 81015 faces mean du 4.22e-18 (physical 0); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without, 0 filled, 0 left; band 28142 cells, 0 without; 81435 faces mean du 1.41e-17 (physical 0); 0 mixed faces mean du 0 (physical 0)
+# tree leia-kz12h (commit 16cb152a, with the distance guard)
+== veoRigidFootNewton
+  N  32 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.0031 volume +0.0024 | t = 3: shape 0.01118 volume +0.00874 | 63 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without, 0 filled, 0 left; band 10663 cells, 0 without; 30476 faces mean du 0.0212 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 0 filled, 0 left; band 10736 cells, 0 without; 30690 faces mean du 0.0212 (physical 0.0436); 0 mixed faces mean du 0 (physical 0)
+  N  64 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.0005 volume +0.0003 | t = 3: shape 0.00344 volume +0.00280 | 1161 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without, 0 filled, 0 left; band 27983 cells, 0 without; 80968 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without, 0 filled, 0 left; band 28083 cells, 0 without; 81263 faces mean du 0.0153 (physical 0.0218); 0 mixed faces mean du 0 (physical 0)
+== veoTransFootNewton
+  N  32 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.0003 volume -0.0000 | t = 3: shape 0.00025 volume +0.00000 | 10 s | 3Ddeformation_00000
+        mid: 32768 with a point, 0 without, 0 filled, 0 left; band 11316 cells, 0 without; 32346 faces mean du 1.23e-17 (physical 0); 0 mixed faces mean du 0 (physical 0)
+        end: 32768 with a point, 0 without, 0 filled, 0 left; band 10734 cells, 0 without; 30684 faces mean du 1.32e-17 (physical 0); 0 mixed faces mean du 0 (physical 0)
+  N  64 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.0001 volume +0.0000 | t = 3: shape 0.00007 volume +0.00000 | 139 s | 3Ddeformation_00001
+        mid: 262144 with a point, 0 without, 0 filled, 0 left; band 27999 cells, 0 without; 81015 faces mean du 4.22e-18 (physical 0); 0 mixed faces mean du 0 (physical 0)
+        end: 262144 with a point, 0 without, 0 filled, 0 left; band 28142 cells, 0 without; 81435 faces mean du 1.41e-17 (physical 0); 0 mixed faces mean du 0 (physical 0)
+== veoWideFootNewton
+  N  32 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 1.6330 volume +1.3760 | t = 3: shape 5.99586 volume +4.89759 | 256 s | 3Ddeformation_00000
+        mid: 73728 with a point, 0 without, 29753 filled, 0 left; band 53617 cells, 0 without; 155420 faces mean du 0.0801 (physical 0.0452); 0 mixed faces mean du 0 (physical 0)
+        end: 73728 with a point, 0 without, 27016 filled, 0 left; band 70002 cells, 0 without; 204647 faces mean du 0.147 (physical 0.107); 0 mixed faces mean du 0 (physical 0)
+  N  64 report footPointNewton(interfaceBandFilled(gradientLineStiffExact))              T/2: shape 0.9980 volume +0.7166 | t = 3: shape 3.79938 volume +2.94205 | 3739 s | 3Ddeformation_00001
+        mid: 589824 with a point, 0 without, 345318 filled, 0 left; band 220606 cells, 0 without; 637987 faces mean du 0.0421 (physical 0.0223); 0 mixed faces mean du 0 (physical 0)
+        end: 589824 with a point, 0 without, 339512 filled, 0 left; band 448647 cells, 0 without; 1322291 faces mean du 0.0884 (physical 0.0563); 0 mixed faces mean du 0 (physical 0)

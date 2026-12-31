@@ -45,7 +45,7 @@
 == fpShearC0N128
   N 128 C0 t = 1.512: shape 3.733e-02 volume +1.690e-02 | t = 3: shape 7.876e-04 volume -1.581e-04 | 1362 steps, 1314 s, 8 ranks, 2097152 cells, 3.7 core-us per cell and step | 3Dshear_00000
 == fpShearC1N128R16
-  N 128 C1 t = 0: shape 0.000e+00 volume +0.000e+00 | t = 1.512: shape 1.193e-01 volume +8.218e-02 | 707 steps, 3049 s, 16 ranks, 2097152 cells, 32.9 core-us per cell and step | 3Dshear_00000
+  N 128 C1 t = 1.512: shape 1.172e-01 volume +8.071e-02 | t = 3: shape 2.336e-02 volume +5.103e-03 | 1362 steps, 4863 s, 16 ranks, 2097152 cells, 27.2 core-us per cell and step | 3Dshear_00000
 == fpShearControl
   N  32 C0 t = 1.496: shape 5.558e-01 volume +4.057e-01 | t = 3: shape 3.722e-02 volume -1.103e-02 | 374 steps, 9 s, 8 ranks, 32768 cells, 5.9 core-us per cell and step | 3Dshear_00000
   N  32 C1 t = 1.496: shape 4.713e-01 volume +3.572e-01 | t = 3: shape 1.162e-01 volume +2.035e-02 | 374 steps, 28 s, 8 ranks, 32768 cells, 18.3 core-us per cell and step | 3Dshear_00001

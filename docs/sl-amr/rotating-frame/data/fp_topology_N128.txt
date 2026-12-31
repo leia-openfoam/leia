@@ -8,3 +8,5 @@ fpDeformationControlN128R16 N 128 movingClosestPointTrace gradientLineStiffExact
 fpDeformationControlN128R16 N 128 movingClosestPointTrace gradientLineStiffExact | TOPOLOGY exact N 128 t 3: liquid components 1, gas components 1, largest liquid component 29638 of 29638 cells, Euler characteristic 1
 fpDeformationFootN128 N 128 movingClosestPointTrace footPointNewton | TOPOLOGY computed N 128 t 3: liquid components 23, gas components 7, largest liquid component 30511 of 30554 cells, Euler characteristic 2
 fpDeformationFootN128 N 128 movingClosestPointTrace footPointNewton | TOPOLOGY exact N 128 t 3: liquid components 1, gas components 1, largest liquid component 29638 of 29638 cells, Euler characteristic 1
+fpShearC1N128R16 N 128 movingClosestPointTrace gradientLineStiffExact | TOPOLOGY computed N 128 t 3: liquid components 44, gas components 1, largest liquid component 29832 of 29909 cells, Euler characteristic 37
+fpShearC1N128R16 N 128 movingClosestPointTrace gradientLineStiffExact | TOPOLOGY exact N 128 t 3: liquid components 1, gas components 1, largest liquid component 29708 of 29708 cells, Euler characteristic 1
