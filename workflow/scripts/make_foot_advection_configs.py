@@ -12,12 +12,13 @@ def quoted(v):
     return "[" + ", ".join("'%s'" % x for x in v) + "]"
 
 
-def write(name, base, what, ve, locator, inner, inner2, band, cells, np):
+def write(name, base, what, ve, locator, inner, inner2, band, cells, np, keep=None):
     s = open("config/slAmr/%s.yaml" % base).read()
     b = s[s.index("study_name:"):]
     b = re.sub(r"study_name: .*", "study_name: " + name, b)
     b = re.sub(r"\nnp: .*", "\nnp: %d" % np, b)
     b = re.sub(r"N_CELLS: .*", "N_CELLS: " + quoted(cells), b)
+    if keep: b = re.sub(r"keep_fields: .*", "keep_fields: " + keep, b)
     tokens = [("VELOCITY_EXTENSION", ve), ("VE_TRACE_LOCATOR", [locator]), ("VE_TRACE_INNER", [inner]),
               ("VE_TRACE_INNER2", [inner2]), ("VE_TRACE_BAND_LAYERS", [band]), ("VE_TRACE_OUTSIDE", ["inner"]),
               ("VE_TRACE_LAYERS", ["1000"]), ("VE_TRACE_LOST", ["follow"]), ("VE_TRACE_GROUP", ["machine"]),
@@ -53,3 +54,11 @@ write("fpDeformationWarmNp4", "qvDeformation", "Deformation: the warm start on 4
       "footPointNewtonWarm", "interfaceBandFilled", STIFF, "1000", ("32",), 4)
 write("fpGateDeformationFoot", "qvDeformation", "Deformation: F at N = 32, the gate of the division of the class.",
       ["movingClosestPointTrace"], "footPointNewton", "interfaceBandFilled", STIFF, "1000", ("32",), 8)
+# the fields at T/2 kept (suffix K), for the liquid and gas components and the Euler characteristic of
+# workflow/scripts/liquid_components.py at T/2 and at T (STATUS.md 11.52 item 19): shear and deformation, every arm
+for tag, base in (("Shear", "qvShear"), ("Deformation", "qvDeformation")):
+    write("fp%sControlK" % tag, base, tag + ": C0 and C1, fields kept.", ["none", "movingClosestPointTrace"], STIFF, "none",
+          "none", "6", ("32", "64"), 8, keep="all")
+    for arm, locator in (("Foot", "footPointNewton"), ("Warm", "footPointNewtonWarm")):
+        write("fp%s%sK" % (tag, arm), base, tag + ": %s, fields kept." % locator, ["movingClosestPointTrace"], locator,
+              "interfaceBandFilled", STIFF, "1000", ("32", "64"), 8, keep="all")
