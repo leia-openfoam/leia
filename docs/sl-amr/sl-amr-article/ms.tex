@@ -1,5 +1,5 @@
 % A semi-Lagrangian unstructured finite-volume level-set method with a quadratic least-squares fit and
-% dynamic adaptive mesh refinement on cubic meshes (pre-print, version 19, draft; version 1: tag sl-amr-preprint-v1).
+% dynamic adaptive mesh refinement on cubic meshes (pre-print, version 20, draft; version 1: tag sl-amr-preprint-v1).
 % ONE file: the sections, the TikZ sketches, the macros and the tables are in it; the figures are
 % files in this folder. Build: latexmk -pdf ms.tex. Tables: python3 sync_tables.py (they are
 % generated into data/tables/ by workflow/scripts/make_sl_amr_v3_tables.py). arXiv: make_arxiv_package.sh.
@@ -1316,9 +1316,7 @@ We use $n_t = 1$. The largest displacement of a time step over the cells of the 
 one cell, and in every step as long as the number of cells still changes. The mesh thus changes rarely if the interface moves by a small fraction of a cell per time step, and the Courant number does not enter the width of the band. If the interface moves by a third of a cell per time step, the number of cells changes in almost every step, and the band is then computed in every step.
 For the translating droplet of \cref{sec:droplets} at $N_f = 104$, the mesh changes $82$ times instead of $1290$ times, the run needs $32\,\%$ less time, and the mean velocity error is the same within $0.6\,\%$.
 All runs use $n_g = 5$, one value for every case, which is more than this one layer,
-because the transport carries a disturbance from the edge of the band inward. With
-$n_g = 3$, a droplet translating on an adapted mesh had $1.6$ times the shape error of the uniform
-mesh, and with $n_g = 5$ the same error, measured with an earlier configuration \citep{slamr_tr}.
+because the transport carries a disturbance from the edge of the band inward \citep{slamr_tr}.
 We have no derivation of this value, and \cref{eq:band} gives $n_b = 10$ layers.
 
 At a wall, a level edge in the stencil of a wall cell would combine the two difficulties of
@@ -1583,7 +1581,7 @@ The normal velocity $\v\cdot\nSigma$ has two roles in \cref{eq:energy}: the forc
 method, these are two different numbers. The force acts on the face fluxes $F_f := \v_f\cdot\Sf$, whereas the
 extended velocity is interpolated to the interface from cell velocities, which are reconstructed from these fluxes. The two
 normal speeds differ slightly in size and in phase. A capillary wave then no longer returns the energy that it has received
-over one period, and it can grow from the round-off error (\cref{sec:rest-long}).
+over one period, and it can grow from the round-off error (\cref{sec:droplets}).
 
 \begin{figure}[tb]
   \centering
@@ -1709,8 +1707,7 @@ velocity along $\mathbf{G}_q$ at the foot point $\x_{\Interface,q}$ of a cell $\
 \paragraph{Step 2: one operator along the interface}
 The velocities $\hat{\v}_q$ are known at the foot points of these cells only, whereas \cref{eq:extended-velocity} needs the velocity at the point
 $\x_\mathrm{ext}(\xc)$ of every cell in the band. An operator $\mathcal{T}$ has to extend the values along the interface. If only
-the velocity passes through $\mathcal{T}$, the interface moves with $\mathcal{T}u$, but the force still does its work on $u$. The balance of \cref{eq:energy} is lost again, and the
-growth of a disturbance is more than ten times faster than without $\mathcal{T}$ (\cref{tab:growth}). The curvature must therefore pass through
+the velocity passes through $\mathcal{T}$, the interface moves with $\mathcal{T}u$, but the force still does its work on $u$. The balance of \cref{eq:energy} is lost again. The curvature must therefore pass through
 $\mathcal{T}$ as well.
 
 A small disturbance of the sphere shows the reason. Let $u$ hold the speeds $u_c$ of the cells with $\|\mathbf{G}_c\| > 0$, let $\mathcal{T}$ map values at the
@@ -1730,7 +1727,7 @@ It is not positive if the symmetric part of $\mathbf{A}\mathbf{K}$ is negative s
 continuous operator, and we have not proven it for $\mathbf{K}$. The approximation in \cref{eq:two-forms} is an equality if
 $\mathbf{A}\mathcal{T}$ is symmetric, i.e., if $\mathcal{T}$ is self-adjoint in the weighted inner product. This symmetry holds only approximately for the fit below, and we have not proven a bound of the difference. The
 argument of this section is therefore a motivation. We test the
-common fit with a linear analysis of the coupled discrete operators and with the coupled runs in \cref{sec:rest-long}. The adjoint
+common fit with a linear analysis of the coupled discrete operators and with the coupled runs in \cref{sec:droplets}. The adjoint
 $\mathbf{A}^{-1}\mathcal{T}^{\sf T}\mathbf{A}$ of $\mathcal{T}$ in the weighted inner product, applied to the curvature in the force, would make the two forms equal. However, it
 reproduces a constant curvature only if $\mathcal{T}^{\sf T}\mathbf{A}\mathbf{1} = \mathbf{A}\mathbf{1}$, which does not follow from $\mathcal{T}\mathbf{1} = \mathbf{1}$. Without this property, the
 sphere loses its balance.
@@ -1747,7 +1744,7 @@ $\|\mathbf{G}_q\|(1 - \varrho_q^2)^2$, where $\varrho_q < 1$ is the distance div
 \end{equation}
 where $(\mathcal{T}\kappa)_i$ is the value at the foot point of $\Cell{i}$. At $\tnn$, the extension points move with the interface as in \cref{sec:interface-velocity}.
 The fit reproduces a constant, so that a uniform velocity and the balance of a sphere at rest remain exact. It also reproduces every field that is quadratic in the
-tangential coordinates. The reach of $3h$ is the smallest whole number of cells for which the linear analysis of \cref{sec:rest-long} finds a small growth rate, namely $\SI{13}{1/s}$ against $\SI{111}{1/s}$ for the reach of $2h$, and it is the same in all runs. The fit does not resolve waves along the interface that are shorter than about four cells, so that these waves are missing in the force. The points of a second interface closer than $3h$ enter the fit as well, so that it is not suited to films that are thinner than this reach. \Cref{alg:common-fit} summarizes the coupling in one outer iteration.
+tangential coordinates. The reach of $3h$ is the smallest whole number of cells for which the linear analysis of \cref{sec:droplets} finds a small growth rate, namely $\SI{13}{1/s}$, and it is the same in all runs. The fit does not resolve waves along the interface that are shorter than about four cells, so that these waves are missing in the force. The points of a second interface closer than $3h$ enter the fit as well, so that it is not suited to films that are thinner than this reach. \Cref{alg:common-fit} summarizes the coupling in one outer iteration.
 
 \begin{algorithm}[htb]
   \caption{Common fit in one outer iteration of a time step.}
@@ -1782,7 +1779,7 @@ $\omega_{2h} = (\pi^3\sigma/((\rho^- + \rho^+)h^3))^{1/2}$. At the limit, $\omeg
 this wave. \citet{denner2015} have shown that the limit does not come from the explicit treatment of the surface tension, but holds for an implicit
 treatment as well, and they have derived a limit that includes the motion of the waves with the flow. We have not derived a sharp limit for the semi-Lagrangian transport
 coupled with \cref{eq:one-fit}. The
-pressure is solved to the normalized residual of $10^{-9}$ of \OF{} in the final corrector (\cref{sec:rest-long} varies this tolerance). Every outer iteration starts
+pressure is solved to the normalized residual of $10^{-9}$ of \OF{} in the final corrector (\cref{sec:droplets} varies this tolerance for the droplet at rest). Every outer iteration starts
 from $\ls^n$ in the cells and at the boundary points.
 
 % Section "Verification". Every table body is data/tables/<name>.tex, generated by
@@ -1798,7 +1795,6 @@ the volume fraction of a static sphere and a static ellipsoid, a translation, a 
 velocity (\cref{fig:cases}), the same transport on adapted meshes, and the coupled method for a droplet at rest, a translating droplet, an oscillating droplet and a rising bubble.
 The reference is an exact solution, except for the oscillating droplet, for which it is the exact solution of the linearized problem, and for the rising bubble, for which it is a benchmark solution. Every test starts from a quadratic level-set function and uses no reinitialization, slope limiter or clipping to the range of the stencil values (the wide safety
 cap of \cref{sec:properties} stays active). The coupled tests use the configuration of \cref{tab:method}, and only the problem data change between them.
-A comparison arm names the settings of \cref{tab:method} that it changes.
 \Cref{tab:questions} lists the question that each test answers.
 
 \begin{table}[tb]
@@ -1816,7 +1812,7 @@ A comparison arm names the settings of \cref{tab:method} that it changes.
     shear, deformation & \ref{sec:shear} & What does strain cost? & second order in shear \\
     adapted translation & \ref{sec:amr-translation} & Does a mesh change add an error to a quadratic $\ls$? & no \\
     adapted deformation & \ref{sec:amr-deformation} & And under strong strain? & only if cells are merged \\
-    droplet at rest & \ref{sec:droplets}, \ref{sec:rest-long} & Do parasitic currents grow? & no, for \SI{0.2}{s} \\
+    droplet at rest & \ref{sec:droplets} & Do parasitic currents grow? & no, for \SI{0.2}{s} \\
     translating droplet & \ref{sec:droplets} & Does the motion disturb the balance? & by less than \SI{e-6}{m/s} \\
     oscillating droplet & \ref{sec:droplets} & Is the energy exchange with the interface correct? & first order in $h$ \\
     rising bubble & \ref{sec:bubble} & Does the method hold for a large deformation? & rise velocity within $1.4\,\%$ \\
@@ -1980,32 +1976,47 @@ which is \cref{eq:quadratic-sphere} for $a_1 = a_2 = a_3 = R$. Both are centered
 $\x_0 = (0.35, 0.35, 0.35)$ in $\Omega = [0,1]^3$, with $N \in (32, 50, 80, 128)$.
 As expected for a plane in every cell of the narrow band (\cref{eq:plane}), the volume error
 $\Ev$ against the exact volume converges with second order for both interfaces
-(\cref{tab:static}). The fit reproduces a quadratic function, so that the curvature at the
+(\cref{tab:static-sphere,tab:static-ellipsoid}). The fit reproduces a quadratic function, so that the curvature at the
 foot point of every cell center is exact. \emph{For the sphere, whose curvature is constant, the curvature at the face centers
-is therefore exact}, with relative errors below $5\times10^{-12}$. For the ellipsoid, the linear interpolation between
+is therefore exact}, with relative errors below $5\times10^{-12}$ (\cref{tab:static-sphere}). For the ellipsoid, the linear interpolation between
 the foot points of the two cells of a face adds an error of second order, because the curvature varies along the
 interface. From $N = 32$ to $N = 128$, this error decreases with the mean order $2.2$ in the $L_1$ norm and $2.6$ in the $L_2$ norm, and the order between two consecutive meshes
-lies between $1.6$ and $3.7$.
+lies between $1.6$ and $3.7$ (\cref{tab:static-ellipsoid}).
 
-\begin{table}[htb]\centering\caption{Static sphere and ellipsoid: errors $\Ekappa$
-  (\cref{eq:Epsi}) of the face curvature of \cref{sec:curvature}, and volume error $\Ev$ (\cref{eq:Eg}) of the volume fractions against the exact
-  volume, with the observed orders.}\label{tab:static}\footnotesize
-% BEGIN GENERATED TABLE static_geometry (data/tables/static_geometry.tex)
-% Generated by workflow/scripts/make_sl_amr_v4_tables.py; do not edit. Studies ppv4CurvatureSphere, ppv4CurvatureEllipsoid; rows solverCellFootEvalFace/0 of leiaTestFaceCurvature.csv, relative to KAPPA_EXACT; volume from leiaSetFields.csv.
-\begin{tabular}{rcccccccc}
+\begin{table}[htb]\centering\caption{Static sphere: errors $\Ekappa$
+  (\cref{eq:Epsi}) of the face curvature of \cref{sec:curvature}, which are at round-off, and volume error $\Ev$ (\cref{eq:Eg}) of the volume fractions against the exact
+  volume with the observed order.}\label{tab:static-sphere}\footnotesize
+% BEGIN GENERATED TABLE static_sphere (data/tables/static_sphere.tex)
+% Generated by workflow/scripts/make_sl_amr_arxiv_blocks.py from static_geometry.csv (studies ppv4CurvatureSphere); do not edit.
+\begin{tabular}{rcccc}
 \toprule
- & \multicolumn{4}{c}{curvature, relative} & \multicolumn{4}{c}{volume} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
- & \multicolumn{2}{c}{sphere} & \multicolumn{2}{c}{ellipsoid} & \multicolumn{2}{c}{sphere} & \multicolumn{2}{c}{ellipsoid} \\
-$N$ & $E_\kappa^{L_1}$ & $E_\kappa^{L_2}$ & $E_\kappa^{L_1}$ & $E_\kappa^{L_2}$ & $\Ev$ & $\mathcal{O}$ & $\Ev$ & $\mathcal{O}$ \\
+$N$ & $E_\kappa^{L_1}$ & $E_\kappa^{L_2}$ & $\Ev$ & $\mathcal{O}$ \\
 \midrule
-$32$ & $8.71\times10^{-13}$ & $1.20\times10^{-12}$ & $9.88\times10^{-3}$ & $3.28\times10^{-2}$ & $3.96\times10^{-2}$ & --- & $4.54\times10^{-2}$ & --- \\
-$50$ & $1.65\times10^{-12}$ & $2.10\times10^{-12}$ & $3.29\times10^{-3}$ & $6.36\times10^{-3}$ & $1.63\times10^{-2}$ & $1.98$ & $1.90\times10^{-2}$ & $1.95$ \\
-$80$ & $1.92\times10^{-12}$ & $2.49\times10^{-12}$ & $1.12\times10^{-3}$ & $1.87\times10^{-3}$ & $6.33\times10^{-3}$ & $2.02$ & $7.34\times10^{-3}$ & $2.02$ \\
-$128$ & $3.54\times10^{-12}$ & $4.67\times10^{-12}$ & $4.79\times10^{-4}$ & $8.99\times10^{-4}$ & $2.47\times10^{-3}$ & $2.00$ & $2.87\times10^{-3}$ & $2.00$ \\
+$32$ & $8.71\times10^{-13}$ & $1.20\times10^{-12}$ & $3.96\times10^{-2}$ & --- \\
+$50$ & $1.65\times10^{-12}$ & $2.10\times10^{-12}$ & $1.63\times10^{-2}$ & $1.98$ \\
+$80$ & $1.92\times10^{-12}$ & $2.49\times10^{-12}$ & $6.33\times10^{-3}$ & $2.02$ \\
+$128$ & $3.54\times10^{-12}$ & $4.67\times10^{-12}$ & $2.47\times10^{-3}$ & $2.00$ \\
 \bottomrule
 \end{tabular}
-% END GENERATED TABLE static_geometry
+% END GENERATED TABLE static_sphere
+\end{table}
+
+\begin{table}[htb]\centering\caption{Static ellipsoid: errors $\Ekappa$
+  (\cref{eq:Epsi}) of the face curvature of \cref{sec:curvature} and volume error $\Ev$ (\cref{eq:Eg}) of the volume fractions against the exact
+  volume, each with the observed order $\mathcal{O}$ between two consecutive meshes.}\label{tab:static-ellipsoid}\footnotesize
+% BEGIN GENERATED TABLE static_ellipsoid (data/tables/static_ellipsoid.tex)
+% Generated by workflow/scripts/make_sl_amr_arxiv_blocks.py from static_geometry.csv (studies ppv4CurvatureEllipsoid); do not edit.
+\begin{tabular}{rcccccc}
+\toprule
+$N$ & $E_\kappa^{L_1}$ & $\mathcal{O}$ & $E_\kappa^{L_2}$ & $\mathcal{O}$ & $\Ev$ & $\mathcal{O}$ \\
+\midrule
+$32$ & $9.88\times10^{-3}$ & --- & $3.28\times10^{-2}$ & --- & $4.54\times10^{-2}$ & --- \\
+$50$ & $3.29\times10^{-3}$ & $2.46$ & $6.36\times10^{-3}$ & $3.67$ & $1.90\times10^{-2}$ & $1.95$ \\
+$80$ & $1.12\times10^{-3}$ & $2.29$ & $1.87\times10^{-3}$ & $2.60$ & $7.34\times10^{-3}$ & $2.02$ \\
+$128$ & $4.79\times10^{-4}$ & $1.81$ & $8.99\times10^{-4}$ & $1.56$ & $2.87\times10^{-3}$ & $2.00$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE static_ellipsoid
 \end{table}
 
 \subsection{Exact translation through the outflow boundary}\label{sec:translation}
@@ -2041,14 +2052,7 @@ step. We therefore expect an error $\Epsi$ of second order in $\dt$, in the inte
 the wall cells. The velocity gradient does not change in time, so that this test does not contain the additional error of the
 acceleration of a boundary point (\cref{sec:walls}).
 
-In the time-step refinement at $N = 128$ (\cref{tab:rotation-dt}, top), the error with
-the wall treatment has the observed order $2.00$ in both sets of cells. With the Gauss
-gradient of the velocity in the departure point, the error in the wall cells is only of
-first order in $\dt$, which isolates the role of the velocity gradient of
-\cref{eq:lsgrad} there. In this arm, the error in the interface cells also loses its order at the
-smallest time step, which we have not explained. With the standard boundary data and the Gauss gradient, the error
-does not decrease when the time step is refined. It increases at the smallest time step, and
-the wall cells carry the largest error, because the wall cells with an outflow face have no datum on it, and $97\,\%$ of them, i.e., one third of all wall cells, fall back to a linear fit (\cref{sec:walls}). In the joint
+In the time-step refinement at $N = 128$ (\cref{tab:rotation-dt}, top), the error has the observed order $2.00$ in both sets of cells. In the joint
 refinement with $\dt = 12\pi/(125\,N)$ at the Courant number of the method
 (\cref{tab:rotation-ladder}, bottom), the absolute error $h\,\Epsi$ falls with the observed
 order $2.0$ in the interface cells and $2.1$ in the wall cells. Because the fit is exact for
@@ -2059,29 +2063,17 @@ so that the test confirms the wall treatment on three meshes and measures no spa
 \begin{table}[htb]\centering\caption{Rigid
   rotation of the quadratic sphere, one revolution: errors of $\ls$ (\cref{eq:Epsi}) in
   the interface cells $\mathcal{I}$ and in the wall cells $\mathcal{W}$ with the observed
-  orders. The top table gives the time-step refinement at $N = 128$, in units of $h$, where the
-  first block is the method and the other two blocks change the named settings. The bottom table
-  gives the joint refinement with the method, in absolute errors $h\,\Epsi$.}\label{tab:rotation-dt}\label{tab:rotation-ladder}\footnotesize
+  orders. The top table gives the time-step refinement at $N = 128$, in units of $h$. The bottom table
+  gives the joint refinement, in absolute errors $h\,\Epsi$.}\label{tab:rotation-dt}\label{tab:rotation-ladder}\footnotesize
 % BEGIN GENERATED TABLE rotation_dt (data/tables/rotation_dt.tex)
-% Generated by workflow/scripts/make_sl_amr_v3_tables.py; do not edit. Studies: wallTensorRotationCellGradDt3D, wallTensorRotationDt3D, quadSphereRotationUniformDt3D; file psiError.csv; orders in the time step; commits 4435f37c, 4a946d2e, ad336930.
+% Generated by workflow/scripts/make_sl_amr_arxiv_blocks.py from rotation_dt.csv (study wallTensorRotationCellGradDt3D, the rows of the method); do not edit. File psiError.csv; orders in the time step.
 \begin{tabular}{lrccccc}
 \toprule
 $\Delta t$ & steps & $E_{\phi}^{L_1}(\mathcal{I})$ & $\mathcal{O}$ & $E_{\phi}^{L_2}(\mathcal{I})$ & $E_{\phi}^{L_1}(\mathcal{W})$ & $\mathcal{O}$ \\
 \midrule
-\multicolumn{7}{l}{\emph{the method}} \\
 $2\pi/1600$ & $1600$ & $2.59\times10^{-4}$ & --- & $2.99\times10^{-4}$ & $2.81\times10^{-4}$ & --- \\
 $2\pi/3200$ & $3200$ & $6.48\times10^{-5}$ & $2.00$ & $7.48\times10^{-5}$ & $7.05\times10^{-5}$ & $2.00$ \\
 $2\pi/6400$ & $6400$ & $1.62\times10^{-5}$ & $2.00$ & $1.87\times10^{-5}$ & $1.77\times10^{-5}$ & $2.00$ \\
-\midrule
-\multicolumn{7}{l}{\emph{Gauss gradient in the departure point}} \\
-$2\pi/1600$ & $1600$ & $2.63\times10^{-4}$ & --- & $3.05\times10^{-4}$ & $1.74\times10^{-3}$ & --- \\
-$2\pi/3200$ & $3200$ & $7.66\times10^{-5}$ & $1.78$ & $9.57\times10^{-5}$ & $8.45\times10^{-4}$ & $1.04$ \\
-$2\pi/6400$ & $6400$ & $4.65\times10^{-5}$ & $0.72$ & $5.95\times10^{-5}$ & $4.32\times10^{-4}$ & $0.97$ \\
-\midrule
-\multicolumn{7}{l}{\emph{standard boundary data, Gauss gradient}} \\
-$2\pi/1600$ & $1600$ & $7.27\times10^{-4}$ & --- & $1.14\times10^{-3}$ & $9.29\times10^{-3}$ & --- \\
-$2\pi/3200$ & $3200$ & $7.90\times10^{-4}$ & $-0.12$ & $1.34\times10^{-3}$ & $8.72\times10^{-3}$ & $0.09$ \\
-$2\pi/6400$ & $6400$ & $2.70\times10^{-3}$ & $-1.77$ & $3.92\times10^{-3}$ & $1.06\times10^{-2}$ & $-0.28$ \\
 \bottomrule
 \end{tabular}
 % END GENERATED TABLE rotation_dt
@@ -2155,14 +2147,11 @@ Both flows are computed with $N \in (32, 64, 128, 256)$.
 
 \Cref{fig:interfaces} compares the computed interfaces with the exact interface at $T/2$ and at $T$. In the shear flow, the interface at $N = 32$ reaches too far at $T/2$, and at $N = 128$ it agrees with the exact interface up to small steps on the rim. The shape error converges with second order at $T/2$
 (\cref{tab:kinematic-ladders}). At $T$, the observed orders exceed two, because the reversal
-cancels most of the error of $T/2$ \citep{BotheMaric2026}. With the wall treatment and the zero-gradient value of $\ls$ read as a datum where the flow enters, the shape error grows with the resolution. With the kept values of
-\cref{sec:walls}, the shape error is within $0.2\,\%$ of the error with the exact values for
-$N \ge 64$, and it is $2.4$ times that error at $N = 32$, where the sphere starts $3.2$ cells from the inflow boundary \citep{slamr_tr}. In this flow, the interface stays away from the inflow boundary, and the unit-cube fit with the zero-gradient data reaches the same shape error at $T$ for $N \ge 64$. The wall treatment therefore does not reduce the shape error here.
+cancels most of the error of $T/2$ \citep{BotheMaric2026}. Where the flow enters without a prescribed value, the method keeps the boundary values (\cref{sec:walls}). The shape error is then within $0.2\,\%$ of the error with the exact values for
+$N \ge 64$, and it is $2.4$ times that error at $N = 32$, where the sphere starts $3.2$ cells from the inflow boundary \citep{slamr_tr}.
 
 In the deformation flow, the observed order of the shape error reaches $1.9$ at $T/2$ and $1.7$
-at $T$ on the finest meshes, and the volume error converges with first order. The wall treatment
-gives the errors of the unit-cube fit with the standard boundary data in every printed digit,
-because the velocity vanishes on the walls. The flow stretches the sphere into a sheet that these
+at $T$ on the finest meshes, and the volume error converges with first order. The flow stretches the sphere into a sheet that these
 meshes resolve only partly at $T/2$. In a reversed flow, every material point returns along its own path, and the errors of the two halves can cancel at $T$.
 \citet{BotheMaric2026} show this for geometric Volume-of-Fluid methods and prevent the retracing with a returning motion of the frame. The error at $T$ therefore contains only the part
 of the error that the reversal does not cancel, and we report both instants.
@@ -2252,11 +2241,9 @@ time, it is prescribed where the flow enters, and every error of this test is co
 it. A rigid translation keeps $\ls$ quadratic, and the fit at a level edge and the transfer
 reproduce it, so that the error of the departure point remains, which the time-dependent
 velocity makes $\mathcal{O}(\dt^3)$ per step. Two levels on base meshes with $16$ and $32$
-cells per unit length give $N_f \in (64, 128)$, and the comparison arms switch the coarsening
-off or use the uniform mesh of the finest cells.
+cells per unit length give $N_f \in (64, 128)$, and the comparison uses the uniform mesh of the finest cells.
 
-With and without coarsening, the adapted mesh gives the shape error of the uniform mesh at $T/2$
-and at $T$ in every printed digit (\cref{tab:amr-translation}), with $8$ to $28\,\%$ of its cells,
+The adapted mesh gives the shape error of the uniform mesh at $T/2$ and at $T$ in every printed digit (\cref{tab:amr-translation}), with $22\,\%$ and $8\,\%$ of its cells,
 and the volume error stays below $10^{-8}$. Refinement, coarsening and the transfer therefore
 add no error in this flow, and the remaining shape error is the error of the transport on the
 uniform mesh.
@@ -2266,17 +2253,15 @@ uniform mesh.
 
 The deformation flow of \cref{sec:shear} strains the interface into a sheet, and the band of
 the finest cells follows it. We transport the quadratic sphere with two levels on base meshes
-with $16$ and $32$ cells per unit length, $N_f \in (64, 128)$, with and without coarsening. \Cref{tab:amr-deformation} compares
+with $16$ and $32$ cells per unit length, $N_f \in (64, 128)$. \Cref{tab:amr-deformation} compares
 the shape errors with the uniform mesh of the finest cells, at $T/2$ and at $T$ against the
 exact solution, and gives the mean number of cells relative to the uniform mesh.
 
-Without coarsening, the adapted mesh gives the shape error of the uniform mesh at $T$ within
-$0.1\,\%$ (\cref{tab:amr-deformation}). With coarsening, the error at $T$ grows by up to
-$11\,\%$. We attribute this increase to the coarser approximation of $\ls$ in the coarse cells
+At $T/2$, the adapted mesh gives the shape error of the uniform mesh within $3.5\,\%$. At $T$, its error is larger by $1.4\,\%$ at $N_f = 64$ and by $11\,\%$ at $N_f = 128$ (\cref{tab:amr-deformation}). We attribute this increase to the coarser approximation of $\ls$ in the coarse cells
 outside the band, which the strain brings back to the interface \citep{slamr_tr}. We have no
 coarsening rule that keeps the fine-scale information of $\ls$ under strain. In this kinematic
 flow, the adapted mesh is also slower than the uniform mesh \citep{slamr_tr}.
-The strain also breaks the band of \cref{eq:band} at a few instants. The band without its travel layer, $3 + 1 + n_g = 9$ layers, must be complete when the band is computed again. With coarsening, fewer than nine complete layers of the finest
+The strain also breaks the band of \cref{eq:band} at a few instants. The band without its travel layer, $3 + 1 + n_g = 9$ layers, must be complete when the band is computed again. Fewer than nine complete layers of the finest
 cells surround the seed in $9$ of $1048$ mesh updates for $N_f = 64$ and in $32$ of $2055$ for $N_f = 128$, and $\ls$ changes its sign in
 cells below the finest level in $3$ and $2$ of them. The translating droplet of \cref{sec:droplets} keeps at least nine layers in every update.
 
@@ -2284,42 +2269,37 @@ cells below the finest level in $3$ and $2$ of them. The translating droplet of 
   \centering
   \caption{Adapted meshes with two levels, $\Co = 0.3$, 16 processes, $N_f$ finest cells per unit
     length, and the mean number of cells relative to the uniform mesh of the finest cells. The top
-    table gives the oscillating translation of the quadratic sphere with and without coarsening,
-    and the bottom table the deformation flow with the ratio of the shape error to the uniform
+    table gives the oscillating translation of the quadratic sphere, and the bottom table the deformation flow with the ratio of the shape error to the uniform
     mesh.}
   \label{tab:amr-translation}\label{tab:amr-deformation}
   \small
 % BEGIN GENERATED TABLE amr_translation (data/tables/amr_translation.tex)
-% Generated by workflow/scripts/make_sl_amr_v3_tables.py; do not edit. Studies qvAmrTranslationUniform, qvAmrTranslation, qvAmrTranslationNoCoarsening; shape error against the translated initial function; cells = mean over the mesh changes / (2 N_f^3).
+% Generated by workflow/scripts/make_sl_amr_arxiv_blocks.py from amr_translation.csv (studies qvAmrTranslationUniform, qvAmrTranslation); do not edit. Shape error against the translated initial function; cells = mean over the mesh changes / (2 N_f^3).
 \begin{tabular}{rlrrrr}
 \toprule
 $N_f$ & mesh & $\Eg(T/2)$ & $\Eg(T)$ & $\Ev(T)$ & cells \\
  &  &  &  &  & (uniform $=1$) \\
 \midrule
 $64$ & uniform & $8.18\times10^{-5}$ & $3.27\times10^{-5}$ & $8.60\times10^{-11}$ & $1.00$ \\
-$64$ & adapted, coarsening & $8.18\times10^{-5}$ & $3.27\times10^{-5}$ & $7.84\times10^{-10}$ & $0.22$ \\
-$64$ & adapted, no coarsening & $8.18\times10^{-5}$ & $3.27\times10^{-5}$ & $9.04\times10^{-11}$ & $0.28$ \\
+$64$ & adapted & $8.18\times10^{-5}$ & $3.27\times10^{-5}$ & $7.84\times10^{-10}$ & $0.22$ \\
 $128$ & uniform & $2.20\times10^{-5}$ & $1.12\times10^{-5}$ & $1.57\times10^{-11}$ & $1.00$ \\
-$128$ & adapted, coarsening & $2.20\times10^{-5}$ & $1.12\times10^{-5}$ & $3.23\times10^{-10}$ & $0.08$ \\
-$128$ & adapted, no coarsening & $2.20\times10^{-5}$ & $1.12\times10^{-5}$ & $3.15\times10^{-9}$ & $0.12$ \\
+$128$ & adapted & $2.20\times10^{-5}$ & $1.12\times10^{-5}$ & $3.23\times10^{-10}$ & $0.08$ \\
 \bottomrule
 \end{tabular}
 % END GENERATED TABLE amr_translation
 \par\smallskip
 % BEGIN GENERATED TABLE amr_deformation (data/tables/amr_deformation.tex)
-% Generated by workflow/scripts/make_sl_amr_v3_tables.py; do not edit. Studies qvDeformation, qvDeformationN256, qvAmrDeformation*; the ratio is adapted / uniform at the same finest cell size.
+% Generated by workflow/scripts/make_sl_amr_arxiv_blocks.py from amr_deformation.csv (studies qvDeformation, qvAmrDeformationB16B32); do not edit. The ratio is adapted / uniform at the same finest cell size.
 \begin{tabular}{lrrrrrr}
 \toprule
 mesh & $N_f$ & $\Eg(T/2)$ & ratio & $\Eg(T)$ & ratio & cells \\
  &  &  &  &  &  & (uniform $=1$) \\
 \midrule
 uniform & $64$ & $1.32\times10^{0}$ &  & $1.53\times10^{-1}$ &  & $1$ \\
-adapted, coarsening & $64$ & $1.31\times10^{0}$ & $0.992$ & $1.55\times10^{-1}$ & $1.014$ & $0.85$ \\
-adapted, no coarsening & $64$ & $1.31\times10^{0}$ & $0.995$ & $1.53\times10^{-1}$ & $1.001$ & $0.87$ \\
+adapted & $64$ & $1.31\times10^{0}$ & $0.992$ & $1.55\times10^{-1}$ & $1.014$ & $0.85$ \\
 \midrule
 uniform & $128$ & $3.52\times10^{-1}$ &  & $5.81\times10^{-2}$ &  & $1$ \\
-adapted, coarsening & $128$ & $3.65\times10^{-1}$ & $1.035$ & $6.48\times10^{-2}$ & $1.114$ & $0.37$ \\
-adapted, no coarsening & $128$ & $3.56\times10^{-1}$ & $1.009$ & $5.81\times10^{-2}$ & $1.000$ & $0.44$ \\
+adapted & $128$ & $3.65\times10^{-1}$ & $1.035$ & $6.48\times10^{-2}$ & $1.114$ & $0.37$ \\
 \bottomrule
 \end{tabular}
 % END GENERATED TABLE amr_deformation
@@ -2336,7 +2316,7 @@ $\rho^- = \SI{998.2}{kg/m^3}$, $\mu^- = \SI{9.982e-4}{Pa\,s}$,
 $\rho^+ = \SI{1.19}{kg/m^3}$, $\mu^+ = \SI{1.8207e-5}{Pa\,s}$, and
 $\sigma = \SI{0.07274}{N/m}$. The adapted meshes have two levels on the base meshes with $N_f/4$ cells
 along an edge, with $N_f \in (60, 80, 104)$, i.e., $R/h$ from $10$ to $17.3$, and the uniform meshes have
-the cell size of the finest level. The runs of \cref{tab:droplets} computed the band in every step and followed \cref{eq:gradient-line} with the Runge--Kutta method alone. Both choices only cost time. We have repeated the computations on the adapted meshes with the method of \cref{sec:band,sec:interface-velocity}. For the droplet at rest and the oscillating droplet with both amplitudes on all three meshes, the decay rates agree within $\SI{1e-4}{1/s}$, the shape error at rest agrees in all printed digits, and the $L_2$ velocity at rest remains at $\SI{5e-12}{m/s}$. The mean velocity error of the translating droplet at $N_f = 80$ is $0.6\,\%$ smaller.
+the cell size of the finest level. The runs of \cref{tab:droplets-rest,tab:droplets-translating,tab:droplets-oscillating} computed the band in every step and followed \cref{eq:gradient-line} with the Runge--Kutta method alone, which only costs time. With the band rule of \cref{sec:band} and the line search of \cref{sec:interface-velocity} on the adapted meshes, the decay rates agree within $\SI{1e-4}{1/s}$, the shape error at rest agrees in all printed digits, the $L_2$ velocity at rest remains at $\SI{5e-12}{m/s}$, and the mean velocity error of the translating droplet at $N_f = 80$ is $0.6\,\%$ smaller.
 
 \paragraph{Error measures}
 We measure the shape and the velocity with
@@ -2362,94 +2342,17 @@ run, except the period and the decay rate of the oscillation, which follow from 
 The droplet starts as a sphere at rest at the center of the closed cube with no-slip walls, with the
 level-set function of \cref{eq:quadratic-sphere}, and the run ends at $t = \SI{0.1}{s}$, i.e., after half of the time $R^2/(5\nu^-)$ in which viscosity damps
 the second mode of the droplet. The exact solution is the sphere at rest with the pressure jump $2\sigma/R$.
-The curvature error is at round-off on all meshes, the parasitic currents are at the level of the pressure tolerance (\cref{sec:rest-long}), and neither of them grows (\cref{tab:droplets}). The pressure-jump error does not decrease
+The curvature error is at round-off on all meshes, the parasitic currents are at the level of the pressure tolerance, and neither of them grows (\cref{tab:droplets-rest}). The pressure-jump error does not decrease
 with refinement, although the curvature error is at round-off. It is an effect of the choice of the cells of $\Delta p$. At $N_f = 80$, the difference of the mean volume fractions of the two sets differs from one by
-$6.3\times10^{-5}$, which is the value of $E_{\Delta p}$ in \cref{tab:droplets}. We have evaluated this difference on this mesh only. $E_R$ converges with second order, but it only measures
-the linear interpolation of the zero crossings, which is already present at $t = 0$. \Cref{sec:rest-long} examines a longer time and the role of the common fit.
-
-\paragraph{Translating droplet}
-The droplet starts as a sphere $\SI{1.5}{mm}$ upstream of the center, in a uniform stream of
-$\SI{0.05}{m/s}$ that enters through the face $x = 0$ with a prescribed velocity and leaves through the
-face $x = \SI{6}{mm}$ with a prescribed pressure, between four slip walls. The run ends at
-$t = \SI{0.05}{s}$, after a travel of $2.5$ radii. The exact level-set function of the translated sphere is prescribed where the flow enters. This value is necessary. If the boundary keeps its values instead, the $L_2$ velocity error on the adapted mesh at $N_f = 80$ grows during the run to $\SI{9.0e-5}{m/s}$, which is about $160$ times the error with the prescribed value. The exact
-solution is the sphere that moves with the stream, so that every velocity relative to the
-stream is an error. On the uniform meshes, the velocity error stays below $\SI{4e-7}{m/s}$ in the $L_2$ norm during the whole travel. On the adapted meshes, it rises slowly during the run. At the end, it is $3.8$, $5.8$ and $\SI{8.5e-7}{m/s}$ for $N_f = 60, 80, 104$ (\cref{tab:droplets}), i.e., it increases with refinement, and it is below
-$2\times10^{-5}$ of the speed of the stream. The largest velocity error is below $\SI{2e-5}{m/s}$ in every run. The shape error is that of the linear interpolation of the zero crossings, and the volume error is below $6\times10^{-5}$ of the volume of the droplet.
-
-\paragraph{Oscillating droplet}
-The droplet starts at rest as an ellipsoid with the volume of the sphere and the level-set function of
-\cref{eq:quadratic-ellipsoid}. We use two amplitudes, with the long semi-axis $a_1 = 1.05\,R$ and $1.1\,R$ and
-the two equal short semi-axes $a_2 = a_3 = R\sqrt{R/a_1}$, which are $0.976\,R$ and $0.9535\,R$ after rounding, in the closed cube until $t = \SI{0.025}{s}$, i.e., for
-three periods. For a small amplitude and a small viscosity, \citet{lamb1932} gave the angular
-frequency $\omega_2$ and the decay rate $\lambda_L$ of the second mode,
-\begin{equation}
-  \omega_2^2 = \frac{24\,\sigma}{(3\rho^- + 2\rho^+)R^3},
-  \qquad
-  \lambda_L = \frac{5\,\nu^-}{R^2} = \SI{5.0}{1/s},
-  \qquad \nu^- := \frac{\mu^-}{\rho^-},
-  \label{eq:lamb}
-\end{equation}
-and the period $T_L = 2\pi/\omega_2 = \SI{8.23}{ms}$. The rate $\lambda_L$ neglects the air and holds in the limit of a small viscosity. Our reference is therefore the exact solution of the linear problem with two viscous fluids \citep{miller1968}, in which the
-velocity of each phase is the sum of a potential part and a viscous part with spherical Bessel functions, and the velocity and the stress are matched at $r = R$. Its complex eigenvalue for an unbounded outer fluid gives the decay rate $\lambda_\mathrm{ref} = \SI{5.24}{1/s}$ and the period $\SI{8.24}{ms}$, which is $0.07\,\%$ longer than $T_L$. The tables give
-the period relative to $T_L$. A concentric spherical no-slip wall with the radius $3R$, the distance of the
-faces of the cube from the center, changes $\lambda_\mathrm{ref}$ by less than $\SI{0.01}{1/s}$. This value estimates the effect of the cube and is not exact for it. The reference holds for a vanishing
-amplitude, so that a difference from it contains the error of the discretization, the effect of the finite amplitude and the effect of the cube. We compute two amplitudes to show the effect of the amplitude. The deformation of the numerical droplet is the coefficient
-$a_2(t)$ of the second mode in a least-squares fit of $\|\x - \x_0\| - R$ over $Z$. The period $T_2$ is
-twice the mean time between the zero crossings of $a_2$. The decay rate $\lambda$ follows from the first and the last of the six peaks $E_1, \dots, E_6$ of the kinetic energy at the times $t_1, \dots, t_6$,
-$\lambda = \ln(E_1/E_6)/(2(t_6 - t_1))$. This test is the
-most demanding one, because the decay rate is small. In one period, the droplet loses
-$8\,\%$ of its energy, and an error of the surface tension that is small in every time step
-accumulates over the whole run.
-
-
-\begin{figure}[tb]
-  \centering
-  \begin{tikzpicture}
-    \begin{axis}[
-        width=0.95\linewidth, height=0.40\linewidth,
-        xlabel={$t - t_1$ (\si{ms})}, ylabel={$E(t)/E_1$},
-        xmin=-2.2, xmax=23, ymin=0, ymax=1.08, ytick={0,0.25,0.5,0.75,1},
-        ymajorgrids, grid style={black!10}, tick label style={font=\footnotesize}, label style={font=\small},
-        oscOwn/.style={line width=1.3pt, serOwn}, oscBas/.style={line width=1pt, serBas, dashed}, oscIfl/.style={line width=1pt, serIfl, densely dotted},
-        oscRef/.style={line width=0.7pt, ink},
-        legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.25)}, anchor=north, legend columns=4, /tikz/every even column/.append style={column sep=1.0em}},
-        legend cell align=left]
-% BEGIN GENERATED TABLE osc_energy (data/tables/osc_energy.tex)
-% Generated by workflow/scripts/make_sl_amr_oscillation_figure.py; do not edit. Studies omOsc10AmrN80, m_bas_osc10, x23_ifh_osc10.
-\addplot[oscOwn] coordinates {(-2.13,0.000) (-2.01,0.012) (-1.89,0.038) (-1.77,0.078) (-1.65,0.130) (-1.53,0.194) (-1.41,0.266) (-1.28,0.346) (-1.16,0.430) (-1.04,0.517) (-0.92,0.604) (-0.80,0.687) (-0.68,0.766) (-0.55,0.837) (-0.43,0.897) (-0.31,0.946) (-0.19,0.979) (-0.07,0.997) (0.05,0.998) (0.17,0.982) (0.30,0.950) (0.42,0.901) (0.54,0.839) (0.66,0.765) (0.78,0.682) (0.90,0.592) (1.02,0.498) (1.15,0.405) (1.27,0.314) (1.39,0.230) (1.51,0.155) (1.63,0.093) (1.75,0.045) (1.88,0.014) (2.00,0.002) (2.12,0.008) (2.24,0.032) (2.36,0.074) (2.48,0.132) (2.60,0.201) (2.73,0.281) (2.85,0.367) (2.97,0.456) (3.09,0.545) (3.21,0.631) (3.33,0.711) (3.45,0.781) (3.58,0.841) (3.70,0.888) (3.82,0.920) (3.94,0.937) (4.06,0.937) (4.18,0.922) (4.30,0.892) (4.43,0.849) (4.55,0.793) (4.67,0.727) (4.79,0.654) (4.91,0.576) (5.03,0.495) (5.16,0.414) (5.28,0.335) (5.40,0.261) (5.52,0.193) (5.64,0.133) (5.76,0.083) (5.88,0.044) (6.01,0.017) (6.13,0.003) (6.25,0.002) (6.37,0.015) (6.49,0.040) (6.61,0.078) (6.73,0.126) (6.86,0.185) (6.98,0.251) (7.10,0.323) (7.22,0.398) (7.34,0.476) (7.46,0.552) (7.59,0.625) (7.71,0.693) (7.83,0.753) (7.95,0.804) (8.07,0.844) (8.19,0.870) (8.31,0.883) (8.44,0.880) (8.56,0.863) (8.68,0.832) (8.80,0.786) (8.92,0.729) (9.04,0.661) (9.16,0.586) (9.29,0.505) (9.41,0.422) (9.53,0.340) (9.65,0.261) (9.77,0.188) (9.89,0.125) (10.02,0.072) (10.14,0.033) (10.26,0.009) (10.38,0.001) (10.50,0.009) (10.62,0.033) (10.74,0.073) (10.87,0.125) (10.99,0.188) (11.11,0.260) (11.23,0.337) (11.35,0.416) (11.47,0.495) (11.59,0.570) (11.72,0.640) (11.84,0.701) (11.96,0.751) (12.08,0.790) (12.20,0.817) (12.32,0.829) (12.44,0.828) (12.57,0.813) (12.69,0.785) (12.81,0.745) (12.93,0.695) (13.05,0.636) (13.17,0.571) (13.30,0.501) (13.42,0.429) (13.54,0.357) (13.66,0.288) (13.78,0.222) (13.90,0.163) (14.02,0.111) (14.15,0.068) (14.27,0.035) (14.39,0.012) (14.51,0.002) (14.63,0.003) (14.75,0.016) (14.87,0.040) (15.00,0.075) (15.12,0.120) (15.24,0.173) (15.36,0.232) (15.48,0.297) (15.60,0.365) (15.73,0.433) (15.85,0.501) (15.97,0.565) (16.09,0.624) (16.21,0.676) (16.33,0.719) (16.45,0.752) (16.58,0.773) (16.70,0.782) (16.82,0.778) (16.94,0.761) (17.06,0.731) (17.18,0.689) (17.30,0.637) (17.43,0.576) (17.55,0.508) (17.67,0.436) (17.79,0.363) (17.91,0.290) (18.03,0.221) (18.15,0.158) (18.28,0.103) (18.40,0.058) (18.52,0.026) (18.64,0.007) (18.76,0.001) (18.88,0.010) (19.01,0.033) (19.13,0.068) (19.25,0.116) (19.37,0.172) (19.49,0.236) (19.61,0.305) (19.73,0.375) (19.86,0.445) (19.98,0.511) (20.10,0.572) (20.22,0.625) (20.34,0.669) (20.46,0.703) (20.58,0.725) (20.71,0.735) (20.83,0.733) (20.95,0.719) (21.07,0.694) (21.19,0.658) (21.31,0.613) (21.44,0.561) (21.56,0.503) (21.68,0.441) (21.80,0.377) (21.92,0.313) (22.04,0.251) (22.16,0.193) (22.29,0.140) (22.41,0.095) (22.53,0.057) (22.65,0.029) (22.77,0.010)};
-\addlegendentry{this work}
-\addplot[oscBas] coordinates {(-2.13,0.000) (-2.01,0.007) (-1.80,0.052) (-1.61,0.127) (-1.50,0.186) (-1.30,0.310) (-1.12,0.434) (-1.00,0.520) (-0.82,0.649) (-0.70,0.731) (-0.51,0.840) (-0.30,0.938) (-0.12,0.987) (0.00,1.000) (0.18,0.987) (0.30,0.957) (0.49,0.882) (0.70,0.757) (0.88,0.627) (1.00,0.533) (1.19,0.391) (1.40,0.236) (1.58,0.126) (1.70,0.069) (1.88,0.015) (2.10,0.005) (2.28,0.042) (2.40,0.089) (2.58,0.186) (2.70,0.264) (2.89,0.395) (3.10,0.553) (3.28,0.682) (3.40,0.758) (3.58,0.854) (3.80,0.928) (3.98,0.954) (4.10,0.952) (4.28,0.918) (4.41,0.877) (4.59,0.791) (4.80,0.665) (4.98,0.543) (5.10,0.460) (5.29,0.338) (5.50,0.210) (5.68,0.119) (5.80,0.071) (5.98,0.022) (6.20,0.002) (6.38,0.018) (6.50,0.046) (6.68,0.111) (6.80,0.168) (6.99,0.271) (7.20,0.408) (7.38,0.531) (7.50,0.611) (7.69,0.723) (7.90,0.832) (8.08,0.897) (8.20,0.923) (8.38,0.934) (8.60,0.900) (8.78,0.833) (8.90,0.772) (9.08,0.660) (9.20,0.577) (9.39,0.444) (9.60,0.293) (9.78,0.177) (9.90,0.112) (10.08,0.041) (10.30,0.003) (10.48,0.013) (10.60,0.042) (10.78,0.113) (10.90,0.178) (11.09,0.293) (11.30,0.440) (11.48,0.564) (11.60,0.642) (11.79,0.744) (12.00,0.834) (12.18,0.879) (12.30,0.890) (12.48,0.881) (12.70,0.829) (12.88,0.752) (13.00,0.689) (13.18,0.580) (13.30,0.503) (13.49,0.387) (13.70,0.258) (13.88,0.162) (14.00,0.108) (14.18,0.047) (14.40,0.008) (14.58,0.005) (14.70,0.019) (14.88,0.064) (15.01,0.108) (15.19,0.193) (15.40,0.313) (15.58,0.427) (15.70,0.503) (15.89,0.615) (16.10,0.728) (16.28,0.804) (16.40,0.841) (16.58,0.870) (16.80,0.863) (16.98,0.820) (17.10,0.774) (17.28,0.683) (17.40,0.610) (17.59,0.490) (17.80,0.345) (17.98,0.228) (18.10,0.159) (18.29,0.076) (18.50,0.016) (18.68,0.003) (18.80,0.014) (18.98,0.061) (19.20,0.154) (19.38,0.259) (19.50,0.336) (19.68,0.455) (19.80,0.532) (19.99,0.638) (20.20,0.737) (20.38,0.796) (20.50,0.819) (20.68,0.829) (20.90,0.803) (21.08,0.749) (21.20,0.699) (21.38,0.607) (21.50,0.538) (21.69,0.429) (21.90,0.303) (22.08,0.204) (22.20,0.147) (22.39,0.077) (22.60,0.023) (22.78,0.004) (22.90,0.006)};
-\addlegendentry{Basilisk}
-\addplot[oscIfl] coordinates {(-2.13,0.000) (-1.94,0.022) (-1.83,0.049) (-1.63,0.128) (-1.44,0.236) (-1.33,0.302) (-1.13,0.438) (-0.94,0.579) (-0.73,0.721) (-0.54,0.842) (-0.34,0.934) (-0.23,0.968) (-0.03,0.999) (0.16,0.985) (0.27,0.958) (0.47,0.879) (0.66,0.765) (0.77,0.694) (0.97,0.548) (1.16,0.398) (1.27,0.319) (1.47,0.188) (1.66,0.086) (1.87,0.022) (2.06,0.009) (2.26,0.043) (2.37,0.079) (2.57,0.175) (2.76,0.296) (2.87,0.368) (3.07,0.506) (3.26,0.636) (3.37,0.698) (3.57,0.796) (3.76,0.859) (3.97,0.886) (4.16,0.872) (4.36,0.821) (4.47,0.779) (4.67,0.683) (4.86,0.568) (4.97,0.502) (5.17,0.378) (5.36,0.261) (5.47,0.204) (5.67,0.113) (5.86,0.048) (5.97,0.025) (6.17,0.006) (6.36,0.018) (6.57,0.063) (6.76,0.133) (6.96,0.225) (7.07,0.282) (7.27,0.394) (7.46,0.509) (7.57,0.568) (7.77,0.667) (7.96,0.744) (8.07,0.773) (8.27,0.802) (8.46,0.796) (8.67,0.753) (8.86,0.678) (9.06,0.577) (9.17,0.516) (9.37,0.396) (9.56,0.275) (9.67,0.215) (9.87,0.117) (10.06,0.048) (10.17,0.024) (10.37,0.007) (10.56,0.026) (10.67,0.051) (10.87,0.121) (11.06,0.215) (11.27,0.328) (11.46,0.438) (11.66,0.540) (11.77,0.588) (11.97,0.658) (12.16,0.700) (12.27,0.710) (12.47,0.704) (12.66,0.669) (12.77,0.640) (12.97,0.567) (13.16,0.478) (13.37,0.376) (13.56,0.276) (13.76,0.183) (13.87,0.139) (14.07,0.072) (14.26,0.027) (14.37,0.013) (14.57,0.006) (14.76,0.024) (14.87,0.043) (15.07,0.097) (15.26,0.168) (15.37,0.212) (15.57,0.303) (15.76,0.395) (15.97,0.484) (16.16,0.558) (16.36,0.611) (16.47,0.630) (16.67,0.644) (16.86,0.630) (16.97,0.610) (17.17,0.554) (17.36,0.476) (17.47,0.427) (17.67,0.331) (17.86,0.234) (18.07,0.143) (18.26,0.072) (18.46,0.025) (18.57,0.011) (18.77,0.008) (18.96,0.033) (19.07,0.057) (19.27,0.120) (19.46,0.200) (19.57,0.246) (19.77,0.334) (19.96,0.417) (20.07,0.457) (20.27,0.517) (20.46,0.555) (20.67,0.568) (20.86,0.556) (21.06,0.521) (21.17,0.495) (21.37,0.432) (21.56,0.358) (21.67,0.315) (21.87,0.235) (22.06,0.159) (22.17,0.123) (22.37,0.066) (22.56,0.026) (22.77,0.007)};
-\addlegendentry{interFlow}
-\addplot[oscRef] coordinates {(-1.0,1.0105) (-0.5,1.0053) (0.0,1.0000) (0.5,0.9948) (1.0,0.9896) (1.5,0.9844) (2.0,0.9793) (2.5,0.9741) (3.0,0.9690) (3.5,0.9640) (4.0,0.9589) (4.5,0.9539) (5.0,0.9489) (5.5,0.9440) (6.0,0.9391) (6.5,0.9341) (7.0,0.9293) (7.5,0.9244) (8.0,0.9196) (8.5,0.9148) (9.0,0.9100) (9.5,0.9052) (10.0,0.9005) (10.5,0.8958) (11.0,0.8911) (11.5,0.8865) (12.0,0.8818) (12.5,0.8772) (13.0,0.8726) (13.5,0.8681) (14.0,0.8635) (14.5,0.8590) (15.0,0.8545) (15.5,0.8501) (16.0,0.8456) (16.5,0.8412) (17.0,0.8368) (17.5,0.8324) (18.0,0.8281) (18.5,0.8238) (19.0,0.8195) (19.5,0.8152) (20.0,0.8109) (20.5,0.8067) (21.0,0.8025) (21.5,0.7983) (22.0,0.7941) (22.5,0.7899) (23.0,0.7858)};
-\addlegendentry{decay of the exact linear solution, $\lambda_\mathrm{ref}$}
-% END GENERATED TABLE osc_energy
-    \end{axis}
-  \end{tikzpicture}
-  \caption{Droplet that oscillates with the amplitude of $10\,\%$: kinetic energy $E$ divided by its first peak $E_1$ at the time $t_1$, with this work on the adapted mesh at $N_f = 80$ and with Basilisk and
-    interFlow on uniform meshes with the same cell size (\cref{sec:comparison}). The peaks of the linear solution touch the upper line, which decays with $2\lambda_\mathrm{ref}$.}
-  \label{fig:oscillation}
-\end{figure}
-
-The error of the period relative to $T_L$ falls to $0.4\,\%$ and $0.6\,\%$ on the finest mesh (\cref{tab:droplets}), and it is smaller by $0.07$ percentage points relative to the period of the reference. The decay rate lies above $\lambda_\mathrm{ref}$ on all meshes and falls with refinement. \Cref{fig:oscillation} shows the decay over three periods at $N_f = 80$: the peaks of our method fall slightly below the decay of the reference, those of Basilisk lie slightly above it, and those of interFlow fall much faster. For the larger amplitude, the
-excess over $\lambda_\mathrm{ref}$ decreases with first order, from $\SI{3.0}{1/s}$ to $\SI{1.6}{1/s}$, and a straight line through the values at $N_f = 104$ and $136$ (\cref{tab:decay-variants}) gives $\SI{5.1}{1/s}$ for a vanishing cell size. For the smaller
-amplitude, this line gives $\SI{5.4}{1/s}$. The first order points to the upwind scheme for the momentum. \Cref{sec:variants} examines two causes of the excess, the upwind scheme and the correction of the face flux.
-
-\paragraph{Adapted and uniform mesh}
-The adapted mesh reproduces the decay rate within $0.1\,\%$ and the period error within $0.2\,\%$ of its value on the uniform mesh of the finest cells, with $24$ to
-$40\,\%$ of its cells (\cref{tab:droplets}). The translating droplet has the shape, volume and pressure-jump errors of the uniform mesh within $0.3\,\%$, with $31$ to $82\,\%$ of its cells. Its velocity error is $1.2$ to $3.3$ times that of the uniform mesh. This difference lies in the air away from the droplet: at $N_f = 104$, $82\,\%$ of the squared
-velocity error is more than eight cells away from the interface, and the mean velocity errors of the liquid on the two meshes differ by less than $10\,\%$.
+$6.3\times10^{-5}$, which is the value of $E_{\Delta p}$ in \cref{tab:droplets-rest}. We have evaluated this difference on this mesh only. $E_R$ converges with second order, but it only measures
+the linear interpolation of the zero crossings, which is already present at $t = 0$.
 
 \begin{table}[tb]
   \centering
-  \caption{Droplets with the configuration of \cref{tab:method}: the errors on the adapted mesh
-    with the observed order (least-squares slope over the three meshes), and the ratio adapted /
-    uniform with the mean number of cells of the adapted mesh relative to the uniform mesh (in
-    parentheses): $R = \SI{1}{mm}$ in a cube of $\SI{6}{mm}$, $N_f$ finest cells along an edge,
-    two levels, 16 to 48 processes, at $t = \SI{0.1}{s}$, \SI{0.05}{s} and \SI{0.025}{s}. From top to bottom: droplet at rest, translating droplet, oscillating droplet with the
-    amplitudes $10\,\%$ and $5\,\%$ (adapted only). No ratio and no order for a value below $10^{-7}$.}
-  \label{tab:droplets}
+  \caption{Droplet at rest with the configuration of \cref{tab:method}: the errors on the adapted mesh with the observed order (least-squares slope over the three meshes), and the ratio adapted /
+    uniform with the mean number of cells of the adapted mesh relative to the uniform mesh (in parentheses). $R = \SI{1}{mm}$ in a cube of $\SI{6}{mm}$, $N_f$ finest cells along an edge,
+    two levels, 16 to 48 processes, at $t = \SI{0.1}{s}$. No ratio and no order for a value below $10^{-7}$.}
+  \label{tab:droplets-rest}
   \footnotesize
 % BEGIN GENERATED TABLE droplets_stationary (data/tables/droplets_stationary.tex)
 % Generated by workflow/scripts/make_sl_amr_v5_tables.py; do not edit. Studies mvStatAmr*; curvature Cell; metrics at T (make_gate_summary). Order: least-squares slope over the adapted rungs. No ratio and no order for a value below 1e-07 (round-off).
@@ -2467,95 +2370,12 @@ adapted / uniform & $104$ ($0.24$) & $1.0000$ & --- & --- & $1.0000$ & --- \\
 \bottomrule
 \end{tabular}
 % END GENERATED TABLE droplets_stationary
-\par\smallskip
-% BEGIN GENERATED TABLE droplets_translating (data/tables/droplets_translating.tex)
-% Generated by workflow/scripts/make_sl_amr_v5_tables.py; do not edit. Studies ixTrans*; curvature Cell; metrics at T (make_gate_summary). Order: least-squares slope over the adapted rungs. No ratio and no order for a value below 1e-07 (round-off).
-\begin{tabular}{llrrrrr}
-\toprule
-mesh & $N_f$ & $E_R$ & $\Ev$ & $\|\v\|_{L_2}$ & $E_{\Delta p}$ & $E_{\kappa}$ \\
-\midrule
-adapted & $60$ & $9.34\times10^{-4}$ & $6.29\times10^{-7}$ & $3.76\times10^{-7}$ & $5.20\times10^{-5}$ & $4.96\times10^{-6}$ \\
-adapted & $80$ & $5.10\times10^{-4}$ & $3.01\times10^{-5}$ & $5.75\times10^{-7}$ & $1.05\times10^{-4}$ & $3.60\times10^{-6}$ \\
-adapted & $104$ & $3.06\times10^{-4}$ & $1.57\times10^{-5}$ & $8.54\times10^{-7}$ & $6.71\times10^{-5}$ & $3.90\times10^{-6}$ \\
- & order & $2.03$ & --- & --- & --- & --- \\
-adapted / uniform & $60$ ($0.82$) & $1.0000$ & $1.0014$ & $1.2304$ & $1.0002$ & $0.9905$ \\
-adapted / uniform & $80$ ($0.47$) & $1.0000$ & $0.9996$ & $2.2646$ & $0.9997$ & $1.0242$ \\
-adapted / uniform & $104$ ($0.31$) & $1.0000$ & $0.9987$ & $3.3438$ & $0.9978$ & $1.1842$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE droplets_translating
-\par\smallskip
-% BEGIN GENERATED TABLE droplets_oscillating (data/tables/droplets_oscillating.tex)
-% Generated by workflow/scripts/make_sl_amr_v5_tables.py; do not edit. Studies mvOsc10*; curvature Cell; metrics at T (make_gate_summary). Order: least-squares slope over the adapted rungs. No ratio and no order for a value below 1e-07 (round-off).
-\begin{tabular}{llrrrr}
-\toprule
-mesh & $N_f$ & $T_2/T_L - 1$ & $\lambda$ (\si{1/s}) & $\Ev$ & $\|\v\|_{L_2}$ \\
-\midrule
-adapted & $60$ & $0.0157$ & $8.2$ & $8.16\times10^{-6}$ & $2.29\times10^{-3}$ \\
-adapted & $80$ & $0.0087$ & $7.4$ & $1.56\times10^{-4}$ & $2.00\times10^{-3}$ \\
-adapted & $104$ & $0.0035$ & $6.9$ & $1.65\times10^{-4}$ & $1.84\times10^{-3}$ \\
- & order & --- & --- & --- & --- \\
-adapted / uniform & $60$ ($0.40$) & $0.9994$ & $0.9997$ & $1.2987$ & $0.9992$ \\
-adapted / uniform & $80$ ($0.29$) & $1.0010$ & $1.0001$ & $1.0000$ & $0.9996$ \\
-adapted / uniform & $104$ ($0.24$) & $1.0005$ & $1.0002$ & $0.9928$ & $0.9992$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE droplets_oscillating
-\par\smallskip
-% BEGIN GENERATED TABLE droplets_oscillating05 (data/tables/droplets_oscillating05.tex)
-% Generated by workflow/scripts/make_sl_amr_v5_tables.py; do not edit. Studies mvOsc05*; curvature Cell; metrics at T (make_gate_summary). Order: least-squares slope over the adapted rungs. No ratio and no order for a value below 1e-07 (round-off).
-\begin{tabular}{llrrrr}
-\toprule
-mesh & $N_f$ & $T_2/T_L - 1$ & $\lambda$ (\si{1/s}) & $\Ev$ & $\|\v\|_{L_2}$ \\
-\midrule
-adapted & $60$ & $0.0156$ & $7.3$ & $4.49\times10^{-5}$ & $1.06\times10^{-3}$ \\
-adapted & $80$ & $0.0082$ & $6.8$ & $1.58\times10^{-5}$ & $9.53\times10^{-4}$ \\
-adapted & $104$ & $0.0057$ & $6.5$ & $3.49\times10^{-5}$ & $9.43\times10^{-4}$ \\
- & order & --- & --- & --- & --- \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE droplets_oscillating05
 \end{table}
 
-\subsection{Parasitic currents over a long time}\label{sec:rest-long}
-
-A droplet at rest must stay at rest during the whole simulated process, which can take seconds. We therefore continue the adapted run at $N_f = 80$ to $R^2/(5\nu^-) = \SI{0.2}{s}$ and compare it with Basilisk and interFlow at the same cell size.
-A linear analysis then answers which part of the coupled time step feeds the parasitic currents.
-
-\paragraph{Comparison with Basilisk and interFlow}
-The parasitic currents of our method stay at one level during the whole run (\cref{fig:rest}). The largest velocity on the adapted mesh is $\SI{1.0e-10}{m/s}$ at $\SI{0.2}{s}$ and
-does not grow. With Basilisk, it varies between $\SI{2.8e-4}{m/s}$ and $\SI{4.3e-2}{m/s}$ after $\SI{50}{ms}$, and with interFlow in its most accurate configuration at rest, with $0.23$ of the time step, between $\SI{2.1e-6}{m/s}$ and $\SI{3.6e-4}{m/s}$. \Cref{sec:comparison} gives the settings of
-both solvers. The initial level-set function must have full precision for our result. Rounded to eight digits, it makes the droplet drift by a small fraction of a cell, and the
-largest velocity then increases in proportion to time, to $\SI{4.7e-7}{m/s}$ at $\SI{0.1}{s}$, which is still below that of the other two solvers.
-
-\paragraph{Pressure tolerance}
-The pressure solver determines the level of the parasitic currents in \cref{fig:rest}. \Cref{tab:tolerance} gives the velocity for smaller absolute tolerances of the normalized residual of the pressure equation, with all other settings unchanged. The $L_2$ norm of the velocity
-is proportional to the tolerance down to $10^{-11}$ on both meshes, and a smaller tolerance of the momentum equation has no effect. The reason is that the solver iterates only if the initial residual exceeds the tolerance. At $N_f = 60$, $89$ to $90\,\%$ of the pressure solves perform no iteration for every tolerance down to $10^{-13}$,
-so that the flow settles where the residual is just below the tolerance, and the cost does not change. The proportionality ends between $10^{-12}$ and $10^{-13}$, where the largest velocity is $\SI{1e-13}{m/s}$ at $N_f = 60$ and $\SI{2e-13}{m/s}$ at $N_f = 80$. At this level, the largest velocity increases slowly. At $N_f = 60$ with the tolerance $10^{-13}$, its mean
-is $\SI{4.9e-14}{m/s}$ between $\SI{20}{ms}$ and $\SI{40}{ms}$ and $\SI{1.1e-13}{m/s}$ between $\SI{180}{ms}$ and $\SI{200}{ms}$, whereas it is constant with $10^{-11}$. In a run to $\SI{1}{s}$ with the tolerance $10^{-13}$, the largest velocity does not increase after $\SI{0.4}{s}$, and its mean over every interval of $\SI{0.1}{s}$ remains below $\SI{2e-13}{m/s}$. A tolerance of $10^{-16}$ cannot be reached, because the normalized residual does not fall below $2\times10^{-16}$. With the tolerance $10^{-13}$, the period and the decay rate of the oscillating droplet with the amplitude of $10\,\%$ at $N_f = 60$ do not change in the printed digits. The mean $L_2$ velocity error of the translating droplet at $N_f = 80$ between $\SI{30}{ms}$ and $\SI{50}{ms}$ decreases by $3.7\,\%$, and its volume error does not change in five digits. The height of the center of mass and the volume error of the rising bubble at $N = 64$ change by less than $2\times10^{-6}$ of their values. The three runs need $67$ to $88\,\%$ more pressure iterations and $2$ to $28\,\%$ more time. All other results of this work use $10^{-9}$.
-
-% Not a generated block: the numbers are those of STATUS.md 11.51, items 6, 9 and 11 (studies tolStat60*, tolStat80*, script workflow/scripts/tolerance_table.py).
-\begin{table}[tb]
-  \centering
-  \caption{Water droplet at rest in air on the adapted mesh for six absolute tolerances of the normalized residual of the pressure equation: the mean of $\|\v\|_{L_2}$ and of the largest velocity between $\SI{100}{ms}$ and $\SI{200}{ms}$, and the pressure iterations per time step. The first row is the tolerance of all other results of this work.}
-  \label{tab:tolerance}
-  \footnotesize
-  \begin{tabular}{lrrrrrr}
-    \toprule
-     & \multicolumn{3}{c}{$N_f = 60$} & \multicolumn{3}{c}{$N_f = 80$} \\
-    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-    tolerance & $\|\v\|_{L_2}$ & largest & iterations & $\|\v\|_{L_2}$ & largest & iterations \\
-     & (\si{m/s}) & (\si{m/s}) & per step & (\si{m/s}) & (\si{m/s}) & per step \\
-    \midrule
-    $10^{-9}$ & $6.30\times10^{-12}$ & $8.8\times10^{-11}$ & $0.87$ & $5.40\times10^{-12}$ & $1.0\times10^{-10}$ & $0.95$ \\
-    $10^{-10}$ & $6.31\times10^{-13}$ & $8.8\times10^{-12}$ & $0.87$ & $5.44\times10^{-13}$ & $1.0\times10^{-11}$ & $0.95$ \\
-    $10^{-11}$ & $6.32\times10^{-14}$ & $8.8\times10^{-13}$ & $0.87$ & $5.72\times10^{-14}$ & $9.9\times10^{-13}$ & $0.95$ \\
-    $10^{-12}$ & $8.22\times10^{-15}$ & $1.0\times10^{-13}$ & $0.87$ & --- & --- & --- \\
-    $10^{-13}$ & $4.30\times10^{-15}$ & $9.0\times10^{-14}$ & $0.82$ & $1.64\times10^{-14}$ & $1.9\times10^{-13}$ & $0.99$ \\
-    $10^{-14}$ & $5.70\times10^{-15}$ & $1.2\times10^{-13}$ & $2.00$ & --- & --- & --- \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\paragraph{Parasitic currents over a long time}
+A droplet at rest must stay at rest during the whole simulated process, which can take seconds. We therefore continue the adapted run at $N_f = 80$ to $R^2/(5\nu^-) = \SI{0.2}{s}$.
+The parasitic currents stay at one level during the whole run (\cref{fig:rest}). The largest velocity on the adapted mesh is $\SI{1.0e-10}{m/s}$ at $\SI{0.2}{s}$ and
+does not grow. This result requires the initial level-set function in full precision.
 
 \begin{figure}[tb]
   \centering
@@ -2593,6 +2413,66 @@ is $\SI{4.9e-14}{m/s}$ between $\SI{20}{ms}$ and $\SI{40}{ms}$ and $\SI{1.1e-13}
   \label{fig:rest}
 \end{figure}
 
+\paragraph{Pressure tolerance}
+The pressure solver determines the level of the parasitic currents in \cref{fig:rest}. \Cref{fig:tolerance} shows the largest velocity over time at $N_f = 60$ for three absolute tolerances of the normalized residual of the pressure equation, with all other settings unchanged, and \cref{tab:tolerance} gives the time means for six tolerances on two meshes. The velocity
+is proportional to the tolerance down to $10^{-11}$ on both meshes, and a smaller tolerance of the momentum equation has no effect. The reason is that the solver iterates only if the initial residual exceeds the tolerance. At $N_f = 60$, $89$ to $90\,\%$ of the pressure solves perform no iteration for every tolerance down to $10^{-13}$,
+so that the flow settles where the residual is just below the tolerance, and the cost at rest does not change. The proportionality ends between $10^{-12}$ and $10^{-13}$, where the largest velocity is $\SI{1e-13}{m/s}$ at $N_f = 60$ and $\SI{2e-13}{m/s}$ at $N_f = 80$. At this level, the largest velocity increases slowly during the first $\SI{0.4}{s}$ and is constant afterwards.
+In the run to $\SI{1}{s}$ with the tolerance $10^{-13}$, its mean over every interval of $\SI{0.1}{s}$ remains below $\SI{2e-13}{m/s}$, and with $10^{-11}$ the velocity is constant from the start (\cref{fig:tolerance}). A tolerance of $10^{-16}$ cannot be reached, because the normalized residual does not fall below $2\times10^{-16}$.
+
+All results of this work use the tolerance $10^{-9}$. A tolerance of $10^{-13}$ is not a setting for applications, because in complex two-phase flows it may not be reachable, and it increases the cost of a flow that moves. The study shows that the parasitic currents of the method at rest are the residual of the linear solver, down to $\SI{e-13}{m/s}$.
+
+\begin{figure}[tb]
+  \centering
+  \begin{tikzpicture}
+    \begin{semilogyaxis}[
+        width=0.95\linewidth, height=0.40\linewidth,
+        xlabel={$t$ (\si{ms})}, ylabel={largest velocity (\si{m/s})},
+        xmin=0, xmax=1000, ymin=2e-14, ymax=1e-9,
+        ymajorgrids, grid style={black!10}, tick label style={font=\footnotesize}, label style={font=\small},
+        tolNine/.style={line width=0.9pt, serOwn}, tolEleven/.style={line width=0.9pt, serOwn, densely dashed}, tolThirteen/.style={line width=1.1pt, serOwn, densely dotted}]
+% BEGIN GENERATED TABLE rest_tolerance (data/tables/rest_tolerance.tex)
+% Generated by workflow/scripts/make_sl_amr_tolerance_figure.py from data/tolerance/rest_N60_tol*.txt; do not edit. Column 2, the largest velocity.
+\addplot[tolNine] coordinates {(5.0,7.454e-11) (15.0,6.881e-11) (25.0,7.255e-11) (35.0,7.019e-11) (45.0,7.746e-11) (55.0,7.211e-11) (65.0,7.012e-11) (75.0,7.434e-11) (85.0,8.020e-11) (95.0,6.888e-11)};
+\addplot[tolEleven] coordinates {(6.3,1.099e-12) (12.5,1.912e-12) (18.7,6.598e-13) (24.9,5.770e-13) (31.1,4.685e-13) (37.4,3.632e-13) (43.6,3.448e-13) (49.8,1.517e-12) (56.0,4.717e-13) (62.2,7.221e-13) (68.5,5.476e-13) (74.7,5.664e-13) (80.9,4.766e-13) (87.1,4.386e-13) (93.3,4.411e-13) (99.6,4.043e-13) (105.8,1.861e-12) (112.0,1.713e-12) (118.2,5.595e-13) (124.4,5.128e-13) (130.6,8.043e-13) (136.9,6.105e-13) (143.1,5.571e-13) (149.3,5.709e-13) (155.5,5.226e-13) (161.8,4.367e-13) (168.0,4.315e-13) (174.2,3.954e-13) (180.4,1.854e-12) (186.6,1.687e-12) (192.8,5.575e-13) (199.1,8.665e-13) (205.3,7.873e-13) (211.5,5.913e-13) (217.7,6.030e-13) (223.9,5.504e-13) (230.2,4.536e-13) (236.4,4.466e-13) (242.6,4.079e-13) (248.8,1.806e-12) (255.0,5.818e-13) (261.3,5.299e-13) (267.5,8.102e-13) (273.7,6.060e-13) (279.9,5.510e-13) (286.1,5.561e-13) (292.4,4.593e-13) (298.6,4.249e-13) (304.8,4.090e-13) (311.0,1.854e-12) (317.2,6.313e-13) (323.4,5.503e-13) (329.7,8.414e-13) (335.9,6.308e-13) (342.1,5.675e-13) (348.3,5.761e-13) (354.5,4.726e-13) (360.8,4.304e-13) (367.0,4.233e-13) (373.2,1.833e-12) (379.4,5.815e-13) (385.6,5.274e-13) (391.9,7.901e-13) (398.1,5.823e-13) (404.3,5.815e-13) (410.5,4.682e-13) (416.7,4.314e-13) (423.0,4.067e-13) (429.2,1.787e-12) (435.4,5.779e-13) (441.6,8.622e-13) (447.8,6.290e-13) (454.1,5.560e-13) (460.3,5.531e-13) (466.5,4.521e-13) (472.7,4.370e-13) (478.9,1.842e-12) (485.2,5.778e-13) (491.4,8.604e-13) (497.6,7.578e-13) (503.8,5.556e-13) (510.0,5.491e-13) (516.2,4.558e-13) (522.5,4.269e-13) (528.7,1.883e-12) (534.9,6.077e-13) (541.1,5.380e-13) (547.4,7.889e-13) (553.6,5.744e-13) (559.8,5.692e-13) (566.0,4.709e-13) (572.2,4.360e-13) (578.4,1.888e-12) (584.7,6.132e-13) (590.9,5.305e-13) (597.1,7.728e-13) (603.3,5.609e-13) (609.5,5.504e-13) (615.8,4.657e-13) (622.0,4.186e-13) (628.2,1.803e-12) (634.4,5.791e-13) (640.6,8.453e-13) (646.9,6.091e-13) (653.1,5.988e-13) (659.3,4.867e-13) (665.5,4.471e-13) (671.7,1.908e-12) (678.0,1.694e-12) (684.2,5.503e-13) (690.4,7.810e-13) (696.6,5.662e-13) (702.8,5.532e-13) (709.0,4.577e-13) (715.3,4.209e-13) (721.5,1.839e-12) (727.7,5.849e-13) (733.9,8.684e-13) (740.1,6.331e-13) (746.4,6.040e-13) (752.6,5.020e-13) (758.8,4.667e-13) (765.0,4.104e-13) (771.2,1.691e-12) (777.5,5.567e-13) (783.7,7.795e-13) (789.9,5.686e-13) (796.1,5.450e-13) (802.3,4.687e-13) (808.6,4.096e-13) (814.8,1.694e-12) (821.0,5.618e-13) (827.2,7.751e-13) (833.4,5.622e-13) (839.6,5.031e-13) (845.9,4.633e-13) (852.1,1.908e-12) (858.3,5.956e-13) (864.5,8.558e-13) (870.8,6.104e-13) (877.0,5.766e-13) (883.2,4.961e-13) (889.4,4.253e-13) (895.6,1.684e-12) (901.9,8.766e-13) (908.1,6.286e-13) (914.3,5.875e-13) (920.5,5.056e-13) (926.7,4.249e-13) (932.9,6.023e-13) (939.2,8.483e-13) (945.4,6.156e-13) (951.6,5.561e-13) (957.8,4.870e-13) (964.0,1.897e-12) (970.3,6.181e-13) (976.5,8.325e-13) (982.7,6.067e-13) (988.9,5.544e-13) (995.1,4.692e-13)};
+\addplot[tolThirteen] coordinates {(6.3,2.960e-14) (12.5,3.774e-14) (18.7,8.039e-14) (24.9,4.824e-14) (31.1,5.768e-14) (37.4,8.111e-14) (43.6,7.573e-14) (49.8,9.112e-14) (56.0,9.584e-14) (62.2,9.427e-14) (68.5,8.820e-14) (74.7,9.891e-14) (80.9,1.179e-13) (87.1,9.849e-14) (93.3,8.619e-14) (99.6,8.763e-14) (105.8,8.468e-14) (112.0,8.776e-14) (118.2,1.010e-13) (124.4,1.108e-13) (130.6,1.085e-13) (136.9,1.072e-13) (143.1,1.187e-13) (149.3,1.139e-13) (155.5,9.957e-14) (161.8,1.097e-13) (168.0,1.031e-13) (174.2,9.827e-14) (180.4,1.034e-13) (186.6,1.123e-13) (192.8,1.286e-13) (199.1,1.047e-13) (205.3,9.825e-14) (211.5,9.759e-14) (217.7,9.844e-14) (223.9,9.646e-14) (230.2,9.595e-14) (236.4,1.140e-13) (242.6,1.252e-13) (248.8,1.435e-13) (255.0,1.407e-13) (261.3,1.394e-13) (267.5,1.385e-13) (273.7,1.380e-13) (279.9,1.458e-13) (286.1,1.440e-13) (292.4,1.485e-13) (298.6,1.341e-13) (304.8,1.413e-13) (311.0,1.369e-13) (317.2,1.386e-13) (323.4,1.482e-13) (329.7,1.653e-13) (335.9,1.457e-13) (342.1,1.439e-13) (348.3,1.561e-13) (354.5,1.502e-13) (360.8,1.447e-13) (367.0,1.658e-13) (373.2,1.434e-13) (379.4,1.414e-13) (385.6,1.543e-13) (391.9,1.518e-13) (398.1,1.601e-13) (404.3,1.717e-13) (410.5,1.939e-13) (416.7,1.838e-13) (423.0,1.812e-13) (429.2,1.794e-13) (435.4,1.763e-13) (441.6,1.816e-13) (447.8,1.827e-13) (454.1,1.895e-13) (460.3,1.854e-13) (466.5,1.782e-13) (472.7,1.852e-13) (478.9,1.960e-13) (485.2,1.885e-13) (491.4,2.005e-13) (497.6,2.059e-13) (503.8,1.925e-13) (510.0,1.871e-13) (516.2,2.136e-13) (522.5,1.961e-13) (528.7,1.887e-13) (534.9,1.892e-13) (541.1,2.177e-13) (547.4,1.869e-13) (553.6,1.788e-13) (559.8,1.720e-13) (566.0,1.585e-13) (572.2,1.573e-13) (578.4,1.607e-13) (584.7,1.699e-13) (590.9,1.532e-13) (597.1,1.642e-13) (603.3,1.733e-13) (609.5,1.602e-13) (615.8,1.596e-13) (622.0,1.597e-13) (628.2,1.687e-13) (634.4,1.625e-13) (640.6,1.640e-13) (646.9,1.684e-13) (653.1,1.893e-13) (659.3,1.652e-13) (665.5,1.682e-13) (671.7,1.798e-13) (678.0,1.862e-13) (684.2,1.763e-13) (690.4,1.787e-13) (696.6,1.848e-13) (702.8,1.744e-13) (709.0,1.716e-13) (715.3,1.669e-13) (721.5,1.649e-13) (727.7,1.563e-13) (733.9,1.559e-13) (740.1,1.692e-13) (746.4,1.690e-13) (752.6,1.625e-13) (758.8,1.560e-13) (765.0,1.685e-13) (771.2,1.688e-13) (777.5,1.713e-13) (783.7,1.644e-13) (789.9,1.641e-13) (796.1,1.662e-13) (802.3,1.792e-13) (808.6,1.710e-13) (814.8,1.618e-13) (821.0,1.565e-13) (827.2,1.545e-13) (833.4,1.513e-13) (839.6,1.516e-13) (845.9,1.645e-13) (852.1,1.725e-13) (858.3,1.690e-13) (864.5,1.775e-13) (870.8,1.798e-13) (877.0,1.663e-13) (883.2,1.678e-13) (889.4,1.662e-13) (895.6,1.603e-13) (901.9,1.633e-13) (908.1,1.654e-13) (914.3,1.680e-13) (920.5,1.805e-13) (926.7,1.846e-13) (932.9,1.917e-13) (939.2,1.925e-13) (945.4,1.755e-13) (951.6,1.794e-13) (957.8,1.920e-13) (964.0,1.733e-13) (970.3,1.974e-13) (976.5,1.808e-13) (982.7,1.789e-13) (988.9,1.836e-13) (995.1,1.804e-13)};
+% END GENERATED TABLE rest_tolerance
+      \node[font=\footnotesize, anchor=west] at (axis cs:108,1.0e-10) {$10^{-9}$};
+      \node[font=\footnotesize, anchor=south] at (axis cs:700,2.6e-12) {$10^{-11}$};
+      \node[font=\footnotesize, anchor=north] at (axis cs:700,1.2e-13) {$10^{-13}$};
+    \end{semilogyaxis}
+  \end{tikzpicture}
+  \caption{Water droplet at rest in air on the adapted mesh at $N_f = 60$: the largest velocity over time for three absolute tolerances of the normalized residual of the pressure equation. The run with $10^{-9}$, the tolerance of all other results of this work, ends at $\SI{0.1}{s}$, and its curve is the mean over intervals of $\SI{10}{ms}$.
+    The two runs to $\SI{1}{s}$ were computed on a second machine, on which the largest velocity between $\SI{100}{ms}$ and $\SI{200}{ms}$ agrees with \cref{tab:tolerance} within $20\,\%$.}
+  \label{fig:tolerance}
+\end{figure}
+
+% Not a generated block: the numbers are those of STATUS.md 11.51, items 6, 9 and 11 (studies tolStat60*, tolStat80*, script workflow/scripts/tolerance_table.py).
+\begin{table}[tb]
+  \centering
+  \caption{Water droplet at rest in air on the adapted mesh for six absolute tolerances of the normalized residual of the pressure equation: the mean of the largest velocity and of $\|\v\|_{L_2}$ between $\SI{100}{ms}$ and $\SI{200}{ms}$, and the pressure iterations per time step. The first row is the tolerance of all other results of this work.}
+  \label{tab:tolerance}
+  \footnotesize
+  \begin{tabular}{lrrrrrr}
+    \toprule
+     & \multicolumn{3}{c}{$N_f = 60$} & \multicolumn{3}{c}{$N_f = 80$} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    tolerance & largest & $\|\v\|_{L_2}$ & iterations & largest & $\|\v\|_{L_2}$ & iterations \\
+     & (\si{m/s}) & (\si{m/s}) & per step & (\si{m/s}) & (\si{m/s}) & per step \\
+    \midrule
+    $10^{-9}$ & $8.8\times10^{-11}$ & $6.30\times10^{-12}$ & $0.87$ & $1.0\times10^{-10}$ & $5.40\times10^{-12}$ & $0.95$ \\
+    $10^{-10}$ & $8.8\times10^{-12}$ & $6.31\times10^{-13}$ & $0.87$ & $1.0\times10^{-11}$ & $5.44\times10^{-13}$ & $0.95$ \\
+    $10^{-11}$ & $8.8\times10^{-13}$ & $6.32\times10^{-14}$ & $0.87$ & $9.9\times10^{-13}$ & $5.72\times10^{-14}$ & $0.95$ \\
+    $10^{-12}$ & $1.0\times10^{-13}$ & $8.22\times10^{-15}$ & $0.87$ & --- & --- & --- \\
+    $10^{-13}$ & $9.0\times10^{-14}$ & $4.30\times10^{-15}$ & $0.82$ & $1.9\times10^{-13}$ & $1.64\times10^{-14}$ & $0.99$ \\
+    $10^{-14}$ & $1.2\times10^{-13}$ & $5.70\times10^{-15}$ & $2.00$ & --- & --- & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Comparison with other solvers at rest}
+\Cref{fig:rest} also shows Basilisk and interFlow on uniform meshes with the cell size of $N_f = 80$. With Basilisk, the largest velocity varies between $\SI{2.8e-4}{m/s}$ and $\SI{4.3e-2}{m/s}$ after $\SI{50}{ms}$, and with interFlow in its most accurate configuration at rest, with $0.23$ of the time step, between $\SI{2.1e-6}{m/s}$ and $\SI{3.6e-4}{m/s}$.
+At $\SI{0.1}{s}$, the largest velocity and the $L_2$ velocity of our method are smaller than those of both solvers by a factor of more than $10^5$ (\cref{tab:comparison}). \Cref{sec:comparison} gives the settings of both solvers.
+
 \paragraph{Linear analysis}
 The analysis answers whether the coupled discrete operators amplify a small disturbance of the sphere. It is linear, continuous in time and without viscosity, so that it
 contains neither the BDF2 scheme nor the outer iterations of the solver. The disturbance is the vector $\delta\boldsymbol{\kappa}$ of the curvatures of the cells that enter the force. A disturbance of the curvature changes the
@@ -2605,36 +2485,142 @@ new curvature. The product of these four linear maps is a matrix $\mathbf{M}$ th
 A disturbance along an eigenvector of $\mathbf{M}$ with the eigenvalue $\zeta$ changes in time with $\exp(\pm\sqrt{\zeta}\,t)$, so that its growth rate is $|\operatorname{Re}\sqrt{\zeta}|$. A real negative eigenvalue
 $\zeta = -\omega^2$ is an oscillation with a constant amplitude, as it should be. The eigenvalue zero belongs to a displacement of the whole droplet. Every other eigenvalue has a growth rate above zero.
 
-\Cref{tab:growth} gives the largest growth rate. Without the fit $\mathcal{T}$, i.e., with the velocity of \cref{eq:extended-velocity} interpolated from the cells and the curvature of each cell in the force, disturbances grow. If $\mathcal{T}$ acts on the velocity alone, the growth is more than ten times faster. The common fit, which acts on
-both, reduces the largest growth rate by a factor of about $30$ and keeps the frequency of the second mode, as \cref{sec:common-fit} motivates. The remaining rate
+For the method, the largest growth rate over all disturbances with the mirror symmetries of the mesh is $\SI{13}{1/s}$, at $R/h = 13.3$ and for the liquid density $\SI{1000}{kg/m^3}$, and the angular frequency of the second mode is $\SI{762.5}{rad/s}$, which is the value of \citet{lamb1932}. This rate
 belongs to the model without viscosity, and the coupled run with viscosity shows no growth over $\SI{0.2}{s}$ (\cref{fig:rest}). The analysis holds for a sphere at rest. It does not cover a droplet that moves
 through the mesh.
 
-The coupled solver confirms the first and the last row of the table. Without $\mathcal{T}$, the largest velocity on the uniform mesh at $N_f = 80$ grows exponentially with the rate $\SI{124}{1/s}$ between
-$\SI{30}{ms}$ and $\SI{60}{ms}$, below the inviscid rate of \cref{tab:growth}, because the viscosity damps the disturbances. With the exact curvature in the force, the parasitic
-currents do not grow, so that neither the balance of the pressure gradient and the force nor the transport is the cause. \citet{tolle2020} have reported
-the same behavior for a hybrid level set / front tracking method, namely growing parasitic currents with the
-computed curvature and none with the exact one.
-
-The common fit also changes the oscillating droplet. Without $\mathcal{T}$, the decay rate on the adapted mesh at $N_f = 80$ is $3.9$ and $\SI{2.6}{1/s}$ for the amplitudes of $10\,\%$ and $5\,\%$, i.e., the droplet loses its energy more slowly than in the exact solution.
+\paragraph{Translating droplet}
+The droplet starts as a sphere $\SI{1.5}{mm}$ upstream of the center, in a uniform stream of
+$\SI{0.05}{m/s}$ that enters through the face $x = 0$ with a prescribed velocity and leaves through the
+face $x = \SI{6}{mm}$ with a prescribed pressure, between four slip walls. The run ends at
+$t = \SI{0.05}{s}$, after a travel of $2.5$ radii. The exact level-set function of the translated sphere is prescribed where the flow enters. This value is necessary. With boundary values that are kept instead, the $L_2$ velocity error on the adapted mesh at $N_f = 80$ is about $160$ times larger. The exact
+solution is the sphere that moves with the stream, so that every velocity relative to the
+stream is an error. On the uniform meshes, the velocity error stays below $\SI{4e-7}{m/s}$ in the $L_2$ norm during the whole travel. On the adapted meshes, it rises slowly during the run. At the end, it is $3.8$, $5.8$ and $\SI{8.5e-7}{m/s}$ for $N_f = 60, 80, 104$ (\cref{tab:droplets-translating}), i.e., it increases with refinement, and it is below
+$2\times10^{-5}$ of the speed of the stream. The largest velocity error is below $\SI{2e-5}{m/s}$ in every run. The shape error is that of the linear interpolation of the zero crossings, and the volume error is below $6\times10^{-5}$ of the volume of the droplet.
 
 \begin{table}[tb]
   \centering
-  \caption{Linear analysis of the droplet at rest without viscosity, $R/h = 13.3$: the largest growth rate $|\operatorname{Re}\sqrt{\zeta}|$ of \cref{eq:linear-model} over all
-    disturbances with the mirror symmetries of the mesh (second row: only the fully symmetric ones), and the angular frequency of the second mode
-    (\citet{lamb1932}: $\SI{762.5}{rad/s}$ for the liquid density $\SI{1000}{kg/m^3}$ of this analysis). The rows with the fit $\mathcal{T}$ use the velocity of \cref{eq:corrected-velocity}.}
-  \label{tab:growth}
+  \caption{Translating droplet at $t = \SI{0.05}{s}$, after a travel of $2.5$ radii, with the columns and the conventions of \cref{tab:droplets-rest}.}
+  \label{tab:droplets-translating}
   \footnotesize
-  \begin{tabular}{llrr}
-    \toprule
-    extended velocity & curvature in the force & growth (\si{1/s}) & $\omega_2$ (\si{rad/s}) \\
-    \midrule
-    interpolated from the cells & cell value & $388$ & $764.8$ \\
-    fit $\mathcal{T}$ & cell value & $\ge 4671$ & $756.3$ \\
-    fit $\mathcal{T}$ & fit $\mathcal{T}$ (common fit, this work) & $13$ & $762.5$ \\
-    \bottomrule
-  \end{tabular}
+% BEGIN GENERATED TABLE droplets_translating (data/tables/droplets_translating.tex)
+% Generated by workflow/scripts/make_sl_amr_v5_tables.py; do not edit. Studies ixTrans*; curvature Cell; metrics at T (make_gate_summary). Order: least-squares slope over the adapted rungs. No ratio and no order for a value below 1e-07 (round-off).
+\begin{tabular}{llrrrrr}
+\toprule
+mesh & $N_f$ & $E_R$ & $\Ev$ & $\|\v\|_{L_2}$ & $E_{\Delta p}$ & $E_{\kappa}$ \\
+\midrule
+adapted & $60$ & $9.34\times10^{-4}$ & $6.29\times10^{-7}$ & $3.76\times10^{-7}$ & $5.20\times10^{-5}$ & $4.96\times10^{-6}$ \\
+adapted & $80$ & $5.10\times10^{-4}$ & $3.01\times10^{-5}$ & $5.75\times10^{-7}$ & $1.05\times10^{-4}$ & $3.60\times10^{-6}$ \\
+adapted & $104$ & $3.06\times10^{-4}$ & $1.57\times10^{-5}$ & $8.54\times10^{-7}$ & $6.71\times10^{-5}$ & $3.90\times10^{-6}$ \\
+ & order & $2.03$ & --- & --- & --- & --- \\
+adapted / uniform & $60$ ($0.82$) & $1.0000$ & $1.0014$ & $1.2304$ & $1.0002$ & $0.9905$ \\
+adapted / uniform & $80$ ($0.47$) & $1.0000$ & $0.9996$ & $2.2646$ & $0.9997$ & $1.0242$ \\
+adapted / uniform & $104$ ($0.31$) & $1.0000$ & $0.9987$ & $3.3438$ & $0.9978$ & $1.1842$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE droplets_translating
 \end{table}
+
+\paragraph{Oscillating droplet}
+The droplet starts at rest as an ellipsoid with the volume of the sphere and the level-set function of
+\cref{eq:quadratic-ellipsoid}. We use two amplitudes, with the long semi-axis $a_1 = 1.05\,R$ and $1.1\,R$ and
+the two equal short semi-axes $a_2 = a_3 = R\sqrt{R/a_1}$, which are $0.976\,R$ and $0.9535\,R$ after rounding, in the closed cube until $t = \SI{0.025}{s}$, i.e., for
+three periods. For a small amplitude and a small viscosity, \citet{lamb1932} gave the angular
+frequency $\omega_2$ and the decay rate $\lambda_L$ of the second mode,
+\begin{equation}
+  \omega_2^2 = \frac{24\,\sigma}{(3\rho^- + 2\rho^+)R^3},
+  \qquad
+  \lambda_L = \frac{5\,\nu^-}{R^2} = \SI{5.0}{1/s},
+  \qquad \nu^- := \frac{\mu^-}{\rho^-},
+  \label{eq:lamb}
+\end{equation}
+and the period $T_L = 2\pi/\omega_2 = \SI{8.23}{ms}$. The rate $\lambda_L$ neglects the air and holds in the limit of a small viscosity. Our reference is therefore the exact solution of the linear problem with two viscous fluids \citep{miller1968}, in which the
+velocity of each phase is the sum of a potential part and a viscous part with spherical Bessel functions, and the velocity and the stress are matched at $r = R$. Its complex eigenvalue for an unbounded outer fluid gives the decay rate $\lambda_\mathrm{ref} = \SI{5.24}{1/s}$ and the period $\SI{8.24}{ms}$, which is $0.07\,\%$ longer than $T_L$. The tables give
+the period relative to $T_L$. A concentric spherical no-slip wall with the radius $3R$, the distance of the
+faces of the cube from the center, changes $\lambda_\mathrm{ref}$ by less than $\SI{0.01}{1/s}$. This value estimates the effect of the cube and is not exact for it. The reference holds for a vanishing
+amplitude, so that a difference from it contains the error of the discretization, the effect of the finite amplitude and the effect of the cube. We compute two amplitudes to show the effect of the amplitude. The deformation of the numerical droplet is the coefficient
+$a_2(t)$ of the second mode in a least-squares fit of $\|\x - \x_0\| - R$ over $Z$. The period $T_2$ is
+twice the mean time between the zero crossings of $a_2$. The decay rate $\lambda$ follows from the first and the last of the six peaks $E_1, \dots, E_6$ of the kinetic energy at the times $t_1, \dots, t_6$,
+$\lambda = \ln(E_1/E_6)/(2(t_6 - t_1))$. This test is the
+most demanding one, because the decay rate is small. In one period, the droplet loses
+$8\,\%$ of its energy, and an error of the surface tension that is small in every time step
+accumulates over the whole run.
+
+\begin{table}[tb]
+  \centering
+  \caption{Oscillating droplet at $t = \SI{0.025}{s}$ with the amplitudes $10\,\%$ (top) and $5\,\%$ (bottom, adapted only): the period $T_2$ relative to $T_L$ of \cref{eq:lamb}, the decay rate $\lambda$, the volume error and the $L_2$ velocity, with the conventions of \cref{tab:droplets-rest}.}
+  \label{tab:droplets-oscillating}
+  \footnotesize
+% BEGIN GENERATED TABLE droplets_oscillating (data/tables/droplets_oscillating.tex)
+% Generated by workflow/scripts/make_sl_amr_v5_tables.py; do not edit. Studies mvOsc10*; curvature Cell; metrics at T (make_gate_summary). Order: least-squares slope over the adapted rungs. No ratio and no order for a value below 1e-07 (round-off).
+\begin{tabular}{llrrrr}
+\toprule
+mesh & $N_f$ & $T_2/T_L - 1$ & $\lambda$ (\si{1/s}) & $\Ev$ & $\|\v\|_{L_2}$ \\
+\midrule
+adapted & $60$ & $0.0157$ & $8.2$ & $8.16\times10^{-6}$ & $2.29\times10^{-3}$ \\
+adapted & $80$ & $0.0087$ & $7.4$ & $1.56\times10^{-4}$ & $2.00\times10^{-3}$ \\
+adapted & $104$ & $0.0035$ & $6.9$ & $1.65\times10^{-4}$ & $1.84\times10^{-3}$ \\
+ & order & --- & --- & --- & --- \\
+adapted / uniform & $60$ ($0.40$) & $0.9994$ & $0.9997$ & $1.2987$ & $0.9992$ \\
+adapted / uniform & $80$ ($0.29$) & $1.0010$ & $1.0001$ & $1.0000$ & $0.9996$ \\
+adapted / uniform & $104$ ($0.24$) & $1.0005$ & $1.0002$ & $0.9928$ & $0.9992$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE droplets_oscillating
+\par\smallskip
+% BEGIN GENERATED TABLE droplets_oscillating05 (data/tables/droplets_oscillating05.tex)
+% Generated by workflow/scripts/make_sl_amr_v5_tables.py; do not edit. Studies mvOsc05*; curvature Cell; metrics at T (make_gate_summary). Order: least-squares slope over the adapted rungs. No ratio and no order for a value below 1e-07 (round-off).
+\begin{tabular}{llrrrr}
+\toprule
+mesh & $N_f$ & $T_2/T_L - 1$ & $\lambda$ (\si{1/s}) & $\Ev$ & $\|\v\|_{L_2}$ \\
+\midrule
+adapted & $60$ & $0.0156$ & $7.3$ & $4.49\times10^{-5}$ & $1.06\times10^{-3}$ \\
+adapted & $80$ & $0.0082$ & $6.8$ & $1.58\times10^{-5}$ & $9.53\times10^{-4}$ \\
+adapted & $104$ & $0.0057$ & $6.5$ & $3.49\times10^{-5}$ & $9.43\times10^{-4}$ \\
+ & order & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE droplets_oscillating05
+\end{table}
+
+\begin{figure}[tb]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.95\linewidth, height=0.40\linewidth,
+        xlabel={$t - t_1$ (\si{ms})}, ylabel={$E(t)/E_1$},
+        xmin=-2.2, xmax=23, ymin=0, ymax=1.08, ytick={0,0.25,0.5,0.75,1},
+        ymajorgrids, grid style={black!10}, tick label style={font=\footnotesize}, label style={font=\small},
+        oscOwn/.style={line width=1.3pt, serOwn}, oscBas/.style={line width=1pt, serBas, dashed}, oscIfl/.style={line width=1pt, serIfl, densely dotted},
+        oscRef/.style={line width=0.7pt, ink},
+        legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.25)}, anchor=north, legend columns=4, /tikz/every even column/.append style={column sep=1.0em}},
+        legend cell align=left]
+% BEGIN GENERATED TABLE osc_energy (data/tables/osc_energy.tex)
+% Generated by workflow/scripts/make_sl_amr_oscillation_figure.py; do not edit. Studies omOsc10AmrN80, m_bas_osc10, x23_ifh_osc10.
+\addplot[oscOwn] coordinates {(-2.13,0.000) (-2.01,0.012) (-1.89,0.038) (-1.77,0.078) (-1.65,0.130) (-1.53,0.194) (-1.41,0.266) (-1.28,0.346) (-1.16,0.430) (-1.04,0.517) (-0.92,0.604) (-0.80,0.687) (-0.68,0.766) (-0.55,0.837) (-0.43,0.897) (-0.31,0.946) (-0.19,0.979) (-0.07,0.997) (0.05,0.998) (0.17,0.982) (0.30,0.950) (0.42,0.901) (0.54,0.839) (0.66,0.765) (0.78,0.682) (0.90,0.592) (1.02,0.498) (1.15,0.405) (1.27,0.314) (1.39,0.230) (1.51,0.155) (1.63,0.093) (1.75,0.045) (1.88,0.014) (2.00,0.002) (2.12,0.008) (2.24,0.032) (2.36,0.074) (2.48,0.132) (2.60,0.201) (2.73,0.281) (2.85,0.367) (2.97,0.456) (3.09,0.545) (3.21,0.631) (3.33,0.711) (3.45,0.781) (3.58,0.841) (3.70,0.888) (3.82,0.920) (3.94,0.937) (4.06,0.937) (4.18,0.922) (4.30,0.892) (4.43,0.849) (4.55,0.793) (4.67,0.727) (4.79,0.654) (4.91,0.576) (5.03,0.495) (5.16,0.414) (5.28,0.335) (5.40,0.261) (5.52,0.193) (5.64,0.133) (5.76,0.083) (5.88,0.044) (6.01,0.017) (6.13,0.003) (6.25,0.002) (6.37,0.015) (6.49,0.040) (6.61,0.078) (6.73,0.126) (6.86,0.185) (6.98,0.251) (7.10,0.323) (7.22,0.398) (7.34,0.476) (7.46,0.552) (7.59,0.625) (7.71,0.693) (7.83,0.753) (7.95,0.804) (8.07,0.844) (8.19,0.870) (8.31,0.883) (8.44,0.880) (8.56,0.863) (8.68,0.832) (8.80,0.786) (8.92,0.729) (9.04,0.661) (9.16,0.586) (9.29,0.505) (9.41,0.422) (9.53,0.340) (9.65,0.261) (9.77,0.188) (9.89,0.125) (10.02,0.072) (10.14,0.033) (10.26,0.009) (10.38,0.001) (10.50,0.009) (10.62,0.033) (10.74,0.073) (10.87,0.125) (10.99,0.188) (11.11,0.260) (11.23,0.337) (11.35,0.416) (11.47,0.495) (11.59,0.570) (11.72,0.640) (11.84,0.701) (11.96,0.751) (12.08,0.790) (12.20,0.817) (12.32,0.829) (12.44,0.828) (12.57,0.813) (12.69,0.785) (12.81,0.745) (12.93,0.695) (13.05,0.636) (13.17,0.571) (13.30,0.501) (13.42,0.429) (13.54,0.357) (13.66,0.288) (13.78,0.222) (13.90,0.163) (14.02,0.111) (14.15,0.068) (14.27,0.035) (14.39,0.012) (14.51,0.002) (14.63,0.003) (14.75,0.016) (14.87,0.040) (15.00,0.075) (15.12,0.120) (15.24,0.173) (15.36,0.232) (15.48,0.297) (15.60,0.365) (15.73,0.433) (15.85,0.501) (15.97,0.565) (16.09,0.624) (16.21,0.676) (16.33,0.719) (16.45,0.752) (16.58,0.773) (16.70,0.782) (16.82,0.778) (16.94,0.761) (17.06,0.731) (17.18,0.689) (17.30,0.637) (17.43,0.576) (17.55,0.508) (17.67,0.436) (17.79,0.363) (17.91,0.290) (18.03,0.221) (18.15,0.158) (18.28,0.103) (18.40,0.058) (18.52,0.026) (18.64,0.007) (18.76,0.001) (18.88,0.010) (19.01,0.033) (19.13,0.068) (19.25,0.116) (19.37,0.172) (19.49,0.236) (19.61,0.305) (19.73,0.375) (19.86,0.445) (19.98,0.511) (20.10,0.572) (20.22,0.625) (20.34,0.669) (20.46,0.703) (20.58,0.725) (20.71,0.735) (20.83,0.733) (20.95,0.719) (21.07,0.694) (21.19,0.658) (21.31,0.613) (21.44,0.561) (21.56,0.503) (21.68,0.441) (21.80,0.377) (21.92,0.313) (22.04,0.251) (22.16,0.193) (22.29,0.140) (22.41,0.095) (22.53,0.057) (22.65,0.029) (22.77,0.010)};
+\addlegendentry{this work}
+\addplot[oscBas] coordinates {(-2.13,0.000) (-2.01,0.007) (-1.80,0.052) (-1.61,0.127) (-1.50,0.186) (-1.30,0.310) (-1.12,0.434) (-1.00,0.520) (-0.82,0.649) (-0.70,0.731) (-0.51,0.840) (-0.30,0.938) (-0.12,0.987) (0.00,1.000) (0.18,0.987) (0.30,0.957) (0.49,0.882) (0.70,0.757) (0.88,0.627) (1.00,0.533) (1.19,0.391) (1.40,0.236) (1.58,0.126) (1.70,0.069) (1.88,0.015) (2.10,0.005) (2.28,0.042) (2.40,0.089) (2.58,0.186) (2.70,0.264) (2.89,0.395) (3.10,0.553) (3.28,0.682) (3.40,0.758) (3.58,0.854) (3.80,0.928) (3.98,0.954) (4.10,0.952) (4.28,0.918) (4.41,0.877) (4.59,0.791) (4.80,0.665) (4.98,0.543) (5.10,0.460) (5.29,0.338) (5.50,0.210) (5.68,0.119) (5.80,0.071) (5.98,0.022) (6.20,0.002) (6.38,0.018) (6.50,0.046) (6.68,0.111) (6.80,0.168) (6.99,0.271) (7.20,0.408) (7.38,0.531) (7.50,0.611) (7.69,0.723) (7.90,0.832) (8.08,0.897) (8.20,0.923) (8.38,0.934) (8.60,0.900) (8.78,0.833) (8.90,0.772) (9.08,0.660) (9.20,0.577) (9.39,0.444) (9.60,0.293) (9.78,0.177) (9.90,0.112) (10.08,0.041) (10.30,0.003) (10.48,0.013) (10.60,0.042) (10.78,0.113) (10.90,0.178) (11.09,0.293) (11.30,0.440) (11.48,0.564) (11.60,0.642) (11.79,0.744) (12.00,0.834) (12.18,0.879) (12.30,0.890) (12.48,0.881) (12.70,0.829) (12.88,0.752) (13.00,0.689) (13.18,0.580) (13.30,0.503) (13.49,0.387) (13.70,0.258) (13.88,0.162) (14.00,0.108) (14.18,0.047) (14.40,0.008) (14.58,0.005) (14.70,0.019) (14.88,0.064) (15.01,0.108) (15.19,0.193) (15.40,0.313) (15.58,0.427) (15.70,0.503) (15.89,0.615) (16.10,0.728) (16.28,0.804) (16.40,0.841) (16.58,0.870) (16.80,0.863) (16.98,0.820) (17.10,0.774) (17.28,0.683) (17.40,0.610) (17.59,0.490) (17.80,0.345) (17.98,0.228) (18.10,0.159) (18.29,0.076) (18.50,0.016) (18.68,0.003) (18.80,0.014) (18.98,0.061) (19.20,0.154) (19.38,0.259) (19.50,0.336) (19.68,0.455) (19.80,0.532) (19.99,0.638) (20.20,0.737) (20.38,0.796) (20.50,0.819) (20.68,0.829) (20.90,0.803) (21.08,0.749) (21.20,0.699) (21.38,0.607) (21.50,0.538) (21.69,0.429) (21.90,0.303) (22.08,0.204) (22.20,0.147) (22.39,0.077) (22.60,0.023) (22.78,0.004) (22.90,0.006)};
+\addlegendentry{Basilisk}
+\addplot[oscIfl] coordinates {(-2.13,0.000) (-1.94,0.022) (-1.83,0.049) (-1.63,0.128) (-1.44,0.236) (-1.33,0.302) (-1.13,0.438) (-0.94,0.579) (-0.73,0.721) (-0.54,0.842) (-0.34,0.934) (-0.23,0.968) (-0.03,0.999) (0.16,0.985) (0.27,0.958) (0.47,0.879) (0.66,0.765) (0.77,0.694) (0.97,0.548) (1.16,0.398) (1.27,0.319) (1.47,0.188) (1.66,0.086) (1.87,0.022) (2.06,0.009) (2.26,0.043) (2.37,0.079) (2.57,0.175) (2.76,0.296) (2.87,0.368) (3.07,0.506) (3.26,0.636) (3.37,0.698) (3.57,0.796) (3.76,0.859) (3.97,0.886) (4.16,0.872) (4.36,0.821) (4.47,0.779) (4.67,0.683) (4.86,0.568) (4.97,0.502) (5.17,0.378) (5.36,0.261) (5.47,0.204) (5.67,0.113) (5.86,0.048) (5.97,0.025) (6.17,0.006) (6.36,0.018) (6.57,0.063) (6.76,0.133) (6.96,0.225) (7.07,0.282) (7.27,0.394) (7.46,0.509) (7.57,0.568) (7.77,0.667) (7.96,0.744) (8.07,0.773) (8.27,0.802) (8.46,0.796) (8.67,0.753) (8.86,0.678) (9.06,0.577) (9.17,0.516) (9.37,0.396) (9.56,0.275) (9.67,0.215) (9.87,0.117) (10.06,0.048) (10.17,0.024) (10.37,0.007) (10.56,0.026) (10.67,0.051) (10.87,0.121) (11.06,0.215) (11.27,0.328) (11.46,0.438) (11.66,0.540) (11.77,0.588) (11.97,0.658) (12.16,0.700) (12.27,0.710) (12.47,0.704) (12.66,0.669) (12.77,0.640) (12.97,0.567) (13.16,0.478) (13.37,0.376) (13.56,0.276) (13.76,0.183) (13.87,0.139) (14.07,0.072) (14.26,0.027) (14.37,0.013) (14.57,0.006) (14.76,0.024) (14.87,0.043) (15.07,0.097) (15.26,0.168) (15.37,0.212) (15.57,0.303) (15.76,0.395) (15.97,0.484) (16.16,0.558) (16.36,0.611) (16.47,0.630) (16.67,0.644) (16.86,0.630) (16.97,0.610) (17.17,0.554) (17.36,0.476) (17.47,0.427) (17.67,0.331) (17.86,0.234) (18.07,0.143) (18.26,0.072) (18.46,0.025) (18.57,0.011) (18.77,0.008) (18.96,0.033) (19.07,0.057) (19.27,0.120) (19.46,0.200) (19.57,0.246) (19.77,0.334) (19.96,0.417) (20.07,0.457) (20.27,0.517) (20.46,0.555) (20.67,0.568) (20.86,0.556) (21.06,0.521) (21.17,0.495) (21.37,0.432) (21.56,0.358) (21.67,0.315) (21.87,0.235) (22.06,0.159) (22.17,0.123) (22.37,0.066) (22.56,0.026) (22.77,0.007)};
+\addlegendentry{interFlow}
+\addplot[oscRef] coordinates {(-1.0,1.0105) (-0.5,1.0053) (0.0,1.0000) (0.5,0.9948) (1.0,0.9896) (1.5,0.9844) (2.0,0.9793) (2.5,0.9741) (3.0,0.9690) (3.5,0.9640) (4.0,0.9589) (4.5,0.9539) (5.0,0.9489) (5.5,0.9440) (6.0,0.9391) (6.5,0.9341) (7.0,0.9293) (7.5,0.9244) (8.0,0.9196) (8.5,0.9148) (9.0,0.9100) (9.5,0.9052) (10.0,0.9005) (10.5,0.8958) (11.0,0.8911) (11.5,0.8865) (12.0,0.8818) (12.5,0.8772) (13.0,0.8726) (13.5,0.8681) (14.0,0.8635) (14.5,0.8590) (15.0,0.8545) (15.5,0.8501) (16.0,0.8456) (16.5,0.8412) (17.0,0.8368) (17.5,0.8324) (18.0,0.8281) (18.5,0.8238) (19.0,0.8195) (19.5,0.8152) (20.0,0.8109) (20.5,0.8067) (21.0,0.8025) (21.5,0.7983) (22.0,0.7941) (22.5,0.7899) (23.0,0.7858)};
+\addlegendentry{decay of the exact linear solution, $\lambda_\mathrm{ref}$}
+% END GENERATED TABLE osc_energy
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Droplet that oscillates with the amplitude of $10\,\%$: kinetic energy $E$ divided by its first peak $E_1$ at the time $t_1$, with this work on the adapted mesh at $N_f = 80$ and with Basilisk and
+    interFlow on uniform meshes with the same cell size (\cref{sec:comparison}). The peaks of the linear solution touch the upper line, which decays with $2\lambda_\mathrm{ref}$.}
+  \label{fig:oscillation}
+\end{figure}
+
+The error of the period relative to $T_L$ falls to $0.4\,\%$ and $0.6\,\%$ on the finest mesh (\cref{tab:droplets-oscillating}), and it is smaller by $0.07$ percentage points relative to the period of the reference. The decay rate lies above $\lambda_\mathrm{ref}$ on all meshes and falls with refinement. \Cref{fig:oscillation} shows the decay over three periods at $N_f = 80$: the peaks of our method fall slightly below the decay of the reference, those of Basilisk lie slightly above it, and those of interFlow fall much faster. For the larger amplitude, the
+excess over $\lambda_\mathrm{ref}$ decreases with first order, from $\SI{3.0}{1/s}$ to $\SI{1.6}{1/s}$. On a fourth mesh with $N_f = 136$, the decay rates are $6.43$ and $\SI{6.22}{1/s}$ for the amplitudes of $10\,\%$ and $5\,\%$, and a straight line through the values at $N_f = 104$ and $136$ gives $\SI{5.1}{1/s}$ and $\SI{5.4}{1/s}$ for a vanishing cell size.
+The first order points to the upwind scheme for the momentum.
+
+\paragraph{Adapted and uniform mesh}
+The adapted mesh reproduces the decay rate within $0.1\,\%$ and the period error within $0.2\,\%$ of its value on the uniform mesh of the finest cells, with $24$ to
+$40\,\%$ of its cells (\cref{tab:droplets-oscillating}). The translating droplet has the shape, volume and pressure-jump errors of the uniform mesh within $0.3\,\%$, with $31$ to $82\,\%$ of its cells. Its velocity error is $1.2$ to $3.3$ times that of the uniform mesh. This difference lies in the air away from the droplet: at $N_f = 104$, $82\,\%$ of the squared
+velocity error is more than eight cells away from the interface, and the mean velocity errors of the liquid on the two meshes differ by less than $10\,\%$.
 
 \subsection{Rising bubble}\label{sec:bubble}
 
@@ -2647,8 +2633,7 @@ $\sum_{c}|\Cell{c}|\,\alpha_c\,v_{c,2}/V$, and the sphericity is $\pi^{1/3}(6V)^
 $A$ as the sum of the areas of the planes that cut the cells, with the normals from height functions of $\alpha$ and the positions from the volume fractions, with one script for all solvers.
 
 On the finest mesh, the errors of the rise velocity are $-1.1\,\%$ at $t = 1$ and $-1.3\,\%$ at $t = 3$, and the sphericity agrees within $0.5\,\%$ (\cref{tab:bubble}). The method does not conserve the
-volume, and its largest error is $0.1\,\%$. Reading the extended velocity at the new time level is the reason for this small error (\cref{sec:interface-velocity}). With the velocity at the old time level, the bubble loses $9.7\,\%$, $5.6\,\%$ and $3.4\,\%$ of its volume on the three meshes, and
-halving the time step at $N = 48$ halves this loss.
+volume, and its largest error is $0.1\,\%$. Reading the extended velocity at the new time level is the reason for this small error (\cref{sec:interface-velocity}).
 
 \begin{figure}[tb]
   \centering
@@ -2682,112 +2667,19 @@ Near the axis, our contour lies about $0.4$ cells below that of Basilisk and $0.
   \end{tabular}
 \end{table}
 
-\subsection{Upwind scheme and flux correction}\label{sec:variants}
-
-The decay rate of the oscillating droplet and the rise velocity of the bubble have the largest errors of our coupled cases. Which part of the discretization of the momentum causes them? We change two parts, one at a time and then
-together, and keep the level-set method, the surface-tension force, the meshes and the time steps. These are separate computations. All other tables of this work use the upwind scheme and the flux correction.
-
-\paragraph{Upwind scheme}
-The upwind scheme for the convective flux is first-order accurate and adds the numerical viscosity $|\v|h/2$. At $N_f = 80$ and the largest velocity of the droplet that oscillates with the amplitude of $5\,\%$, about $\SI{0.036}{m/s}$, this is $1.35$ times the viscosity of
-water. We replace it by the second-order accurate linear-upwind scheme, which extrapolates the velocity of the upwind cell to the face with the central gradient of this cell. On a uniform mesh, this is the face value that Basilisk uses, without the terms proportional to the time step in the
-scheme of \citet{bell1989}. With the flux correction, this
-removes about two thirds of the excess of the decay rate over $\lambda_\mathrm{ref}$ for the amplitude of $10\,\%$ and $44\,\%$ of it for the amplitude of $5\,\%$ (\cref{tab:decay-variants}). For the rising bubble on the finest mesh,
-the error of the rise velocity falls from $-1.12\,\%$ to $0.21\,\%$ at $t = 1$ and from $-1.33\,\%$ to $-0.02\,\%$ at $t = 3$ (\cref{tab:scheme-cases}). The largest volume error rises from $0.10\,\%$ to $0.18\,\%$. The droplet at rest does not change, because its
-convective flux vanishes.
-
-The velocity error of the translating droplet is larger with the linear-upwind scheme. It oscillates with the time in which the droplet crosses one of the finest cells, \SI{1.5}{ms}, and we therefore compare time means over the
-last \SI{40}{ms}. The mean $L_2$ velocity error is $15\,\%$ larger, and the mean of the largest velocity error is $2.9$ times larger, namely $\SI{2.5e-5}{m/s}$, which is $0.05\,\%$ of the speed of the stream.
-
-\paragraph{Flux correction}
-The second cause is the correction of the predicted face flux with the previous time levels (\cref{sec:coupling}). The surface-tension force does its work on the face flux, whereas the momentum is stored in the cells, and the
-two agree only if the face flux does not keep a history of its own. Basilisk \citep{popinet2009} computes the face velocity without such a correction. Without it and with the upwind scheme, the decay rate falls on every mesh, and the difference
-decreases with second order. For the amplitude of $5\,\%$, the rate then rises with refinement up to $N_f = 104$, so that the small excess on the coarsest mesh is partly a cancellation of errors. The velocity of the droplet at rest on the adapted mesh at $N_f = 80$ stays below
-$\SI{4e-10}{m/s}$ for $\SI{0.2}{s}$ and does not grow. The $L_2$ velocity error of the translating droplet at the end of the run changes by at most $7\,\%$, the error of its curvature is $23$ to $31\,\%$ larger, and the errors of the rise velocity and of the volume of the bubble change by
-at most $0.13$ percentage points.
-
-\paragraph{Both changes}
-With the linear-upwind scheme and without the flux correction, the decay rates at $N_f = 80$ and $104$ are $5.14$ and $\SI{5.17}{1/s}$ for the amplitude of $10\,\%$, and $5.02$ and $\SI{5.27}{1/s}$ for the amplitude of $5\,\%$, against
-$\lambda_\mathrm{ref} = \SI{5.24}{1/s}$. The two amplitudes differ by at most $\SI{0.12}{1/s}$. The larger excess for the larger amplitude in \cref{tab:droplets} is therefore an effect of the upwind scheme. For the amplitude of $5\,\%$, the rate rises from $4.75$ to $\SI{5.39}{1/s}$ over the four meshes and
-passes $\lambda_\mathrm{ref}$, so that these meshes do not show its limit. The other cases keep the gain of the linear-upwind scheme (\cref{tab:scheme-cases}). The error of the rise velocity of the bubble on the finest mesh is $0.15\,\%$ at $t = 1$ and $-0.07\,\%$ at
-$t = 3$, the parasitic currents of the droplet at rest stay at the level of the pressure tolerance and do not grow for \SI{0.1}{s}, and the mean velocity errors of the translating droplet are those of the linear-upwind scheme with the flux correction within $8\,\%$. At the end of the run, the $L_2$ velocity error of the translating
-droplet is $2.0$, $1.3$ and $1.1$ times that of \cref{tab:droplets} at $N_f = 60$, $80$ and $104$, so that the difference between the two schemes decreases with refinement on the adapted meshes.
-
-We repeat the droplet cases in two dimensions, on uniform meshes with $R/h = 10$, $14$ and $20$. The conclusion is the same for the decay rate and less favorable for the translating droplet. On the finest mesh, both changes reduce the error of the decay rate, relative to the
-linear theory for a small viscosity \citep{lamb1932}, $\SI{4.0}{1/s}$, from $1.2$ to $\SI{0.3}{1/s}$. The $L_2$ velocity error of the translating droplet is $3.5$, $1.9$ and $2.6$ times larger at the end of the run, without a trend, and reaches $\SI{1.2e-7}{m/s}$ on the finest mesh. The parasitic currents at rest
-stay below $\SI{e-10}{m/s}$ after the first \SI{10}{ms} with all variants. We therefore keep the upwind scheme with the flux correction as the common configuration of this work.
-
-\paragraph{Velocity gradient at the interface}
-The linear-upwind scheme reads the velocity gradient of the upwind cell. The tangential stress is continuous at the interface and the viscosities differ, so that the gradient jumps there, and a gradient that reads both phases is wrong in both. We therefore also test
-two least-squares gradients, one for each phase, that read only the
-face neighbors with mostly this phase and are weighted with the share of the phase in the mass flux through the face. For the exact shear flow of water and air along a plane interface, at $20\,000$ random angles and positions in square cells, they reduce the root mean square
-error of the convected velocity near the interface from $7.3$ to $0.6$, relative to the product of the velocity gradient of the liquid and $h$. The upwind scheme has $1.4$. In the coupled cases, the gain is small. Without the flux correction, the decay rate is
-farther from $\lambda_\mathrm{ref}$ on the two coarse meshes and differs by at most $\SI{0.03}{1/s}$ on the two fine ones (\cref{tab:decay-variants}). The mean of the largest velocity error of the translating droplet falls from $2.3$ to $\SI{1.6e-5}{m/s}$, its mean $L_2$ velocity error changes by $1\,\%$, and the rise velocity of the bubble at $N = 48$ changes by at most $0.1$ percentage points. The error at the interface that the shear flow shows is therefore not the main error of these cases.
-
-\begin{table}[tb]
-  \centering
-  \caption{Decay rate $\lambda$ of the oscillating droplet in \si{1/s} on the adapted meshes, with the upwind or the linear-upwind scheme for the momentum and with or without the correction of the face flux. The two gradients are the one-sided gradients of the two phases. The
-    exact linear solution gives $\lambda_\mathrm{ref} = \SI{5.24}{1/s}$. A dash marks a combination that we did not compute.}
-  \label{tab:decay-variants}
-  \footnotesize
-% BEGIN GENERATED TABLE decay_variants (data/tables/decay_variants.tex)
-% Generated by workflow/scripts/make_sl_amr_variants_table.py from momentum_variants.csv; do not edit.
-\begin{tabular}{lllrrrr}
-\toprule
-amplitude & flux correction & scheme & $N_f = 60$ & $N_f = 80$ & $N_f = 104$ & $N_f = 136$ \\
-\midrule
-$10\,\%$ & with & upwind & $8.19$ & $7.40$ & $6.85$ & $6.43$ \\
-$10\,\%$ & with & linear-upwind & --- & $6.04$ & $5.75$ & --- \\
-$10\,\%$ & without & upwind & $6.57$ & $6.49$ & $6.29$ & $6.11$ \\
-$10\,\%$ & without & linear-upwind & --- & $5.14$ & $5.17$ & --- \\
-\midrule
-$5\,\%$ & with & upwind & $7.26$ & $6.76$ & $6.48$ & $6.22$ \\
-$5\,\%$ & with & linear-upwind & --- & $6.09$ & $5.93$ & --- \\
-$5\,\%$ & without & upwind & $5.44$ & $5.70$ & $5.84$ & $5.83$ \\
-$5\,\%$ & without & linear-upwind & $4.75$ & $5.02$ & $5.27$ & $5.39$ \\
-$5\,\%$ & without & linear-upwind, two gradients & $4.42$ & $4.91$ & $5.24$ & $5.38$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE decay_variants
-\end{table}
-
-\begin{table}[tb]
-  \centering
-  \caption{Upwind and linear-upwind scheme for the momentum, with and without the correction of the face flux: droplets on the adapted mesh at $N_f = 80$ and rising bubble at $N = 64$. The time mean is over \SI{10}{ms} to \SI{50}{ms}. The errors of the bubble are relative to
-    \citet{turek2019}.}
-  \label{tab:scheme-cases}
-  \footnotesize
-% BEGIN GENERATED TABLE scheme_cases (data/tables/scheme_cases.tex)
-% Generated by workflow/scripts/make_sl_amr_variants_table.py from momentum_variants.csv; do not edit.
-\begin{tabular}{llrrrr}
-\toprule
- & & \multicolumn{2}{c}{with flux correction} & \multicolumn{2}{c}{without flux correction} \\
-case & quantity & upwind & linear-upwind & upwind & linear-upwind \\
-\midrule
-at rest & $\|\v\|_{L_2}$ at \SI{0.1}{s} (\si{m/s}) & $5.0\times10^{-12}$ & $5.0\times10^{-12}$ & $3.7\times10^{-12}$ & $3.7\times10^{-12}$ \\
-translating & $\|\v\|_{L_2}$, time mean (\si{m/s}) & $5.5\times10^{-7}$ & $6.3\times10^{-7}$ & $5.6\times10^{-7}$ & $6.3\times10^{-7}$ \\
- & largest velocity, time mean (\si{m/s}) & $8.8\times10^{-6}$ & $2.5\times10^{-5}$ & $9.0\times10^{-6}$ & $2.3\times10^{-5}$ \\
-rising bubble & rise velocity at $t = 1$, error (\si{\percent}) & $-1.12$ & $+0.21$ & $-1.19$ & $+0.15$ \\
- & rise velocity at $t = 3$, error (\si{\percent}) & $-1.33$ & $-0.02$ & $-1.38$ & $-0.07$ \\
- & center of mass at $t = 3$, error (\si{\percent}) & $-1.15$ & $+0.07$ & $-1.23$ & $0.00$ \\
- & volume, largest error (\si{\percent}) & $-0.10$ & $-0.18$ & $-0.10$ & $-0.17$ \\
-\bottomrule
-\end{tabular}
-% END GENERATED TABLE scheme_cases
-\end{table}
-
 \subsection{Comparison with Basilisk and interFlow}\label{sec:comparison}
 
 We compare the method with two established solvers at the same cell size and, if the solver permits, the same time step. Basilisk \citep{popinet2009} is a geometric Volume-of-Fluid solver, used here as released upstream in
 October 2026. The solver interFlow \citep{scheufler2023} reconstructs the interface geometrically \citep{scheufler2019} on the meshes of \OF{}. Both use height functions for the curvature. The droplet
 cases of both use a uniform mesh of $64^3$ cells in a cube of \SI{4.8}{mm} with free-slip walls, with the cell size $\SI{75}{\micro\metre}$ of our runs at $N_f = 80$. Their translating droplet starts
 \SI{1.875}{mm} from the inflow boundary and travels one radius in \SI{0.02}{s}, between an inflow with a prescribed velocity, an outflow with a prescribed pressure and four free-slip walls. Our values are those of
-the runs of \cref{sec:droplets} in the cube of \SI{6}{mm}, for the translating droplet at the same time. With the time step of \cref{eq:time-step}, the droplet at rest breaks up with interFlow. We therefore use $0.23$ of this step for its droplets, with which its parasitic currents at rest are the lowest of the steps that we tested. With half of the step, its $L_2$ velocity error at rest is $\SI{2.8e-4}{m/s}$ at \SI{0.1}{s}. With the curvature from the reconstructed distance function \citep{scheufler2019}, interFlow runs at the time step of \cref{eq:time-step}. Its $L_2$ velocity errors are then $\SI{4.6e-4}{m/s}$ at rest and $\SI{2.0e-3}{m/s}$ in translation, and its decay rates $\SI{15.5}{1/s}$ and $\SI{15.1}{1/s}$ for the amplitudes of $10\,\%$ and $5\,\%$.
+the runs of \cref{sec:droplets} in the cube of \SI{6}{mm}, for the translating droplet at the same time. With the time step of \cref{eq:time-step}, the droplet at rest breaks up with interFlow. We therefore use $0.23$ of this step for its droplets, with which its parasitic currents at rest are the lowest of the steps that we tested. With the curvature from the reconstructed distance function \citep{scheufler2019}, interFlow runs at the time step of \cref{eq:time-step}. Its $L_2$ velocity errors are then $\SI{4.6e-4}{m/s}$ at rest and $\SI{2.0e-3}{m/s}$ in translation, and its decay rates $\SI{15.5}{1/s}$ and $\SI{15.1}{1/s}$ for the amplitudes of $10\,\%$ and $5\,\%$.
 
 For the droplets at rest and in translation, the velocity errors of our method are smaller than those of the other two solvers by a factor of about $10^3$ or more (\cref{tab:comparison}). The smallest factor
 is that of the translating droplet against Basilisk. It is $1.3\times10^3$ for the $L_2$ velocity error, $0.9\times10^3$ if our value is raised by the factor $1.4$ of the larger domain, and $1.7\times10^3$ for the
 largest velocity, which does not depend on the volume of the domain. For the oscillating droplet, the decay rate
 of our method lies above the theory and that of Basilisk below it for the larger amplitude, and Basilisk is closer to the theory at both amplitudes. The decay rate of interFlow is $2.6$ and $3.1$ times the theoretical one for the amplitudes of $10\,\%$ and $5\,\%$. For the rising
-bubble, both solvers have a smaller error of the rise velocity. These two differences come mostly from the discretization of the momentum (\cref{sec:variants}). With the linear-upwind scheme and without the flux correction, our error of the rise velocity is $0.15\,\%$ at $t = 1$ and $-0.07\,\%$ at $t = 3$, against $0.12\,\%$ and $-0.26\,\%$ with Basilisk. Our decay rates at $N_f = 80$ deviate from the theory by $0.1$ and $\SI{0.2}{1/s}$ for the amplitudes of $10\,\%$ and $5\,\%$, and those of Basilisk by $0.7$ and $\SI{0.6}{1/s}$. The volume error of our method, which does not conserve the volume, is of the size of that of Basilisk, and interFlow conserves the volume. The three solvers differ in more than the description of the interface, and the configurations differ in the size of the domain, in the condition on the
+bubble, both solvers have a smaller error of the rise velocity. We attribute these two differences to the first-order upwind scheme for the momentum, which the first-order convergence of the decay rate indicates (\cref{sec:droplets}). The volume error of our method, which does not conserve the volume, is of the size of that of Basilisk, and interFlow conserves the volume. The three solvers differ in more than the description of the interface, and the configurations differ in the size of the domain, in the condition on the
 walls and, for interFlow, in the time step. The comparison therefore ranks complete solvers in these configurations. We do not compare the computational cost here.
 
 \begin{table}[tb]
@@ -2834,9 +2726,7 @@ order, and the adapted mesh gives the decay rate of the uniform mesh within $0.1
 the finest mesh, although the method does not enforce the conservation of the volume. All coupled cases use the same configuration, whose lengths are counted in cells and whose time step follows from the fluids and the mesh.
 
 \paragraph{Outlook}
-The next step is the momentum equation. The oscillating droplet and the rising bubble have the largest errors of the coupled cases, and Basilisk is closer to the reference in both. \Cref{sec:variants} locates
-these errors in the first-order upwind scheme and in the history of the face flux. With the linear-upwind scheme and without this history, the error of the rise velocity is at most $0.15\,\%$ on the finest mesh, and the decay rate at $N_f = 80$ is closer to the
-reference than that of Basilisk for both amplitudes. In future work, we examine the limit of the decay rate for a vanishing cell size and make this combination the common configuration if it holds in all cases.
+The next step is the momentum equation. The oscillating droplet and the rising bubble have the largest errors of the coupled cases, and Basilisk is closer to the reference in both. The decay rate converges with first order, which points to the first-order upwind scheme for the momentum. In future work, we replace it by a second-order scheme and examine the limit of the decay rate for a vanishing cell size.
 
 Three further questions remain for the coupled method. The velocity error of the translating droplet on the adapted meshes, although small, increases with refinement and with time, and its cause in the air away from the
 droplet is open. The bubble is computed on uniform meshes, so that a coupled case with a large deformation on an adapted mesh is still missing, and bubbles with thin rims at the density ratio of water and air have a volume error that is still large.
@@ -2863,7 +2753,7 @@ branch \path{fix/update-once-per-time-index} of the fork \url{https://github.com
 (commit \texttt{e0c8e00}), which the repository also holds as the patch
 \path{etc/blastAMR/0001-adaptiveFvMesh-update-once-per-time-index.patch}. The script \path{workflow/scripts/two_fluid_droplet_mode.py} computes $\lambda_\mathrm{ref}$. The scripts \path{workflow/scripts/make_sl_amr_v3_configs.py},
 \path{make_sl_amr_v4_configs.py}, \path{make_one_method_configs.py} and \path{make_tolerance_configs.py} write the configuration files, each with the expected outcome before the run, and the corresponding scripts
-\path{make_sl_amr_v3_tables.py}, \path{make_sl_amr_v4_tables.py}, \path{make_sl_amr_v5_tables.py}, \path{make_sl_amr_variants_table.py}, \path{make_sl_amr_comparison_table.py}, \path{tolerance_table.py} and \path{docs/sl-amr/rotating-frame/cfl_table.py} generate the error tables. The Lean proof of the bound of \cref{eq:axis-symbol} is in \path{formal/SlTransportProofs}. The code names the level-set function \texttt{psi}.
+\path{make_sl_amr_v3_tables.py}, \path{make_sl_amr_v4_tables.py}, \path{make_sl_amr_v5_tables.py}, \path{make_sl_amr_arxiv_blocks.py}, \path{make_sl_amr_comparison_table.py}, \path{make_sl_amr_tolerance_figure.py}, \path{tolerance_table.py} and \path{docs/sl-amr/rotating-frame/cfl_table.py} generate the error tables and the curves. The Lean proof of the bound of \cref{eq:axis-symbol} is in \path{formal/SlTransportProofs}. The code names the level-set function \texttt{psi}.
 \end{sloppypar}
 
 \section*{Declaration of generative AI and AI-assisted technologies in the writing process}
