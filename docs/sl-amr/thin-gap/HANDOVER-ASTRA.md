@@ -99,6 +99,12 @@ Baseline of the solver, shape error over the initial volume with the signed volu
 | shear | 64 | 0.146 (+0.071) | 0.00547 (-0.0012) |
 | shear | 128 | 0.0373 (+0.017) | 0.00079 (-0.0002) |
 
+Checked in this clone on 2026-12-31 (8 ranks, 9 s and 104 s): `tlDeformation` gives these deformation rows for N = 32 and 64, with 1069 and 190 cells at T/2 for N = 32 and 3733 and 742 for N = 64. The shear and translation studies render but have not run here.
+
+**A trap in the volume.** The errors come from the volume fractions of the phase indicator, and a sheet thinner than about two cells loses volume there, also in the exact reference. At T/2 the exact reference holds only 0.52 (N = 32) and 0.75 (N = 64) of the drop. So +0.755 at N = 64 means 1.51 drop volumes of computed liquid, not 1.755. Read the cell counts and the volume together.
+
+The workflow writes `docs/sl-amr/sl-amr-article/data/tables/<study>_errors.csv`. Do not commit these files.
+
 The error at T profits from the reversal of the flow, so judge the transport at T/2. For a flow without this cancellation see the turning frame, STATUS 11.49 item 162.
 
 **Machines.** Laptop: at most 8 cores and 12 GB, one solver run at a time. Lichtenberg: read `CLUSTER.md` first; make your own clone `/work/scratch/tm83tomy/leia-astra`, use your own job names (`astra-*`), keep a ledger `.my_jobs`, cancel only ids from it, never `scancel -u`. Several sessions share the account, so touch no other clone. On 2026-12-31 the default partition had one node in service, so check a start time with `sbatch --test-only`. Use only these two machines.
