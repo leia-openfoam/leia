@@ -614,3 +614,51 @@ Sections 7 and 11. Read out each of the six completed 128³ cases
 independently. The 96-rank mixed shear T/2 and T shape errors are
 0.0373470 and 0.000792042. The signed errors are +0.0168686 and
 −0.000233436.
+
+## 14. One interpolation from traced data
+
+Before a separate prototype diagnostic at 1c3a0e7d plus the one-step
+option. The split in Section 10 includes the full transport history.
+To distinguish a local interpolation error from repeated errors, sample
+the traced solution one step before T/2. Advance only that step with
+plain and mixed on identical input. Use the same RK4 reference, cube,
+ghosts, effective time increment Δs and eight threads as in Section 10.
+Run 32³ and 64³ first. At each N check that tracing the departure
+point to time zero gives the same signs as the direct T/2 reference.
+Reject a mismatch. Only after both checks run 128³.
+
+Expect at least one generated cell with plain but fewer than one
+quarter as many as with the full history on each mesh. Reject outside
+that interval. Count generated centers with all 27 old samples
+nonnegative, and count those that stay above the old minimum. The
+first requires a new negative value without any sampled liquid in
+the stencil. The second can occur without a new minimum. Expect
+mixed to lose more than plain on the identical old field. Reject
+for equal or fewer losses. This tests a single step in effective
+time, with no interpolation history. It is not a replay of the
+last adaptive solver step.
+
+MEASURED. No trajectory sign mismatch on 32³ or 64³. At 32³ plain
+generated 18 and lost 0, mixed generated 8 and lost 70. At 64³
+plain generated 18 and lost 6, mixed generated 0 and lost 378.
+All generated values were at or above the stencil minimum. None
+had only gas samples. Apply Section 14's test at 128³.
+
+MEASURED. The 128³ sign mismatch count was zero. Plain generated
+50 and lost 16. Mixed generated 8 and lost 428. No generated value
+was below the minimum or came from a stencil with only gas samples.
+The direction of the loss change held on all three meshes.
+
+Before calling these values internal to the old range, check the
+upper end as well. Repeat the one-step diagnostic on the same
+meshes and threads, counting values above the stencil maximum.
+Expect zero such generated cells. Reject a single exception or
+any change of the preceding counts.
+
+MEASURED. Zero values above the stencil maximum among the generated
+cells. All counts repeated exactly. These sign errors need neither
+a new minimum nor a new maximum. The instantaneous comparison
+separates the two evaluations on common input. It does not assign
+a fraction of the full error to the last step. Effective Δs and
+the sheet thickness in cells both vary with N. No spatial order
+can be inferred from this one-step comparison.

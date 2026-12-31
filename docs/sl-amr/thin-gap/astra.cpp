@@ -97,7 +97,8 @@ int main(int argc,char** argv)
     if ((!shear && flow!="deformation") || n<4) return 1;
     Arm arm;
     const bool split=method=="split" && !shear;
-    if (method=="plain" || split) arm=plain;
+    const bool single=method=="one" && !shear;
+    if (method=="plain" || split || single) arm=plain;
     else if (method=="residual") arm=residual;
     else if (method=="spacing") arm=spacing;
     else if (method=="ratio") arm=ratio;
@@ -198,6 +199,55 @@ int main(int argc,char** argv)
             }
             p.swap(q);
         };
+        if (single)
+        {
+            // Trace the old samples and check the sign independently
+            // by following the foot for the rest of the trajectory.
+            int mismatches=0;
+            const double ds=-S*(1.-1./steps)/200;
+            #pragma omp parallel for reduction(+:mismatches)
+            for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+            {
+                const int f=(i*l+j)*l+z;
+                V a=coord(i,j,z), b=a+(1./n)*d[f];
+                for (int it=0;it<200;it++)
+                {
+                    a=trace(a,ds,false);
+                    b=trace(b,ds,false);
+                }
+                p[f]=profile(a,false);
+                mismatches+=(profile(b,false)<0)!=(ref[f]<0);
+            }
+            printf("N=%d step=%d mismatches=%d\n",n,steps,mismatches);
+            if (mismatches) return 5;
+            for (Arm testArm:{plain,mixed})
+            {
+                arm=testArm;
+                advance(p,0); // q now holds the old data, including ghosts
+                int spur=0,lost=0,dry=0,inside=0,above=0;
+                for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+                {
+                    const int f=(i*l+j)*l+z;
+                    if (!std::isfinite(p[f])) return 3;
+                    lost+=p[f]>=0 && ref[f]<0;
+                    if (p[f]>=0 || ref[f]<0) continue;
+                    ++spur;
+                    double low=q[f], high=q[f];
+                    for (auto r:st)
+                    {
+                        low=std::min(low,q[f+r.index]);
+                        high=std::max(high,q[f+r.index]);
+                    }
+                    above+=p[f]>high;
+                    dry+=low>=0;
+                    inside+=p[f]>=low;
+                }
+                printf("%s SPUR=%d LOST=%d allGas=%d atOrAboveMin=%d aboveMax=%d\n",
+                       arm==plain ? "plain" : "mixed",spur,lost,dry,inside,above);
+                p.swap(q);
+            }
+            return 0;
+        }
         for (int it=0;it<steps;it++)
         {
             advance(p,it);
