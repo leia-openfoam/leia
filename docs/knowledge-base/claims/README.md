@@ -31,6 +31,7 @@ search cache from them.
 | `text` | one fact, at most 25 words, readable without the source |
 | `status` | `holds`, `retracted`, `superseded` (then `superseded_by` names the successor) |
 | `confidence` | whole number in percent. Required for `negative` and `mechanism`. A negative below 40 is a hypothesis: write it as `open` |
+| `basis` | required for a new `negative` or `mechanism` from 80 % on: the count that gives the confidence (meshes, implementations, flows, how the mechanism was measured) |
 | `scope` | object: solver, flow, mesh, config, implementation. Required for `negative` |
 | `number` | the measured value with its unit, short |
 | `confounders`, `overturn` | list of what was not removed; the cheapest test that would overturn the claim. Required for `negative` |
@@ -66,6 +67,26 @@ implementation, or an estimate. One step lower for each of: one mesh only; a rev
 only; built and judged in one session; a divergence that was not traced. A rating from old text
 without a measured mechanism is 60 or below.
 
+## Mistakes that the review rounds found (check your draft against this list)
+
+- **The confidence follows the tone of the source.** Count first: 80 needs three meshes AND a measured mechanism.
+  Two meshes, one session, a prototype, or a cause that the source calls open give 60 or less.
+- **The words are wider than the test.** "Another fit", "in 2D", "only", "each", "does not" need the arm, the sampler,
+  the mesh and the flow that ran. Write "the two tested fits", "the 2D droplet at rest".
+- **A repaired defect in the present tense.** Look at the next items of the source: if the defect was corrected, write
+  "until <date>" and add the `remedy_for` edge.
+- **A number that mixes arms.** Name the mesh, the arm and the instant (T/2 or T) for each value. Write a ratio as "times",
+  never as an error. A value of another method stands with its own mesh and instant.
+- **A confounder or an overturning test that already ran.** Read the RESULT block and the later items before you
+  list it as open.
+- **A summary sentence copied from the source.** Compare it with the table below it; the table wins.
+- **A setting without its scope.** Say for which cases it is valid, and name the other value that is in use.
+- **Two facts in one claim.** If one can become false alone, write two claims.
+- **`supersedes`** only if the older claim is no longer true or no longer in use; set its status too. If it still holds for its
+  own method or scope, use `remedy_for` or `contradicts`.
+- **`by: supervisor`** where the source says "author", "supervisor" or "decision of the user".
+- **An item number in a section with lettered blocks** needs the letter: `STATUS 11.47 K item 3` or `STATUS 11.47 K3`.
+
 ## How to write
 
 1. Write the draft lines in a file outside the vault. A claim has a local `key` in place of an id.
@@ -79,7 +100,9 @@ without a measured mechanism is 60 or below.
 5. `kb.py build`, then `check_kb.py docs/knowledge-base`, then the commit, with the result that the claim states.
 6. Never delete a claim and never change its text to another fact. Change the status and add an edge.
    A wrong detail of the same fact is corrected with `update` and `why`.
-7. After a rebase that brought new claims, run `kb.py check`. If two claims have one id, take your
+7. Fetch and rebase BEFORE `kb.py add`, then add, build, commit and push at once. If the rebase after the commit conflicts in a
+   `.jsonl` file, abort it, reset to the remote state, delete `<draft>.ids.json` and add the draft again.
+8. After a rebase that brought new claims, run `kb.py check`. If two claims have one id, take your
    lines out, take the remote file, and run `kb.py add` again.
 
 ## A new method

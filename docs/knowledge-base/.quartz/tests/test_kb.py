@@ -14,7 +14,7 @@ import kb  # noqa: E402
 
 
 def neg(key, text, **kw):
-    d = {"key": key, "method": "toy", "part": "advection", "type": "negative", "text": text, "confidence": 85,
+    d = {"key": key, "method": "toy", "part": "advection", "type": "negative", "text": text, "confidence": 85, "basis": "three meshes",
          "scope": {"mesh": "N 32"}, "confounders": ["one implementation"], "overturn": "a one-sided stencil",
          "evidence": ["STATUS 1.2 items 1-2"], "date": "2026-01-02"}
     d.update(kw)
@@ -92,7 +92,7 @@ class Toy(unittest.TestCase):
         self.assertTrue(any("run kb.py build" in e for e in kb.check_graph()))
 
     def test_nothing_is_written_on_an_error(self):
-        for bad in (dict(confidence=None), dict(confidence=30), dict(text="word " * 26), dict(overturn=""),
+        for bad in (dict(confidence=None), dict(basis=None), dict(confidence=30), dict(text="word " * 26), dict(overturn=""),
                     dict(evidence=["STATUS 9.9"]), dict(evidence=["STATUS 1.2 item 7"]), dict(evidence=["no/such.file"]),
                     dict(log_refs=["negative-log:1"]), dict(part="nope"), dict(reviewed=True), dict(colour="red")):
             rc, out = self.add(neg("a", "A route.", **bad) if "text" not in bad else neg("a", **bad))
@@ -147,6 +147,8 @@ class Toy(unittest.TestCase):
         self.assertIn("60%?", self.run_cmd(kb.cmd_find, "clip")[1])
         rc, out = self.run_cmd(kb.cmd_sample, "round-02", "-n", "9", "--reviewers", "2")
         self.assertIn("1 of 1 claims", out)
+        rc, out = self.add({"from": "toy-adv-0002", "to": "toy-adv-0001", "type": "supersedes", "weight": 1, "why": "x"}, name="h.jsonl")
+        self.assertTrue(any("still holds for its own scope" in e for e in kb.check_graph(False)))
         self.assertIn("toy-adv-0002", open(kb.vpath(".quartz/review/round-02/sample.txt")).read())
         self.assertEqual(self.add({"update": "toy-adv-0002", "set": {"text": "Another fact."}}, name="g.jsonl")[0], 1)
 

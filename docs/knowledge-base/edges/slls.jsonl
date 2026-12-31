@@ -236,7 +236,6 @@
 {"type": "supports", "from": "slls-st-0008", "to": "slls-cpl-0022", "weight": 0.7, "why": "excludes the false force of the density bound"}
 {"type": "supports", "from": "slls-ext-0043", "to": "slls-cpl-0022", "weight": 1, "why": "the conjugate speed removes two thirds of the source"}
 {"type": "supports", "from": "slls-ext-0044", "to": "slls-ext-0043", "weight": 0.5, "why": "both are part of one candidate setup"}
-{"type": "contradicts", "from": "slls-ext-0045", "to": "slls-ext-0043", "weight": 0.7, "why": "the correction has the wrong sign for short waves at rest"}
 {"type": "depends_on", "from": "slls-ext-0047", "to": "slls-ext-0043", "weight": 0.7, "why": "forceConjugate replaces fluxBalance in the one method"}
 {"type": "depends_on", "from": "slls-ext-0047", "to": "slls-ext-0045", "weight": 0.7, "why": "built against this growth"}
 {"type": "supports", "from": "slls-ext-0046", "to": "slls-ext-0047", "weight": 1, "why": "one side alone is worse than none"}
@@ -386,8 +385,7 @@
 {"type": "decided_by", "from": "slls-curv-0058", "to": "slls-curv-0059", "weight": 0.9, "why": "the fit is accepted as a reconstruction"}
 {"type": "supports", "from": "slls-curv-0060", "to": "slls-curv-0057", "weight": 0.8, "why": "static accuracy of the selected fit"}
 {"type": "supports", "from": "slls-curv-0062", "to": "slls-curv-0022", "weight": 0.9, "why": "names why the convex Hessian failed alone and works with the extension"}
-{"type": "supersedes", "from": "slls-curv-0057", "to": "slls-curv-0022", "weight": 0.8, "why": "re-opened with the velocity extension; the failure without the extension stands"}
-{"type": "supersedes", "from": "slls-curv-0056", "to": "slls-curv-0043", "weight": 0.7, "why": "for the one method only; the repository default stays"}
+{"type": "remedy_for", "from": "slls-curv-0057", "to": "slls-curv-0022", "weight": 0.8, "why": "re-opened with the velocity extension; the failure without the extension stands"}
 {"type": "supports", "from": "slls-curv-0061", "to": "slls-curv-0062", "weight": 0.7, "why": "without the interface-point Hessian the curvature reads psi off the interface"}
 {"type": "supports", "from": "slls-curv-0064", "to": "slls-curv-0062", "weight": 0.7, "why": "the extension removes the kink that spoils every fitted curvature"}
 {"type": "same_mechanism", "from": "slls-curv-0064", "to": "slls-curv-0023", "weight": 0.7, "why": "both concern a quadric fitted across the jump of |grad psi|"}
@@ -515,9 +513,9 @@
 {"type": "depends_on", "from": "slls-ext-0064", "to": "slls-ver-0062", "weight": 0.7, "why": "measured after the repair of the cases"}
 {"type": "confounded_by", "from": "slls-ver-0063", "to": "slls-ext-0064", "weight": 0.7, "why": "the arm has another sampler than the one method"}
 {"type": "supports", "from": "slls-ver-0060", "to": "slls-ver-0063", "weight": 0.4, "why": "the kinematic solver runs the interface step without forces"}
-{"type": "supersedes", "from": "slls-ver-0048", "to": "slls-ver-0064", "weight": 0.7, "why": "the one method converges where the old method did not"}
+{"type": "remedy_for", "from": "slls-ver-0048", "to": "slls-ver-0064", "weight": 0.7, "why": "the one method converges where the old method did not"}
 {"type": "depends_on", "from": "slls-ver-0064", "to": "slls-ver-0044", "weight": 1.0, "why": "reference of the period"}
-{"type": "supersedes", "from": "slls-st-0014", "to": "slls-ver-0065", "weight": 0.7, "why": "five orders lower with the one method"}
+{"type": "remedy_for", "from": "slls-st-0014", "to": "slls-ver-0065", "weight": 0.7, "why": "five orders lower with the one method"}
 {"type": "depends_on", "from": "slls-ver-0066", "to": "slls-st-0014", "weight": 0.5, "why": "cubic cells only"}
 {"type": "same_mechanism", "from": "slls-cost-0018", "to": "slls-ext-0065", "weight": 0.4, "why": "Cells whose Newton iteration fails decide both cost and error."}
 {"type": "supersedes", "from": "slls-cost-0020", "to": "slls-cost-0018", "weight": 1.0, "why": "The cold start stays near the interface only."}
@@ -963,3 +961,17 @@
 {"type": "supports", "from": "slls-cpl-0004", "to": "common-visc-0009", "weight": 0.5, "why": "The face coefficient of the pressure equation sets a large part of this dissipation."}
 {"type": "supports", "from": "slls-curv-0050", "to": "vof-curv-0001", "weight": 1.0, "why": "The measured curvature band next to the boundary."}
 {"type": "confounded_by", "from": "slls-wall-0030", "to": "common-ver-0045", "weight": 1.0, "why": "The two runs of this claim (steps 1151 and 1301) used the void mesh."}
+{"type": "supports", "from": "slls-curv-0007", "to": "slls-curv-0072", "weight": 0.7, "why": "The derived reach removes the 2D fallback that the scope names as the limit."}
+{"type": "contradicts", "from": "slls-ext-0060", "to": "slls-ext-0076", "weight": 0.7, "why": "In bubble case B the same class gains 9 to 10 % volume on three meshes."}
+{"type": "supersedes", "from": "slls-proc-0008", "to": "slls-proc-0015", "weight": 1.0, "why": "The decision of 2026-11-30 replaces the scope of version 1 of 2026-11-23."}
+{"type": "same_mechanism", "from": "slls-cpl-0038", "to": "slls-ver-0033", "weight": 0.5, "why": "Same droplet, N = 60, same step 2: Euler lowers the kick from 1.95e-2 to 3.8e-4 m/s, a corrected start volume fraction from 1.64e-2 to 3.8e-4 m/s."}
+{"type": "contradicts", "from": "slls-st-0028", "to": "slls-curv-0078", "weight": 0.4, "why": "extension, interface-point Hessian and mean-density face coefficient are needed together; the delivery alone is not the cause"}
+{"type": "contradicts", "from": "slls-curv-0034", "to": "slls-curv-0027", "weight": 0.4, "why": "the element quadric on the same states removes most of the grid-scale error power in the open loop"}
+{"type": "remedy_for", "from": "slls-cost-0032", "to": "slls-amr-0084", "weight": 0.6, "why": "The zone for each wall cuts the translating droplet from 998 to 542 s at N = 80 (STATUS 11.49 item 113); it fails the limit at T of the shear flow."}
+{"type": "contradicts", "from": "slls-adv-0067", "to": "slls-adv-0069", "weight": 0.3, "why": "In the strained thin sheet one step of the linear fit has 0.54 to 0.97 of the one-step error of the quadratic fit."}
+{"type": "remedy_for", "from": "slls-ext-0005", "to": "slls-ext-0002", "weight": 0.9, "why": "The closest point from the quadratic of an interface cell gives the band a usable point (STATUS 11.49 item 71)."}
+{"type": "confounded_by", "from": "slls-curv-0011", "to": "slls-adv-0014", "weight": 0.7, "why": "The blow-up runs used the cell-centred trace, which grows on the stationary droplet by itself."}
+{"type": "supports", "from": "slls-adv-0145", "to": "slls-adv-0009", "weight": 1, "why": "the exact symbol explains the instability of the linear fit"}
+{"type": "supports", "from": "slls-curv-0083", "to": "slls-curv-0040", "weight": 0.7, "why": "the overturning test of the two-sided normals ran and lost the stiffness"}
+{"type": "supports", "from": "slls-ext-0089", "to": "slls-ext-0045", "weight": 0.7, "why": "the wrong sign feeds the growth between 4 and 8 cells"}
+{"type": "contradicts", "from": "slls-ext-0089", "to": "slls-ext-0043", "weight": 0.7, "why": "the correction has the wrong sign for short waves at rest"}

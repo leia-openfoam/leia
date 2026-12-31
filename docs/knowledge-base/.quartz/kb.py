@@ -58,8 +58,8 @@ RATED = ("agent", "main-session", "supervisor")
 LOGS = ("negative-log", "decision-log", "retraction-log")
 REQUIRED = ("id", "method", "part", "type", "text", "status", "evidence", "date", "rated_by", "reviewed")
 OPTIONAL = ("confidence", "scope", "number", "confounders", "overturn", "note", "verified", "key_claim",
-            "superseded_by", "token", "value", "code", "by", "checked", "history")
-ORDER = ("id", "method", "part", "type", "text", "status", "superseded_by", "confidence", "key_claim", "by",
+            "superseded_by", "token", "value", "code", "by", "checked", "history", "basis")
+ORDER = ("id", "method", "part", "type", "text", "status", "superseded_by", "confidence", "basis", "key_claim", "by",
          "token", "value", "scope", "number", "confounders", "overturn", "evidence", "note", "code",
          "date", "verified", "rated_by", "reviewed", "checked", "history")
 UNCHECKED = 100      # more unchecked claims than this: "kb.py check" asks for a review round
@@ -279,6 +279,8 @@ def details(c):
         out.append("scope: " + flat(c["scope"]))
     if c.get("confounders"):
         out.append("not removed: " + flat(c["confounders"]))
+    if c.get("basis"):
+        out.append("basis: " + c["basis"])
     if c.get("overturn"):
         out.append("overturn: " + c["overturn"])
     return out
@@ -362,6 +364,15 @@ def cmd_state(args):
     return 0
 
 
+def thin(words, hits):
+    """Says that the hits match only a part of the query."""
+    toks = [t for w in words for t in words_of(w) if t not in STOP]
+    if len(set(toks)) > 1 and hits:
+        n = max(sum(any(x.startswith(t[:5]) for x in words_of(flat(c))) for t in set(toks)) for c in hits[:8])
+        if n * 2 <= len(set(toks)):
+            print(f"-- weak match: no claim has more than {n} of the {len(set(toks))} words; try other words")
+
+
 def cmd_route(args):
     opt, words = options(args, {"--method": str, "-n": int, "--part": T_PART, "--full": bool})
     n = min(opt.get("-n", 8), 9 if opt.get("--full") else 30)
@@ -376,13 +387,25 @@ def cmd_route(args):
         else:
             print(head(c, 120))
             print("    overturn: " + cut(c["overturn"], 170))
+        for (e, js) in db.execute("select e.js, c.js from edge e join claim c on c.id=e.src where e.dst=? and e.type='remedy_for' "
+                                  "and c.status='holds' order by e.weight desc limit 2", (c["id"],)):
+            x = json.loads(js)
+            print(f"    CURED ({json.loads(e)['weight']:g}) by " + cut(f"{x['id']}: {x['text']}", 170))
     tail(min(n, len(hits)), len(hits), "; -n shows more, --full adds scope, confounders and source")
+    thin(words, hits)
     opens = search_claims(db, words, m, ("open",), opt.get("--part"), "holds")
     if opens:
         print("open (no verdict):")
         for c in opens[:3]:
             print("  " + head(c, 60))
     return 0
+
+
+def setting_line(c):
+    sc = flat(c.get("scope") or {})
+    return cut(f"{c['id']}{mark(c)} {c['token']} = {c.get('value', '')}" + (" (" + c["status"] + ")" if c["status"] != "holds" else "")
+               + (f" [by the {c['by']}]" if c.get("by") else "") + f" | {cut(c['text'], 200)}"
+               + (" | valid for: " + cut(sc, 180) if sc else ""), 460)
 
 
 def cmd_find(args):
@@ -392,8 +415,9 @@ def cmd_find(args):
                          set(opt["--type"].split(",")) if opt.get("--type") else None,
                          opt.get("--part"), opt.get("--status"))
     for c in hits[:n]:
-        print(head(c, 120, db) if not c.get("token") else cut(f"{c['id']} {c['token']} = {c.get('value', '')} | {c['text']}", 230))
+        print(head(c, 120, db) if not c.get("token") else setting_line(c))
     tail(min(n, len(hits)), len(hits), "; -n shows more")
+    thin(words, hits)
     return 0
 
 
@@ -454,6 +478,18 @@ def passages(ev, repo):
     for (a, k), (b, _) in zip(heads, heads[1:]):
         if k != key:
             continue
+        part = re.match(r"\s+([A-Z])(\d+)?\b(?!\w)", rest)      # a lettered block: "U", "U8", "C item 1"
+        if part:
+            blocks = [(n, ls[n][2]) for n in range(a, b) if re.match(r"\*\*[A-Z]\. ", ls[n])] + [(b, "")]
+            hit = [(x, y) for (x, l), (y, _) in zip(blocks, blocks[1:]) if l == part.group(1)]
+            if not hit:          # blocks that were written behind the next heading (STATUS 11.47 O to U)
+                end = next((x for x, _ in heads if x > b), len(ls))
+                blocks = [(n, ls[n][2]) for n in range(b, end) if re.match(r"\*\*[A-Z]\. ", ls[n])] + [(end, "")]
+                hit = [(x, y) for (x, l), (y, _) in zip(blocks, blocks[1:]) if l == part.group(1)]
+            if not hit:
+                continue
+            a, b = hit[0]
+            rest = f" item {part.group(2)}" if part.group(2) else rest
         row = re.search(r"\brow (\S+)", rest)
         i = re.search(r"\bitems? ([\d, -]+)", rest)
         if row:
@@ -468,6 +504,44 @@ def passages(ev, repo):
         else:
             out.append((doc, a + 1, b, "\n".join(ls[a:b])))
     return out
+
+
+def excerpt(text, c, limit):
+    """The lines of a long passage that carry the numbers and the words of the claim, in their order."""
+    if len(text) <= limit:
+        return text.rstrip(), False
+    own = f"{c['text']} {c.get('number') or ''} {c.get('token') or ''} {c.get('value') or ''}"
+    nums = {x for x in re.findall(r"\d+(?:\.\d+)?(?:e[+-]?\d+)?", own) if len(x) > 2}
+    words = {w for w in words_of(own) if len(w) > 3 and w not in STOP and not w.isdigit()}
+    parts, head_ = [], None
+    for l in text.split("\n"):
+        if l.lstrip().startswith("|"):
+            head_ = head_ if head_ is not None else len(parts)
+            parts.append((l, head_))
+            continue
+        head_ = None
+        parts += [(x, None) for x in (re.split(r"(?<=[.;:]) (?=[A-Z(`*])", l) if len(l) > 400 else [l])]
+    score = []
+    for i, (l, _) in enumerate(parts):
+        have = set(re.findall(r"\d+(?:\.\d+)?(?:e[+-]?\d+)?", l))
+        sc = 3 * len(nums & have) + len(words & set(words_of(l)))
+        sc += 1.5 * bool(re.search(r"RETRACT|CORRECT|VOID|WRONG|FALSIF|RESULT|DECIDED", l))
+        score.append((-sc / (1 + len(l) / 600), i))
+    keep, used = {0}, len(parts[0][0][:300])
+    for sc, i in sorted(score):
+        new = {i} | ({parts[i][1]} if parts[i][1] is not None else set())
+        size = sum(min(len(parts[j][0]), 600) + 1 for j in new - keep)
+        if sc >= 0 or used + size > limit:
+            continue
+        keep |= new
+        used += size
+    out, last = [], -1
+    for i in sorted(keep):
+        if i > last + 1:
+            out.append("[...]")
+        out.append(cut(parts[i][0], 300 if i == 0 else 600))
+        last = i
+    return "\n".join(out), True
 
 
 def cmd_src(args):
@@ -495,19 +569,25 @@ def cmd_src(args):
                 got = [(w[0] + ".md", n, n, l) for n, l in enumerate(open(vpath(w[0] + ".md"), encoding="utf-8"), 1)
                        if cid in ID_RE.findall(l.rsplit("· claim ", 1)[1] if "· claim " in l else "")]
             elif w[0] in ("note", "commit", "session", "skill"):
-                got = []
+                f = {"note": vpath(w[-1] + ".md"), "skill": os.path.expanduser(os.path.join("~/skills/claude", w[-1]))}.get(w[0], "")
+                t = open(f, encoding="utf-8").read() if os.path.isfile(f) else ""
+                got = [(os.path.relpath(f, repo) if w[0] == "note" else f.replace(os.path.expanduser("~"), "~"),
+                        1, t.count("\n") + 1, t)] if t else []
             else:
                 got = passages(ev, repo)
             if not got:
                 hint = {"note": f"read {os.path.relpath(vpath(w[-1]), repo)}.md", "commit": f"git show {w[-1]}"}.get(w[0], "open it")
                 print(f"--- {ev} ({hint})")
             for f, a, b, t in got:
-                if (f, a) in shown:
+                if (f, a, b) in shown and shown[f, a, b] == cid:
+                    continue
+                if (f, a) in shown and len(t) <= limit:
                     print(f"--- {ev} = {f}:{a}-{b}, printed above for {shown[f, a]}")
                     continue
-                shown[f, a] = cid
-                more = f" ... {len(t) - limit} characters more: sed -n '{a},{b}p' {f}, or --full" if len(t) > limit else ""
-                print(f"--- {ev} = {f}:{a}-{b}\n{t[:limit].rstrip()}{more}")
+                shown[f, a] = shown[f, a, b] = cid
+                t_, short = excerpt(t, c, limit)
+                print(f"--- {ev} = {f}:{a}-{b}" + (f" (the lines that match the claim, {len(t_)} of {len(t)} characters; "
+                      f"the rest: sed -n '{a},{b}p')" if short else "") + "\n" + t_)
     return 0
 
 
@@ -515,9 +595,10 @@ def cmd_sample(args):
     """The claims of a review round: random, stratified by part and type; negatives, mechanisms and
     settings at twice the rate. Claims of one source stay together, so that a reviewer reads it once."""
     opt, words = options(args, {"--method": str, "-n": int, "--part": T_PART, "--type": T_TYPE, "--reviewers": int,
-                                "--again": bool})
+                                "--again": bool, "--whole": str})
     if len(words) != 1 or not ROUND.match(words[0]):
-        print("usage: kb.py sample round-NN [-n 200] [--reviewers 5] [--method M] [--part P] [--type T] [--again]")
+        print("usage: kb.py sample round-NN [-n 200] [--reviewers 5] [--method M] [--part P] [--type T] [--again] [--whole <part or type>,...]\n"
+              "--again draws from the checked claims too; --whole takes every claim of a part or a type first (a weak group)")
         return 2
     n, k, m = opt.get("-n", 200), max(1, opt.get("--reviewers", 5)), methods_arg(opt.get("--method"))
     d = vpath(".quartz", "review", words[0])
@@ -536,7 +617,10 @@ def cmd_sample(args):
         rnd.shuffle(cs)
         order_ += [((i + rnd.random()) / len(cs) / rate(key), rnd.random(), c) for i, c in enumerate(cs)]
     # the position in the shuffled stratum, divided by the rate: the first n are proportional to size and rate
-    take = [c for _, _, c in sorted(order_, key=lambda x: x[:2])[:n]]
+    whole = set((opt.get("--whole") or "").split(",")) - {""}
+    ranked = [c for _, _, c in sorted(order_, key=lambda x: x[:2])]
+    first = [c for c in ranked if whole & {c["part"], c["type"]}]
+    take = first + [c for c in ranked if c not in first][:max(0, n - len(first))]
     take.sort(key=lambda c: (c["method"], str(next((e for e in c["evidence"] if e[:6] in ("STATUS", "METHOD")), c["evidence"][0])), c["id"]))
     os.makedirs(d, exist_ok=True)
     size = -(-len(take) // k) if take else 1
@@ -574,7 +658,9 @@ def cmd_num(args):
     found = sorted((f for f in found if f[0] == best), 
                    key=lambda f: (-sum(t in f[1][0].lower() for t in toks), len(f[1][0])))
     if toks and best < len(toks):
-        print(f"no row has all {len(toks)} words; the best rows have {best}")
+        miss = [t for t in toks if not any(t in (" ".join(f[1]) + " " + " ".join(r["mesh"] for r in f[2])).lower() for f in found)]
+        print(f"NO ROW HAS ALL {len(toks)} WORDS; the best rows have {best}"
+              + (f" and lack: {', '.join(miss)}" if miss else ", each lacks another word") + ". They do not answer the question as asked.")
     found = [] if toks and best * 2 < len(toks) else found
     seen = None
     for _, (q, u, case, cfg, src, date), rows in found[:n]:
@@ -585,7 +671,7 @@ def cmd_num(args):
     print(f"-- {len(found)} series" + (f", {n} shown; add words or -n" if len(found) > n else ""))
     if not found:
         q = sorted({g[0] for g in groups})
-        print(cut("quantities: " + "; ".join(q), 700))
+        print(cut("quantities: " + "; ".join(q), 400))
     return 0
 
 
@@ -675,11 +761,19 @@ def cmd_brief(args):
         out = [c for c in search_claims(db, words, m, types, None, "holds") if c["id"] not in seen][:k]
         seen.update(c["id"] for c in out)
         return out
-    section("Settings", pick(("setting",), 10), 0.12)
+    near = [c["part"] for c in search_claims(db, words, m, None, None, "holds")[:12]]
+    part = max(sorted(set(near)), key=near.count) if near else None
+
+    def rest(types, k):
+        """The claims of the part that the topic belongs to, also without a word of the query."""
+        out = [c for c in search_claims(db, [], m, types, part, "holds") if c["id"] not in seen][:k] if part else []
+        seen.update(c["id"] for c in out)
+        return out
+    section("Settings", pick(("setting",), 8) + rest(("setting",), 4), 0.15)
     section("Decisions", pick(("decision",), 6), 0.13)
     section("What is known", pick(("result", "mechanism"), 14), 0.25)
-    section("Routes that failed (do not repeat; the overturning test is the way in)", pick(("negative",), 10), 0.35, True)
-    section("Open", pick(("open",), 8), 0.12)
+    section("Routes that failed (do not repeat; the overturning test is the way in)", pick(("negative",), 10), 0.32, True)
+    section(f"Open (the topic, then the part {part})", pick(("open",), 5) + rest(("open",), 5), 0.15)
     print("## Pointers\nMore: kb.py why <id> | route <words> | find <words> | num <words>. "
           "Write each result as a claim (claims/README.md) in the commit of the result.")
     return 0
@@ -872,6 +966,12 @@ class Evidence:
             self.docs[doc] = out
         return self.docs[doc]
 
+    def lettered(self, key, item, ev):
+        """True if the item number stands in more than one lettered block of the section."""
+        texts = passages(re.sub(r" items? .*", "", ev) + f" item {item}", self.repo)
+        return len(texts) > 1 and bool(passages(re.sub(r" items? .*", "", ev) + " A", self.repo)) and any(
+            re.search(r"^\*\*A\. ", t[3], re.M) for t in passages(re.sub(r" items? .*", "", ev), self.repo))
+
     def log(self, name):
         if name not in self.logs:
             p = vpath(name + ".md")
@@ -895,6 +995,12 @@ class Evidence:
                 bad = [w for w in wanted if w not in secs[key]]
                 if bad:
                     return f"{m.group(1)} {key} has no item {bad[0]}"
+                if not re.match(r"\s+[A-Z]\d*\b", m.group(3)) and self.lettered(key, wanted[0], ev):
+                    return f"the items of {m.group(1)} {key} stand in lettered blocks; name the block, for example '{m.group(1)} {key} K item {wanted[0]}'"
+            if re.match(r"\s+[A-Z]\d*\b(?!\w)", m.group(3)) and not passages(ev, self.repo):
+                return f"{m.group(1)} {key} has no block or item '{m.group(3).strip()}'"
+            if m.group(3).strip() and not i and re.match(r"\s+row ", m.group(3)) and not passages(ev, self.repo):
+                return f"{m.group(1)} {key} has no '{m.group(3).strip()}'"
             return None
         w = ev.split()
         if w[0] in LOGS:
@@ -1023,6 +1129,9 @@ def check_graph(pages=True):
         if k in seen:
             errors.append(f"{tag}: the edge is there two times")
         seen.add(k)
+        if e.get("type") == "supersedes" and ids.get(e.get("to"), {}).get("status") == "holds":
+            errors.append(f"{tag}: 'supersedes', but the older claim has the status 'holds'; set its status to superseded, "
+                          "or use remedy_for or contradicts if it still holds for its own scope")
         if e.get("from") in ids and e["_file"].replace(os.sep, "/") != f"edges/{ids[e['from']]['method']}.jsonl":
             errors.append(f"{tag}: belongs in edges/{ids[e['from']]['method']}.jsonl")
     for c in ids.values():
@@ -1227,6 +1336,9 @@ def cmd_add(args):
         if d.get("superseded_by"):
             d["superseded_by"] = ref(d["superseded_by"])
         errors += [f"line {i} ({key}): {x}" for x in claim_errors(d, reg, ev)]
+        if d.get("type") in ("negative", "mechanism") and (d.get("confidence") or 0) >= HOLD and not d.get("basis"):
+            errors.append(f"line {i} ({key}): a confidence of {HOLD} or more needs 'basis': the meshes, the implementations, the "
+                          "flows, and how the mechanism was measured (if you cannot name three meshes and a measurement, go lower)")
     for cid, i in changed.items():
         errors += [f"line {i} ({cid}): {x}" for x in claim_errors(ids[cid], reg, ev)]
     drop = []

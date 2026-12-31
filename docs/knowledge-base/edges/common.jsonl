@@ -63,7 +63,7 @@
 {"type": "supports", "from": "common-clu-0012", "to": "common-ver-0005", "weight": 0.4, "why": "the renamed folder keeps the evidence of the defect"}
 {"type": "supports", "from": "common-clu-0013", "to": "common-ver-0006", "weight": 0.3, "why": "each reported number can be made again"}
 {"type": "supports", "from": "common-proc-0010", "to": "common-proc-0012", "weight": 0.8, "why": "the vault is the memory that all sessions share"}
-{"type": "supersedes", "from": "common-proc-0011", "to": "common-ver-0002", "weight": 0.3, "why": "only the place of the 4-rank test changes: it runs on the cluster, not on the laptop"}
+{"type": "depends_on", "from": "common-proc-0011", "to": "common-ver-0002", "weight": 0.3, "why": "only the place of the 4-rank test changes: it runs on the cluster, not on the laptop"}
 {"type": "supports", "from": "common-proc-0013", "to": "common-ver-0003", "weight": 0.5, "why": "the supervisor decides on a registered read-out"}
 {"type": "depends_on", "from": "common-proc-0015", "to": "common-ver-0004", "weight": 0.6, "why": "the plot is a history and gives no order"}
 {"type": "supports", "from": "common-proc-0016", "to": "common-proc-0012", "weight": 0.3, "why": "saved units reach the shared memory"}

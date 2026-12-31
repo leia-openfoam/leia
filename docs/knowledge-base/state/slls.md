@@ -26,7 +26,7 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 
 ## What holds
 
-- The plain transport generates liquid at a sheet that the mesh does not resolve. (slls-adv-0044 90%?)
+- The plain transport generates liquid at a sheet that the mesh does not resolve. (slls-adv-0044 90%*)
 - The one configuration converges on the reversed 3D shear flow with an order near 2.7 in shape and 3 in volume at T. (slls-adv-0083)
 - The one method holds the water droplet at rest without growth to 0.2 s, about seven orders of magnitude below Basilisk. (slls-st-0014)
 - The one method passes bubble case A on three meshes. The volume error is 0.1 % and the rise speed error falls with first order. (slls-ver-0041)
@@ -40,12 +40,12 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 
 - 90%? More resolution alone does not cure the thin-sheet error of the deformation flow in the turning frame. (slls-adv-0047)
 - 90%? The centred gradient estimate in the semi-Lagrangian source step does not keep the interface at zero velocity; the interface cells flatten. (slls-adv-0116)
-- 85%? A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. (slls-ext-0011)
+- 85%* A normal-constant velocity extension in every cell does not reduce the shape error of the resolved shear flow; it breaks the liquid into pieces. (slls-ext-0011)
 - 85%? A narrow band with a quadratic continuation outside diverges in the shear and deformation flows with the present transport. (slls-ext-0067)
 - 80%? Clips and bounds of the reconstructed value do not repair the transport: they cost accuracy or let the polyhedral failure return. (slls-adv-0031)
 - 70%? The combined source (strain term plus restoring term, one-sided estimate, band of 3 cells) does not keep the shape order of the 2D shear flow. (slls-adv-0134)
 - 60%? A cubic least-squares fit with neighbour gradients from the present quadratic fit does not reduce the transport error of a thin sheet. (slls-adv-0056)
-- 60%? The coarsening rule `detail` (merge only if eight children are one quadratic) does not reduce the coarsening deficit at T of the deformation flow. (slls-amr-0027)
+- 60%* The coarsening rule `detail` (merge only if eight children are one quadratic) does not reduce the coarsening deficit at T of the deformation flow. (slls-amr-0027)
 - 60%? A pressure multigrid that coarsens by the coefficient (algebraicPair) does not lower the wall clock; the density jump does not cause the slow V-cycles. (slls-cost-0006)
 - 2 more: `kb.py route <words> --method slls`
 
@@ -65,8 +65,8 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 - 2026-12-31 The velocity extension stays in the code and in the coupled method; the kinematic tests of the pre-print do not use it. (slls-ext-0037)
 - 2026-12-31 The pre-print shows one configuration for every case and only the best results, not the variants that were discarded. (slls-proc-0016)
 - 2026-12-28 The droplet at rest passes only if its velocity does not grow from 100 to 200 ms and stays at or below Basilisk. (slls-ver-0005)
-- 58 more: `kb.py find --type decision --method slls`
+- 57 more: `kb.py find --type decision --method slls`
 
 ## Parts
 
-- [[state/slls-advection|advection]] (144), [[state/slls-phase-indicator|phase-indicator]] (10), [[state/slls-walls|walls]] (52), [[state/slls-amr|amr]] (89), [[state/slls-extension|extension]] (87), [[state/slls-curvature|curvature]] (82), [[state/slls-surface-tension|surface-tension]] (59), [[state/slls-coupling|coupling]] (66), [[state/slls-verification|verification]] (75), [[state/slls-cost|cost]] (39), [[state/slls-process|process]] (20): `kb.py state slls/<part>`
+- [[state/slls-advection|advection]] (145), [[state/slls-phase-indicator|phase-indicator]] (10), [[state/slls-walls|walls]] (52), [[state/slls-amr|amr]] (89), [[state/slls-extension|extension]] (89), [[state/slls-curvature|curvature]] (83), [[state/slls-surface-tension|surface-tension]] (59), [[state/slls-coupling|coupling]] (66), [[state/slls-verification|verification]] (75), [[state/slls-cost|cost]] (41), [[state/slls-process|process]] (20): `kb.py state slls/<part>`
