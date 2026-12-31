@@ -39,6 +39,19 @@ code; every note links to them.
 - [[conventions]]: how to write here.
 - The graph, interactive in 3D: [graph3d/graph.htm](graph3d/graph.htm) (the same links as the graph view in the sidebar).
 
+## The claim graph: ask it first
+
+The state of each method, the failed routes with a confidence, and the evidence, in short claims with
+typed connections. The schema and the rules are in [[claims/README]]. The generated entry pages:
+[[state/level-set]], [[state/slls]].
+
+```bash
+python3 docs/knowledge-base/.quartz/kb.py state slls
+python3 docs/knowledge-base/.quartz/kb.py route narrow band far field
+python3 docs/knowledge-base/.quartz/kb.py why slls-ext-0069
+python3 docs/knowledge-base/.quartz/kb.py num shape error at T reversed shear 3D
+```
+
 ## Query it from a terminal
 
 The vault is the permanent memory of every agent and every session; it travels with git. From the
@@ -66,3 +79,6 @@ Created.
 
 ### 2026-10-13
 Linked the negative log and the operating rules; the query tool.
+
+### 2026-12-31
+The claim graph: claims, edges, numbers, generated state pages.

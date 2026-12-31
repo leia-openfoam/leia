@@ -894,3 +894,4 @@
 {"type": "supersedes", "from": "slls-adv-0095", "to": "slls-amr-0005", "weight": 1.0, "why": "The one method uses the class with the wall treatment."}
 {"type": "supersedes", "from": "slls-cost-0013", "to": "slls-cost-0037", "weight": 1.0, "why": "Same proposal and same predicted gain."}
 {"type": "supersedes", "from": "slls-proc-0018", "to": "slls-proc-0020", "weight": 1.0, "why": "The final decision on the version replaces the waiting state."}
+{"type": "supports", "from": "slls-adv-0047", "to": "slls-amr-0089", "weight": 1, "why": "the uniform ladder to N = 512 falsified the prediction"}

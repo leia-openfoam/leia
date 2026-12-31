@@ -145,7 +145,7 @@ class Toy(unittest.TestCase):
         out = self.run_cmd(kb.cmd_brief, "far", "field", "--method", "toy", "--budget", "1000")[1]
         self.assertLess(time.time() - t, 5)
         self.assertLess(len(out), 4000)
-        self.assertLessEqual(len(self.run_cmd(kb.cmd_route, "far", "field", "-n", "99")[1].splitlines()), 48)
+        self.assertLessEqual(len(self.run_cmd(kb.cmd_route, "far", "field", "-n", "99")[1].splitlines()), 65)
         self.run_cmd(kb.cmd_build)
         self.assertEqual(kb.check_graph(), [])
         self.assertLessEqual(len(self.run_cmd(kb.cmd_state, "toy/advection")[1].splitlines()), 60)

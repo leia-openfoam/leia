@@ -11,6 +11,9 @@ to <https://leia-openfoam.github.io/leia/> on every push that touches `docs/**`,
   every commit: `make kb-graph` runs it and regenerates the 3D graph data.
 - `kb.py <command>`: the query tool of the agents (search, show, negative, decisions,
   retractions, open, since); `kb.py --help` lists the commands.
+- The claim graph: `kb.py state|route|find|why|num|brief|review|stale|add|build|check`; schema in
+  `../claims/README.md`, tests in `tests/test_kb.py`, the benchmark of the queries in `benchmark/`.
+  `make_numbers_slls.py` writes `../numbers/slls.csv` from the curated tables.
 - `kb_coverage.py [--strict]`: the curation backlog, the `STATUS.md` sections and the `METHOD.md`
   section 8.1 tokens that no note covers yet. A report, not a gate.
 - `build_graph.py <vault>`: writes `graph3d/graph.json` (git-ignored) for the three.js page.

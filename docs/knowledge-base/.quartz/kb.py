@@ -272,6 +272,24 @@ def details(c):
     return out
 
 
+def one_of(name, allowed):
+    """A converter for an option with a closed vocabulary (a comma-separated list is allowed)."""
+    def f(v):
+        for x in v.split(","):
+            if x not in allowed():
+                raise SystemExit(f"--{name} {x}: choose from {', '.join(allowed())}")
+        return v
+    return f
+
+
+def all_parts():
+    return sorted({p for m in registry()["methods"].values() for p in m["parts"]})
+
+
+T_TYPE, T_STATUS = one_of("type", lambda: TYPES), one_of("status", lambda: STATUS)
+T_PART = one_of("part", all_parts)
+
+
 def options(args, spec):
     opt, words, it = {}, [], iter(args)
     for a in it:
@@ -333,8 +351,8 @@ def cmd_state(args):
 
 
 def cmd_route(args):
-    opt, words = options(args, {"--method": str, "-n": int, "--part": str, "--full": bool})
-    n = min(opt.get("-n", 8), 9 if opt.get("--full") else 18)
+    opt, words = options(args, {"--method": str, "-n": int, "--part": T_PART, "--full": bool})
+    n = min(opt.get("-n", 8), 9 if opt.get("--full") else 30)
     db = cache()
     m = methods_arg(opt.get("--method"))
     hits = search_claims(db, words, m, ("negative",), opt.get("--part"))
@@ -356,7 +374,7 @@ def cmd_route(args):
 
 
 def cmd_find(args):
-    opt, words = options(args, {"--method": str, "-n": int, "--type": str, "--part": str, "--status": str})
+    opt, words = options(args, {"--method": str, "-n": int, "--type": T_TYPE, "--part": T_PART, "--status": T_STATUS})
     n, db = min(opt.get("-n", 8), 60), cache()
     hits = search_claims(db, words, methods_arg(opt.get("--method")),
                          set(opt["--type"].split(",")) if opt.get("--type") else None,
@@ -433,7 +451,8 @@ def cmd_num(args):
             found.append((ok, g, rows))
     best = max((f[0] for f in found), default=0)
     # the closest quantity first: "shape error" before "order of the shape error"
-    found = sorted((f for f in found if f[0] == best), key=lambda f: len(f[1][0]))
+    found = sorted((f for f in found if f[0] == best), 
+                   key=lambda f: (-sum(t in f[1][0].lower() for t in toks), len(f[1][0])))
     if toks and best < len(toks):
         print(f"no row has all {len(toks)} words; the best rows have {best}")
     found = [] if toks and best * 2 < len(toks) else found
@@ -451,7 +470,7 @@ def cmd_num(args):
 
 
 def cmd_review(args):
-    opt, words = options(args, {"--method": str, "-n": int, "--counts": bool, "--part": str})
+    opt, words = options(args, {"--method": str, "-n": int, "--counts": bool, "--part": T_PART})
     db, n = cache(), min(opt.get("-n", 30), 100)
     hits = [c for c in search_claims(db, words, methods_arg(opt.get("--method")), None, opt.get("--part"))
             if not c["reviewed"] and c.get("confidence") is not None and c["status"] == "holds"]

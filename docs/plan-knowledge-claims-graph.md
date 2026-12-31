@@ -155,3 +155,27 @@ need the supervisor at each step.
    (WP 3).
 3. Whether `CLAUDE.md` is shortened as in WP 7.
 4. Who reviews the converted confidence values, and in which order of the parts.
+
+## 8. Changes while building (2026-12-31)
+
+1. **Methods.** A claim has `method` and `part`. The files are `claims/<method>/<part>.jsonl` and
+   `edges/<method>.jsonl`. `claims/methods.json` is the registry. The supervisor asked that later
+   methods (level set / front tracking, Volume of Fluid) use the same system.
+2. **Ids** are given by `kb.py add`, not by hand: `<method>-<part>-<number>`. Eight workers wrote
+   at the same time, and the tool holds a lock. A draft is written completely or not at all.
+3. **New fields.** `key_claim` selects the few claims of the entry page; without it a page of 60 lines
+   cannot choose from 110 claims. `token` and `value` make a setting searchable. `by` says that the
+   supervisor took a decision.
+4. **New edge type `remedy_for`.** A mechanism of a defect did not say which model removes it.
+   This was the first miss of the benchmark.
+5. **A negative below 40 % is refused.** The scale calls it a hypothesis; the type is then `open`.
+6. **A log line can carry two or more ids**, because one line often holds a retracted claim and the
+   measurement that overturned it. The gate of WP 2 is therefore "at least one id for each line".
+7. **`why` shows one level by default**, `route` shows only the overturning test (`--full` shows the
+   scope and the confounders), and `num` prints a mesh ladder on one line. The first form of the
+   queries printed 1.5 times more text for the same ten answers.
+8. **The gate "factor 10" is NOT reached.** Ten questions: 201 283 characters with the present
+   tools, 84 035 with the first form of the queries, 55 196 with the second form: a factor of 3.6 at equal
+   correctness (8.5 of 10 for both; `.quartz/benchmark/correctness.md`). The second form was tuned after the
+   first run on the same questions. The baseline agent was economical: it cut every
+   output. The factor counts what the commands print, not the whole cost of a session.

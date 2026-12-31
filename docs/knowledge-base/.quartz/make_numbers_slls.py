@@ -240,6 +240,8 @@ def runs():
         if r["state"] != "COMPLETED":
             continue
         m = re.match(r"p2(Bubble|Osc05|Osc10|Stat|Trans)(Amr|Uni|A)N(\d+)(Bin)?(T100)?$", r["study"])
+        if not m:           # a tolerance study: its values are in tolerance()
+            continue
         case = kind[m.group(1)] + {"Amr": ", adapted mesh", "Uni": ", uniform mesh", "A": ""}[m.group(2)]
         conf = f"{ONE}, {r['ranks']} ranks, {r['steps']} steps"
         add("run time", r["execution_time_s"], "s", case, m.group(3), conf, "2026-12-31", src)
@@ -270,13 +272,13 @@ def status(source, date, *lines):
 
 _c = "cost for each cell and step"
 status("STATUS 11.49 item 212", "2026-12-31",
-       (_c, "2.7", US, DEFO, 32, PLAIN + ", 8 ranks"),
-       (_c, "2.5", US, DEFO, 64, PLAIN + ", 8 ranks"),
+       (_c, "2.7", US, DEFO, 32, PLAIN + ", 8 ranks; includes the diagnostics of the test"),
+       (_c, "2.5", US, DEFO, 64, PLAIN + ", 8 ranks; includes the diagnostics of the test"),
        (_c, "12.8", US, DEFO, 32, "SLLS with the velocity extension, 8 ranks"),
        (_c, "14.6", US, DEFO, 64, "SLLS with the velocity extension, 8 ranks"),
-       (_c, "28.7", US, TURNED, 32, PLAIN + ", 16 ranks"),
-       (_c, "17.1", US, TURNED, 64, PLAIN + ", 16 ranks"),
-       (_c, "7.1", US, TURNED, 128, PLAIN + ", 16 ranks"),
+       (_c, "28.7", US, TURNED, 32, PLAIN + ", 16 ranks; INCLUDES the exact inflow data of the test, not a cost of the method"),
+       (_c, "17.1", US, TURNED, 64, PLAIN + ", 16 ranks; INCLUDES the exact inflow data of the test, not a cost of the method"),
+       (_c, "7.1", US, TURNED, 128, PLAIN + ", 16 ranks; INCLUDES the exact inflow data of the test, not a cost of the method"),
        (_c, "1.35", US, TURNED, 128, "interFlow plicRDF, 16 ranks"),
        (_c, "0.67", US, TURNED, 128, "interFlow isoAlpha (isoAdvector), 16 ranks"),
        ("cost of the velocity extension for each band cell and step", "42", US, DEFO, 64, "SLLS with the velocity extension, 8 ranks"),
