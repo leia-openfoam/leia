@@ -18615,6 +18615,19 @@ Order of the supervisor (2026-12-31, through the main session): "Run extension p
 15. **PRE-REGISTERED, the closing measurement of the main session: the reversed shear flow with `footPointNewton` and the two-pass model** (2026-12-31, written before the run; `lpShearT2F` = `fpShearFoot` of 11.52 item 18 with `movingClosestPointTraceTwoPass`, N = 32 and 64, 8 ranks, fields kept). The rows that exist (11.52 items 19, 21, shape error over V0 at T/2, T): C0 0.556, 0.0372 (N = 32) and 0.146, 0.00547 (N = 64); F with the one-pass model 0.410, 0.133 and 0.261, 0.0866, with 37 and 101 liquid pieces at T by face neighbours (19 and 68 with corner neighbours).
    - THE QUESTION: do the pieces and the loss of the shear flow with an extension come from the first-order time error of the model?
    - PREDICTION (HYPOTHESIS, from the deformation flow of item 14, where the two-pass model gave one liquid body and changed the error at T by 3 to 8 % only): at N = 64 the two-pass run has at most 10 liquid pieces at T, and its shape error at T is at most 0.5 of F with the one-pass model. FALSIFIED as the cause if the two-pass run at N = 64 still has more than 10 liquid pieces at T or more than 0.5 of the error of F at T.
+   - **RESULT: FALSIFIED as the cause** (MEASURED 2026-12-31, laptop, 8 ranks, both runs COMPLETED by the classifier, build of commit 1ab4d84a; read-out `studies/laptop-profile/read_shear.py` of the main clone and `workflow/scripts/liquid_components.py` on psi; shape error and signed volume error over V0):
+
+     | N | arm | shape at T/2 | volume at T/2 | shape at T | volume at T | liquid pieces at T/2, face neighbours (exact) | liquid pieces at T, face neighbours / with corner neighbours | Euler characteristic at T | CPU time |
+     |---|---|---|---|---|---|---|---|---|---|
+     | 32 | C0 (11.52) | 0.556 | | 0.0372 | | | | | |
+     | 32 | F, one pass (11.52) | 0.410 | | 0.133 | | | 37 / 19 | | |
+     | 32 | F, two passes | 0.390 | +0.380 | 0.1297 | +0.003 | 3 (2) | 36 / 18 | 17 | 67.6 s |
+     | 64 | C0 (11.52) | 0.146 | | 0.00547 | | | | | |
+     | 64 | F, one pass (11.52) | 0.261 | | 0.0866 | | | 101 / 68 | | |
+     | 64 | F, two passes | 0.265 | +0.187 | 0.1001 | +0.058 | 14 (1) | 110 / 55 | 50 | 1143 s |
+
+   - At N = 64 the two-pass run has 110 liquid pieces at T (limit 10) and 1.16 times the shape error of F with the one-pass model (limit 0.5). At N = 32: 36 pieces and 0.975 of the error. **The pieces and the loss of the shear flow with an extension do NOT come from the first-order time error of the model.** The pieces form on the way back: at T/2 the two-pass run has 14 pieces at N = 64 and 3 at N = 32.
+   - This differs from the deformation flow (item 14), where the two-pass model returned one liquid body. The run without an extension stays the best arm of the shear flow at T (0.00547 at N = 64).
 
 ### 11.54 The narrow band with a rebuilt outside (2026-12-31)
 
