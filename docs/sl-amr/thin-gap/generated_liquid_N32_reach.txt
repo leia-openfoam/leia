@@ -1,0 +1,1 @@
+N 32: SPUR 1069; a value below -R/2 among the 27 cells around the material point: at the last time before the birth 80.1 %, at any time before the birth 83.2 %, at any time up to T/2 98.1 %; the cell itself below -R/2 at T/2 58.0 %

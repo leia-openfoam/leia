@@ -24,8 +24,7 @@ def pieces(m):
         q = p.copy()
         for a in range(3):
             for s in (1, -1):
-                q = np.maximum(q, np.roll(q, s, a))
-        q = np.where(p > 0, q, 0)
+                q = np.where(p > 0, np.maximum(q, np.roll(q, s, a)), 0)     # masked after EVERY shift: faces only
         if (q == p).all():
             return len(np.unique(p)) - 1
         p = q

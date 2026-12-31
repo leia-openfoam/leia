@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounds of the quadratic step in the reversed deformation flow, numpy (STATUS.md 11.58 item 6: predictions and limits).
 
-    python3 bound_deformation.py N variant        one run; prints one row
+    python3 bound_deformation.py N variant [cap]        one run; prints one row
 The step of ridge_fit_deformation.py (exact departure points, no ridge), and after each step the new value is limited:
   none     no bound (control: 1069 / 190 cells at N = 32, 3734 / 738 at N = 64)
   range    [smallest, largest value of the initial psi] in the whole box: the exact solution keeps it, no parameter
@@ -10,6 +10,7 @@ The step of ridge_fit_deformation.py (exact departure points, no ridge), and aft
   keep     as stencil, but a cell that is the extremum of its own 27 cells is free (SL_CLIP_KEEP_EXTREMA)
   slow     the lower end of `stencil` only (no new minimum, maxima free)
   shigh    the upper end of `stencil` only
+cap (added after the first table): the initial psi of ridge_fit_deformation.py, quadratic up to R/2, then at most R.
 READ-OUT at T/2 and T: SPUR, LOST, exact liquid cells, smallest psi over -R/2, cells below -R/2 (1 %); the share of the
 cell-steps that the bound changed."""
 import os, sys
@@ -18,9 +19,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ridge_fit_deformation import XI, basis, operator, rk4, vel
 
 
-def run(N, kind):
+def run(N, kind, profile="quad"):
     R = 0.15; h = 1.0/N; c = (np.arange(N) + .5)*h; X = np.stack(np.meshgrid(c, c, c, indexing="ij"))
-    f0 = lambda x: (((x - 0.35)**2).sum(0) - R*R)/(2*R); low = -R/2
+    q0 = lambda x: (((x - 0.35)**2).sum(0) - R*R)/(2*R); low = -R/2; qc = R/2
+    f0 = q0 if profile == "quad" else lambda x: np.where(q0(x) < qc, q0(x), qc + qc*(1 - np.exp(-(np.maximum(q0(x), qc) - qc)/qc)))
     S = 3.0/np.pi; vmax = np.abs(vel(X)).sum(0).max(); n = int(np.ceil(S/(0.3*h/vmax))); ds = S/n
     B = operator("H", 0.0); psi = f0(X); glo, ghi = low, f0(np.zeros((3, 1)) + 1.0)[0]; out = []; hit = 0
     for sgn in (1.0, -1.0):
@@ -47,7 +49,7 @@ def run(N, kind):
             ex = f0(x)
         else: ex = f0(X)
         out += [((psi < 0) & (ex >= 0)).sum(), ((psi >= 0) & (ex < 0)).sum(), (ex < 0).sum(), f"{psi.min()/low:.2f}", (psi < low*1.01).sum()]
-    print(f"| {N} | {kind} | " + " | ".join(str(o) for o in out) + f" | {hit/(2*n*N**3):.2%} |", flush=True)
+    print(f"| {N} | {profile} {kind} | " + " | ".join(str(o) for o in out) + f" | {hit/(2*n*N**3):.2%} |", flush=True)
 
 
-if __name__ == "__main__": run(int(sys.argv[1]), sys.argv[2])
+if __name__ == "__main__": run(int(sys.argv[1]), *sys.argv[2:4])

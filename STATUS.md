@@ -19223,3 +19223,43 @@ Idea of the supervisor (2026-12-31, verbatim): "Would it make sense to do narrow
 6. **A bound by the known range of the initial psi, and one-sided stencil bounds, in the prototype: PRE-REGISTERED** (2026-12-31, before its runs and before the table of item 5 was read; the prototype of 11.49 item 217 gives 3734 and 738 cells for 3733 and 742 of the solver at N = 64, so it may stand in for the solver in this flow). Script `docs/sl-amr/thin-gap/bound_deformation.py`: `range` (the exact solution keeps the range of the initial psi; no parameter; no effect in the exact translation of the drop), `low` (its lower end only), `stencil`, `keep`, and `slow` and `shigh` (the lower and the upper end of `stencil` alone). N = 32 and 64. The limits are those of item 5: worth more work if SPUR at T/2 at N = 64 falls below 1867; the values below -R/2 are falsified as the cause if they are gone and SPUR stays above 2800.
    - NOTE (DERIVED): a bound at -R/2 changes no sign by itself. It acts only through the values that the later steps read.
    - PREDICTION (HYPOTHESIS): `range` and `low` remove the values below -R/2 and lower SPUR by less than 25 %; `slow` lowers SPUR about as much as `stencil` with fewer lost cells than `stencil`.
+7. **The bounds do not stop the generation of liquid: MEASURED** (2026-12-31, FE host, tree `leia-kz12i`, 8 ranks, 26 runs, all COMPLETED by the classifier; every bound acted; tables `docs/sl-amr/thin-gap/generated_liquid_bounds.txt` and `data_bound_deformation.txt`). Errors over V0, the volume of the undeformed drop. The exact volume that the phase indicator reads at T/2 in the deformation flow is itself only 0.75 V0 at N = 64 (0.52 V0 at N = 32), so the computed liquid of A0 is 1.50 V0, not 1.75 V0. The first print of this table divided by that reduced volume and counted pieces across edges; both are corrected, and no table with the old numbers was committed.
+
+     | N = 64 | arm | T/2: volume, shape | T/2: SPUR, LOST, below -R/2 | T: volume, shape | T: SPUR, LOST | pieces at T/2, T | bounded cell-steps | wall clock |
+     |---|---|---|---|---|---|---|---|---|
+     | deformation | A0 none | +0.755, 0.994 | 3733, 742, 3062 | -0.034, 0.153 | 298, 380 | 30, 10 | | 160 s (81 writes) |
+     | | A1 stencil bounds | +0.506, 0.884 | 3340, 1048, 0 | -0.583, 0.587 | 10, 2125 | 2, 2 | 0.13 % | 85 s |
+     | | A2 extrema kept | +0.759, 0.999 | 3429, 742, 2983 | +0.019, 0.274 | 606, 527 | 2, 1 | 0.03 % | 89 s |
+     | | A3 cone, L = 1 | -0.114, 1.383 | 2646, 3569, 23 | -0.838, 0.986 | 272, 3401 | 9, 1 | 44 % | 92 s |
+     | | A3s cone, measured L | -0.471, 0.988 | 1098, 3287, 786 | -1.000, 1.000 | 0, 3743 | 51, 0 | 43 % | 93 s |
+     | shear | A0 none | +0.071, 0.146 | 432, 150, 0 | -0.0012, 0.0055 | 4, 13 | 1, 1 | | 108 s |
+     | | A1 | +0.071, 0.146 | 429, 150, 0 | -0.0023, 0.0066 | 4, 19 | 1, 1 | 0.01 % | 101 s |
+     | | A2 | +0.071, 0.146 | 432, 150, 0 | -0.0016, 0.0056 | 3, 17 | 1, 1 | < 0.01 % | 98 s |
+     | | A3 | -0.625, 1.166 | 1167, 3561, 5 | -0.874, 0.874 | 0, 3199 | 5, 1 | 66 % | 104 s |
+     | | A3s | -0.929, 0.929 | 0, 3709, 0 | -1.000, 1.000 | 0, 3696 | 6, 0 | 42 % | 99 s |
+
+   - At N = 32 in the deformation flow SPUR and LOST at T/2 are 1069 and 190 (A0), 853 and 230 (A1), 1052 and 191 (A2), 558 and 393 (A3), 204 and 391 (A3s). With A1, 445 of 459 liquid cells are lost at T.
+   - Exact translation, SPUR and LOST at t = 0.8 (the drop is still inside the box): A0 0 and 0 on both meshes; A1 and A2 12 and 0 of 459 cells at N = 32, 0 and 0 at N = 64; A3 76 and 3708, A3s 0 and 3032 at N = 64. The price of the stencil bound in the exact case is small; both cones destroy the drop.
+   - **THE NEW MINIMA ARE FALSIFIED AS THE CAUSE.** A1 removes every value below -R/2, and SPUR falls by 11 % (the limit was 25 %). The mechanism of item 4 (claim `slls-adv-0252`) is retracted: the deep values accompany the generated liquid, they do not make it. No arm passes the limits of item 5, so N = 128 was not run.
+   - WHY (DERIVED, with item 3): a stencil bound allows every value between the smallest and the largest value of the 27 cells. A gas cell next to liquid may therefore become negative without a new extremum, and 99 % of the generated cells had a negative cell among their 27 neighbours before their birth.
+   - THE LOSS AT T: with A1 the liquid that remains after the reversal is 0.42 V0. The bound cuts the true minimum of psi inside the thin sheet, and the way back cannot restore it.
+   - My predictions: A1 lowers SPUR by 40 to 50 % (WRONG, 11 %), A1 fails in the shear flow (WRONG, 1.0 and 1.2 times A0), A2 stays within 25 % and A3 destroys the translation (right), A3s hardly acts (WRONG, it bounds 43 % of the cell-steps and loses all liquid at T).
+8. **The range of the initial psi as a bound, and one-sided bounds, in the prototype: MEASURED** (2026-12-31, numpy; the prototype gives 3340 and 1050 cells for A1, the solver 3340 and 1048).
+
+     | T/2, N = 64: bound | SPUR | LOST | LOST at T |
+     |---|---|---|---|
+     | none | 3734 | 738 | 385 |
+     | range of the initial psi (the same with its lower end only) | 3586 | 1046 | 2109 |
+     | stencil, both ends | 3340 | 1050 | 2127 |
+     | stencil, lower end only | 3336 | 1050 | 2121 |
+     | stencil, upper end only | 3708 | 728 | 508 |
+     | initial psi capped at R (11.49 item 217), no bound | 2348 | 1782 | 373 |
+     | the same with the stencil bound | 2237 | 2092 | 1060 |
+
+   - **The range bound removes 4 % of the generated cells (148 of 3734; N = 32: 11 %) and loses 42 % more liquid cells at T/2 and 5.5 times as many at T.** It changes no sign by itself. Read from the solver fields, 57 % of the SPUR cells (N = 32: 83 %) had a value below -R/2 among their 27 cells before the birth and 81 % at some time up to T/2; this was the most that it could have reached, and the prototype shows that the influence is small.
+   - The capped rows were added after the first table. The bounds add at most 5 % to the effect of the cap at N = 64.
+9. **ASSESSMENT of items 5 to 8** (2026-12-31).
+   - Bounds of the reconstructed value do not stop the generation of liquid in this flow: 75 % (two meshes, one flow, two implementations that agree; both by the same session). Overturning test: a bound that brings SPUR below 1867 at N = 64 without a larger LOST.
+   - No small change of the quadratic step follows from these data. The only measured change that acts on the generated liquid is a smaller psi away from the drop in the INITIAL field: SPUR -37 % at N = 64 and -60 % at N = 32, with 2.4 times the lost cells at T/2 and the same loss at T. Its effect falls with the resolution, the exact translation of the drop is lost beyond the cap, and the record has a bounded far field as failed on another criterion (`slls-adv-0057`). It is the smallest change to test next in the solver, as an initial profile without a new transport class; I do not expect it to be the cure.
+   - HYPOTHESIS: after every bound and the cap, 2233 generated cells remain, because the zero set of a quadratic on 27 cells cannot follow a sheet thinner than about two cells, and nothing in the step knows the volume. A step that conserves the volume of each cell would address this; a bound on psi does not.
+   - NOT VERIFIED: N = 128; bounds with the velocity extension; the capped profile in the solver and in the shear flow; polyhedral meshes.

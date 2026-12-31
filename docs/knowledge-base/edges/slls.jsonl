@@ -1420,3 +1420,6 @@
 {"type": "depends_on", "from": "slls-adv-0238", "to": "slls-adv-0237", "weight": 1, "why": "the only run did not select QR"}
 {"type": "supports", "from": "slls-adv-0251", "to": "slls-adv-0252", "weight": 0.5, "why": "the wrong-sign cells are deeper than the exact trough and grow from cells that are already negative"}
 {"type": "supports", "from": "slls-adv-0252", "to": "slls-adv-0045", "weight": 0.4, "why": "explains why the wrong-sign liquid lies at the thin sheet"}
+{"type": "contradicts", "from": "slls-adv-0255", "to": "slls-adv-0252", "weight": 1.0, "why": "without any value below the exact minimum the generated cells fall by 11 % only"}
+{"type": "supports", "from": "slls-adv-0255", "to": "slls-adv-0031", "weight": 0.7, "why": "the same bounds fail on the criterion of the generated liquid too"}
+{"type": "supports", "from": "slls-adv-0254", "to": "slls-adv-0255", "weight": 0.4, "why": "the capped profile lowers the generated cells by 37 %, the bounds add at most 5 % to it"}

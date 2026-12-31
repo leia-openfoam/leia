@@ -1,0 +1,65 @@
+Read-out of STATUS.md 11.58 item 5 (workflow/scripts/value_bound_liquid_table.py). 3Dtranslation: the phase-indicator reference exists at T only, so
+volume and shape at t = 0.8 have no meaning; at T most of the drop has left the box and V0 is the volume that is left. Use SPUR and LOST at t = 0.8.
+
+| case | N | arm | t | volume | shape | SPUR | LOST | BELOW | pieces (exact) | bounded share | max correction | wall s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3Ddeformation | 32 | A0 none | 1.497 | +1.4221 | 1.806 | 1069 | 190 | 769 | 16 (15) | - | - | 17 |
+| 3Ddeformation | 32 | A0 none | 3.000 | -0.0842 | 0.3789 | 97 | 112 | 1 | 3 (1) | - | - | 17 |
+| 3Ddeformation | 64 | A0 none | 1.498 | +0.7549 | 0.9939 | 3733 | 742 | 3062 | 30 (40) | - | - | 160 |
+| 3Ddeformation | 64 | A0 none | 3.000 | -0.0343 | 0.1532 | 298 | 380 | 0 | 10 (1) | - | - | 160 |
+| 3Ddeformation | 32 | A1 stencilBounds | 1.497 | +0.7059 | 1.333 | 853 | 230 | 0 | 9 (15) | 0.36% | 0.0044 | 6 |
+| 3Ddeformation | 32 | A1 stencilBounds | 3.000 | -0.9955 | 0.9955 | 0 | 445 | 0 | 8 (1) | 0.36% | 0.0044 | 6 |
+| 3Ddeformation | 32 | A3 cone L = 1 | 1.497 | +0.4972 | 1.52 | 558 | 393 | 166 | 1 (15) | 45.01% | 0.0056 | 6 |
+| 3Ddeformation | 32 | A3 cone L = 1 | 3.000 | -0.7900 | 0.959 | 47 | 399 | 13 | 3 (1) | 45.01% | 0.0056 | 6 |
+| 3Ddeformation | 64 | A1 stencilBounds | 1.498 | +0.5061 | 0.884 | 3340 | 1048 | 0 | 2 (40) | 0.13% | 0.002 | 85 |
+| 3Ddeformation | 64 | A1 stencilBounds | 3.000 | -0.5829 | 0.5868 | 10 | 2125 | 0 | 2 (1) | 0.13% | 0.002 | 85 |
+| 3Ddeformation | 64 | A3 cone L = 1 | 1.498 | -0.1138 | 1.383 | 2646 | 3569 | 23 | 9 (40) | 44.47% | 0.0049 | 92 |
+| 3Ddeformation | 64 | A3 cone L = 1 | 3.000 | -0.8383 | 0.986 | 272 | 3401 | 7 | 1 (1) | 44.47% | 0.0049 | 92 |
+| 3Ddeformation | 32 | A3s cone, measured L | 1.497 | -0.3789 | 0.6481 | 204 | 391 | 94 | 66 (15) | 41.99% | 0.022 | 6 |
+| 3Ddeformation | 32 | A3s cone, measured L | 3.000 | -1.0000 | 1 | 0 | 459 | 0 | 0 (1) | 41.99% | 0.022 | 6 |
+| 3Ddeformation | 64 | A3s cone, measured L | 1.498 | -0.4709 | 0.9881 | 1098 | 3287 | 786 | 51 (40) | 43.10% | 0.02 | 93 |
+| 3Ddeformation | 64 | A3s cone, measured L | 3.000 | -1.0000 | 1 | 0 | 3743 | 0 | 0 (1) | 43.10% | 0.02 | 93 |
+| 3Ddeformation | 32 | A2 stencilBounds, extrema kept | 1.497 | +1.4819 | 1.875 | 1052 | 191 | 704 | 22 (15) | 0.10% | 0.0037 | 6 |
+| 3Ddeformation | 32 | A2 stencilBounds, extrema kept | 3.000 | -0.0499 | 0.7478 | 180 | 192 | 76 | 1 (1) | 0.10% | 0.0037 | 6 |
+| 3Ddeformation | 64 | A2 stencilBounds, extrema kept | 1.498 | +0.7589 | 0.999 | 3429 | 742 | 2983 | 2 (40) | 0.03% | 0.0018 | 89 |
+| 3Ddeformation | 64 | A2 stencilBounds, extrema kept | 3.000 | +0.0194 | 0.2739 | 606 | 527 | 159 | 1 (1) | 0.03% | 0.0018 | 89 |
+| 3Dshear | 32 | A0 none | 1.496 | +0.4057 | 0.5558 | 222 | 72 | 159 | 3 (2) | - | - | 9 |
+| 3Dshear | 32 | A0 none | 3.000 | -0.0110 | 0.03722 | 2 | 14 | 0 | 1 (1) | - | - | 9 |
+| 3Dshear | 64 | A0 none | 1.516 | +0.0711 | 0.1464 | 432 | 150 | 0 | 1 (1) | - | - | 108 |
+| 3Dshear | 64 | A0 none | 3.000 | -0.0012 | 0.005474 | 4 | 13 | 0 | 1 (1) | - | - | 108 |
+| 3Dshear | 32 | A1 stencilBounds | 1.496 | +0.3732 | 0.5237 | 219 | 73 | 0 | 3 (2) | 0.05% | 0.0016 | 10 |
+| 3Dshear | 32 | A1 stencilBounds | 3.000 | -0.0962 | 0.1016 | 1 | 51 | 0 | 1 (1) | 0.05% | 0.0016 | 10 |
+| 3Dshear | 32 | A3 cone L = 1 | 1.496 | -0.3072 | 1.102 | 247 | 458 | 16 | 4 (2) | 66.27% | 0.23 | 9 |
+| 3Dshear | 32 | A3 cone L = 1 | 3.000 | -0.9500 | 0.95 | 0 | 435 | 0 | 1 (1) | 66.27% | 0.23 | 9 |
+| 3Dshear | 64 | A1 stencilBounds | 1.516 | +0.0709 | 0.1462 | 429 | 150 | 0 | 1 (1) | 0.01% | 0.00047 | 101 |
+| 3Dshear | 64 | A1 stencilBounds | 3.000 | -0.0023 | 0.006591 | 4 | 19 | 0 | 1 (1) | 0.01% | 0.00047 | 101 |
+| 3Dshear | 64 | A3 cone L = 1 | 1.516 | -0.6247 | 1.166 | 1167 | 3561 | 5 | 5 (1) | 65.73% | 0.3 | 104 |
+| 3Dshear | 64 | A3 cone L = 1 | 3.000 | -0.8740 | 0.874 | 0 | 3199 | 0 | 1 (1) | 65.73% | 0.3 | 104 |
+| 3Dshear | 32 | A3s cone, measured L | 1.496 | -0.7305 | 0.7305 | 5 | 472 | 0 | 5 (2) | 39.32% | 0.041 | 9 |
+| 3Dshear | 32 | A3s cone, measured L | 3.000 | -1.0000 | 1 | 0 | 468 | 0 | 0 (1) | 39.32% | 0.041 | 9 |
+| 3Dshear | 64 | A3s cone, measured L | 1.516 | -0.9294 | 0.9294 | 0 | 3709 | 0 | 6 (1) | 41.62% | 0.073 | 99 |
+| 3Dshear | 64 | A3s cone, measured L | 3.000 | -1.0000 | 1 | 0 | 3696 | 0 | 0 (1) | 41.62% | 0.073 | 99 |
+| 3Dshear | 32 | A2 stencilBounds, extrema kept | 1.496 | +0.4047 | 0.5547 | 221 | 72 | 160 | 3 (2) | 0.01% | 0 | 9 |
+| 3Dshear | 32 | A2 stencilBounds, extrema kept | 3.000 | -0.0179 | 0.03811 | 1 | 16 | 0 | 1 (1) | 0.01% | 0 | 9 |
+| 3Dshear | 64 | A2 stencilBounds, extrema kept | 1.516 | +0.0711 | 0.1464 | 432 | 150 | 0 | 1 (1) | 0.00% | 0.00047 | 98 |
+| 3Dshear | 64 | A2 stencilBounds, extrema kept | 3.000 | -0.0016 | 0.005603 | 3 | 17 | 0 | 1 (1) | 0.00% | 0.00047 | 98 |
+| 3Dtranslation | 32 | A0 none | 0.805 | +13.1182 | 15.12 | 0 | 0 | 0 | 1 (1) | - | - | 5 |
+| 3Dtranslation | 32 | A0 none | 1.600 | -0.0000 | 1.509e-11 | 0 | 0 | 0 | 1 (1) | - | - | 5 |
+| 3Dtranslation | 32 | A1 stencilBounds | 0.805 | +13.1158 | 15.12 | 12 | 0 | 0 | 1 (1) | 0.00% | 0.00095 | 5 |
+| 3Dtranslation | 32 | A1 stencilBounds | 1.600 | -0.0330 | 0.03305 | 0 | 4 | 0 | 1 (1) | 0.00% | 0.00095 | 5 |
+| 3Dtranslation | 32 | A3 cone L = 1 | 0.805 | -0.8187 | 1.181 | 16 | 456 | 0 | 1 (1) | 92.14% | 5.7 | 6 |
+| 3Dtranslation | 32 | A3 cone L = 1 | 1.600 | -1.0000 | 1 | 0 | 36 | 0 | 0 (1) | 92.14% | 5.7 | 6 |
+| 3Dtranslation | 64 | A0 none | 0.800 | +12.6569 | 14.66 | 0 | 0 | 0 | 1 (1) | - | - | 66 |
+| 3Dtranslation | 64 | A0 none | 1.600 | +0.0000 | 3.204e-11 | 0 | 0 | 0 | 1 (1) | - | - | 66 |
+| 3Dtranslation | 64 | A1 stencilBounds | 0.800 | +12.6586 | 14.66 | 0 | 0 | 0 | 1 (1) | 0.00% | 0.00026 | 64 |
+| 3Dtranslation | 64 | A1 stencilBounds | 1.600 | +0.0032 | 0.005321 | 0 | 0 | 0 | 1 (1) | 0.00% | 0.00026 | 64 |
+| 3Dtranslation | 64 | A3 cone L = 1 | 0.800 | -0.8619 | 1.138 | 76 | 3708 | 0 | 1 (1) | 94.18% | 5.7 | 68 |
+| 3Dtranslation | 64 | A3 cone L = 1 | 1.600 | -1.0000 | 1 | 0 | 280 | 0 | 0 (1) | 94.18% | 5.7 | 68 |
+| 3Dtranslation | 32 | A3s cone, measured L | 0.805 | +0.7790 | 2.779 | 0 | 397 | 0 | 1 (1) | 52.99% | 0.026 | 5 |
+| 3Dtranslation | 32 | A3s cone, measured L | 1.600 | -1.0000 | 1 | 0 | 36 | 0 | 0 (1) | 52.99% | 0.026 | 5 |
+| 3Dtranslation | 64 | A3s cone, measured L | 0.800 | +1.4831 | 3.483 | 0 | 3032 | 0 | 1 (1) | 59.44% | 0.014 | 76 |
+| 3Dtranslation | 64 | A3s cone, measured L | 1.600 | -1.0000 | 1 | 0 | 280 | 0 | 0 (1) | 59.44% | 0.014 | 76 |
+| 3Dtranslation | 32 | A2 stencilBounds, extrema kept | 0.805 | +13.1188 | 15.12 | 12 | 0 | 0 | 1 (1) | 0.00% | 0.00051 | 5 |
+| 3Dtranslation | 32 | A2 stencilBounds, extrema kept | 1.600 | -0.0092 | 0.009212 | 0 | 0 | 0 | 1 (1) | 0.00% | 0.00051 | 5 |
+| 3Dtranslation | 64 | A2 stencilBounds, extrema kept | 0.800 | +12.6574 | 14.66 | 0 | 0 | 0 | 1 (1) | 0.00% | 0.00016 | 63 |
+| 3Dtranslation | 64 | A2 stencilBounds, extrema kept | 1.600 | +0.0004 | 0.0008028 | 0 | 0 | 0 | 1 (1) | 0.00% | 0.00016 | 63 |
