@@ -12,7 +12,9 @@ study <prefix><run><variant> and writes into <tables dir>:
                            make_sl_amr_comparison_table.py table ... writes comparison.tex
   one_configuration_rest_series.csv   RUN,TIME,maxMagUPrime,l2MagUPrime for make_sl_amr_rest_figure.py
   one_configuration_bubble.csv        the rows of tab:bubble (the table is written by hand in ms.tex)
-  one_configuration_runs.csv          every study: state, steps, ranks, execution time, CPU hours, mean cells
+  one_configuration_runs.csv          every study: state, steps, ranks, execution time, CPU hours
+  one_configuration_max_velocity.csv  run,t_ms,umax,ul2 of every finished study (also the tolerance study t2*), at most 500 points
+                                      for each run, for plot_max_velocity.py (droplets: the velocity relative to the exact one)
 Without --variants the file momentum_variants.csv is not touched (the variant studies are on hold, STATUS 11.55 item 6).
 A study that is not finished gives no row; the old row of the CSV is then KEPT and listed on stdout as NOT REGENERATED.
 Definitions (unchanged): decay rate = ln(E_1/E_n)/(2 (t_n - t_1)) between the first and the last peak of the kinetic energy
@@ -225,5 +227,18 @@ if __name__ == "__main__":
                 continue
             i = run_info(c)
             fh.write("%s,%s,%d,%d,%.1f,%.2f\n" % (os.path.basename(d), state(c), i["steps"], i["ranks"], i["execution_time_s"], i["cpu_hours"]))
+    # ---- the largest velocity over time of every finished study
+    with open(os.path.join(td, "one_configuration_max_velocity.csv"), "w") as fh:
+        fh.write("run,t_ms,umax,ul2\n")
+        for d in sorted(glob.glob(os.path.join(sd, P + "*")) + glob.glob(os.path.join(sd, "t2*"))):
+            study = os.path.basename(d)
+            c = None if "_VOID_" in d else done(sd, study)
+            if not c:
+                continue
+            r = rows(c)
+            ku, kl = ("maxMagUPrime", "l2MagUPrime") if "maxMagUPrime" in r[0] and "Bubble" not in study else ("maxMagU", "meanMagU")
+            step = max(1, len(r) // 500)
+            for x in r[::step]:
+                fh.write("%s,%.4f,%s,%s\n" % (study, 1e3 * float(x["TIME"]), x[ku], x.get(kl, "")))
     for k in kept:
         print("NOT REGENERATED: %s: %s is not finished; kept: %s" % k)
