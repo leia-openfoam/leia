@@ -19,7 +19,7 @@ Write the first claim with `kb.py add` (see `claims/README.md`).
 
 - The swept-face advection clips each part of a swept volume by its own cell's plane; it carried the rotated and the obliquely translated sphere bounded. (davof-adv-0029)
 - The ring-tensor paraboloid positioned by the volume fraction translated the sphere bounded and conservative with the exact, the ring and the ring-quadric normal. (davof-adv-0018)
-- The face fractions of the paraboloid loop take their order from the normal that the loop uses. (davof-adv-0019 80%?)
+- The face fractions of the paraboloid loop take their order from the normal that the loop uses. (davof-adv-0019 80%*)
 - The plane-clipped DAVOF loop with the ring normal translated a sphere along x bounded, with the position and shape errors of plicRDF. (davof-adv-0003)
 - A quadric through one ring of recovered normals (`normalsOnly`) gives a converging curvature on a static ellipsoid; the order falls with refinement. (davof-curv-0001)
 - The recovered normal has the order of the face fractions as fractions: face crossings of order h^2 give only a first-order normal. (davof-rec-0003 90%?)
@@ -27,8 +27,8 @@ Write the first claim with `kb.py add` (see `claims/README.md`).
 
 ## What failed (the overturning tests: `kb.py route`)
 
-- 80%? The normal from the cell's own faces does not give a stable DAVOF loop: the translated sphere diverges at every tested mesh and Courant number. (davof-adv-0007)
-- 40%? The paraboloid that interpolates the face fractions of its own cell does not transport the translated sphere; its error grows from the second step. (davof-adv-0015)
+- 80%* The normal from the cell's own faces does not give a stable DAVOF loop: the translated sphere diverges at every tested mesh and Courant number. (davof-adv-0007)
+- 40%* The paraboloid that interpolates the face fractions of its own cell does not transport the translated sphere; its error grows from the second step. (davof-adv-0015)
 
 ## Open
 

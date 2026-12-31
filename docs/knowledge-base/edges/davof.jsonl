@@ -96,3 +96,4 @@
 {"type": "same_mechanism", "from": "davof-ver-0011", "to": "common-ver-0023", "weight": 0.4, "why": "four ranks do not show a defect that only processor corners have"}
 {"type": "depends_on", "from": "davof-ver-0009", "to": "vof-ver-0012", "weight": 0.4, "why": "it is the plicRDF reference for a deformation flow"}
 {"type": "contradicts", "from": "davof-proc-0002", "to": "common-proc-0011", "weight": 0.4, "why": "the later decision permits no such run on the laptop"}
+{"type": "remedy_for", "from": "davof-adv-0018", "to": "davof-adv-0013", "weight": 0.8, "why": "The volume flux and the face update from one curved surface give order 2.84 with the exact normal in place of 0.85."}

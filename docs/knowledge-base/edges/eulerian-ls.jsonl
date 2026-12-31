@@ -337,3 +337,8 @@
 {"type": "depends_on", "from": "eulerian-ls-src-0003", "to": "slls-st-0050", "weight": 0.4, "why": "the curvature error starts the spurious current that the source reads"}
 {"type": "supports", "from": "eulerian-ls-cpl-0004", "to": "common-cpl-0006", "weight": 0.6, "why": "the same mass flux moves the heavy droplet correctly in the Eulerian solver"}
 {"type": "depends_on", "from": "eulerian-ls-proc-0006", "to": "slls-amr-0002", "weight": 0.4, "why": "the growth at a 2:1 transition is known only for the semi-Lagrangian fit"}
+{"type": "supports", "from": "eulerian-ls-ext-0028", "to": "eulerian-ls-ext-0015", "weight": 0.5, "why": "without a reversal, under pure strain, projectionBlend also loses accuracy at the interface under refinement"}
+{"type": "contradicts", "from": "eulerian-ls-ext-0034", "to": "eulerian-ls-ext-0021", "weight": 0.5, "why": "later measurement: with a fade that scales with h the band edge still disturbs the interface under strain, and the q error grows under refinement"}
+{"type": "contradicts", "from": "eulerian-ls-ext-0034", "to": "eulerian-ls-ext-0040", "weight": 0.7, "why": "under pure strain 3 layers give a q error of 2.5e-2 at T and 5 layers 2.4e-3 (N = 256): a fixed count of 3 is not enough"}
+{"type": "supports", "from": "eulerian-ls-red-0017", "to": "eulerian-ls-red-0001", "weight": 0.7, "why": "The trigger on the extremes leaves the same volume error near 6 with planeFootWave."}
+{"type": "remedy_for", "from": "eulerian-ls-src-0070", "to": "eulerian-ls-src-0004", "weight": 0.6, "why": "The same flux in one upwind operator converges (0.705, 1.411, 1.213); only the accuracy deficit against R remains."}

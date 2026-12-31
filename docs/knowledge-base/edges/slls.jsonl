@@ -1423,3 +1423,9 @@
 {"type": "contradicts", "from": "slls-adv-0255", "to": "slls-adv-0252", "weight": 1.0, "why": "without any value below the exact minimum the generated cells fall by 11 % only"}
 {"type": "supports", "from": "slls-adv-0255", "to": "slls-adv-0031", "weight": 0.7, "why": "the same bounds fail on the criterion of the generated liquid too"}
 {"type": "supports", "from": "slls-adv-0254", "to": "slls-adv-0255", "weight": 0.4, "why": "the capped profile lowers the generated cells by 37 %, the bounds add at most 5 % to it"}
+{"type": "contradicts", "from": "slls-cpl-0095", "to": "common-st-0014", "weight": 0.5, "why": "In the production scheme (BDF2, outer iterations) a larger step adds damping to the oscillation, so its coupling is not neutral."}
+{"type": "supports", "from": "slls-adv-0120", "to": "eulerian-ls-src-0013", "weight": 0.6, "why": "at zero velocity on the semi-Lagrangian line the one-sided estimate is stable, as the mechanism predicts (but first order)"}
+{"type": "supports", "from": "slls-curv-0069", "to": "eulerian-ls-curv-0005", "weight": 0.7, "why": "measured: the inverse falls to first order where the level sets are not parallel to the interface"}
+{"type": "contradicts", "from": "slls-st-0063", "to": "eulerian-ls-src-0063", "weight": 0.4, "why": "The semi-Lagrangian form (division by the gradient at the foot point) made the droplet at rest blow up earlier."}
+{"type": "contradicts", "from": "slls-cpl-0003", "to": "vof-cpl-0005", "weight": 0.4, "why": "In the semi-Lagrangian solver this coefficient alone left the damping rate at 30.6 against 31.2 1/s; a small effect is the expected answer for interFlow."}
+{"type": "remedy_for", "from": "slls-ext-0067", "to": "slls-ext-0066", "weight": 0.5, "why": "With every cell outside the band rebuilt the translation is exact again (3.87e-12 at N = 32); shear and deformation still fail."}

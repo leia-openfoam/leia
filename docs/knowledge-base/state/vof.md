@@ -18,7 +18,7 @@ Write the first claim with `kb.py add` (see `claims/README.md`).
 ## What holds
 
 - interFlow with the RDF curvature over-damps the oscillating droplet and needs about ten times the wall clock of Basilisk. (vof-ver-0005)
-- RDF::correct() writes the face normal into the processor patches of the cell normal, so the curvature beside processor boundaries is too low. (vof-curv-0001 95%?)
+- RDF::correct() writes the face normal into the processor patches of the cell normal, so the curvature beside processor boundaries is too low. (vof-curv-0001 95%*)
 - The plicRDF normal on a static sphere with exact volume fractions is first order, in the OpenFOAM and in the TwoPhaseFlow implementation. (vof-rec-0001)
 
 ## What failed (the overturning tests: `kb.py route`)

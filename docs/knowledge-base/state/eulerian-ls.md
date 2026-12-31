@@ -30,9 +30,9 @@ The Eulerian line transports psi with finite-volume fluxes. It controls |grad ps
 
 ## What failed (the overturning tests: `kb.py route`)
 
-- 80%? Geometric redistancing (planeFootWave) under transport does not keep the volume or the shape of the interface. (eulerian-ls-red-0001)
-- 75%? The Eulerian transport with projectionBlend or closestPoint does not converge under pure strain: the error of q on markers grows under refinement. (eulerian-ls-ext-0028)
-- 60%? The strain source does not keep a stationary droplet in the coupled Eulerian solver when the production curvature drives the force. (eulerian-ls-src-0002)
+- 75%* The Eulerian transport with projectionBlend or closestPoint does not converge under pure strain: the error of q on markers grows under refinement. (eulerian-ls-ext-0028)
+- 70%* Geometric redistancing (planeFootWave) under transport does not keep the volume or the shape of the interface. (eulerian-ls-red-0001)
+- 60%* The strain source does not keep a stationary droplet in the coupled Eulerian solver when the production curvature drives the force. (eulerian-ls-src-0002)
 
 ## Open
 

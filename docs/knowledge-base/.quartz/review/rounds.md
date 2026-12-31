@@ -12,6 +12,8 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
 | 04 | 240 / 240, `slls` | 3.8 % (8.8 % before the chats could be read) | 3.8 % | 2.1 % | 0.8 % | 9 | 9.5 of 10, no output that misled | 2.35 million, 9 |
 | 04, checked before | 40 / 40, `slls` | 7.5 % (3 claims) | 0 % | 0 % | 0 % | 0 | | |
 | 04, list of `verify` | 46 | 8.7 % (4 claims; 24 pointers corrected) | 2.2 % | 0 % | 0 % | 0 | | |
+| 05 | 240 / 240, the other methods | 10.0 % | 3.3 % | 2.9 % | 0.4 % | 11 | 9 of 10, no output that misled | 2.30 million, 8 |
+| 05, checked before | 40 / 40, `slls` | 2.5 % (1 claim) | 0 % | 0 % | 0 % | 2 | | |
 
 ## Round 01 (2026-12-31)
 
@@ -64,3 +66,14 @@ no evidence. The shares are of the claims that the round checked. Tokens are the
   few claims match; an item number that stands in several lettered blocks needs its letter.
 - Tokens above 1.5 million: two more reviewers than planned (claims checked before, and the list of `verify`).
 - **Next round:** the other methods (`common`, `eulerian-ls`, `vof`, `davof`, `lent`), which no round checked.
+
+## Round 05 (2026-12-31)
+
+- The first sample of `common`, `eulerian-ls`, `davof`, `vof` and `lent`. The wrong share is that of a first check (10 %), the overstated share is below the limit.
+- **Weak groups:** redistancing (6 of 9 not correct), surface tension of `common` (8 of 22), evidence that is a chat (7 of 20). Rules and settings: 0 of 47 not correct.
+- **Causes:** the overturning test, the confounder or the open question that a later run had already answered (10 of the 24 wrong claims); a number of a group of models given to one model;
+  a result of one estimator beside one of another.
+- **Claims checked before:** 1 of 40 with an error, no rating more than 5 points off. Over rounds 04 and 05 together 4 of 80 (5 %), 0 overstated.
+- The writing rule of the repository changed during the round (Simplified Technical English was dropped); the review never counted style.
+- **Tool changed:** `brief` prints the rules of the topic; `src` prints less of chats and whole files; `review/chat_text.py` makes the private text files of the chats for `KB_CHATS`.
+- **Next round:** redistancing and surface tension as whole groups, and a random rest of every method.
