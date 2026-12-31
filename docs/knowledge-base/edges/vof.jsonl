@@ -1,0 +1,8 @@
+{"type": "supports", "from": "vof-ver-0001", "to": "slls-ver-0005", "weight": 0.5, "why": "the level of the criterion; Basilisk itself does not meet the growth part"}
+{"type": "contradicts", "from": "vof-ver-0002", "to": "vof-ver-0003", "weight": 1.0, "why": "same setup, run to 200 ms"}
+{"type": "supports", "from": "vof-ver-0002", "to": "slls-ver-0009", "weight": 1.0, "why": "level at 25 ms, bursts later"}
+{"type": "supports", "from": "vof-ver-0001", "to": "slls-ver-0009", "weight": 0.7, "why": "Basilisk grows 3.6 times after 25 ms"}
+{"type": "supports", "from": "vof-ver-0004", "to": "vof-cpl-0001", "weight": 0.7, "why": "the step is the difference"}
+{"type": "tested_by", "from": "vof-proc-0001", "to": "vof-ver-0002", "weight": 0.5, "why": "the RDF arm of this branch"}
+{"type": "same_mechanism", "from": "vof-cpl-0001", "to": "slls-cpl-0018", "weight": 0.2, "why": "the stable part of the capillary step depends on the curvature model"}
+{"type": "supports", "from": "vof-ver-0005", "to": "slls-ver-0049", "weight": 0.7, "why": "the RDF curvature damps as fast as the height function"}
