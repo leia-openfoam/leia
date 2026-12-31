@@ -231,9 +231,31 @@ int main(int argc, char *argv[])
         {
             const volVectorField& uNew = traceFromFlux ? UtracePtr() : U;
             const volVectorField& uOld = traceFromFlux ? UtraceOldPtr() : Uold;
-            tmp<volVectorField> tNew, tOld;
-            velExtPtr->extendTrace(psi, uNew, uOld, tNew, tOld);
-            slAdv->advect(psi, tNew(), tOld());
+            // A model with nTracePasses() > 1 is a predictor and corrector
+            // (STATUS 11.53 item 10): psi^n is kept, advected, and advected
+            // again from psi^n after the model has seen the predicted level
+            // set. One pass: the lines of before, nothing is stored.
+            const label nPass = velExtPtr->nTracePasses();
+            autoPtr<volScalarField> psiNPtr;
+            if (nPass > 1)
+            {
+                psiNPtr.reset(new volScalarField("psiNTracePass", psi));
+                slAdv->storeOldLevel();
+            }
+            {
+                tmp<volVectorField> tNew, tOld;
+                velExtPtr->extendTrace(psi, uNew, uOld, tNew, tOld);
+                slAdv->advect(psi, tNew(), tOld());
+            }
+            for (label pass = 1; pass < nPass; ++pass)
+            {
+                velExtPtr->newLevelSet(psi);
+                psi == psiNPtr();
+                slAdv->restoreOldLevel();
+                tmp<volVectorField> tNew, tOld;
+                velExtPtr->extendTrace(psi, uNew, uOld, tNew, tOld);
+                slAdv->advect(psi, tNew(), tOld());
+            }
         }
         else if (traceFromFlux)
         {

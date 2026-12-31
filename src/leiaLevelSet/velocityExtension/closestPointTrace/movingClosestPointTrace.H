@@ -60,6 +60,8 @@ class movingClosestPointTrace
 :
     public closestPointTrace
 {
+protected:
+
     //- The level set of the outer iteration before; empty in the first one
     autoPtr<volScalarField> psiNew_;
 

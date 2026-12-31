@@ -162,6 +162,14 @@ public:
         //  the present flux and face fractions belong. Base: nothing.
         virtual void newLevelSet(const volScalarField& psiNew) {}
 
+        //- The number of times the solver advects psi^n in one step with this
+        //  model. 1: once (every model until 2026-12-31). A model that
+        //  returns 2 is a predictor and corrector: the solver advects psi^n,
+        //  calls newLevelSet() with the result, restores psi^n and advects
+        //  again (STATUS 11.53 item 10). A solver with outer iterations of
+        //  its own does not read this.
+        virtual label nTracePasses() const { return 1; }
+
         //- True if the model changes the pair in extendTrace. A solver asks
         //  this to report where the extension enters the transport; it does
         //  not test the name of the model. Base "none": false.
