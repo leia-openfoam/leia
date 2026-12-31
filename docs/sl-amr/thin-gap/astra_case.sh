@@ -39,6 +39,8 @@ if [[ $flow == Poly ]]; then
     # The 3Dshear template hardcodes orthogonal schemes for hexes.
     # Change only the generated dictionaries before meshing.
     snakemake "$dir/case_params.json" "${args[@]}" > "$file.render" 2>&1
+    pin=$(case $size in 32) echo 0.08;; 64) echo 0.04;; 128) echo 0.02;; esac)
+    test "$(awk '$1=="maxCellSize"{sub(/;/,"",$2);print $2}' "$dir/system/meshDict")" = "$pin"
     sed -i 's/\<orthogonal;/corrected;/g' "$dir/system/fvSchemes"
     sed -i 's/nNonOrthogonalCorrectors 0;/nNonOrthogonalCorrectors 1;/' "$dir/system/fvSolution"
     grep 'nNonOrthogonalCorrectors 1;' "$dir/system/fvSolution"

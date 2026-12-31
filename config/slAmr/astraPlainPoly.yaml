@@ -1,6 +1,6 @@
 # Polyhedral shear. Expect bounded alpha and decreasing shape error. Reject divergence.
 # Run with astra_case.sh for corrected schemes and one non-orthogonal corrector.
-# The size labels 32, 64, 128 select pins 0.06, 0.04, 0.025. Use measured cell counts.
+# The size labels 32, 64, 128 select pins 0.08, 0.04, 0.02. Use measured cell counts.
 # Matched control and candidate. See ASTRA-LOG.md for the prediction before each run.
 study_name: astraPlainPoly
 case: 3Dshear
@@ -43,7 +43,8 @@ axes_override:
   DYNAMIC_MESH: ['staticMesh']
   SL_MESH_TRANSFER: ['none']
   BC: ['characteristicProfile']
-  MAX_CELL_SIZE: ['0.06', '0.04', '0.025']
+  N_CELLS: ['32']
+  MAX_CELL_SIZE: ['0.08', '0.04', '0.02']
   END_TIME: ['3.0']
   PROFILE: ['quadraticSphere']
   END_REFERENCE: ['characteristic']

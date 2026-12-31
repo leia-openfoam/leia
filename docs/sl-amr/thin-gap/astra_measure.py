@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-scripts = Path(__file__).resolve().parents[3] / "workflow" / "scripts"
+scripts = Path.cwd() / "workflow" / "scripts"
 sys.path.insert(0, str(scripts))
 import sl_exact_field as E
 import sl_grad_error as G
@@ -61,6 +61,8 @@ def measure(case):
     shape = n, n, (2*n if flow == "3Dtranslation" else n)
     exact = lambda t: reference(flow, n, shape, center, radius, t, horizon)
     assert np.allclose(G.read_scalar(case/"0/psi").reshape(shape), exact(0), atol=1e-8, rtol=0)
+    initial = G.read_scalar(case/"0/alpha").sum()
+    assert initial > 0
     with (case/f"{solver}.csv").open() as stream:
         rows = list(csv.DictReader(stream))
     assert float(rows[-1]["TIME"]) == horizon
@@ -84,13 +86,14 @@ def measure(case):
         err = np.linalg.norm(g-ge, axis=0)[shell]
         v0 = max(float(r["E_GEOM_ALPHA"])/float(r["E_GEOM_ALPHA_REL"])
                  for r in rows if float(r["E_GEOM_ALPHA_REL"]) > 0)
+        liquid = G.read_scalar(folder/"alpha").sum()/initial
         out = dict(study=case.parent.name, flow=flow, model=recon, N=n, ranks=ranks,
                    steps=steps, time=t, exact=int((ex < 0).sum()),
                    generated=int(((p < 0) & (ex >= 0)).sum()),
                    lost=int(((p >= 0) & (ex < 0)).sum()),
                    shape=float(row["E_GEOM_ALPHA"])/v0,
                    volume=float(row["E_VOL_ALPHA_SIGNED"])/v0,
-                   bound=float(row["E_BOUND_ALPHA"]),
+                   liquid=liquid, bound=float(row["E_BOUND_ALPHA"]),
                    gradL1=err.mean(), gradL2=np.sqrt(np.mean(err**2)))
         yield out
 

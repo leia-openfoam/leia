@@ -337,3 +337,127 @@ falsifies this expectation. Use corrected Laplacians and snGrad
 with one non-orthogonal corrector and the Helmholtz projection on
 polyhedra. The uniform cube studies use zero non-orthogonal
 correctors. No momentum equation is solved in these tests.
+
+MEASURED. COMPLETED steps=703. Shape and signed volume errors at the two writes
+- t = 1.51606938166, 0.1464431, +0.07110331
+- t = 3, 0.005474152, -0.001169056
+
+Before astraMixedShear8, N = 64, 8 rank(s), 139bad5f. Expect at most twice the plain shape error at each time. The 64³ limit decides acceptance.
+
+MEASURED, additional read-out after inspecting the 64³ errors.
+Summing the written volume fractions on equal-volume cells gives the
+liquid volume divided by its own initial value. At 64³ deformation
+this changed from 1.50695 to 0.76949 at T/2 and from 0.96565 to
+0.30864 at T. At 32³ it changed from 1.93815 to 0.67962 at T/2
+and from 0.91577 to 0.00235 at T. A small signed error relative
+to the traced field does not imply conservation of the initial volume.
+
+Launch failure, before any time steps. The first remote 32³ shear
+job started before the build completed. The executable check stopped
+the script. Repeat with an explicit build dependency under the same
+prediction and falsifier in Section 7.
+
+MEASURED. COMPLETED steps=703. Shape and signed volume errors at the two writes
+- t = 1.51606938166, 0.1466806, +0.0700733
+- t = 3, 0.005683857, -0.003140125
+
+Before astraPlainTranslation8, N = 64, 8 rank(s), 139bad5f. Expect T relative shape error within 1e-13 of 3.204e-11. Reject a larger difference.
+
+MEASURED. COMPLETED steps=382. Relative T shape error 3.20464184523e-11.
+
+Before astraPlainDeformation8, N = 64, 8 rank(s), 139bad5f. Expect exactly the prior tlDeformation non-timing metrics at 1046 steps. Reject any difference.
+
+MEASURED. COMPLETED steps=1046. Shape and signed volume errors at the two writes
+- t = 1.49759219944, 0.993938, +0.7549391
+- t = 3, 0.1531769, -0.03434798
+
+MEASURED. Plain deformation on 64³ was again identical excluding time
+costs. On 8 ranks plain and mixed translation gave the same final
+relative shape errors on 32³ and 64³. At 64³ shear the candidate
+to plain ratios were 1.002 at T/2 and 1.038 at T. Both pass.
+
+Before astraPlainCircle8 at size label 32. Expect completion and bounded α. Apply the order and failure tests in Section 7.
+
+MEASURED. COMPLETED steps=98. At T the relative shape, signed volume and bound errors were 0.0129298649852, 0.0109041179603, 0.
+
+Before astraMixedCircle8 at size label 32. Expect completion and bounded α. Apply the order and failure tests in Section 7.
+
+MEASURED. COMPLETED steps=98. At T the relative shape, signed volume and bound errors were 0.0129298649852, 0.0109041179603, 0.
+
+Before astraPlainCircle8 at size label 64. Expect completion and bounded α. Apply the order and failure tests in Section 7.
+
+MEASURED. COMPLETED steps=148. At T the relative shape, signed volume and bound errors were 0.000771610516419, 0.000398410819178, 0.
+
+Before astraMixedCircle8 at size label 64. Expect completion and bounded α. Apply the order and failure tests in Section 7.
+
+MEASURED. COMPLETED steps=148. At T the relative shape, signed volume and bound errors were 0.000771610516419, 0.000398410819178, 0.
+
+Before astraPlainCircle8 at size label 128. Expect completion and bounded α. Apply the order and failure tests in Section 7.
+
+MEASURED. COMPLETED steps=250. At T the relative shape, signed volume and bound errors were 9.08560011817e-06, 5.81477949668e-06, 0.
+
+Before astraMixedCircle8 at size label 128. Expect completion and bounded α. Apply the order and failure tests in Section 7.
+
+MEASURED. COMPLETED steps=250. At T the relative shape, signed volume and bound errors were 9.08560011817e-06, 5.81477949668e-06, 0.
+
+## 8. VOID polyhedral studies, unintended second mesh axis
+
+Before astraPlainPoly8 at size label 32. Expect completion and bounded α. Apply the order and failure tests in Section 7.
+
+MEASURED. Plain polyhedral shear at pin 0.06 diverged at step
+180 on 8 ranks, before the first write. The rendered schemes are
+corrected with one corrector and the projection is Helmholtz.
+The six box patches are present. Check the mixed arm as registered.
+If it survives, compare against plain and the null arm on the next
+mesh. There can be no T order for an arm with missing T values.
+
+Before astraMixedPoly8 at size label 32. Expect completion and bounded α. Apply the order and failure tests in Section 7.
+
+MEASURED. COMPLETED steps=665. At T the relative shape, signed volume and bound errors were 37.2296959951, 35.4952657958, 0.
+
+The 0.06 meshes had 18083 cells. Despite the 665 completed steps,
+the candidate T liquid volume exceeded 36 initial volumes. Bounded α
+is insufficient. The plain solver had already diverged at this pin.
+Continue the regression to measure the scope of the failure. The
+middle plain repeat tests mesh noise.
+
+Before Plain polyhedral shear, label 64 , 8 ranks. Expect plain to diverge and mixed to lose accuracy. Reject divergence prediction if plain finishes, and the loss prediction if mixed T shape error is below one.
+
+Before the 0.025 polyhedral runs on 32 ranks with the same code.
+Expect plain to diverge and mixed to have T shape error above one.
+Reaching T and a mixed error below one falsify the respective
+predictions. Count failures as outcomes.
+
+MEASURED. DIVERGED steps=180 on 18083 cells. No final error.
+
+Before Plain polyhedral shear, label 64 Null, 8 ranks. Expect plain to diverge and mixed to lose accuracy. Reject divergence prediction if plain finishes, and the loss prediction if mixed T shape error is below one.
+
+MEASURED. DIVERGED steps=180 on 18083 cells. No final error.
+
+Before Mixed polyhedral shear, label 64 , 8 ranks. Expect plain to diverge and mixed to lose accuracy. Reject divergence prediction if plain finishes, and the loss prediction if mixed T shape error is below one.
+
+MEASURED. COMPLETED steps=665 on 18083 cells. Relative T shape, signed volume, bound errors 47.3362978649 45.7894581712 0
+
+RETRACTED. All polyhedral outcomes above are void. The global
+N_CELLS axis in config/config.yaml combined with MAX_CELL_SIZE.
+Inspection of the rendered dictionaries showed that nominal labels
+32 and 64 both selected 0.06. The two remote runs selected 0.04
+instead of 0.025. Retire the entire study under _VOID_axis_20261231
+after the jobs exit. All hex meshes had the correct N.
+
+## 9. Polyhedral regression with one mesh axis
+
+Before repeating the plain, mixed and null runs, fix the unused
+N_CELLS axis to a single value and check maxCellSize before meshing.
+Use a factor of two between requests to distinguish the levels of
+the octree. At 0.08, 0.04, 0.02 expect the same failure modes as
+in Section 7. Check the volume errors even where α remains bounded.
+A completed run with relative T shape error below one overturns
+the instability prediction for that mesh. Compare plain twice at
+0.04 to quantify the scatter.
+
+Before Plain polyhedral shear, label 32 V2, 8 ranks. Expect plain to diverge and mixed to lose accuracy. Reject divergence prediction if plain finishes, and the loss prediction if mixed T shape error is below one.
+
+MEASURED. DIVERGED steps=191 on 8947 cells. No final error.
+
+Before Mixed polyhedral shear, label 32 V2, 8 ranks. Expect plain to diverge and mixed to lose accuracy. Reject divergence prediction if plain finishes, and the loss prediction if mixed T shape error is below one.
