@@ -14,6 +14,9 @@ CONTROL: lambda = 0 against the solver at T/2: 1069 / 190 (N = 32), 3733 / 742 (
 EXPECTED (HYPOTHESIS, before the run): the normal matrix of a cube is well conditioned, so ridge has nothing to repair there. Ridge
 breaks the exactness for a quadratic, so it acts as a damping of psi; form H goes towards the linear fit, which is worse in the
 thin sheet. I expect no lambda that halves SPUR at T/2 without a larger loss. FALSIFIED if one does.
+FORM T (written before its runs, after bent_sheet_strain.py): the tensor-product quadratic on the same 27 points. It holds the mixed terms
+x y^2 and x^2 y that the least-squares quadratic drops. If these terms cause the generated liquid, SPUR at T/2 falls by more than
+half; falsified as the main cause below 25 %. (lambda is not read; the columns cond and growth belong to the least-squares fit.)
 SECOND QUESTION (written after the ridge rows and before its runs): the computed minimum of psi is 7 to 9 times the exact one. The
 quadratic psi reaches about 55 R/2 far from the drop, against R/2 inside it. HYPOTHESIS: the flow presses these large values against the
 sheet, and the quadratic step undershoots there. Test, a DIAGNOSTIC and not a method: other initial profiles with the same zero set.
@@ -33,6 +36,11 @@ def operator(form, lam):
     return np.linalg.solve(M + lam * np.diag(D), A.T * W)            # 9 x 26
 
 def basis(d): return np.stack([d[0], d[1], d[2], .5*d[0]**2, .5*d[1]**2, .5*d[2]**2, d[0]*d[1], d[0]*d[2], d[1]*d[2]])
+
+def tensor(d):
+    """The 27-point tensor-product quadratic interpolant at d (form T): the weights of the 26 neighbours, last axis."""
+    L = lambda x: {-1: .5*x*(x - 1), 0: 1 - x*x, 1: .5*x*(x + 1)}
+    a, b, c = L(d[0]), L(d[1]), L(d[2]); return np.stack([a[int(i)]*b[int(j)]*c[int(k)] for i, j, k in XI], -1)
 
 def growth(B):
     k = np.linspace(-np.pi, np.pi, 25); K = np.stack(np.meshgrid(k, k, k, indexing="ij")).reshape(3, -1); g = 0.0
@@ -56,7 +64,7 @@ def run(N, form, lam, profile="quad"):
     S = 3.0 / np.pi; vmax = np.abs(vel(X)).sum(0).max(); n = int(np.ceil(S / (0.3 * h / vmax))); ds = S / n
     B = operator(form, lam); psi = f0(X); out = []
     for sgn in (1.0, -1.0):
-        d = (rk4(X, -sgn * ds) - X) / h; C = np.tensordot(basis(d), B, axes=(0, 0))    # N,N,N,26: the coefficients of the step
+        d = (rk4(X, -sgn * ds) - X) / h; C = tensor(d) if form == "T" else np.tensordot(basis(d), B, axes=(0, 0))    # N,N,N,26: the coefficients of the step
         C = np.moveaxis(C, -1, 0).copy(); sl = lambda a: slice(1 + int(a), N + 1 + int(a))
         for _ in range(n):
             p = np.pad(psi, 1)                                                        # quadratic extrapolation over the walls
