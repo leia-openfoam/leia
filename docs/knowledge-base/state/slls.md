@@ -65,8 +65,8 @@ One configuration runs every case: `METHOD.md` section 0 and `config/candidates/
 - 2026-12-31 The velocity extension stays in the code and in the coupled method; the kinematic tests of the pre-print do not use it. (slls-ext-0037)
 - 2026-12-31 The pre-print shows one configuration for every case and only the best results, not the variants that were discarded. (slls-proc-0016)
 - 2026-12-28 The droplet at rest passes only if its velocity does not grow from 100 to 200 ms and stays at or below Basilisk. (slls-ver-0005)
-- 69 more: `kb.py find --type decision --method slls`
+- 75 more: `kb.py find --type decision --method slls`
 
 ## Parts
 
-- [[state/slls-advection|advection]] (238), [[state/slls-phase-indicator|phase-indicator]] (15), [[state/slls-walls|walls]] (68), [[state/slls-amr|amr]] (116), [[state/slls-extension|extension]] (96), [[state/slls-curvature|curvature]] (140), [[state/slls-surface-tension|surface-tension]] (74), [[state/slls-coupling|coupling]] (94), [[state/slls-verification|verification]] (102), [[state/slls-cost|cost]] (47), [[state/slls-process|process]] (22): `kb.py state slls/<part>`
+- [[state/slls-advection|advection]] (248), [[state/slls-phase-indicator|phase-indicator]] (19), [[state/slls-walls|walls]] (68), [[state/slls-amr|amr]] (119), [[state/slls-extension|extension]] (101), [[state/slls-curvature|curvature]] (140), [[state/slls-surface-tension|surface-tension]] (78), [[state/slls-coupling|coupling]] (111), [[state/slls-verification|verification]] (111), [[state/slls-cost|cost]] (51), [[state/slls-process|process]] (24): `kb.py state slls/<part>`
