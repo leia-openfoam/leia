@@ -17929,6 +17929,18 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - Pre-print version 18 adds one sentence to the paragraph "Pressure tolerance" (to 1 s the largest velocity does not rise after 0.4 s and stays below 2e-13 m/s in every window of 0.1 s).
    - FOR THE DECISION on the default: the three checks at rest are done (proportionality, floor, 1 s). Open: the 2D method gate and the regeneration of every coupled table with 1e-13.
 
+214. **The far-field sign guard (`birthGuard`) with the foot point at N = 128: the two runs that section 11.54 left running** (MEASURED 2026-12-31, FE host, tree `leia-kz14d`, 16 ranks, `nbShearBirthP2N128` 1362 steps and 7299 s, `nbDeformationBirthP2N128` 2053 steps and 11446 s, both COMPLETED; read from the solver CSV with `tmp/kz13/nb_read.py` on the FE host; shape error over V0; the topology of these two runs is NOT read).
+
+   | test, N = 128 | no extension (C0) | present extension (C1) | foot point (F) | foot point with the guard | guard against F | guard against C0 |
+   |---|---|---|---|---|---|---|
+   | shear, T/2 | 0.0373 | 0.117 | 0.133 | 0.110 | 0.83 | 3.0 |
+   | shear, T | 7.9e-4 | 0.0234 | 0.0406 | 0.0115 | 0.28 | 14.6 |
+   | deformation, T/2 | 0.318 | 0.254 | 0.256 | 0.255 | 1.00 | 0.80 |
+   | deformation, T | 0.0581 | 0.111 | 0.0983 | 0.0786 | 0.80 | 1.35 |
+
+   - The guard removes a part of the loss of the extension (shear at T: 0.28 of F), and the run without an extension stays the best arm at T in both flows on this mesh. In the last step the guard took back 319 cells in the shear flow and 0 in the deformation flow.
+   - With section 11.53 item 15 (the second-order model in time does not remove the pieces of the shear flow) the remedies for the loss of the extension in resolved flows are all measured: the foot point on the own zero set, the second-order model, the band with a rebuilt outside, the sign guard. None brings an arm with an extension to the level of the plain transport in the shear flow or in the deformation flow at N = 128.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
