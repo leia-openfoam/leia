@@ -53,6 +53,15 @@ for t in TESTS:
             write(f"nb{t}BandP2Np4", re.sub(r"^np: .*$", "np: 4", s, flags=re.M), f"fp{t}Foot", "Arm B, pad 2, N = 32 on 4 ranks.", ncells="['32']", fields=False)
             p = setv(setv(s, "SL_FAR_FIELD", "transported"), "SL_FAR_FIELD_BAND_LAYERS", 6)
             write(f"nb{t}PhysP2", p, f"fp{t}Foot", "Arm P, pad 2: the band of B without the rebuild (psi outside transported with the physical velocity).", ncells=rot)
+    # Arm R (STATUS 11.54 item 6): the arm F (the extension in EVERY cell, no jump of the transport velocity at a band edge)
+    # with psi outside a band of 6 + p layers rebuilt. One variable against F: the rebuild.
+    for pad in (0, 2, 4):
+        s = setv(setv(f, "SL_FAR_FIELD", "interfaceBandRebuild"), "SL_FAR_FIELD_BAND_LAYERS", 6 + pad)
+        write(f"nb{t}RebuildP{pad}", s, f"fp{t}Foot", f"Arm R, pad {pad}: the arm F with psi outside a band of {6 + pad} layers rebuilt from the band.", ncells=("['32']" if t == "Rotation" else None))
+        if pad == 2:
+            write(f"nb{t}RebuildP2Np4", re.sub(r"^np: .*$", "np: 4", s, flags=re.M), f"fp{t}Foot", "Arm R, pad 2, N = 32 on 4 ranks.", ncells="['32']", fields=False)
+            if t != "Rotation":
+                write(f"nb{t}RebuildP2N128", s, f"fp{t}Foot", "Arm R, pad 2, N = 128.", ncells="['128']", fields=False)
     write(f"nbGate{t}F", f, f"fp{t}Foot", "Gate: the arm F at N = 32 in this tree.", ncells="['32']", fields=False)
     c = base(f"fp{t}Control")
     c = re.sub(r"^(  VELOCITY_EXTENSION: ).*$", r"\1['none']", c, flags=re.M)
