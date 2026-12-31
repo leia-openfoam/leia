@@ -29,3 +29,7 @@
 {"type": "confounded_by", "from": "vof-ver-0011", "to": "vof-ver-0008", "weight": 0.3, "why": "The higher rate of the height function holds on the benchmark drop only."}
 {"type": "confounded_by", "from": "vof-ver-0011", "to": "slls-st-0005", "weight": 0.3, "why": "The order of the two curvatures changes with the drop."}
 {"type": "depends_on", "from": "vof-cpl-0005", "to": "slls-cpl-0004", "weight": 0.4, "why": "The mechanism was measured in the semi-Lagrangian solver, not in interFlow."}
+{"type": "supports", "from": "vof-cpl-0006", "to": "slls-cpl-0024", "weight": 0.4, "why": "The form without ddtCorr has the same structure of the face velocity."}
+{"type": "supports", "from": "vof-ver-0012", "to": "slls-ver-0014", "weight": 0.7, "why": "a second VOF scheme is also far below the level set"}
+{"type": "supports", "from": "vof-rec-0002", "to": "vof-rec-0001", "weight": 0.7, "why": "the same order on two further mesh classes"}
+{"type": "supports", "from": "vof-rec-0005", "to": "vof-rec-0001", "weight": 0.3, "why": "plicRDF has an error already for a plane"}

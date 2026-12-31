@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-12-27
+date: 2026-12-30
 ---
 # State: Geometric Volume of Fluid (plicRDF, isoAdvector, interFlow)
 
@@ -21,4 +21,4 @@ Write the first claim with `kb.py add` (see `claims/README.md`).
 
 ## Parts
 
-- [[state/vof-curvature|curvature]] (4), [[state/vof-coupling|coupling]] (5), [[state/vof-verification|verification]] (11), [[state/vof-process|process]] (1): `kb.py state vof/<part>`
+- [[state/vof-advection|advection]] (1), [[state/vof-reconstruction|reconstruction]] (5), [[state/vof-curvature|curvature]] (4), [[state/vof-coupling|coupling]] (6), [[state/vof-verification|verification]] (12), [[state/vof-process|process]] (1): `kb.py state vof/<part>`

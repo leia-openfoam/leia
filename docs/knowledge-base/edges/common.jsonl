@@ -247,3 +247,9 @@
 {"type": "supports", "from": "common-ver-0073", "to": "common-ver-0051", "weight": 0.5, "why": "SI units change the scale of absolute metrics"}
 {"type": "supports", "from": "common-of-0029", "to": "slls-adv-0216", "weight": 0.5, "why": "the first snappyHexMesh arm had no layers and was repeated"}
 {"type": "supports", "from": "common-cpl-0038", "to": "slls-ver-0099", "weight": 0.4, "why": "the subtraction costs no divergence error"}
+{"type": "same_mechanism", "from": "common-clu-0030", "to": "common-clu-0011", "weight": 0.7, "why": "Snakemake replaces a configuration block as a whole."}
+{"type": "supports", "from": "common-proc-0020", "to": "common-proc-0012", "weight": 0.5, "why": "The record of a failed route must show how sure it is."}
+{"type": "supports", "from": "common-of-0031", "to": "slls-adv-0042", "weight": 0.5, "why": "the adopted projection needed this repair in parallel"}
+{"type": "supports", "from": "common-of-0032", "to": "slls-adv-0042", "weight": 0.5, "why": "the adopted projection is divergence-free only after the balance of the boundary flux"}
+{"type": "supports", "from": "common-clu-0032", "to": "common-clu-0003", "weight": 0.5, "why": "these failures are launch failures and not results"}
+{"type": "supports", "from": "common-clu-0033", "to": "common-clu-0007", "weight": 1.0, "why": "the first pass ended with exit code 0 without the standard solvers"}

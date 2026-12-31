@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-12-27
+date: 2026-12-30
 ---
 # State: Geometric Volume of Fluid (plicRDF, isoAdvector, interFlow), decisions
 

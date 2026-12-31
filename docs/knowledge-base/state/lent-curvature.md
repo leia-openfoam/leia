@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-08-27
+date: 2026-12-29
 ---
 # State: Level set / front tracking (LENT), curvature
 

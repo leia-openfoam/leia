@@ -1,0 +1,77 @@
+{"type": "contradicts", "from": "davof-rec-0005", "to": "davof-rec-0004", "weight": 1, "why": "the prediction said order two; the run gave order one"}
+{"type": "supports", "from": "davof-rec-0005", "to": "davof-rec-0003", "weight": 1, "why": "face fractions of order h give a normal of order h"}
+{"type": "supports", "from": "davof-rec-0006", "to": "davof-rec-0003", "weight": 1, "why": "face fractions of order h^2 give a normal of order h^2"}
+{"type": "supports", "from": "davof-rec-0007", "to": "davof-rec-0003", "weight": 0.6, "why": "the same orders on polyhedra"}
+{"type": "supports", "from": "davof-rec-0001", "to": "davof-adv-0001", "weight": 0.6, "why": "the identity uses the transported face fractions"}
+{"type": "supports", "from": "davof-rec-0002", "to": "davof-rec-0001", "weight": 0.6, "why": "the same divergence theorem, applied to the position"}
+{"type": "remedy_for", "from": "davof-rec-0009", "to": "davof-rec-0008", "weight": 1, "why": "the fan sum gives the wetted area vector"}
+{"type": "depends_on", "from": "davof-rec-0011", "to": "davof-rec-0008", "weight": 0.6, "why": "the plane-indicator state still uses the scalar path"}
+{"type": "same_mechanism", "from": "davof-rec-0010", "to": "davof-rec-0005", "weight": 0.6, "why": "the fan sums carry the Detrixhe-Aslam fraction error"}
+{"type": "depends_on", "from": "davof-rec-0012", "to": "davof-rec-0006", "weight": 0.4, "why": "volume and face fractions of this state come from different cuts"}
+{"type": "supports", "from": "davof-curv-0002", "to": "davof-curv-0001", "weight": 0.6, "why": "the same model on another mesh class"}
+{"type": "contradicts", "from": "davof-curv-0005", "to": "davof-curv-0004", "weight": 1, "why": "the q = 1 states converge"}
+{"type": "supports", "from": "davof-curv-0005", "to": "davof-curv-0003", "weight": 0.5, "why": "a smooth error of the normals still gives convergence"}
+{"type": "supports", "from": "davof-curv-0001", "to": "davof-curv-0003", "weight": 0.4, "why": "the recovered planes are the smooth case"}
+{"type": "depends_on", "from": "davof-curv-0007", "to": "davof-curv-0003", "weight": 0.4, "why": "transported samples can have errors that are not smooth"}
+{"type": "supports", "from": "davof-curv-0006", "to": "davof-curv-0001", "weight": 0.4, "why": "the normals decide the second derivatives"}
+{"type": "supports", "from": "davof-rec-0013", "to": "davof-rec-0003", "weight": 0.6, "why": "a surface with a third-order distance gives second-order face fractions"}
+{"type": "contradicts", "from": "davof-rec-0014", "to": "davof-rec-0013", "weight": 0.5, "why": "the order of one step is not kept over a period"}
+{"type": "same_mechanism", "from": "davof-rec-0015", "to": "davof-rec-0014", "weight": 0.4, "why": "the same drift with a lower constant"}
+{"type": "remedy_for", "from": "davof-rec-0016", "to": "davof-rec-0014", "weight": 0.6, "why": "the fit removes the drift of the zero-velocity map"}
+{"type": "supersedes", "from": "davof-adv-0002", "to": "davof-proc-0001", "weight": 1, "why": "the one-scalar face anchoring drifted under transport and was stopped"}
+{"type": "same_mechanism", "from": "davof-rec-0017", "to": "davof-adv-0013", "weight": 0.7, "why": "the correction overshoots on the state with chord volumes"}
+{"type": "supports", "from": "davof-adv-0013", "to": "davof-adv-0014", "weight": 1, "why": "the plane flux moves the volume fraction off the curved surface"}
+{"type": "depends_on", "from": "davof-adv-0002", "to": "davof-adv-0014", "weight": 0.7, "why": "one surface gives the flux and the face update"}
+{"type": "supports", "from": "davof-adv-0007", "to": "davof-adv-0008", "weight": 0.6, "why": "the loop diverges on every mesh"}
+{"type": "same_mechanism", "from": "davof-adv-0009", "to": "davof-adv-0007", "weight": 0.6, "why": "the threshold does not remove the amplification"}
+{"type": "depends_on", "from": "davof-adv-0010", "to": "davof-adv-0007", "weight": 1, "why": "the open remedy of this failure"}
+{"type": "remedy_for", "from": "davof-adv-0003", "to": "davof-adv-0007", "weight": 0.7, "why": "the ring normal stabilises the plane-clipped loop on the translation"}
+{"type": "supports", "from": "davof-adv-0004", "to": "davof-adv-0003", "weight": 0.6, "why": "the same runs"}
+{"type": "supports", "from": "davof-adv-0004", "to": "davof-rec-0003", "weight": 0.6, "why": "a plane surface gives first-order face fractions, whatever the normal"}
+{"type": "supports", "from": "davof-adv-0005", "to": "davof-adv-0004", "weight": 0.4, "why": "the clipping error of each step accumulates"}
+{"type": "contradicts", "from": "davof-adv-0006", "to": "davof-adv-0003", "weight": 0.5, "why": "the loop that is stable along an axis fails under rotation"}
+{"type": "contradicts", "from": "davof-adv-0011", "to": "davof-adv-0012", "weight": 1, "why": "the ring fallback in those cells changes no digit"}
+{"type": "contradicts", "from": "davof-adv-0015", "to": "davof-rec-0016", "weight": 0.5, "why": "the surface that is exact at zero velocity fails under transport"}
+{"type": "same_mechanism", "from": "davof-adv-0016", "to": "davof-adv-0015", "weight": 0.6, "why": "the shift of the offset does not change the growth"}
+{"type": "supports", "from": "davof-adv-0017", "to": "davof-rec-0014", "weight": 0.5, "why": "the drift of the zero-velocity map also shows in transport"}
+{"type": "decided_by", "from": "davof-adv-0002", "to": "davof-adv-0017", "weight": 0.7, "why": "the face anchoring drifted, the volume anchor was stable"}
+{"type": "decided_by", "from": "davof-adv-0002", "to": "davof-adv-0018", "weight": 1, "why": "stable at every mesh and Courant number"}
+{"type": "remedy_for", "from": "davof-adv-0018", "to": "davof-adv-0015", "weight": 0.7, "why": "offset from the volume fraction, tensor from the ring"}
+{"type": "supports", "from": "davof-adv-0020", "to": "davof-adv-0019", "weight": 0.6, "why": "the order per step stays over the run"}
+{"type": "contradicts", "from": "davof-adv-0022", "to": "davof-adv-0021", "weight": 1, "why": "the fourth mesh gives order 1.17"}
+{"type": "supports", "from": "davof-adv-0022", "to": "davof-adv-0019", "weight": 0.7, "why": "face fractions and normal have the same order on the fourth mesh"}
+{"type": "depends_on", "from": "davof-adv-0023", "to": "davof-adv-0022", "weight": 1, "why": "the candidate for the first-order normal"}
+{"type": "supports", "from": "davof-adv-0024", "to": "davof-adv-0014", "weight": 0.7, "why": "the stored fraction belongs to another surface"}
+{"type": "decided_by", "from": "davof-adv-0025", "to": "davof-adv-0024", "weight": 0.7, "why": "the rules with the stored fraction fail"}
+{"type": "depends_on", "from": "davof-adv-0027", "to": "davof-adv-0026", "weight": 1, "why": "the open cause"}
+{"type": "remedy_for", "from": "davof-adv-0028", "to": "davof-adv-0026", "weight": 0.7, "why": "the curved surface removes most of the excess"}
+{"type": "supports", "from": "davof-adv-0028", "to": "davof-adv-0019", "weight": 0.5, "why": "the ring-mean normal keeps the excess"}
+{"type": "remedy_for", "from": "davof-adv-0029", "to": "davof-adv-0006", "weight": 1, "why": "each part is clipped by the plane of its own cell"}
+{"type": "supports", "from": "davof-adv-0030", "to": "davof-adv-0029", "weight": 0.5, "why": "the same runs"}
+{"type": "remedy_for", "from": "davof-adv-0029", "to": "vof-adv-0001", "weight": 0.7, "why": "bounded on the same case and ranks"}
+{"type": "supports", "from": "davof-adv-0031", "to": "davof-adv-0029", "weight": 0.4, "why": "the clip per cell gives each region one plane"}
+{"type": "depends_on", "from": "davof-adv-0032", "to": "davof-adv-0029", "weight": 0.7, "why": "limit of the scheme"}
+{"type": "depends_on", "from": "davof-adv-0033", "to": "davof-adv-0029", "weight": 0.7, "why": "the next flow"}
+{"type": "same_mechanism", "from": "davof-adv-0033", "to": "davof-rec-0012", "weight": 0.4, "why": "cells without liquid that have wet faces"}
+{"type": "supports", "from": "davof-adv-0034", "to": "davof-rec-0008", "weight": 0.5, "why": "the scalar cannot hold the wetted area of a warped face"}
+{"type": "remedy_for", "from": "davof-adv-0035", "to": "davof-adv-0034", "weight": 0.4, "why": "holds for the plane, not yet for the sphere"}
+{"type": "depends_on", "from": "davof-adv-0036", "to": "davof-adv-0035", "weight": 0.7, "why": "the same settings on a curved interface"}
+{"type": "supports", "from": "davof-ver-0001", "to": "davof-adv-0018", "weight": 0.7, "why": "exactness on a plane"}
+{"type": "supports", "from": "davof-ver-0001", "to": "davof-adv-0007", "weight": 0.6, "why": "the own normal fails the plane gate beyond N = 20"}
+{"type": "contradicts", "from": "davof-ver-0003", "to": "davof-ver-0002", "weight": 1, "why": "the exact reference removes the floor"}
+{"type": "supports", "from": "davof-ver-0003", "to": "davof-adv-0019", "weight": 0.6, "why": "the shape error follows the normal in the loop"}
+{"type": "contradicts", "from": "davof-ver-0005", "to": "davof-ver-0004", "weight": 1, "why": "a generic position gives order two"}
+{"type": "supports", "from": "davof-ver-0005", "to": "davof-rec-0003", "weight": 0.6, "why": "exact fractions give a second-order normal after transport"}
+{"type": "decided_by", "from": "davof-ver-0006", "to": "davof-ver-0005", "weight": 1, "why": "the wrong order came from the reference point and unequal R/h"}
+{"type": "supports", "from": "davof-ver-0007", "to": "davof-ver-0008", "weight": 0.3, "why": "the table gives both measures"}
+{"type": "depends_on", "from": "davof-ver-0009", "to": "davof-adv-0034", "weight": 0.5, "why": "warped faces need the vector state"}
+{"type": "contradicts", "from": "davof-ver-0011", "to": "davof-ver-0010", "weight": 0.3, "why": "the four-rank check does not show the gap at corners of three parts"}
+{"type": "confounded_by", "from": "davof-adv-0022", "to": "davof-ver-0011", "weight": 0.1, "why": "measured effect on the orders is 1e-3"}
+{"type": "contradicts", "from": "davof-ver-0013", "to": "davof-ver-0012", "weight": 1, "why": "the exact face terms agree with Kromer-Bothe"}
+{"type": "depends_on", "from": "davof-adv-0037", "to": "davof-ver-0013", "weight": 0.5, "why": "the split quadrature is only the fallback"}
+{"type": "same_mechanism", "from": "davof-cost-0001", "to": "davof-cost-0002", "weight": 0.6, "why": "the same positioning, on a plane and on a paraboloid"}
+{"type": "contradicts", "from": "davof-cost-0004", "to": "davof-cost-0003", "weight": 1, "why": "with the diagnostics at the end only the loop is cheaper"}
+{"type": "supports", "from": "davof-cost-0004", "to": "davof-adv-0003", "weight": 0.5, "why": "the same loop, cost side"}
+{"type": "depends_on", "from": "davof-cost-0005", "to": "davof-cost-0001", "weight": 0.5, "why": "part of the cost reduction"}
+{"type": "supports", "from": "davof-cost-0007", "to": "davof-cost-0006", "weight": 0.8, "why": "the serial ratio 1.9 grows to 3"}
+{"type": "depends_on", "from": "davof-cpl-0001", "to": "davof-adv-0001", "weight": 0.5, "why": "the coupled use of the method"}

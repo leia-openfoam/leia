@@ -281,3 +281,27 @@
 {"type": "supports", "from": "eulerian-ls-adv-0007", "to": "eulerian-ls-adv-0015", "weight": 0.7, "why": "three passes are enough: six change the errors by less than 1 %"}
 {"type": "depends_on", "from": "eulerian-ls-ver-0017", "to": "eulerian-ls-src-0086", "weight": 0.7, "why": "the unequal schemes of the 2D and 3D studies led to the rule"}
 {"type": "supports", "from": "eulerian-ls-src-0087", "to": "eulerian-ls-src-0001", "weight": 0.2, "why": "the scheme names fix which gradients the strain source reads"}
+{"type": "decided_by", "from": "eulerian-ls-ext-0078", "to": "eulerian-ls-ver-0001", "weight": 1.0, "why": "The audit found no comparison with the exact extended velocity and a confounder in each advected verdict."}
+{"type": "depends_on", "from": "eulerian-ls-src-0088", "to": "common-proc-0018", "weight": 0.6, "why": "A rate chosen for one case is not allowed."}
+{"type": "supports", "from": "eulerian-ls-src-0062", "to": "eulerian-ls-src-0088", "weight": 0.4, "why": "A rate tied to the strain bound depends on the mesh when a cell-scale current is present."}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0079", "to": "slls-ext-0085", "weight": 0.6, "why": "the capped sample moves the strain into a shell in the same way as a blend"}
+{"type": "supports", "from": "eulerian-ls-ext-0079", "to": "eulerian-ls-ext-0034", "weight": 0.2, "why": "the blend of a fixed cell count strains psi in a fixed profile in cell units; hypothesis"}
+{"type": "contradicts", "from": "eulerian-ls-ext-0035", "to": "eulerian-ls-ext-0079", "weight": 0.2, "why": "only as the cause of the first-order error: a domain-wide blend keeps that error"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0080", "to": "eulerian-ls-ext-0079", "weight": 1, "why": "the weight 1 - c/d gives a transmitted strain equal to that of the flow"}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0080", "to": "eulerian-ls-ext-0038", "weight": 0.4, "why": "a second proposal for an edge that does not disturb the interface"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0081", "to": "eulerian-ls-ext-0079", "weight": 0.7, "why": "a longer return lowers the mean of the transmitted strain"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0081", "to": "common-proc-0018", "weight": 1, "why": "the rule decides whether the length is allowed"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0082", "to": "eulerian-ls-ext-0079", "weight": 0.4, "why": "the condition on the transmitted strain is a formula for the idea"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0083", "to": "eulerian-ls-proc-0006", "weight": 0.7, "why": "the mapping gate of the refinement plan answers it"}
+{"type": "depends_on", "from": "eulerian-ls-src-0090", "to": "eulerian-ls-src-0089", "weight": 0.4, "why": "the local rate avoids the factor 1/h"}
+{"type": "confounded_by", "from": "eulerian-ls-src-0090", "to": "eulerian-ls-src-0062", "weight": 0.5, "why": "in a coupled run the strain rate of the spurious current depends on the mesh"}
+{"type": "depends_on", "from": "eulerian-ls-src-0091", "to": "slls-adv-0120", "weight": 0.6, "why": "the first-order one-sided estimate is stable but moves the zero set"}
+{"type": "confounded_by", "from": "eulerian-ls-src-0091", "to": "slls-adv-0122", "weight": 0.5, "why": "the upwind-neighbour fit of the semi-Lagrangian solver gave no converging shift"}
+{"type": "supports", "from": "eulerian-ls-ver-0018", "to": "eulerian-ls-ver-0019", "weight": 0.4, "why": "both follow from q' = q f(q) on the characteristics"}
+{"type": "depends_on", "from": "eulerian-ls-ver-0019", "to": "eulerian-ls-ext-0058", "weight": 0.6, "why": "without the source q is constant on the markers"}
+{"type": "supports", "from": "eulerian-ls-src-0092", "to": "eulerian-ls-src-0027", "weight": 0.2, "why": "the decision asked for the finite-volume Hessian that this result judges"}
+{"type": "supports", "from": "eulerian-ls-src-0092", "to": "eulerian-ls-src-0031", "weight": 0.2, "why": "the finite-volume Hessian is the reason for the open question"}
+{"type": "depends_on", "from": "eulerian-ls-src-0019", "to": "common-of-0033", "weight": 0.5, "why": "the forced iteration works, but it changes each solve at round-off level"}
+{"type": "supports", "from": "eulerian-ls-ind-0002", "to": "eulerian-ls-ind-0001", "weight": 1.0, "why": "the volume error of the exact distance is the reference of the profile effect"}
+{"type": "supports", "from": "eulerian-ls-curv-0007", "to": "eulerian-ls-src-0033", "weight": 0.4, "why": "a gain in curvature would justify the rescaled copy"}
+{"type": "depends_on", "from": "eulerian-ls-curv-0007", "to": "eulerian-ls-src-0023", "weight": 0.4, "why": "the test uses the map of second order"}

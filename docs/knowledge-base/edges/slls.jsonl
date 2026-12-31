@@ -1293,3 +1293,68 @@
 {"type": "contradicts", "from": "slls-adv-0237", "to": "slls-adv-0016", "weight": 1, "why": "the comparison that the verdict rests on compares the normal equations with themselves"}
 {"type": "supports", "from": "slls-adv-0182", "to": "slls-adv-0009", "weight": 0.7, "why": "the rows with order 1.070 are not of the linear fit"}
 {"type": "supports", "from": "slls-curv-0140", "to": "slls-curv-0084", "weight": 0.4, "why": "the only run with relaxation in time"}
+{"type": "supports", "from": "slls-st-0076", "to": "slls-st-0075", "weight": 0.4, "why": "It restricts the question to the disturbances that keep the volume."}
+{"type": "depends_on", "from": "slls-st-0075", "to": "slls-st-0042", "weight": 0.4, "why": "The question is the unproven step of the power argument for the common fit."}
+{"type": "depends_on", "from": "slls-proc-0023", "to": "slls-proc-0011", "weight": 0.2, "why": "The review asked for tag and DOI; the supervisor keeps them for later."}
+{"type": "supports", "from": "slls-adv-0247", "to": "slls-adv-0239", "weight": 0.4, "why": "The compression of plane layers loses liquid, so the generated liquid of the 3D flow needs another cause."}
+{"type": "supports", "from": "slls-adv-0248", "to": "slls-adv-0247", "weight": 0.5, "why": "The one profile that closes the gap also loses liquid."}
+{"type": "supports", "from": "slls-adv-0239", "to": "slls-adv-0072", "weight": 0.4, "why": "A remedy needs the place where the wrong sign starts."}
+{"type": "tested_by", "from": "slls-ext-0097", "to": "slls-ext-0069", "weight": 0.5, "why": "The harmonic far field tests a padded quadratic band with a replaced outside."}
+{"type": "supports", "from": "slls-ext-0098", "to": "slls-ext-0069", "weight": 0.4, "why": "The derivation explains why the pad does not protect the band in the deformation flow."}
+{"type": "supports", "from": "slls-ext-0099", "to": "slls-ext-0036", "weight": 0.4, "why": "The shifted starts need no indicator of psi to select the cells."}
+{"type": "depends_on", "from": "slls-ext-0100", "to": "slls-ext-0075", "weight": 0.5, "why": "The kinematic test measured the reconstruction and the sampler for a smooth prescribed velocity only."}
+{"type": "supports", "from": "slls-ver-0103", "to": "slls-ext-0011", "weight": 0.7, "why": "In the shear flow at N = 64 the arms with more pieces have the larger error."}
+{"type": "supports", "from": "slls-amr-0119", "to": "slls-cost-0029", "weight": 0.5, "why": "The wall zone limits the saving of cells of the adapted mesh."}
+{"type": "supports", "from": "slls-adv-0123", "to": "eulerian-ls-src-0091", "weight": 0.5, "why": "the upwind-weighted fit repairs the semi-Lagrangian source step at zero velocity"}
+{"type": "supports", "from": "slls-ext-0101", "to": "slls-ext-0084", "weight": 1, "why": "the same gate, the coupled oscillating droplet"}
+{"type": "supports", "from": "slls-adv-0240", "to": "slls-adv-0042", "weight": 1.0, "why": "a defect that refinement does not remove needs the projection"}
+{"type": "supports", "from": "slls-cpl-0095", "to": "slls-cpl-0017", "weight": 0.6, "why": "The added damping also grows with the step above the limit."}
+{"type": "supports", "from": "slls-cpl-0096", "to": "slls-cpl-0095", "weight": 0.4, "why": "The two results bracket the stable factor at N = 60 between 2 and 3."}
+{"type": "supports", "from": "slls-cpl-0097", "to": "slls-cpl-0022", "weight": 0.5, "why": "A source that does not depend on the time step fits a mismatch in space."}
+{"type": "supports", "from": "slls-cpl-0098", "to": "slls-cpl-0022", "weight": 0.5, "why": "The phase part of the mismatch grows from 1.4 to 2.0 1/s over the same meshes."}
+{"type": "remedy_for", "from": "slls-ext-0043", "to": "slls-cpl-0098", "weight": 0.6, "why": "The sampler fluxBalance lowers the source at N = 80 and 104."}
+{"type": "depends_on", "from": "slls-cpl-0099", "to": "slls-cpl-0005", "weight": 0.4, "why": "The mean density was chosen in place of the sharp density without a run of the sharp one."}
+{"type": "supports", "from": "slls-st-0077", "to": "slls-cpl-0022", "weight": 0.4, "why": "It explains why a phase error of 0.4 % is visible in the rate."}
+{"type": "depends_on", "from": "slls-ver-0104", "to": "slls-cpl-0030", "weight": 0.5, "why": "The upwind share of the excess damping falls with the amplitude."}
+{"type": "decided_by", "from": "slls-cost-0048", "to": "slls-ext-0042", "weight": 0.8, "why": "No fixed width is safe for every travel distance of the interface."}
+{"type": "depends_on", "from": "slls-proc-0024", "to": "slls-ver-0028", "weight": 0.5, "why": "The pass criterion against Basilisk needs this comparison."}
+{"type": "supports", "from": "slls-cpl-0100", "to": "slls-cpl-0006", "weight": 0.7, "why": "A coefficient exchanged in one place only made the run diverge."}
+{"type": "supports", "from": "slls-st-0078", "to": "slls-ver-0007", "weight": 0.7, "why": "A very viscous liquid hides the instability, so it cannot replace water in the test at rest."}
+{"type": "supports", "from": "slls-st-0078", "to": "common-st-0028", "weight": 0.5, "why": "SAAMPLE has the same trend with the Laplace number."}
+{"type": "supports", "from": "slls-cpl-0101", "to": "slls-cpl-0034", "weight": 0.4, "why": "The gradient has to follow the phase that crosses the face, not the phase of the cell; this led to one gradient per phase."}
+{"type": "supports", "from": "slls-cpl-0102", "to": "slls-cpl-0041", "weight": 0.7, "why": "Gauss upwind reads no gradient; a second-order scheme needs a gradient for each phase."}
+{"type": "supports", "from": "slls-cpl-0103", "to": "slls-cpl-0023", "weight": 0.4, "why": "Without ddtCorr the change from dt to dt/2 is 0.11 in place of 0.35 1/s."}
+{"type": "supports", "from": "slls-cpl-0106", "to": "common-visc-0007", "weight": 0.5, "why": "The same outcome with another curvature."}
+{"type": "supports", "from": "slls-cpl-0104", "to": "slls-cpl-0023", "weight": 0.3, "why": "It excludes another cause of the damping that depends on the time step."}
+{"type": "supports", "from": "slls-cpl-0105", "to": "slls-cpl-0023", "weight": 0.3, "why": "It excludes another cause of the damping that depends on the time step."}
+{"type": "supports", "from": "slls-cpl-0107", "to": "slls-st-0058", "weight": 0.5, "why": "The force at the new time level stays the setting."}
+{"type": "supports", "from": "slls-cpl-0108", "to": "slls-cpl-0024", "weight": 0.7, "why": "The choice changes the error on a given mesh and points to the same limit."}
+{"type": "contradicts", "from": "slls-cpl-0109", "to": "slls-cpl-0024", "weight": 0.5, "why": "A cost of dropping the correction that speaks against the change."}
+{"type": "supports", "from": "slls-cpl-0110", "to": "slls-cpl-0029", "weight": 0.7, "why": "The same gain of linearUpwind without the flux correction."}
+{"type": "supports", "from": "slls-cpl-0110", "to": "slls-cpl-0024", "weight": 0.4, "why": "The bubble passes without the correction when the convection is second order."}
+{"type": "contradicts", "from": "slls-ver-0105", "to": "slls-cpl-0033", "weight": 1.0, "why": "The 58 % came from one instant; the time mean gives 35 %."}
+{"type": "depends_on", "from": "slls-cpl-0111", "to": "slls-cpl-0032", "weight": 0.4, "why": "The negative line is re-opened only with a measured cause of the peaks."}
+{"type": "supports", "from": "slls-amr-0117", "to": "slls-amr-0047", "weight": 0.7, "why": "It excludes the pressure mapping and the new face velocities as the likely cause."}
+{"type": "supports", "from": "slls-cost-0049", "to": "slls-cost-0012", "weight": 0.7, "why": "The limit was selected on one flow; it held in the later 3D droplet and bubble runs without a new choice."}
+{"type": "supports", "from": "slls-ind-0016", "to": "slls-ind-0014", "weight": 0.4, "why": "both name the one-sided offset of the fitted plane as the limit of the volume fraction"}
+{"type": "remedy_for", "from": "slls-ind-0017", "to": "slls-ind-0016", "weight": 1.0, "why": "the roots of the quadric remove the loss of the parabola sheet from one cell on"}
+{"type": "supports", "from": "slls-ind-0018", "to": "slls-ind-0001", "weight": 0.4, "why": "a second limit of the class, for a psi with a kink"}
+{"type": "depends_on", "from": "slls-ind-0019", "to": "slls-ind-0017", "weight": 0.7, "why": "the static gain is the reason for the coupled test"}
+{"type": "depends_on", "from": "slls-ver-0106", "to": "slls-ind-0016", "weight": 1.0, "why": "the reference passes through the same plane"}
+{"type": "supports", "from": "slls-adv-0241", "to": "slls-adv-0065", "weight": 0.7, "why": "names two causes of the factor of three on the same sheet"}
+{"type": "supports", "from": "slls-adv-0242", "to": "slls-adv-0059", "weight": 0.7, "why": "fewer interpolations also reduce the error with stretching"}
+{"type": "supports", "from": "slls-adv-0243", "to": "slls-adv-0065", "weight": 0.7, "why": "gives the place of the difference on the same sheet"}
+{"type": "supports", "from": "slls-ver-0107", "to": "slls-ver-0012", "weight": 0.7, "why": "the return hides a factor of three between two methods"}
+{"type": "supports", "from": "slls-adv-0244", "to": "slls-adv-0068", "weight": 1.0, "why": "the law of the same test"}
+{"type": "contradicts", "from": "slls-adv-0245", "to": "slls-adv-0058", "weight": 0.7, "why": "a rule from the flow with a dimensionless limit exists in the next prototype"}
+{"type": "supports", "from": "slls-adv-0245", "to": "slls-adv-0059", "weight": 0.7, "why": "the reported errors use this rule"}
+{"type": "contradicts", "from": "slls-adv-0246", "to": "slls-adv-0060", "weight": 0.3, "why": "the gain in the turning frame is a loss at T of the plain reversed flow"}
+{"type": "supports", "from": "slls-adv-0246", "to": "slls-ver-0012", "weight": 0.7, "why": "T and T/2 rank the two steps in opposite order"}
+{"type": "supports", "from": "slls-ver-0108", "to": "slls-ver-0015", "weight": 0.7, "why": "setup condition of the case"}
+{"type": "supports", "from": "slls-cost-0050", "to": "slls-cost-0011", "weight": 0.7, "why": "the waiting is half of the excess at 16 ranks"}
+{"type": "remedy_for", "from": "slls-ext-0078", "to": "slls-cost-0050", "weight": 0.2, "why": "the shared lines remove a part of the waiting"}
+{"type": "supports", "from": "slls-cost-0051", "to": "slls-cost-0050", "weight": 0.7, "why": "more work for the same cells is half of the excess at 16 ranks"}
+{"type": "depends_on", "from": "slls-amr-0118", "to": "slls-adv-0068", "weight": 0.7, "why": "the count of 4 cells of half thickness comes from this test"}
+{"type": "depends_on", "from": "slls-amr-0118", "to": "slls-adv-0047", "weight": 0.7, "why": "the gate before it needed an order of 1.2 from resolution"}
+{"type": "depends_on", "from": "slls-ver-0109", "to": "slls-ver-0012", "weight": 0.4, "why": "the error at T of the reversed flow does not rank the schemes"}
+{"type": "supports", "from": "slls-ver-0110", "to": "slls-adv-0049", "weight": 0.4, "why": "the study that the decision asked for"}

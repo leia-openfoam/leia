@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-11-18
+date: 2026-12-04
 ---
 # State: Eulerian level set, transport
 

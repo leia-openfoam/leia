@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-08-27
+date: 2026-12-29
 ---
 # State: Level set / front tracking (LENT)
 
@@ -17,4 +17,4 @@ Write the first claim with `kb.py add` (see `claims/README.md`).
 
 ## Parts
 
-- [[state/lent-curvature|curvature]] (1), [[state/lent-coupling|coupling]] (1): `kb.py state lent/<part>`
+- [[state/lent-curvature|curvature]] (1), [[state/lent-coupling|coupling]] (1), [[state/lent-verification|verification]] (1): `kb.py state lent/<part>`

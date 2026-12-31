@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-11-18
+date: 2026-12-04
 ---
 # State: Eulerian level set
 
@@ -43,8 +43,8 @@ The Eulerian line transports psi with finite-volume fluxes. It controls |grad ps
 - 2026-11-18 The runs with a computed extension use CP_STEP newton and FADE_MODE layer. (eulerian-ls-ext-0011)
 - 2026-11-18 The static extension test passes in 2D, so the transport test with the computed extension follows. (eulerian-ls-proc-0007)
 - 2026-11-15 The plan tests the Newton-point extension and closestPoint, uses markers for the transport step, and gives the source an upwind |grad psi|. (eulerian-ls-proc-0005)
-- 11 more: `kb.py find --type decision --method eulerian-ls`
+- 13 more: `kb.py find --type decision --method eulerian-ls`
 
 ## Parts
 
-- [[state/eulerian-ls-advection|advection]] (15), [[state/eulerian-ls-source-terms|source-terms]] (87), [[state/eulerian-ls-extension|extension]] (77), [[state/eulerian-ls-redistancing|redistancing]] (17), [[state/eulerian-ls-phase-indicator|phase-indicator]] (1), [[state/eulerian-ls-curvature|curvature]] (6), [[state/eulerian-ls-coupling|coupling]] (9), [[state/eulerian-ls-verification|verification]] (17), [[state/eulerian-ls-cost|cost]] (1), [[state/eulerian-ls-process|process]] (10): `kb.py state eulerian-ls/<part>`
+- [[state/eulerian-ls-advection|advection]] (15), [[state/eulerian-ls-source-terms|source-terms]] (92), [[state/eulerian-ls-extension|extension]] (83), [[state/eulerian-ls-redistancing|redistancing]] (17), [[state/eulerian-ls-phase-indicator|phase-indicator]] (2), [[state/eulerian-ls-curvature|curvature]] (7), [[state/eulerian-ls-coupling|coupling]] (9), [[state/eulerian-ls-verification|verification]] (19), [[state/eulerian-ls-cost|cost]] (1), [[state/eulerian-ls-process|process]] (10): `kb.py state eulerian-ls/<part>`
