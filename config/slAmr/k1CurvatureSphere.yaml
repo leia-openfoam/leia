@@ -1,0 +1,35 @@
+# WRITTEN BY workflow/scripts/make_one_configuration_kinematic_configs.py from ppv4CurvatureSphere.yaml.
+# The kinematic and static results of the pre-print with ONE configuration (STATUS.md 11.56; predictions there, written
+# before the first run). The one configuration: SL_RECONSTRUCTION cubicLatticeWallTensorKeptInflow -> cubicLatticeWallTensorInteriorStart.
+study_name: k1CurvatureSphere
+case: 3Ddeformation
+mesh: hex
+mode: serial
+np: 1
+solver: leiaTestMeanCurvature
+theme: sl-amr
+solve_runtime: 240
+setfields_args: -alphaName alpha
+axes_override:
+  ADVECTION: [semiLagrangian]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensorInteriorStart]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_STENCIL_BOUNDARY_FACES: [include]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_SOURCE: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PHASE_INDICATOR: [detrixheAslam]
+  PROFILE: [quadraticSphere]
+  GEOMETRY_FIT: [cubicLatticeHessianConvex]
+  N_CELLS: ['32', '50', '80', '128']
+  DIV: [linear]
+  PURGE_WRITE: ['2']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

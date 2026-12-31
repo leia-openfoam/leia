@@ -1,0 +1,42 @@
+# WRITTEN BY workflow/scripts/make_one_configuration_kinematic_configs.py from exactShearWallN256.yaml.
+# The kinematic and static results of the pre-print with ONE configuration (STATUS.md 11.56; predictions there, written
+# before the first run). The one configuration: SL_RECONSTRUCTION cubicLatticeWallTensor -> cubicLatticeWallTensorInteriorStart.
+study_name: k1ShearN256
+case: 3Dshear
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 2880
+setfields_args: -alphaName alpha
+axes_override:
+  N_CELLS: ['256']
+  CFL: ['0.3']
+  END_TIME: ['3.0']
+  PROFILE: [quadraticSphere]
+  ADVECTION: [semiLagrangian]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_SCHEME: [pointValue]
+  BC: [characteristicProfile]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  END_REFERENCE: [characteristic]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensorInteriorStart]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_TRACE_VELOCITY: [projectedFlux]
+  SL_SOURCE: [none]
+  SL_RESCALE_TRIGGER: [everyStep]
+  SL_RESCALE_ORDER: [second]
+  SL_RESCALE_EVENTS: ['0']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr

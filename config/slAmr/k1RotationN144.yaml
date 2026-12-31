@@ -1,0 +1,45 @@
+# WRITTEN BY workflow/scripts/make_one_configuration_kinematic_configs.py from qvRotationN144.yaml.
+# The kinematic and static results of the pre-print with ONE configuration (STATUS.md 11.56; predictions there, written
+# before the first run). The one configuration: SL_RECONSTRUCTION cubicLatticeWallTensorKeptInflow -> cubicLatticeWallTensorInteriorStart.
+study_name: k1RotationN144
+case: 3DsphereRotation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangeLevelSetFoam
+theme: sl-amr
+solve_runtime: 900
+setfields_args: -alphaName alpha
+axes_override:
+  ADVECTION: [semiLagrangian]
+  SL_SCHEME: [pointValue]
+  SL_RECONSTRUCTION: [cubicLatticeWallTensorInteriorStart]
+  SL_FOOT_INTEGRATOR: [taylorCellGradient]
+  SL_STENCIL: [point]
+  SL_STENCIL_BOUNDARY_FACES: [inflowOnly]
+  SL_LIMITER: [none]
+  SL_VALUE_BOUND: [none]
+  SL_CLIP: ['false']
+  SL_SOURCE: [none]
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PHASE_INDICATOR: [detrixheAslam]
+  SL_TRACE_VELOCITY: [projectedFlux]
+  FLUX_PROJECTION: [none]
+  CFL: ['0.3']
+  DYNAMIC_MESH: [staticMesh]
+  SL_MESH_TRANSFER: [none]
+  BC: [rigidMotionProfile]
+  ADJUST_TIME_STEP: ['no']
+  DELTA_T: ['0.0020943951023931952']
+  N_CELLS: ['144']
+  END_TIME: ['6.283185307179586']
+  OSCILLATION: ['off']
+  END_REFERENCE: [none]
+  PROFILE: [quadraticSphere]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['false']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/slAmr
