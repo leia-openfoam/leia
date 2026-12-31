@@ -251,6 +251,11 @@ int main(int argc, char *argv[])
         // 2026-11-24 this block ran at the start of the step, after the time
         // increment, with psi^n; the sequence of advection and adaptation was
         // the same. A static mesh returns false, and none of the blocks runs.
+        if (!dynamicMesh)
+        {
+            // static mesh (2026-12-31, STATUS 11.54); `transported`: inert
+            farField->apply(psi);
+        }
         if (dynamicMesh)
         {
             farField->apply(psi);          // `transported`: inert

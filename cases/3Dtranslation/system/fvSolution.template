@@ -201,6 +201,7 @@ levelSet
         farField            @!SL_FAR_FIELD!@;
         farFieldOrder       @!SL_FAR_FIELD_ORDER!@;
         farFieldInterval    @!SL_FAR_FIELD_INTERVAL!@;
+        farFieldBandLayers  @!SL_FAR_FIELD_BAND_LAYERS!@;   // read ONLY by farField interfaceBandRebuild (2026-12-31, STATUS 11.54)
 
         // ---- correction strategy (RTS slCorrector) ----
         //   direct             : one reconstruction pass. Use with the stable value-fitting

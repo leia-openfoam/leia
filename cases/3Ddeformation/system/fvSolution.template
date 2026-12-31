@@ -311,6 +311,7 @@ levelSet
         farField            @!SL_FAR_FIELD!@;
         farFieldOrder       @!SL_FAR_FIELD_ORDER!@;
         farFieldInterval    @!SL_FAR_FIELD_INTERVAL!@;
+        farFieldBandLayers  @!SL_FAR_FIELD_BAND_LAYERS!@;   // read ONLY by farField interfaceBandRebuild (2026-12-31, STATUS 11.54)
 
         // Reconstruction stencil: point = cell-point-cell (default; required on
         // hex), face = cell-face-cell (polyhedra only -- compact, ~3-4x smaller).

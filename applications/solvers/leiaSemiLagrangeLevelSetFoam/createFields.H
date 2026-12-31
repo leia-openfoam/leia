@@ -120,11 +120,14 @@ if (characteristicReference && !dynamicMesh)
     Info<< "Error reference: characteristic (the exact field at the report time)"
         << nl << endl;
 }
+// The far field family has its composition root on a static mesh too (2026-12-31,
+// STATUS 11.54): `interfaceBandRebuild` rebuilds psi outside a band of cell layers.
+// The default `transported` does nothing.
+farField = slFarField::New(mesh);
 if (dynamicMesh)
 {
     refinementBand = slRefinementBand::New(mesh);   // default `interface` (inert)
     coarseningRule = slCoarseningRule::New(mesh);   // default `always` (inert)
-    farField = slFarField::New(mesh);               // default `transported` (inert)
     const dictionary& lsDict = mesh.solutionDict().subDict("levelSet");
     const dictionary& surfDict = lsDict.subDict("implicitSurface");
     referenceSurface = implicitSurface::New(surfDict.get<word>("type"), surfDict);
