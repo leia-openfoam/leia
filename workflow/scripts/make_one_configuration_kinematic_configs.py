@@ -17,8 +17,9 @@ Two studies are ABLATIONS of the time-step table of the rotation and are not the
 the table names and nothing else: k1RotationDtGauss (SL_FOOT_INTEGRATOR taylor) and k1RotationDtStandard
 (SL_RECONSTRUCTION cubicLatticeQuadraticWeightedLeastSquares and SL_FOOT_INTEGRATOR taylor).
 
-Every run uses the cores of one NUMA node of the FE host: 16 ranks (1 and 4 for the exact translation, 1 for the static
-tests). The predictions are in STATUS.md 11.56, written before the first run."""
+Every run uses the cores of one NUMA node of the FE host: 16 ranks for the shear and the deformation flow on uniform
+meshes, 12 ranks for the rotation and for the adapted meshes (the sets of 12 cores that were free on 2026-12-31), 1 and
+4 for the exact translation, 1 for the static tests. The predictions are in STATUS.md 11.56, written before the first run."""
 import yaml
 
 ONE = {"SL_SCHEME": "pointValue", "SL_RECONSTRUCTION": "cubicLatticeWallTensorInteriorStart",
@@ -33,19 +34,19 @@ STUDIES = {
     "k1CurvatureEllipsoid": ("ppv4CurvatureEllipsoid", None, {}, None, 240),
     "k1Shear": ("qvShear", 16, {}, "all", 600),
     "k1Deformation": ("qvDeformation", 16, {}, "all", 600),
-    "k1RotationN72": ("qvRotationN72", 16, {}, None, 600),
-    "k1RotationN102": ("qvRotationN102", 16, {}, None, 600),
-    "k1RotationN144": ("qvRotationN144", 16, {}, None, 900),
-    "k1RotationDt": ("wallTensorRotationCellGradDt3D", 16, {}, None, 900),
-    "k1AmrTranslationUniform": ("qvAmrTranslationUniform", 16, {}, None, 600),
-    "k1AmrTranslation": ("qvAmrTranslation", 16, ADAPTED, None, 600),
-    "k1AmrTranslationNoCoarsening": ("qvAmrTranslationNoCoarsening", 16, ADAPTED, None, 600),
-    "k1AmrDeformation": ("qvAmrDeformationB16B32", 16, ADAPTED, None, 900),
-    "k1AmrDeformationNoCoarsening": ("qvAmrDeformationNoCoarseningB16B32", 16, ADAPTED, None, 900),
+    "k1RotationN72": ("qvRotationN72", 12, {}, None, 600),
+    "k1RotationN102": ("qvRotationN102", 12, {}, None, 600),
+    "k1RotationN144": ("qvRotationN144", 12, {}, None, 900),
+    "k1RotationDt": ("wallTensorRotationCellGradDt3D", 12, {}, None, 900),
+    "k1AmrTranslationUniform": ("qvAmrTranslationUniform", 12, {}, None, 600),
+    "k1AmrTranslation": ("qvAmrTranslation", 12, ADAPTED, None, 600),
+    "k1AmrTranslationNoCoarsening": ("qvAmrTranslationNoCoarsening", 12, ADAPTED, None, 600),
+    "k1AmrDeformation": ("qvAmrDeformationB16B32", 12, ADAPTED, None, 900),
+    "k1AmrDeformationNoCoarsening": ("qvAmrDeformationNoCoarseningB16B32", 12, ADAPTED, None, 900),
     "k1ShearN256": ("exactShearWallN256", 16, {}, None, 2880),
     "k1DeformationN256": ("qvDeformationN256", 16, {}, None, 2880),
-    "k1RotationDtGauss": ("wallTensorRotationDt3D", 16, {"SL_FOOT_INTEGRATOR": "taylor"}, None, 900),
-    "k1RotationDtStandard": ("quadSphereRotationUniformDt3D", 16,
+    "k1RotationDtGauss": ("wallTensorRotationDt3D", 12, {"SL_FOOT_INTEGRATOR": "taylor"}, None, 900),
+    "k1RotationDtStandard": ("quadSphereRotationUniformDt3D", 12,
                              {"SL_RECONSTRUCTION": "cubicLatticeQuadraticWeightedLeastSquares", "SL_FOOT_INTEGRATOR": "taylor"}, None, 900),
 }
 HEAD = """# WRITTEN BY workflow/scripts/make_one_configuration_kinematic_configs.py from {src}.yaml.
