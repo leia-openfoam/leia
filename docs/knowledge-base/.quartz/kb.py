@@ -11,7 +11,8 @@ CLAIM GRAPH (start here; each answer has a hard limit of lines)
   kb.py route <words> [-n 8] [--full] failed routes: number, confidence, overturning test
   kb.py find <words> [--type T] [--part P] [--status S] [-n 8]    claims of every type
   kb.py why <id> [--depth 1]          one claim in full, and the claims connected to it
-  kb.py src <id> [<id> ...] [--full]  the claim in full, and the text of its evidence with file and lines
+  kb.py src <id> [<id> ...] [<words>] [--full]   the claim in full, and the lines of its evidence that match the
+                                      claim and the words, with file and line numbers
   kb.py num <words>                   measured numbers by quantity, case, N, configuration
   kb.py brief <topic> [--budget 3000] a brief for a sub-agent (budget in tokens)
   kb.py review [-n 30] [--counts]     ratings that the supervisor has not reviewed
@@ -220,7 +221,7 @@ def search_claims(db, words, method=None, types=None, part=None, status=None):
         for cid, r in db.execute("select id, bm25(ft, 0, 4.0, 1.0, 0.5) from ft where ft match ?", (q,)):
             n, s = score.get(cid, (0, 0.0))
             score[cid] = (n + 1, s + r)
-    out = []
+    out, stems = [], [t[:6] for t in toks]
     rows = db.execute("select id, js from claim").fetchall()
     for cid, js in rows:
         if toks and cid not in score:
@@ -230,7 +231,9 @@ def search_claims(db, words, method=None, types=None, part=None, status=None):
                 or part and c["part"] != part or status and c["status"] != status:
             continue
         n, s = score.get(cid, (0, 0.0))
-        out.append((-n, s - 1.5 * bool(c.get("key_claim")), cid, c))
+        if c.get("token"):          # a word in the name of a token counts two times
+            n += sum(any(w.startswith(t) for w in words_of(c["token"])) for t in stems)
+        out.append((-n, s - 1.5 * bool(c.get("key_claim")) + 100 * (c["status"] != "holds"), cid, c))
     out.sort(key=lambda r: r[:3])
     best = -out[0][0] if out else 0
     floor = max(1, -(-2 * best // 3)) if toks else 0     # at least two thirds of the best match
@@ -371,7 +374,7 @@ def thin(words, hits):
     if len(set(toks)) > 1 and hits:
         n = max(sum(any(x.startswith(t[:5]) for x in words_of(flat(c))) for t in set(toks)) for c in hits[:8])
         if n * 2 <= len(set(toks)):
-            print(f"-- weak match: no claim has more than {n} of the {len(set(toks))} words; try other words")
+            print(f"-- WEAK MATCH: no claim has more than {n} of the {len(set(toks))} words; the lines below can be off the topic")
 
 
 def cmd_route(args):
@@ -380,6 +383,7 @@ def cmd_route(args):
     db = cache()
     m = methods_arg(opt.get("--method"))
     hits = search_claims(db, words, m, ("negative",), opt.get("--part"))
+    thin(words, hits)
     for c in hits[:n]:
         if opt.get("--full"):
             print(head(c))
@@ -393,7 +397,6 @@ def cmd_route(args):
             x = json.loads(js)
             print(f"    CURED ({json.loads(e)['weight']:g}) by " + cut(f"{x['id']}: {x['text']}", 170))
     tail(min(n, len(hits)), len(hits), "; -n shows more, --full adds scope, confounders and source")
-    thin(words, hits)
     opens = search_claims(db, words, m, ("open",), opt.get("--part"), "holds")
     if opens:
         print("open (no verdict):")
@@ -415,10 +418,10 @@ def cmd_find(args):
     hits = search_claims(db, words, methods_arg(opt.get("--method")),
                          set(opt["--type"].split(",")) if opt.get("--type") else None,
                          opt.get("--part"), opt.get("--status"))
+    thin(words, hits)
     for c in hits[:n]:
         print(head(c, 120, db) if not c.get("token") else setting_line(c))
     tail(min(n, len(hits)), len(hits), "; -n shows more")
-    thin(words, hits)
     return 0
 
 
@@ -445,7 +448,8 @@ def cmd_why(args):
         rows = [(e, dst, "") for dst, e in db.execute("select dst, js from edge where src=?", (cid,))]
         rows += [(e, src, "<-") for src, e in db.execute("select src, js from edge where dst=?", (cid,))]
         rows = sorted(((json.loads(e), o, d) for e, o, d in rows),
-                      key=lambda r: (r[0]["type"] != "remedy_for", -r[0]["weight"], r[1]))
+                      key=lambda r: (r[0]["type"] not in ("contradicts", "confounded_by"), r[0]["type"] != "remedy_for",
+                                     -r[0]["weight"], r[1]))
         for e, other, d in rows:
             if other in seen:
                 continue
@@ -459,6 +463,16 @@ def cmd_why(args):
             if depth > 1:
                 walk(other, depth - 1, w0 * e["weight"], ind + 1)
     walk(c["id"], opt.get("--depth", 1), 1.0, 1)
+    own = {w for w in re.findall(r"[A-Za-z_]{8,}", f"{c.get('value') or ''} {c['text']} {(c.get('scope') or {}).get('implementation', '')}"
+                                 if isinstance(c.get("scope") or {}, dict) else c["text"]) if re.search(r"[a-z][A-Z]|_", w)}
+    near = []
+    for js, in db.execute("select js from claim where status='holds' and type in ('negative', 'open', 'mechanism')") if own else []:
+        x = json.loads(js)
+        if x["id"] not in seen and own & set(re.findall(r"[A-Za-z_]{8,}", x["text"] + " " + flat(x.get("scope")))):
+            near.append(x)
+    for x in sorted(near, key=lambda x: (x["type"] == "mechanism", not own & set(re.findall(r"[A-Za-z_]{8,}", x["text"])), x["id"]))[:3]:
+        lines.append(cut("  no edge, the same class or token: " + head(x, 60), 300))
+        limit += 1
     for l in lines[:limit]:
         print(l)
     print(f"-- {len(lines)} connected claim(s)" + (f", {limit} shown; --depth 2 shows more" if len(lines) > limit else ""))
@@ -501,19 +515,23 @@ def passages(ev, repo):
             for x, y in re.findall(r"(\d+)(?:\s*-\s*(\d+))?", i.group(1)):
                 want |= set(range(int(x), int(y or x) + 1))
             tops = [(n, int(re.match(r"\d+", ls[n]).group())) for n in range(a, b) if re.match(r"\d+\. ", ls[n])] + [(b, -1)]
-            out += [(doc, n + 1, e, "\n".join(ls[n:e])) for (n, no), (e, _) in zip(tops, tops[1:]) if no in want]
+            got = [(n, no, e) for (n, no), (e, _) in zip(tops, tops[1:]) if no in want]
+            first = next((n for n in range(a, b) if re.match(r"\*\*[A-Z]\. ", ls[n])), b)
+            free = {no for n, no, _ in got if n < first}         # items in front of the first lettered block win
+            out += [(doc, n + 1, e, "\n".join(ls[n:e])) for n, no, e in got if n < first or no not in free]
         else:
             out.append((doc, a + 1, b, "\n".join(ls[a:b])))
     return out
 
 
-def excerpt(text, c, limit):
+def excerpt(text, c, limit, more=()):
     """The lines of a long passage that carry the numbers and the words of the claim, in their order."""
     if len(text) <= limit:
         return text.rstrip(), False
     own = f"{c['text']} {c.get('number') or ''} {c.get('token') or ''} {c.get('value') or ''}"
     nums = {x for x in re.findall(r"\d+(?:\.\d+)?(?:e[+-]?\d+)?", own) if len(x) > 2}
     words = {w for w in words_of(own) if len(w) > 3 and w not in STOP and not w.isdigit()}
+    more = {w for x in more for w in words_of(x)}
     parts, head_ = [], None
     for l in text.split("\n"):
         if l.lstrip().startswith("|"):
@@ -525,12 +543,15 @@ def excerpt(text, c, limit):
     score = []
     for i, (l, _) in enumerate(parts):
         have = set(re.findall(r"\d+(?:\.\d+)?(?:e[+-]?\d+)?", l))
-        sc = 3 * len(nums & have) + len(words & set(words_of(l)))
+        sc = 3 * len(nums & have) + len(words & set(words_of(l))) + 6 * len(more & set(words_of(l)))
         sc += 1.5 * bool(re.search(r"RETRACT|CORRECT|VOID|WRONG|FALSIF|RESULT|DECIDED", l))
         score.append((-sc / (1 + len(l) / 600), i))
     keep, used = {0}, len(parts[0][0][:300])
     for sc, i in sorted(score):
-        new = {i} | ({parts[i][1]} if parts[i][1] is not None else set())
+        new = {i}
+        if parts[i][1] is not None:          # a row of a table: the whole table if it is short, else its header and the row
+            t = [j for j in range(len(parts)) if parts[j][1] == parts[i][1]]
+            new |= set(t) if sum(len(parts[j][0]) for j in t) < limit * 0.6 else {parts[i][1]}
         size = sum(min(len(parts[j][0]), 600) + 1 for j in new - keep)
         if sc >= 0 or used + size > limit:
             continue
@@ -547,11 +568,13 @@ def excerpt(text, c, limit):
 
 def cmd_src(args):
     opt, words = options(args, {"--method": str, "--full": bool})
+    more = [w for w in words if not ID_RE.fullmatch(w)]
+    words = [w for w in words if ID_RE.fullmatch(w)]
     if not words:
-        print("usage: kb.py src <id> [<id> ...] [--full]")
+        print("usage: kb.py src <id> [<id> ...] [<words that the lines must show>] [--full]")
         return 2
     claims, edges = load_graph()
-    by, repo, limit, shown = {c["id"]: c for c in claims}, repo_root(), 20000 if opt.get("--full") else 1800, {}
+    by, repo, limit, shown = {c["id"]: c for c in claims}, repo_root(), 20000 if opt.get("--full") else 2600, {}
     for cid in words:
         c = by.get(cid)
         if not c:
@@ -586,7 +609,7 @@ def cmd_src(args):
                     print(f"--- {ev} = {f}:{a}-{b}, printed above for {shown[f, a]}")
                     continue
                 shown[f, a] = shown[f, a, b] = cid
-                t_, short = excerpt(t, c, limit)
+                t_, short = excerpt(t, c, limit, more)
                 print(f"--- {ev} = {f}:{a}-{b}" + (f" (the lines that match the claim, {len(t_)} of {len(t)} characters; "
                       f"the rest: sed -n '{a},{b}p')" if short else "") + "\n" + t_)
     return 0
@@ -770,9 +793,32 @@ def cmd_brief(args):
         out = [c for c in search_claims(db, [], m, types, part, "holds") if c["id"] not in seen][:k] if part else []
         seen.update(c["id"] for c in out)
         return out
-    section("Settings", pick(("setting",), 8) + rest(("setting",), 4), 0.15)
-    section("Decisions", pick(("decision",), 6), 0.13)
-    section("What is known", pick(("result", "mechanism"), 14), 0.25)
+    top = {c["id"] for c in search_claims(db, words, m, None, None, "holds")[:15]}
+    adj = {}
+    for a, b, t, w in db.execute("select src, dst, type, weight from edge"):
+        for x, y in ((a, b), (b, a)):
+            if x in top and y not in top:
+                adj[y] = max(adj.get(y, 0), w)
+
+    def linked(types, k):
+        """Claims that an edge connects with the best matches; the words of the topic need not be in them."""
+        out = [json.loads(js) for i in sorted(adj, key=lambda i: (-adj[i], i))
+               for js, in db.execute("select js from claim where id=? and status='holds'", (i,))]
+        out = [c for c in out if c["type"] in types and c["id"] not in seen and (not m or c["method"] in scope)][:k]
+        seen.update(c["id"] for c in out)
+        return out
+    section("Settings", pick(("setting",), 6) + linked(("setting",), 4) + rest(("setting",), 2), 0.15)
+    section("Decisions", pick(("decision",), 4) + linked(("decision",), 3), 0.13)
+    section("What is known", pick(("result", "mechanism"), 10) + linked(("result", "mechanism"), 4), 0.25)
+    cure = [(json.loads(a), json.loads(b)) for a, b in db.execute(
+        "select a.js, b.js from edge e join claim a on a.id=e.src join claim b on b.id=e.dst where e.type='remedy_for' "
+        "and a.status='holds' order by e.weight desc") if json.loads(b)["id"] in top | seen]
+    if cure:
+        print("## Remedies that exist (check the setting: not every remedy is in the method)")
+        for a, b in cure[:5]:
+            l = cut(f"{a['id']}: {a['text']} | cures {b['id']}: {b['text']}", 300)
+            used += len(l) + 1
+            print(l)
     section("Routes that failed (do not repeat; the overturning test is the way in)", pick(("negative",), 10), 0.32, True)
     section(f"Open (the topic, then the part {part})", pick(("open",), 5) + rest(("open",), 5), 0.15)
     print("## Pointers\nMore: kb.py why <id> | route <words> | find <words> | num <words>. "
