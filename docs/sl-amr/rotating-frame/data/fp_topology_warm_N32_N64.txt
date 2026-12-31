@@ -1,0 +1,17 @@
+fpDeformationWarmK N 32 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY computed N 32 t 1.49674: liquid components 26, gas components 1, largest liquid component 247 of 548 cells, Euler characteristic -14
+fpDeformationWarmK N 32 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY exact N 32 t 1.49674: liquid components 15, gas components 1, largest liquid component 179 of 393 cells, Euler characteristic 9
+fpDeformationWarmK N 32 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY computed N 32 t 3: liquid components 2, gas components 1, largest liquid component 448 of 449 cells, Euler characteristic 0
+fpDeformationWarmK N 32 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY exact N 32 t 3: liquid components 1, gas components 1, largest liquid component 459 of 459 cells, Euler characteristic 1
+fpDeformationWarmK N 64 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY computed N 64 t 1.497592: liquid components 30, gas components 1, largest liquid component 4501 of 4606 cells, Euler characteristic -5
+fpDeformationWarmK N 64 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY exact N 64 t 1.497592: liquid components 40, gas components 1, largest liquid component 1692 of 3569 cells, Euler characteristic 0
+fpDeformationWarmK N 64 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY computed N 64 t 3: liquid components 4, gas components 1, largest liquid component 3856 of 3860 cells, Euler characteristic 1
+fpDeformationWarmK N 64 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY exact N 64 t 3: liquid components 1, gas components 1, largest liquid component 3743 of 3743 cells, Euler characteristic 1
+fpShearWarmK N 32 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY computed N 32 t 1.495986: liquid components 6, gas components 1, largest liquid component 411 of 612 cells, Euler characteristic 2
+fpShearWarmK N 32 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY exact N 32 t 1.495986: liquid components 2, gas components 1, largest liquid component 457 of 482 cells, Euler characteristic 1
+fpShearWarmK N 32 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY computed N 32 t 3: liquid components 24, gas components 1, largest liquid component 475 of 513 cells, Euler characteristic 13
+fpShearWarmK N 32 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY exact N 32 t 3: liquid components 1, gas components 1, largest liquid component 468 of 468 cells, Euler characteristic 1
+fpShearWarmK N 64 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY computed N 64 t 1.51607: liquid components 60, gas components 1, largest liquid component 4304 of 4587 cells, Euler characteristic 45
+fpShearWarmK N 64 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY exact N 64 t 1.51607: liquid components 1, gas components 1, largest liquid component 3732 of 3732 cells, Euler characteristic 1
+fpShearWarmK N 64 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY computed N 64 t 3: liquid components 157, gas components 8, largest liquid component 3826 of 4145 cells, Euler characteristic 100
+fpShearWarmK N 64 movingClosestPointTrace footPointNewtonWarm | TOPOLOGY exact N 64 t 3: liquid components 1, gas components 1, largest liquid component 3696 of 3696 cells, Euler characteristic 1
+END

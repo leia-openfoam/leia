@@ -1,0 +1,48 @@
+# tree leia-kz12i (commit 9c4cbd12): the warm start, and the runs with the fields kept
+== fpDeformationControlK
+  N  32 C0 t = 1.497: shape 1.806e+00 volume +1.422e+00 | t = 3: shape 3.789e-01 volume -8.423e-02 | 542 steps, 6 s, 8 ranks, 32768 cells, 2.7 core-us per cell and step | 3Ddeformation_00000
+  N  32 C1 t = 1.497: shape 5.242e-01 volume +3.389e-01 | t = 3: shape 1.763e-01 volume -7.549e-02 | 542 steps, 30 s, 8 ranks, 32768 cells, 13.5 core-us per cell and step | 3Ddeformation_00001
+  N  64 C0 t = 1.498: shape 9.939e-01 volume +7.549e-01 | t = 3: shape 1.532e-01 volume -3.435e-02 | 1046 steps, 81 s, 8 ranks, 262144 cells, 2.4 core-us per cell and step | 3Ddeformation_00002
+  N  64 C1 t = 1.498: shape 3.684e-01 volume +2.894e-01 | t = 3: shape 1.509e-01 volume +5.638e-03 | 1046 steps, 521 s, 8 ranks, 262144 cells, 15.2 core-us per cell and step | 3Ddeformation_00003
+== fpDeformationFootK
+  N  32 F  t = 1.497: shape 5.035e-01 volume +3.097e-01 | t = 3: shape 1.049e-01 volume -6.052e-02 | 542 steps, 53 s, 8 ranks, 32768 cells, 23.9 core-us per cell and step | 3Ddeformation_00000
+        CPU seconds of all ranks: start points 97.69, foot points 94.92
+        mid: start 32768, converged 24011, stalled 704, not converged 6300, stopped 384, farther 1369; FP1 13.82, Newton 4.34, back 11521; shift mean 0.602 largest 8.93 h
+        end: start 32768, converged 24692, stalled 530, not converged 6792, stopped 63, farther 691; FP1 13.53, Newton 4.66, back 11411; shift mean 1.150 largest 7.48 h
+  N  64 F  t = 1.498: shape 3.704e-01 volume +2.808e-01 | t = 3: shape 6.620e-02 volume +1.062e-02 | 1046 steps, 976 s, 8 ranks, 262144 cells, 28.5 core-us per cell and step | 3Ddeformation_00001
+        CPU seconds of all ranks: start points 2485.4, foot points 1563.06
+        mid: start 262144, converged 186471, stalled 11901, not converged 52369, stopped 864, farther 10539; FP1 14.77, Newton 4.07, back 94189; shift mean 0.605 largest 13.57 h
+        end: start 262144, converged 153354, stalled 4300, not converged 99257, stopped 1646, farther 3587; FP1 22.19, Newton 4.26, back 132670; shift mean 1.153 largest 11.02 h
+== fpDeformationWarm
+  N  32 F  t = 1.497: shape 5.096e-01 volume +3.183e-01 | t = 3: shape 1.336e-01 volume -4.740e-02 | 542 steps, 179 s, 8 ranks, 32768 cells, 80.6 core-us per cell and step | 3Ddeformation_00000
+== fpDeformationWarmK
+  N  32 F  t = 1.497: shape 5.096e-01 volume +3.183e-01 | t = 3: shape 1.336e-01 volume -4.740e-02 | 542 steps, 175 s, 8 ranks, 32768 cells, 78.8 core-us per cell and step | 3Ddeformation_00000
+  N  64 F  t = 1.498: shape 3.893e-01 volume +3.023e-01 | t = 3: shape 7.868e-02 volume +3.505e-02 | 1046 steps, 5114 s, 8 ranks, 262144 cells, 149.2 core-us per cell and step | 3Ddeformation_00001
+== fpGateDeformationFoot
+  N  32 F  t = 1.497: shape 5.035e-01 volume +3.097e-01 | t = 3: shape 1.049e-01 volume -6.052e-02 | 542 steps, 53 s, 8 ranks, 32768 cells, 23.9 core-us per cell and step | 3Ddeformation_00000
+        CPU seconds of all ranks: start points 96.76, foot points 96.16
+        mid: start 32768, converged 24011, stalled 704, not converged 6300, stopped 384, farther 1369; FP1 13.82, Newton 4.34, back 11521; shift mean 0.602 largest 8.93 h
+        end: start 32768, converged 24692, stalled 530, not converged 6792, stopped 63, farther 691; FP1 13.53, Newton 4.66, back 11411; shift mean 1.150 largest 7.48 h
+== fpRotationWarm
+  N  32 F  t = 3.142: shape 2.001e+00 volume +1.381e-03 | t = 6.283: shape 6.144e-03 volume +4.538e-03 | 1501 steps, 98 s, 8 ranks, 32768 cells, 15.9 core-us per cell and step | 3DsphereRotation_00000
+  N  64 F  t = 3.142: shape 2.000e+00 volume +4.515e-04 | t = 6.283: shape 3.851e-03 volume +3.076e-03 | 1501 steps, 1022 s, 8 ranks, 262144 cells, 20.8 core-us per cell and step | 3DsphereRotation_00001
+== fpShearControlK
+  N  32 C0 t = 1.496: shape 5.558e-01 volume +4.057e-01 | t = 3: shape 3.722e-02 volume -1.103e-02 | 374 steps, 9 s, 8 ranks, 32768 cells, 5.9 core-us per cell and step | 3Dshear_00000
+  N  32 C1 t = 1.496: shape 4.713e-01 volume +3.572e-01 | t = 3: shape 1.162e-01 volume +2.035e-02 | 374 steps, 29 s, 8 ranks, 32768 cells, 18.9 core-us per cell and step | 3Dshear_00001
+  N  64 C0 t = 1.516: shape 1.464e-01 volume +7.110e-02 | t = 3: shape 5.474e-03 volume -1.169e-03 | 703 steps, 108 s, 8 ranks, 262144 cells, 4.7 core-us per cell and step | 3Dshear_00002
+  N  64 C1 t = 1.516: shape 2.932e-01 volume +2.056e-01 | t = 3: shape 4.665e-02 volume +1.349e-02 | 703 steps, 457 s, 8 ranks, 262144 cells, 19.8 core-us per cell and step | 3Dshear_00003
+== fpShearFootK
+  N  32 F  t = 1.496: shape 4.099e-01 volume +2.821e-01 | t = 3: shape 1.333e-01 volume +2.691e-02 | 374 steps, 42 s, 8 ranks, 32768 cells, 27.4 core-us per cell and step | 3Dshear_00000
+        CPU seconds of all ranks: start points 68.38, foot points 53.95
+        mid: start 32768, converged 27592, stalled 618, not converged 3341, stopped 212, farther 1005; FP1 7.13, Newton 4.22, back 5799; shift mean 0.469 largest 7.20 h
+        end: start 32768, converged 17175, stalled 377, not converged 6764, stopped 7727, farther 725; FP1 13.98, Newton 4.09, back 17102; shift mean 0.723 largest 9.19 h
+  N  64 F  t = 1.516: shape 2.609e-01 volume +1.670e-01 | t = 3: shape 8.661e-02 volume +5.366e-02 | 703 steps, 646 s, 8 ranks, 262144 cells, 28.0 core-us per cell and step | 3Dshear_00001
+        CPU seconds of all ranks: start points 1611.22, foot points 808.41
+        mid: start 262144, converged 219537, stalled 5400, not converged 24573, stopped 2742, farther 9892; FP1 7.02, Newton 4.48, back 45244; shift mean 0.951 largest 18.18 h
+        end: start 262144, converged 141253, stalled 4486, not converged 57986, stopped 53655, farther 4764; FP1 14.12, Newton 4.14, back 124290; shift mean 0.746 largest 15.00 h
+== fpShearWarmK
+  N  32 F  t = 1.496: shape 5.982e-01 volume +3.800e-01 | t = 3: shape 1.531e-01 volume +1.123e-03 | 374 steps, 152 s, 8 ranks, 32768 cells, 99.2 core-us per cell and step | 3Dshear_00000
+  N  64 F  t = 1.516: shape 3.773e-01 volume +2.342e-01 | t = 3: shape 8.707e-02 volume +3.385e-02 | 703 steps, 3373 s, 8 ranks, 262144 cells, 146.4 core-us per cell and step | 3Dshear_00001
+== fpTranslationWarm
+  N  32 F  t = 0.8046: shape 1.512e+01 volume +1.312e+01 | t = 1.6: shape 1.509e-11 volume -3.057e-12 | 215 steps, 23 s, 8 ranks, 65536 cells, 13.1 core-us per cell and step | 3Dtranslation_00000
+  N  64 F  t = 0.7998: shape 1.466e+01 volume +1.266e+01 | t = 1.6: shape 3.205e-11 volume +2.470e-12 | 382 steps, 486 s, 8 ranks, 524288 cells, 19.4 core-us per cell and step | 3Dtranslation_00001
