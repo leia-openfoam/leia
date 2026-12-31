@@ -1125,3 +1125,59 @@
 {"type": "contradicts", "from": "slls-ext-0095", "to": "slls-ext-0034", "weight": 0.6, "why": "the limit of the round-off accuracy: near the middle surface the iteration finds another point"}
 {"type": "supports", "from": "slls-cpl-0063", "to": "slls-amr-0095", "weight": 1, "why": "the cause of the void runs"}
 {"type": "contradicts", "from": "slls-ext-0017", "to": "slls-ext-0076", "weight": 0.6, "why": "limits the setting: the trace is first order in time where the interface turns"}
+{"type": "supports", "from": "slls-adv-0206", "to": "slls-adv-0013", "weight": 0.5, "why": "the chosen trace has no accuracy cost in kinematic shear"}
+{"type": "supports", "from": "slls-adv-0207", "to": "slls-adv-0014", "weight": 0.7, "why": "the same difference between the traces in 3D"}
+{"type": "same_mechanism", "from": "slls-adv-0208", "to": "slls-adv-0023", "weight": 0.2, "why": "hypothesis: the unstable quadratic fit on polyhedra, not measured in these runs"}
+{"type": "supports", "from": "slls-curv-0113", "to": "slls-curv-0097", "weight": 0.5, "why": "removing the offset of the evaluation point removes most of the error"}
+{"type": "supports", "from": "slls-curv-0112", "to": "slls-curv-0113", "weight": 0.4, "why": "the same sweep; the transformed curvature also varies less with the position"}
+{"type": "depends_on", "from": "slls-cpl-0083", "to": "slls-adv-0015", "weight": 0.4, "why": "a second reading of the effect of the trace"}
+{"type": "supports", "from": "slls-cpl-0082", "to": "slls-cpl-0083", "weight": 0.4, "why": "the undershoot depends on the trace, not on the density equation alone"}
+{"type": "supports", "from": "slls-cpl-0082", "to": "common-cpl-0031", "weight": 0.5, "why": "the density leaves the range in a closed box, without inflow"}
+{"type": "supports", "from": "slls-cpl-0084", "to": "common-cpl-0006", "weight": 0.3, "why": "the finest mesh completes with rhoLENT"}
+{"type": "supports", "from": "slls-cpl-0085", "to": "slls-cpl-0067", "weight": 0.5, "why": "Same null result on a droplet whose velocity changes in time."}
+{"type": "supports", "from": "slls-st-0068", "to": "common-ver-0057", "weight": 0.2, "why": "The pMesh runs complete where the run on the dual mesh diverged; the velocity of the trace differs too."}
+{"type": "supports", "from": "slls-st-0068", "to": "common-st-0016", "weight": 0.5, "why": "Velocity falls first and then grows at 29, 124, 82 1/s."}
+{"type": "supports", "from": "slls-ext-0092", "to": "eulerian-ls-ext-0069", "weight": 0.4, "why": "derivation of the first-order volume change for a velocity taken at the old point"}
+{"type": "supports", "from": "slls-adv-0199", "to": "slls-adv-0176", "weight": 0.4, "why": "the departure-point error sets the shape error of the 2D vortex on fine meshes also at CFL 0.5"}
+{"type": "contradicts", "from": "slls-adv-0199", "to": "slls-adv-0048", "weight": 0.3, "why": "another flow: in the 2D vortex at N = 128 and 256 the integrator changes the shape error at T"}
+{"type": "supports", "from": "slls-adv-0200", "to": "slls-adv-0013", "weight": 0.7, "why": "the chosen trace costs no transport accuracy with a prescribed velocity"}
+{"type": "supports", "from": "slls-adv-0201", "to": "slls-adv-0014", "weight": 1.0, "why": "the ladder extends the result at N = 128 to four meshes"}
+{"type": "supports", "from": "slls-adv-0202", "to": "slls-adv-0013", "weight": 0.7, "why": "the chosen trace is also better on a moving interface"}
+{"type": "depends_on", "from": "slls-ver-0093", "to": "slls-adv-0202", "weight": 1.0, "why": "same runs"}
+{"type": "contradicts", "from": "slls-adv-0203", "to": "common-st-0030", "weight": 0.7, "why": "the excess rate is not a constant times the time step"}
+{"type": "contradicts", "from": "slls-adv-0203", "to": "common-st-0015", "weight": 0.4, "why": "with this older configuration a quarter step turned the growth into decay at N = 128"}
+{"type": "supports", "from": "slls-cpl-0086", "to": "slls-cpl-0067", "weight": 0.5, "why": "more iterations do not change the current; other time window, decaying instead of growing"}
+{"type": "supports", "from": "slls-cpl-0087", "to": "slls-cpl-0047", "weight": 0.4, "why": "a new transport with the current velocity iterate is consistent with the mean of the two velocities"}
+{"type": "supports", "from": "slls-ver-0090", "to": "slls-wall-0037", "weight": 0.3, "why": "the box of 6 R does not change the droplet at rest either"}
+{"type": "supports", "from": "slls-ver-0091", "to": "slls-ver-0090", "weight": 0.4, "why": "the wall effect appears between 4 R and 6 R"}
+{"type": "supports", "from": "slls-cpl-0088", "to": "slls-cpl-0067", "weight": 0.7, "why": "the same null result in 3D on two meshes"}
+{"type": "same_mechanism", "from": "slls-curv-0114", "to": "slls-curv-0088", "weight": 0.6, "why": "the inverse removes the first-order offset error, so its variation also converges"}
+{"type": "depends_on", "from": "slls-curv-0114", "to": "common-st-0020", "weight": 0.7, "why": "this is the force part that the pressure cannot absorb"}
+{"type": "supports", "from": "slls-curv-0115", "to": "slls-curv-0114", "weight": 0.5, "why": "the first measurement with skipped cells hid the convergence"}
+{"type": "supports", "from": "slls-curv-0116", "to": "slls-curv-0042", "weight": 0.8, "why": "without K the delivered curvature varies at order zero on the sphere"}
+{"type": "supports", "from": "slls-st-0069", "to": "slls-curv-0011", "weight": 0.6, "why": "a more accurate delivery does not stop the growth in 3D either"}
+{"type": "supports", "from": "slls-st-0069", "to": "common-st-0016", "weight": 0.7, "why": "kick and growth separate in the 3D ladder without a filter"}
+{"type": "remedy_for", "from": "slls-st-0017", "to": "slls-st-0069", "weight": 0.7, "why": "the common fit along the interface removes the growth"}
+{"type": "same_mechanism", "from": "slls-curv-0117", "to": "slls-curv-0115", "weight": 0.4, "why": "both come from the cells outside the fitted band"}
+{"type": "supports", "from": "slls-curv-0118", "to": "slls-curv-0043", "weight": 0.7, "why": "The static measurement for which cellCentreInverse was built."}
+{"type": "depends_on", "from": "slls-curv-0118", "to": "common-st-0020", "weight": 0.7, "why": "The criterion takes the rest of the capillary flux as the only source of current."}
+{"type": "supports", "from": "slls-curv-0119", "to": "slls-curv-0088", "weight": 0.7, "why": "The first-order error of the fit away from its centre also appears as a jump between neighbour faces."}
+{"type": "supports", "from": "slls-curv-0120", "to": "slls-curv-0076", "weight": 0.7, "why": "The same delivery diverges in 2D with the older trace."}
+{"type": "supports", "from": "slls-curv-0120", "to": "slls-curv-0080", "weight": 0.8, "why": "Static error four orders lower, blow-up about three times earlier."}
+{"type": "supports", "from": "slls-curv-0121", "to": "slls-st-0051", "weight": 0.4, "why": "The mesh turns the angle four times around the circle, so the error is a mode-4 variation of the curvature along the interface."}
+{"type": "supports", "from": "slls-curv-0122", "to": "slls-curv-0090", "weight": 0.7, "why": "It ties the lost static advantage to the drift of |grad psi|."}
+{"type": "contradicts", "from": "slls-adv-0204", "to": "slls-adv-0015", "weight": 0.3, "why": "Here the divergence is too small for the drift; there it carries 30 % of the growth. Different quantities."}
+{"type": "confounded_by", "from": "slls-cpl-0080", "to": "slls-cpl-0090", "weight": 0.6, "why": "The fall of the rate holds; its limit zero does not follow from these fits."}
+{"type": "contradicts", "from": "slls-cpl-0090", "to": "common-st-0030", "weight": 0.5, "why": "The retracted mechanism used the limit zero."}
+{"type": "confounded_by", "from": "slls-cpl-0091", "to": "slls-cpl-0090", "weight": 0.5, "why": "The same fits, with a window of about one period."}
+{"type": "supports", "from": "slls-adv-0205", "to": "slls-adv-0005", "weight": 0.7, "why": "same filter and droplet: the filter damps and also disturbs, so its strength has no safe direction"}
+{"type": "supports", "from": "slls-st-0070", "to": "common-st-0016", "weight": 1.0, "why": "the 3D exponent of the growth comes from these runs"}
+{"type": "supports", "from": "slls-st-0070", "to": "slls-adv-0005", "weight": 1.0, "why": "the growth on fine meshes exists without the filter"}
+{"type": "contradicts", "from": "slls-curv-0123", "to": "slls-curv-0124", "weight": 0.2, "why": "constant curvature shows no effect of the direction; on the ellipse the curvature also varies fastest on the diagonal part"}
+{"type": "depends_on", "from": "slls-curv-0125", "to": "slls-curv-0124", "weight": 0.5, "why": "the 3D counterpart of the 2D ellipse result"}
+{"type": "supports", "from": "slls-curv-0125", "to": "slls-curv-0093", "weight": 0.2, "why": "both ask about the curvature error on diagonal stencils"}
+{"type": "supports", "from": "slls-cpl-0092", "to": "slls-cpl-0067", "weight": 0.7, "why": "Same outcome with 12 outer iterations and with a semi-implicit term."}
+{"type": "supports", "from": "slls-st-0071", "to": "slls-adv-0208", "weight": 0.7, "why": "This is the cell-velocity baseline of the same three meshes."}
+{"type": "supports", "from": "slls-curv-0126", "to": "slls-curv-0042", "weight": 0.5, "why": "The inverse with K is second order on polyhedra too."}
+{"type": "supports", "from": "slls-curv-0127", "to": "slls-curv-0069", "weight": 0.7, "why": "The same first order on polyhedra."}
+{"type": "supports", "from": "slls-ver-0092", "to": "common-ver-0015", "weight": 1.0, "why": "The instant of the reading decides the order."}

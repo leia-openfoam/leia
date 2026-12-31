@@ -230,3 +230,54 @@
 {"type": "confounded_by", "from": "eulerian-ls-ext-0013", "to": "eulerian-ls-ver-0013", "weight": 0.5, "why": "The gradient column comes from before the repair of the metric (2026-08-07)."}
 {"type": "depends_on", "from": "eulerian-ls-ver-0014", "to": "eulerian-ls-src-0043", "weight": 1.0, "why": "The sign defect voids the rows."}
 {"type": "contradicts", "from": "eulerian-ls-ver-0014", "to": "eulerian-ls-src-0067", "weight": 1.0, "why": "Both numbers come from these rows."}
+{"type": "supports", "from": "eulerian-ls-ext-0068", "to": "eulerian-ls-ext-0055", "weight": 0.7, "why": "The slab isolates the overlap of the band that the filament shows."}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0068", "to": "slls-ext-0030", "weight": 0.5, "why": "The closest point is not unique at the middle surface, so the extended velocity jumps."}
+{"type": "same_mechanism", "from": "eulerian-ls-ext-0069", "to": "slls-ext-0049", "weight": 0.7, "why": "both take the velocity at an interface point of the old time"}
+{"type": "supports", "from": "eulerian-ls-ext-0069", "to": "eulerian-ls-ext-0067", "weight": 0.5, "why": "a first-order interface motion fits the larger shape and volume errors"}
+{"type": "supports", "from": "eulerian-ls-ext-0073", "to": "eulerian-ls-ext-0069", "weight": 0.5, "why": "the tolerance of the foot point is excluded as the cause"}
+{"type": "confounded_by", "from": "eulerian-ls-ext-0072", "to": "eulerian-ls-ext-0069", "weight": 0.6, "why": "the time error is part of the compared interface error"}
+{"type": "contradicts", "from": "eulerian-ls-ext-0070", "to": "eulerian-ls-ext-0040", "weight": 0.5, "why": "three layers do not hold the gradient in the 1D stretch"}
+{"type": "contradicts", "from": "eulerian-ls-ext-0071", "to": "eulerian-ls-ext-0011", "weight": 0.4, "why": "at 3 layers the chosen layer fade covers fewer cells and holds the gradient worse"}
+{"type": "supports", "from": "eulerian-ls-ext-0071", "to": "eulerian-ls-ext-0008", "weight": 0.5, "why": "the band by value widens when psi flattens"}
+{"type": "supports", "from": "eulerian-ls-ext-0074", "to": "eulerian-ls-ext-0055", "weight": 0.6, "why": "exact 1D form of the overlap of the band with itself"}
+{"type": "supports", "from": "eulerian-ls-ext-0075", "to": "eulerian-ls-ext-0065", "weight": 0.5, "why": "the suspected mismatch of the two samples is not removed by the weaker sample"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0076", "to": "common-of-0008", "weight": 0.4, "why": "a loop that ends at a processor face"}
+{"type": "depends_on", "from": "eulerian-ls-ext-0077", "to": "eulerian-ls-src-0006", "weight": 0.4, "why": "the source alone already holds the gradient on the zero set"}
+{"type": "supports", "from": "eulerian-ls-cost-0001", "to": "eulerian-ls-ext-0012", "weight": 0.2, "why": "the cost of the search is part of the cost of the extension"}
+{"type": "supports", "from": "eulerian-ls-ver-0015", "to": "eulerian-ls-ver-0001", "weight": 0.7, "why": "the reason why the older static verdicts are not valid"}
+{"type": "remedy_for", "from": "eulerian-ls-src-0070", "to": "eulerian-ls-src-0034", "weight": 0.8, "why": "one operator has no positive off-diagonal entries and the errors converge"}
+{"type": "supports", "from": "eulerian-ls-ext-0003", "to": "eulerian-ls-src-0071", "weight": 0.6, "why": "the extension that this route would use is worse than no extension"}
+{"type": "contradicts", "from": "eulerian-ls-src-0071", "to": "slls-ext-0083", "weight": 0.3, "why": "the later open question asks for the same construction on the semi-Lagrangian line"}
+{"type": "supports", "from": "eulerian-ls-src-0072", "to": "eulerian-ls-src-0002", "weight": 0.7, "why": "the drain does not depend on the fitted curvature"}
+{"type": "confounded_by", "from": "eulerian-ls-src-0072", "to": "eulerian-ls-cpl-0001", "weight": 0.7, "why": "the solver kept the density of time zero"}
+{"type": "depends_on", "from": "eulerian-ls-src-0073", "to": "eulerian-ls-src-0003", "weight": 0.5, "why": "it tests whether the loop needs the curvature of psi"}
+{"type": "supports", "from": "eulerian-ls-cpl-0008", "to": "eulerian-ls-src-0002", "weight": 0.8, "why": "the control without the source keeps the droplet"}
+{"type": "confounded_by", "from": "eulerian-ls-cpl-0008", "to": "eulerian-ls-cpl-0001", "weight": 0.5, "why": "the solver kept the density of time zero"}
+{"type": "supports", "from": "eulerian-ls-cpl-0009", "to": "eulerian-ls-src-0039", "weight": 0.8, "why": "the volume loss is not a leak of the integral of psi"}
+{"type": "supports", "from": "eulerian-ls-cpl-0009", "to": "eulerian-ls-adv-0008", "weight": 0.5, "why": "the advective form costs no conservation here"}
+{"type": "remedy_for", "from": "eulerian-ls-src-0075", "to": "eulerian-ls-src-0074", "weight": 0.9, "why": "The cut-off lowers the largest gradient error 12 times at N = 256; it still grows with refinement."}
+{"type": "contradicts", "from": "eulerian-ls-src-0077", "to": "eulerian-ls-src-0075", "weight": 0.5, "why": "The small cost of the cut-off in 2D does not carry over to the 3D flows."}
+{"type": "supports", "from": "eulerian-ls-src-0076", "to": "eulerian-ls-src-0011", "weight": 0.5, "why": "The accuracy depends on a physical width of the cut-off, so the width needs a rule."}
+{"type": "supports", "from": "eulerian-ls-src-0078", "to": "eulerian-ls-src-0077", "weight": 0.6, "why": "A band without the signed-distance assumption loses the gradient control too."}
+{"type": "supports", "from": "eulerian-ls-src-0078", "to": "eulerian-ls-src-0057", "weight": 0.4, "why": "The same band cut-off does not repair the coupled droplet."}
+{"type": "depends_on", "from": "eulerian-ls-src-0079", "to": "eulerian-ls-src-0078", "weight": 0.8, "why": "The question asks for the cause of this failure."}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0079", "to": "eulerian-ls-ext-0034", "weight": 0.2, "why": "In both cases the state at the band edge may reach the interface (hypothesis)."}
+{"type": "depends_on", "from": "eulerian-ls-src-0081", "to": "eulerian-ls-src-0080", "weight": 0.7, "why": "The estimate was made for this ladder."}
+{"type": "same_mechanism", "from": "eulerian-ls-src-0081", "to": "slls-adv-0133", "weight": 0.4, "why": "Both use the zero-crossing shift from a source that differs across the interface."}
+{"type": "supports", "from": "eulerian-ls-src-0082", "to": "eulerian-ls-src-0007", "weight": 0.4, "why": "The 2D order near 1.2 falls only to 1.11 on the shorter range."}
+{"type": "supports", "from": "eulerian-ls-src-0083", "to": "eulerian-ls-src-0052", "weight": 0.3, "why": "The high volume cost in shear belongs to R and not to every source."}
+{"type": "depends_on", "from": "eulerian-ls-src-0084", "to": "eulerian-ls-src-0053", "weight": 0.7, "why": "The lost order rests on the assumption that the error varies at the cell scale."}
+{"type": "decided_by", "from": "eulerian-ls-ver-0016", "to": "eulerian-ls-src-0051", "weight": 0.7, "why": "The gradient does not converge there, because the mesh does not resolve the sheet."}
+{"type": "confounded_by", "from": "eulerian-ls-src-0074", "to": "slls-ver-0035", "weight": 0.4, "why": "The runs used 4 or 16 ranks before the fix of grad(U) at processor patches."}
+{"type": "confounded_by", "from": "eulerian-ls-src-0075", "to": "slls-ver-0035", "weight": 0.4, "why": "The runs used 4 or 16 ranks before the fix of grad(U) at processor patches."}
+{"type": "confounded_by", "from": "eulerian-ls-src-0077", "to": "slls-ver-0035", "weight": 0.4, "why": "The runs used 4 or 16 ranks before the fix of grad(U) at processor patches."}
+{"type": "confounded_by", "from": "eulerian-ls-src-0078", "to": "slls-ver-0035", "weight": 0.4, "why": "The runs used 4 or 16 ranks before the fix of grad(U) at processor patches."}
+{"type": "confounded_by", "from": "eulerian-ls-src-0080", "to": "slls-ver-0035", "weight": 0.4, "why": "The runs used 4 or 16 ranks before the fix of grad(U) at processor patches."}
+{"type": "confounded_by", "from": "eulerian-ls-src-0082", "to": "slls-ver-0035", "weight": 0.4, "why": "The runs used 4 or 16 ranks before the fix of grad(U) at processor patches."}
+{"type": "confounded_by", "from": "eulerian-ls-src-0083", "to": "slls-ver-0035", "weight": 0.4, "why": "The runs used 4 or 16 ranks before the fix of grad(U) at processor patches."}
+{"type": "supports", "from": "eulerian-ls-src-0085", "to": "eulerian-ls-src-0048", "weight": 0.7, "why": "growth starts at t/T = 0.508 for T = 8 (N = 128) and 0.5125 for T = 2: just after the reversal in both"}
+{"type": "supports", "from": "eulerian-ls-src-0085", "to": "eulerian-ls-src-0049", "weight": 0.7, "why": "same source and flow with a period four times longer"}
+{"type": "remedy_for", "from": "eulerian-ls-adv-0015", "to": "eulerian-ls-src-0086", "weight": 0.7, "why": "with linearUpwind the source lowers the error 12 times at N = 128; the two set-ups differ in more than the convection scheme"}
+{"type": "supports", "from": "eulerian-ls-adv-0007", "to": "eulerian-ls-adv-0015", "weight": 0.7, "why": "three passes are enough: six change the errors by less than 1 %"}
+{"type": "depends_on", "from": "eulerian-ls-ver-0017", "to": "eulerian-ls-src-0086", "weight": 0.7, "why": "the unequal schemes of the 2D and 3D studies led to the rule"}
+{"type": "supports", "from": "eulerian-ls-src-0087", "to": "eulerian-ls-src-0001", "weight": 0.2, "why": "the scheme names fix which gradients the strain source reads"}

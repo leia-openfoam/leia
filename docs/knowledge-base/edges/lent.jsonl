@@ -1,0 +1,2 @@
+{"type": "supports", "from": "lent-cpl-0001", "to": "common-st-0028", "weight": 0.7, "why": "Same paper: the constant curvature gives no current."}
+{"type": "supports", "from": "lent-curv-0001", "to": "slls-curv-0042", "weight": 0.4, "why": "The inverse with K is the general form of the spherical correction."}

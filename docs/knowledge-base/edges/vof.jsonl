@@ -24,3 +24,4 @@
 {"type": "confounded_by", "from": "vof-cpl-0002", "to": "common-of-0012", "weight": 0.1, "why": "The first runs are void for this reason; the repeat runs have every digit."}
 {"type": "supports", "from": "vof-curv-0002", "to": "common-st-0010", "weight": 0.4, "why": "The same curvature operator diverges on a static circle."}
 {"type": "supports", "from": "vof-curv-0004", "to": "vof-curv-0003", "weight": 0.6, "why": "leia measured the same loss of convergence on a static circle."}
+{"type": "supports", "from": "vof-ver-0009", "to": "vof-ver-0010", "weight": 0.5, "why": "the observed abort"}

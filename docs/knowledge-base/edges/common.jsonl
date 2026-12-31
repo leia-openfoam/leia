@@ -192,3 +192,48 @@
 {"type": "supports", "from": "common-cpl-0030", "to": "common-cpl-0020", "weight": 0.7, "why": "Only the conjugate-gradient solve serves as the strict reference."}
 {"type": "supports", "from": "common-st-0032", "to": "common-st-0009", "weight": 0.8, "why": "The face-flux form of the same force."}
 {"type": "contradicts", "from": "common-st-0033", "to": "slls-st-0053", "weight": 0.4, "why": "The published balance reaches machine level on skew meshes; leia keeps a residual velocity."}
+{"type": "decided_by", "from": "common-of-0023", "to": "common-of-0022", "weight": 1.0, "why": "the development build runs without the abort"}
+{"type": "supports", "from": "common-cpl-0031", "to": "slls-cpl-0012", "weight": 0.4, "why": "derivation why the update needs a bound"}
+{"type": "confounded_by", "from": "common-cpl-0032", "to": "common-ver-0041", "weight": 1.0, "why": "the runs used the closed box"}
+{"type": "supports", "from": "common-ver-0054", "to": "common-ver-0006", "weight": 0.5, "why": "adds the quantities for a moving droplet"}
+{"type": "supports", "from": "common-st-0034", "to": "common-st-0017", "weight": 0.4, "why": "The growth does not need the symmetric position; the search stays on the curvature loop."}
+{"type": "supports", "from": "common-st-0035", "to": "common-st-0015", "weight": 0.7, "why": "Below the threshold a smaller step only delays the divergence."}
+{"type": "supports", "from": "common-st-0035", "to": "slls-cpl-0018", "weight": 0.7, "why": "The curvature before the one method diverges at the Basilisk limit (phase per step pi)."}
+{"type": "supports", "from": "common-cpl-0033", "to": "common-ver-0039", "weight": 0.4, "why": "The velocity with the exact curvature measures the convergence of the pressure solve."}
+{"type": "decided_by", "from": "common-ver-0057", "to": "slls-st-0067", "weight": 0.4, "why": "The supervisor asked for pMesh after the run on the dual mesh diverged."}
+{"type": "supports", "from": "common-st-0036", "to": "common-st-0016", "weight": 0.4, "why": "The growth part is larger in 3D at the same mesh width."}
+{"type": "supports", "from": "common-st-0037", "to": "common-st-0018", "weight": 0.5, "why": "the promised zero dissipation at convergence of the loop is not reached"}
+{"type": "supports", "from": "common-ver-0059", "to": "slls-ind-0003", "weight": 0.4, "why": "the separate check gives second order in volume"}
+{"type": "supports", "from": "common-ver-0060", "to": "common-ver-0037", "weight": 0.7, "why": "old blow-up times are no longer a reference"}
+{"type": "decided_by", "from": "common-ver-0060", "to": "common-ver-0036", "weight": 1.0, "why": "the control run did not reproduce the old value"}
+{"type": "supports", "from": "common-st-0038", "to": "common-st-0011", "weight": 0.5, "why": "interFoam stayed bounded in all six completed runs"}
+{"type": "supports", "from": "common-st-0039", "to": "common-st-0038", "weight": 0.4, "why": "the pressure jump shows a curvature error that does not converge"}
+{"type": "supports", "from": "common-ver-0061", "to": "common-ver-0001", "weight": 0.6, "why": "both rules fix how an order is reported"}
+{"type": "same_mechanism", "from": "common-clu-0023", "to": "common-clu-0017", "weight": 0.3, "why": "both concern the state that a killed study leaves"}
+{"type": "same_mechanism", "from": "common-clu-0022", "to": "common-clu-0021", "weight": 0.3, "why": "the dropped token raised the error that then hung the job"}
+{"type": "supports", "from": "common-st-0040", "to": "common-st-0021", "weight": 1.0, "why": "The coupled run that the derivation did not have."}
+{"type": "supports", "from": "common-st-0040", "to": "common-st-0020", "weight": 0.8, "why": "The same curvature field without the rest alpha_f snGrad(kappa) gives no current."}
+{"type": "contradicts", "from": "common-st-0040", "to": "slls-st-0061", "weight": 0.5, "why": "Without a parasitic current |grad psi| stays near one, so the drift needs the current to start."}
+{"type": "supports", "from": "common-st-0041", "to": "slls-curv-0118", "weight": 0.8, "why": "The convergence comes from the cell curvature, not from the face fraction."}
+{"type": "supports", "from": "common-ver-0062", "to": "common-ver-0016", "weight": 0.8, "why": "It gives the number for a resolved mode."}
+{"type": "supports", "from": "common-clu-0024", "to": "common-clu-0003", "weight": 0.7, "why": "The divergence is recorded only after srun returns."}
+{"type": "decided_by", "from": "common-st-0042", "to": "common-st-0040", "weight": 0.7, "why": "The balanced part alone removes the parasitic current and also the capillary motion."}
+{"type": "decided_by", "from": "common-st-0042", "to": "common-st-0020", "weight": 0.7, "why": "On a uniform mesh the split with the rest equals the standard force with a linear face curvature."}
+{"type": "depends_on", "from": "common-st-0043", "to": "common-st-0020", "weight": 0.7, "why": "The exact identity holds only for the face weight 1/2."}
+{"type": "remedy_for", "from": "common-ver-0063", "to": "common-ver-0064", "weight": 1.0, "why": "One exchange for each layer makes the band equal for every decomposition."}
+{"type": "supports", "from": "common-ver-0063", "to": "common-ver-0002", "weight": 0.4, "why": "A serial test cannot show a band that depends on the decomposition."}
+{"type": "supports", "from": "common-ver-0063", "to": "common-ver-0065", "weight": 0.2, "why": "The check of every criterion for this rule found the missing absolute value."}
+{"type": "supports", "from": "common-ver-0066", "to": "common-ver-0015", "weight": 0.7, "why": "the shape at T has a reference only if the flow returns the interface"}
+{"type": "supports", "from": "common-ver-0067", "to": "eulerian-ls-ver-0017", "weight": 0.7, "why": "the recorded schemes make an unequal comparison visible"}
+{"type": "supports", "from": "common-clu-0026", "to": "common-clu-0025", "weight": 0.5, "why": "the separate solve job repaired 4 ranks; 8 ranks also needed one node"}
+{"type": "supports", "from": "common-clu-0026", "to": "common-clu-0003", "weight": 0.7, "why": "13 failed starts of August 2026 were first recorded as diverged runs"}
+{"type": "same_mechanism", "from": "common-clu-0027", "to": "common-clu-0006", "weight": 0.7, "why": "the case jobs live on without their driver"}
+{"type": "supports", "from": "common-clu-0028", "to": "common-clu-0003", "weight": 0.5, "why": "failed starts, not diverged runs"}
+{"type": "same_mechanism", "from": "common-st-0045", "to": "common-st-0044", "weight": 0.2, "why": "The wrong tensor can explain the higher rate; not measured."}
+{"type": "supports", "from": "common-st-0044", "to": "common-st-0019", "weight": 0.5, "why": "The open question about the value form rests on these runs."}
+{"type": "supports", "from": "common-st-0045", "to": "common-st-0019", "weight": 0.4, "why": "A wrong index order in the explicit tensor is a second candidate for the defect that was suspected as a sign error."}
+{"type": "supports", "from": "common-st-0046", "to": "common-st-0018", "weight": 0.5, "why": "The increment form damps with the cell-velocity trace, as on the full horizon."}
+{"type": "depends_on", "from": "common-st-0047", "to": "common-st-0046", "weight": 0.7, "why": "The gain appears without a term in the converged momentum equation."}
+{"type": "depends_on", "from": "common-st-0048", "to": "common-st-0047", "weight": 0.2, "why": "Both ask what remains of the term after convergence."}
+{"type": "supports", "from": "common-st-0050", "to": "common-st-0049", "weight": 0.4, "why": "Both fix the form of the same term."}
+{"type": "same_mechanism", "from": "common-cpl-0034", "to": "common-of-0005", "weight": 0.2, "why": "Both change the number or the role of outer iterations through residualControl."}
