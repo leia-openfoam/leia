@@ -1,0 +1,188 @@
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+// Cube prototype only. Build from the repository root with
+// g++ -O3 -march=native -fopenmp docs/sl-amr/thin-gap/astra.cpp -o studies/astra
+// OMP_NUM_THREADS=8 studies/astra 32 deformation residual
+// Predictions, limits and falsifiers are in ASTRA-LOG.md.
+using V = std::array<double,3>;
+using Field = std::vector<double>;
+constexpr double pi = 3.141592653589793, R = .15;
+V operator+(V a,V b) {return {a[0]+b[0],a[1]+b[1],a[2]+b[2]};}
+V operator*(double t,V a) {return {t*a[0],t*a[1],t*a[2]};}
+double dot(V a,V b) {return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+double profile(V x,bool shear)
+{
+    V r=x+(shear ? V{-.35,-.75,-.25} : V{-.35,-.35,-.35});
+    return (dot(r,r)-R*R)/(2*R);
+}
+V velocity(V a,bool shear)
+{
+    auto [x,y,z]=a;
+    double sx=sin(pi*x), sy=sin(pi*y), u=sx*sx*sin(2*pi*y), v=-sy*sy*sin(2*pi*x);
+    if (shear)
+    {
+        double f=1-2*sqrt((x-.5)*(x-.5)+(y-.5)*(y-.5));
+        return {u,v,f*f};
+    }
+    double sz=sin(pi*z);
+    return {2*u*sin(2*pi*z),v*sin(2*pi*z),-sz*sz*sin(2*pi*x)*sin(2*pi*y)};
+}
+V trace(V x,double dt,bool shear)
+{
+    V a=velocity(x,shear), b=velocity(x+(.5*dt)*a,shear);
+    V c=velocity(x+(.5*dt)*b,shear), d=velocity(x+dt*c,shear);
+    return x+(dt/6)*(a+2.*(b+c)+d);
+}
+struct Row {V x; double w; int index;};
+using Stencil = std::array<Row,26>;
+enum Arm {plain,residual};
+
+// The nine normal equations split by parity. For basis x_i^2 the
+// 3x3 block has diagonal 26/3 and off-diagonal 14/3.
+double step(const double* p,V d,const Stencil& st,Arm arm)
+{
+    double gx=0,gy=0,gz=0,xx=0,yy=0,zz=0,xy=0,xz=0,yz=0;
+    double energy=0, up=0, s=0;
+    for (auto r:st)
+    {
+        auto [x,y,z]=r.x;
+        double q=p[r.index]-*p, wq=r.w*q;
+        gx+=x*wq; gy+=y*wq; gz+=z*wq;
+        xx+=x*x*wq; yy+=y*y*wq; zz+=z*z*wq;
+        xy+=x*y*wq; xz+=x*z*wq; yz+=y*z*wq;
+        energy+=q*wq;
+        double u=std::max(0.,dot(d,r.x))*r.w;
+        s+=u;
+        up+=q*u;
+    }
+    const double g=3./26, m=3./14, t=(xx+yy+zz)*14/54;
+    double a=(xx-t)/4, b=(yy-t)/4, c=(zz-t)/4;
+    auto [x,y,z]=d;
+    double inc=g*(x*gx+y*gy+z*gz)+a*x*x+b*y*y+c*z*z+m*(x*y*xy+x*z*xz+y*z*yz);
+    if (arm==plain || energy==0 || s==0) return *p+inc;
+    double explained=g*(gx*gx+gy*gy+gz*gz)+a*xx+b*yy+c*zz+m*(xy*xy+xz*xz+yz*yz);
+    double frac=std::max(0.,1-explained/energy);
+    double length=sqrt(dot(d,d));
+    double low=std::min(1.,length)*up/s;
+    return *p+inc+frac*(low-inc);
+}
+int main(int argc,char** argv)
+{
+    if (argc!=4) return 1;
+    int n=atoi(argv[1]), l=n+2;
+    std::string flow=argv[2], method=argv[3];
+    bool shear=flow=="shear";
+    if ((!shear && flow!="deformation") || n<4) return 1;
+    Arm arm;
+    if (method=="plain") arm=plain;
+    else if (method=="residual") arm=residual;
+    else return 1;
+    Stencil st;
+    int k=0;
+    for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++) for (int z=-1;z<=1;z++)
+    {
+        V r{double(i),double(j),double(z)};
+        if (dot(r,r)) st[k++]={r,1./dot(r,r),(i*l+j)*l+z};
+    }
+    Field p(l*l*l), q(p), ref(p);
+    auto poly=[](V v){auto [x,y,z]=v;return .2+x-2*y+3*z+x*x-y*y+2*z*z+2*x*y+x*z-3*y*z;};
+    double* t=p.data()+l*l+l+1;
+    *t=poly(V{});
+    for (auto r:st) t[r.index]=poly(r.x);
+    V test{.1,-.12,.08};
+    double err=fabs(step(t,test,st,arm)-poly(test));
+    if (!(err<1e-12)) return 2;
+    double vmax=0, S=3/pi;
+    auto coord=[=](int i,int j,int z){return V{(i-.5)/n,(j-.5)/n,(z-.5)/n};};
+    #pragma omp parallel for reduction(max:vmax)
+    for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+    {
+        int f=(i*l+j)*l+z;
+        V a=coord(i,j,z), v=velocity(a,shear);
+        vmax=std::max(vmax,fabs(v[0])+fabs(v[1])+fabs(v[2]));
+        p[f]=profile(a,shear);
+        for (int it=0;it<200;it++) a=trace(a,-S/200,shear);
+        ref[f]=profile(a,shear);
+    }
+    int steps=ceil(S*vmax*n/.3);
+    std::vector<V> d(p.size());
+    // Shear is invariant under translation in z. Store the backtraced
+    // positions at z=0 to prescribe the exact exterior ghost data.
+    std::vector<V> inlet(shear ? (steps+1)*l*l : 0);
+    if (shear)
+    {
+        #pragma omp parallel for
+        for (int i=0;i<l;i++) for (int j=0;j<l;j++)
+        {
+            V a=coord(i,j,0);
+            for (int it=0;it<=steps;it++)
+            {
+                inlet[(it*l+i)*l+j]=a;
+                a=trace(a,-S/steps,true);
+            }
+        }
+    }
+    for (int sign:{1,-1})
+    {
+        #pragma omp parallel for
+        for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+        {
+            int f=(i*l+j)*l+z;
+            V x=coord(i,j,z);
+            d[f]=n*(trace(x,-sign*S/steps,shear)+(-1.)*x);
+            if (sign<0) ref[f]=profile(x,shear);
+        }
+        for (int it=0;it<steps;it++)
+        {
+            auto ghost=[&](int f,int a){p[f]=3*(p[f+a]-p[f+2*a])+p[f+3*a];};
+            for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+            {
+                ghost(j*l+z,l*l); ghost(((n+1)*l+j)*l+z,-l*l);
+            }
+            for (int i=0;i<l;i++) for (int z=1;z<=n;z++)
+            {
+                ghost(i*l*l+z,l); ghost((i*l+n+1)*l+z,-l);
+            }
+            for (int i=0;i<l;i++) for (int j=0;j<l;j++)
+            {
+                int f=(i*l+j)*l;
+                ghost(f,1); ghost(f+n+1,-1);
+                if (shear)
+                {
+                    V a=inlet[(((sign>0 ? it : steps-it)*l)+i)*l+j];
+                    if (sign<0) a[2]+=(n+1.)/n;
+                    p[f+(sign>0 ? 0 : n+1)]=profile(a,true);
+                }
+            }
+            #pragma omp parallel for
+            for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+            {
+                int f=(i*l+j)*l+z;
+                q[f]=step(&p[f],d[f],st,arm);
+            }
+            p.swap(q);
+        }
+        int spur=0,lost=0,exact=0,below=0;
+        double depth=0, band=0;
+        for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+        {
+            int f=(i*l+j)*l+z;
+            if (!std::isfinite(p[f])) return 3;
+            spur+=p[f]<0 && ref[f]>=0;
+            lost+=p[f]>=0 && ref[f]<0;
+            exact+=ref[f]<0;
+            below+=p[f]<-1.0001*R/2;
+            depth=std::max(depth,-2*p[f]/R);
+            if (fabs(ref[f])<1./n) band+=fabs(p[f]-ref[f]);
+        }
+        printf("%d %s %s %s steps/half=%d unit=%.2g SPUR=%d LOST=%d exact=%d depth=%.3g below=%d bandSum=%.6g\n",
+            n,argv[2],argv[3],sign>0?"half":"end",steps,err,spur,lost,exact,depth,below,band);
+        fflush(stdout);
+    }
+}
