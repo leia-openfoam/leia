@@ -167,7 +167,6 @@
 {"type": "supports", "from": "common-ver-0047", "to": "common-ver-0037", "weight": 0.8, "why": "The number of ranks alone changes the blow-up time by a factor of two."}
 {"type": "supports", "from": "common-cpl-0027", "to": "common-cpl-0019", "weight": 0.8, "why": "The path of the linear solver does not carry the parasitic current."}
 {"type": "same_mechanism", "from": "common-clu-0018", "to": "common-clu-0015", "weight": 0.7, "why": "Ranks that share a core wait for each other in busy loops."}
-{"type": "same_mechanism", "from": "common-clu-0019", "to": "common-clu-0018", "weight": 0.6, "why": "the ranks shared cores without a message; that rule uses no binding, this run shows its limit"}
 {"type": "same_mechanism", "from": "common-clu-0019", "to": "common-clu-0015", "weight": 0.8, "why": "ranks that share a core stall the others"}
 {"type": "contradicts", "from": "common-cpl-0002", "to": "slls-cpl-0075", "weight": 0.7, "why": "BDF2 is the scheme of the coupled solver on matched runs"}
 {"type": "supports", "from": "common-st-0024", "to": "common-st-0003", "weight": 0.4, "why": "the drift of |grad psi| is uncapped in a transport without reinitialisation"}
@@ -292,3 +291,5 @@
 {"type": "confounded_by", "from": "common-st-0026", "to": "slls-adv-0014", "weight": 0.7, "why": "The measured power comes from runs with the cell-velocity trace, which makes the droplet at rest grow."}
 {"type": "contradicts", "from": "common-st-0052", "to": "common-st-0014", "weight": 0.7, "why": "the neutral coupling holds for Euler with one outer iteration only"}
 {"type": "confounded_by", "from": "common-visc-0013", "to": "common-visc-0005", "weight": 0.9, "why": "The numbers 36 % and 0.64 come from the arm with the frozen face viscosity."}
+{"type": "limits", "from": "common-clu-0019", "to": "common-clu-0018", "weight": 0.8, "why": "with --cpu-bind=none 48 ranks on a shared node sat on 44 cores, 8 to 17 s per step against 1.0 to 1.1 s with --cpu-bind=cores; the change of the profile waits for the supervisor (replaces the edge same_mechanism)"}
+{"type": "confounded_by", "from": "common-cpl-0007", "to": "common-cpl-0016", "weight": 0.3, "why": "the study ran on 4 ranks before commit 28d13f0"}

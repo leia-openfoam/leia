@@ -32,7 +32,7 @@ What each line is for, what is settled, what failed, what is open, and how the l
 - For: the finite-volume transport of psi with a velocity extension, source terms or redistancing for gradient control
 - Holds: The Eulerian transport without an extension follows its exact |grad psi| at order 2 under pure strain; no noise grows. [E_QRAW_L1(T) 3.30e-3, 8.29e-4, 2.07e-4 at N = 128, 256, 512] (eulerian-ls-adv-0002)
 - Holds: projectionBlend is second order against the velocity at the Newton point in the layers that the curvature reads, for q from 0.3 to 1.25. (eulerian-ls-ext-0004)
-- Holds: The compact curvature div(grad psi/|grad psi|) reads psi in layers 0 to 2 for cells and 0 to 3 for faces. (eulerian-ls-curv-0001 95%?)
+- Holds: The compact curvature div(grad psi/|grad psi|) reads psi in layers 0 to 2 for cells and 0 to 3 for faces. (eulerian-ls-curv-0001 95%*)
 - Failed: 75%* The Eulerian transport with projectionBlend or closestPoint does not converge under pure strain: the error of q on markers grows under refinement. (eulerian-ls-ext-0028)
 - Failed: 70%* Geometric redistancing (planeFootWave) under transport does not keep the volume or the shape of the interface. (eulerian-ls-red-0001)
 - Failed: 60%* The strain source does not keep a stationary droplet in the coupled Eulerian solver when the production curvature drives the force. (eulerian-ls-src-0002)
@@ -63,4 +63,4 @@ What each line is for, what is settled, what failed, what is open, and how the l
 - slls-curv-0069 -supports-> eulerian-ls-curv-0005 (0.7): measured: the inverse falls to first order where the level sets are not parallel to the interface
 - slls-ext-0086 -confounded_by-> eulerian-ls-ver-0001 (0.7): the audit lists the confounders of this run
 - eulerian-ls-adv-0012 -same_mechanism-> slls-adv-0071 (0.6): A constant shift does not repair the shape.
-- 204 more in `edges/`
+- 208 more in `edges/`

@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-11-14
+date: 2026-12-13
 ---
 # State: Dual area / volume of fluid (DAVOF), cost and performance
 

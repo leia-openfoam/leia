@@ -1441,3 +1441,9 @@
 {"type": "supersedes", "from": "slls-adv-0260", "to": "slls-adv-0234", "weight": 1.0, "why": "The solver ran the interpolant on 2026-12-29 and 2026-12-31 in the kinematic flows; only the coupled cases are open."}
 {"type": "tested_by", "from": "slls-adv-0055", "to": "slls-adv-0260", "weight": 0.7, "why": "The rejection of 2026-12-29 rested on the volume error; the coupled runs decide whether it stands."}
 {"type": "supports", "from": "slls-ind-0020", "to": "slls-ind-0003", "weight": 0.5, "why": "The second half of the older claim, with its own scope."}
+{"type": "limits", "from": "slls-cpl-0020", "to": "common-cpl-0025", "weight": 0.8, "why": "runs of the one method take the smaller of the capillary limit and 0.5 h/u, so the capillary limit alone does not set the step there"}
+{"type": "limits", "from": "slls-ver-0027", "to": "common-ver-0055", "weight": 0.7, "why": "for the water droplet in air the reference decay rate is 5.24 1/s from the two-fluid problem; Lamb without air gives 5.0"}
+{"type": "supports", "from": "slls-ext-0051", "to": "eulerian-ls-ext-0082", "weight": 0.4, "why": "A velocity constant along the lines of grad(psi) keeps |grad psi| also when psi is not a distance: a construction of the wanted property, derived 2026-12-27."}
+{"type": "confounded_by", "from": "slls-ext-0101", "to": "eulerian-ls-ver-0001", "weight": 0.5, "why": "The audit of 2026-11-12: the trace velocity changed together with the extension; the verdict holds for this configuration only."}
+{"type": "limits", "from": "slls-amr-0060", "to": "slls-amr-0004", "weight": 0.7, "why": "The question holds for the fixed box only: with a band that follows the interface the adapted translation equals the uniform fine mesh."}
+{"type": "supports", "from": "slls-ind-0015", "to": "slls-ver-0034", "weight": 0.5, "why": "A first partial answer: the corrected start fraction alone changed the band gradient error of the 2D oscillating droplet at N = 200."}

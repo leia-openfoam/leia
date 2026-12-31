@@ -179,7 +179,7 @@
 {"type": "contradicts", "from": "eulerian-ls-src-0043", "to": "eulerian-ls-src-0045", "weight": 1, "why": "The divergence came from the reversed sign."}
 {"type": "contradicts", "from": "eulerian-ls-src-0046", "to": "eulerian-ls-src-0045", "weight": 1, "why": "All linearisations complete."}
 {"type": "contradicts", "from": "eulerian-ls-src-0043", "to": "eulerian-ls-src-0047", "weight": 1, "why": "The verdict came from the branch with the reversed sign."}
-{"type": "tested_by", "from": "eulerian-ls-src-0043", "to": "eulerian-ls-src-0044", "weight": 0.7, "why": "The unit test found the defect."}
+{"type": "tested_by", "from": "eulerian-ls-src-0043", "to": "eulerian-ls-src-0044", "weight": 0.7, "why": "The unit test guards against the defect; it was found before the test, in stored runs."}
 {"type": "supports", "from": "eulerian-ls-src-0048", "to": "eulerian-ls-src-0049", "weight": 1, "why": "The unstable zero-gradient state explains the late growth."}
 {"type": "supports", "from": "eulerian-ls-src-0050", "to": "eulerian-ls-src-0005", "weight": 1, "why": "The mean follows the predicted fixed point."}
 {"type": "supports", "from": "eulerian-ls-src-0048", "to": "eulerian-ls-src-0005", "weight": 0.7, "why": "The fixed point becomes negative under strong strain."}
@@ -201,7 +201,7 @@
 {"type": "depends_on", "from": "eulerian-ls-ver-0010", "to": "slls-ver-0035", "weight": 1, "why": "The velocity gradient was wrong at processor boundaries."}
 {"type": "depends_on", "from": "eulerian-ls-ver-0011", "to": "eulerian-ls-ver-0010", "weight": 1, "why": "The repeat decides the provisional numbers."}
 {"type": "supports", "from": "eulerian-ls-ext-0064", "to": "common-of-0008", "weight": 1, "why": "A raw flux on a coupled patch is a case of this rule."}
-{"type": "contradicts", "from": "eulerian-ls-ext-0067", "to": "eulerian-ls-ext-0066", "weight": 1, "why": "Serial repeats show a smaller gradient error."}
+{"type": "contradicts", "from": "eulerian-ls-ext-0067", "to": "eulerian-ls-ext-0066", "weight": 1, "why": "The factor 2185 is read at T of a reversed flow; at T/2 the gradient error with closestPoint is smaller."}
 {"type": "contradicts", "from": "eulerian-ls-ext-0013", "to": "eulerian-ls-ext-0066", "weight": 1, "why": "At T/2 on N = 512 closestPoint halves the gradient error."}
 {"type": "supports", "from": "eulerian-ls-ver-0012", "to": "common-ver-0015", "weight": 1, "why": "The reversal cancels the gradient error at T."}
 {"type": "supports", "from": "eulerian-ls-src-0061", "to": "slls-adv-0134", "weight": 0.2, "why": "The continuum law is the reason for the combined source that this gate tested."}
@@ -346,3 +346,7 @@
 {"type": "supports", "from": "eulerian-ls-src-0089", "to": "eulerian-ls-src-0088", "weight": 0.4, "why": "derived, not measured: a rate proportional to 1/dt costs one order, so this candidate is the weakest of the three"}
 {"type": "confounded_by", "from": "eulerian-ls-src-0003", "to": "eulerian-ls-cpl-0001", "weight": 0.4, "why": "The coupled droplet runs of the strain source used the solver with density and mass flux frozen at t = 0."}
 {"type": "confounded_by", "from": "eulerian-ls-ext-0062", "to": "eulerian-ls-ext-0032", "weight": 0.7, "why": "The measured rate falls from 28 to 6 per unit time with a wider band, so its distance to the linear theory depends on the band."}
+{"type": "limits", "from": "eulerian-ls-ext-0004", "to": "eulerian-ls-ext-0001", "weight": 0.8, "why": "with the blend from 4 to 8 cells projectionBlend is second order too in layers 0 to 3"}
+{"type": "supersedes", "from": "eulerian-ls-ver-0012", "to": "eulerian-ls-src-0067", "weight": 1.0, "why": "the repeated runs with the correct sign replace the void numbers; the statement at T stays"}
+{"type": "supports", "from": "eulerian-ls-src-0034", "to": "eulerian-ls-src-0035", "weight": 0.8, "why": "the harmful positive entries are off the diagonal, where the split changes nothing"}
+{"type": "confounded_by", "from": "eulerian-ls-src-0052", "to": "eulerian-ls-ver-0016", "weight": 0.5, "why": "the deformation ladder is a demonstration only; without a source it loses 11 % of the volume at N = 203"}
