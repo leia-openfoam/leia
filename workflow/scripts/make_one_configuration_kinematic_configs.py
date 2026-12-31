@@ -79,8 +79,13 @@ if __name__ == "__main__":
         if keep:
             c["keep_fields"] = keep
         c["solve_runtime"] = runtime
-        abl = name in ("k1RotationDtGauss", "k1RotationDtStandard")
-        what = ("ABLATION, not the method: " if abl else "The one configuration: ") + ("; ".join(changed) if changed else "no token changes") + "."
+        if name in ("k1RotationDtGauss", "k1RotationDtStandard"):
+            what = ("A VARIANT ON PURPOSE for the time-step table of the rotation, NOT the method: only "
+                    + " and ".join(f"{k} {v}" for k, v in extra.items()) + " differ"
+                    + ("s" if len(extra) == 1 else "") + " from the one configuration. Against the source study: "
+                    + ("; ".join(changed) if changed else "no token changes") + ".")
+        else:
+            what = "The one configuration. Against the source study: " + ("; ".join(changed) if changed else "no token changes") + "."
         body = yaml.safe_dump(c, sort_keys=False, default_flow_style=None, width=1000)
         open(f"config/slAmr/{name}.yaml", "w").write(HEAD.format(src=src, what=what) + body)
         print(f"{name:32s} <- {src:36s} {'; '.join(changed)}")
