@@ -25,3 +25,5 @@ The review does not change these files. Each line names the claim and the place.
    them. Claim `davof-ver-0009` (open) says what was found.
 13. **The note `concepts/capillary-time-step`**: the exponent dt^0.35 ("halving the growth exponent costs about seven times the steps") compares runs from before the filter fix f83a1ab with
    runs after it; the plan (`docs/plan-curvature-stabilization.md` section 16.1) voids the older ones. Claim `common-st-0015`.
+
+Done by the main session on 2026-12-31: items 1 to 6, 8, 10, 11 and 13. For item 13 the voiding source is `docs/plan-shannon-parasitic-currents.md`, section "Post-fix results, and what they retract", and not section 16.1 of the other plan. Left as they are: items 7, 9 and 12.
