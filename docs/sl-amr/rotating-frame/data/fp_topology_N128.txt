@@ -1,0 +1,10 @@
+fpShearC0N128 N 128 none gradientLineStiffExact | TOPOLOGY computed N 128 t 3: liquid components 1, gas components 1, largest liquid component 29684 of 29684 cells, Euler characteristic 1
+fpShearC0N128 N 128 none gradientLineStiffExact | TOPOLOGY exact N 128 t 3: liquid components 1, gas components 1, largest liquid component 29708 of 29708 cells, Euler characteristic 1
+fpShearFootN128 N 128 movingClosestPointTrace footPointNewton | TOPOLOGY computed N 128 t 3: liquid components 289, gas components 1, largest liquid component 29861 of 31585 cells, Euler characteristic 179
+fpShearFootN128 N 128 movingClosestPointTrace footPointNewton | TOPOLOGY exact N 128 t 3: liquid components 1, gas components 1, largest liquid component 29708 of 29708 cells, Euler characteristic 1
+fpDeformationControlN128R16 N 128 none gradientLineStiffExact | TOPOLOGY computed N 128 t 3: liquid components 1, gas components 1, largest liquid component 29108 of 29108 cells, Euler characteristic 1
+fpDeformationControlN128R16 N 128 none gradientLineStiffExact | TOPOLOGY exact N 128 t 3: liquid components 1, gas components 1, largest liquid component 29638 of 29638 cells, Euler characteristic 1
+fpDeformationControlN128R16 N 128 movingClosestPointTrace gradientLineStiffExact | TOPOLOGY computed N 128 t 3: liquid components 301, gas components 75, largest liquid component 29959 of 32461 cells, Euler characteristic -154
+fpDeformationControlN128R16 N 128 movingClosestPointTrace gradientLineStiffExact | TOPOLOGY exact N 128 t 3: liquid components 1, gas components 1, largest liquid component 29638 of 29638 cells, Euler characteristic 1
+fpDeformationFootN128 N 128 movingClosestPointTrace footPointNewton | TOPOLOGY computed N 128 t 3: liquid components 23, gas components 7, largest liquid component 30511 of 30554 cells, Euler characteristic 2
+fpDeformationFootN128 N 128 movingClosestPointTrace footPointNewton | TOPOLOGY exact N 128 t 3: liquid components 1, gas components 1, largest liquid component 29638 of 29638 cells, Euler characteristic 1
