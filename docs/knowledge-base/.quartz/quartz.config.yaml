@@ -14,6 +14,10 @@ configuration:
     - templates
     - .obsidian
     - .quartz
+    - claims/**/*.jsonl
+    - claims/methods.json
+    - edges
+    - numbers
   defaultDateType: created
   theme:
     fontOrigin: googleFonts

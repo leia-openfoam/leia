@@ -223,3 +223,9 @@ docs/knowledge-base/.quartz/digests/*
 # the DAVOF discussion document (docs/davof/davof-discussion) is never tracked: Tomislav, 2026-10-26
 docs/davof/davof-discussion/
 docs/analysis-amplification-sl/review-log.md.stamp
+
+# The claim graph of the knowledge base: the search cache and the write lock are generated; the
+# numbers tables are curated (the blanket *.csv above hides them).
+docs/knowledge-base/.quartz/kb.sqlite*
+docs/knowledge-base/claims/.lock
+!docs/knowledge-base/numbers/*.csv

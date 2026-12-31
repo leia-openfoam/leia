@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Unit tests of the claim graph on a toy vault: python3 docs/knowledge-base/.quartz/tests/test_kb.py"""
+import contextlib
+import io
+import json
+import os
+import sys
+import tempfile
+import time
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import kb  # noqa: E402
+
+
+def neg(key, text, **kw):
+    d = {"key": key, "method": "toy", "part": "advection", "type": "negative", "text": text, "confidence": 85,
+         "scope": {"mesh": "N 32"}, "confounders": ["one implementation"], "overturn": "a one-sided stencil",
+         "evidence": ["STATUS 1.2 items 1-2"], "date": "2026-01-02"}
+    d.update(kw)
+    return d
+
+
+class Toy(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = kb.VAULT
+        repo = self.tmp.name
+        kb.VAULT = os.path.join(repo, "docs", "knowledge-base")
+        for d in ("claims", ".quartz", "numbers"):
+            os.makedirs(kb.vpath(d))
+        os.makedirs(os.path.join(repo, ".git"))
+        self.write("claims/methods.json", json.dumps({
+            "abbr": {"advection": "adv"},
+            "methods": {"toy": {"title": "Toy", "parts": {"advection": "transport", "cost": "cost"}},
+                        "other": {"title": "Other", "parts": {"advection": "transport"}}},
+            "groups": {"all": {"title": "All", "methods": ["toy", "other"]}}}))
+        self.write("negative-log.md", "# log\n\n- 2026-01-02 · a route\n- 2026-01-03 · another route\n")
+        self.write("../../STATUS.md", "## 1. Head\n### 1.2 Section\n\n1. one\n2. two\n")
+
+    def tearDown(self):
+        kb.VAULT = self.old
+        self.tmp.cleanup()
+
+    def write(self, rel, text):
+        with open(kb.vpath(rel), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def run_cmd(self, f, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = f(list(args))
+        return rc, out.getvalue()
+
+    def add(self, *rows, name="d.jsonl"):
+        p = os.path.join(self.tmp.name, name)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("".join(json.dumps(r) + "\n" for r in rows))
+        return self.run_cmd(kb.cmd_add, p)
+
+    def good(self):
+        return self.add(
+            neg("a", "A harmonic far field loses the exact translation.", log_refs=["negative-log:3"], key_claim=True),
+            neg("b", "A clip of psi raises the volume error.", confidence=60),
+            {"key": "c", "method": "other", "part": "advection", "type": "result", "text": "The transport is exact in the translation.",
+             "evidence": ["STATUS 1.2"], "date": "2026-01-02"},
+            {"from": "a", "to": "c", "type": "contradicts", "weight": 0.5, "why": "the band edge"},
+            {"from": "b", "to": "a", "type": "same_mechanism", "weight": 0.4, "why": "extrapolation"})
+
+    def test_add_query_build(self):
+        rc, out = self.good()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("a -> toy-adv-0001", out)
+        self.assertIn("a route · claim toy-adv-0001", open(kb.vpath("negative-log.md")).read())
+        self.run_cmd(kb.cmd_build)
+        self.assertEqual(kb.check_graph(), [])
+        out = self.run_cmd(kb.cmd_route, "harmonic", "far", "field")[1]
+        self.assertIn("85%?", out)
+        self.assertIn("overturn: a one-sided stencil", out)
+        self.assertNotIn("clip", out)
+        self.assertNotIn("toy-adv", self.run_cmd(kb.cmd_route, "harmonic", "--method", "other")[1])
+        out = self.run_cmd(kb.cmd_why, "other-adv-0001")[1]
+        self.assertIn("<-contradicts- 0.5 toy-adv-0001", out)
+        self.assertIn("same_mechanism", out)
+        self.assertNotIn("same_mechanism", self.run_cmd(kb.cmd_why, "other-adv-0001", "--depth", "1")[1])
+        self.assertIn("harmonic", self.run_cmd(kb.cmd_state, "toy")[1])
+        self.assertIn("exact in the translation", self.run_cmd(kb.cmd_state, "all")[1] +
+                      self.run_cmd(kb.cmd_state, "other/advection")[1])
+
+    def test_generated_page_must_match(self):
+        self.good()
+        self.assertTrue(any("run kb.py build" in e for e in kb.check_graph()))
+
+    def test_nothing_is_written_on_an_error(self):
+        for bad in (dict(confidence=None), dict(confidence=30), dict(text="word " * 26), dict(overturn=""),
+                    dict(evidence=["STATUS 9.9"]), dict(evidence=["STATUS 1.2 item 7"]), dict(evidence=["no/such.file"]),
+                    dict(log_refs=["negative-log:1"]), dict(part="nope"), dict(reviewed=True), dict(colour="red")):
+            rc, out = self.add(neg("a", "A route.", **bad) if "text" not in bad else neg("a", **bad))
+            self.assertEqual(rc, 1, (bad, out))
+            self.assertEqual(kb.load_graph()[0], [])
+
+    def test_dangling_edge_and_duplicate(self):
+        rc, out = self.add(neg("a", "A route."), {"from": "a", "to": "toy-adv-0099", "type": "supports", "weight": 1, "why": "x"})
+        self.assertEqual(rc, 1)
+        self.assertIn("dangling", out)
+        self.good()
+        p = kb.vpath("claims/toy/advection.jsonl")
+        line = open(p).readline()
+        with open(p, "a") as f:
+            f.write(line)
+        self.assertTrue(any("used two times" in e for e in kb.check_graph(False)))
+
+    def test_update_supersedes(self):
+        self.good()
+        rc, out = self.add(neg("n", "A new form of the far field also fails."),
+                           {"update": "toy-adv-0001", "set": {"status": "superseded", "superseded_by": "n"}},
+                           {"link": "toy-adv-0002", "log_refs": ["negative-log:4"]}, name="e.jsonl")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("SUPERSEDED by toy-adv-0003", self.run_cmd(kb.cmd_why, "toy-adv-0001")[1])
+        self.assertIn("0 log line(s)", self.run_cmd(kb.cmd_unconverted, "negative")[1])
+
+    def test_review(self):
+        self.good()
+        self.assertIn("2 rating(s)", self.run_cmd(kb.cmd_review)[1])
+        self.run_cmd(kb.cmd_rate, "toy-adv-0001", "70")
+        out = self.run_cmd(kb.cmd_review)[1]
+        self.assertIn("1 rating(s)", out)
+        self.assertEqual({c["id"]: c for c in kb.load_graph()[0]}["toy-adv-0001"]["confidence"], 70)
+
+    def test_num(self):
+        self.write("numbers/toy.csv", ",".join(kb.NUM_COLS) + "\nshape error at T,1.5e-3,V0,shear,N 64,plain,2026-01-02,STATUS 1.2\n"
+                   "shape error at T,1.5e-4,V0,shear,N 128,plain,2026-01-02,STATUS 1.2\n")
+        out = self.run_cmd(kb.cmd_num, "shape", "shear", "64")[1]
+        self.assertIn("N 64: 1.5e-3", out)
+        self.assertNotIn("N 128", out)
+        self.assertEqual(kb.check_graph(False), [])
+        self.write("numbers/toy.csv", ",".join(kb.NUM_COLS) + "\nx,abc,V0,shear,N 64,plain,2026-01-02,STATUS 1.2\n")
+        self.assertEqual(len(kb.check_graph(False)), 1)
+
+    def test_budget_and_limits(self):
+        rows = [neg(f"k{i}", f"Route number {i} of the far field fails in the shear flow.") for i in range(900)]
+        self.assertEqual(self.add(*rows)[0], 0)
+        t = time.time()
+        out = self.run_cmd(kb.cmd_brief, "far", "field", "--method", "toy", "--budget", "1000")[1]
+        self.assertLess(time.time() - t, 5)
+        self.assertLess(len(out), 4000)
+        self.assertLessEqual(len(self.run_cmd(kb.cmd_route, "far", "field", "-n", "99")[1].splitlines()), 48)
+        self.run_cmd(kb.cmd_build)
+        self.assertEqual(kb.check_graph(), [])
+        self.assertLessEqual(len(self.run_cmd(kb.cmd_state, "toy/advection")[1].splitlines()), 60)
+
+
+if __name__ == "__main__":
+    unittest.main(warnings="ignore")

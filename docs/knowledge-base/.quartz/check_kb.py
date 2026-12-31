@@ -19,7 +19,9 @@ Checks, each written from a way the vault can silently break:
  6. "## Log" is the last "##" section of every note that is not an index;
  7. the repository guides CLAUDE.md and AGENTS.md (two levels above the vault) are byte-identical:
     Claude Code loads one and the other agent tools load the other, and DAVOF commits of
-    2026-10-02 to 2026-10-12 edited AGENTS.md only (78 lines that CLAUDE.md lacked).
+    2026-10-02 to 2026-10-12 edited AGENTS.md only (78 lines that CLAUDE.md lacked);
+ 8. the claim graph (claims/, edges/, numbers/, state/) is valid: kb.py check_graph() lists the
+    rules (fields, ids, edges, confidence, evidence that resolves, generated pages up to date).
 Exit code 1 on any failure; every message is "<file>: <message>".
 Standard library only (the same parser feeds build_graph.py).
 """
@@ -37,6 +39,7 @@ REQUIRED = ("title", "description", "kind", "status", "part", "tags", "date")
 # agent can list everything that was tried and failed before it proposes a route again.
 OUTCOMES = {"negative"}
 SKIP_DIRS = {".obsidian", ".quartz", "templates", "graph3d"}
+GRAPH_DIRS = {"claims", "edges", "numbers"}   # data of the claim graph, checked by kb.py
 LINK_RE = re.compile(r"(!?)\[\[([^\]\|#]+)(#[^\]\|]*)?(\|[^\]]*)?\]\]")
 FENCE_RE = re.compile(r"```.*?```", re.S)
 CODE_RE = re.compile(r"`[^`\n]*`")
@@ -159,6 +162,8 @@ def check(vault):
         for comp in parts:
             if re.fullmatch(r"[0-9]", comp) or re.match(r"^[0-9]\.[0-9]", comp):
                 errors.append(f"{rel}: the path component '{comp}' is ignored by the repository .gitignore")
+        if parts[0] in GRAPH_DIRS:
+            continue
         if not p.endswith(".md") and parts[0] != "assets":
             errors.append(f"{rel}: a non-Markdown file outside assets/ (the site would publish it)")
 
@@ -262,6 +267,9 @@ def main():
         if a != b:
             errors.append("CLAUDE.md, AGENTS.md: not byte-identical; apply every edit to both "
                           "(diff CLAUDE.md AGENTS.md must print nothing)")
+    import kb                 # 8. the claim graph; kb.py is self-contained
+    kb.VAULT = os.path.abspath(vault)
+    errors += kb.check_graph()
     for e in errors:
         print(e)
     n = sum(1 for r, x in notes.items() if x["fm"] and x["fm"].get("kind") != "index")

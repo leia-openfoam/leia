@@ -1,0 +1,65 @@
+{
+  "abbr": {"advection": "adv", "phase-indicator": "ind", "walls": "wall", "extension": "ext", "curvature": "curv",
+           "surface-tension": "st", "coupling": "cpl", "verification": "ver", "cost": "cost", "process": "proc",
+           "amr": "amr", "source-terms": "src", "redistancing": "red", "cluster": "clu", "openfoam": "of",
+           "reconstruction": "rec", "viscosity": "visc"},
+  "methods": {
+    "slls": {
+      "title": "Semi-Lagrangian level set (SLLS)",
+      "role": "the production method: quadratic semi-Lagrangian transport without redistancing, on cubic cells with dynamic AMR",
+      "about": [
+        "SLLS transports psi along characteristics: the value at the departure point comes from a quadratic fit of the cell data. No redistancing, no filter, no clip.",
+        "The coupled solver takes the curvature and the force from the same psi. The velocity extension belongs to the coupled method only.",
+        "One configuration runs every case: `METHOD.md` section 0 and `config/candidates/OM1.yaml`."
+      ],
+      "parts": {"advection": "transport and reconstruction", "phase-indicator": "phase indicator", "walls": "walls and boundary data",
+                "amr": "dynamic and static refinement", "extension": "velocity extension, foot point, narrow bands",
+                "curvature": "curvature", "surface-tension": "surface tension force and parasitic currents",
+                "coupling": "coupling to the flow: mass flux, pressure, momentum, time step",
+                "verification": "verification cases and gates", "cost": "cost and performance", "process": "decisions on the pre-print and the campaigns"}
+    },
+    "eulerian-ls": {
+      "title": "Eulerian level set",
+      "role": "the finite-volume transport of psi with a velocity extension, source terms or redistancing for gradient control",
+      "about": ["The Eulerian line transports psi with finite-volume fluxes. It controls |grad psi| with source terms, a velocity extension or redistancing."],
+      "parts": {"advection": "transport", "source-terms": "source terms and gradient control", "extension": "velocity extension (PDE level set)",
+                "redistancing": "redistancing", "phase-indicator": "phase indicator", "curvature": "curvature", "surface-tension": "surface tension force",
+                "coupling": "coupling to the flow", "verification": "verification cases and gates", "cost": "cost and performance", "process": "decisions on the campaigns"}
+    },
+    "lent": {
+      "title": "Level set / front tracking (LENT)",
+      "role": "a triangulated front carries the interface, a level set in a band gives the phase indicator and the curvature",
+      "about": ["Write the first claim with `kb.py add` (see `claims/README.md`)."],
+      "parts": {"advection": "front transport", "reconstruction": "front reconstruction", "phase-indicator": "phase indicator", "curvature": "curvature",
+                "surface-tension": "surface tension force", "coupling": "coupling to the flow", "verification": "verification cases and gates", "cost": "cost and performance", "process": "decisions"}
+    },
+    "vof": {
+      "title": "Geometric Volume of Fluid (plicRDF, isoAdvector, interFlow)",
+      "role": "the geometric VOF reference and its reconstruction schemes",
+      "about": ["Write the first claim with `kb.py add` (see `claims/README.md`)."],
+      "parts": {"advection": "flux and bounding", "reconstruction": "interface reconstruction", "curvature": "curvature", "surface-tension": "surface tension force",
+                "coupling": "coupling to the flow", "verification": "verification cases and gates", "cost": "cost and performance", "process": "decisions"}
+    },
+    "davof": {
+      "title": "Dual area / volume of fluid (DAVOF)",
+      "role": "the transport of the volume fraction together with the face area fractions",
+      "about": ["Write the first claim with `kb.py add` (see `claims/README.md`)."],
+      "parts": {"advection": "dual transport", "reconstruction": "normal and position", "curvature": "curvature", "coupling": "coupling to the flow",
+                "verification": "verification cases and gates", "cost": "cost and performance", "process": "decisions"}
+    },
+    "common": {
+      "title": "Common to every method",
+      "role": "cases, numerics of OpenFOAM, cluster and process rules",
+      "about": ["Rules and facts that bind every method line."],
+      "parts": {"verification": "verification cases and metrics", "coupling": "mass flux, pressure, momentum", "surface-tension": "surface tension force", "curvature": "curvature",
+                "viscosity": "viscosity", "openfoam": "numerics and traps of OpenFOAM", "cluster": "cluster and workflow", "process": "rules of working"}
+    }
+  },
+  "groups": {
+    "level-set": {
+      "title": "The level set methods",
+      "methods": ["slls", "eulerian-ls", "lent", "common"],
+      "about": ["What each line is for, what is settled, what failed, what is open, and how the lines connect."]
+    }
+  }
+}

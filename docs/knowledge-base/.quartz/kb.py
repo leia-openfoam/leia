@@ -1,51 +1,1143 @@
 #!/usr/bin/env python3
-"""Query the leia knowledge base: the permanent memory of every agent and every session.
+"""Query and extend the knowledge base of a numerical-methods project: notes, logs, claim graph.
 
-Per-machine memories (a Claude session's own memory, a terminal history) are not shared; this
-vault is, through git. Query it before you propose a route, and write to it when you decide,
-retract or fail (docs/knowledge-base/conventions.md).
+The knowledge base is the memory that every session shares through git. Query it before you
+propose a route. Write to it when you measure, decide, retract or fail. This file is
+self-contained (standard library only). It works in any repository with the same folder layout:
+copy it to <vault>/.quartz/kb.py, or name the vault with --vault <dir> or $KB_VAULT.
 
-Usage, from the repository root (standard library only):
-  kb.py search <words...> [--kind K] [--status S] [--negative] [-n N]
-        notes ranked by the words in title, aliases and description (weight 3) and in the body
-        (weight 1); prints path, kind, status, outcome, date, title and description
-  kb.py show <note>              the frontmatter, the verdict and the log of one note
-                                 (<note> is a vault path such as decisions/psi-filter-none,
-                                 a slug such as psi-filter-none, or an alias)
-  kb.py negative [words...]      the negative-findings log: every route tried and failed
-  kb.py decisions [words...]     the decision log
-  kb.py retractions [words...]   the retraction log
-  kb.py open [words...]          the notes with status open or candidate: the open questions
-  kb.py since <YYYY-MM-DD>       every dated log entry since the date: the three logs and the
-                                 '### YYYY-MM-DD' entries of every note's '## Log'
-Words match case-insensitively; every word must occur (AND).
+CLAIM GRAPH (start here; each answer has a hard limit of lines)
+  kb.py state [<method>[/<part>]]     the present state: what holds, what failed, what is open
+  kb.py route <words> [-n 8]          failed routes: scope, number, confidence, overturning test
+  kb.py find <words> [--type T] [--part P] [--status S] [-n 12]    claims of every type
+  kb.py why <id> [--depth 2]          one claim in full, and the claims that carry it
+  kb.py num <words>                   rows of the numbers tables, with their source
+  kb.py brief <topic> [--budget 3000] a brief for a sub-agent (budget in tokens)
+  kb.py review [-n 30] [--counts]     ratings that the supervisor has not reviewed
+  kb.py stale                         claims older than the last change of a file that they name
+  kb.py methods                       the methods, their parts, and the counts of claims
+  Every one of these takes --method <method>. "85%?" means: not reviewed by the supervisor.
+WRITE
+  kb.py add <draft.jsonl> [--dry]     validate and append claims, edges, links and updates
+  kb.py rate <id> <confidence|keep> [--by supervisor]      record a review of a rating
+  kb.py unconverted [negative|decision|retraction]         log lines without a claim id
+  kb.py build                         write the state pages (state/*.md) from the claims
+  kb.py check                         validate the graph (check_kb.py calls it too)
+NOTES AND LOGS
+  kb.py search <words...> [--kind K] [--status S] [--negative] [-n N]    notes, ranked
+  kb.py show <note>                   frontmatter, verdict and log of one note
+  kb.py negative|decisions|retractions [words...]          the lines of a log
+  kb.py open [words...]               notes with status open or candidate
+  kb.py since <YYYY-MM-DD>            every dated log entry since the date
+Schema and rules: claims/README.md of the vault.
 """
+import csv
+import fcntl
+import glob
+import json
 import os
 import re
+import sqlite3
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VAULT = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
-import check_kb  # noqa: E402  (the same parser as the checker and the graph)
+VAULT = os.environ.get("KB_VAULT") or os.path.dirname(HERE)
+
+TYPES = ("result", "negative", "decision", "mechanism", "open", "setting", "rule")
+STATUS = ("holds", "retracted", "superseded")
+EDGE_TYPES = ("supports", "contradicts", "depends_on", "confounded_by", "supersedes", "tested_by",
+              "same_mechanism", "decided_by")
+RATED = ("agent", "main-session", "supervisor")
+LOGS = ("negative-log", "decision-log", "retraction-log")
+REQUIRED = ("id", "method", "part", "type", "text", "status", "evidence", "date", "rated_by", "reviewed")
+OPTIONAL = ("confidence", "scope", "number", "confounders", "overturn", "note", "verified", "key_claim",
+            "superseded_by", "token", "value", "code")
+ORDER = ("id", "method", "part", "type", "text", "status", "superseded_by", "confidence", "key_claim",
+         "token", "value", "scope", "number", "confounders", "overturn", "evidence", "note", "code",
+         "date", "verified", "rated_by", "reviewed")
+MAX_WORDS = 25
+HOLD = 80            # a rated claim is shown under "holds" and "closed" from this confidence on
+LINE = 420           # the longest printed line of a query
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}$")
+NUM_COLS = ["quantity", "value", "unit", "case", "mesh", "config", "date", "source"]
+ID_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d{4}")
+
+
+# ---------------------------------------------------------------- the claim graph: files
+def vpath(*p):
+    return os.path.join(VAULT, *p)
+
+
+def repo_root():
+    d = os.path.abspath(VAULT)
+    while d != os.path.dirname(d):
+        if os.path.exists(os.path.join(d, ".git")):
+            return d
+        d = os.path.dirname(d)
+    return os.path.dirname(os.path.dirname(os.path.abspath(VAULT)))
+
+
+def registry():
+    p = vpath("claims", "methods.json")
+    if not os.path.isfile(p):
+        return {"methods": {}, "groups": {}}
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def read_jsonl(path, errors=None):
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for i, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            try:
+                out.append(json.loads(line))
+            except ValueError as e:
+                if errors is None:
+                    raise SystemExit(f"{path}:{i}: not valid JSON ({e})")
+                errors.append(f"{path}:{i}: not valid JSON ({e})")
+    return out
+
+
+def load_graph(errors=None):
+    claims, edges = [], []
+    for p in sorted(glob.glob(vpath("claims", "*", "*.jsonl"))):
+        for c in read_jsonl(p, errors):
+            c["_file"] = os.path.relpath(p, VAULT)
+            claims.append(c)
+    for p in sorted(glob.glob(vpath("edges", "*.jsonl"))):
+        for e in read_jsonl(p, errors):
+            e["_file"] = os.path.relpath(p, VAULT)
+            edges.append(e)
+    return claims, edges
+
+
+def load_numbers():
+    rows = []
+    for p in sorted(glob.glob(vpath("numbers", "*.csv"))):
+        with open(p, encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                r["_file"] = os.path.relpath(p, VAULT)
+                r["_method"] = os.path.basename(p)[:-4]
+                rows.append(r)
+    return rows
+
+
+def words_of(s):
+    s = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", str(s)) + " " + str(s)
+    return re.findall(r"[a-z0-9]+", s.lower())
+
+
+def flat(v):
+    if isinstance(v, dict):
+        return "; ".join(f"{k}: {flat(x)}" for k, x in v.items())
+    if isinstance(v, (list, tuple)):
+        return "; ".join(flat(x) for x in v)
+    return "" if v is None else str(v)
+
+
+# ---------------------------------------------------------------- the cache
+def signature():
+    files = sorted(glob.glob(vpath("claims", "*", "*.jsonl")) + glob.glob(vpath("edges", "*.jsonl")))
+    files += [os.path.abspath(__file__)]
+    return json.dumps([[os.path.relpath(p, VAULT), os.stat(p).st_mtime_ns, os.stat(p).st_size] for p in files])
+
+
+def cache():
+    """The sqlite cache with full-text search; rebuilt when a source file changed."""
+    path = os.path.join(vpath(".quartz") if os.path.isdir(vpath(".quartz")) else VAULT, "kb.sqlite")
+    sig = signature()
+    try:
+        db = sqlite3.connect(path)
+        row = db.execute("select v from meta where k='sig'").fetchone()
+        if row and row[0] == sig:
+            return db
+        db.close()
+    except sqlite3.Error:
+        pass
+    claims, edges = load_graph()
+    tmp = f"{path}.{os.getpid()}"
+    try:
+        db = sqlite3.connect(tmp)
+        fill(db, claims, edges, sig)
+        db.close()
+        os.replace(tmp, path)
+        return sqlite3.connect(path)
+    except (sqlite3.Error, OSError):          # a read-only checkout: build in memory
+        db = sqlite3.connect(":memory:")
+        fill(db, claims, edges, sig)
+        return db
+
+
+def fill(db, claims, edges, sig):
+    db.executescript("create table meta(k,v); create table claim(id primary key, method, part, type, status, js);"
+                     "create table edge(src, dst, type, weight, js);"
+                     "create index e1 on edge(src); create index e2 on edge(dst);"
+                     "create virtual table ft using fts5(id unindexed, text, body, extra, tokenize='porter unicode61');")
+    for c in claims:
+        js = {k: v for k, v in c.items() if k != "_file"}
+        db.execute("insert or replace into claim values(?,?,?,?,?,?)",
+                   (c.get("id"), c.get("method"), c.get("part"), c.get("type"), c.get("status"), json.dumps(js)))
+        body = " ".join(flat(c.get(k)) for k in ("scope", "number", "confounders", "overturn", "token", "value"))
+        extra = " ".join([c.get("id", ""), c.get("part", ""), flat(c.get("evidence")), str(c.get("note") or "")])
+        db.execute("insert into ft values(?,?,?,?)", (c.get("id"), " ".join(words_of(c.get("text", ""))),
+                                                      " ".join(words_of(body)), " ".join(words_of(extra))))
+    for e in edges:
+        js = {k: v for k, v in e.items() if k != "_file"}
+        db.execute("insert into edge values(?,?,?,?,?)",
+                   (e.get("from"), e.get("to"), e.get("type"), e.get("weight", 0), json.dumps(js)))
+    db.execute("insert into meta values('sig',?)", (sig,))
+    db.commit()
+
+
+STOP = set("a an the of in on at to for and or is are was were with by as it its which what how does do "
+           "did not no be from that this we our".split())
+
+
+def search_claims(db, words, method=None, types=None, part=None, status=None):
+    """Claims ranked by the number of query words that they contain, then by bm25."""
+    toks = []
+    for w in words:
+        for t in re.findall(r"[a-z0-9]+", re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", w).lower()):
+            if t not in STOP and t not in toks:
+                toks.append(t)
+    score = {}
+    for t in toks:
+        q = f'"{t}"*' if len(t) > 2 else f'"{t}"'
+        for cid, r in db.execute("select id, bm25(ft, 0, 4.0, 1.0, 0.5) from ft where ft match ?", (q,)):
+            n, s = score.get(cid, (0, 0.0))
+            score[cid] = (n + 1, s + r)
+    out = []
+    rows = db.execute("select id, js from claim").fetchall()
+    for cid, js in rows:
+        if toks and cid not in score:
+            continue
+        c = json.loads(js)
+        if method and c["method"] not in method or types and c["type"] not in types \
+                or part and c["part"] != part or status and c["status"] != status:
+            continue
+        n, s = score.get(cid, (0, 0.0))
+        out.append((-n, s - 1.5 * bool(c.get("key_claim")), cid, c))
+    out.sort(key=lambda r: r[:3])
+    best = -out[0][0] if out else 0
+    floor = max(1, (best + 1) // 2) if toks else 0
+    return [r[3] for r in out if -r[0] >= floor]
+
+
+# ---------------------------------------------------------------- printing
+def conf(c):
+    if c.get("confidence") is None:
+        return ""
+    return f"{c['confidence']}%" + ("" if c.get("reviewed") else "?")
+
+
+def cut(s, n=LINE):
+    s = " ".join(str(s).split())
+    return s if len(s) <= n else s[:n - 3].rstrip() + "..."
+
+
+def head(c, number=True):
+    st = "" if c["status"] == "holds" else " " + c["status"].upper()
+    if c.get("superseded_by"):
+        st += f" by {c['superseded_by']}"
+    n = f" [{c['number']}]" if number and c.get("number") else ""
+    k = " ".join(x for x in (c["type"], conf(c)) if x)
+    return cut(f"{c['id']} ({k}{st}) {c['text']}{n}")
+
+
+def tail(shown, total, hint=""):
+    if total > shown:
+        print(f"-- {shown} of {total} shown{hint}")
+    else:
+        print(f"-- {total} claim(s)")
+
+
+def details(c):
+    out = []
+    if c.get("scope"):
+        out.append("scope: " + flat(c["scope"]))
+    if c.get("confounders"):
+        out.append("not removed: " + flat(c["confounders"]))
+    if c.get("overturn"):
+        out.append("overturn: " + c["overturn"])
+    return out
+
+
+def options(args, spec):
+    opt, words, it = {}, [], iter(args)
+    for a in it:
+        if a in spec:
+            if spec[a] is bool:
+                opt[a] = True
+            else:
+                v = next(it, None)
+                if v is None:
+                    raise SystemExit(f"{a} needs a value")
+                try:
+                    opt[a] = spec[a](v)
+                except ValueError:
+                    raise SystemExit(f"{a}: '{v}' is not valid")
+        elif a.startswith("--"):
+            raise SystemExit(f"unknown option {a}; the options here: {' '.join(spec) or 'none'}")
+        else:
+            words += a.split()
+    return opt, words
+
+
+def methods_arg(m):
+    """A method, or a group of methods, as a set; None without a filter."""
+    if not m:
+        return None
+    reg = registry()
+    if m in reg.get("groups", {}):
+        return set(reg["groups"][m]["methods"])
+    if m not in reg["methods"]:
+        raise SystemExit(f"no method '{m}'; the methods: {', '.join(reg['methods'])}; "
+                         f"the groups: {', '.join(reg.get('groups', {}))}")
+    return {m}
+
+
+# ---------------------------------------------------------------- the queries
+def cmd_state(args):
+    opt, words = options(args, {"--method": str})
+    reg = registry()
+    name = "/".join(words)
+    if opt.get("--method") and name != opt["--method"]:
+        name = opt["--method"] + ("/" + name if name else "")
+    if not name:
+        return cmd_methods([])
+    slug = name.replace("/", "-")
+    p = vpath("state", slug + ".md")
+    if not os.path.isfile(p):
+        hits = [f"{m}/{q}" for m, x in reg["methods"].items() for q in x["parts"] if q == name]
+        hits = [h for h in hits if os.path.isfile(vpath("state", h.replace("/", "-") + ".md"))]
+        if len(hits) == 1:
+            p = vpath("state", hits[0].replace("/", "-") + ".md")
+        else:
+            print(f"no state page '{name}'. " + (f"Choose: {', '.join(hits)}" if hits else "Try: kb.py methods"))
+            return 1
+    text = open(p, encoding="utf-8").read()
+    if text.startswith("---\n"):
+        text = text[text.find("\n---\n", 4) + 5:]
+    print("\n".join(l for l in text.splitlines() if l.strip() and not l.startswith("[[index]]")))
+    return 0
+
+
+def cmd_route(args):
+    opt, words = options(args, {"--method": str, "-n": int, "--part": str})
+    n = min(opt.get("-n", 8), 9)
+    db = cache()
+    m = methods_arg(opt.get("--method"))
+    hits = search_claims(db, words, m, ("negative",), opt.get("--part"))
+    for c in hits[:n]:
+        print(head(c))
+        for d in details(c):
+            print("    " + cut(d, 300))
+        print("    src: " + cut(flat(c["evidence"]), 160))
+    tail(min(n, len(hits)), len(hits), "; more words or -n narrow it")
+    opens = search_claims(db, words, m, ("open",), opt.get("--part"), "holds")
+    if opens:
+        print("open (no verdict):")
+        for c in opens[:3]:
+            print("  " + head(c))
+    return 0
+
+
+def cmd_find(args):
+    opt, words = options(args, {"--method": str, "-n": int, "--type": str, "--part": str, "--status": str})
+    n = min(opt.get("-n", 12), 60)
+    hits = search_claims(cache(), words, methods_arg(opt.get("--method")),
+                         set(opt["--type"].split(",")) if opt.get("--type") else None,
+                         opt.get("--part"), opt.get("--status"))
+    for c in hits[:n]:
+        print(head(c))
+    tail(min(n, len(hits)), len(hits), "; -n shows more")
+    return 0
+
+
+def cmd_why(args):
+    opt, words = options(args, {"--method": str, "--depth": int})
+    if not words:
+        print("usage: kb.py why <id> [--depth 2]")
+        return 2
+    db = cache()
+    row = db.execute("select js from claim where id=?", (words[0],)).fetchone()
+    if not row:
+        print(f"no claim '{words[0]}'")
+        return 1
+    c = json.loads(row[0])
+    print(head(c))
+    for d in details(c) + ["evidence: " + flat(c["evidence"])] + (["note: " + c["note"]] if c.get("note") else []):
+        print("    " + cut(d))
+    print(f"    dated {c['date']}, verified {c.get('verified', c['date'])}, rated by {c['rated_by']}, "
+          + ("reviewed" if c["reviewed"] else "not reviewed"))
+    seen, lines, limit = {c["id"]}, [], 30
+
+    def walk(cid, depth, w0, ind):
+        rows = [(e, dst, "") for dst, e in db.execute("select dst, js from edge where src=?", (cid,))]
+        rows += [(e, src, "<-") for src, e in db.execute("select src, js from edge where dst=?", (cid,))]
+        rows = sorted(((json.loads(e), o, d) for e, o, d in rows), key=lambda r: (-r[0]["weight"], r[1]))
+        for e, other, d in rows:
+            if other in seen:
+                continue
+            seen.add(other)
+            r = db.execute("select js from claim where id=?", (other,)).fetchone()
+            if not r:
+                continue
+            arrow = f"<-{e['type']}-" if d else f"-{e['type']}->"
+            why = f" | why: {e['why']}" if e.get("why") else ""
+            why += f" | resolved by {e['resolved_by']}" if e.get("resolved_by") else ""
+            lines.append(cut("  " * ind + f"{arrow} {e['weight']:g} " + head(json.loads(r[0]), ind == 1) + why))
+            if depth > 1:
+                walk(other, depth - 1, w0 * e["weight"], ind + 1)
+    walk(c["id"], opt.get("--depth", 2), 1.0, 1)
+    for l in lines[:limit]:
+        print(l)
+    print(f"-- {len(lines)} connected claim(s)" + (f", {limit} shown" if len(lines) > limit else ""))
+    return 0
+
+
+def cmd_num(args):
+    opt, words = options(args, {"--method": str, "-n": int})
+    n = min(opt.get("-n", 25), 60)
+    m = methods_arg(opt.get("--method"))
+    toks = [t.lower() for t in words]
+    rows = []
+    for r in load_numbers():
+        if m and r["_method"] not in m:
+            continue
+        hay = " ".join(str(r.get(k) or "") for k in NUM_COLS).lower()
+        cells = set(re.findall(r"[^\s,;=()]+", hay))
+        if all((t in cells) if re.fullmatch(r"[\d.e+-]+", t) else (t in hay) for t in toks):
+            rows.append(r)
+    last = None
+    for r in rows[:n]:
+        group = (r["quantity"], r["unit"], r["case"], r["config"], r["source"], r["date"])
+        if group != last:
+            print(cut(f"{r['quantity']} [{r['unit']}] | {r['case']} | {r['config']} | {r['date']} | src: {r['source']}"))
+            last = group
+        print(f"    {r['mesh']}: {r['value']}")
+    print(f"-- {len(rows)} row(s)" + (f", {n} shown; add words" if len(rows) > n else ""))
+    if not rows:
+        q = sorted({r["quantity"] for r in load_numbers() if not m or r["_method"] in m})
+        print(cut("quantities: " + "; ".join(q), 1500))
+    return 0
+
+
+def cmd_review(args):
+    opt, words = options(args, {"--method": str, "-n": int, "--counts": bool, "--part": str})
+    db, n = cache(), min(opt.get("-n", 30), 100)
+    hits = [c for c in search_claims(db, words, methods_arg(opt.get("--method")), None, opt.get("--part"))
+            if not c["reviewed"] and c.get("confidence") is not None and c["status"] == "holds"]
+    if opt.get("--counts"):
+        count = {}
+        for c in hits:
+            count[(c["method"], c["part"])] = count.get((c["method"], c["part"]), 0) + 1
+        for (a, b), k in sorted(count.items()):
+            print(f"{a}/{b}: {k}")
+        print(f"-- {len(hits)} rating(s) not reviewed")
+        return 0
+    # the ratings that steer work come first: key claims, then the lowest confidence
+    hits.sort(key=lambda c: (not c.get("key_claim"), c["confidence"], c["id"]))
+    for c in hits[:n]:
+        print(cut(head(c, False) + (f" | overturn: {c['overturn']}" if c.get("overturn") else ""), 330))
+    print(f"-- {len(hits)} rating(s) not reviewed" + (f", {n} shown" if len(hits) > n else "")
+          + "; record a review: kb.py rate <id> <confidence|keep> --by supervisor")
+    return 0
+
+
+def cmd_stale(args):
+    opt, _ = options(args, {"--method": str, "-n": int})
+    m, n = methods_arg(opt.get("--method")), min(opt.get("-n", 30), 100)
+    claims, _ = load_graph()
+    r = subprocess.run(["git", "-C", repo_root(), "log", "--format=%x00%cs", "--name-only"],
+                       capture_output=True, text=True)
+    last = {}
+    for block in r.stdout.split("\0")[1:]:
+        ls = block.split("\n")
+        for f in ls[1:]:
+            if f:
+                last.setdefault(f, ls[0])
+    out = []
+    for c in claims:
+        if c["status"] != "holds" or m and c["method"] not in m:
+            continue
+        seen = c.get("verified") or c["date"]
+        for p in list(c.get("code") or []) + [e.split()[0] for e in c["evidence"] if "/" in e.split()[0]]:
+            hits = [f for f in last if f == p or f.startswith(p.rstrip("/") + "/")] if "*" not in p else []
+            newest = max((last[f] for f in hits), default="")
+            if newest > seen:
+                out.append((newest, c, p))
+                break
+    out.sort(key=lambda x: (x[0], x[1]["id"]), reverse=True)
+    for d, c, p in out[:n]:
+        print(cut(f"{c['id']} verified {c.get('verified') or c['date']}, {p} changed {d}: {c['text']}", 300))
+    print(f"-- {len(out)} claim(s) to verify again" + (f", {n} shown" if len(out) > n else ""))
+    return 0
+
+
+def cmd_brief(args):
+    opt, words = options(args, {"--method": str, "--budget": int})
+    if not words:
+        print("usage: kb.py brief <topic words> [--method M] [--budget 3000]")
+        return 2
+    m = methods_arg(opt.get("--method"))
+    budget, used, db = 4 * opt.get("--budget", 3000), 0, cache()
+    scope = (m | {"common"}) if m else None
+
+    def section(title, claims, share, full=False):
+        nonlocal used
+        room, first = min(budget - used, int(share * budget)), True
+        for c in claims:
+            lines = [head(c)] + (["    " + cut(d, 260) for d in details(c)[1:]] if full else [])
+            size = sum(len(l) + 1 for l in lines) + (len(title) + 4 if first else 0)
+            if size > room:
+                break
+            if first:
+                print("## " + title)
+                first = False
+            print("\n".join(lines))
+            room -= size
+            used += size
+    print(f"# Brief: {' '.join(words)}" + (f" (method {opt['--method']})" if m else ""))
+    print("Generated from the claim graph. (type confidence): 85%? = 85 %, not reviewed by the supervisor.")
+    used += 160
+    rules = [c for c in search_claims(db, [], scope, ("rule",), None, "holds") if c.get("key_claim")]
+    section("Rules that bind every task", rules, 0.2)
+    seen = {c["id"] for c in rules}
+
+    def pick(types, k):
+        out = [c for c in search_claims(db, words, m, types, None, "holds") if c["id"] not in seen][:k]
+        seen.update(c["id"] for c in out)
+        return out
+    section("Settings", pick(("setting",), 10), 0.12)
+    section("Decisions", pick(("decision",), 6), 0.13)
+    section("What is known", pick(("result", "mechanism"), 14), 0.25)
+    section("Routes that failed (do not repeat; the overturning test is the way in)", pick(("negative",), 10), 0.35, True)
+    section("Open", pick(("open",), 8), 0.12)
+    print("## Pointers\nMore: kb.py why <id> | route <words> | find <words> | num <words>. "
+          "Write each result as a claim (claims/README.md) in the commit of the result.")
+    return 0
+
+
+def cmd_methods(args):
+    reg = registry()
+    claims, edges = load_graph()
+    for m, x in reg["methods"].items():
+        n = {}
+        for c in claims:
+            if c["method"] == m:
+                n[c["part"]] = n.get(c["part"], 0) + 1
+        parts = ", ".join(f"{p} {n.get(p, 0)}" for p in x["parts"])
+        print(cut(f"{m}: {x['title']} | {parts}" if n else f"{m}: {x['title']} | no claims yet", 400))
+    for g, x in reg.get("groups", {}).items():
+        print(f"{g} (group): {', '.join(x['methods'])}")
+    print(f"-- {len(claims)} claims, {len(edges)} edges. Next: kb.py state <method> or <method>/<part>")
+    return 0
+
+
+# ---------------------------------------------------------------- the generated state pages
+def order(c):
+    return (not c.get("key_claim"), tuple(-int(x) for x in c["date"].split("-")), c["id"])
+
+
+def section_lines(title, claims, k, fmt, hint):
+    """A section with at most k claims (title and pointer included in k + 2 lines)."""
+    if not claims:
+        return []
+    out = ["", f"## {title}", ""] + ["- " + fmt(c) for c in claims[:k]]
+    if len(claims) > k:
+        out.append(f"- {len(claims) - k} more: `{hint}`")
+    return out
+
+
+def st_line(c):
+    return cut(f"{c['text']} " + (f"[{cut(c['number'], 70)}] " if c.get("number") else "")
+               + f"({' '.join(x for x in (c['id'], conf(c)) if x)})", 270)
+
+
+def st_set(c):
+    v = f"`{c['token']}` = `{c.get('value', '')}`" if c.get("token") else c["text"]
+    return cut(f"{v} ({c['id']})", 200)
+
+
+def st_dec(c):
+    return cut(f"{c['date']} {c['text']} ({c['id']})", 230)
+
+
+def st_neg(c):
+    return cut(f"{conf(c)} {c['text']}" + (f" Overturn: {cut(c['overturn'], 90)}" if c.get("overturn") else "")
+               + f" ({c['id']})", 300)
+
+
+def frontmatter(title, desc, date):
+    return ["---", f'title: "{title}"', f'description: "{desc}"', "kind: index", "status: settled", "part: all",
+            "tags: [index, generated]", f"date: {date}", "---", f"# {title}", "", "[[index]] <- back", "",
+            "GENERATED by `kb.py build` from `claims/`. Do not edit. `85%?`: not reviewed by the supervisor."]
+
+
+def groups_of(cs):
+    live = sorted((c for c in cs if c["status"] == "holds"), key=order)
+    neg = sorted((c for c in live if c["type"] == "negative"),
+                 key=lambda c: (not c.get("key_claim"), -c.get("confidence", 0), c["id"]))
+    return {"setting": [c for c in live if c["type"] == "setting"],
+            "holds": [c for c in live if c["type"] in ("result", "mechanism", "rule")
+                      and (c.get("confidence") is None or c["confidence"] >= HOLD)],
+            "weak": [c for c in live if c["type"] in ("result", "mechanism", "rule")
+                     and c.get("confidence") is not None and c["confidence"] < HOLD],
+            "negative": neg, "open": [c for c in live if c["type"] == "open"],
+            "decision": [c for c in live if c["type"] == "decision"],
+            "gone": sorted((c for c in cs if c["status"] == "retracted"), key=order)}
+
+
+def render(claims, edges):
+    """{relative path: text} of every state page."""
+    reg, pages = registry(), {}
+    for m, x in reg["methods"].items():
+        mine = [c for c in claims if c["method"] == m]
+        if not mine:
+            continue
+        date = max(c["date"] for c in mine)
+        for p, ptitle in x["parts"].items():
+            cs = [c for c in mine if c["part"] == p]
+            if not cs:
+                continue
+            g, h = groups_of(cs), f"--method {m} --part {p}"
+            t = frontmatter(f"State: {x['title']}, {ptitle}", f"Generated state of {m}/{p}", date)
+            t += section_lines("Settings", g["setting"], 8, st_set, f"kb.py find --type setting {h}")
+            t += section_lines("What holds", g["holds"], 9, st_line, f"kb.py find --type result,mechanism,rule {h}")
+            t += section_lines("Below 80 %", g["weak"], 4, st_line, f"kb.py find --type mechanism {h}")
+            t += section_lines("What failed", g["negative"], 9, st_neg, f"kb.py route {h}")
+            t += section_lines("Retracted", g["gone"], 3, st_line, f"kb.py find --status retracted {h}")
+            t += section_lines("Open", g["open"], 5, st_line, f"kb.py find --type open {h}")
+            t += section_lines("Last decisions", g["decision"], 4, st_dec, f"kb.py find --type decision {h}")
+            # the limit of 60 lines counts the text lines; blank lines carry nothing
+            pages[f"state/{m}-{p}.md"] = "\n".join(t) + "\n"
+        g = groups_of(mine)
+        t = frontmatter(f"State: {x['title']}", f"Generated entry page of the method {m}", date)
+        t += ["", *x.get("about", [])]
+        key = lambda cs: [c for c in cs if c.get("key_claim")]
+        t += section_lines("The configuration", key(g["setting"]), 16, st_set, f"kb.py find --type setting --method {m}")
+        t += section_lines("What holds", key(g["holds"]), 11, st_line, f"kb.py find --method {m}")
+        t += section_lines("What failed", key(g["negative"]), 11, st_neg, f"kb.py route <words> --method {m}")
+        t += section_lines("Open", key(g["open"]), 7, st_line, f"kb.py find --type open --method {m}")
+        t += section_lines("Last decisions", g["decision"], 5, st_dec, f"kb.py find --type decision --method {m}")
+        t += ["", "## Parts", "", "- " + ", ".join(
+            f"[[state/{m}-{p}|{p}]] ({sum(c['part'] == p for c in mine)})" for p in x["parts"]
+            if any(c["part"] == p for c in mine)) + f": `kb.py state {m}/<part>`"]
+        pages[f"state/{m}.md"] = "\n".join(t) + "\n"
+    by = {c["id"]: c for c in claims}
+    for name, x in reg.get("groups", {}).items():
+        have = [m for m in x["methods"] if any(c["method"] == m for c in claims)]
+        if not have or not x.get("page", True):
+            continue
+        date = max(c["date"] for c in claims if c["method"] in have)
+        t = frontmatter(f"State: {x['title']}", f"Generated page across the methods of the group {name}", date)
+        t += ["", *x.get("about", [])]
+        for m in x["methods"]:
+            r = reg["methods"][m]
+            if m not in have:
+                t += ["", f"## {r['title']} (`{m}`)", "", "- No claims yet. " + " ".join(r.get("about", []))]
+                continue
+            g = groups_of([c for c in claims if c["method"] == m])
+            t += ["", f"## {r['title']} (`kb.py state {m}`)", "", f"- For: {r.get('role', '')}"]
+            t += ["- Holds: " + st_line(c) for c in g["holds"][:3] if c.get("key_claim")]
+            t += ["- Failed: " + st_neg(c) for c in g["negative"][:3] if c.get("key_claim")]
+            t += ["- Open: " + st_line(c) for c in g["open"][:2] if c.get("key_claim")]
+        cross = [e for e in edges if e["from"] in by and e["to"] in by
+                 and by[e["from"]]["method"] != by[e["to"]]["method"]
+                 and by[e["from"]]["method"] in have and by[e["to"]]["method"] in have]
+        cross.sort(key=lambda e: (-e["weight"], e["from"], e["to"]))
+        if cross:
+            t += ["", "## Connections between the methods", ""]
+            t += [cut(f"- {e['from']} -{e['type']}-> {e['to']} ({e['weight']:g}): {e.get('why', '')}", 260)
+                  for e in cross[:12]]
+            if len(cross) > 12:
+                t.append(f"- {len(cross) - 12} more in `edges/`")
+        pages[f"state/{name}.md"] = "\n".join(t) + "\n"
+    return pages
+
+
+def cmd_build(args):
+    claims, edges = load_graph()
+    pages = render(claims, edges)
+    os.makedirs(vpath("state"), exist_ok=True)
+    for rel, text in pages.items():
+        with open(vpath(rel), "w", encoding="utf-8") as f:
+            f.write(text)
+    for p in glob.glob(vpath("state", "*.md")):
+        if os.path.relpath(p, VAULT).replace(os.sep, "/") not in pages:
+            print(f"{p}: no source claims for this page; remove it")
+    print(f"-- {len(pages)} state page(s) written")
+    return 0
+
+
+# ---------------------------------------------------------------- the validator
+class Evidence:
+    """Checks that a pointer to evidence resolves. Forms: 'STATUS 11.57 items 3-10', 'METHOD 8.1 ...',
+    '<log>-log', 'note <vault path>', 'commit <hash>', 'session <date>', 'skill <path>', or a
+    repository path (a glob is allowed) followed by free text."""
+
+    def __init__(self):
+        self.repo = repo_root()
+        self.docs, self.logs, self.commits, self.paths = {}, {}, {}, {}
+        self.shallow = os.path.isfile(os.path.join(self.repo, ".git", "shallow"))
+
+    def sections(self, doc):
+        if doc not in self.docs:
+            out, p = {}, os.path.join(self.repo, doc + ".md")
+            if os.path.isfile(p):
+                key = None
+                for line in open(p, encoding="utf-8"):
+                    h = re.match(r"#{2,5} (\d+(?:\.\d+)*[a-z]?)\.? ", line)
+                    if h:
+                        key = h.group(1)
+                        out.setdefault(key, set())
+                    i = re.match(r"(\d+)\. ", line)
+                    if i and key:
+                        out[key].add(int(i.group(1)))
+            self.docs[doc] = out
+        return self.docs[doc]
+
+    def log(self, name):
+        if name not in self.logs:
+            p = vpath(name + ".md")
+            self.logs[name] = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
+        return self.logs[name]
+
+    def error(self, ev, cid):
+        if not isinstance(ev, str) or not ev.strip():
+            return "an empty pointer"
+        m = re.match(r"(STATUS|METHOD) (\S+)(.*)", ev)
+        if m:
+            secs = self.sections(m.group(1))
+            key = m.group(2).rstrip(",;:")
+            if key not in secs:
+                return f"{m.group(1)}.md has no section {key}"
+            i = re.search(r"\bitems? ([\d, -]+)", m.group(3))
+            if i:
+                wanted = []
+                for a, b in re.findall(r"(\d+)(?:\s*-\s*(\d+))?", i.group(1)):
+                    wanted += [int(a), int(b or a)]
+                bad = [w for w in wanted if w not in secs[key]]
+                if bad:
+                    return f"{m.group(1)} {key} has no item {bad[0]}"
+            return None
+        w = ev.split()
+        if w[0] in LOGS:
+            return None if cid in ID_RE.findall(self.log(w[0])) else f"no line of {w[0]}.md carries this id"
+        if w[0] == "note":
+            return None if len(w) > 1 and os.path.isfile(vpath(w[1] + ".md")) else f"the note does not exist: {ev}"
+        if w[0] == "session":
+            return None if len(w) > 1 and DATE.match(w[1]) else "write 'session YYYY-MM-DD'"
+        if w[0] == "skill":
+            return None if len(w) > 1 else "name the file of the skill"
+        if w[0] == "commit":
+            h = w[1] if len(w) > 1 else ""
+            if not re.fullmatch(r"[0-9a-f]{7,40}", h):
+                return "write 'commit <hash>'"
+            if h not in self.commits:
+                r = None if self.shallow else subprocess.run(
+                    ["git", "-C", self.repo, "cat-file", "-e", h + "^{commit}"], capture_output=True)
+                self.commits[h] = r is None or r.returncode == 0
+            return None if self.commits[h] else f"no commit {h} in this repository"
+        p = w[0].rstrip(",;")
+        if p not in self.paths:
+            full = os.path.join(self.repo, p)
+            self.paths[p] = os.path.exists(full) or bool(glob.glob(full))
+        return None if self.paths[p] else f"no file '{p}' (forms: STATUS n item k, METHOD n, a log, note, commit, session, path)"
+
+
+def claim_errors(c, reg, ev):
+    out, t = [], c.get("type")
+    for k in REQUIRED:
+        if k not in c or c[k] in ("", None, []):
+            out.append(f"field '{k}' is missing or empty")
+    for k in c:
+        if k not in REQUIRED + OPTIONAL and k != "_file":
+            out.append(f"unknown field '{k}'")
+    if out:
+        return out
+    meth = reg["methods"].get(c["method"])
+    if not meth:
+        out.append(f"method '{c['method']}' is not in claims/methods.json")
+    elif c["part"] not in meth["parts"]:
+        out.append(f"part '{c['part']}' is not a part of {c['method']} ({', '.join(meth['parts'])})")
+    if t not in TYPES:
+        out.append(f"type '{t}' is not one of {', '.join(TYPES)}")
+    if c["status"] not in STATUS:
+        out.append(f"status '{c['status']}' is not one of {', '.join(STATUS)}")
+    n = len(c["text"].split())
+    if n > MAX_WORDS:
+        out.append(f"the text has {n} words, the limit is {MAX_WORDS}")
+    v = c.get("confidence")
+    if t in ("negative", "mechanism") and v is None:
+        out.append(f"a {t} needs a confidence")
+    if v is not None and (isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 100):
+        out.append("confidence is a whole number from 0 to 100")
+    elif t == "negative" and v is not None and v < 40:
+        out.append("a negative below 40 % is a hypothesis: write it as 'open'")
+    if t == "negative":
+        for k in ("scope", "overturn"):
+            if not c.get(k):
+                out.append(f"a negative needs '{k}'")
+        if not isinstance(c.get("confounders"), list):
+            out.append("a negative needs the list 'confounders' (empty only if every known one had its own arm)")
+    if t == "setting" and not c.get("token"):
+        out.append("a setting needs 'token' and 'value'")
+    if c["rated_by"] not in RATED:
+        out.append(f"rated_by '{c['rated_by']}' is not one of {', '.join(RATED)}")
+    if not isinstance(c["reviewed"], bool):
+        out.append("reviewed is true or false")
+    elif c["reviewed"] and c["rated_by"] != "supervisor":
+        out.append("reviewed: true needs rated_by: supervisor (kb.py rate)")
+    for k in ("date", "verified"):
+        if c.get(k) and not DATE.match(str(c[k])):
+            out.append(f"{k} is not YYYY-MM-DD")
+    if not isinstance(c["evidence"], list):
+        out.append("evidence is a list")
+    else:
+        for e in c["evidence"]:
+            x = ev.error(e, c["id"])
+            if x:
+                out.append(f"evidence '{e}': {x}")
+    if c.get("note") and not os.path.isfile(vpath(c["note"] + ".md")):
+        out.append(f"the note {c['note']} does not exist")
+    return out
+
+
+def edge_errors(e, ids):
+    out = []
+    for k in ("from", "to", "type", "weight", "why"):
+        if e.get(k) in (None, ""):
+            out.append(f"field '{k}' is missing")
+    if out:
+        return out
+    if e["type"] not in EDGE_TYPES:
+        out.append(f"type '{e['type']}' is not one of {', '.join(EDGE_TYPES)}")
+    if isinstance(e["weight"], bool) or not isinstance(e["weight"], (int, float)) or not 0 < e["weight"] <= 1:
+        out.append("weight is above 0 and at most 1")
+    if e["from"] == e["to"]:
+        out.append("an edge from a claim to itself")
+    for k in ("from", "to", "resolved_by"):
+        if e.get(k) and e[k] not in ids:
+            out.append(f"dangling edge: {k} '{e[k]}' does not exist")
+    return out
+
+
+def check_graph(pages=True):
+    """Every problem of the claim graph, as '<file>: <message>'."""
+    errors = []
+    if not os.path.isdir(vpath("claims")):
+        return errors
+    claims, edges = load_graph(errors)
+    reg, ev, ids = registry(), Evidence(), {}
+    for c in claims:
+        cid, where = c.get("id", "?"), c["_file"]
+        if cid in ids:
+            errors.append(f"{where}: the id {cid} is used two times")
+        ids[cid] = c
+        errors += [f"{where}: {cid}: {x}" for x in claim_errors(c, reg, ev)]
+        if where.replace(os.sep, "/") != f"claims/{c.get('method')}/{c.get('part')}.jsonl":
+            errors.append(f"{where}: {cid}: belongs in claims/{c.get('method')}/{c.get('part')}.jsonl")
+    seen = set()
+    for e in edges:
+        tag = f"{e['_file']}: {e.get('from')} -> {e.get('to')}"
+        errors += [f"{tag}: {x}" for x in edge_errors(e, ids)]
+        k = (e.get("from"), e.get("to"), e.get("type"))
+        if k in seen:
+            errors.append(f"{tag}: the edge is there two times")
+        seen.add(k)
+        if e.get("from") in ids and e["_file"].replace(os.sep, "/") != f"edges/{ids[e['from']]['method']}.jsonl":
+            errors.append(f"{tag}: belongs in edges/{ids[e['from']]['method']}.jsonl")
+    for c in ids.values():
+        s = c.get("superseded_by")
+        if s and s not in ids:
+            errors.append(f"{c['_file']}: {c['id']}: superseded_by '{s}' does not exist")
+        if c.get("status") == "superseded" and not s:
+            errors.append(f"{c['_file']}: {c['id']}: a superseded claim names its successor (superseded_by)")
+    for log in LOGS:
+        for i, line in enumerate(ev.log(log).splitlines(), 1):
+            m = re.search(r"· claim ([a-z0-9, -]+)$", line)
+            for cid in ID_RE.findall(m.group(1)) if m else []:
+                if cid not in ids:
+                    errors.append(f"{log}.md:{i}: the claim {cid} does not exist")
+                elif log not in [x.split()[0] for x in ids[cid].get("evidence", []) if x.strip()]:
+                    errors.append(f"{log}.md:{i}: the claim {cid} does not name {log} as evidence")
+    for p in sorted(glob.glob(vpath("numbers", "*.csv"))):
+        rel = os.path.relpath(p, VAULT)
+        with open(p, encoding="utf-8", newline="") as f:
+            rd = csv.DictReader(f)
+            if rd.fieldnames != NUM_COLS:
+                errors.append(f"{rel}: the columns are {','.join(NUM_COLS)}")
+                continue
+            for i, r in enumerate(rd, 2):
+                try:
+                    float(r["value"])
+                except (TypeError, ValueError):
+                    errors.append(f"{rel}:{i}: the value '{r['value']}' is not a number")
+                x = ev.error(r["source"] or "", "")
+                if x:
+                    errors.append(f"{rel}:{i}: source '{r['source']}': {x}")
+    if pages and not errors:
+        want = render(claims, edges)
+        have = {os.path.relpath(p, VAULT).replace(os.sep, "/") for p in glob.glob(vpath("state", "*.md"))}
+        for rel, text in want.items():
+            n = sum(1 for l in text.split("\n---\n", 1)[1].splitlines() if l.strip())
+            limit = 60 if rel.count("-") and rel[6:-3] not in list(reg["methods"]) + list(reg.get("groups", {})) else 80
+            if n > limit:
+                errors.append(f"{rel}: {n} lines, the limit is {limit}")
+            if rel not in have or open(vpath(rel), encoding="utf-8").read() != text:
+                errors.append(f"{rel}: differs from its source; run kb.py build")
+        errors += [f"{rel}: a state page without source claims" for rel in sorted(have - set(want))]
+    return errors
+
+
+def cmd_check(args):
+    errors = check_graph()
+    for e in errors:
+        print(e)
+    claims, edges = load_graph([])
+    print(f"claim graph: {len(claims)} claims, {len(edges)} edges, {len(load_numbers())} numbers, "
+          f"{len(errors)} problem(s)")
+    return 1 if errors else 0
+
+
+# ---------------------------------------------------------------- writing
+def dump(d, keys=None):
+    keys = [k for k in (keys or ORDER) if k in d] + [k for k in d if k not in (keys or ORDER) and k != "_file"]
+    return json.dumps({k: d[k] for k in keys}, ensure_ascii=False)
+
+
+def write_jsonl(rel, rows):
+    os.makedirs(os.path.dirname(vpath(rel)), exist_ok=True)
+    tmp = vpath(rel) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("".join(dump(r) + "\n" for r in rows))
+    os.replace(tmp, vpath(rel))
+
+
+def cmd_add(args):
+    """Draft lines: a claim ('key' = a local name in place of 'id'; 'log_refs': ["negative-log:207"]), an
+    edge ('from'/'to' = a key or an id), {"link": id, "log_refs": [...]}, or
+    {"update": id, "set": {...}}. Everything is validated first; on one error nothing is written."""
+    opt, files = {"--dry": "--dry" in args}, [a for a in args if a != "--dry"]
+    if len(files) != 1:
+        print("usage: kb.py add <draft.jsonl> [--dry]")
+        return 2
+    lock = open(vpath("claims", ".lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    errors, reg = [], registry()
+    draft = read_jsonl(files[0], errors)
+    claims, edges = load_graph(errors)
+    if errors:
+        print("\n".join(errors))
+        return 1
+    ids = {c["id"]: c for c in claims}
+    top = {}
+    for cid in ids:
+        a, n = cid.rsplit("-", 1)
+        top[a] = max(top.get(a, 0), int(n))
+    ev, keys, new, refs = Evidence(), {}, [], []
+    memo = files[0] + ".ids.json"
+    if os.path.isfile(memo):
+        print(f"{memo} exists: this draft was added before; use a new file for new lines")
+        return 1
+    for i, d in enumerate(draft, 1):
+        if "from" in d or "link" in d or "update" in d:
+            continue
+        key = d.pop("key", None)
+        x = reg["methods"].get(d.get("method"), {}).get("parts", {})
+        if d.get("part") not in x:
+            errors.append(f"line {i} ({key}): method '{d.get('method')}' or part '{d.get('part')}' is unknown")
+            continue
+        if "id" in d:
+            errors.append(f"line {i}: the tool gives the id; use 'key'")
+            continue
+        a = f"{reg['methods'][d['method']].get('prefix', d['method'])}-{reg.get('abbr', {}).get(d['part'], d['part'])}"
+        top[a] = top.get(a, 0) + 1
+        d["id"] = f"{a}-{top[a]:04d}"
+        if key:
+            if key in keys:
+                errors.append(f"line {i}: the key '{key}' is used two times")
+            keys[key] = d["id"]
+        d.setdefault("status", "holds")
+        d.setdefault("rated_by", "agent")
+        d.setdefault("reviewed", False)
+        d["evidence"] = list(d.get("evidence") or [])
+        for r in d.pop("log_refs", []):
+            refs.append((i, r, d["id"]))
+            if r.split(":")[0] not in d["evidence"]:
+                d["evidence"].insert(0, r.split(":")[0])
+        new.append((i, key, d))
+        ids[d["id"]] = d
+    ref = lambda v: keys.get(v, v)
+    changed = {}
+    for i, d in enumerate(draft, 1):
+        cid = ref(d.get("link") or d.get("update") or "")
+        if not cid:
+            continue
+        if cid not in ids:
+            errors.append(f"line {i}: no claim '{cid}'")
+            continue
+        c = ids[cid]
+        for r in d.get("log_refs", []):
+            refs.append((i, r, cid))
+            if r.split(":")[0] not in c["evidence"]:
+                c["evidence"].append(r.split(":")[0])
+        c.update({k: ref(v) if k == "superseded_by" else v for k, v in (d.get("set") or {}).items()})
+        changed[cid] = i
+    logs = {}
+    for i, r, cid in refs:
+        name, _, no = r.partition(":")
+        if name not in LOGS or not no.isdigit():
+            errors.append(f"line {i}: log_refs has the form 'negative-log:207', not '{r}'")
+            continue
+        ls = logs.setdefault(name, ev.log(name).split("\n"))
+        k = int(no) - 1
+        if not 0 <= k < len(ls) or not ls[k].startswith("- "):
+            errors.append(f"line {i}: {r} is not a log line")
+            continue
+        if cid not in ID_RE.findall(ls[k].rsplit("· claim ", 1)[1] if "· claim " in ls[k] else ""):
+            ls[k] = ls[k].rstrip() + (", " if re.search(r"· claim [a-z0-9, -]+$", ls[k]) else " · claim ") + cid
+    for name, ls in logs.items():
+        ev.logs[name] = "\n".join(ls)
+    for i, key, d in new:
+        if d.get("superseded_by"):
+            d["superseded_by"] = ref(d["superseded_by"])
+        errors += [f"line {i} ({key}): {x}" for x in claim_errors(d, reg, ev)]
+    for cid, i in changed.items():
+        errors += [f"line {i} ({cid}): {x}" for x in claim_errors(ids[cid], reg, ev)]
+    have, newe = {(e["from"], e["to"], e["type"]) for e in edges}, []
+    for i, d in enumerate(draft, 1):
+        if "from" not in d:
+            continue
+        d["from"], d["to"] = ref(d["from"]), ref(d.get("to"))
+        if d.get("resolved_by"):
+            d["resolved_by"] = ref(d["resolved_by"])
+        errors += [f"line {i} (edge): {x}" for x in edge_errors(d, ids)]
+        if (d["from"], d["to"], d.get("type")) in have:
+            errors.append(f"line {i} (edge): the edge exists")
+        have.add((d["from"], d["to"], d.get("type")))
+        newe.append(d)
+    for c in ids.values():
+        if c["status"] == "superseded" and c.get("superseded_by") not in ids:
+            errors.append(f"{c['id']}: superseded, but superseded_by names no claim")
+    if errors:
+        print("\n".join(errors))
+        print(f"-- {len(errors)} problem(s); nothing is written")
+        return 1
+    old = [(set(words_of(c["text"])), c) for c in claims]
+    for i, key, d in new:
+        w = set(words_of(d["text"]))
+        for v, c in old:
+            if len(w & v) > 0.7 * len(w | v):
+                print(f"line {i} ({key}): near duplicate of {c['id']}: {c['text']}")
+    if opt.get("--dry"):
+        print(f"-- valid: {len(new)} claim(s), {len(newe)} edge(s); nothing is written (--dry)")
+        return 0
+    allc = claims + [d for _, _, d in new]
+    for f in sorted({(d["method"], d["part"]) for _, _, d in new}
+                    | {(ids[c]["method"], ids[c]["part"]) for c in changed}):
+        write_jsonl(f"claims/{f[0]}/{f[1]}.jsonl", [c for c in allc if (c["method"], c["part"]) == f])
+    for m in sorted({ids[e["from"]]["method"] for e in newe}):
+        write_jsonl(f"edges/{m}.jsonl", [e for e in edges + newe if ids[e["from"]]["method"] == m])
+    for name in logs:
+        with open(vpath(name + ".md"), "w", encoding="utf-8") as f:
+            f.write(ev.logs[name])
+    with open(memo, "w", encoding="utf-8") as f:
+        json.dump(keys, f, indent=1)
+    for i, key, d in new:
+        print(f"{key or i} -> {d['id']}")
+    print(f"-- {len(new)} claim(s), {len(newe)} edge(s), {len(changed)} change(s), {len(refs)} log line(s). "
+          "Before the commit: kb.py build")
+    return 0
+
+
+def cmd_rate(args):
+    opt, w = options(args, {"--by": str})
+    by = opt.get("--by", "supervisor")
+    if len(w) != 2 or by not in RATED or not (w[1] == "keep" or w[1].isdigit() and int(w[1]) <= 100):
+        print("usage: kb.py rate <id> <confidence|keep> [--by supervisor|main-session|agent]")
+        return 2
+    claims, _ = load_graph()
+    c = next((c for c in claims if c["id"] == w[0]), None)
+    if not c:
+        print(f"no claim '{w[0]}'")
+        return 1
+    if w[1] != "keep":
+        c["confidence"] = int(w[1])
+    c["rated_by"], c["reviewed"] = by, by == "supervisor"
+    write_jsonl(c["_file"], [x for x in claims if x["_file"] == c["_file"]])
+    print(head(c))
+    return 0
+
+
+def cmd_unconverted(args):
+    total = 0
+    for log in LOGS:
+        if args and not log.startswith(args[0]):
+            continue
+        for i, l in enumerate(open(vpath(log + ".md"), encoding="utf-8"), 1):
+            if re.match(r"- \d{4}-", l) and not re.search(r"· claim [a-z0-9, -]+$", l.rstrip()):
+                total += 1
+                if args and total <= 60:
+                    print(cut(f"{log}:{i} {l}", 200))
+    print(f"-- {total} log line(s) without a claim id")
+    return 0
+
+
+# ---------------------------------------------------------------- the notes and the logs
+SKIP_DIRS = {".obsidian", ".quartz", "templates", "graph3d", "state", "claims", "edges", "numbers"}
+LISTS = ("tags", "aliases", "code", "sources", "decided_by")
+
+
+def frontmatter_of(text):
+    if not text.startswith("---\n") or text.find("\n---\n", 4) < 0:
+        return None, text
+    end = text.find("\n---\n", 4)
+    strip = lambda v: v[1:-1] if len(v) > 1 and v[0] == v[-1] and v[0] in "\"'" else v
+    fm, key = {}, None
+    for line in text[4:end].splitlines():
+        m = re.match(r"^\s*-\s*(.*)$", line)
+        if m and isinstance(fm.get(key), list):
+            fm[key].append(strip(m.group(1).strip()))
+            continue
+        m = re.match(r"^([A-Za-z_]\w*):\s*(.*)$", line)
+        if m:
+            key, v = m.group(1), m.group(2).strip()
+            if key in LISTS:
+                inner = v[1:-1] if v.startswith("[") and v.endswith("]") else v
+                fm[key] = [strip(x.strip()) for x in inner.split(",") if x.strip()]
+            else:
+                fm[key] = strip(v)
+    return fm, text[end + 5:]
 
 
 def load():
     notes, aliases = {}, {}
-    for rel, x in check_kb.load_notes(VAULT).items():
-        if not x["fm"]:
-            continue
-        notes[rel] = x
-        for a in x["fm"].get("aliases") or []:
-            aliases[str(a).lower()] = rel
+    for root, dirs, files in os.walk(VAULT):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
+        for f in files:
+            if not f.endswith(".md"):
+                continue
+            p = os.path.join(root, f)
+            rel = os.path.relpath(p, VAULT)[:-3].replace(os.sep, "/")
+            fm, body = frontmatter_of(open(p, encoding="utf-8").read())
+            if fm:
+                notes[rel] = {"fm": fm, "body": body, "path": p}
+                for a in fm.get("aliases") or []:
+                    aliases[str(a).lower()] = rel
     return notes, aliases
 
 
 def text_of(x):
     fm = x["fm"]
-    head = " ".join(str(fm.get(k, "")) for k in ("title", "description"))
-    head += " " + " ".join(str(a) for a in (fm.get("aliases") or []))
-    return head.lower(), x["body"].lower()
+    h = " ".join(str(fm.get(k, "")) for k in ("title", "description"))
+    h += " " + " ".join(str(a) for a in (fm.get("aliases") or []))
+    return h.lower(), x["body"].lower()
 
 
 def summary(rel, x):
@@ -177,28 +1269,34 @@ def cmd_since(args):
     return 0
 
 
+COMMANDS = {
+    "state": cmd_state, "route": cmd_route, "find": cmd_find, "why": cmd_why, "num": cmd_num,
+    "brief": cmd_brief, "review": cmd_review, "stale": cmd_stale, "methods": cmd_methods,
+    "add": cmd_add, "rate": cmd_rate, "unconverted": cmd_unconverted, "build": cmd_build, "check": cmd_check,
+    "search": cmd_search, "show": cmd_show, "open": cmd_open, "since": cmd_since,
+    "negative": lambda a: cmd_log("negative-log", a), "decisions": lambda a: cmd_log("decision-log", a),
+    "retractions": lambda a: cmd_log("retraction-log", a),
+}
+
+
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+    global VAULT
+    argv = sys.argv[1:]
+    if "--vault" in argv:
+        i = argv.index("--vault")
+        VAULT = os.path.abspath(argv[i + 1])
+        del argv[i:i + 2]
+    if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
         return 0
-    cmd, args = sys.argv[1], sys.argv[2:]
-    if cmd == "search":
-        return cmd_search(args)
-    if cmd == "show":
-        return cmd_show(args)
-    if cmd == "negative":
-        return cmd_log("negative-log", args)
-    if cmd == "decisions":
-        return cmd_log("decision-log", args)
-    if cmd == "retractions":
-        return cmd_log("retraction-log", args)
-    if cmd == "open":
-        return cmd_open(args)
-    if cmd == "since":
-        return cmd_since(args)
-    print(__doc__)
-    return 2
+    if argv[0] not in COMMANDS:
+        print(__doc__)
+        return 2
+    return COMMANDS[argv[0]](argv[1:])
 
 
 if __name__ == "__main__":
-    sys.exit(main() or 0)
+    try:
+        sys.exit(main() or 0)
+    except BrokenPipeError:
+        sys.exit(0)
