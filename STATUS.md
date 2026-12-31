@@ -18084,6 +18084,8 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - PRE-REGISTERED, the droplet at rest with the present configuration (`tiStatAmrN60Bin`, control `p2StatAmrN60Bin`): the L2 and the largest velocity from 20 to 100 ms within a factor 1.2 of the control and no growth. FALSIFIED if one of them exceeds a factor 2.
    - PROPOSAL to the supervisor, not decided: `SL_RECONSTRUCTION cubicLatticeTensorInterpolant` becomes the transport of the one method. This changes the kinematic tables, `METHOD.md` and the section on the transport, so it belongs to a version after the present pre-print. It stays limited to cube cells; walls, level edges, 2D cases and polyhedra keep the present operators.
 
+225. **RESULT: the droplet at rest does not change with the tensor interpolant** (MEASURED 2026-12-31, `tiStatAmrN60Bin` against `p2StatAmrN60Bin`, FE host, 16 ranks, 2138 steps to 0.1 s, COMPLETED). Mean L2 velocity from 20 to 100 ms 5.945e-12 m/s in both, largest velocity 7.388e-11 and 7.389e-11 m/s, no growth, pressure jump 145.4725 Pa and shape error equal in ten digits. PASS by item 224 (limit: a factor 1.2). With items 221, 223 and 224 every case of the pre-print has run once with the interpolant except the rotation, the adapted kinematic runs, the droplets at N_f = 104 and the oscillation with 5 %. The choice of the transport is with the supervisor.
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.
