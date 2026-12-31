@@ -340,6 +340,8 @@ def methods_arg(m):
     if not m:
         return None
     reg = registry()
+    if "," in m:
+        return set().union(*(methods_arg(x) for x in m.split(",")))
     if m in reg.get("groups", {}):
         return set(reg["groups"][m]["methods"])
     if m not in reg["methods"]:
@@ -765,7 +767,8 @@ def cmd_src(args):
                     print(f"--- {ev} = {f}:{a}-{b}, printed above for {shown[f, a]}")
                     continue
                 shown[f, a] = shown[f, a, b] = cid
-                t_, short = excerpt(t, c, limit, more)
+                broad = w[0] == "session" or b - a > 400       # a day of chats, a whole file: only the best lines
+                t_, short = excerpt(t, c, min(limit, 1400) if broad else limit, more)
                 print(f"--- {ev} = {f}:{a}-{b}" + (f" (the lines that match the claim, {len(t_)} of {len(t)} characters; "
                       f"the rest: sed -n '{a},{b}p')" if short else "") + "\n" + t_)
     return 0
@@ -972,6 +975,7 @@ def cmd_brief(args):
         out = [c for c in out if c["type"] in types and c["id"] not in seen and (not m or c["method"] in scope)][:k]
         seen.update(c["id"] for c in out)
         return out
+    section(f"Rules of the topic (part {part})", pick(("rule",), 4) + rest(("rule",), 6), 0.15)
     section("Settings", pick(("setting",), 6) + linked(("setting",), 4) + rest(("setting",), 2), 0.15)
     section("Decisions", pick(("decision",), 4) + linked(("decision",), 3), 0.13)
     section("What is known", pick(("result", "mechanism"), 10) + linked(("result", "mechanism"), 4), 0.25)
@@ -986,6 +990,7 @@ def cmd_brief(args):
             print(l)
     failed = pick(("negative",), 10)
     if part and failed and not any(c["part"] == part for c in failed):
+        failed = failed[:3]
         print(f"No failed route of the part {part} matches; the routes below come from other parts.")
     section("Routes that failed (do not repeat; the overturning test is the way in)", failed, 0.32, True)
     section(f"Open (the topic, then the part {part})", pick(("open",), 5) + rest(("open",), 5), 0.15)
