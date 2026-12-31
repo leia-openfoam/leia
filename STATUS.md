@@ -18984,6 +18984,9 @@ THE ONE CONFIGURATION of the kinematic solver: no velocity extension (`VELOCITY_
    - VOID and STOPPED folders of the tree `leia-kz16/studies/slAmr/` (not results): `k1AmrTranslationUniform_VOID_stopped12ranks_2026-12-31`, `k1DeformationN256_STOPPED_coresReleased_2026-12-31`, `k1RotationDt_STOPPED_coresReleased_2026-12-31`.
    - CPU time on the second machine so far (execution time times ranks of the completed runs): about 80 core-hours; the two runs at N = 256 add about 130.
    - NOT VERIFIED: the adapted runs on another rank count; the rows N = 256; the four studies on hold.
+10. **RESULT: the shear flow at N = 256** (MEASURED 2026-12-31, second machine, tree `leia-kz16`, `k1ShearN256`, 16 ranks, 2686 steps, 9351 s, COMPLETED; the rendered `fvSolution` has `reconstruction cubicLatticeWallTensorInteriorStart`).
+   - Shape error 9.53e-3 at T/2 (order 2.00) and 1.21e-4 at T (2.70), volume error 1.91e-5 (3.05): EVERY PRINTED DIGIT of the present row stays. PREDICTION HOLDS (within 1 %). The old row was a run of the base class `cubicLatticeWallTensor`; with this run all four rows of the shear flow come from the one configuration.
+   - OPEN: the row N = 256 of the deformation flow (`k1DeformationN256`), next on the same lane. `kinematic_ladders` goes into `tables-v2` when that row is read, so that no incomplete table lies there.
 
 ### 11.57 The narrow band with a harmonic far field (2026-12-31)
 
