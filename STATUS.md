@@ -18892,6 +18892,11 @@ THE ONE CONFIGURATION of the kinematic solver: no velocity extension (`VELOCITY_
    - The body of `rotation_ladder` is IDENTICAL to the present table in every printed digit (`diff` of the two files without the first line): h E_L1 in the interface cells 2.30e-6, 1.15e-6, 5.76e-7 with the orders 2.00, 2.00; h E_L2 2.67e-6, 1.33e-6, 6.64e-7 (2.01, 2.00); h E_L1 in the wall cells 2.63e-6, 1.27e-6, 6.21e-7 (2.09, 2.08). PREDICTION HOLDS (within 1 %).
    - The body of `static_geometry` of item 4 is identical to the present table too (the same `diff`).
    - Run times: about 2, 7 and 29 minutes on 12 ranks.
+6. **Cores released, two runs stopped, and the plan for the rest** (2026-12-31, 10:10 UTC; order of the supervisor through the main session: release the two sets of 12 cores of the second machine and use the cluster).
+   - STOPPED at 10:08 UTC and NOT results: `k1DeformationN256` (12 ranks, at step 203 of about 4100) and `k1RotationDt` (12 ranks, in the second of its three time steps). The folders are renamed `..._STOPPED_coresReleased_2026-12-31`. No process of this campaign was bound to the two sets from 10:09:47 UTC (checked with `taskset` over all processes of the account that this campaign started).
+   - THE REST runs on ONE lane of 16 cores of the second machine, in this order, 16 ranks each: `k1AmrTranslation`, `k1AmrDeformation`, `k1RotationDt`, `k1ShearN256`, `k1DeformationN256`. Estimate from the run times of this morning (2.0 to 2.9 core-microseconds for each cell and step): 1.4 h, 1 h, 1.6 h and 3.5 h after the adapted translation, so the last run ends at about 17:45 UTC.
+   - THE CLUSTER (asked at 10:10 UTC with `sbatch --test-only`, account special00005): a job with 16 ranks and 4 hours would start at 16:16 UTC, a job with 96 ranks at 16:24 UTC. A new clone needs its build job first, so a run on the cluster would not end before the lane of the second machine does. NO job of this campaign waits on the cluster, and no clone was made there. The studies on hold (item 3) are the candidates for the cluster if they are confirmed.
+   - Ranks of the finished runs: translation 1 and 4, static 1, shear and deformation to N = 128 16, rotation ladder 12; all on the second machine.
 
 ### 11.57 The narrow band with a harmonic far field (2026-12-31)
 

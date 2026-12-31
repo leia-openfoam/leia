@@ -17,9 +17,9 @@ Two studies are ABLATIONS of the time-step table of the rotation and are not the
 the table names and nothing else: k1RotationDtGauss (SL_FOOT_INTEGRATOR taylor) and k1RotationDtStandard
 (SL_RECONSTRUCTION cubicLatticeQuadraticWeightedLeastSquares and SL_FOOT_INTEGRATOR taylor).
 
-Every run uses the cores of one NUMA node of the FE host: 16 ranks for the shear and the deformation flow to N = 128,
-for the shear flow at N = 256 and for the adapted meshes (the caption of the adapted tables states 16 processes), 12
-ranks for the rotation and for the deformation flow at N = 256 (the sets of 12 cores that were free on 2026-12-31),
+Every run uses the cores of one NUMA node of the FE host: 16 ranks for the shear and the deformation flow (N = 256
+included), for the time-step study of the rotation and for the adapted meshes (the caption of the adapted tables states
+16 processes), 12 ranks for the ladder of the rotation (a set of 12 cores that was free for an hour on 2026-12-31),
 1 and 4 for the exact translation, 1 for the static tests.
 
 ON HOLD since 2026-12-31 (decision of the supervisor: the pre-print shows the results of the method only, no discarded
@@ -42,14 +42,14 @@ STUDIES = {
     "k1RotationN72": ("qvRotationN72", 12, {}, None, 600),
     "k1RotationN102": ("qvRotationN102", 12, {}, None, 600),
     "k1RotationN144": ("qvRotationN144", 12, {}, None, 900),
-    "k1RotationDt": ("wallTensorRotationCellGradDt3D", 12, {}, None, 900),
+    "k1RotationDt": ("wallTensorRotationCellGradDt3D", 16, {}, None, 900),
     "k1AmrTranslationUniform": ("qvAmrTranslationUniform", 16, {}, None, 600),
     "k1AmrTranslation": ("qvAmrTranslation", 16, ADAPTED, None, 600),
     "k1AmrTranslationNoCoarsening": ("qvAmrTranslationNoCoarsening", 16, ADAPTED, None, 600),
     "k1AmrDeformation": ("qvAmrDeformationB16B32", 16, ADAPTED, None, 900),
     "k1AmrDeformationNoCoarsening": ("qvAmrDeformationNoCoarseningB16B32", 16, ADAPTED, None, 900),
     "k1ShearN256": ("exactShearWallN256", 16, {}, None, 2880),
-    "k1DeformationN256": ("qvDeformationN256", 12, {}, None, 2880),
+    "k1DeformationN256": ("qvDeformationN256", 16, {}, None, 2880),
     "k1RotationDtGauss": ("wallTensorRotationDt3D", 12, {"SL_FOOT_INTEGRATOR": "taylor"}, None, 900),
     "k1RotationDtStandard": ("quadSphereRotationUniformDt3D", 12,
                              {"SL_RECONSTRUCTION": "cubicLatticeQuadraticWeightedLeastSquares", "SL_FOOT_INTEGRATOR": "taylor"}, None, 900),
