@@ -18576,6 +18576,42 @@ Order of the supervisor (2026-12-31, through the main session): "Run extension p
    - **The extension with the foot point costs 11.4 core-microseconds for one cell and one step above the run without it** (every cell of the mesh has a point: 262144 cells with a point; the cells of the 6 layers that start cold are 42895 at step 300). With the function objects at the write times the run with the extension gains 1.4 % only: the time of the function objects is hidden in the waiting of the ranks.
    - **The weighted decomposition does not shorten the run** (133.99 s against 134.21 s; 140.29 s under hpcrun against 145.35 s). The parallel profiles (`ranks_c_nc_w.txt`): the largest sampler time of a rank falls from 44.7 s to 32.7 s, the largest foot point time rises from 30.7 s to 40.3 s, because the ranks now have unequal counts of cells and the foot points are work of every cell. Every rank still waits at least 46.7 s of 139.8 s, and the waiting is 50 % of the CPU time as before.
    - READ: the waiting is not one imbalance that a decomposition removes. The step is a chain of phases with a collective call between them (lines, foot points, two searches of the sampler, the transport), and each phase waits for ITS slowest rank; the slowest rank is another one in each phase. The sum of the largest times of the phases is 108 s of the 140 s (sampler 32.7, foot points 40.3, lines 14.5, transport 8.1, rest 12.5). The answer to the question of the order "how much of the 50 % waiting is the imbalance": a decomposition for the interface moves it from the sampler to the foot points and removes none of it. NOT TESTED: a weight field that balances both loads at once; sharing the foot point work between the ranks of a node as the lines do.
+14. **RESULTS of the second half of blocks A and B, and the state at 06:30** (MEASURED 2026-12-31, laptop, 8 ranks, every run COMPLETED by the classifier; build of commit 1ab4d84a).
+   - **A, the rotation with the two-pass model over two meshes and three time steps** (`footPointNewtonCarried` with `cellPointHinted`; shape error E_GEOM_ALPHA_REL at T):
+
+     | mesh | time step | no extension (C0) | two-pass model | ratio to C0 |
+     |---|---|---|---|---|
+     | N = 32 | 0.0041888 (1502 steps) | 4.648e-5 | 6.675e-4 | 14.4 |
+     | N = 32 | half | 1.162e-5 | 4.142e-4 | 35.6 |
+     | N = 32 | quarter | not run | 3.233e-4 | |
+     | N = 64 | 0.0041888 (1502 steps) | 4.586e-5 | 1.020e-4 | 2.2 |
+     | N = 64 | half | 1.146e-5 | 5.224e-5 | 4.6 |
+
+     At N = 32 the three time steps give the differences 2.53e-4 and 0.91e-4 (ratio 2.8, observed order 1.5 in the time step) and a part of about 2.7e-4 that does not fall with the time step. From N = 32 to N = 64 at the same time step the error falls 6.5 times. At N = 64 the half time step gives 1.95 times less (the run without an extension: 4.00), and the part that depends on the time step is 3.9 times smaller than at N = 32 (about 1.0e-4 against 3.9e-4 at the base step): the error behaves as a term of the size h^2 dt plus a term of the mesh alone. DERIVED: the foot integrator takes the old velocity at the departure point from the cell gradient of the transport velocity; for the extended velocity this gradient has an error of the mesh, which enters the path with the first power of dt; for the linear rigid velocity the gradient is exact. So the error that the two-pass model leaves is an error of the MESH in the first place, as the cause of item 11 says (the extended velocity is not linear in x); it is not at the level of the run without an extension on either mesh (the prediction "within a factor 2" is missed at N = 64 with 2.2 and falsified at N = 32 with 14).
+   - **A, the deformation flow at N = 64, the two-pass model against the one-pass model** (E_GEOM_ALPHA at T/2, E_GEOM_ALPHA_REL at T, signed volume error at T, liquid components at T by face neighbours and the Euler characteristic of the liquid (`liquid_components.py` on psi; the exact liquid is one sphere: 1 component, characteristic 1), CPU time):
+
+     | locator | model | T/2 | T | volume at T | components, characteristic | CPU |
+     |---|---|---|---|---|---|---|
+     | none (C0) | | 1.391e-2 | 0.1532 | -3.4 % | 10, 2 | 86.7 s |
+     | `footPointNewton` | one pass | 5.187e-3 | 0.0622 | +0.8 % | 3, 2 | 958 s |
+     | `footPointNewton` | two passes | 5.160e-3 | 0.0642 | +0.3 % | 1, 1 | 1703 s |
+     | `footPointNewtonCarried`, hinted | one pass | 5.525e-3 | 0.0864 | +3.2 % | 2, 0 | 553 s |
+     | `footPointNewtonCarriedNearCold`, hinted | one pass | 5.170e-3 | 0.0663 | +1.6 % | 2, 2 | 582 s |
+     | `footPointNewtonCarriedNearCold`, hinted | two passes | 5.130e-3 | 0.0678 | +1.0 % | 2 (one of them 1 cell), 1 | 988 s |
+
+     At N = 32 (items 11 and 12; components at T): C0 3, C1 8, F one pass 2, F two passes 1, K 3, K two passes 4, NC 2. The two-pass model with `footPointNewton` is within the limit 1.1 (T/2 0.995, T 1.032 of the one-pass model at N = 64; 0.983 and 1.079 at N = 32), and **it is the only arm that returns one liquid body with the Euler characteristic of the sphere on both meshes**. It costs 1.78 times the one-pass run.
+   - **B, `footPointNewtonCarriedNearCold` against F** (one pass; E_GEOM_ALPHA at T/2 and E_GEOM_ALPHA_REL at T over those of F on the same binaries):
+
+     | mesh | T/2 | T | 4 ranks against 8 at T | CPU against F |
+     |---|---|---|---|---|
+     | N = 32 | 0.992 | 0.796 (0.0837 against 0.1051) | 2.1 % | 0.85 (42.1 s against 49.5 s) |
+     | N = 64 | 0.997 | 1.066 (0.0663 against 0.0622) | not run | 0.61 (582 s against 958 s) |
+
+     **The target "T within 1.05 of F" is met at N = 32 and MISSED at N = 64 by 1.6 points (1.066).** For scale: F itself differs by 3.7 % at T between 4 and 8 ranks at N = 32. Translation at N = 32: exact (1.509e-11); rotation at N = 32 with the one-pass model: 6.133e-3 (F 6.13e-3), 74.9 s against 98.5 s. The class keeps 0.61 of the run time of F at N = 64 (the carried class without the cold start near the interface: 0.58). First 300 steps at 64^3: 145.4 s under hpcrun (F 251.5 s); shares: waiting 50 %, foot points 13 + 4 %, sampler 13 %, lines 10 %, fields 6 %, transport 4 %.
+   - **THE PROPOSED ARM of the night is NC: `footPointNewtonCarriedNearCold` with `cellPointHinted`.** It has the errors of F at T/2 within 1 %, at T 0.80 and 1.07 of F, the exact translation, the rotation of F, a dependence on the decomposition of 2 %, at 0.61 of the cost of F at 64^3 (6.7 times the run without an extension; F 11.1 times). F stays the reference where the last 7 % at T matter.
+   - **The function object token: GATE PASS.** `cases/3Ddeformation/system/fobjects.template` with the token `FUNCTION_OBJECT_CONTROL` (default `timeStep`, the behaviour of before; `writeTime` for the cost runs) in `cases/default.parameter`. `lpDef32Cfo` (C0 and C1 at N = 32 with the template) against `lpDef32C`: the solver CSV equals at tolerance 0 in both arms, and `gradPsiError.csv` (one row for each step, 544 rows) is byte-identical. The other kinematic cases have no template for this file yet.
+   - NOT VERIFIED in this block: the two-pass model in the two-phase solver (not run, by the order); the two-pass model with the shear flow; N = 128; the rotation at N = 64 with `footPointNewton` and with NC; NC on 4 ranks at N = 64; a mesh change; the liquid components at T/2 (the fields at T/2 were not kept).
+   - FOR THE SUPERVISOR TO DECIDE: (1) the two-pass model changes the transport velocity of every case with an extension; the same first-order term is in the two-phase solver (item 10). Whether it becomes the model of the method is a decision with gates of the coupled cases. Evidence here: rotation 9.2 times better at N = 32, one liquid body at T of the deformation flow on both meshes, T/2 within 2 %, T within 8 %, 1.8 times the cost in the kinematic solver. (2) Whether NC replaces F in the further kinematic tests. (3) The rotation cannot reach the level of the run with the full velocity with an extension that is constant along the normal; the supervisor's expectation holds for the translation only.
 
 ### 11.54 The narrow band with a rebuilt outside (2026-12-31)
 
