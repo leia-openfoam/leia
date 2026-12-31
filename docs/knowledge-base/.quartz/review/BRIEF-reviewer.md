@@ -63,7 +63,7 @@ every 4 to 8 claims, because a stop of the session loses what is not on disk:
  "confidence_should_be": 60, "confidence_reason": "one mesh, derived mechanism", "missing_edge": {"from": "...", "to": "...",
  "type": "...", "weight": 0.7, "why": "..."}, "evidence_read": "STATUS.md:19012-19055", "reason": "the claim says A, line 19020 says B"}
 
-- `fix` holds only the fields that change, each with its complete new value (a scope is replaced as a whole), in short active
+- `fix` holds only the fields that change, each with its complete new value (a scope is replaced as a whole), in plain, precise
   sentences. `null` where nothing changes. Quote in `reason` the words of the evidence for every verdict that is not `ok`.
 - `confidence_should_be` is `null` for a claim without a confidence.
 - An `overturn` or a `confounders` entry that already ran: verdict `wrong_detail` if it would send a reader to repeat the test, with the corrected field.
