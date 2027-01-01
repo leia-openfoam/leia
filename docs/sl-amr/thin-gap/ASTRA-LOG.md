@@ -1219,3 +1219,73 @@ of the reduction from the original fit. Reject either comparison
 separately. If the accounting holds on both meshes use the same
 test on 128³ with 32 threads each. Expect the prototype G and L
 to agree with the corresponding solver counts to within 5%.
+
+MEASURED. At 5055caa7 the counts repeated. At 32³ the tensor
+and gasScale dominant gas counts were 648 and 580, compared with
+981 for plain. At 64³ they were 1848 and 1615, compared with 3221.
+Negative gas in 1926 and 1708 generated cells at 64³. Nonnegative
+liquid contribution in 497 and 462. Mean discrepancies below
+1.3 × 10⁻¹⁵. Both predictions held. Run parentSplit and gasSplit
+at 128³ with 32 threads each as registered.
+
+MEASURED. At 128³, 5055caa7 on 32 threads each, parentSplit
+gave 5066/2091 with 4156 negative gas, 1156 nonnegative liquid,
+3734 dominant gas. GasSplit gave 4993/2959 with 4121 negative
+gas, 1027 nonnegative liquid, 3597 dominant gas. Both discrepancies
+below 8.3 × 10⁻¹⁶. The dominant gas count decreased by only 137
+on top of the parent's reduction of 2428. GasScale loses more
+than the plain prototype (2810). Do not generalize the 64³ count
+gain. Investigate how the gas intervention affects the trough.
+
+MEASURED for Section 22. The 64³ run on four ranks gave identical
+counts, shape and signed error to eight ranks. All 128³ controls
+matched the old CSVs except timing at tolerance zero, with 2053,
+1362 and 720 steps. The same holds for the 64³ eight-rank plain
+deformation repeat. At 128³ shear, gasResidual gave 549/102 at
+T/2, 0/27 at T, shape errors 0.020439 and 0.000853423.
+
+## 28. Which gas stencils need an upwind contribution?
+
+The single-pass rule can either raise or lower the departure value
+inside an all-gas stencil. Raising ψ near a local trough removes
+incipient liquid. Lowering a gas peak changes the source for
+subsequent interpolation with negative coefficients. Test these
+effects separately. Retain the same residual fraction only where
+U < P (peak), or only where U > P (trough). The threshold is the
+sign of the difference of the two departure estimates. This is
+a selection between transport formulas on one point stencil,
+with the same extensions to polyhedra as Section 21. Neither
+calculation imposes a range bound. Also test the sign of the
+departure increment P − ψ_c to distinguish a gas profile rising
+toward the foot (rise) from one falling toward it (fall).
+
+Before the runs, 5055caa7 plus the four selections. Expect peak
+to retain more liquid than trough, and fall to reduce G more
+than rise. Use 32³ first, rejecting an all-positive quadratic
+defect over 10⁻¹² or G ≥ 1063 or L > 190. Check passing arms on
+64³ for G ≤ 1866, L ≤ 738 at T/2. For every pass check 128³
+for G < 8238 and L ≤ 2808. Check T separately against the
+previous controls. Prefer an arm that also improves both counts
+relative to the tensor parent.
+
+MEASURED at 32³ on eight threads. Peak 678/128 and 69/154,
+trough 638/120 and 90/182, rise 677/126 and 70/167, fall 643/120
+and 64/173. The first prediction failed at T/2. All positive
+quadratic defects 7.1 × 10⁻¹⁵. Run all four at 64³ as registered.
+
+MEASURED. At 64³ peak 1975/652 and 254/514, trough 1841/524
+and 366/650, rise 1975/620 and 293/536, fall 1864/630 and
+345/610. The hypothesis about raising gas in a trough failed.
+That arm loses 16 fewer centers than the tensor prototype at
+T/2. Fall passes by only two cells. Run both at 128³ as registered
+and test shear at 64³ against the Section 16 limits. Expect the
+trough arm to retain more liquid at T/2. Neither improves return
+losses at 64³.
+
+MEASURED for Section 22. At 128³ gasResidual on 96 ranks produced
+4977/2953 at t = 1.501541 and 689/1632 at T. Both prototype
+counts agree within 5%. The excess was 0.15273 V₀ and the deficit
+0.03847 V₀. Both lower than plain, but 145 more lost centers.
+This falsifies the no-increase claim on the fine mesh by count.
+The 128³ translation had zero sign errors after 720 steps and
+shape 7.02407 × 10⁻¹³.

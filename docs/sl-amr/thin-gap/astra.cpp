@@ -41,7 +41,7 @@ V trace(V x,double dt,bool shear)
 }
 struct Row {V x; double w; int index;};
 using Stencil = std::array<Row,26>;
-enum Arm {plain,residual,spacing,moment,ratio,slope,mixed,gasFit,gasTensor,gasScale,gasReach,gasFace,gasMoment,varianceFace,variancePoint};
+enum Arm {plain,residual,spacing,moment,ratio,slope,mixed,gasFit,gasTensor,gasScale,gasReach,gasFace,gasMoment,peak,trough,rise,fall,varianceFace,variancePoint};
 
 // The nine normal equations split by parity. For basis x_i^2 the
 // 3x3 block has diagonal 26/3 and off-diagonal 14/3.
@@ -199,6 +199,8 @@ double gasStep(const double* p,V d,const Stencil& st,Arm arm,double h,int l,doub
             offset/=l;
         }
     }
+    if ((arm==peak && low>=high) || (arm==trough && low<=high)
+     || (arm==rise && high<=*p) || (arm==fall && high>=*p)) return high;
     if (blend) *blend=frac;
     return high+frac*(low-high);
 }
@@ -232,6 +234,10 @@ int main(int argc,char** argv)
     else if (method=="gasTensor") arm=gasTensor;
     else if (method=="gasMoment" || method=="momentTrip") arm=gasMoment;
     else if (method=="gasFace" || method=="faceTrip") arm=gasFace;
+    else if (method=="peak") arm=peak;
+    else if (method=="trough") arm=trough;
+    else if (method=="rise") arm=rise;
+    else if (method=="fall") arm=fall;
     else if (method=="varianceFace" || method=="varianceFaceTrip") arm=varianceFace;
     else if (method=="variancePoint" || method=="variancePointTrip") arm=variancePoint;
     else if (method=="gasScale" || roundTrip) arm=gasScale;
