@@ -112,6 +112,16 @@
 //   row with Es > 0.005. Two drops: the false volume (Es+Vs)/2 is at most the one of psi.
 //   FINER SWEEP of tau with MAPQ: 0.01, 0.02, 0.05 on the two limiting cases, hill EXT N = 32 (limit 0.003) and deformation one-way N = 64 (limit 0.261).
 //   PREDICTION: 0.02 and 0.05 pass both, 0.01 fails hill EXT N = 32 (the residual of psi reaches 0.042 there).
+// ERR=1 (environment, with HYB > 0, which then has no effect): the choice without tau. The rule with tau compares the residual of ONE step of psi with the
+//   error that the map has ADDED UP, so errors of psi below tau grow unseen (N = 32: two drops 0.32 against 0.017 of the map). Both fields now carry an
+//   estimate of their error in psi: e(x) = e(x_d) + |d| (rms residual of the quadratic fit of the field), |d| the displacement in cells. For the map the
+//   residual is a length and is multiplied with |J^-T grad psi|, J the gradient of the current map; each fold adds its residual times |grad q|. A cell
+//   uses the map if e_psi > e_map, and then e_psi = e_map.
+//   PREDICTION (before the runs), N = 32 and 64: in the flows deformation, shear, two (T/2, T, one-way) Es at most 1.5 x the smaller Es of psi and map;
+//   hill EXT 10 periods below 0.003 (N = 32) and 0.001 (N = 64). FALSIFIED if any row with Es > 0.005 is above 2 x the smaller one, or hill EXT N = 32
+//   is above 0.006.
+//   RESULT ERR N = 32, T/2 and one-way, as a factor of the map alone: deformation 1.05, 1.32; shear 1.00, 1.00; two 1.00, 1.54 (MISSED 1.5, below 2).
+//   hill EXT 10 periods 0.0006: PASS. The same limits are also read at N = 128 (registered here, before the runs; hill EXT below 0.001).
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
@@ -177,6 +187,11 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
   bool one=getenv("ONEWAY"); double S=two?.35:hill?2.96*R*(getenv("TURNS")?atof(getenv("TURNS")):1):3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=(two?2:1)*4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
   auto resid=[&](const V& F,long I,const int* off){ double c0=F[I],b[9]={},d=0,e=0; for (int i=0;i<9;i++) { for (int m=0;m<27;m++) b[i]+=Bop[i][m]*(F[I+off[m]]-c0); d+=b[i]*b[i]; }
     for (int m=0;m<27;m++) { double x=O[m][0],y=O[m][1],z=O[m][2]; double P=b[0]*x+b[1]*y+b[2]*z+.5*(b[3]*x*x+b[4]*y*y+b[5]*z*z)+b[6]*x*y+b[7]*x*z+b[8]*y*z, t=F[I+off[m]]-c0-P; e+=t*t; } return sqrt(e/26/(d+1e-300)); };
+  const bool err=hyb>0&&getenv("ERR"); V ep(err?G:0),em(err?G:0),en(err?G:0); // error estimates of psi and of the map, in the units of psi
+  auto rmsr=[&](const V& F,long I,const int* off,double* b){ double c0=F[I],e=0; for (int i=0;i<9;i++) { b[i]=0; for (int m=0;m<27;m++) b[i]+=Bop[i][m]*(F[I+off[m]]-c0); }
+    for (int m=0;m<27;m++) { double x=O[m][0],y=O[m][1],z=O[m][2],P=b[0]*x+b[1]*y+b[2]*z+.5*(b[3]*x*x+b[4]*y*y+b[5]*z*z)+b[6]*x*y+b[7]*x*z+b[8]*y*z,t=F[I+off[m]]-c0-P; e+=t*t; } return sqrt(e/26); };
+  auto lin=[&](const V& F,double x,double y,double z){ x=min(N+.5,max(.5,x/h+.5)); y=min(N+.5,max(.5,y/h+.5)); z=min(N+.5,max(.5,z/h+.5)); int i=min(N-1,max(1,int(x))),j=min(N-1,max(1,int(y))),k=min(N-1,max(1,int(z)));
+    double a=min(1.,max(0.,x-i)),b=min(1.,max(0.,y-j)),d=min(1.,max(0.,z-k)),s=0; for (int t=0;t<8;t++) s+=((t>>2)?a:1-a)*(((t>>1)&1)?b:1-b)*((t&1)?d:1-d)*F[id(i+(t>>2),j+((t>>1)&1),k+(t&1))]; return s; };
   const double autoS=getenv("AUTO")?atof(getenv("AUTO")):0; int nre=0;
   auto due=[&](){ for (auto& F:f) ghosts(F); vector<char> A(G,0),B2; 
     #pragma omp parallel for collapse(3)
@@ -192,13 +207,21 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
     #pragma omp parallel for collapse(3)
     for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 p={C(i),C(j),C(k)}, d=taylor?tay(p,-sg*ds):rk4(p,-sg*ds); weights(T,(d.x-p.x)/h,(d.y-p.y)/h,(d.z-p.z)/h,&W[27*((long(i-1)*N+j-1)*N+k-1)]); }
     int off[27]; for (int m=0;m<27;m++) off[m]=(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2];
-    for (int s=0;s<n;s++) { for (int a=0;a<nf;a++) { ghosts(f[a]); const double* F=f[a].data();
+    for (int s=0;s<n;s++) { if (err) { for (auto& F:f) ghosts(F); ghosts(hp);
+        #pragma omp parallel for collapse(2) schedule(dynamic,16)
+        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); P3 p={C(i),C(j),C(k)},d=taylor?tay(p,-sg*ds):rk4(p,-sg*ds); double D=sqrt(pow(d.x-p.x,2)+pow(d.y-p.y,2)+pow(d.z-p.z,2))/h;
+          double gp[9],J[3][9],rf=0; double rp=rmsr(hp,I,off,gp); for (int a=0;a<3;a++) { double t=rmsr(f[a],I,off,J[a]); rf+=t*t; } rf=sqrt(rf); // J[a][b] = h d f_a / d x_b
+          double c[3][3]; for (int a=0;a<3;a++) for (int b=0;b<3;b++) { int a1=(a+1)%3,a2=(a+2)%3,b1=(b+1)%3,b2=(b+2)%3; c[a][b]=J[a1][b1]*J[a2][b2]-J[a1][b2]*J[a2][b1]; } double det=J[0][0]*c[0][0]+J[0][1]*c[0][1]+J[0][2]*c[0][2],gn=0;
+          for (int a=0;a<3;a++) { double t=(c[a][0]*gp[0]+c[a][1]*gp[1]+c[a][2]*gp[2])/(fabs(det)+1e-300); gn+=t*t; } gn=sqrt(gn);
+          en[I]=lin(em,d.x,d.y,d.z)+D*rf*gn; double e=lin(ep,d.x,d.y,d.z)+D*rp; hf[I]=e>en[I]; hn[I]=min(e,en[I]); }
+        swap(em,en); swap(ep,hn); }
+      for (int a=0;a<nf;a++) { ghosts(f[a]); const double* F=f[a].data();
         #pragma omp parallel for collapse(2)
         for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { const double* w=&W[27*((long(i-1)*N+j-1)*N+k-1)]; long I=id(i,j,k); double r=0; for (int m=0;m<27;m++) r+=w[m]*F[I+off[m]]; g[a][I]=r; }
         swap(f[a],g[a]); }
       if (hyb>0) { ghosts(hp); 
         #pragma omp parallel for collapse(2) schedule(dynamic,16)
-        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); { double rr=resid(hp,I,off); hf[I]=rr>hyb&&(!mq||rr>Mq(f[0][I],f[1][I],f[2][I])); } if (hf[I]) hn[I]=Q(f[0][I],f[1][I],f[2][I]);
+        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); if (!err) { double rr=resid(hp,I,off); hf[I]=rr>hyb&&(!mq||rr>Mq(f[0][I],f[1][I],f[2][I])); } if (hf[I]) hn[I]=Q(f[0][I],f[1][I],f[2][I]);
           else { const double* w=&W[27*((long(i-1)*N+j-1)*N+k-1)]; double r=0; for (int m=0;m<27;m++) r+=w[m]*hp[I+off[m]]; hn[I]=r; } }
         swap(hp,hn); }
       if (map && remap<0 && (++step, autoS>0 ? step%5==0&&due() : step%-remap==0)) { nre++; if (keep<0 && (int)chain.size()>=-keep) { V b(G); vector<vector<V>> tail(chain.begin()+1,chain.end()); vector<V> old=chain[0]; chain.clear();
@@ -207,6 +230,11 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
           ghosts(b); base.swap(b); chain=tail; for (auto& F:f) ghosts(F); chain.push_back(f); } else if (keep>0 && mloc && (int)chain.size()>=keep) { for (auto& F:f) ghosts(F); chain.push_back(f); V b(81L*N*N*N);
           #pragma omp parallel for collapse(3)
           for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) for (int m=0;m<27;m++) { P3 p=Full(C(i)+O[m][0]*h/3,C(j)+O[m][1]*h/3,C(k)+O[m][2]*h/3); double* B=&b[81*((long(i-1)*N+j-1)*N+k-1)+3*m]; B[0]=p.x; B[1]=p.y; B[2]=p.z; }
+          if (err) {
+            #pragma omp parallel for collapse(3)
+            for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { const double* B=&b[81*((long(i-1)*N+j-1)*N+k-1)]; double num=0; for (int a=0;a<3;a++) { double t[9]={}; for (int u=0;u<9;u++) for (int m=0;m<27;m++) t[u]+=Bop[u][m]*(B[3*m+a]-B[39+a]);
+                for (int m=0;m<27;m++) { double x=O[m][0],y=O[m][1],z=O[m][2],P=t[0]*x+t[1]*y+t[2]*z+.5*(t[3]*x*x+t[4]*y*y+t[5]*z*z)+t[6]*x*y+t[7]*x*z+t[8]*y*z,e=B[3*m+a]-B[39+a]-P; num+=e*e; } }
+              double y=B[40]-X0-(shear?.25:0),z=two?fabs(B[41]-.5)-.2:B[41]-X0,x=B[39]-X0; em[id(i,j,k)]+=sqrt(num/26)*sqrt(x*x+y*y+z*z)/R; } }
           if (mq) { V nq(long(N)*N*N);
             #pragma omp parallel for collapse(3)
             for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=(long(i-1)*N+j-1)*N+k-1; const double* B=&b[81*I]; double num=0,den=0;
@@ -230,7 +258,7 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
         #pragma omp parallel for collapse(3)
         for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); b[I]=Q(f[0][I],f[1][I],f[2][I]); }
         ghosts(b); base.swap(b); for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); f[0][I]=C(i); f[1][I]=C(j); f[2][I]=C(k); } } }
-    for (auto& F:f) ghosts(F); if (hyb>0) { ghosts(hp); long cnt=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); { double rr=resid(hp,I,off); hf[I]=rr>hyb&&(!mq||rr>Mq(f[0][I],f[1][I],f[2][I])); } cnt+=hf[I]; } printf("tau = %g, map cells %.3f: ",hyb,double(cnt)/N/N/N); } V P(G), E(G);
+    for (auto& F:f) ghosts(F); if (hyb>0) { ghosts(hp); long cnt=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); if (!err) { double rr=resid(hp,I,off); hf[I]=rr>hyb&&(!mq||rr>Mq(f[0][I],f[1][I],f[2][I])); } cnt+=hf[I]; } printf("tau = %g, map cells %.3f: ",hyb,double(cnt)/N/N/N); } V P(G), E(G);
     auto exact=[&](P3 p){ if (!hill&&(!half||one)) { const int ne=60*(half+1); for (int s=0;s<ne;s++) p=rk4(p,-S/60); } return q(p.x,p.y,p.z); };
     #pragma omp parallel for collapse(3)
     for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); P[I]=hyb>0?hp[I]:map?Q(f[0][I],f[1][I],f[2][I]):f[0][I]; E[I]=exact({C(i),C(j),C(k)}); }
