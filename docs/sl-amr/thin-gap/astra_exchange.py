@@ -40,7 +40,8 @@ def compare(a, b):
         x = (np.array([i, j, k])+.5)/n
         if t != 3:
             x = E.trace_back(x, E.v0_deformation, 3/np.pi*np.sin(np.pi*t/3), .005)
-        truth = G.exact("quadraticSphere", x, np.array([.35]*3), .15)[0] < 0
+        truth = G.exact("quadraticSphere", x[:, None, None, :], np.array([.35]*3), .15)[0].ravel() < 0
+        assert truth.shape == i.shape
         old = p[k, j, i]
         print(n, t, "removed false", (old & ~truth).sum(), "added false",
               (~old & ~truth).sum(), "recovered", (~old & truth).sum(),

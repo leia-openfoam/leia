@@ -1428,3 +1428,37 @@ T/2. Reject a claim of protecting every true liquid center if any
 new loss occurs. Require the net changes to match the difference of
 the separately measured counts at each write. Use 32³ on eight ranks
 first, then 64³ on eight ranks and 128³ on 96 ranks.
+
+The 32³ net check rejected the first exchange read-out. Void this
+diagnostic output. The sphere routine expects coordinates with three
+spatial indices. Passing a list of positions produced a broadcast
+over extra axes. Reshape each position list to (3,1,1,count) and
+assert one returned sign per disagreement. The full-field counts
+used the expected shape throughout. Repeat the exchange diagnostic
+on the same fields, requiring 435 fewer generated and 66 fewer lost
+at T/2 and eight fewer generated and 67 more lost at T.
+
+MEASURED. Corrected 32³ exchange, in the order removed false,
+added false, recovered, newly lost. At t = 1.49674 the counts
+were 534, 99, 104, 38. At T they were 60, 52, 20, 87. Both net
+checks pass. The reduction in lost centers is an aggregate result.
+
+The frozen split at 32³ and 64³ matched both sign counts. The
+gas contribution dominated 577 and 1633 generated centers, with
+mean discrepancies of 1.13 × 10⁻¹⁵ and 9.11 × 10⁻¹⁶.
+Proceed with the 128³ test above.
+
+The 64³ plain run on eight ranks at 194a0507 matched every
+non-timing CSV column against 139bad5f at tolerance zero.
+At 64³ the exchange at t = 1.497592 was 2142, 260, 408, 184
+and at T it was 155, 223, 78, 354. Check the net differences
+of −1882/−224 at T/2 and +68/+276 at T against Section 31.
+
+## 33. Small controls for the final comparison
+
+Before the runs, 194a0507. Repeat plain 32 and 64 shear and
+translation with the cluster executable used for Section 31,
+eight ranks each. Expect the same steps, counts and non-timing
+CSV metrics as the earlier laptop controls at zero tolerance.
+If they differ, measure the difference and use the fresh controls
+for the comparison. Require the Section 31 conclusions to hold.
