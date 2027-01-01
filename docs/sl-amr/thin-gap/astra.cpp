@@ -441,6 +441,7 @@ void wallFlux(int f,V d,const Map& a,Map& next,int n)
     }
 }
 
+#ifndef ASTRA_LIBRARY
 int main(int argc,char** argv)
 {
     if (argc==2 && std::string(argv[1])=="symbol") return symbol<4>() && symbol<5>() ? 0 : 1;
@@ -872,3 +873,4 @@ int main(int argc,char** argv)
         }
     }
 }
+#endif

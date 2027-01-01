@@ -2483,3 +2483,124 @@ within 10⁻¹³ and no cap activity. Compare the plain eight-rank
 control to the previous plain run with zero tolerance except
 timing. Reject on any failure. Read both writes on shear
 before any larger allocation.
+
+MEASURED. Root build of ba18d986 completed with eight jobs and
+the dynamic library exports materialProjectionCorrector::correct.
+Run the plain translation control first for the comparisons,
+then the 4, 1 and 8 rank tests of Section 48 in that order.
+
+Before Plain Translation at N = 32 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 215 steps.
+At t = 1.6, G/L 0/0, shape 1.508941e-11, signed error -3.060196e-12.
+
+Before Projection Translation at N = 32 on 4 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 215 steps.
+At t = 1.6, G/L 0/0, shape 3.988376e-13, signed error -2.546404e-13.
+Counts at the final write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
+
+Before Projection Translation at N = 32 on 1 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+### A path without retracing
+
+Before the 32³ tests, ba18d986 plus astra_frame.cpp and
+astra_frame.py. Read slls-adv-0047 and the frame A test
+in deformation-diagnosis/PREREGISTRATION.md. The flow makes
+one turn about the vertical axis during the deformation
+cycle. A point returns to its initial position along a
+different path. Use the same clamped exterior, second-order
+feet and equal steps of physical time as that prototype.
+At half a turn the frame maps centers onto centers.
+Compare the original fit, tensor parent, map, pair and
+scalarFit along this path. This tests the interior diagnostic
+with analytic composition and identical boundary extension,
+not Section 47 wall transport.
+
+On 32³ use 1046 steps, first rigid rotation, then deformation.
+Expect final plain shape within 0.01 of 0.134 in rotation,
+and final plain and tensor within 0.03 of 2.21 and 1.79
+in deformation. Otherwise invalidate this comparison.
+Expect scalarFit to reduce G, L and shape against plain at
+T/2. Test T separately. Reject a benefit on return if either
+sign count or shape increases. Three threads on WSL while
+the serial translation test advances. The pure rotation test
+measures the cost of the exterior extension. This particular
+setup does not prescribe exact inflow.
+
+MEASURED. Rigid return 0.13360. Turning deformation plain and
+tensor return 2.21126 and 1.78833. ScalarFit reduces 928/250
+to 621/180 and shape 1.85036 to 1.01819 at T/2. At T the
+counts fall from 1007/345 to 543/313 and shape from 2.21126
+to 1.46998. The small signed error +0.03581 at T coexists
+with a large shape error.
+
+Before 64³ tests on six threads with 2092 steps, expect
+rigid plain 0.0286 within 0.002, plain and tensor deformation
+1.90 and 1.43 at T within 0.03. Apply the same two sign and
+shape tests. Exclude the old main function from the frame
+build to silence a missing-return warning in the renamed
+function. No change of the operators.
+
+MEASURED. 215 steps.
+At t = 1.6, G/L 0/0, shape 3.802545e-13, signed error -2.368223e-13.
+Counts at the final write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
+
+Before Projection Translation at N = 32 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 215 steps.
+At t = 1.6, G/L 0/0, shape 4.062308e-13, signed error -2.668198e-13.
+Counts at the final write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
+
+MEASURED. Rigid plain 0.02856. Plain and tensor deformation
+1.89497 and 1.42720 at T. At 64³ in the turning frame
+scalarFit reduces G/L from 4966/1863 to 3110/1169 and shape
+from 1.43597 to 0.76236 halfway. At T G/L change from
+5655/2433 to 2908/1873, shape from 1.89497 to 1.12559.
+Even with this improvement the shape error exceeds one drop
+volume. This is a more difficult test than the retraced path.
+The symmetric pair has smaller shape errors 0.31468 and
+0.70171. Test 128³ with an independent rigid control later.
+
+### Matched sweeps of the projection
+
+MEASURED. On ba18d986 the 32³ translation controls reproduce
+all previous non-timing columns at zero tolerance. Two of four
+ranks have no initial liquid. Serial, four and eight ranks
+agree within the limits of Section 48.
+
+Before the solver runs on ba18d986, WSL. Use Section 42
+with Projection in place of Pair. Plain on eight ranks and
+Projection on four and eight, both writes at matched times,
+no filter, no clip, no value bound. Require zero missing fits,
+reduced central fits and caps. The 32³ and 64³ shear shape
+limits are twice their respective plain controls. Check the
+64³ T result first because materialPair failed there. Expect
+G < 300 at maximum extension and G < 20 at return on 64³
+in shear. Test the latter separately from the shape gate.
+
+At N = 32 predict deformation within 20 of 526/120 and
+33/72, at N = 64 within 50 of 1649/558 and 137/253. Reject
+G above 1866 near reversal at 64 or an increase of either
+sign error at either write relative to plain at either N.
+Require smaller absolute signed error at maximum stretch.
+Use the same rank agreement tests as Section 42. For the
+independent volume comparison at both times expect less
+excess and less missing liquid against forward quadrature
+at both N. Reject this extra target on either increase.
+As in Section 42 at 64³ require translation within round-off,
+no sign errors and the same step count on both decompositions.
+
+Before Plain Shear at N = 32 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 374 steps.
+At t = 1.495986, G/L 222/72, shape 0.555834, signed error +0.405746.
+At t = 3.0, G/L 2/14, shape 0.03722472, signed error -0.01102524.
+
+Before Projection Shear at N = 32 on 4 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
