@@ -238,8 +238,8 @@ int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"d
     #pragma omp parallel for collapse(3) reduction(max:mx)
     for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); if (!A[I]) continue; double e=0; for (int a=0;a<3;a++) for (int b=0;b<3;b++) { double g1=(f[a][I+st[b]]-f[a][I-st[b]])/(2*h)-(a==b); e+=g1*g1; } mx=max(mx,e); }
     return sqrt(mx)>autoS; };
-  const int fup=!strcmp(v[2],"up2")?2:!strcmp(v[2],"up1")?1:!strcmp(v[2],"hq")?3:!strcmp(v[2],"hl")?4:0; V CU(fup?9*G:0); // up2: quadratic at the faces, up1: linear at the faces; hq, hl: quadratic, linear at the faces at t + dt/2
-  const bool eul=!strcmp(v[2],"eul"); V E1(eul?G:0); vector<vector<float>> UF(eul?3:0,vector<float>(eul?G:0)); // UF[a][I]: velocity component a at the face between I and I + e_a
+  const int fup=!strcmp(v[2],"up2")?2:!strcmp(v[2],"up1")?1:!strcmp(v[2],"hq")?3:!strcmp(v[2],"hl")?4:0; V CU(fup||!strcmp(v[2],"e12")||!strcmp(v[2],"e8")?9*G:0); // up2: quadratic at the faces, up1: linear at the faces; hq, hl: quadratic, linear at the faces at t + dt/2
+  const int eq=!strcmp(v[2],"e12")?1:!strcmp(v[2],"e8")?2:0; const bool eul=!strcmp(v[2],"eul")||eq; // e12, e8: flux form, upwind face value psi_U + g.d + q H_aa from the quadratic FIT; e12 (q = 1/12): the polynomial keeps the cell mean; e8 (q = 1/8): it keeps the value at the cell centre V E1(eul?G:0); vector<vector<float>> UF(eul?3:0,vector<float>(eul?G:0)); // UF[a][I]: velocity component a at the face between I and I + e_a
   for (int a=0;a<3&&eul;a++) for (int i=0;i<=N;i++) for (int j=0;j<=N;j++) for (int k=0;k<=N;k++) { P3 u=vel({C(i)+(a==0)*h/2,C(j)+(a==1)*h/2,C(k)+(a==2)*h/2}); UF[a][id(i,j,k)]=a==0?u.x:a==1?u.y:u.z; }
   for (int half=0;half<2;half++) { double sg=half&&!one?-1:1;
     #pragma omp parallel for collapse(3)
@@ -261,10 +261,14 @@ int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"d
           for (int a=0;a<3;a++) { double t=(c[a][0]*gp[0]+c[a][1]*gp[1]+c[a][2]*gp[2])/(fabs(det)+1e-300); gn+=t*t; } gn=sqrt(gn);
           en[I]=lin(em,d.x,d.y,d.z)+D*rf*gn; double e=lin(ep,d.x,d.y,d.z)+D*rp; hf[I]=e>en[I]; hn[I]=min(e,en[I]); }
         swap(em,en); swap(ep,hn); }
-      if (eul) { const long st[3]={long(N+2)*(N+2),N+2,1}; auto rhs=[&](V& A,V& B) { ghosts(A); // Gauss linearUpwind with the Gauss linear gradient, flux form, face velocity at the face centre
+      if (eul) { const long st[3]={long(N+2)*(N+2),N+2,1}; auto rhs=[&](V& A,V& B) { ghosts(A);
+          if (eq) {
+            #pragma omp parallel for collapse(2)
+            for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); for (int a=0;a<6;a++) { double t=0; for (int m=0;m<27;m++) t+=Bop[a][m]*(A[I+off[m]]-A[I]); CU[9*I+a]=t; } } }
+          // Gauss linearUpwind with the Gauss linear gradient, flux form, face velocity at the face centre
           #pragma omp parallel for collapse(2)
           for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); int x[3]={i,j,k}; double r=0; for (int a=0;a<3;a++) for (int t=-1;t<2;t+=2) { int y=x[a]+t; if (y<1||y>N) continue; float u=UF[a][I+(t<0?-st[a]:0)]; double phi=sg*t*u; // outflow > 0
-                long U=phi>0?I:I+t*st[a]; int d=phi>0?t:-t; double v=A[U]+.25*d*(A[U+st[a]]-A[U-st[a]]); r-=phi*(v-A[I]); } B[I]=r/h; } };
+                long U=phi>0?I:I+t*st[a]; int d=phi>0?t:-t; double v=eq?A[U]+.5*d*CU[9*U+a]+(eq==1?1./12:.125)*CU[9*U+3+a]:A[U]+.25*d*(A[U+st[a]]-A[U-st[a]]); r-=phi*(v-A[I]); } B[I]=r/h; } };
         V &A=f[0],&B=g[0]; rhs(A,B); 
         #pragma omp parallel for
         for (long I=0;I<G;I++) E1[I]=A[I]+ds*B[I];
@@ -337,6 +341,7 @@ int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"d
         #pragma omp parallel for collapse(3)
         for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) for (int t=0;t<64;t++) X[64*((long(i-1)*N+j-1)*N+k-1)+t]=exact({C(i)+((t/16+.5)/4-.5)*h,C(j)+((t/4%4+.5)/4-.5)*h,C(k)+((t%4+.5)/4-.5)*h});
         fp=fopen(fn,"wb"); fwrite(X.data(),4,X.size(),fp); fclose(fp); } }
+    if (!map&&getenv("INTPSI")) { double a=0,b=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { a+=f[0][id(i,j,k)]; b+=q(C(i),C(j),C(k)); } printf("INTPSI %d %s %s change of the integral of psi, relative: %.3e\n",N,half?"end":"T/2",v[2],(a-b)/fabs(b)); }
     long sp=0,lo=0,ne=0; double mn=0,in=0,Em=0,Vm=0,Es=0,Vs=0,Ve=0,Vx=0;
     #pragma omp parallel for collapse(3) reduction(+:sp,lo,ne,in,Em,Vm,Es,Vs,Ve,Vx) reduction(min:mn) schedule(dynamic,64)
     for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); sp+=P[I]<0&&E[I]>=0; lo+=P[I]>=0&&E[I]<0; if (E[I]<0) { ne++; in+=fabs(P[I]-E[I]); } mn=min(mn,P[I]);
