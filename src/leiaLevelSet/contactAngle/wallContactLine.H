@@ -71,6 +71,8 @@ public:
         return (Cf_[facei] - X_[k]) & n_[k];
     }
 
+    const point& position(const label k) const { return X_[k]; }
+
     //- cos(theta_d) at point k.
     scalar cosAngle(const label k) const { return cos_[k]; }
 
