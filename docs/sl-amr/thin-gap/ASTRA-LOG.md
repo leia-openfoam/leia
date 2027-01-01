@@ -2500,7 +2500,7 @@ Apply the Section 48 hypotheses and falsifiers on WSL.
 
 MEASURED. 215 steps.
 At t = 1.6, G/L 0/0, shape 3.988376e-13, signed error -2.546404e-13.
-Counts at the final write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
 
 Before Projection Translation at N = 32 on 1 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
@@ -2547,14 +2547,14 @@ function. No change of the operators.
 
 MEASURED. 215 steps.
 At t = 1.6, G/L 0/0, shape 3.802545e-13, signed error -2.368223e-13.
-Counts at the final write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
 
 Before Projection Translation at N = 32 on 8 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
 
 MEASURED. 215 steps.
 At t = 1.6, G/L 0/0, shape 4.062308e-13, signed error -2.668198e-13.
-Counts at the final write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
 
 MEASURED. Rigid plain 0.02856. Plain and tensor deformation
 1.89497 and 1.42720 at T. At 64³ in the turning frame
@@ -2608,7 +2608,7 @@ Apply the Section 48 hypotheses and falsifiers on WSL.
 MEASURED. 374 steps.
 At t = 1.495986, G/L 129/12, shape 0.2662731, signed error +0.2625986.
 At t = 3.0, G/L 0/11, shape 0.01953217, signed error -0.006158868.
-Counts at the final write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
 
 Before Projection Shear at N = 32 on 8 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
@@ -2616,7 +2616,7 @@ Apply the Section 48 hypotheses and falsifiers on WSL.
 MEASURED. 374 steps.
 At t = 1.495986, G/L 129/12, shape 0.2662731, signed error +0.2625986.
 At t = 3.0, G/L 0/11, shape 0.01953217, signed error -0.006158868.
-Counts at the final write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
 
 Before Plain Deformation at N = 32 on 8 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
@@ -2654,7 +2654,7 @@ MEASURED.
 MEASURED. 542 steps.
 At t = 1.49674, G/L 527/124, shape 0.608586, signed error +0.3995339.
 At t = 3.0, G/L 33/72, shape 0.1829555, signed error -0.08014136.
-Counts at the final write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
 
 Before Projection Deformation at N = 32 on 8 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
@@ -2667,7 +2667,7 @@ instead of the nearby solver writes was below 0.00002.
 MEASURED. 542 steps.
 At t = 1.49674, G/L 527/124, shape 0.608586, signed error +0.3995339.
 At t = 3.0, G/L 33/72, shape 0.1829555, signed error -0.08014136.
-Counts at the final write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
 
 Before Plain Shear at N = 64 on 8 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
@@ -2678,3 +2678,113 @@ At t = 3.0, G/L 4/13, shape 0.005474152, signed error -0.001169056.
 
 Before Projection Shear at N = 64 on 8 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 703 steps.
+At t = 1.51607, G/L 245/31, shape 0.06686958, signed error +0.05710775.
+At t = 3.0, G/L 1/6, shape 0.003021226, signed error -0.0006014861.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 2.998937,0,0,0.
+
+Before Plain Deformation at N = 64 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. The 32³ shear and deformation rank comparisons agree
+on counts, steps, times, shape and signed error. The 64³ shear
+test passes on eight ranks. There is one generated center at T
+compared with 519 for materialPair. The counters above are
+cumulative through the last scheduled write. In 64³ shear it
+is at t = 2.998937. The solver writes the end metrics and
+fields at t = 3 separately. There is no counter observation
+for the last short step. The 32³ counters extend to T.
+
+MEASURED. 1046 steps.
+At t = 1.497592, G/L 3733/742, shape 0.993938, signed error +0.7549391.
+At t = 3.0, G/L 298/380, shape 0.1531769, signed error -0.03434798.
+
+Before Projection Deformation at N = 64 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 1046 steps.
+At t = 1.497592, G/L 1651/558, shape 0.3672763, signed error +0.2515655.
+At t = 3.0, G/L 137/251, shape 0.09139816, signed error -0.02333201.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 2.9996865,0,0,0.
+
+Before Projection Shear at N = 64 on 4 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+Before the 128³ plain prototype field dump, three threads.
+Expect 8248/2810 at T/2 and unit defect below 10⁻¹². Require
+the same number of exact centers as the projectFlux run.
+Expect both G and L to fall at T as well as T/2.
+
+MEASURED. The 64³ deformation trial on eight ranks passes the
+Section 48 sign, signed error and shape tests. Counts agree
+with the prototype within two cells and the counters are
+zero through t = 2.9996865. Solver time 408 s versus 86 s
+in the matched plain control on ba18d986.
+
+Before reading the eight-rank ba18d986 fields. Check physical
+excess and missing as in Sections 42 and 48 at m = 96 and 192.
+Expect both to fall at both writes and the decreases to exceed
+the change in each estimate after refining the quadrature.
+Use the actual solver write times. Compare changed signs as
+in Section 42. Predict both newly generated centers and new
+losses, and require the changes to recover both net counts.
+Use the remaining WSL core.
+
+MEASURED with the 4ebf3b62 quadrature settings on ba18d986.
+Below, V₀ is the analytic sphere volume. Both errors decrease in
+each comparison. The largest change under refinement of the
+forward rule is 0.00545, smaller than the smallest decrease
+of 0.01597. The candidate's near-zero signed error at 64³
+and t = 1.497592 hides 0.49415 V₀ of shape error.
+
+| N | t | Plain excess | Projection excess | Plain missing | Projection missing | Projection V/V₀ |
+|---|---|---|---|---|---|---|
+| 32 | 1.49674 | 1.37552 | 0.37745 | 0.51409 | 0.49812 | 0.87933 |
+| 32 | 3 | 0.11845 | 0.03258 | 0.23893 | 0.14913 | 0.88344 |
+| 64 | 1.497592 | 0.75942 | 0.24393 | 0.26730 | 0.25022 | 0.99370 |
+| 64 | 3 | 0.05223 | 0.02846 | 0.09608 | 0.06140 | 0.96706 |
+
+MEASURED. The changed signs recover every count. At 64³,
+3733 − 2370 + 288 = 1651 and 742 − 410 + 226 = 558 at
+maximum extension. The projection still creates new false signs.
+
+| N | t | Removed false | Added false | Recovered | Newly lost |
+|---|---|---|---|---|---|
+| 32 | 1.49674 | 640 | 98 | 106 | 40 |
+| 32 | 3 | 75 | 11 | 51 | 11 |
+| 64 | 1.497592 | 2370 | 288 | 410 | 226 |
+| 64 | 3 | 224 | 63 | 185 | 56 |
+
+MEASURED.
+
+    128 deformation plain half steps/half=1010 unit=0 SPUR=8248 LOST=2810 exact=29584 depth=5.3 below=10830 bandSum=327.32244726341
+    128 deformation plain end steps/half=1010 unit=0 SPUR=632 LOST=1162 exact=29638 depth=1.06 below=178 bandSum=28.887247929553
+
+Before refining to m = 384 with 200 steps and three threads.
+Require sample volumes within 0.2% of the analytic volume,
+unchanged total on every histogram and identical reference
+signs between plain and projection. Test both arms at t = 1.5
+and t = 3. Expect the missing volume to decrease at 32³ and
+64³ and the excess volume to decrease on all three grids.
+Require changes with quadrature smaller than the difference
+between arms. Withhold an inference on the 128³ missing
+volume if that condition fails.
+
+MEASURED. m=384 steps=200 samples=29648928 initial volume ratio=1.000038454
+
+MEASURED. Three grids with the same two times and 29648928
+initial samples in the fine quadrature. Excess and missing
+both decrease at both times on all three grids. At 128³ the
+midpoint decrease in missing volume is 0.01298 V₀ and the
+larger change under refinement is 0.00766. The difference
+between arms changes by less than 0.00018 in that comparison.
+The quadratic overshoot remains. See PROJECTION-PHYSICAL.md
+for orders. This is a prototype result, separate from the
+solver tests.
+
+Before the rigid 128³ frame control on three threads, 60133ab1.
+Use 4184 physical steps as in the frame comparison. Expect
+plain shape at T within 0.0005 of 0.0047 and order above 1.8
+from 64³. Otherwise reject use of this frame control.
+Predict smaller G, L and shape with scalarFit than plain.
