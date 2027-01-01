@@ -180,7 +180,7 @@ static inline P3 vel(const P3& p) { if (hill&&ext) { double x=p.x-X0,y=p.y-X0,z=
 static inline P3 ax(const P3& p, double s, const P3& k) { return {p.x + s*k.x, p.y + s*k.y, p.z + s*k.z}; }
 static inline P3 rk4(const P3& p, double s) { P3 a = vel(p), b = vel(ax(p, .5*s, a)), c = vel(ax(p, .5*s, b)), d = vel(ax(p, s, c));
   return {p.x + s/6*(a.x+2*b.x+2*c.x+d.x), p.y + s/6*(a.y+2*b.y+2*c.y+d.y), p.z + s/6*(a.z+2*b.z+2*c.z+d.z)}; }
-static inline double q(double x, double y, double z) { if (shear) y-=.25; if (two) z=.5+fabs(z-.5)-.2; return ((x-X0)*(x-X0) + (y-X0)*(y-X0) + (z-X0)*(z-X0) - R*R)/(2*R); }
+static bool dist=false; static inline double q(double x, double y, double z) { if (shear) y-=.25; if (two) z=.5+fabs(z-.5)-.2; double e=((x-X0)*(x-X0) + (y-X0)*(y-X0) + (z-X0)*(z-X0) - R*R); return dist?sqrt(max(0.,e+R*R))-R:e/(2*R); }
 double Bop[9][27]; int O[27][3];
 void setup() { int m = 0; for (int i=-1;i<2;i++) for (int j=-1;j<2;j++) for (int k=-1;k<2;k++,m++) { O[m][0]=i; O[m][1]=j; O[m][2]=k; }
   double A[27][9], M[9][18] = {}; for (m=0;m<27;m++) { double x=O[m][0], y=O[m][1], z=O[m][2], a[9]={x,y,z,.5*x*x,.5*y*y,.5*z*z,x*y,x*z,y*z}, r=x*x+y*y+z*z, w = r>0?1/r:0;
@@ -198,7 +198,7 @@ void ghosts(V& f) { int n=N+2; for (int a=0;a<3;a++) {
   #pragma omp parallel for collapse(2)
   for (int u=0;u<n;u++) for (int v=0;v<n;v++) { auto I=[&](int w){ return a==0?id(w,u,v):a==1?id(u,w,v):id(u,v,w); };
     if ((u==0||u==n-1||v==0||v==n-1) && a<2) {} f[I(0)]=3*f[I(1)]-3*f[I(2)]+f[I(3)]; f[I(N+1)]=3*f[I(N)]-3*f[I(N-1)]+f[I(N-2)]; } } }
-int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill"); if (hill) { R=.2; X0=.5; ext=getenv("EXT"); } const string flow=getenv("FLOW")?getenv("FLOW"):""; shear=flow=="shear"; two=flow=="two"; if (shear) X0=.5; if (two) { X0=.5; R=.12; } N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcmp(v[3],"tensor"); int remap=c>4?atoi(v[4]):0; h=1.0/N; setup();
+int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"distance"); hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill"); if (hill) { R=.2; X0=.5; ext=getenv("EXT"); } const string flow=getenv("FLOW")?getenv("FLOW"):""; shear=flow=="shear"; two=flow=="two"; if (shear) X0=.5; if (two) { X0=.5; R=.12; } N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcmp(v[3],"tensor"); int remap=c>4?atoi(v[4]):0; h=1.0/N; setup();
   long G=long(N+2)*(N+2)*(N+2); int nf=map?3:1; const double hyb=map&&getenv("HYB")?atof(getenv("HYB")):0; V hp(hyb>0?G:0), hn(hyb>0?G:0); vector<char> hf(hyb>0?G:0,0); vector<V> f(nf,V(G)), g(nf,V(G)); vector<vector<V>> chain; int keep=c>5?atoi(v[5]):1<<30; V base; // base: psi at the last restart (empty: the analytic q)
   auto C=[&](int i){ return (i-.5)*h; };
   for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { double x=C(i),y=C(j),z=C(k); if (map) { f[0][id(i,j,k)]=x; f[1][id(i,j,k)]=y; f[2][id(i,j,k)]=z; if (hyb>0) hp[id(i,j,k)]=q(x,y,z); } else f[0][id(i,j,k)]=q(x,y,z); }
@@ -238,6 +238,9 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
     #pragma omp parallel for collapse(3) reduction(max:mx)
     for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); if (!A[I]) continue; double e=0; for (int a=0;a<3;a++) for (int b=0;b<3;b++) { double g1=(f[a][I+st[b]]-f[a][I-st[b]])/(2*h)-(a==b); e+=g1*g1; } mx=max(mx,e); }
     return sqrt(mx)>autoS; };
+  const int fup=!strcmp(v[2],"up2")?2:!strcmp(v[2],"up1")?1:!strcmp(v[2],"hq")?3:!strcmp(v[2],"hl")?4:0; V CU(fup?9*G:0); // up2: quadratic at the faces, up1: linear at the faces; hq, hl: quadratic, linear at the faces at t + dt/2
+  const bool eul=!strcmp(v[2],"eul"); V E1(eul?G:0); vector<vector<float>> UF(eul?3:0,vector<float>(eul?G:0)); // UF[a][I]: velocity component a at the face between I and I + e_a
+  for (int a=0;a<3&&eul;a++) for (int i=0;i<=N;i++) for (int j=0;j<=N;j++) for (int k=0;k<=N;k++) { P3 u=vel({C(i)+(a==0)*h/2,C(j)+(a==1)*h/2,C(k)+(a==2)*h/2}); UF[a][id(i,j,k)]=a==0?u.x:a==1?u.y:u.z; }
   for (int half=0;half<2;half++) { double sg=half&&!one?-1:1;
     #pragma omp parallel for collapse(3)
     for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 p={C(i),C(j),C(k)}, d=taylor?tay(p,-sg*ds):rk4(p,-sg*ds); weights(T,(d.x-p.x)/h,(d.y-p.y)/h,(d.z-p.z)/h,&W[27*((long(i-1)*N+j-1)*N+k-1)]); }
@@ -255,6 +258,29 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
           for (int a=0;a<3;a++) { double t=(c[a][0]*gp[0]+c[a][1]*gp[1]+c[a][2]*gp[2])/(fabs(det)+1e-300); gn+=t*t; } gn=sqrt(gn);
           en[I]=lin(em,d.x,d.y,d.z)+D*rf*gn; double e=lin(ep,d.x,d.y,d.z)+D*rp; hf[I]=e>en[I]; hn[I]=min(e,en[I]); }
         swap(em,en); swap(ep,hn); }
+      if (eul) { const long st[3]={long(N+2)*(N+2),N+2,1}; auto rhs=[&](V& A,V& B) { ghosts(A); // Gauss linearUpwind with the Gauss linear gradient, flux form, face velocity at the face centre
+          #pragma omp parallel for collapse(2)
+          for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); int x[3]={i,j,k}; double r=0; for (int a=0;a<3;a++) for (int t=-1;t<2;t+=2) { int y=x[a]+t; if (y<1||y>N) continue; float u=UF[a][I+(t<0?-st[a]:0)]; double phi=sg*t*u; // outflow > 0
+                long U=phi>0?I:I+t*st[a]; int d=phi>0?t:-t; double v=A[U]+.25*d*(A[U+st[a]]-A[U-st[a]]); r-=phi*(v-A[I]); } B[I]=r/h; } };
+        V &A=f[0],&B=g[0]; rhs(A,B); 
+        #pragma omp parallel for
+        for (long I=0;I<G;I++) E1[I]=A[I]+ds*B[I];
+        rhs(E1,B);
+        #pragma omp parallel for
+        for (long I=0;I<G;I++) E1[I]=.75*A[I]+.25*(E1[I]+ds*B[I]);
+        rhs(E1,B);
+        #pragma omp parallel for
+        for (long I=0;I<G;I++) A[I]=A[I]/3+2./3*(E1[I]+ds*B[I]); continue; }
+      if (fup) { ghosts(f[0]); const V& F=f[0]; const long st[3]={long(N+2)*(N+2),N+2,1}; // the quadratic fit with upwinded faces: psi_c + sum_a |d_a| (P_up(x_up) - P_c(x_dn)) + d.H.d/2; exact for a quadratic
+        #pragma omp parallel for collapse(2)
+        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); for (int a=0;a<9;a++) { double t=0; for (int m=0;m<27;m++) t+=Bop[a][m]*(F[I+off[m]]-F[I]); CU[9*I+a]=t; } }
+        #pragma omp parallel for collapse(2)
+        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); P3 p={C(i),C(j),C(k)},e=taylor?tay(p,-sg*ds):rk4(p,-sg*ds); double d[3]={(e.x-p.x)/h,(e.y-p.y)/h,(e.z-p.z)/h}; const double* c=&CU[9*I]; int x[3]={i,j,k};
+          if (fup>2) { double r=F[I]; for (int a=0;a<3;a++) { int t=d[a]>0?1:-1,y=x[a]+t; double z[3]={d[0]/2,d[1]/2,d[2]/2}; z[a]-=.5*t; const double o=F[I]; auto pol=[&](const double* b){ double s=b[0]*z[0]+b[1]*z[1]+b[2]*z[2]; if (fup==3) s+=.5*(b[3]*z[0]*z[0]+b[4]*z[1]*z[1]+b[5]*z[2]*z[2])+b[6]*z[0]*z[1]+b[7]*z[0]*z[2]+b[8]*z[1]*z[2]; return s; };
+              if (y<1||y>N) { double e0=pol(c); z[a]+=t; r+=fabs(d[a])*(pol(c)-e0); continue; } long J=I+t*st[a]; r+=fabs(d[a])*(F[J]+pol(&CU[9*J])-o-pol(c)); } g[0][I]=r; continue; } // faces at t + dt/2 (Hancock, unsplit)
+          double r=F[I]+.5*(d[0]*d[0]*c[3]+d[1]*d[1]*c[4]+d[2]*d[2]*c[5])+d[0]*d[1]*c[6]+d[0]*d[2]*c[7]+d[1]*d[2]*c[8];
+          for (int a=0;a<3;a++) { int t=d[a]>0?1:-1,y=x[a]+t; double q1=fup==2?.125:0; if (y<1||y>N) { r+=d[a]*c[a]; continue; } long J=I+t*st[a]; const double* n=&CU[9*J]; r+=fabs(d[a])*(F[J]-.5*t*n[a]+q1*n[3+a]-F[I]+.5*t*c[a]-q1*c[3+a]); } g[0][I]=r; }
+        swap(f[0],g[0]); continue; }
       for (int a=0;a<nf;a++) { ghosts(f[a]); const double* F=f[a].data();
         #pragma omp parallel for collapse(2)
         for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { const double* w=&W[27*((long(i-1)*N+j-1)*N+k-1)]; long I=id(i,j,k); double r=0; for (int m=0;m<27;m++) r+=w[m]*F[I+off[m]]; g[a][I]=r; }

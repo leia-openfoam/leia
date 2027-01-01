@@ -3,7 +3,7 @@
 //   bubble_replay convert <case dir> <N> <out.bin>          displacement of every cell and step from slRecUnew<last pass>, slRecUold1, slRecord.csv
 //   bubble_replay selftest <N> <out.bin>                    the same file for a rigid translation (every transport must be exact)
 //   bubble_replay deformation <N> <out.bin>                 the deformation flow to T/2 with the steps of map_transport.cpp; replay with SPHERE="0.15 0.35 0.35 0.35"
-//   bubble_replay <out.bin> psi|map|rule <times, comma separated>
+//   bubble_replay <out.bin> psi|map|rule|hq|hl|lu <times, comma separated>
 // The displacement is that of the solver (taylorCellGradient): D = -u dt + dt^2/2 ((u - u_old)/dt + u.grad u). There is no feedback on the flow.
 // psi: the present method (one weighted least-squares quadratic of psi). map: the transported map alone (restart when |grad xi - I| > 1 within 3 layers
 // of the gas, tested every 5 steps; 4 kept maps, then the fold into 27 values per cell). rule: both, the smaller accumulated error estimate (ERR=2).
@@ -73,9 +73,9 @@ static int deformation(int N,const char* out) { NX=N; NY=2*N; NZ=N; const double
 
 int main(int ac,char** av) { string a1=av[1]; if (a1=="deformation") return deformation(atoi(av[2]),av[3]); if (a1=="convert") return convert(av[2],atoi(av[3]),av[4]); if (a1=="selftest") return selftest(atoi(av[2]),av[3]);
   FILE* fi=fopen(av[1],"rb"); int H[4]; if (!fi||fread(H,4,4,fi)!=4) return 1; NX=H[0]; NY=H[1]; NZ=H[2]; const int ns=H[3]; V tm(ns); if (fread(tm.data(),8,ns,fi)!=(size_t)ns) return 1; const long n=long(NX)*NY*NZ,G=long(NX+2)*(NY+2)*(NZ+2); vector<vector<float>> D(ns); for (auto& d:D) { d.resize(3*n); if (fread(d.data(),4,3*n,fi)!=size_t(3*n)) return 1; } fclose(fi);
-  const double N=NX; R=.25*N; X0[0]=.5*N; X0[1]=.5*N; X0[2]=.5*N; if (getenv("SPHERE")) { sscanf(getenv("SPHERE"),"%lf %lf %lf %lf",&R,X0,X0+1,X0+2); R*=N; for (double& x:X0) x*=N; } setup(); const string mode=av[2]; const bool um=mode!="psi",up=mode!="map",err=mode=="rule"; vector<double> tout; { stringstream s(av[3]); string t; while (getline(s,t,',')) tout.push_back(atof(t.c_str())); }
+  const double N=NX; R=.25*N; X0[0]=.5*N; X0[1]=.5*N; X0[2]=.5*N; if (getenv("SPHERE")) { sscanf(getenv("SPHERE"),"%lf %lf %lf %lf",&R,X0,X0+1,X0+2); R*=N; for (double& x:X0) x*=N; } setup(); const string mode=av[2]; const int fup=mode=="hq"?1:mode=="hl"?2:mode=="lu"?3:0; const bool um=mode!="psi"&&!fup,up=mode!="map",err=mode=="rule"; vector<double> tout; { stringstream s(av[3]); string t; while (getline(s,t,',')) tout.push_back(atof(t.c_str())); }
   const double V0=4./3*M_PI*R*R*R; const long st[3]={long(NY+2)*(NZ+2),NZ+2,1}; const int nn[3]={NX,NY,NZ};
-  V psi(up?G:0),pn(up?G:0),ep(err?G:0),em(err?G:0),e1(err?G:0),e2(err?G:0),cf(err?36*G:0); vector<V> f(um?3:0,V(G)),g(um?3:0,V(G)); vector<vector<V>> chain; V lm; vector<char> fm(err?G:0,0); int nre=0,nfold=0;
+  V psi(up?G:0),pn(up?G:0),ep(err?G:0),em(err?G:0),e1(err?G:0),e2(err?G:0),cf(err?36*G:9*G); vector<V> f(um?3:0,V(G)),g(um?3:0,V(G)); vector<vector<V>> chain; V lm; vector<char> fm(err?G:0,0); int nre=0,nfold=0;
   auto reset=[&]() { for (int i=0;i<NX+2;i++) for (int j=0;j<NY+2;j++) for (int k=0;k<NZ+2;k++) { long I=id(i,j,k); f[0][I]=i-.5; f[1][I]=j-.5; f[2][I]=k-.5; } }; if (um) reset();
   for (int i=0;i<NX+2&&up;i++) for (int j=0;j<NY+2;j++) for (int k=0;k<NZ+2;k++) psi[id(i,j,k)]=q({i-.5,j-.5,k-.5});
   auto at=[&](const V& F,long I,const double* w) { double r=0; for (int m=0;m<27;m++) r+=w[m]*F[I+off[m]]; return r; };
@@ -95,9 +95,15 @@ int main(int ac,char** av) { string a1=av[1]; if (a1=="deformation") return defo
           for (int a=0;a<3;a++) for (int t=-1;t<2;t+=2) { if (x[a]+t<1||x[a]+t>nn[a]) continue; long J=I+t*st[a]; const double* g1=&cf[36*J+9*e]; double d=A[I]+.5*t*b[a]+.125*b[3+a]-A[J]+.5*t*g1[a]-.125*g1[3+a]; s2+=d*d; c++; } r2[e]+=s2/c; }
         const double* C=&cf[36*I]; double c[3][3]; for (int a=0;a<3;a++) for (int b=0;b<3;b++) { int a1=(a+1)%3,a2=(a+2)%3,b1=(b+1)%3,b2=(b+2)%3; c[a][b]=C[9*a1+b1]*C[9*a2+b2]-C[9*a1+b2]*C[9*a2+b1]; } double det=C[0]*c[0][0]+C[1]*c[0][1]+C[2]*c[0][2],gn=0; for (int a=0;a<3;a++) { double t=(c[a][0]*C[27]+c[a][1]*C[28]+c[a][2]*C[29])/(fabs(det)+1e-300); gn+=t*t; }
         double X=i-.5+L[0],Y=j-.5+L[1],Z=k-.5+L[2],m1=lin(em,X,Y,Z)+dl*sqrt(r2[0]+r2[1]+r2[2])*sqrt(gn),p1=lin(ep,X,Y,Z)+dl*sqrt(r2[3]); e1[I]=m1; fm[I]=p1>m1; e2[I]=min(p1,m1); } swap(em,e1); swap(ep,e2); }
+    if (fup) { PAR { long I=id(i,j,k); coef(psi,I,&cf[9*I]); } // hq, hl: psi_c + sum_a |d_a| (P_up(x_up + d/2) - P_c(x_dn + d/2)), map_transport.cpp; lu: Gauss linearUpwind with the cell displacement as the velocity, SSP-RK3
+      if (fup<3) { PAR { long I=id(i,j,k); const float* L=F+3*in(i,j,k); int x[3]={i,j,k}; const double* c=&cf[9*I]; double r=psi[I]; for (int a=0;a<3;a++) { int t=L[a]>0?1:-1,y=x[a]+t; double z[3]={L[0]/2.,L[1]/2.,L[2]/2.}; z[a]-=.5*t; auto pol=[&](const double* b){ double s=b[0]*z[0]+b[1]*z[1]+b[2]*z[2]; if (fup==1) s+=.5*(b[3]*z[0]*z[0]+b[4]*z[1]*z[1]+b[5]*z[2]*z[2])+b[6]*z[0]*z[1]+b[7]*z[0]*z[2]+b[8]*z[1]*z[2]; return s; };
+            if (y<1||y>nn[a]) { double e0=pol(c); z[a]+=t; r+=fabs(double(L[a]))*(pol(c)-e0); continue; } long J=I+t*st[a]; r+=fabs(double(L[a]))*(psi[J]+pol(&cf[9*J])-psi[I]-pol(c)); } pn[I]=r; } swap(psi,pn); }
+      else { V A=psi; for (int q1=0;q1<3;q1++) { ghosts(psi); PAR { long I=id(i,j,k); const float* L=F+3*in(i,j,k); int x[3]={i,j,k}; double r=0; for (int a=0;a<3;a++) { int t=L[a]>0?1:-1,y=x[a]+t; double g0=.5*(psi[I+st[a]]-psi[I-st[a]]); if (y<1||y>nn[a]) { r+=L[a]*g0; continue; } long J=I+t*st[a]; r+=fabs(double(L[a]))*(psi[J]-.25*t*(psi[J+st[a]]-psi[J-st[a]])-psi[I]+.5*t*g0); }
+            pn[I]=q1==0?psi[I]+r:q1==1?.75*A[I]+.25*(psi[I]+r):A[I]/3+2./3*(psi[I]+r); } swap(psi,pn); } } }
+    else {
     PAR { long I=id(i,j,k); const float* L=F+3*in(i,j,k); double w[27]; weights(L[0],L[1],L[2],w); if (um) for (int a=0;a<3;a++) g[a][I]=at(f[a],I,w); if (up) pn[I]=at(psi,I,w); }
     if (um) for (int a=0;a<3;a++) swap(f[a],g[a]);
-    if (err) { PAR { long I=id(i,j,k); if (fm[I]) pn[I]=Q(I,w0); } } if (up) swap(psi,pn);
+    if (err) { PAR { long I=id(i,j,k); if (fm[I]) pn[I]=Q(I,w0); } } if (up) swap(psi,pn); }
     if (um&&(s+1)%5==0) { for (auto& x:f) ghosts(x); vector<char> A(G,0),B; PAR { long I=id(i,j,k); A[I]=(up?psi[I]:Q(I,w0))<0; } for (int l=0;l<3;l++) { B=A; PAR { long I=id(i,j,k); for (int a=0;a<3;a++) if (B[I+st[a]]||B[I-st[a]]) A[I]=1; } }
       double mx=0; 
       #pragma omp parallel for collapse(3) reduction(max:mx)
