@@ -19391,3 +19391,9 @@ Lichtenberg of the 5000 granted.
 5. LIMIT (MEASURED, Hill's vortex, a drop of fixed shape that circulates): with the plain velocity the map loses 21 % (N = 64) and 11 % (N = 128) of the
    drop in two periods (psi 38 and 28 %). With the extended velocity psi is exact to 5e-5 and the map has 0.0027 (N = 64) and 0.029 (N = 32).
 6. NOT TESTED: unsteady velocity, adapted meshes, polyhedra, walls with inflow, merging, several ranks, the coupled solver, cost and memory in a band.
+7. MEASURED, the limit in time: after 10 periods of the circulating drop (extended velocity, N = 64) the map has Es 0.046 (registered limit 0.03: FAILED as a
+   transport alone), psi stays below 5e-5.
+8. MEASURED, a LOCAL CHOICE: psi is transported too; a cell takes the normal quadratic step if the residual of its fit, rms_k (psi_k - P(d_k)) over the norm of
+   the coefficients in cell units, is at most tau, else psi = q(map). N = 64: tau = 0.01 and 0.03 keep the map's accuracy in the deformation flow
+   (one-way 0.174 and 0.180, T 0.059) and the accuracy of psi in the circulating drop (below 5e-5 after 10 periods). tau = 0.003 fails in the drop,
+   tau = 0.1 and 0.3 fail in the deformation flow. PASS as registered (two neighbouring values). Checks on other meshes with tau = 0.03 are running.

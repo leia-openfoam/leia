@@ -292,3 +292,49 @@ s = 1, restarts 34: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 0 | 8744 | 0.00
 | 64 | psi lsq | 2xT/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | -0.0000 | 1.000 | 1.00 | 0.000 |
 s = 1, restarts 86: | 64 | map lsq chain -1 keep 4 | T/2 | 88 | 0 | 8744 | 0.0031 | -0.0008 | 0.988 | 0.0125 | +0.0007 | 1.000 | 1.00 | 0.013 |
 s = 1, restarts 172: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 208 | 180 | 8744 | 0.0674 | -0.0622 | 0.988 | 0.0457 | -0.0112 | 1.000 | 1.00 | 13.743 |
+# local choice HYB=tau, job 60131556, N = 64
+# 64 deformation one-way HYB=0.003
+tau = 0.003, map cells 0.995: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 26 | 43 | 3569 | 0.0177 | -0.0009 | 0.606 | 0.0317 | -0.0101 | 1.002 | 0.99 | 0.021 |
+tau = 0.003, map cells 0.999: s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 198 | 346 | 3574 | 0.0475 | -0.0136 | 0.283 | 0.1738 | -0.0464 | 0.996 | 0.99 | 0.191 |
+# 64 deformation reversed HYB=0.003
+tau = 0.003, map cells 0.995: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 26 | 43 | 3569 | 0.0177 | -0.0009 | 0.606 | 0.0317 | -0.0101 | 1.002 | 0.99 | 0.021 |
+tau = 0.003, map cells 0.450: s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | T | 68 | 154 | 3743 | 0.0457 | -0.0096 | 0.979 | 0.0597 | -0.0166 | 1.000 | 0.99 | 0.052 |
+# 64 deformation one-way HYB=0.01
+tau = 0.01, map cells 0.838: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 26 | 43 | 3569 | 0.0178 | -0.0009 | 0.606 | 0.0318 | -0.0100 | 1.002 | 0.99 | 0.021 |
+tau = 0.01, map cells 0.970: s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 198 | 346 | 3574 | 0.0475 | -0.0136 | 0.283 | 0.1738 | -0.0464 | 0.996 | 0.99 | 0.191 |
+# 64 deformation reversed HYB=0.01
+tau = 0.01, map cells 0.838: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 26 | 43 | 3569 | 0.0178 | -0.0009 | 0.606 | 0.0318 | -0.0100 | 1.002 | 0.99 | 0.021 |
+tau = 0.01, map cells 0.166: s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | T | 62 | 154 | 3743 | 0.0447 | -0.0116 | 0.979 | 0.0587 | -0.0187 | 1.000 | 0.99 | 0.051 |
+# 64 deformation one-way HYB=0.03
+tau = 0.03, map cells 0.410: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 46 | 43 | 3569 | 0.0221 | +0.0035 | 0.606 | 0.0358 | -0.0048 | 1.002 | 0.99 | 0.022 |
+tau = 0.03, map cells 0.772: s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 216 | 340 | 3574 | 0.0485 | -0.0133 | 0.283 | 0.1804 | -0.0399 | 0.996 | 0.99 | 0.191 |
+# 64 deformation reversed HYB=0.03
+tau = 0.03, map cells 0.410: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 46 | 43 | 3569 | 0.0221 | +0.0035 | 0.606 | 0.0358 | -0.0048 | 1.002 | 0.99 | 0.022 |
+tau = 0.03, map cells 0.099: s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | T | 52 | 164 | 3743 | 0.0444 | -0.0164 | 0.979 | 0.0586 | -0.0234 | 1.000 | 0.99 | 0.051 |
+# 64 deformation one-way HYB=0.1
+tau = 0.1, map cells 0.110: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 210 | 169 | 3569 | 0.0777 | +0.0114 | 0.606 | 0.1154 | +0.0083 | 1.002 | 1.21 | 0.070 |
+tau = 0.1, map cells 0.289: s = 1, restarts 24: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 742 | 502 | 3574 | 0.0922 | +0.0064 | 0.283 | 0.3451 | +0.0453 | 0.996 | 3.71 | 0.250 |
+# 64 deformation reversed HYB=0.1
+tau = 0.1, map cells 0.110: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 210 | 169 | 3569 | 0.0777 | +0.0114 | 0.606 | 0.1154 | +0.0083 | 1.002 | 1.21 | 0.070 |
+tau = 0.1, map cells 0.064: s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | T | 47 | 268 | 3743 | 0.0621 | -0.0437 | 0.979 | 0.0808 | -0.0505 | 1.000 | 0.99 | 0.062 |
+# 64 deformation one-way HYB=0.3
+tau = 0.3, map cells 0.035: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 2921 | 666 | 3569 | 0.7155 | +0.5431 | 0.606 | 0.9717 | +0.5780 | 1.002 | 7.32 | 0.941 |
+tau = 0.3, map cells 0.104: s = 1, restarts 24: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 4288 | 1010 | 3574 | 0.6561 | +0.4913 | 0.283 | 1.4180 | +0.8180 | 0.996 | 45.71 | 1.288 |
+# 64 deformation reversed HYB=0.3
+tau = 0.3, map cells 0.035: s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 2921 | 666 | 3569 | 0.7155 | +0.5431 | 0.606 | 0.9717 | +0.5780 | 1.002 | 7.32 | 0.941 |
+tau = 0.3, map cells 0.060: s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | T | 331 | 517 | 3743 | 0.1490 | -0.0675 | 0.979 | 0.2128 | -0.0491 | 1.000 | 18.70 | 0.149 |
+# 64 hill EXT 5 and 10 periods HYB=0.003
+tau = 0.003, map cells 0.498: s = 1, restarts 86: | 64 | map lsq chain -1 keep 4 | T/2 | 88 | 0 | 8744 | 0.0031 | -0.0008 | 0.988 | 0.0125 | +0.0007 | 1.000 | 1.00 | 0.013 |
+tau = 0.003, map cells 0.518: s = 1, restarts 172: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 208 | 180 | 8744 | 0.0673 | -0.0622 | 0.988 | 0.0456 | -0.0112 | 1.000 | 1.00 | 13.743 |
+# 64 hill EXT 5 and 10 periods HYB=0.01
+tau = 0.01, map cells 0.000: s = 1, restarts 86: | 64 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+tau = 0.01, map cells 0.000: s = 1, restarts 172: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | -0.0000 | 1.000 | 1.00 | 0.000 |
+# 64 hill EXT 5 and 10 periods HYB=0.03
+tau = 0.03, map cells 0.000: s = 1, restarts 86: | 64 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+tau = 0.03, map cells 0.000: s = 1, restarts 172: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | -0.0000 | 1.000 | 1.00 | 0.000 |
+# 64 hill EXT 5 and 10 periods HYB=0.1
+tau = 0.1, map cells 0.000: s = 1, restarts 86: | 64 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+tau = 0.1, map cells 0.000: s = 1, restarts 172: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | -0.0000 | 1.000 | 1.00 | 0.000 |
+# 64 hill EXT 5 and 10 periods HYB=0.3
+tau = 0.3, map cells 0.000: s = 1, restarts 86: | 64 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+tau = 0.3, map cells 0.000: s = 1, restarts 172: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | -0.0000 | 1.000 | 1.00 | 0.000 |

@@ -86,6 +86,11 @@
 //   r = rms_k (psi_k - P(d_k)) / |coefficients of P times h| is at most tau, else psi = q(map). r is 0 for a quadratic; tau is one dimensionless number.
 //   PREDICTION (before the runs, N = 64, s = 1, keep 4, tau = 0.003, 0.01, 0.03): deformation one-way and T: Es at most 1.5 x the map (0.174, 0.060);
 //   hill EXT after 10 periods: Es below 0.001. PASS needs both flows for at least two neighbouring tau. FALSIFIED if no tau passes both.
+//   RESULT HYB, N = 64 (one-way Es, T Es, hill EXT 10 periods Es): tau 0.003: 0.174, 0.060, 0.046; 0.01: 0.174, 0.059, < 5e-5; 0.03: 0.180, 0.059,
+//   < 5e-5; 0.1: 0.345, 0.081, < 5e-5; 0.3: 1.418, 0.213, < 5e-5. PASS for 0.01 and 0.03; the window is about one decade wide.
+//   HELD-OUT CHECK, tau = 0.03 fixed (before the runs): N = 128 deformation: one-way at most 0.098, T at most 0.016 (1.5 x the map); hill EXT 10 periods
+//   below 0.001 (N = 128) and 0.003 (N = 32); hill plain velocity, two periods: at most 1.2 x the map (0.224 at N = 64, 0.115 at N = 128).
+//   FALSIFIED as one setting for every mesh if the deformation or the EXT limit is missed by more than a factor 2 on any mesh.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
