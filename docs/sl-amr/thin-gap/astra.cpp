@@ -285,8 +285,9 @@ int main(int argc,char** argv)
     bool roundTrip=(method=="gasRound" || method=="tensorTrip" || method=="wetTrip" || method=="faceTrip" || method=="momentTrip"
         || method=="varianceFaceTrip" || method=="variancePointTrip" || method=="troughTrip") && !shear;
     const bool labelTrip=method=="labelTrip" && !shear;
-    const bool labels=labelTrip || method=="labelFit" || method=="labelTensor";
-    bool tensorPass=(method=="parentSplit" && !shear) || method=="labelTensor" || labelTrip;
+    const bool pairMap=method=="pairFit" || method=="pairTensor";
+    const bool labels=pairMap || labelTrip || method=="labelFit" || method=="labelTensor";
+    bool tensorPass=(method=="parentSplit" && !shear) || method=="labelTensor" || method=="pairTensor" || labelTrip;
     const bool follow=(method=="gasSplit" || method=="troughSplit") && !shear;
     const bool split=!labels && (tensorPass || follow || method=="split" || method=="cubicSplit" || method=="quarticSplit") && !shear;
     const int degree=(method=="cubic" || method=="cubicSplit") ? 3 :
@@ -381,6 +382,8 @@ int main(int argc,char** argv)
     // Reference-map diagnostic. Interpolate each component with the
     // same scheme and prescribed boundary trajectories. The analytic
     // profile is used only to isolate the error of the transported map.
+    Field direct;
+    if (pairMap) direct=p;
     std::array<Field,3> label;
     if (labels)
     {
@@ -514,6 +517,7 @@ int main(int argc,char** argv)
         {
             if (labels)
             {
+                if (pairMap) advance(direct,it);
                 for (int k=0;k<3;k++)
                 {
                     if (labelTrip)
@@ -571,6 +575,7 @@ int main(int argc,char** argv)
         {
             int f=(i*l+j)*l+z;
             if (labels) p[f]=profile({label[0][f],label[1][f],label[2][f]},shear);
+            if (pairMap) p[f]=.5*(direct[f]+p[f]);
             if (!std::isfinite(p[f])) return 3;
             spur+=p[f]<0 && ref[f]>=0;
             lost+=p[f]>=0 && ref[f]<0;

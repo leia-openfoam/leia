@@ -1677,3 +1677,50 @@ RationalTensor gave 683/116 and 41/170. RationalFoot gave
 Defects at most 7.1 × 10⁻¹⁵. The gradient direction on the tensor
 gave the lowest generation. The foot direction had the lowest
 midpoint loss. All four fail the return loss test.
+
+## 38. Compare two equivalent continuum fields
+
+Before the runs, 601f4982 plus pairFit and pairTensor. In Section
+35 the material and direct values gave opposite biases. As a
+diagnostic take the minimizer of the sum of squared departures
+from these two values at each write, the arithmetic mean. Do not
+fit a weight. Advect both through the same linear I. For a solver
+route without analytic Q, let G denote the initial gradient carried
+passively and A the material coordinates. The product identity
+
+    Q(I A) = I Q(A) − [I(A · G) − I A · I G] / 2
+
+holds on a quadratic with affine G. Thus a quadratic on physical
+cell centers admits this test with a compact fit, auxiliary fields
+and no geometry query. A production proposal would still have to
+handle general data, inflow, mesh change and restart.
+
+On 32³ predict that both will generate less than plain and that
+pairTensor will lose fewer than 163 at T/2. For progression require
+G < 1063, L ≤ 190 at T/2 and G ≤ 97, L ≤ 112 at T. Require defect
+below 10⁻¹². At 64³ require the Section 37 counts and shear limits.
+Use eight threads. Only consider an implementation if it survives
+a repeat from the product identity without analytic profile access.
+
+MEASURED. PairFit gave 507/231 and 41/66 at 32³. Reject.
+PairTensor gave 355/115 and 38/90. Both polynomial defects zero.
+Run pairTensor at 64³ as registered. Expect G < 1400 and L ≤ 738
+at T/2. Test recovery independently.
+
+MEASURED. At 64³ pairTensor gives 1018/563 and 135/315.
+The defect printed zero. Continue with 64³ shear. Expect sums
+below 34.365 and 1.181348. Reject either excess.
+
+MEASURED. At 64³ shear pairTensor gives 165/30 then 0/6,
+band sums 5.99353 and 0.318386. This passes.
+
+Before the 128³ test, same diagnostic with eight threads. Require
+both counts below 8238/2808 and 632/1162 at the two writes. Expect
+fewer than 4730 generated at T/2. Reject a fine-mesh gain at the
+expense of increased losses even if the band sum is lower.
+
+MEASURED. The 128³ pairTensor diagnostic gives 2301/2270 and
+489/1045, with zero polynomial defect. This passes the four
+count criteria. The initial analytic profile is still being
+queried at both writes in this diagnostic. Test the local product
+identity independently next.
