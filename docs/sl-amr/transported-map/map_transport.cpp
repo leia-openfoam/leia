@@ -69,6 +69,18 @@
 //   here: |x-x0| is not constant on the stream lines, so psi winds up as the map does. At the front pole the normal strain is 3U/R.
 //   PREDICTION N = 64: the map (s = 1) has an Es at most one third of that of psi after one and two periods. FALSIFIED as safe for a circulating
 //   drop if the Es of the map is above that of psi at either time. (The columns on the inside of the drop are not meaningful for this flow.)
+//   RESULT AUTO: one-way N = 64 Es 0.191, 0.174, 0.224 for s = 0.5, 1, 2 (factor 1.3), restarts 48/46 and 23/23 on the two meshes: PASS. s = 0.25: 0.258.
+//   Reversed T, N = 64: 0.089, 0.060, 0.098 (factor 1.6); N = 128, s = 1: T/2 0.0066, T 0.0106, one-way 0.065.
+//   RESULT hill, Es after one and two periods: N = 64 psi 0.393, 0.454, map 0.088, 0.224; N = 128 psi 0.201, 0.324, map 0.037, 0.115. The limit of one
+//   third holds after one period and is MISSED after two (0.49); not falsified. The map loses 21 % of the drop after two periods at N = 64.
+// EXT=1 (environment, hill only): the velocity of the closest point of the sphere, u(R n), tapered to zero for rho < R/2, as a velocity extension gives
+//   in the coupled solver. It is tangential, so |x-x0| and psi do not change in the exact solution, while the map still winds along the surface.
+//   PREDICTION (before the runs, N = 64): psi has Es below 0.005 after two periods; the map is WORSE than psi by more than a factor 5. If so, the map
+//   cannot simply replace psi in the coupled solver. If the map has Es below 0.02 the concern is unfounded.
+//   RESULT EXT, N = 64, after two periods: psi Es below 5e-5, map 0.0027 (net +0.0009); N = 32: psi 0.0002, map 0.029. Both registered limits are met
+//   at once (psi better by far more than 5; the map below 0.02): in a drop at a fixed shape psi is the better transport, the map error is small.
+// TURNS=m (environment, hill): each "half" is m periods. PREDICTION, N = 64, EXT, m = 5: the Es of the map after 10 periods is at most 0.015 (linear
+//   growth from 0.0027). FALSIFIED as usable for long circulation if it is above 0.03.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
@@ -84,7 +96,9 @@ int N; double h;
 struct P3 { double x, y, z; };
 static P3 velHill(const P3& p) { double x=p.x-X0,y=p.y-X0,z=p.z-X0,r2=x*x+y*y,d2=r2+z*z,d=sqrt(d2),a2=R*R; P3 u; if (d<R) { double c=1.5/a2; u={c*x*z,c*y*z,c*(a2-2*r2-z*z)}; }
   else { double k=.5*R*a2/(d2*d),n=-z/d; u={-k*3*n*x/d,-k*3*n*y/d,-1-k*(3*n*z/d+1)}; } double g=d<.3?1:d>.48?0:pow(cos(.5*PI*(d-.3)/.18),2); return {g*u.x,g*u.y,g*u.z}; }
-static inline P3 vel(const P3& p) { if (hill) return velHill(p); double sx = sin(PI*p.x), sy = sin(PI*p.y), sz = sin(PI*p.z), a = sin(2*PI*p.x), b = sin(2*PI*p.y), c = sin(2*PI*p.z);
+bool ext=false;
+static inline P3 vel(const P3& p) { if (hill&&ext) { double x=p.x-X0,y=p.y-X0,z=p.z-X0,d=sqrt(x*x+y*y+z*z); if (d<.5*R||d>.48) return {0,0,0}; double c=R*(1-1e-12)/d; P3 u=velHill({X0+c*x,X0+c*y,X0+c*z});
+    double g=d<.75*R?pow(sin(.5*PI*(d-.5*R)/(.25*R)),2):d>.3?pow(cos(.5*PI*(d-.3)/.18),2):1; return {g*u.x,g*u.y,g*u.z}; } if (hill) return velHill(p); double sx = sin(PI*p.x), sy = sin(PI*p.y), sz = sin(PI*p.z), a = sin(2*PI*p.x), b = sin(2*PI*p.y), c = sin(2*PI*p.z);
   return {2*sx*sx*b*c, -a*sy*sy*c, -a*b*sz*sz}; }
 static inline P3 ax(const P3& p, double s, const P3& k) { return {p.x + s*k.x, p.y + s*k.y, p.z + s*k.z}; }
 static inline P3 rk4(const P3& p, double s) { P3 a = vel(p), b = vel(ax(p, .5*s, a)), c = vel(ax(p, .5*s, b)), d = vel(ax(p, s, c));
@@ -107,7 +121,7 @@ void ghosts(V& f) { int n=N+2; for (int a=0;a<3;a++) {
   #pragma omp parallel for collapse(2)
   for (int u=0;u<n;u++) for (int v=0;v<n;v++) { auto I=[&](int w){ return a==0?id(w,u,v):a==1?id(u,w,v):id(u,v,w); };
     if ((u==0||u==n-1||v==0||v==n-1) && a<2) {} f[I(0)]=3*f[I(1)]-3*f[I(2)]+f[I(3)]; f[I(N+1)]=3*f[I(N)]-3*f[I(N-1)]+f[I(N-2)]; } } }
-int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill"); if (hill) { R=.2; X0=.5; } N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcmp(v[3],"tensor"); int remap=c>4?atoi(v[4]):0; h=1.0/N; setup();
+int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill"); if (hill) { R=.2; X0=.5; ext=getenv("EXT"); } N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcmp(v[3],"tensor"); int remap=c>4?atoi(v[4]):0; h=1.0/N; setup();
   long G=long(N+2)*(N+2)*(N+2); int nf=map?3:1; vector<V> f(nf,V(G)), g(nf,V(G)); vector<vector<V>> chain; int keep=c>5?atoi(v[5]):1<<30; V base; // base: psi at the last restart (empty: the analytic q)
   auto C=[&](int i){ return (i-.5)*h; };
   for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { double x=C(i),y=C(j),z=C(k); if (map) { f[0][id(i,j,k)]=x; f[1][id(i,j,k)]=y; f[2][id(i,j,k)]=z; } else f[0][id(i,j,k)]=q(x,y,z); }
@@ -127,7 +141,7 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
     double s=0; for (int m=0;m<27;m++) s+=w[m]*base[id(i+O[m][0],j+O[m][1],k+O[m][2])];
     if (clip) { int a=max(0,min(N,int(x/h+.5))),b=max(0,min(N,int(y/h+.5))),d=max(0,min(N,int(z/h+.5))); double lo=1e300,hi=-1e300; for (int t=0;t<8;t++) { double e=base[id(a+(t>>2),b+((t>>1)&1),d+(t&1))]; lo=min(lo,e); hi=max(hi,e); } s=min(hi,max(lo,s)); } return s; };
   double vm=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 u=vel({C(i),C(j),C(k)}); vm=max(vm,fabs(u.x)+fabs(u.y)+fabs(u.z)); }
-  bool one=getenv("ONEWAY"); double S=hill?2.96*R:3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
+  bool one=getenv("ONEWAY"); double S=hill?2.96*R*(getenv("TURNS")?atof(getenv("TURNS")):1):3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
   const double autoS=getenv("AUTO")?atof(getenv("AUTO")):0; int nre=0;
   auto due=[&](){ for (auto& F:f) ghosts(F); vector<char> A(G,0),B2; 
     #pragma omp parallel for collapse(3)

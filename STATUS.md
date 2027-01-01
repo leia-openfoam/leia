@@ -19366,3 +19366,28 @@ Idea of the supervisor (2026-12-31, verbatim): "Would it make sense to do narrow
    - No small change of the quadratic step follows from these data. The only measured change that acts on the generated liquid is a smaller psi away from the drop in the INITIAL field: SPUR -37 % at N = 64 and -60 % at N = 32, with 2.4 times the lost cells at T/2 and the same loss at T. Its effect falls with the resolution, the exact translation of the drop is lost beyond the cap, and the record has a bounded far field as failed on another criterion (`slls-adv-0057`). It is the smallest change to test next in the solver, as an initial profile without a new transport class; I do not expect it to be the cure.
    - HYPOTHESIS: after every bound and the cap, 2233 generated cells remain, because the zero set of a quadratic on 27 cells cannot follow a sheet thinner than about two cells, and nothing in the step knows the volume. A step that conserves the volume of each cell would address this; a bound on psi does not.
    - NOT VERIFIED: N = 128; bounds with the velocity extension; the capped profile in the solver and in the shear flow; polyhedral meshes.
+
+### 11.59 Research branch: transport of the backward map instead of psi (2027-01-01)
+
+Branch `research/thin-sheet-transport` only; `feature/slls-amr` is unchanged. Prototype `docs/sl-amr/transported-map/map_transport.cpp` (cubes, prescribed
+steady velocity), every prediction in its header, every row in `data_first_runs.txt`. Errors over V0, measured at 4^3 points in each cell. 93 CPUh on
+Lichtenberg of the 5000 granted.
+
+1. DERIVED: psi = q(xi) with the backward map xi and the quadratic q. The fit error of psi contains (3 xi' xi'' + (xi - x0) xi''')/R, the one of xi only
+   xi'''. The first term grows with the stretching, the second with the distance to the drop. psi = q(xi) cannot fall below its exact minimum.
+2. LITERATURE: Bellotti & Theillard, JCP 392 (2019) 266 (two-phase flow; restarts by sampling psi); Theillard, JCP 442 (2021) 110478 (volume-preserving
+   projection); Mercier, Yin & Nave, arXiv:1309.2731 (composition of stored maps). New here as far as read: the quadratic of the map inside each cell.
+3. MEASURED, deformation flow, psi with the least-squares fit against the new transport (at most 4 stored maps, older history as one quadratic of the map
+   in each cell, restart when |grad xi - I| > s = 1 near the liquid, departure formula of the solver):
+
+   | N | psi T/2 | map T/2 | psi T | map T | psi one-way 2 x T/2 | map one-way |
+   |---|---|---|---|---|---|---|
+   | 64 | 1.217 | 0.032 | 0.175 | 0.060 | 2.664 | 0.174 |
+   | 128 | 0.373 | 0.0066 | 0.061 | 0.011 | 1.516 | 0.065 |
+
+   False volume one-way: 1.96 to 0.064 (N = 64), 1.13 to 0.022 (N = 128); net volume -0.046 and -0.021. s = 0.5, 1, 2 changes the one-way error by 1.3.
+4. FAILED routes: a single map without restart (lost cells double); dropping only the oldest map (T: 0.42, psi 0.175); folding into one long map with one
+   value for each cell; a restart counted in steps (128: worse than psi at T); a quadratic of psi in each cell without a bound (false volume unchanged).
+5. LIMIT (MEASURED, Hill's vortex, a drop of fixed shape that circulates): with the plain velocity the map loses 21 % (N = 64) and 11 % (N = 128) of the
+   drop in two periods (psi 38 and 28 %). With the extended velocity psi is exact to 5e-5 and the map has 0.0027 (N = 64) and 0.029 (N = 32).
+6. NOT TESTED: unsteady velocity, adapted meshes, polyhedra, walls with inflow, merging, several ranks, the coupled solver, cost and memory in a band.
