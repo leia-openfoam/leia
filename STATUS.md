@@ -19479,3 +19479,6 @@ Lichtenberg of the 5000 granted.
    numbers in its section 5; the two strongest criticisms were checked against the saved texts). The factor of 10^3 against Basilisk and interFlow compares
    spheres whose curvature the quadratic fit reproduces exactly; the abstract and the conclusions do not say so. The principle of the common fit is in Valle
    et al. 2020. No curvature error is measured for a moving interface that is not a sphere. The pre-print was not changed.
+21. **The skirted bubble (case B) with the one configuration: PRE-REGISTERED** (2027-01-01; question of the supervisor: does the method keep the volume in a real two-phase flow with strong deformation?). Studies `config/slAmr/p2BubbleBN{48,64,96,128}.yaml`,
+   prediction and falsification in the headers. Known before: +9.88, +9.17, +9.29 % gas at t = 3 for N = 32, 48, 64, caused by the transport of psi and not by the velocity (11.49 items 122, 125); Basilisk 0.05 % at N = 64, t = 3.5 (item 90).
+   So the false volume of the deformation flow also occurs in a flow with surface tension. The bubble becomes a coupled gate of every new transport. Build: clone `leia-p2`, 86c1f26f; the sources differ from 98c57dab by one class that these runs do not select.

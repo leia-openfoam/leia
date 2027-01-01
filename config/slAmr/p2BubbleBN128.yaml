@@ -1,0 +1,47 @@
+# SKIRTED BUBBLE (case B: Eo 125, Re 35, density ratio 1000, viscosity ratio 100) with the one configuration of the pre-print, N = 128.
+# QUESTION (supervisor, 2027-01-01): does the method keep the volume in a real two-phase flow with strong deformation? STATUS 11.59 item 21.
+# BEFORE: mvBubbleB*, +9.88, +9.17, +9.29 % gas volume at t = 3 for N = 32, 48, 64 (item 122). New here: the present locator and wall interpolant, and N = 96, 128.
+# ONE CHANGE to p2BubbleAN64: problem data of case B (as mvBubbleB*), the mesh and the number of ranks.
+# PREDICTION: N = 48 and 64 within 1 percentage point of mvBubbleB*. N = 96 and 128 between +7 and +11 % at t = 3, because the skirt gets thinner with the mesh.
+# FALSIFIED: the gain at t = 3 is below 5 % at N = 128. Then refinement does help once the skirt is resolved. Read also: signed volume over time, rise speed, pieces of gas.
+study_name: p2BubbleBN128
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 64
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  END_TIME: ['3.5']
+  SIGMA: ['1.96']
+  NU1: ['0.1']
+  RHO1: ['1']
+  SIDE_WALLS: ['slip']
+  PHASE_INDICATOR: ['detrixheAslam']
+  U_TOLERANCE: ['1e-08']
+  P_RGH_TOLERANCE: ['1e-09']
+  CURVATURE_TRACE: ['tangentialFit']
+  N_CELLS: ['128']
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['1.20']
+  N_OUTER_CORRECTORS: ['2']
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr
