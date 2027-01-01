@@ -38,6 +38,16 @@
 //   0.079, 0.078: at T WORSE than psi. A restart counted in steps comes twice as often in flow time on the finer mesh, so psi is sampled twice
 //   as often. PREDICTION for the same flow time for each map as at N = 64 (80 steps), N = 128, keep 4: Es below 0.04 at T/2 and below 0.05 at T.
 //   FALSIFIED (the count of samplings is not the cause) if Es at T stays above 0.07.
+//   RESULT N = 128, 80 steps, keep 4: Es 0.018 (T/2), 0.023 (T): PASS. But the count of samplings is NOT shown to be the cause: 200 steps, keep 4
+//   samples less often and has 0.083, 0.084. The bad rows are those that sample at 0.99 of T/2, where the sheet is thinnest (64: 100x4;
+//   128: 40x4, 200x4); the good rows sample last at about 0.8. The reversed flow rewards lucky timing; the one-way flow is the test.
+//   RESULT CLIP (64, 40x4, one-way): false volume 0.18 -> 0.12 (registered below 0.09: MISSED; falsified above 0.14: not), lost 0.33, T 0.123 (held).
+//   RESULT matrix, one-way Es: 40x4 0.486, 40x8 0.270, 100x2 0.486, 100x4 0.505, 20x8 0.429 (psi 2.66); the hypothesis 100x4 < 40x4 is FALSE.
+// LOCAL=1 (environment): at a collapse each cell stores its OWN quadratic of psi, a least-squares fit to 27 points INSIDE the cell (offsets 0, +-h/3),
+//   read through the chain, instead of one value for each cell. Across a sheet psi is close to a parabola, so one cell can hold both sides.
+//   Ten numbers for each cell, no neighbour data, exact for a quadratic. (The prototype keeps the 27 values; the quadratic is the same.)
+//   PREDICTION (before the runs, N = 64): one-way 40x4: Es below 0.15, false volume (Es+Vs)/2 below 0.05. Reversed T: 40x4 below 0.06, and the
+//   unlucky 100x4 falls from 0.321 to below 0.12. FALSIFIED if one-way Es of 40x4 is above 0.35.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
@@ -82,7 +92,10 @@ int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcm
   auto Xi=[&](double x,double y,double z){ for (size_t l=chain.size();l-->0;) { int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27],r[3]; weights(T,(x-C(i))/h,(y-C(j))/h,(z-C(k))/h,w);
       for (int e=0;e<3;e++) { r[e]=0; const double* F=chain[l][e].data()+id(i,j,k); for (int m=0;m<27;m++) r[e]+=w[m]*F[(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2]]; } x=r[0]; y=r[1]; z=r[2]; }
     return P3{x,y,z}; };
+  const bool loc=getenv("LOCAL"); V lb; // 27 values inside each cell at the last collapse
   auto Q=[&](double x,double y,double z){ P3 p=Xi(x,y,z); x=p.x; y=p.y; z=p.z;
+    if (loc && !lb.empty()) { int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27],s=0; weights(false,3*(x-C(i))/h,3*(y-C(j))/h,3*(z-C(k))/h,w);
+      const double* L=&lb[27*((long(i-1)*N+j-1)*N+k-1)]; for (int m=0;m<27;m++) s+=w[m]*L[m]; return s; }
     if (base.empty()) return q(x,y,z); int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27]; weights(T,(x-C(i))/h,(y-C(j))/h,(z-C(k))/h,w);
     double s=0; for (int m=0;m<27;m++) s+=w[m]*base[id(i+O[m][0],j+O[m][1],k+O[m][2])];
     if (clip) { int a=max(0,min(N,int(x/h+.5))),b=max(0,min(N,int(y/h+.5))),d=max(0,min(N,int(z/h+.5))); double lo=1e300,hi=-1e300; for (int t=0;t<8;t++) { double e=base[id(a+(t>>2),b+((t>>1)&1),d+(t&1))]; lo=min(lo,e); hi=max(hi,e); } s=min(hi,max(lo,s)); } return s; };
@@ -102,7 +115,10 @@ int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcm
           ghosts(b); base.swap(b); chain=tail; for (auto& F:f) ghosts(F); chain.push_back(f); } else if (keep>0 && getenv("FOLD") && (int)chain.size()>=keep) { for (auto& F:f) ghosts(F); chain.push_back(f); vector<V> L(3,V(G));
           #pragma omp parallel for collapse(3)
           for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); P3 p=Xi(C(i),C(j),C(k)); L[0][I]=p.x; L[1][I]=p.y; L[2][I]=p.z; }
-          for (auto& F:L) ghosts(F); chain.assign(1,L); } else if (keep>0 && (int)chain.size()>=keep) { // collapse all kept maps into one sampled psi
+          for (auto& F:L) ghosts(F); chain.assign(1,L); } else if (keep>0 && loc && (int)chain.size()>=keep) { for (auto& F:f) ghosts(F); chain.push_back(f); V b(27L*N*N*N);
+          #pragma omp parallel for collapse(3)
+          for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) for (int m=0;m<27;m++) b[27*((long(i-1)*N+j-1)*N+k-1)+m]=Q(C(i)+O[m][0]*h/3,C(j)+O[m][1]*h/3,C(k)+O[m][2]*h/3);
+          lb.swap(b); chain.clear(); } else if (keep>0 && (int)chain.size()>=keep) { // collapse all kept maps into one sampled psi
           V b(G); 
           #pragma omp parallel for collapse(3)
           for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); b[I]=Q(f[0][I],f[1][I],f[2][I]); }
