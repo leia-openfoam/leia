@@ -19397,3 +19397,9 @@ Lichtenberg of the 5000 granted.
    the coefficients in cell units, is at most tau, else psi = q(map). N = 64: tau = 0.01 and 0.03 keep the map's accuracy in the deformation flow
    (one-way 0.174 and 0.180, T 0.059) and the accuracy of psi in the circulating drop (below 5e-5 after 10 periods). tau = 0.003 fails in the drop,
    tau = 0.1 and 0.3 fail in the deformation flow. PASS as registered (two neighbouring values). Checks on other meshes with tau = 0.03 are running.
+9. MEASURED, held-out checks of item 8 with tau = 0.03: all limits hold at N = 128 (one-way 0.073, T 0.012, circulating drop below 5e-5) and for the plain
+   velocity; the circulating drop at N = 32 has 0.575 (limit 0.003). The rule of item 8 is FALSIFIED as one setting for every mesh. Cause: it never asks
+   whether the map is better than psi; a wound map then raises the residual of psi and the switch spreads.
+10. CORRECTED RULE: the map carries its own error (the residual of the quadratic of the map in each cell at every fold, added up along the map), and a cell
+   uses the map only if the residual of psi is above tau AND above the error of the map. N = 32, circulating drop, 10 periods: 0.0006. N = 64 and 128 and
+   a sweep of tau down to zero are running.

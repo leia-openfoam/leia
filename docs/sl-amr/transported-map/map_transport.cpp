@@ -91,6 +91,16 @@
 //   HELD-OUT CHECK, tau = 0.03 fixed (before the runs): N = 128 deformation: one-way at most 0.098, T at most 0.016 (1.5 x the map); hill EXT 10 periods
 //   below 0.001 (N = 128) and 0.003 (N = 32); hill plain velocity, two periods: at most 1.2 x the map (0.224 at N = 64, 0.115 at N = 128).
 //   FALSIFIED as one setting for every mesh if the deformation or the EXT limit is missed by more than a factor 2 on any mesh.
+//   RESULT held-out, tau = 0.03: N = 128 one-way 0.073, T 0.0123, hill EXT < 5e-5, hill plain 0.224 (64), 0.116 (128): all hold. hill EXT N = 32: 0.575
+//   against 0.003: FALSIFIED as one setting for every mesh. CAUSE (MEASURED): inside the drop the residual of psi creeps to 0.042 > tau while psi is
+//   still accurate (error 0.016 of R/2); the wound map is worse (0.15), its value raises the residual to 0.39 and the switch spreads.
+// MAPQ=1 (environment, with HYB, LOCAL, FOLD): the map carries its own error: at each fold the residual of the quadratic in the cell, in the units of the
+//   residual of psi, plus the value carried by the old map at the same point. A cell uses the map only if r_psi > tau AND r_psi > r_map.
+//   PREDICTION (before the runs, tau = 0.03): hill EXT 10 periods N = 32 below 0.003; deformation within 1.5 x the map: N = 64 one-way 0.261, T 0.090;
+//   N = 128 one-way 0.098, T 0.016. FALSIFIED if hill N = 32 is above 0.006 or a deformation limit is missed by more than a factor 2.
+//   RESULT MAPQ N = 32: hill EXT 10 periods 0.0006 (PASS), one-way 0.532 (map 0.521).
+//   SWEEP at N = 64: tau = 1e-9 (no tau), 0.003, 0.03, 0.1. HYPOTHESIS (before the runs): with r_map the lower end of the window opens, so 0.003 passes
+//   hill EXT (below 0.001; without r_map 0.046). tau = 1e-9 is a test whether tau can be dropped: dropped only if it passes all limits on all meshes.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
@@ -141,9 +151,10 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
   auto Xi=[&](double x,double y,double z){ for (size_t l=chain.size();l-->0;) { int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27],r[3]; weights(T,(x-C(i))/h,(y-C(j))/h,(z-C(k))/h,w);
       for (int e=0;e<3;e++) { r[e]=0; const double* F=chain[l][e].data()+id(i,j,k); for (int m=0;m<27;m++) r[e]+=w[m]*F[(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2]]; } x=r[0]; y=r[1]; z=r[2]; }
     return P3{x,y,z}; };
-  const bool loc=getenv("LOCAL"); V lb; const bool mloc=loc&&getenv("FOLD"); V lm; /* 3 x 27 map values inside each cell */ // 27 values inside each cell at the last collapse
+  const bool loc=getenv("LOCAL"); V lb; const bool mloc=loc&&getenv("FOLD"); V lm, lq; const bool mq=getenv("MAPQ"); /* 3 x 27 map values inside each cell */ // 27 values inside each cell at the last collapse
   auto Full=[&](double x,double y,double z){ P3 p=Xi(x,y,z); if (!lm.empty()) { x=p.x; y=p.y; z=p.z; int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27]; weights(false,3*(x-C(i))/h,3*(y-C(j))/h,3*(z-C(k))/h,w);
       const double* L=&lm[81*((long(i-1)*N+j-1)*N+k-1)]; p={0,0,0}; for (int m=0;m<27;m++) { p.x+=w[m]*L[3*m]; p.y+=w[m]*L[3*m+1]; p.z+=w[m]*L[3*m+2]; } } return p; };
+  auto Mq=[&](double x,double y,double z){ if (lq.empty()) return 0.; P3 p=Xi(x,y,z); int i=min(N,max(1,int(p.x/h)+1)),j=min(N,max(1,int(p.y/h)+1)),k=min(N,max(1,int(p.z/h)+1)); return lq[(long(i-1)*N+j-1)*N+k-1]; };
   auto Q=[&](double x,double y,double z){ P3 p=Full(x,y,z); x=p.x; y=p.y; z=p.z;
     if (loc && !lb.empty()) { int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27],s=0; weights(false,3*(x-C(i))/h,3*(y-C(j))/h,3*(z-C(k))/h,w);
       const double* L=&lb[27*((long(i-1)*N+j-1)*N+k-1)]; double lo=1e300,hi=-1e300; for (int m=0;m<27;m++) { s+=w[m]*L[m]; lo=min(lo,L[m]); hi=max(hi,L[m]); } return clip?min(hi,max(lo,s)):s; }
@@ -175,7 +186,7 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
         swap(f[a],g[a]); }
       if (hyb>0) { ghosts(hp); 
         #pragma omp parallel for collapse(2) schedule(dynamic,16)
-        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); hf[I]=resid(hp,I,off)>hyb; if (hf[I]) hn[I]=Q(f[0][I],f[1][I],f[2][I]);
+        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); { double rr=resid(hp,I,off); hf[I]=rr>hyb&&(!mq||rr>Mq(f[0][I],f[1][I],f[2][I])); } if (hf[I]) hn[I]=Q(f[0][I],f[1][I],f[2][I]);
           else { const double* w=&W[27*((long(i-1)*N+j-1)*N+k-1)]; double r=0; for (int m=0;m<27;m++) r+=w[m]*hp[I+off[m]]; hn[I]=r; } }
         swap(hp,hn); }
       if (map && remap<0 && (++step, autoS>0 ? step%5==0&&due() : step%-remap==0)) { nre++; if (keep<0 && (int)chain.size()>=-keep) { V b(G); vector<vector<V>> tail(chain.begin()+1,chain.end()); vector<V> old=chain[0]; chain.clear();
@@ -184,6 +195,13 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
           ghosts(b); base.swap(b); chain=tail; for (auto& F:f) ghosts(F); chain.push_back(f); } else if (keep>0 && mloc && (int)chain.size()>=keep) { for (auto& F:f) ghosts(F); chain.push_back(f); V b(81L*N*N*N);
           #pragma omp parallel for collapse(3)
           for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) for (int m=0;m<27;m++) { P3 p=Full(C(i)+O[m][0]*h/3,C(j)+O[m][1]*h/3,C(k)+O[m][2]*h/3); double* B=&b[81*((long(i-1)*N+j-1)*N+k-1)+3*m]; B[0]=p.x; B[1]=p.y; B[2]=p.z; }
+          if (mq) { V nq(long(N)*N*N);
+            #pragma omp parallel for collapse(3)
+            for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=(long(i-1)*N+j-1)*N+k-1; const double* B=&b[81*I]; double num=0,den=0;
+              for (int a=0;a<3;a++) { double t[9]={}; for (int u=0;u<9;u++) { for (int m=0;m<27;m++) t[u]+=Bop[u][m]*(B[3*m+a]-B[39+a]); double e=t[u]*(u<3?3:9); den+=e*e; }
+                for (int m=0;m<27;m++) { double x=O[m][0],y=O[m][1],z=O[m][2],P=t[0]*x+t[1]*y+t[2]*z+.5*(t[3]*x*x+t[4]*y*y+t[5]*z*z)+t[6]*x*y+t[7]*x*z+t[8]*y*z,r=B[3*m+a]-B[39+a]-P; num+=r*r; } }
+              nq[I]=sqrt(num/26/(den+1e-300))+Mq(C(i),C(j),C(k)); }
+            lq.swap(nq); }
           lm.swap(b); chain.clear(); } else if (keep>0 && getenv("FOLD") && (int)chain.size()>=keep) { for (auto& F:f) ghosts(F); chain.push_back(f); vector<V> L(3,V(G));
           #pragma omp parallel for collapse(3)
           for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); P3 p=Xi(C(i),C(j),C(k)); L[0][I]=p.x; L[1][I]=p.y; L[2][I]=p.z; }
@@ -200,7 +218,7 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
         #pragma omp parallel for collapse(3)
         for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); b[I]=Q(f[0][I],f[1][I],f[2][I]); }
         ghosts(b); base.swap(b); for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); f[0][I]=C(i); f[1][I]=C(j); f[2][I]=C(k); } } }
-    for (auto& F:f) ghosts(F); if (hyb>0) { ghosts(hp); long cnt=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); hf[I]=resid(hp,I,off)>hyb; cnt+=hf[I]; } printf("tau = %g, map cells %.3f: ",hyb,double(cnt)/N/N/N); } V P(G), E(G);
+    for (auto& F:f) ghosts(F); if (hyb>0) { ghosts(hp); long cnt=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); { double rr=resid(hp,I,off); hf[I]=rr>hyb&&(!mq||rr>Mq(f[0][I],f[1][I],f[2][I])); } cnt+=hf[I]; } printf("tau = %g, map cells %.3f: ",hyb,double(cnt)/N/N/N); } V P(G), E(G);
     auto exact=[&](P3 p){ if (!hill&&(!half||one)) { const int ne=60*(half+1); for (int s=0;s<ne;s++) p=rk4(p,-S/60); } return q(p.x,p.y,p.z); };
     #pragma omp parallel for collapse(3)
     for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); P[I]=hyb>0?hp[I]:map?Q(f[0][I],f[1][I],f[2][I]):f[0][I]; E[I]=exact({C(i),C(j),C(k)}); }
