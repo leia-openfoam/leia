@@ -362,7 +362,7 @@ double materialStep(int f,V d,const Map& a,Map& next,int n,bool wall,bool tangen
 int main(int argc,char** argv)
 {
     if (argc==2 && std::string(argv[1])=="symbol") return symbol<4>() && symbol<5>() ? 0 : 1;
-    if (argc!=4) return 1;
+    if (argc!=4 && argc!=5) return 1;
     int n=atoi(argv[1]), l=n+2;
     std::string flow=argv[2], method=argv[3];
     bool shear=flow=="shear";
@@ -377,6 +377,7 @@ int main(int argc,char** argv)
         || method=="varianceFaceTrip" || method=="variancePointTrip" || method=="troughTrip") && !shear;
     const bool labelTrip=method=="labelTrip" && !shear;
     const bool pairMap=method=="pairFit" || method=="pairTensor";
+    if (argc==5 && !pairMap) return 1;
     const bool labels=pairMap || labelTrip || method=="labelFit" || method=="labelTensor";
     bool tensorPass=(method=="parentSplit" && !shear) || method=="labelTensor" || method=="pairTensor" || labelTrip;
     const bool follow=(method=="gasSplit" || method=="troughSplit") && !shear;
@@ -722,6 +723,19 @@ int main(int argc,char** argv)
                 advance(gas,it);
                 advance(liquid,it);
             }
+        }
+        if (argc==5)
+        {
+            // Diagnostics may compare equivalent estimates at the writes
+            // without repeating a single step or changing any trajectory.
+            auto file=std::string(argv[4])+(sign>0 ? "-half.bin" : "-end.bin");
+            FILE* out=std::fopen(file.c_str(),"wbx");
+            if (!out) return 7;
+            for (const Field* a:{&ref,&direct,&label[0],&label[1],&label[2]})
+                for (int i=1;i<=n;i++) for (int j=1;j<=n;j++)
+                    if (std::fwrite(&(*a)[(i*l+j)*l+1],sizeof(double),n,out)!=size_t(n))
+                        return 7;
+            if (std::fclose(out)) return 7;
         }
         int spur=0,lost=0,exact=0,below=0;
         double depth=0, band=0;

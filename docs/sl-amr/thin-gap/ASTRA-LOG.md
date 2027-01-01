@@ -2083,3 +2083,111 @@ then astra_volume.py with the resulting binary file for each
 available mesh and both case directories. There is no 128³ solver
 comparison yet. Require a separate refinement check for its finer
 bins. Both cluster partitions remain down at 23:48 CET.
+
+## 43. Does a common length metric help?
+
+Before the tests, 8acb8951 plus optional diagnostic output in
+astra.cpp and astra_graph.py. Store direct ψ, the three components
+of A and the reference at both writes. First compare estimates
+from exactly the same history. The old pair uses equal weight
+on the two scalar estimates. Instead assign equal weight to an
+error of one length in ψ and a displacement of that length in A.
+The linearized constraint is
+
+    ψ + δψ = Q(A) + G · δA.
+
+Minimizing δψ² + |δA|² gives δψ = (Q(A) − ψ)/(1 + |G|²).
+It favors direct ψ where the transported initial gradient G
+is large. This could preserve liquid that an inaccurate map
+places in the steep gas region. Reopen the original least
+squares as well as tensor for this reason. In this diagnostic
+only, evaluate Q and G analytically. A local variant would
+carry the product difference of Section 41 and the material
+gradient through the same quadratic fit in any dimension.
+
+Before 32³ pairFit and pairTensor on three threads. Require
+the same control counts as Section 38 and polynomial defect
+below 10⁻¹². Expect graph to reduce loss relative to pair,
+with some more generation. Reject G ≥ 1063, L > 190 at T/2,
+G > 97, L > 112 at T. As a second test require no increase
+of missing volume versus plain at either write. Use the
+m = 192, 200 step forward quadrature. Its midpoint timing
+differs slightly from exact T/2 here. Compare to the direct
+least-squares prototype on precisely the same histogram and
+check pairTensor against Section 42 within 0.02 V₀. Test
+any pass at 64³ for G ≤ 1866, L ≤ 738 and G ≤ 298, L ≤ 385,
+with the same independent volume test.
+
+MEASURED. Both controls agree with Section 38 and the unit
+defects are zero. Graph with the original fit gives 831/180
+and 54/60. With tensor it gives 519/108 and 41/60. Relative
+to the pair, fewer lost and more generated in each test.
+At T/2 direct least squares misses 0.50959 of the physical
+sphere. Graph misses 0.59293 and 0.54982. Reject both.
+At T the three numbers are 0.24183, 0.13730 and 0.12447.
+
+The tensor control alone gives 708/110 and 67/163, missing
+0.45176 and 0.34820. The symmetric pair gives 355/115 and
+38/90, missing 0.55857 and 0.19369, within 0.007 of the
+solver. Compare the next read-outs to both controls. The goal
+is to keep the smaller loss of tensor during extension without
+losing the improvement from the map on return.
+
+## 44. Spatial and material displacement differ under strain
+
+Before the diagnostics. In Section 43 replace δA by J δx, where
+J is the spatial derivative of the advected labels. The equal
+length metric applies to the present position and ψ. For normal
+the resulting denominator is 1 + |JᵀG|². For isotropic average
+the squared projection over unit normals. The denominator becomes
+1 + tr(JᵀJ)/d in d dimensions. Both retain more of the direct
+estimate where a displacement strongly changes the material
+labels. At a rigid return the isotropic version becomes pair.
+In the prototype use centered differences on the same cells
+and one-sided derivatives at walls. The local generalization
+uses the gradient of the existing compact quadratic fit.
+
+Use both stored 32³ data sets, 8acb8951 plus Section 43 output.
+Expect more generation and less missing volume at T/2 than
+graph. Reject the same G/L or missing-volume failures as in
+Section 43. Test any pass at 64³ as in Section 43.
+
+MEASURED. With the original fit normal gives 995/184 and 58/55,
+isotropic 1011/192 and 47/67. Both miss more at T/2 than plain
+(0.52184 and 0.51852). With tensor, normal gives 605/104 and
+38/64, missing 0.49044 and 0.14954. Isotropic gives 654/110 and
+33/112, missing 0.46421 and 0.24728. The return missing volume
+fails for isotropic. Continue normal at 64³ with three threads.
+Write also the original fit control for its reference integrals.
+Expect direct T/2 counts 3734/738, tensor pair 1018/563, and
+that normal on tensor passes all Section 43 criteria. Print the
+other estimates for diagnosis only.
+
+MEASURED. Plain repeats 3734/738, tensor pair repeats 1018/563.
+At 64³ normal on tensor gives 1713/522 and 146/254. Volume
+excess/missing 0.28010/0.24397 and 0.02870/0.06181, below
+plain 0.75880/0.26587 and 0.05233/0.09647. This passes.
+Normal with the original fit gives 3233/726 at T/2 and fails.
+The parent tensor alone gives 2065/540 and 262/619.
+The 64³ polynomial defects are zero.
+
+Before two implementation checks using the same tensor archives.
+Replace the central J by the gradient of the anchored quadratic
+point fit (normalFit). Alternatively fit the scalar estimate
+M = Q(A) and use |∇M|² in place of |JᵀG|² (scalarFit).
+The latter could save exchanges. Both are compact in the
+physical mesh and use the mesh dimension. At 32³ and 64³
+expect the point fit to lower G at T/2 relative to normal
+because averaging transverse derivatives reduces sensitivity.
+Test both against Section 43. Reject on either mesh. One
+thread, 8acb8951 plus astra_graph.py.
+
+MEASURED. Both pass. The prediction about G holds only for
+scalarFit. At 32³ normalFit gives 625/106 and 33/65,
+missing 0.50085 and 0.13748. ScalarFit gives 526/120
+and 33/72, missing 0.49235 and 0.15050. At 64³ normalFit
+gives 1756/520 and 139/238, missing 0.24652 and 0.05812.
+ScalarFit gives 1649/558 and 137/253, missing 0.24913 and
+0.06168. Its V/V₀ = 0.99357 and 0.96677. Carry scalarFit
+forward because one fit suffices for its sensitivity. Check
+that the compact step itself repeats the diagnostic.
