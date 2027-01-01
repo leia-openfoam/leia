@@ -153,8 +153,9 @@ bool symbol()
     return excess<1e-12 && defect<1e-12;
 }
 
-double gasStep(const double* p,V d,const Stencil& st,Arm arm,double h,int l)
+double gasStep(const double* p,V d,const Stencil& st,Arm arm,double h,int l,double* blend=nullptr)
 {
+    if (blend) *blend=0;
     double high=arm==gasFit ? step(p,d,st,plain,h) : product<3>(p,d,l);
     double lo=*p;
     for (auto r:st) lo=std::min(lo,p[r.index]);
@@ -198,6 +199,7 @@ double gasStep(const double* p,V d,const Stencil& st,Arm arm,double h,int l)
             offset/=l;
         }
     }
+    if (blend) *blend=frac;
     return high+frac*(low-high);
 }
 
@@ -212,12 +214,14 @@ int main(int argc,char** argv)
     Arm arm;
     bool roundTrip=(method=="gasRound" || method=="tensorTrip" || method=="wetTrip" || method=="faceTrip" || method=="momentTrip"
         || method=="varianceFaceTrip" || method=="variancePointTrip") && !shear;
-    bool tensorPass=false;
-    const bool split=(method=="split" || method=="cubicSplit" || method=="quarticSplit") && !shear;
+    bool tensorPass=method=="parentSplit" && !shear;
+    const bool follow=method=="gasSplit" && !shear;
+    const bool split=(tensorPass || follow || method=="split" || method=="cubicSplit" || method=="quarticSplit") && !shear;
     const int degree=(method=="cubic" || method=="cubicSplit") ? 3 :
                      (method=="quartic" || method=="quarticSplit") ? 4 : 0;
     const bool single=method=="one" && !shear;
-    if (method=="plain" || split || single || degree) arm=plain;
+    if (follow) arm=gasScale;
+    else if (method=="plain" || split || single || degree) arm=plain;
     else if (method=="residual") arm=residual;
     else if (method=="spacing") arm=spacing;
     else if (method=="ratio") arm=ratio;
@@ -254,6 +258,7 @@ int main(int argc,char** argv)
             t[(i*l+j)*l+k]=poly(V{double(i),double(j),double(k)});
         err=fabs((degree==3 ? product<4>(t,test,l) : product<5>(t,test,l))-poly(test));
     }
+    if (tensorPass) err=fabs(product<3>(t,test,l)-poly(test));
     if (arm>=gasFit)
     {
         *t+=20;
@@ -291,7 +296,7 @@ int main(int argc,char** argv)
             }
         }
     }
-    Field gas, liquid;
+    Field gas, liquid, blend(follow ? p.size() : 0);
     if (split)
     {
         gas=p;
@@ -337,7 +342,21 @@ int main(int argc,char** argv)
             {
                 int f=(i*l+j)*l+z;
                 if (tensorPass) q[f]=product<3>(&p[f],d[f],l);
-                else if (arm>=gasFit) q[f]=gasStep(&p[f],d[f],st,arm,1./n,l);
+                else if (follow && (&p==&gas || &p==&liquid))
+                {
+                    // Apply exactly the decisions taken on the total field.
+                    double high=product<3>(&p[f],d[f],l),up=0,sum=0;
+                    if (blend[f]>0) for (auto r:st)
+                    {
+                        double u=std::max(0.,dot(d[f],r.x))*r.w;
+                        sum+=u;
+                        up+=(p[f+r.index]-p[f])*u;
+                    }
+                    double co=std::min(1.,sqrt(dot(d[f],d[f])));
+                    double low=p[f]+(sum>0 ? co*up/sum : 0);
+                    q[f]=high+blend[f]*(low-high);
+                }
+                else if (arm>=gasFit) q[f]=gasStep(&p[f],d[f],st,arm,1./n,l,follow ? &blend[f] : nullptr);
                 else if (!degree) q[f]=step(&p[f],d[f],st,arm,1./n);
                 else if (i<=2 || i>=n-1 || j<=2 || j>=n-1 || z<=2 || z>=n-1)
                     q[f]=product<3>(&p[f],d[f],l);

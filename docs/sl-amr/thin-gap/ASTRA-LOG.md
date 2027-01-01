@@ -1164,3 +1164,58 @@ G ≤ 298 at T. Reject a positive quadratic defect above 10⁻¹².
 Check the rise in band error at T against the earlier single-stage
 gasScale result. A corrected arm must also pass the non-retraced
 test before solver work.
+
+MEASURED. At 2bf3110b on eight threads on Lichtenberg, 32³ gave
+the following counts. All defects 7.1 × 10⁻¹⁵. Run all four at
+64³ as registered, one eight-thread job per arm. The point trip
+already fails on 32³ return loss.
+
+| Arm | T/2 | T |
+|---|---|---|
+| varianceFace | 563/146 | 57/190 |
+| variancePoint | 580/152 | 109/179 |
+| varianceFaceTrip | 577/134 | 120/106 |
+| variancePointTrip | 592/142 | 172/122 |
+
+MEASURED for Section 24. At pin 0.04, Gas diverged after 178 steps,
+Plain and its null repeat after 177. All polyhedral cases have the
+six patches in ψ, U and α, corrected schemes, one non-orthogonal
+corrector and the intended sizes (8947, 49911 and 347073 cells).
+No polyhedral arm has a T error or a measurable T noise floor.
+At 64³ shear the eight-rank candidate completed 703 steps with
+shape 0.079674 and 0.005828, signed errors +0.06160 and −0.002249.
+
+MEASURED. At 2bf3110b on eight threads each, 64³ gave the
+following counts. All four fail the return loss test. The T
+band errors were 28.15, 34.58, 27.68 and 34.35 in row order,
+all higher than 25.65 for gasScale. Do not select these arms.
+
+| Arm | T/2 | T |
+|---|---|---|
+| varianceFace | 1700/766 | 261/652 |
+| variancePoint | 1740/818 | 348/692 |
+| varianceFaceTrip | 1767/726 | 263/441 |
+| variancePointTrip | 1792/778 | 345/470 |
+
+## 27. Which change reduces the negative gas contribution?
+
+Before the diagnostic, 2bf3110b plus the frozen coefficient split.
+The plain and tensor updates are linear. The new one is nonlinear,
+but after storing the gas decision and residual weight from the
+total field at each step, the resulting operator at this step is
+linear in the samples. Apply it separately to the positive and
+negative parts of the initial quadratic. Do not recompute the
+decision for either part. The sum must recover the full update.
+This accounts for contributions along the realized numerical
+trajectory. It does not predict the response to a changed input.
+
+Compare parentSplit (the tensor interpolation) with gasSplit
+(gasScale). Check 32³ and 64³ first on eight threads. Require
+the previous unsplit counts and mean discrepancy below 10⁻¹².
+At 32³ require 708/110 and 622/132 at T/2, at 64³ 2065/540 and
+1836/664. I expect the dominant gas count to fall relative to
+the tensor parent, while tensor accounts for the greater part
+of the reduction from the original fit. Reject either comparison
+separately. If the accounting holds on both meshes use the same
+test on 128³ with 32 threads each. Expect the prototype G and L
+to agree with the corresponding solver counts to within 5%.
