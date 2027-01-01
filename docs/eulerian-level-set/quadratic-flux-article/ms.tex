@@ -31,7 +31,7 @@
 \author[tud]{Tomislav Mari\'c}
 \address[tud]{Mathematical Modeling and Analysis, Technische Universit\"at Darmstadt, Germany}
 \begin{abstract}
-A level set function that is transported in flux form conserves its integral over the domain. This draft derives what this conservation does and does not give for the volume of a fluid phase. An error $\err$ of the level set function changes the phase volume by $-\int_{\Interface}\err/\|\nabla\ls\|\,dS$ to first order. The conserved integral does not restrict this surface integral. The draft also derives the face value from a cell-centered quadratic polynomial. A polynomial that keeps the cell average removes the leading phase error of the convective term for a constant velocity. The face value is delivered as an explicit deferred correction of the implicit upwind scheme.
+A level set function that is transported in flux form conserves its integral over the domain. This draft derives what this conservation does and does not give for the volume of a fluid phase. An error $\err$ of the level set function changes the phase volume by $-\int_{\Interface}\err/\|\nabla\ls\|\,dS$ to first order. The conserved integral does not restrict this surface integral. The draft also derives the face value from a cell-centered quadratic polynomial. A polynomial that keeps the cell average removes the leading phase error of the convective term for a constant velocity. For a variable velocity the quadratic face value has an additional error of second order, the product of the strain rate and the second derivatives of the level set function. The covariance of the velocity and the level set function on the face restores the third order. The face value is delivered as an explicit deferred correction of the implicit upwind scheme.
 \end{abstract}
 \end{frontmatter}
 
@@ -256,8 +256,25 @@ quadratic, centroid value (QUICK) & $1/8$ & $1/24$ & $1/16$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Limits of this result}
-The third order holds for a constant velocity. If the velocity varies along the face, the product $\Volflux\,\ls_f^{Q}$ omits the covariance of the normal velocity and $\ls$ over the face, which is of order $h^2$. The scheme is then formally second-order accurate, with the reduced phase error of the constant part. Third order for a variable velocity requires a quadrature of the product on the face. The damping term remains for every $q$ in \cref{tab:q}, so that none of the face values keeps a sheet that is thinner than the cells.
+\subsection{Variable velocity}
+\label{sec:variable}
+We now let the velocity vary in space and keep the cubic cells. The values $\ls_c$ are first read as values at the cell centers, as it is done when the fit and the curvature are evaluated from them. With the normal velocity at the face centers and the face value of \cref{eq:family} in each direction $a$, the same expansion gives
+\begin{equation}
+  \frac1h\sum_{f}v_f(\ls_f-\ls_c) = \v\cdot\nabla\ls + h^2\sum_{a=1}^{3}\left[\left(q-\tfrac1{12}\right)v_a\,\partial_a^3\ls + q\,(\partial_a v_a)\,\partial_a^2\ls + \tfrac18\,(\partial_a^2v_a)\,\partial_a\ls\right] + \mathcal{O}(h^3) ,
+  \label{eq:variable}
+\end{equation}
+where $v_f$ is the outward normal velocity. The first term is the phase error of \cref{eq:modified}. The second term is the product of the strain rate and the second derivatives of $\ls$. It is proportional to $q$, so that the linear upwind scheme does not have it, and the two quadratic face values do. The term does not vanish for a quadratic $\ls$. For $\partial_a^2\ls=1/R$ in all directions it equals $q\,h^2\,(\nabla\cdot\v)/R$, which is zero for a solenoidal velocity and a systematic source for a velocity that is extended from the interface. In a strained flow the second derivatives soon differ between the directions, and the term acts for a solenoidal velocity as well. The quadratic face value alone is therefore second-order accurate for a variable velocity, and it is not necessarily more accurate than linear upwind.
+
+\subsection{Third-order flux for a variable velocity}
+\label{sec:third}
+The third order is recovered when all quantities are averages, as in \cref{eq:semidiscrete}. The values $\ls_c$ are cell averages, $\Volflux$ is the exact flux through the face, and the product of velocity and $\ls$ is averaged over the face. Splitting both factors into their face average and the deviation gives
+\begin{equation}
+  \int_{S_f}\ls\,\v\cdot d\mathbf{S} = \Volflux\,\ls_f^{Q} + \nabla(\v\cdot\mathbf{n}_f)\cdot\M_f\cdot\nabla\ls + \mathcal{O}(h^3)\,|S_f| ,
+  \label{eq:covariance}
+\end{equation}
+where $\mathbf{n}_f$ is the unit normal of the planar face and both gradients are evaluated at the face centroid, $\nabla\ls$ from the polynomial of the upstream cell. The second term is the covariance of the normal velocity and $\ls$ on the face. For the cube it is $|S_f|\,(h^2/12)\sum_{b\neq a}(\partial_bv_a)(\partial_b\ls)$. An exact evaluation with polynomials confirms the third order of the sum over the faces of a cube, and second order without the covariance. The covariance is a face flux, so that \cref{eq:telescope} still holds.
+
+Two limits remain. A value at a cell center, which the phase indicator and the curvature need, follows from the cell average by subtracting $\Hc_c:\M_c/(2|\Cell{c}|)$. The damping term of \cref{eq:modified} remains for every $q$ in \cref{tab:q}, so that none of the face values keeps a sheet that is thinner than the cells.
 
 \section{Explicit deferred correction}
 \label{sec:deferred}
