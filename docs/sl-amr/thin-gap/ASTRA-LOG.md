@@ -1462,3 +1462,42 @@ eight ranks each. Expect the same steps, counts and non-timing
 CSV metrics as the earlier laptop controls at zero tolerance.
 If they differ, measure the difference and use the fresh controls
 for the comparison. Require the Section 31 conclusions to hold.
+
+MEASURED for Section 32. The 128³ frozen split (2b1e1672,
+32 threads) gave 4734/2221, with 3922 negative gas, 1035
+nonnegative liquid and 3509 dominant gas contributions. The
+mean discrepancy was 8.28 × 10⁻¹⁶. All three comparisons pass.
+
+Before the final read-out. Trace the references on the two
+plain 194a0507 laptop deformation cases (32³, 64³, eight ranks).
+The CSV comparisons above tested the reported metrics. Require
+the same generated and lost counts as 139bad5f and exact
+agreement of the recalculated gradient norms. Use these and
+the fresh cluster controls in the Trough tables.
+
+MEASURED for Section 31. The 32³ and 64³ fresh controls on the
+laptop match 139bad5f in every read-out column except study name.
+On both four and eight ranks Trough gave 1851/518 at t = 1.497592
+and 366/656 at T on 64³. All four net differences from Section 32
+match. After 1046 steps the return failed the 380 loss test.
+Missing volume at T/2 fell from 0.11950 V₀ to 0.05240 V₀ and
+at T rose from 0.09376 V₀ to 0.17016 V₀. Shear at 64³ on both
+decompositions gave 0.0796650 and 0.00575678 in 703 steps.
+Translation gave 0/0 after 382 steps, shape 3.92418 × 10⁻¹³ on
+four and 3.92735 × 10⁻¹³ on eight ranks.
+
+MEASURED for Section 31, 194a0507. In 2D translation all three
+plain and Trough pairs match exactly excluding timing, 98, 148 and
+250 steps on eight ranks. For the corrected polyhedral shear test
+the plain runs diverged at steps 191, 177 and 165 and the middle
+repeat at 177. Trough diverged at 191, 177 and 166. The three
+meshes had 8947, 49911 and 347073 cells, with 8, 8 and 64 ranks,
+six patches, corrected Laplacians and snGrad and one non-orthogonal
+corrector. No final shape error, order or null spread is available.
+The divergence is a failure of both arms.
+
+MEASURED for Sections 21 to 24. GAS-TABLES.md gives the full
+gasResidual data, including the orders and gradient norms.
+The four- and eight-rank checks on the two smaller resolutions
+passed in all three flows. The original ASTRA-TABLES.md was
+reproduced byte for byte with the extended reader.
