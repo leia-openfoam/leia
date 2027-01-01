@@ -19466,3 +19466,7 @@ Lichtenberg of the 5000 granted.
    of short maps (Mercier et al. 2020), a bounded number of maps (Qu et al. 2019), map transport with adaptive meshes and surface tension (Bellotti &
    Theillard). NOT FOUND in the logged searches: the choice in each cell between transported psi and transported map by error estimates that add up along
    the path. Narita & Ando 2022 (restart in tiles) could be read as abstract only and must be read before a claim. The pre-print cites none of the map works.
+17. MEASURED, number of stored maps (rule with the corrected estimate, N = 64), Es as a factor of the value with 4 maps, T/2 and one-way: 2 maps: deformation
+   2.01, 1.18, shear 1.01, 1.00, two drops 0.97, 1.55; 1 map: 2.18, 1.37, 1.01, 1.00, 0.97, 1.56. The registered decision rule (1.25 in every row) keeps
+   4 maps; the prediction for 2 maps is missed in the two drops. Seen after the runs: the error of the phase indicator on the mesh, which the solver reads,
+   changes by at most 7 % with 1 map. The loss is inside the cells.
