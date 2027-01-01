@@ -1,0 +1,99 @@
+// Transport of the backward map xi(x,t) instead of psi, on a cube mesh, reversed 3D deformation flow (Enright/LeVeque), CFL 0.3 (sum norm).
+//   g++ -O3 -march=native -fopenmp map_transport.cpp -o map_transport;  ./map_transport N psi|map lsq|tensor [remapEvery=0]
+// WHY (DERIVED): psi = q(xi), q(y) = (|y-x0|^2 - R^2)/(2R). The step is exact for a quadratic. For psi the third derivative is
+// (3 xi' xi'' + (xi-x0) xi''')/R, for xi it is xi''' alone. The first term grows with the stretching xi', the second with the distance to the
+// drop. Evaluated as q(xi), psi cannot fall below -R/2. Literature: Bellotti & Theillard, JCP 392 (2019) 266; Theillard, JCP 442 (2021) 110478;
+// Mercier, Yin & Nave, arXiv:1309.2731. They report false contours without restarts on coarse meshes.
+// Departure points: RK4, so that only the interpolation differs. Walls: quadratic extrapolation of the transported field.
+// READ-OUT at T/2 and T: SPUR (psi<0, exact >=0), LOST, cells; Em = volume of the symmetric difference over V0 with the phase indicator of the
+// mesh (vertex means of psi, trilinear, 4^3 points) for the computed AND the exact psi; Vm = the signed value; Es, Vs = the same with the
+// method's own polynomial at the 4^3 points against the exact solution there (sub-cell truth); min psi over -R/2; L1 error of psi in the
+// exactly liquid cells over R/2 (the inside of the drop).
+// remapEvery k > 0: psi is sampled at the cells every k steps and the map restarts (Bellotti & Theillard without redistancing).
+// remapEvery k < 0: CHAIN. The map restarts every |k| steps, the old map is kept, and psi = q(xi_1(xi_2(...xi_m(x)))) is evaluated by lookups. No
+//   composite is sampled. An optional 5th argument c keeps at most c maps; then psi is sampled through the oldest ones (a lossy collapse).
+//   PREDICTION (before the chain runs; after the runs of remap 10 and 40), chain -40, lsq, N = 64: each short map is smooth, so Em(T/2) below
+//   0.05 and Es(T/2) below 0.15, Em(T) below 0.05, LOST and SPUR both below 300 at T/2. FALSIFIED if Es(T/2) >= 0.28 (the value of remap 40).
+// CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
+// PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
+// FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <vector>
+#include <algorithm>
+using namespace std; typedef vector<double> V; const double PI = M_PI, R = 0.15, X0 = 0.35;
+int N; double h;
+struct P3 { double x, y, z; };
+static inline P3 vel(const P3& p) { double sx = sin(PI*p.x), sy = sin(PI*p.y), sz = sin(PI*p.z), a = sin(2*PI*p.x), b = sin(2*PI*p.y), c = sin(2*PI*p.z);
+  return {2*sx*sx*b*c, -a*sy*sy*c, -a*b*sz*sz}; }
+static inline P3 ax(const P3& p, double s, const P3& k) { return {p.x + s*k.x, p.y + s*k.y, p.z + s*k.z}; }
+static inline P3 rk4(const P3& p, double s) { P3 a = vel(p), b = vel(ax(p, .5*s, a)), c = vel(ax(p, .5*s, b)), d = vel(ax(p, s, c));
+  return {p.x + s/6*(a.x+2*b.x+2*c.x+d.x), p.y + s/6*(a.y+2*b.y+2*c.y+d.y), p.z + s/6*(a.z+2*b.z+2*c.z+d.z)}; }
+static inline double q(double x, double y, double z) { return ((x-X0)*(x-X0) + (y-X0)*(y-X0) + (z-X0)*(z-X0) - R*R)/(2*R); }
+double Bop[9][27]; int O[27][3];
+void setup() { int m = 0; for (int i=-1;i<2;i++) for (int j=-1;j<2;j++) for (int k=-1;k<2;k++,m++) { O[m][0]=i; O[m][1]=j; O[m][2]=k; }
+  double A[27][9], M[9][18] = {}; for (m=0;m<27;m++) { double x=O[m][0], y=O[m][1], z=O[m][2], a[9]={x,y,z,.5*x*x,.5*y*y,.5*z*z,x*y,x*z,y*z}, r=x*x+y*y+z*z, w = r>0?1/r:0;
+    memcpy(A[m],a,sizeof a); for (int i=0;i<9;i++) for (int j=0;j<9;j++) M[i][j]+=w*a[i]*a[j]; }
+  for (int i=0;i<9;i++) M[i][9+i]=1; for (int i=0;i<9;i++) { int p=i; for (int r=i;r<9;r++) if (fabs(M[r][i])>fabs(M[p][i])) p=r; swap(M[i],M[p]); double d=M[i][i];
+    for (int j=0;j<18;j++) M[i][j]/=d; for (int r=0;r<9;r++) if (r!=i) { double f=M[r][i]; for (int j=0;j<18;j++) M[r][j]-=f*M[i][j]; } }
+  for (int i=0;i<9;i++) for (m=0;m<27;m++) { double r=O[m][0]*O[m][0]+O[m][1]*O[m][1]+O[m][2]*O[m][2], w=r>0?1/r:0, s=0; for (int j=0;j<9;j++) s+=M[i][9+j]*A[m][j]; Bop[i][m]=s*w; } }
+// 27 weights of the step at the lattice displacement (x,y,z)
+static inline void weights(bool T, double x, double y, double z, double* w) {
+  if (T) { double L[3][3]; double t[3]={x,y,z}; for (int a=0;a<3;a++) { L[a][0]=.5*t[a]*(t[a]-1); L[a][1]=1-t[a]*t[a]; L[a][2]=.5*t[a]*(t[a]+1); }
+    for (int m=0;m<27;m++) w[m]=L[0][O[m][0]+1]*L[1][O[m][1]+1]*L[2][O[m][2]+1]; return; }
+  double b[9]={x,y,z,.5*x*x,.5*y*y,.5*z*z,x*y,x*z,y*z}, s=0; for (int m=0;m<27;m++) { w[m]=0; for (int i=0;i<9;i++) w[m]+=b[i]*Bop[i][m]; s+=w[m]; } w[13]=1-(s-w[13]); }
+inline long id(int i,int j,int k) { return (long(i)*(N+2)+j)*(N+2)+k; }
+void ghosts(V& f) { int n=N+2; for (int a=0;a<3;a++) { 
+  #pragma omp parallel for collapse(2)
+  for (int u=0;u<n;u++) for (int v=0;v<n;v++) { auto I=[&](int w){ return a==0?id(w,u,v):a==1?id(u,w,v):id(u,v,w); };
+    if ((u==0||u==n-1||v==0||v==n-1) && a<2) {} f[I(0)]=3*f[I(1)]-3*f[I(2)]+f[I(3)]; f[I(N+1)]=3*f[I(N)]-3*f[I(N-1)]+f[I(N-2)]; } } }
+int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcmp(v[3],"tensor"); int remap=c>4?atoi(v[4]):0; h=1.0/N; setup();
+  long G=long(N+2)*(N+2)*(N+2); int nf=map?3:1; vector<V> f(nf,V(G)), g(nf,V(G)); vector<vector<V>> chain; int keep=c>5?atoi(v[5]):1<<30; V base; // base: psi at the last restart (empty: the analytic q)
+  auto C=[&](int i){ return (i-.5)*h; };
+  for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { double x=C(i),y=C(j),z=C(k); if (map) { f[0][id(i,j,k)]=x; f[1][id(i,j,k)]=y; f[2][id(i,j,k)]=z; } else f[0][id(i,j,k)]=q(x,y,z); }
+  auto Q=[&](double x,double y,double z){ for (size_t l=chain.size();l-->0;) { int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27],r[3]; weights(T,(x-C(i))/h,(y-C(j))/h,(z-C(k))/h,w);
+      for (int e=0;e<3;e++) { r[e]=0; const double* F=chain[l][e].data()+id(i,j,k); for (int m=0;m<27;m++) r[e]+=w[m]*F[(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2]]; } x=r[0]; y=r[1]; z=r[2]; }
+    if (base.empty()) return q(x,y,z); int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27]; weights(T,(x-C(i))/h,(y-C(j))/h,(z-C(k))/h,w);
+    double s=0; for (int m=0;m<27;m++) s+=w[m]*base[id(i+O[m][0],j+O[m][1],k+O[m][2])]; return s; };
+  double vm=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 u=vel({C(i),C(j),C(k)}); vm=max(vm,fabs(u.x)+fabs(u.y)+fabs(u.z)); }
+  double S=3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
+  for (int half=0;half<2;half++) { double sg=half?-1:1;
+    #pragma omp parallel for collapse(3)
+    for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 p={C(i),C(j),C(k)}, d=rk4(p,-sg*ds); weights(T,(d.x-p.x)/h,(d.y-p.y)/h,(d.z-p.z)/h,&W[27*((long(i-1)*N+j-1)*N+k-1)]); }
+    int off[27]; for (int m=0;m<27;m++) off[m]=(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2];
+    for (int s=0;s<n;s++) { for (int a=0;a<nf;a++) { ghosts(f[a]); const double* F=f[a].data();
+        #pragma omp parallel for collapse(2)
+        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { const double* w=&W[27*((long(i-1)*N+j-1)*N+k-1)]; long I=id(i,j,k); double r=0; for (int m=0;m<27;m++) r+=w[m]*F[I+off[m]]; g[a][I]=r; }
+        swap(f[a],g[a]); }
+      if (map && remap<0 && ++step%-remap==0) { if ((int)chain.size()>=keep) { // collapse all kept maps into one sampled psi
+          V b(G); 
+          #pragma omp parallel for collapse(3)
+          for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); b[I]=Q(f[0][I],f[1][I],f[2][I]); }
+          ghosts(b); base.swap(b); chain.clear(); } else { for (auto& F:f) ghosts(F); chain.push_back(f); }
+        for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); f[0][I]=C(i); f[1][I]=C(j); f[2][I]=C(k); } }
+      if (map && remap>0 && ++step%remap==0) { V b(G); 
+        #pragma omp parallel for collapse(3)
+        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); b[I]=Q(f[0][I],f[1][I],f[2][I]); }
+        ghosts(b); base.swap(b); for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); f[0][I]=C(i); f[1][I]=C(j); f[2][I]=C(k); } } }
+    for (auto& F:f) ghosts(F); V P(G), E(G);
+    auto exact=[&](P3 p){ if (!half) { const int ne=60; for (int s=0;s<ne;s++) p=rk4(p,-S/ne); } return q(p.x,p.y,p.z); };
+    #pragma omp parallel for collapse(3)
+    for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); P[I]=map?Q(f[0][I],f[1][I],f[2][I]):f[0][I]; E[I]=exact({C(i),C(j),C(k)}); }
+    // exact sub-cell values at T/2, cached (they do not depend on the method)
+    const char* dir=getenv("MAPCACHE"); char fn[500]; snprintf(fn,500,"%s/exact_%d.bin",dir?dir:"/tmp",N); static vector<float> X; if (!half) { X.assign(64L*N*N*N,0); FILE* fp=fopen(fn,"rb"); size_t got=0; if (fp) { got=fread(X.data(),4,X.size(),fp); fclose(fp); }
+      if (got!=X.size()) {
+        #pragma omp parallel for collapse(3)
+        for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) for (int t=0;t<64;t++) X[64*((long(i-1)*N+j-1)*N+k-1)+t]=exact({C(i)+((t/16+.5)/4-.5)*h,C(j)+((t/4%4+.5)/4-.5)*h,C(k)+((t%4+.5)/4-.5)*h});
+        fp=fopen(fn,"wb"); fwrite(X.data(),4,X.size(),fp); fclose(fp); } }
+    long sp=0,lo=0,ne=0; double mn=0,in=0,Em=0,Vm=0,Es=0,Vs=0,Ve=0,Vx=0;
+    #pragma omp parallel for collapse(3) reduction(+:sp,lo,ne,in,Em,Vm,Es,Vs,Ve,Vx) reduction(min:mn) schedule(dynamic,64)
+    for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); sp+=P[I]<0&&E[I]>=0; lo+=P[I]>=0&&E[I]<0; if (E[I]<0) { ne++; in+=fabs(P[I]-E[I]); } mn=min(mn,P[I]);
+      double a[8]={},b[8]={}; for (int u=0;u<8;u++) for (int t=0;t<8;t++) { long J=id(i+((u>>2)&1)-((t>>2)&1),j+((u>>1)&1)-((t>>1)&1),k+(u&1)-(t&1)); a[u]+=P[J]/8; b[u]+=E[J]/8; }
+      int na=0,nb=0; double M=0,Z=0; for (int A=0;A<K;A++) for (int B=0;B<K;B++) for (int D=0;D<K;D++) { double x=(A+.5)/K,y=(B+.5)/K,z=(D+.5)/K,pa=0,pb=0; 
+        for (int u=0;u<8;u++) { double w=((u>>2)&1?x:1-x)*((u>>1)&1?y:1-y)*(u&1?z:1-z); pa+=w*a[u]; pb+=w*b[u]; } na+=pa<0; nb+=pb<0;
+        double w[27],r[3]; weights(T,x-.5,y-.5,z-.5,w); for (int e=0;e<nf;e++) { r[e]=0; for (int m=0;m<27;m++) r[e]+=w[m]*f[e][I+off[m]]; }
+        double ps=map?Q(r[0],r[1],r[2]):r[0], ex=half?q(C(i)+(x-.5)*h,C(j)+(y-.5)*h,C(k)+(z-.5)*h):X[64*((long(i-1)*N+j-1)*N+k-1)+16*A+4*B+D]; M+=(ps<0)!=(ex<0); Z+=(ps<0)-(ex<0); Vx+=(ex<0)*vs; }
+      Em+=abs(na-nb)*vs; Vm+=(na-nb)*vs; Ve+=nb*vs; Es+=M*vs; Vs+=Z*vs; }
+    printf("| %d | %s %s%s%s | %s | %ld | %ld | %ld | %.4f | %+.4f | %.3f | %.4f | %+.4f | %.3f | %.2f | %.3f |\n",N,v[2],v[3],remap?(remap>0?" remap ":" chain "):"",remap?v[4]:"",half?"T":"T/2",sp,lo,ne,Em/V0,Vm/V0,Ve/V0,Es/V0,Vs/V0,Vx/V0,mn/(-R/2),in/ne/(R/2)); fflush(stdout); } }
