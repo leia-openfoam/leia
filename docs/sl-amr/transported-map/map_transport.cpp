@@ -154,6 +154,9 @@
 //   RESULT, Es as a factor of keep = 4 (T/2, one-way): keep = 2: deformation 2.01, 1.18; shear 1.01, 1.00; two 0.97, 1.55 (1.25 MISSED).
 //   keep = 1: deformation 2.18, 1.37; shear 1.01, 1.00; two 0.97, 1.56 (limit 2 HOLDS). hill EXT < 5e-5 for both. By the decision rule keep = 4 stays.
 //   NOTED AFTER the runs: the mesh phase indicator Em, which a finite-volume solver reads, changes by at most 7 % for keep = 1 (0.0508 against 0.0475).
+//   RESULT ERR=2, N = 64 and 128, T/2 and one-way: Es and KAPPA equal those of the map in deformation, shear and two, and those of psi in hill EXT
+//   (10 periods, Es < 5e-5): PASS. Reversed T: 0.0598, 0.0157, 0.0083 (N = 64), 0.0106, 0.0048, 0.0016 (N = 128); psi alone is better at T in the shear
+//   flow and the two drops (0.0067, 0.0052; 0.0008, 0.0009), its error cancels on the way back.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).

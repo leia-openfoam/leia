@@ -19470,3 +19470,6 @@ Lichtenberg of the 5000 granted.
    2.01, 1.18, shear 1.01, 1.00, two drops 0.97, 1.55; 1 map: 2.18, 1.37, 1.01, 1.00, 0.97, 1.56. The registered decision rule (1.25 in every row) keeps
    4 maps; the prediction for 2 maps is missed in the two drops. Seen after the runs: the error of the phase indicator on the mesh, which the solver reads,
    changes by at most 7 % with 1 map. The loss is inside the cells.
+18. MEASURED, the corrected estimate of item 15 in every flow at N = 64 and 128: at T/2 and one-way, shape and curvature equal those of the map in the deformation
+   flow, the shear flow and the two drops, and those of psi in the circulating drop (10 periods, Es below 5e-5). PASS as registered. At T of the reversed
+   shear flow and of the two drops psi alone stays better (N = 128: 0.0008 and 0.0009 against 0.0048 and 0.0016), because its error cancels.
