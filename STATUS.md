@@ -19414,3 +19414,15 @@ Lichtenberg of the 5000 granted.
    The sweep: tau = 0 and 0.003 fail in the circulating drop (0.56 at N = 32; tau = 0 also 0.31 at N = 64), tau = 0.1 fails in the deformation flow (one-way
    0.346 at N = 64). tau CANNOT be dropped, and 0.03 is the only value of the sweep that passes everywhere. It stays a calibrated number until a derivation
    or a finer sweep shows how wide the window is. The flows are the ones that chose tau, so this is no independent check.
+12. MEASURED, two flows that did not choose tau (a shear flow; two drops pushed together), rule of item 10 with tau = 0.03: FALSIFIED. Es at T/2:
+
+   | flow | N | psi | map | rule with tau |
+   |---|---|---|---|---|
+   | shear | 64 | 0.174 | 0.0076 | 0.174 |
+   | shear | 128 | 0.0425 | 0.0022 | 0.0425 |
+   | two drops | 64 | 0.138 | 0.0039 | 0.098 |
+   | two drops | 128 | 0.0264 | 0.0008 | 0.0264 |
+
+   The rule compares the residual of ONE step of psi with the error that the map has added up. Errors of psi below tau grow unseen. In the sweep only 0.03
+   and 0.05 pass the two limiting cases of item 11; 0.02 fails (0.489 in the circulating drop at N = 32, predicted to pass).
+   Successor, runs in progress: psi and the map both carry an estimate of their accumulated error, and a cell takes the smaller one; no tau.

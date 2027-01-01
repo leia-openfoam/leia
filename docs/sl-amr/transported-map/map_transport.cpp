@@ -112,6 +112,11 @@
 //   row with Es > 0.005. Two drops: the false volume (Es+Vs)/2 is at most the one of psi.
 //   FINER SWEEP of tau with MAPQ: 0.01, 0.02, 0.05 on the two limiting cases, hill EXT N = 32 (limit 0.003) and deformation one-way N = 64 (limit 0.261).
 //   PREDICTION: 0.02 and 0.05 pass both, 0.01 fails hill EXT N = 32 (the residual of psi reaches 0.042 there).
+//   RESULT, rule with tau = 0.03, Es at T/2 (psi, map, rule): shear N = 64 0.174, 0.0076, 0.174; N = 128 0.0425, 0.0022, 0.0425; two N = 64 0.138,
+//   0.0039, 0.098; N = 128 0.0264, 0.0008, 0.0264. One-way: shear 0.598, 0.032, 0.087 and 0.224, 0.0084, 0.050; two 1.097, 0.012, 0.126 and 0.360,
+//   0.0025, 0.082. FALSIFIED (limit 2 x the smaller): the map is not used at T/2, psi loses accuracy with residuals below tau.
+//   False volume of the two drops at most the one of psi: HOLDS. At T (reversed) psi is better than the map at N = 128: 0.0008 against 0.0049 (shear).
+//   SWEEP: 0.05 passes both limiting cases (0.221, 0.0006); 0.01 fails hill EXT (0.562) as predicted; 0.02 FAILS too (0.489), prediction MISSED.
 // ERR=1 (environment, with HYB > 0, which then has no effect): the choice without tau. The rule with tau compares the residual of ONE step of psi with the
 //   error that the map has ADDED UP, so errors of psi below tau grow unseen (N = 32: two drops 0.32 against 0.017 of the map). Both fields now carry an
 //   estimate of their error in psi: e(x) = e(x_d) + |d| (rms residual of the quadratic fit of the field), |d| the displacement in cells. For the map the
