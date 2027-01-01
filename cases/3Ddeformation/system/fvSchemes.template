@@ -46,7 +46,7 @@ gradSchemes
     // so the second-order reconstruction stays bounded. Deliberately NOT
     // the SDPLS source gradient (gradPsiSdpls) nor the metric gradient
     // (gradPsiMetric), both of which must stay unlimited.
-    grad(psi)       cellLimited leastSquares 1;
+    grad(psi)       @!GRAD_PSI_ADVECTION!@;
     grad(p)         Gauss linear;
     // Semi-Lagrangian reconstruction (leiaSemiLagrangeLevelSetFoam): dedicated
     // point-cell-point least-squares gradient keys for the foot reconstruction,

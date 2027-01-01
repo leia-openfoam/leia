@@ -73,6 +73,11 @@ static int deformation(int N,const char* out) { NX=N; NY=2*N; NZ=N; const double
 
 int main(int ac,char** av) { string a1=av[1]; if (a1=="deformation") return deformation(atoi(av[2]),av[3]); if (a1=="convert") return convert(av[2],atoi(av[3]),av[4]); if (a1=="selftest") return selftest(atoi(av[2]),av[3]);
   FILE* fi=fopen(av[1],"rb"); int H[4]; if (!fi||fread(H,4,4,fi)!=4) return 1; NX=H[0]; NY=H[1]; NZ=H[2]; const int ns=H[3]; V tm(ns); if (fread(tm.data(),8,ns,fi)!=(size_t)ns) return 1; const long n=long(NX)*NY*NZ,G=long(NX+2)*(NY+2)*(NZ+2); vector<vector<float>> D(ns); for (auto& d:D) { d.resize(3*n); if (fread(d.data(),4,3*n,fi)!=size_t(3*n)) return 1; } fclose(fi);
+  // WALLFADE=w: the displacement goes to zero over the w cells next to a wall (smooth step), the same for every method and for the exact transport. The extended
+  // velocity blows through the walls and this program has no wall treatment; no interface comes that close (column "near wall" of the exact gas must be 0).
+  const double wf=getenv("WALLFADE")?atof(getenv("WALLFADE")):0; if (wf>0) for (auto& d:D) {
+    #pragma omp parallel for collapse(2)
+    CELLS { double w=min({i-.5,NX-i+.5,j-.5,NY-j+.5,k-.5,NZ-k+.5}); w=min(1.,max(0.,(w-.5)/wf)); w=w*w*(3-2*w); for (int a=0;a<3;a++) d[3*in(i,j,k)+a]*=w; } }
   const double N=NX; R=.25*N; X0[0]=.5*N; X0[1]=.5*N; X0[2]=.5*N; if (getenv("SPHERE")) { sscanf(getenv("SPHERE"),"%lf %lf %lf %lf",&R,X0,X0+1,X0+2); R*=N; for (double& x:X0) x*=N; } setup(); const string mode=av[2]; const int fup=mode=="hq"?1:mode=="hl"?2:mode=="lu"?3:0; const bool um=mode!="psi"&&!fup,up=mode!="map",err=mode=="rule"; vector<double> tout; { stringstream s(av[3]); string t; while (getline(s,t,',')) tout.push_back(atof(t.c_str())); }
   const double V0=4./3*M_PI*R*R*R; const long st[3]={long(NY+2)*(NZ+2),NZ+2,1}; const int nn[3]={NX,NY,NZ};
   V psi(up?G:0),pn(up?G:0),ep(err?G:0),em(err?G:0),e1(err?G:0),e2(err?G:0),cf(err?36*G:9*G); vector<V> f(um?3:0,V(G)),g(um?3:0,V(G)); vector<vector<V>> chain; V lm; vector<char> fm(err?G:0,0); int nre=0,nfold=0;
@@ -87,7 +92,7 @@ int main(int ac,char** av) { string a1=av[1]; if (a1=="deformation") return defo
   // trace a point back from step s to t = 0; cubic: tensor Lagrange with 4 points
   auto trace=[&](P3 p,int s,bool cubic) { for (;s>=0;s--) { const float* F=D[s].data(); double x[3]={p.x+.5,p.y+.5,p.z+.5},w[3][4],d[3]={0,0,0}; int b[3]; const int K=cubic?4:2; for (int a=0;a<3;a++) { x[a]=min(double(nn[a]),max(1.,x[a])); int i=min(nn[a]-1,int(x[a])); double t=x[a]-i; if (cubic) { i=min(nn[a]-3,max(1,i-1)); t=x[a]-i-1; w[a][0]=-t*(t-1)*(t-2)/6; w[a][1]=(t+1)*(t-1)*(t-2)/2; w[a][2]=-(t+1)*t*(t-2)/2; w[a][3]=(t+1)*t*(t-1)/6; } else { w[a][0]=1-t; w[a][1]=t; } b[a]=i; }
       for (int i=0;i<K;i++) for (int j=0;j<K;j++) for (int k=0;k<K;k++) { double c=w[0][i]*w[1][j]*w[2][k]; const float* L=F+3*in(b[0]+i,b[1]+j,b[2]+k); d[0]+=c*L[0]; d[1]+=c*L[1]; d[2]+=c*L[2]; } p={p.x+d[0],p.y+d[1],p.z+d[2]}; } return q(p); };
-  size_t io=0; printf("# %s, N = %d, %d steps to t = %.4f; volumes in %% of the initial volume\n| N | method | t | gas volume seen by the mesh | gas volume, exact transport, linear / cubic | Es | false gas | lost gas | Em | restarts | folds | cells on the map %% |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n",mode.c_str(),NX,ns,tm[ns-1]);
+  size_t io=0; printf("# %s, N = %d, %d steps to t = %.4f; volumes in %% of the initial volume\n| N | method | t | gas volume seen by the mesh | gas volume, exact transport, linear / cubic | Es | false gas | lost gas | Em | restarts | folds | cells on the map %% | gas within 6 cells of a wall, method / exact |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",mode.c_str(),NX,ns,tm[ns-1]);
   for (int s=0;s<ns;s++) { const float* F=D[s].data(); if (um) for (auto& x:f) ghosts(x); if (up) ghosts(psi);
     if (err) { ghosts(ep); ghosts(em); PAR { long I=id(i,j,k); for (int e=0;e<4;e++) coef(e<3?f[e]:psi,I,&cf[36*I+9*e]); }
       PAR { long I=id(i,j,k); const float* L=F+3*in(i,j,k); double dl=sqrt(L[0]*L[0]+L[1]*L[1]+L[2]*L[2]); int x[3]={i,j,k}; double r2[4];
@@ -112,12 +117,12 @@ int main(int ac,char** av) { string a1=av[1]; if (a1=="deformation") return defo
           if (err) PAR { const double* L=&b[81*in(i,j,k)]; double num=0; for (int a=0;a<3;a++) { double t[9]={}; for (int u=0;u<9;u++) for (int m=0;m<27;m++) t[u]+=Bop[u][m]*(L[3*m+a]-L[39+a]); for (int m=0;m<27;m++) { double B1[9],e=L[3*m+a]-L[39+a]; basis(O[m][0],O[m][1],O[m][2],B1); for (int u=0;u<9;u++) e-=t[u]*B1[u]; num+=e*e; } } double x=L[39]-X0[0],y=L[40]-X0[1],z=L[41]-X0[2]; em[id(i,j,k)]+=sqrt(num/26)*sqrt(x*x+y*y+z*z)/R; }
           lm.swap(b); chain.clear(); } reset(); } }
     bool last=s==ns-1; if (io<tout.size()&&(tm[s]>=tout[io]-1e-9||last)) { while (io<tout.size()&&tm[s]>=tout[io]-1e-9) io++; if (um) for (auto& x:f) ghosts(x); if (up) ghosts(psi); V P(G),E(G); PAR { long I=id(i,j,k); P[I]=up?psi[I]:Q(I,w0); E[I]=trace({i-.5,j-.5,k-.5},s,false); } ghosts(P); ghosts(E);
-      const int K=4; const double vs=1./(K*K*K); double Vm=0,VE=0,VC=0,Es=0,Fa=0,Lo=0,Em=0; long nc=0,nmap=0;
-      #pragma omp parallel for collapse(2) schedule(dynamic,4) reduction(+:Vm,VE,VC,Es,Fa,Lo,Em,nc,nmap)
-      CELLS { long I=id(i,j,k); int np=0,ne=0; double gp=0,ge=0; for (int m=0;m<27;m++) { np+=P[I+off[m]]<0; ne+=E[I+off[m]]<0; gp=max(gp,fabs(P[I+off[m]]-P[I])); ge=max(ge,fabs(E[I+off[m]]-E[I])); }
+      const int K=4; const double vs=1./(K*K*K); double Vm=0,VE=0,VC=0,Es=0,Fa=0,Lo=0,Em=0,Wp=0,We=0; long nc=0,nmap=0;
+      #pragma omp parallel for collapse(2) schedule(dynamic,4) reduction(+:Vm,VE,VC,Es,Fa,Lo,Em,Wp,We,nc,nmap)
+      CELLS { long I=id(i,j,k); if (min({i,NX+1-i,j,NY+1-j,k,NZ+1-k})<=6) { Wp+=P[I]<0; We+=E[I]<0; } int np=0,ne=0; double gp=0,ge=0; for (int m=0;m<27;m++) { np+=P[I+off[m]]<0; ne+=E[I+off[m]]<0; gp=max(gp,fabs(P[I+off[m]]-P[I])); ge=max(ge,fabs(E[I+off[m]]-E[I])); }
         if ((np==0||np==27)&&(ne==0||ne==27)&&(np>0)==(ne>0)&&fabs(P[I])>2*gp&&fabs(E[I])>2*ge) { double a=np>0; Vm+=a; VE+=a; VC+=a; continue; } nc++; if (err&&fm[I]) nmap++;
         double a[8]={},b[8]={}; for (int u=0;u<8;u++) for (int t=0;t<8;t++) { long J=id(i+((u>>2)&1)-((t>>2)&1),j+((u>>1)&1)-((t>>1)&1),k+(u&1)-(t&1)); a[u]+=P[J]/8; b[u]+=E[J]/8; } int na=0,nb=0;
         for (int A=0;A<K;A++) for (int B=0;B<K;B++) for (int C=0;C<K;C++) { double x=(A+.5)/K,y=(B+.5)/K,z=(C+.5)/K,pa=0,pb=0,w[27]; for (int u=0;u<8;u++) { double c=((u>>2)&1?x:1-x)*((u>>1)&1?y:1-y)*(u&1?z:1-z); pa+=c*a[u]; pb+=c*b[u]; } na+=pa<0; nb+=pb<0;
           weights(x-.5,y-.5,z-.5,w); bool sp=(um&&(!err||fm[I])?Q(I,w):at(psi,I,w))<0; P3 X={i-1+x,j-1+y,k-1+z}; bool sl=trace(X,s,false)<0,sc=trace(X,s,true)<0; VE+=sl*vs; VC+=sc*vs; Es+=(sp!=sc)*vs; Fa+=(sp&&!sc)*vs; Lo+=(!sp&&sc)*vs; }
         Vm+=na*vs; Em+=abs(na-nb)*vs; }
-      printf("| %d | %s | %.4f | %+.2f | %+.2f / %+.2f | %.4f | %.4f | %.4f | %.4f | %d | %d | %.1f |\n",NX,mode.c_str(),tm[s],100*(Vm/V0-1),100*(VE/V0-1),100*(VC/V0-1),Es/V0,Fa/V0,Lo/V0,Em/V0,nre,nfold,100.*nmap/max(1L,nc)); fflush(stdout); } } }
+      printf("| %d | %s | %.4f | %+.2f | %+.2f / %+.2f | %.4f | %.4f | %.4f | %.4f | %d | %d | %.1f | %.4f / %.4f |\n",NX,mode.c_str(),tm[s],100*(Vm/V0-1),100*(VE/V0-1),100*(VC/V0-1),Es/V0,Fa/V0,Lo/V0,Em/V0,nre,nfold,100.*nmap/max(1L,nc),Wp/V0,We/V0); fflush(stdout); } } }

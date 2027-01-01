@@ -260,6 +260,8 @@ OMEGA_M    2;
 // token on purpose -- it is the measurement and must not move with the source.
 GRAD_PSI_SDPLS SdplsLSQ;
 GRAD_U_SDPLS   SdplsUGauss;
+GRAD_PSI_ADVECTION cellLimited leastSquares 1; // grad(psi) of div(phi,psi) Gauss linearUpwind (case 3Ddeformation, 2027-01-01);
+                     // leastSquares | Gauss linear: unlimited (STATUS 11.59 item 24)
 
 // rescaling redistancer (REDISTANCER rescaling; D. Bothe 2026-10, STATUS 11.28): psi -> c psi with
 // c > 0, so the zero set is kept. RESCALE_ORDER first: psi/|grad psi| (a first-order distance);

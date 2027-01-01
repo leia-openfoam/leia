@@ -1,0 +1,30 @@
+# leia's two kinematic solvers on the same flow, mesh, Courant number and start, read by ONE program (map_transport.cpp, mode `file`):
+# the Eulerian solver with Gauss linearUpwind against the quadratic semi-Lagrangian solver. Predictions: STATUS.md 11.59 item 24 (written before the run).
+study_name: c1DeformationEulerianReversed
+case: 3Ddeformation
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaLevelSetFoam
+theme: sl-amr
+solve_runtime: 600
+setfields_args: -alphaName alpha
+axes_override:
+  ADVECTION: [eulerian]
+  VELOCITY_EXTENSION: [none]
+  REDISTANCER: [noRedistancing]
+  GRAD_PSI_ADVECTION: ['cellLimited leastSquares 1', 'leastSquares', 'Gauss linear']
+  SDPLS_SOURCE: [noSource]
+  SOURCE_SCHEME: [explicit]
+  PHASE_INDICATOR: [detrixheAslam]
+  CFL: ['0.3']
+  N_CELLS: ['32', '64', '128']
+  END_TIME: ['3.0']
+  OSCILLATION: ['on']
+  PROFILE: [quadraticSphere, signedDistance]
+  PURGE_WRITE: ['2']
+  REPORT_WRITE_ONLY: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr

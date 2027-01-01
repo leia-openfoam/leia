@@ -245,7 +245,10 @@ int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"d
     #pragma omp parallel for collapse(3)
     for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 p={C(i),C(j),C(k)}, d=taylor?tay(p,-sg*ds):rk4(p,-sg*ds); weights(T,(d.x-p.x)/h,(d.y-p.y)/h,(d.z-p.z)/h,&W[27*((long(i-1)*N+j-1)*N+k-1)]); }
     int off[27]; for (int m=0;m<27;m++) off[m]=(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2];
-    for (int s=0;s<n;s++) { if (err) { for (auto& F:f) ghosts(F); ghosts(hp);
+    const bool file=!strcmp(v[2],"file"); // psi of an OpenFOAM run on the same cube mesh (blockMesh order, ascii volScalarField): FIELD1 at T/2, FIELD2 at the end; only the read-out of this program is used
+    if (file) { const char* fn=getenv(half?"FIELD2":"FIELD1"); FILE* fp=fn?fopen(fn,"r"):0; if (!fp) { printf("no field %s\n",fn?fn:"?"); return 1; } char l[512]; bool at=false; while (fgets(l,512,fp)) if (strstr(l,"internalField")) { at=strstr(l,"nonuniform"); break; }
+      long nc=0; if (!at||fscanf(fp,"%ld",&nc)!=1||nc!=long(N)*N*N||fscanf(fp," (")) { printf("%s: no list of %ld cells\n",fn,long(N)*N*N); return 1; } for (int k=1;k<=N;k++) for (int j=1;j<=N;j++) for (int i=1;i<=N;i++) if (fscanf(fp,"%lf",&f[0][id(i,j,k)])!=1) { printf("%s: short list\n",fn); return 1; } fclose(fp); }
+    for (int s=0;s<n&&!file;s++) { if (err) { for (auto& F:f) ghosts(F); ghosts(hp);
         if (jmp) {
           #pragma omp parallel for collapse(3)
           for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); for (int e=0;e<4;e++) { const V& F=e<3?f[e]:hp; double* b=&cf[36*I+9*e]; for (int a=0;a<9;a++) { b[a]=0; for (int m=0;m<27;m++) b[a]+=Bop[a][m]*(F[I+off[m]]-F[I]); } } } }
