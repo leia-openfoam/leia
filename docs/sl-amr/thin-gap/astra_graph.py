@@ -12,12 +12,15 @@ import sys
 import numpy as np
 
 
-def indicator(p):
+def indicator(p, padded=False):
     # Seven-sample plane and its cut, matching the diagnostic in
     # deformation-diagnosis/deform_proto.cpp on interior cells.
     alpha = (p < 0).astype(float)
     nbr = np.array([np.roll(p, i, axis) for axis in range(3) for i in (1, -1)])
     cross = (nbr*p <= 0).any(axis=0)
+    if padded:
+        for k in range(3):
+            np.swapaxes(cross, 0, k)[[0,-1]] = False
     assert not any(np.take(cross, [0, -1], k).any() for k in range(3))
     nbr = nbr[:, cross]
     offset = (p[cross] + nbr.sum(axis=0))/7
@@ -90,10 +93,12 @@ def main(n, prefix, quadrature=None):
     print("N time estimate G L band volume excess missing shape")
     cells = n**3*(4*np.pi/3)*.15**3
     for ix, name in enumerate(("half", "end")):
-        fields = np.fromfile(Path(prefix+"-"+name+".bin")).reshape((5,n,n,n))
+        fields = np.fromfile(Path(prefix+"-"+name+".bin")).reshape((-1,n,n,n))
         assert np.isfinite(fields).all()
         exact, direct = fields[:2]
-        for kind, p in estimates(direct, fields[2:]):
+        assert len(fields) in (2, 4, 5)
+        arms = estimates(direct, fields[2:]) if len(fields)==5 else [("project", direct)]
+        for kind, p in arms:
             g = ((p < 0) & (exact >= 0)).sum()
             l = ((p >= 0) & (exact < 0)).sum()
             band = np.abs(p-exact)[np.abs(exact) < 1/n].sum()

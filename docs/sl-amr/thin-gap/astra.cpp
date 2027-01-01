@@ -359,6 +359,67 @@ double materialStep(int f,V d,const Map& a,Map& next,int n,bool wall,bool tangen
     return wall ? 0 : m-dot(dx,dy);
 }
 
+// Store differences from the reported value. Advance both estimates
+// with the same operator. The wall cells share one boundary history.
+class Projection
+{
+    Field pairOffset, directOffset, direct, mapped;
+    int n,l;
+public:
+    Projection(int N,bool active)
+    : pairOffset(active ? (N+2)*(N+2)*(N+2) : 0), directOffset(pairOffset),
+      direct(pairOffset), mapped(pairOffset), n(N), l(n+2) {}
+
+    const Field& mapEstimate() const { return mapped; }
+    const Field& directDifference() const { return directOffset; }
+
+    void restore(Field& p)
+    {
+        #pragma omp parallel for
+        for(int i=1;i<=n;i++) for(int j=1;j<=n;j++) for(int k=1;k<=n;k++)
+        {
+            int f=(i*l+j)*l+k;
+            direct[f]=p[f]+directOffset[f];
+            p[f]+=pairOffset[f];
+        }
+    }
+
+    template<class Foot>
+    void project(Field& p,Foot foot,const Stencil& st)
+    {
+        #pragma omp parallel for
+        for(int i=1;i<=n;i++) for(int j=1;j<=n;j++) for(int k=1;k<=n;k++)
+        {
+            int f=(i*l+j)*l+k;
+            bool wall=i==1 || i==n || j==1 || j==n || k==1 || k==n;
+            double a=wall ? p[f] : product<3>(&direct[f],foot(f),l);
+            directOffset[f]=a;
+            mapped[f]=2*p[f]-a;
+        }
+        #pragma omp parallel for
+        for(int i=2;i<n;i++) for(int j=2;j<n;j++) for(int k=2;k<n;k++)
+        {
+            int f=(i*l+j)*l+k;
+            V grad{};
+            for(auto r:st) grad=grad+(r.w*(mapped[f+r.index]-mapped[f]))*r.x;
+            grad=(3.*n/26)*grad;
+            double a=directOffset[f];
+            double value=a+(mapped[f]-a)/(1+dot(grad,grad));
+            pairOffset[f]=p[f]-value;
+            directOffset[f]=a-value;
+            p[f]=value;
+        }
+        // Zero both offsets on physical walls.
+        for(int i=1;i<=n;i++) for(int j=1;j<=n;j++)
+            for(int k:{1,n})
+            {
+                directOffset[(i*l+j)*l+k]=0;
+                directOffset[(i*l+k)*l+j]=0;
+                directOffset[(k*l+i)*l+j]=0;
+            }
+    }
+};
+
 int main(int argc,char** argv)
 {
     if (argc==2 && std::string(argv[1])=="symbol") return symbol<4>() && symbol<5>() ? 0 : 1;
@@ -367,7 +428,10 @@ int main(int argc,char** argv)
     std::string flow=argv[2], method=argv[3];
     bool shear=flow=="shear";
     bool translation=flow=="translate";
-    bool polar=method=="polar";
+    bool project=method=="project" || method=="projectWall";
+    bool tangential=method=="materialWall" || method=="projectWall";
+    Projection projection(n,project && n>=4);
+    bool polar=project || method=="polar";
     bool material=polar || method=="material" || method=="materialWall";
     int rational=method=="rationalFit" ? 1 : method=="rationalTensor" ? 2 :
                  method=="rationalFoot" ? 3 : method=="rationalGas" ? 4 : 0;
@@ -377,7 +441,7 @@ int main(int argc,char** argv)
         || method=="varianceFaceTrip" || method=="variancePointTrip" || method=="troughTrip") && !shear;
     const bool labelTrip=method=="labelTrip" && !shear;
     const bool pairMap=method=="pairFit" || method=="pairTensor";
-    if (argc==5 && !pairMap) return 1;
+    if (argc==5 && !pairMap && !project) return 1;
     const bool labels=pairMap || labelTrip || method=="labelFit" || method=="labelTensor";
     bool tensorPass=(method=="parentSplit" && !shear) || method=="labelTensor" || method=="pairTensor" || labelTrip;
     const bool follow=(method=="gasSplit" || method=="troughSplit") && !shear;
@@ -459,6 +523,7 @@ int main(int argc,char** argv)
         V ds{.13,-.09,.08};
         for (int it=0;it<n;it++)
         {
+            if (project) projection.restore(p);
             // Prescribe the translating quadratic only for exterior samples.
             #pragma omp parallel for
             for(int i=0;i<l;i++) for(int j=0;j<l;j++) for(int k=0;k<l;k++)
@@ -472,11 +537,12 @@ int main(int argc,char** argv)
             {
                 int f=(i*l+j)*l+k;
                 bool wall=i==1 || i==n || j==1 || j==n || k==1 || k==n;
-                double v=materialStep(f,ds,a,b,n,wall,method=="materialWall",polar);
+                double v=materialStep(f,ds,a,b,n,wall,tangential,polar);
                 q[f]=product<3>(&p[f],ds,l)-.25*v;
             }
             p.swap(q);
             a.swap(b);
+            if (project) projection.project(p,[&](int){return ds;},st);
         }
         double mean=0,ms=0;
         for(int i=1;i<=n;i++) for(int j=1;j<=n;j++) for(int k=1;k<=n;k++)
@@ -590,7 +656,7 @@ int main(int argc,char** argv)
                 if (material)
                 {
                     bool wall=i==1 || i==n || j==1 || j==n || z==1 || z==n;
-                    double v=materialStep(f,d[f],oldMap,newMap,n,wall,method=="materialWall",polar);
+                    double v=materialStep(f,d[f],oldMap,newMap,n,wall,tangential,polar);
                     q[f]=product<3>(&p[f],d[f],l)-.25*v;
                 }
                 else if (rational) q[f]=rationalStep(&p[f],d[f],st,l,rational);
@@ -717,7 +783,9 @@ int main(int argc,char** argv)
                     p[f]=keep ? old[f] : 1.5*old[f]-.5*p[f];
                 }
             }
+            if (project) projection.restore(p);
             advance(p,it);
+            if (project) projection.project(p,[&](int f){return d[f];},st);
             if (split)
             {
                 advance(gas,it);
@@ -731,7 +799,10 @@ int main(int argc,char** argv)
             auto file=std::string(argv[4])+(sign>0 ? "-half.bin" : "-end.bin");
             FILE* out=std::fopen(file.c_str(),"wbx");
             if (!out) return 7;
-            for (const Field* a:{&ref,&direct,&label[0],&label[1],&label[2]})
+            std::vector<const Field*> fields{&ref};
+            if (project) fields.insert(fields.end(),{&p,&projection.mapEstimate(),&projection.directDifference()});
+            else fields.insert(fields.end(),{&direct,&label[0],&label[1],&label[2]});
+            for (const Field* a:fields)
                 for (int i=1;i<=n;i++) for (int j=1;j<=n;j++)
                     if (std::fwrite(&(*a)[(i*l+j)*l+1],sizeof(double),n,out)!=size_t(n))
                         return 7;

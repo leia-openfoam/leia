@@ -2191,3 +2191,144 @@ ScalarFit gives 1649/558 and 137/253, missing 0.24913 and
 0.06168. Its V/V₀ = 0.99357 and 0.96677. Carry scalarFit
 forward because one fit suffices for its sensitivity. Check
 that the compact step itself repeats the diagnostic.
+
+## 45. Local projection of the two estimates
+
+Before the tests. 994e8a22 plus Projection in astra.cpp. Let
+P denote the pair estimate and B the direct value. Store
+P − ψ and B − ψ at the end of the step. Restore both before
+the next application of the same quadratic interpolant.
+Use the displacement product of Section 41 to advance P.
+On physical walls use a single boundary value, P, for both.
+At interior cells the mapped estimate is M = 2P − B. Apply
+
+    ψ = B + (M − B)/(1 + |∇M|²)
+
+using the gradient of the compact weighted quadratic fit on
+M. On a general mesh this needs one more gather of scalar
+values after the two updates and the same fit as before.
+Both offsets vanish for exact translation. The update uses
+no initial analytical data and no exact velocity information
+beyond the supplied feet. The correction stays at the same
+time level as the field given to the indicator.
+
+Start with three threads and the general oblique quadratic
+translation on 32³. Require mean and RMS below 10⁻¹² and
+a unit defect below 10⁻¹². For 32³ deformation expect both
+counts within 10 of scalarFit and all Section 43 tests.
+Then use the same checks on 64³ including translation, and
+test 64³ shear against the Section 16 limits. Reject on
+either of the two sign or volume tests at either write.
+
+MEASURED. Translation mean 1.1091 × 10⁻¹⁴ and RMS 1.3062 × 10⁻¹⁴.
+The 32³ unit defect is 1.7 × 10⁻¹⁶. The local update repeats
+526/120 and 33/72, missing 0.49235 and 0.15050. It still yields
+290 samples below the initial minimum halfway. Run 64³ as
+registered. Expect 1649/558 and 137/253 within 10 counts.
+
+MEASURED. Translation mean 2.1250 × 10⁻¹⁴ and RMS 2.5311 × 10⁻¹⁴.
+The 64³ unit defect printed zero. The analytical read-out and
+the local correction give the same four counts, 1649/558 and
+137/253. Missing 0.24913 and 0.06168, excess 0.24270 and
+0.02845. At T/2 1284 samples lie below the initial minimum.
+Run shear with three threads and reject either band sum above
+34.365 and 1.181348 respectively.
+
+MEASURED at 64³ in shear. The band sums are 8.26848 and
+0.875612, both below the limits. However G/L is 1698/37 at
+T/2 and 18/13 at T. The first count is much worse than
+167/32 for Section 39. The band sum misses an error outside
+the exact band. Withhold solver progression until locating
+that liquid and checking the full shape on the prototype.
+
+MEASURED. 1046 steps.
+At t = 1.497592, G/L 1020/575, shape 0.2054252, signed error +0.05770768.
+At t = 3.0, G/L 135/315, shape 0.1042776, signed error -0.03940204.
+
+Before Plain Shear at N = 32 on 8 ranks, 4ebf3b62.
+Apply the Section 42 hypotheses and falsifiers on WSL.
+
+MEASURED. 374 steps.
+At t = 1.495986, G/L 222/72, shape 0.555834, signed error +0.405746.
+At t = 3.0, G/L 2/14, shape 0.03722472, signed error -0.01102524.
+
+Before Pair Shear at N = 32 on 8 ranks, 4ebf3b62.
+Apply the Section 42 hypotheses and falsifiers on WSL.
+
+MEASURED. 374 steps.
+At t = 1.495986, G/L 89/13, shape 0.1694067, signed error +0.1642344.
+At t = 3.0, G/L 45/18, shape 0.05586957, signed error +0.02025094.
+
+Before Pair Shear at N = 32 on 4 ranks, 4ebf3b62.
+Apply the Section 42 hypotheses and falsifiers on WSL.
+
+## 46. Shear outside the reference band
+
+Before the diagnostics on three threads, 994e8a22 plus
+astra_shear.py and projectWall. Test the hypothesis that
+the wall history of the map creates false liquid outside the
+reference band. Separate B, P, M and the projected value. At
+each write count false liquid within two layers of the walls
+and outside the exact ψ band of width h. Sum the latter by
+quarter of the domain height. Compare both wall variants
+in Section 39. In projectWall advect labels along the wall
+using a local affine extension for missing samples. The scalar
+boundary update stays the same. In the general mesh case the
+extension would use the actual vector to the missing sample.
+
+Predict outside-band generation predominantly from the direct
+or mapped estimate affected by inflow and at least a factor of
+two reduction with the tangential update at 64³. Check 32³
+first. Require G/L of 1698/37 to repeat on the original 64³
+projection. For solver progression require remaining G < 300
+at 64³ and approximate shape at most 0.29 and 0.0109 at T/2
+and T, using the seven-sample diagnostic with constant boundary
+extension and the analytic volume. Also require the Section 16
+band sums. This separates failure of the projection from the
+choice of how to advance the wall labels.
+
+Before project in 32³ shear. Apply Section 46 on three threads.
+
+MEASURED. Raw prototype comparison, before normalization by the discrete initial volume.
+
+    32 half project G/L 356 15 nearWall 157 outsideBand 236 shape 0.382386 signed 0.3778694
+    32 half direct G/L 397 21 nearWall 159 outsideBand 258 shape 0.4689666 signed 0.4623042
+    32 half pair G/L 85 14 nearWall 0 outsideBand 0 shape 0.1609627 signed 0.1555792
+    32 half mapped G/L 80 17 nearWall 0 outsideBand 38 shape 0.0912539 signed 0.0479877
+    Outside-band generation by z quartile [  0   0   3 233] negative direct 236 negative mapped 0
+    32 end project G/L 5 14 nearWall 0 outsideBand 0 shape 0.0248204 signed -0.0084306
+    32 end direct G/L 6 27 nearWall 0 outsideBand 0 shape 0.0444686 signed -0.0172704
+    32 end pair G/L 5 14 nearWall 0 outsideBand 0 shape 0.0244286 signed -0.0079834
+    32 end mapped G/L 24 8 nearWall 0 outsideBand 18 shape 0.0291951 signed 0.0115003
+    Outside-band generation by z quartile [0 0 0 0] negative direct 0 negative mapped 0
+
+Before projectWall in 32³ shear. Apply Section 46 on three threads.
+
+MEASURED. Raw prototype comparison, before normalization by the discrete initial volume.
+
+    32 half project G/L 128 14 nearWall 0 outsideBand 3 shape 0.2574259 signed 0.2530358
+    32 half direct G/L 146 21 nearWall 0 outsideBand 3 shape 0.2993487 signed 0.292686
+    32 half pair G/L 91 13 nearWall 0 outsideBand 0 shape 0.1712681 signed 0.1660445
+    32 half mapped G/L 40 11 nearWall 0 outsideBand 0 shape 0.0882904 signed 0.048379
+    Outside-band generation by z quartile [0 0 3 0] negative direct 3 negative mapped 0
+    32 end project G/L 0 10 nearWall 0 outsideBand 0 shape 0.0170267 signed -0.004921
+    32 end direct G/L 0 16 nearWall 0 outsideBand 0 shape 0.0314434 signed -0.0151756
+    32 end pair G/L 0 10 nearWall 0 outsideBand 0 shape 0.0172178 signed -0.0052857
+    32 end mapped G/L 0 3 nearWall 0 outsideBand 0 shape 0.0099731 signed 0.004686
+    Outside-band generation by z quartile [0 0 0 0] negative direct 0 negative mapped 0
+
+MEASURED. At 32³ all 236 outside-band false centers in
+project have negative B. Of these 233 are in the top quarter.
+During extension this is outflow. The predicted location at
+inflow was wrong. P has no outside-band generation. With
+projectWall only three remain outside the band and the
+shape error at T is 0.01703. Test 64³ as registered in
+Section 46 when the next four-rank run begins. Require the
+factor of two and full shape tests independently.
+
+MEASURED. 374 steps.
+At t = 1.495986, G/L 89/13, shape 0.1694067, signed error +0.1642344.
+At t = 3.0, G/L 45/18, shape 0.05586957, signed error +0.02025094.
+
+Before Plain Shear at N = 64 on 8 ranks, 4ebf3b62.
+Apply the Section 42 hypotheses and falsifiers on WSL.
