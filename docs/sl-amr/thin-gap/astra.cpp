@@ -216,14 +216,16 @@ int main(int argc,char** argv)
     Arm arm;
     bool roundTrip=(method=="gasRound" || method=="tensorTrip" || method=="wetTrip" || method=="faceTrip" || method=="momentTrip"
         || method=="varianceFaceTrip" || method=="variancePointTrip" || method=="troughTrip") && !shear;
-    bool tensorPass=method=="parentSplit" && !shear;
+    const bool labelTrip=method=="labelTrip" && !shear;
+    const bool labels=labelTrip || method=="labelFit" || method=="labelTensor";
+    bool tensorPass=(method=="parentSplit" && !shear) || method=="labelTensor" || labelTrip;
     const bool follow=(method=="gasSplit" || method=="troughSplit") && !shear;
-    const bool split=(tensorPass || follow || method=="split" || method=="cubicSplit" || method=="quarticSplit") && !shear;
+    const bool split=!labels && (tensorPass || follow || method=="split" || method=="cubicSplit" || method=="quarticSplit") && !shear;
     const int degree=(method=="cubic" || method=="cubicSplit") ? 3 :
                      (method=="quartic" || method=="quarticSplit") ? 4 : 0;
     const bool single=method=="one" && !shear;
     if (follow) arm=method=="troughSplit" ? trough : gasScale;
-    else if (method=="plain" || split || single || degree) arm=plain;
+    else if (method=="plain" || labels || split || single || degree) arm=plain;
     else if (method=="residual") arm=residual;
     else if (method=="spacing") arm=spacing;
     else if (method=="ratio") arm=ratio;
@@ -285,7 +287,7 @@ int main(int argc,char** argv)
         ref[f]=profile(a,shear);
     }
     int steps=ceil(S*vmax*n/.3);
-    std::vector<V> d(p.size()),opposite(roundTrip ? p.size() : 0);
+    std::vector<V> d(p.size()),opposite(roundTrip || labelTrip ? p.size() : 0);
     // Shear is invariant under translation in z. Store the backtraced
     // positions at z=0 to prescribe the exact exterior ghost data.
     std::vector<V> inlet(shear ? (steps+1)*l*l : 0);
@@ -300,6 +302,19 @@ int main(int argc,char** argv)
                 inlet[(it*l+i)*l+j]=a;
                 a=trace(a,-S/steps,true);
             }
+        }
+    }
+    // Reference-map diagnostic. Interpolate each component with the
+    // same scheme and prescribed boundary trajectories. The analytic
+    // profile is used only to isolate the error of the transported map.
+    std::array<Field,3> label;
+    if (labels)
+    {
+        for (auto& f:label) f.resize(p.size());
+        for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+        {
+            V x=coord(i,j,z);
+            for (int k=0;k<3;k++) label[k][(i*l+j)*l+z]=x[k];
         }
     }
     Field gas, liquid, blend(follow ? p.size() : 0);
@@ -318,10 +333,10 @@ int main(int argc,char** argv)
             int f=(i*l+j)*l+z;
             V x=coord(i,j,z);
             d[f]=n*(trace(x,-sign*S/steps,shear)+(-1.)*x);
-            if (roundTrip) opposite[f]=n*(trace(x,sign*S/steps,false)+(-1.)*x);
+            if (roundTrip || labelTrip) opposite[f]=n*(trace(x,sign*S/steps,false)+(-1.)*x);
             if (sign<0) ref[f]=profile(x,shear);
         }
-        auto advance = [&](Field& p, int it)
+        auto advance = [&](Field& p, int it, int component=-1)
         {
             auto ghost=[&](int f,int a){p[f]=3*(p[f+a]-p[f+2*a])+p[f+3*a];};
             for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
@@ -340,7 +355,7 @@ int main(int argc,char** argv)
                 {
                     V a=inlet[(((sign>0 ? it : steps-it)*l)+i)*l+j];
                     if (sign<0) a[2]+=(n+1.)/n;
-                    p[f+(sign>0 ? 0 : n+1)]=profile(a,true);
+                    p[f+(sign>0 ? 0 : n+1)]=component<0 ? profile(a,true) : a[component];
                 }
             }
             #pragma omp parallel for
@@ -422,6 +437,29 @@ int main(int argc,char** argv)
         }
         for (int it=0;it<steps;it++)
         {
+            if (labels)
+            {
+                for (int k=0;k<3;k++)
+                {
+                    if (labelTrip)
+                    {
+                        Field old=label[k];
+                        advance(label[k],it,k);
+                        d.swap(opposite);
+                        advance(label[k],it,k);
+                        d.swap(opposite);
+                        #pragma omp parallel for
+                        for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+                        {
+                            int f=(i*l+j)*l+z;
+                            bool wall=i==1 || i==n || j==1 || j==n || z==1 || z==n;
+                            label[k][f]=wall ? old[f] : 1.5*old[f]-.5*label[k][f];
+                        }
+                    }
+                    advance(label[k],it,k);
+                }
+                continue;
+            }
             if (roundTrip)
             {
                 Field old=p;
@@ -457,6 +495,7 @@ int main(int argc,char** argv)
         for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
         {
             int f=(i*l+j)*l+z;
+            if (labels) p[f]=profile({label[0][f],label[1][f],label[2][f]},shear);
             if (!std::isfinite(p[f])) return 3;
             spur+=p[f]<0 && ref[f]>=0;
             lost+=p[f]>=0 && ref[f]<0;

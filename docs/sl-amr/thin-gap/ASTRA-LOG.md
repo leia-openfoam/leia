@@ -1566,3 +1566,72 @@ The job list closes with 387.51 allocated CPU hours including the
 201.992 from Section 15. All 136 entries are terminal, including
 the original build, failed runs and cancellations. No job remains
 on the queue.
+
+## 35. Transport and evaluation need not commute
+
+New instruction after b55fae1b. Work until 08:00 CET on 2 January.
+Start with different diagnostics. Keep the compact quadratic method,
+the original field, velocity, feet, time stepping and indicator.
+Continue the 5000 CPU hour budget from 387.51.
+
+HYPOTHESIS. Even where all interpolation samples are gas, a signed
+interpolant I does not preserve the sign of a square. For an initial
+quadratic Q with Hessian H and material positions Aᵢ,
+
+    I Q(A) − Q(I A) = H : Σᵢ wᵢ (Aᵢ − I A) ⊗ (Aᵢ − I A) / 2.
+
+This identity uses Σ wᵢ = 1. Its right hand side can be negative.
+For affine A and an exact quadratic fit the term vanishes.
+Li et al. (2023), GARM-LS, Section on LeVeque's sphere and Fig. 15,
+https://starryuniv.cn/files/siga23levelset.pdf, compare applying
+the level set through a reference map with direct transport. Their
+grid, time law and error measures differ. Here keep our foot and
+our interpolation. Advect three material coordinates through the
+old fit, then apply Q only for a diagnostic. Compare also with the
+tensor parent. Analytic evaluation of the initial sphere is excluded
+as a method. The identity suggests a local correction with a fitted
+material Hessian on the same point stencil on polyhedra in 2D and
+3D, without resampling the initial data or ever querying the sphere.
+
+Before the runs, b55fae1b plus labelFit and labelTensor in astra.cpp.
+Use eight threads on 32³. Require quadratic defect below 10⁻¹².
+Check the deformation sign counts at both writes. Expect fewer
+generated centers than plain at T/2 and fewer losses than gasTrough
+at T. Reject any arm above 190 losses at T/2 or at least 1063
+generated. Advance passing diagnostics to 64³ for G ≤ 1866 and
+L ≤ 738, checking T against plain 298/385 and shear separately.
+
+MEASURED. On 32³ labelFit gives 178/261 and 35/41. Reject for
+midpoint loss. LabelTensor gives 202/163 and 51/33. Both quadratic
+defects print zero. Proceed to 64³ labelTensor. If the sign test
+passes, check shear against the Section 16 sums of 34.365 and
+1.181348. Predict recovery at T better than 298/385.
+
+MEASURED. At 64³ labelTensor gives 444/900 and 110/141.
+Quadratic defect zero. This removes most of the false negatives
+of ψ in exact gas but fails the midpoint loss test by 162.
+Do not advance labelTensor alone.
+
+## 36. Separate dissipation of the material coordinates
+
+Before the runs, b55fae1b plus labelTrip. The gas error in Section
+35 no longer dominates. Test whether irreversibility of the map
+is responsible for losing the true sheet. Apply Section 20's
+back-and-forth correction only to the material coordinates of
+Section 35, retaining the same compact fit at the boundary.
+This changes which variable receives the correction. It avoids
+reusing the known failed scalar version. The material coordinates
+are ordinary scalars on a general mesh. This remains a diagnostic.
+
+Predict a smaller number of lost centers at T/2 and T relative
+to labelTensor and an increase of G at T/2. Reject at 32³ for
+G ≥ 1063, L ≥ 163 at T/2 or L > 112 at T, then at 64³ for
+G > 1866, L > 738 or T counts above 298/385. Require defect
+below 10⁻¹². Use eight threads. No production proposal from
+a single path with reversal.
+
+MEASURED. At 32³ labelTrip gave 224/213 and 3/0 with zero
+polynomial defect. The return is almost perfect while both
+midpoint counts deteriorate. Reject. The comparison with
+labelTensor contradicts dissipation as the main explanation
+of midpoint loss on this mesh.
