@@ -735,3 +735,228 @@ counterexamples at 64³ and 128³ exclude a guarantee against new
 liquid. The return losses and the polyhedral results rule out adopting
 this reconstruction as the method. Keep the default. The paired
 measurements and their limits are in ASTRA-TABLES.md and ASTRA-REPORT.md.
+
+## 16. Can the gas contribution be reduced without eroding the sheet?
+
+New instruction after b7b7173e. Keep the original N = 64 T/2 test
+and require no increase in lost centers. On the prototype require
+G ≤ 1866 and L ≤ 738, on the solver G ≤ 1866 and L ≤ 742. Also
+compare the two counts at T and on the other meshes. Record the
+missing volume separately. The cluster budget is now 5000 CPU hours.
+Count the previous 201.992 hours against it.
+
+At 98c57dab on the other branch, STATUS 11.49 items 219 to 223
+give 2065/540 at 64³ in the tensor prototype and 2063/548 in the
+solver. At T the solver lost 619 centers. The tensor step eliminates
+the leading mixed cubic errors but retains the pure cubic errors.
+Do not rerun their tensor arm, value bounds or capped profile.
+
+HYPOTHESIS. Part of the negative gas contribution in Section 10 is
+a displacement of steep positive profiles by the odd error of the
+interpolant. Cancel the leading odd error using the next cell on
+either side. This replaces the mixing of gas into the trough in
+Section 5. It has no free weight. On a lattice the two compact
+quadratic interpolations on consecutive overlapping triples can be
+combined by Neville interpolation to degree three, then four.
+The primary test is the symmetric five-point rule. Compare with
+the four-point rule centered on the interval containing the foot.
+Use tensor products only in the cube prototype. On a general mesh
+the corresponding extension would require reconstruction from
+overlapping local quadratic stencils, using a second halo for the
+neighboring fits. Test whether the extra data are worth that cost
+before implementing. A structured solver path alone is insufficient.
+
+This addresses slls-adv-0078 by admitting a second layer and testing
+the Fourier symbol before transport. For both rules first test all
+monomials through the requested degree and the one-dimensional
+symbol at displacements in [−0.5, 0.5]. By separability the product
+cannot grow on an infinite uniform lattice if each factor has
+modulus at most one. Reject a sampled gain or polynomial defect
+above round-off (10⁻¹²). Near the boundary use the original tensor
+quadratic where the second ring is incomplete. No periodic wrap.
+
+Before each screened arm, b7b7173e plus the prototype, eight threads.
+Expect both rules to reduce 1063/190 at 32³. I expect the cubic to
+lose more than the quartic because its leading error damps the
+trough. For arms with fewer generated cells and no more losses,
+check 64³ against the stricter criterion above. For each passing
+arm split the initial field as in Section 10 and require fewer than
+3221 gas-dominated generated centers. I expect the number to fall
+by at least half. Reject the attribution if it does not. Reject a
+mean discrepancy above 10⁻¹². Test 64³ shear against the Section 4
+limits for every arm passing the count test. No production change
+before these checks.
+
+MEASURED. The sampled polynomial defects for degrees three and four
+were 5.55 × 10⁻¹⁷ and 1.11 × 10⁻¹⁶. The sampled gains above one
+were zero and 2.22 × 10⁻¹⁶. Run both at 32³ as registered, using
+the quadratic in the two outer layers on each side.
+
+MEASURED. At 32³ quartic gave 409/106 and 74/137. Cubic gave
+173/220 and 106/369. Reject cubic on loss. Quartic improved both
+counts at half time but lost 25 more centers on return than plain.
+Proceed with 64³ quartic. In addition to Section 16, check whether
+the return losses stay above 385.
+
+MEASURED. Quartic gave 1038/482 and 276/495 at 64³. It passes
+the new T/2 test. It still loses 110 more on return. Run quarticSplit
+and shear at 64³ per Section 16. In shear the limits on the sum
+of absolute profile error in |ψ_ref| < h are 34.365 at T/2 and
+1.181348 at T.
+
+MEASURED. At 64³ the quartic split reproduced 1038/482. Negative
+gas contribution in 930, nonnegative liquid contribution in 177,
+dominant negative gas in 866. Mean discrepancy 1.59 × 10⁻¹⁵.
+The dominant count fell 73%. This is a count, not evidence that
+the weight of each negative sample fell. Shear passed with sums
+0.652629 and 0.121663, counts 3/16 and 0/5.
+
+## 17. Reduce the extra stencil
+
+Before the next runs. The tensor quartic requires 125 values.
+Test a correction to the tensor quadratic using only one additional
+value beyond each face. In each direction s = d/h, replace the
+axial quadratic by its quartic, keeping the cross terms unchanged.
+This uses 27 + 6 values in 3D and 9 + 4 in 2D. In terms of the
+neighboring second differences D₊, D₀, D₋ it adds
+
+    s(s²−1)(D₊−D₋)/12 + s²(s²−1)(D₊−2D₀+D₋)/24.
+
+The neighboring cell Hessians can supply the D values on a physical
+point stencil. Their projections on a common direction sum to the
+same correction on a regular orthogonal mesh if the directional
+second derivative is taken along face neighbors. This requires
+only a face exchange. On general meshes one could obtain the odd
+term by a least-squares fit to the Hessian differences. The even
+term and stability on those meshes have to be checked.
+
+Unlike the product, the additive form may amplify diagonal waves.
+Before transport sample the 3D symbol on waves of both signs,
+including axis modes, displacements with l1 norm 0.3 or less and
+sign permutations. Reject a gain above 1 + 10⁻¹². If it passes
+expect fewer than 1063/190 at 32³ and 1867/739 at 64³ and the shear
+limits in Section 16. A gain rules out the rule as built.
+
+MEASURED. The sampled additive symbol reaches 1.01445876 at
+d/h = (0.1,0.1,0.1), k/π = (−0.5,−0.5,−0.5). Reject before
+transport. The earlier deformation-diagnosis/report.md Section 8
+also identifies the wide five-point product as a diagnostic only.
+It establishes a target for reducing gas errors.
+
+## 18. Act on gas before it reaches the sheet
+
+Before the new one-ring prototype. Section 14 shows that upwinding
+a stencil containing liquid destroys the trough in a single step.
+Apply the Section 5 residual response only if every sample in the
+point stencil is gas. No bound on a value, no change to the initial
+profile and no intervention on a stencil containing liquid.
+Test the ordinary fit first (gasFit) and the existing tensor
+departure value (gasTensor) with the same residual and upwind term.
+The positive samples that produce a negative contribution can travel
+through a region of only gas before reaching the sheet. If those
+large profiles are carried with less oscillation, the candidate can
+retain more sampled liquid. Risk of an abrupt change at the last
+gas cell. The criterion uses only physical cells on polyhedra and
+the indicator is symmetric across MPI partitions. The tensor arm
+uses the existing fit where tensor data are unavailable.
+
+Expect both arms to give fewer than 1063 generated and no more
+than 190 lost centers at 32³. Check 64³ for passing arms against
+Section 16, followed by shear at the same limits if both counts
+pass. Compare T losses to 112 and 385. Reject the correction for
+failure of quadratic reproduction above 10⁻¹² on a translated
+all-positive quadratic. Use eight threads and the same effective
+time step as Section 16.
+
+MEASURED. At 32³ gasFit gave 917/188 and 177/171, gasTensor
+633/126 and 70/164. Quadratic defects 3.6 and 7.1 times 10⁻¹⁵.
+Both pass the first screen but both increase return losses. Run
+64³ gasFit and gasTensor, expecting only the latter to halve G.
+
+MEASURED. At 64³ gasFit gave 3309/790 and 409/440, gasTensor
+1900/620 and 321/558. Both fail the 1866 limit. The second arm
+keeps 118 of the lost centers in net count relative to plain.
+
+## 19. Scale in gas and location of the gas test
+
+Before the runs, compare two alternatives to Section 18. The mixed
+scale reduces the response for large slopes to protect liquid.
+When the entire stencil is gas that rationale no longer applies.
+Use the quadratic length scale from Section 4 in gas (gasScale).
+The second arm (gasReach) tests whether the all-gas condition is too
+late. If both the center and the tensor departure value are
+nonnegative, act on the gas at either end of the displacement using
+the same scale as gasScale. Use the tensor estimate otherwise.
+The residual still vanishes on a quadratic. A changed positive
+sample can change the next zero crossing. This is a gate on the
+response, not a bound on the result.
+
+Expect gasScale to reduce 1900 below 1867 without exceeding 738
+lost centers at 64³ and gasReach to lose more than gasScale.
+Use 32³ first and the same pass tests and shear checks as in
+Section 18. Also check T, where the previous loss remains open.
+
+MEASURED. At 32³ gasScale 622/132 and 90/173, gasReach 346/309
+and 82/371. Both quadratic defects 7.1 × 10⁻¹⁵. Reject gasReach.
+Run 64³ gasScale under the prediction above.
+
+MEASURED. At 64³ gasScale gave 1836/664 and 331/557. The margin
+to the threshold is only 30 cells and the return loses 172 extra
+centers. Run gasScale shear at 64³. Expect sums below 34.365 and
+1.181348. Reject either excess.
+
+MEASURED. GasScale shear passed with sums 9.81845 and 0.646486
+and counts 281/54 and 2/15. It is the first one-ring candidate
+to pass the new midpoint tests. Before moving to the solver,
+test the price on return and the two error volumes.
+
+## 20. Separate local gas treatment from time symmetry
+
+The back-and-forth step alone hides errors at T, as recorded in
+slls-adv-0165 and slls-adv-0053. The new reason for this test is
+the loss of the gas-only treatment on the return path after its
+independent reduction of both errors at T/2. Test whether the
+existing three-pass scheme undoes that reduction or recovers
+the lost centers. This is a diagnostic of dissipation. A good
+return alone cannot qualify it. Require a further reduction on
+a non-retraced path before considering any corrected step.
+
+Apply the same forward, backward and final forward reconstructions
+as pointValueBackAndForth, keeping uncorrected boundary cell values
+in the intermediate data. Restrict this diagnostic to deformation.
+Expect fewer than 112 losses at T on 32³ and 385 at T on 64³ but
+increased generation at T/2 compared with gasScale. Only check
+64³ if the 32³ case reduces both T/2 counts relative to plain
+and passes the return loss test. Reject above 1866/738 at T/2
+on 64³ or for a quadratic defect over 10⁻¹².
+
+MEASURED. At 32³ gasRound gave 825/106 and 182/123. The minimum
+was 9.04 times too deep on return. Reject the correction here.
+Use the plain single step with gasScale in the solver.
+
+## 21. Gas-only residual on the physical point stencil
+
+Before implementation. Use a new reconstruction gasResidual,
+derived from cubicLatticeTensorInterpolant. Use the existing
+tensor evaluation where it applies and the base quadratic
+elsewhere. Keep the same wall tensor. Test the residual only
+when the old center and every neighbor are nonnegative. Use
+physical cell centers for the residual, spacing and upwind sum.
+No structural assumption about a mesh is needed for this part.
+In both dimensions retain the high-order result for a fit below
+order two. Test that the generated cases use the requested class
+and that the old choice is identical before and after the build.
+Compare the existing astraPlainDeformation8 N = 32 CSV to the
+new binary's plain result at zero tolerance excluding timing.
+
+At 32³ expect a discrepancy of at most 30 centers in each count
+from the prototype at T/2. Test translation first, on four ranks,
+serial and eight, within 10⁻¹³ of 1.509 × 10⁻¹¹. Compare the
+32³ deformation at four and eight ranks. Stop before cluster
+runs for different counts or step counts or a shape or signed
+error difference above 10⁻¹⁰. Before escalation check 64³ on
+the laptop with eight ranks. Require at most 1866 generated and
+742 lost, and smaller absolute signed volume error. Check
+the missing volume against 0.11950 V₀ and the T losses against
+380. Increased missing volume or increased return losses would
+leave the stricter interpretation of the new goal open.

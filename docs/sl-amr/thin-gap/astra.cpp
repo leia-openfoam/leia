@@ -41,7 +41,7 @@ V trace(V x,double dt,bool shear)
 }
 struct Row {V x; double w; int index;};
 using Stencil = std::array<Row,26>;
-enum Arm {plain,residual,spacing,moment,ratio,slope,mixed};
+enum Arm {plain,residual,spacing,moment,ratio,slope,mixed,gasFit,gasTensor,gasScale,gasReach};
 
 // The nine normal equations split by parity. For basis x_i^2 the
 // 3x3 block has diagonal 26/3 and off-diagonal 14/3.
@@ -88,23 +88,132 @@ double step(const double* p,V d,const Stencil& st,Arm arm,double h)
     if (arm==moment) low=std::min(1./s,3./13)*up;
     return *p+inc+frac*(low-inc);
 }
+// Prototype only. Lagrange weights on consecutive cell centres.
+template<int M>
+int rowWeights(double s, double (&w)[M])
+{
+    int first=M==3 ? -1 : M==4 && s>=0 ? -1 : -2;
+    for (int i=0;i<M;i++)
+    {
+        w[i]=1;
+        for (int j=0;j<M;j++)
+            if (i!=j) w[i]*=(s-(first+j))/(i-j);
+    }
+    return first;
+}
+
+template<int M>
+double product(const double* p,V d,int l)
+{
+    double u[M],v[M],w[M];
+    int i0=rowWeights(d[0],u),j0=rowWeights(d[1],v),k0=rowWeights(d[2],w);
+    double r=0;
+    for (int i=0;i<M;i++)
+    {
+        double plane=0;
+        for (int j=0;j<M;j++)
+        {
+            const double* z=p+((i0+i)*l+j0+j)*l+k0;
+            double line=0;
+            for (int k=0;k<M;k++) line+=w[k]*z[k];
+            plane+=v[j]*line;
+        }
+        r+=u[i]*plane;
+    }
+    return r;
+}
+
+template<int M>
+bool symbol()
+{
+    double excess=0,defect=0;
+    for (int s=-64;s<=64;s++)
+    {
+        double w[M],x=s/128.;
+        int a=rowWeights(x,w);
+        for (int k=0;k<M;k++)
+        {
+            double q=0;
+            for (int j=0;j<M;j++) q+=w[j]*pow(a+j,k);
+            defect=std::max(defect,fabs(q-pow(x,k)));
+        }
+        for (int m=0;m<=1024;m++)
+        {
+            double re=0,im=0;
+            for (int j=0;j<M;j++)
+            {
+                double phase=(a+j)*m*pi/1024;
+                re+=w[j]*cos(phase);
+                im+=w[j]*sin(phase);
+            }
+            excess=std::max(excess,hypot(re,im)-1);
+        }
+    }
+    printf("degree=%d polynomial=%.4g excess=%.4g\n",M-1,defect,excess);
+    return excess<1e-12 && defect<1e-12;
+}
+
+double gasStep(const double* p,V d,const Stencil& st,Arm arm,double h,int l)
+{
+    double high=arm==gasFit ? step(p,d,st,plain,h) : product<3>(p,d,l);
+    double lo=*p;
+    for (auto r:st) lo=std::min(lo,p[r.index]);
+    if (arm==gasReach ? (*p<0 || high<0) : lo<0) return high;
+    double gx=0,gy=0,gz=0,xx=0,yy=0,zz=0,xy=0,xz=0,yz=0;
+    double up=0,s=0;
+    for (auto r:st)
+    {
+        auto [x,y,z]=r.x;
+        double q=p[r.index]-*p, wq=r.w*q;
+        gx+=x*wq; gy+=y*wq; gz+=z*wq;
+        xx+=x*x*wq; yy+=y*y*wq; zz+=z*z*wq;
+        xy+=x*y*wq; xz+=x*z*wq; yz+=y*z*wq;
+        double u=std::max(0.,dot(d,r.x))*r.w;
+        s+=u;
+        up+=q*u;
+    }
+    const double g=3./26, m=3./14, t=(xx+yy+zz)*14/54;
+    double a=(xx-t)/4,b=(yy-t)/4,c=(zz-t)/4;
+    double rss=0;
+    for (auto r:st)
+    {
+        auto [i,j,k]=r.x;
+        double fit=g*(i*gx+j*gy+k*gz)+a*i*i+b*j*j+c*k*k+m*(i*j*xy+i*k*xz+j*k*yz);
+        double diff=p[r.index]-*p-fit;
+        rss+=r.w*diff*diff;
+    }
+    double slope2=g*g*(gx*gx+gy*gy+gz*gz);
+    double frac=rss/(rss+44./3*h*sqrt(h*h+slope2));
+    if (arm==gasScale || arm==gasReach) frac=rss/(rss+44./3*h*h);
+    double low=*p+(s>0 ? std::min(1.,sqrt(dot(d,d)))*up/s : 0);
+    return high+frac*(low-high);
+}
+
 int main(int argc,char** argv)
 {
+    if (argc==2 && std::string(argv[1])=="symbol") return symbol<4>() && symbol<5>() ? 0 : 1;
     if (argc!=4) return 1;
     int n=atoi(argv[1]), l=n+2;
     std::string flow=argv[2], method=argv[3];
     bool shear=flow=="shear";
     if ((!shear && flow!="deformation") || n<4) return 1;
     Arm arm;
-    const bool split=method=="split" && !shear;
+    bool roundTrip=method=="gasRound" && !shear;
+    const bool split=(method=="split" || method=="cubicSplit" || method=="quarticSplit") && !shear;
+    const int degree=(method=="cubic" || method=="cubicSplit") ? 3 :
+                     (method=="quartic" || method=="quarticSplit") ? 4 : 0;
     const bool single=method=="one" && !shear;
-    if (method=="plain" || split || single) arm=plain;
+    if (method=="plain" || split || single || degree) arm=plain;
     else if (method=="residual") arm=residual;
     else if (method=="spacing") arm=spacing;
     else if (method=="ratio") arm=ratio;
     else if (method=="moment") arm=moment;
     else if (method=="slope") arm=slope;
     else if (method=="mixed") arm=mixed;
+    else if (method=="gasFit") arm=gasFit;
+    else if (method=="gasTensor") arm=gasTensor;
+    else if (method=="gasScale" || roundTrip) arm=gasScale;
+    else if (method=="gasReach") arm=gasReach;
     else return 1;
     Stencil st;
     int k=0;
@@ -120,6 +229,19 @@ int main(int argc,char** argv)
     for (auto r:st) t[r.index]=poly(r.x);
     V test{.1,-.12,.08};
     double err=fabs(step(t,test,st,arm,1./n)-poly(test));
+    if (degree)
+    {
+        t=p.data()+2*(l*l+l+1);
+        for (int i=-2;i<=2;i++) for (int j=-2;j<=2;j++) for (int k=-2;k<=2;k++)
+            t[(i*l+j)*l+k]=poly(V{double(i),double(j),double(k)});
+        err=fabs((degree==3 ? product<4>(t,test,l) : product<5>(t,test,l))-poly(test));
+    }
+    if (arm>=gasFit)
+    {
+        *t+=20;
+        for (auto r:st) t[r.index]+=20;
+        err=fabs(gasStep(t,test,st,arm,1./n,l)-(20+poly(test)));
+    }
     if (!(err<1e-12)) return 2;
     double vmax=0, S=3/pi;
     auto coord=[=](int i,int j,int z){return V{(i-.5)/n,(j-.5)/n,(z-.5)/n};};
@@ -134,7 +256,7 @@ int main(int argc,char** argv)
         ref[f]=profile(a,shear);
     }
     int steps=ceil(S*vmax*n/.3);
-    std::vector<V> d(p.size());
+    std::vector<V> d(p.size()),opposite(roundTrip ? p.size() : 0);
     // Shear is invariant under translation in z. Store the backtraced
     // positions at z=0 to prescribe the exact exterior ghost data.
     std::vector<V> inlet(shear ? (steps+1)*l*l : 0);
@@ -167,6 +289,7 @@ int main(int argc,char** argv)
             int f=(i*l+j)*l+z;
             V x=coord(i,j,z);
             d[f]=n*(trace(x,-sign*S/steps,shear)+(-1.)*x);
+            if (roundTrip) opposite[f]=n*(trace(x,sign*S/steps,false)+(-1.)*x);
             if (sign<0) ref[f]=profile(x,shear);
         }
         auto advance = [&](Field& p, int it)
@@ -195,7 +318,12 @@ int main(int argc,char** argv)
             for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
             {
                 int f=(i*l+j)*l+z;
-                q[f]=step(&p[f],d[f],st,arm,1./n);
+                if (arm>=gasFit) q[f]=gasStep(&p[f],d[f],st,arm,1./n,l);
+                else if (!degree) q[f]=step(&p[f],d[f],st,arm,1./n);
+                else if (i<=2 || i>=n-1 || j<=2 || j>=n-1 || z<=2 || z>=n-1)
+                    q[f]=product<3>(&p[f],d[f],l);
+                else if (degree==3) q[f]=product<4>(&p[f],d[f],l);
+                else q[f]=product<5>(&p[f],d[f],l);
             }
             p.swap(q);
         };
@@ -250,6 +378,21 @@ int main(int argc,char** argv)
         }
         for (int it=0;it<steps;it++)
         {
+            if (roundTrip)
+            {
+                Field old=p;
+                advance(p,it);
+                d.swap(opposite);
+                advance(p,it);
+                d.swap(opposite);
+                #pragma omp parallel for
+                for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+                {
+                    int f=(i*l+j)*l+z;
+                    p[f]=(i==1 || i==n || j==1 || j==n || z==1 || z==n) ?
+                        old[f] : 1.5*old[f]-.5*p[f];
+                }
+            }
             advance(p,it);
             if (split)
             {
