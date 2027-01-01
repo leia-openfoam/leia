@@ -53,10 +53,11 @@ def measure(case):
     radius = float(re.search(r"\bradius\s+([0-9.eE+-]+)\s*;", fs)[1])
     recon = re.search(r"^\s*reconstruction\s+(\w+);", fs, re.M)[1]
     assert tokens["PROFILE"] == "quadraticSphere" and recon == tokens["SL_RECONSTRUCTION"]
-    if tokens.get("SL_CORRECTION") == "materialPair":
+    correction = tokens.get("SL_CORRECTION")
+    if correction in ("materialPair", "materialProjection"):
         assert recon == "cubicLatticeTensorInterpolant"
-        assert re.search(r"^\s*correction\s+materialPair;", fs, re.M)
-        recon = "materialPair"
+        assert re.search(r"^\s*correction\s+"+correction+";", fs, re.M)
+        recon = correction
     boundary = (case/"constant/polyMesh/boundary").read_text()
     patches = set(re.findall(r"^\s*(\w+)\s*\n\s*\{", boundary, re.M)) - {"FoamFile"}
     for field in ("psi", "alpha", "U"):

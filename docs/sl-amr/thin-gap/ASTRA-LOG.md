@@ -2453,3 +2453,33 @@ at T. Predict lower generation and loss at both writes than
 the plain prototype. Treat the m = 192 physical quadrature
 as preliminary until checking the plain control and refining
 the quadrature. Test 128³ before progressing to the solver.
+
+MEASURED. 888e8ac4 at 128³. Translation mean 4.1457 × 10⁻¹⁴
+and RMS 4.9690 × 10⁻¹⁴. Shear 483/62 and 0/16, shape 0.017274
+and 0.0003777. No outside-band generation. Deformation 3920/2201
+and 522/856, unit defect 2.8 × 10⁻¹⁷, preliminary missing
+0.12013 and 0.02822. The prototype passes all four count
+comparisons. The depth defect remains. The canceled pending
+pair build 60145270 used zero CPU time. The ledger reports
+387.51 CPU hours. Both partitions remain down at 00:09 CET.
+
+## 48. Solver projection with wall transport
+
+Before the build and initial runs. New optional materialProjection
+corrector. Store B − P and P − ψ. Their transport is equivalent
+to Section 45 because I is linear on the interior with all
+limiters off. Use the existing safety interval of the original
+scalar. Count changed cells, reduced fits and unavailable initial
+fits in slProjectionCounts.csv. Expect all zero on cubes.
+The projection uses the same quadratic fit for ∇M. Physical
+cells use the same scalar wall reconstruction as materialPair,
+with the new auxiliary transport of Section 47.
+
+Require a successful root build and the exported correction
+symbol. On WSL first test 32³ translation on 4 ranks with
+at least one initially empty rank, then serial and 8 ranks.
+Require 215 steps, no sign errors, shape below 10⁻¹⁰, agreement
+within 10⁻¹³ and no cap activity. Compare the plain eight-rank
+control to the previous plain run with zero tolerance except
+timing. Reject on any failure. Read both writes on shear
+before any larger allocation.

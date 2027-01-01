@@ -26,8 +26,8 @@ def check(case):
     assert circle or case.name.startswith("3Dshear")
     fs = (case/"system/fvSolution").read_text()
     assert re.search(r"^\s*reconstruction\s+"+tokens["SL_RECONSTRUCTION"]+";", fs, re.M)
-    if "Pair" in case.parent.name:
-        assert re.search(r"^\s*correction\s+materialPair;", fs, re.M)
+    if tokens.get("SL_CORRECTION") in ("materialPair", "materialProjection"):
+        assert re.search(r"^\s*correction\s+"+tokens["SL_CORRECTION"]+";", fs, re.M)
     boundary = (case/"constant/polyMesh/boundary").read_text()
     names = r"^\s*(\w+)\s*\n\s*\{"
     patches = set(re.findall(names, boundary, re.M)) - {"FoamFile"}

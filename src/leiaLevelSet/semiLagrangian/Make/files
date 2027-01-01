@@ -42,6 +42,7 @@ signPreservingValueBound.C
 slCorrector.C
 directCorrector.C
 materialPairCorrector.C
+materialProjectionCorrector.C
 deferredCorrector.C
 slScheme.C
 foot/slFootIntegrator.C
