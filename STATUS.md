@@ -19497,3 +19497,20 @@ Lichtenberg of the 5000 granted.
    - PREDICTIONS: L1 the semi-Lagrangian solver gives Es of the prototype's `psi` within 10 % (one-way, N = 64: 1.217 at T/2, 2.664 at the end). L2 the Eulerian solver with `Gauss linear` gives Es of the copy within 20 % (0.571, 0.945). L3 the limited gradient generates no liquid (ratio of the largest depth at most 1.0) and has the largest Es of the three.
      L4 (the statement of item 23): one-way, every Eulerian arm has a smaller Es than the semi-Lagrangian solver at N = 32, 64 and 128. FALSIFIED if one arm at N = 128 does not. Reversed flow at T: the semi-Lagrangian solver has the smaller Es.
    - The replay program of item 22 had no wall treatment: the extended velocity blows through the walls and gas entered there (up to 1.0 V0 at N = 48, column "gas within 6 cells of a wall"). The first tables of the replay (N = 48) are VOID. Option `WALLFADE=5`: the displacement goes to zero over the 5 cells next to a wall, the same for every method and for the exact transport; `bubble_replay_all.sbatch`.
+25. **Upwinded quadratic fit: results of item 23, and the replay of the bubble with the wall fade** (2027-01-01; jobs 60136123, 60136349, 60136470, 60136550). Es = volume of the symmetric difference over V0, sub-cell; "end" = 2 x T/2 of the one-way flow; quadratic start.
+   | flow, N, instant | present | linear upwind (own copy) | `hq` | `hl` |
+   |---|---|---|---|---|
+   | deformation, 64, T/2 / end | 1.217 / 2.664 | 0.571 / 0.945 | 0.747 / 1.077 | 0.698 / 1.018 |
+   | deformation, 128, T/2 / end | 0.373 / 1.516 | 0.308 / 0.618 | 0.396 / 0.761 | 0.391 / 0.735 |
+   | shear, 64, end | 0.598 | 0.353 | 0.297 | 0.392 |
+   | shear, 128, end | 0.224 | 0.097 | 0.088 | 0.102 |
+   | circulating drop, 10 periods, 64 / 128 | < 5e-5 | 0.0053 / 0.0013 | < 5e-5 | < 5e-5 |
+   | reversed deformation, 64 / 128, T | 0.175 / 0.061 | 0.736 / 0.436 | 0.786 / 0.483 | 0.841 / 0.532 |
+   | reversed shear, 128, T | 0.0008 | 0.0132 | 0.0123 | 0.0175 |
+   - P1 MISSED: false cells at the end are 6.7 % (N = 64) and 16.6 % (N = 128, 5813 of 35008) of the present method's with `hq`; at T/2 and N = 128 the Es of `hq` is above the present one (0.396 against 0.373). P2 PASS (0.088 against 0.224). P3 PASS.
+   - Replay, gas volume seen by the mesh, change against the own start, t = 3, N = 48 / 64, in %: exact transport of the recorded velocity -0.4 / +2.4; present method +8.4 / +8.1 (the solver: +9.2 / +9.3); linear upwind +1.5 / +1.9; `hq` +1.1 / +1.8; `hl` +1.0 / +1.7; map -3.9 / -0.4; rule -3.5 / -0.4.
+     P4 PASS for `hq` and `hl`. The reference of item 22 was not stated (the mesh read-out starts at -1.30 % and -0.74 %): all numbers here are against the own start.
+   - CONTROLS OF ITEM 22: C1 (replay within 1 point of the solver) holds at N = 48 (0.8) and is MISSED at N = 64 (1.2). C2 (exact transport changes the volume by less than 2 points) is MISSED at N = 64 (+2.4; +5.0 at t = 3.5).
+     So a part of the false gas at N = 64 can come from the recorded velocity or from its interpolation between cell centres; NOT SEPARATED. This limits the December statement "transport of psi, not velocity" (item 125 of 11.49). R1 is MISSED in the volume (3.1 and 2.8 points below the exact transport).
+   - False gas below the mesh size (Es part "false gas", t = 3, N = 64): present 1.36, `hq` 0.23, `hl` 0.085, linear upwind 0.084. Most of it lies within 6 cells of a wall, where the replay has no wall treatment.
+   - READING: damping removes most of the false gas of the bubble and keeps the resolved drop. In the deformation flow the error of `hq` stays about that of linear upwind: the damping loses the sheet. The replay is a screening test with a missed control; the decision needs the scheme in the two-phase solver.
