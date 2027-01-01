@@ -14,6 +14,13 @@
 //   composite is sampled. An optional 5th argument c keeps at most c maps; then psi is sampled through the oldest ones (a lossy collapse).
 //   PREDICTION (before the chain runs; after the runs of remap 10 and 40), chain -40, lsq, N = 64: each short map is smooth, so Em(T/2) below
 //   0.05 and Es(T/2) below 0.15, Em(T) below 0.05, LOST and SPUR both below 300 at T/2. FALSIFIED if Es(T/2) >= 0.28 (the value of remap 40).
+//   RESULT N = 64 (T/2, T): all maps Es 0.018, 0.036; keep 8 0.055, 0.067; keep 4 0.102, 0.117; psi 1.217, 0.175. PASS.
+//   keep c > 0: when c maps are stored, psi is sampled through all of them and the chain is emptied. keep c < 0: only the OLDEST map is
+//   folded into the sampled psi (sliding window of |c| maps).
+// ONEWAY=1 (environment): no reversal, the second half continues the stretching to 2 x T/2; the sheet is then far below h everywhere.
+//   PREDICTION (before the one-way runs, N = 64, at 2 x T/2): psi: liquid generated, Vs > +0.5; all maps: Es < 0.15; keep 4 and keep -4: the
+//   sheet breaks up (Vs between -0.9 and -0.2) and generates little: SPUR below 10 % of the psi value. FALSIFIED as a transport with the
+//   criterion of the supervisor (breakup allowed, no new volume) if Vs > +0.1 or SPUR above 25 % of the psi value with the limited memory.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
@@ -22,6 +29,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+#include <string>
 #include <algorithm>
 using namespace std; typedef vector<double> V; const double PI = M_PI, R = 0.15, X0 = 0.35;
 int N; double h;
@@ -58,8 +66,8 @@ int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcm
     if (base.empty()) return q(x,y,z); int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27]; weights(T,(x-C(i))/h,(y-C(j))/h,(z-C(k))/h,w);
     double s=0; for (int m=0;m<27;m++) s+=w[m]*base[id(i+O[m][0],j+O[m][1],k+O[m][2])]; return s; };
   double vm=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 u=vel({C(i),C(j),C(k)}); vm=max(vm,fabs(u.x)+fabs(u.y)+fabs(u.z)); }
-  double S=3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
-  for (int half=0;half<2;half++) { double sg=half?-1:1;
+  bool one=getenv("ONEWAY"); double S=3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
+  for (int half=0;half<2;half++) { double sg=half&&!one?-1:1;
     #pragma omp parallel for collapse(3)
     for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 p={C(i),C(j),C(k)}, d=rk4(p,-sg*ds); weights(T,(d.x-p.x)/h,(d.y-p.y)/h,(d.z-p.z)/h,&W[27*((long(i-1)*N+j-1)*N+k-1)]); }
     int off[27]; for (int m=0;m<27;m++) off[m]=(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2];
@@ -67,7 +75,10 @@ int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcm
         #pragma omp parallel for collapse(2)
         for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { const double* w=&W[27*((long(i-1)*N+j-1)*N+k-1)]; long I=id(i,j,k); double r=0; for (int m=0;m<27;m++) r+=w[m]*F[I+off[m]]; g[a][I]=r; }
         swap(f[a],g[a]); }
-      if (map && remap<0 && ++step%-remap==0) { if ((int)chain.size()>=keep) { // collapse all kept maps into one sampled psi
+      if (map && remap<0 && ++step%-remap==0) { if (keep<0 && (int)chain.size()>=-keep) { V b(G); vector<vector<V>> tail(chain.begin()+1,chain.end()); vector<V> old=chain[0]; chain.clear();
+          #pragma omp parallel for collapse(3)
+          for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); b[I]=Q(old[0][I],old[1][I],old[2][I]); }
+          ghosts(b); base.swap(b); chain=tail; for (auto& F:f) ghosts(F); chain.push_back(f); } else if (keep>0 && (int)chain.size()>=keep) { // collapse all kept maps into one sampled psi
           V b(G); 
           #pragma omp parallel for collapse(3)
           for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); b[I]=Q(f[0][I],f[1][I],f[2][I]); }
@@ -78,11 +89,11 @@ int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcm
         for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); b[I]=Q(f[0][I],f[1][I],f[2][I]); }
         ghosts(b); base.swap(b); for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); f[0][I]=C(i); f[1][I]=C(j); f[2][I]=C(k); } } }
     for (auto& F:f) ghosts(F); V P(G), E(G);
-    auto exact=[&](P3 p){ if (!half) { const int ne=60; for (int s=0;s<ne;s++) p=rk4(p,-S/ne); } return q(p.x,p.y,p.z); };
+    auto exact=[&](P3 p){ if (!half||one) { const int ne=60*(half+1); for (int s=0;s<ne;s++) p=rk4(p,-S/60); } return q(p.x,p.y,p.z); };
     #pragma omp parallel for collapse(3)
     for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); P[I]=map?Q(f[0][I],f[1][I],f[2][I]):f[0][I]; E[I]=exact({C(i),C(j),C(k)}); }
     // exact sub-cell values at T/2, cached (they do not depend on the method)
-    const char* dir=getenv("MAPCACHE"); char fn[500]; snprintf(fn,500,"%s/exact_%d.bin",dir?dir:"/tmp",N); static vector<float> X; if (!half) { X.assign(64L*N*N*N,0); FILE* fp=fopen(fn,"rb"); size_t got=0; if (fp) { got=fread(X.data(),4,X.size(),fp); fclose(fp); }
+    const char* dir=getenv("MAPCACHE"); char fn[500]; snprintf(fn,500,"%s/exact_%d%s.bin",dir?dir:"/tmp",N,half?"_2":""); static vector<float> X; if (!half||one) { X.assign(64L*N*N*N,0); FILE* fp=fopen(fn,"rb"); size_t got=0; if (fp) { got=fread(X.data(),4,X.size(),fp); fclose(fp); }
       if (got!=X.size()) {
         #pragma omp parallel for collapse(3)
         for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) for (int t=0;t<64;t++) X[64*((long(i-1)*N+j-1)*N+k-1)+t]=exact({C(i)+((t/16+.5)/4-.5)*h,C(j)+((t/4%4+.5)/4-.5)*h,C(k)+((t%4+.5)/4-.5)*h});
@@ -94,6 +105,6 @@ int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcm
       int na=0,nb=0; double M=0,Z=0; for (int A=0;A<K;A++) for (int B=0;B<K;B++) for (int D=0;D<K;D++) { double x=(A+.5)/K,y=(B+.5)/K,z=(D+.5)/K,pa=0,pb=0; 
         for (int u=0;u<8;u++) { double w=((u>>2)&1?x:1-x)*((u>>1)&1?y:1-y)*(u&1?z:1-z); pa+=w*a[u]; pb+=w*b[u]; } na+=pa<0; nb+=pb<0;
         double w[27],r[3]; weights(T,x-.5,y-.5,z-.5,w); for (int e=0;e<nf;e++) { r[e]=0; for (int m=0;m<27;m++) r[e]+=w[m]*f[e][I+off[m]]; }
-        double ps=map?Q(r[0],r[1],r[2]):r[0], ex=half?q(C(i)+(x-.5)*h,C(j)+(y-.5)*h,C(k)+(z-.5)*h):X[64*((long(i-1)*N+j-1)*N+k-1)+16*A+4*B+D]; M+=(ps<0)!=(ex<0); Z+=(ps<0)-(ex<0); Vx+=(ex<0)*vs; }
+        double ps=map?Q(r[0],r[1],r[2]):r[0], ex=half&&!one?q(C(i)+(x-.5)*h,C(j)+(y-.5)*h,C(k)+(z-.5)*h):X[64*((long(i-1)*N+j-1)*N+k-1)+16*A+4*B+D]; M+=(ps<0)!=(ex<0); Z+=(ps<0)-(ex<0); Vx+=(ex<0)*vs; }
       Em+=abs(na-nb)*vs; Vm+=(na-nb)*vs; Ve+=nb*vs; Es+=M*vs; Vs+=Z*vs; }
-    printf("| %d | %s %s%s%s | %s | %ld | %ld | %ld | %.4f | %+.4f | %.3f | %.4f | %+.4f | %.3f | %.2f | %.3f |\n",N,v[2],v[3],remap?(remap>0?" remap ":" chain "):"",remap?v[4]:"",half?"T":"T/2",sp,lo,ne,Em/V0,Vm/V0,Ve/V0,Es/V0,Vs/V0,Vx/V0,mn/(-R/2),in/ne/(R/2)); fflush(stdout); } }
+    printf("| %d | %s %s%s%s | %s | %ld | %ld | %ld | %.4f | %+.4f | %.3f | %.4f | %+.4f | %.3f | %.2f | %.3f |\n",N,v[2],v[3],remap?(remap>0?" remap ":" chain "):"",(string(remap?v[4]:"")+(c>5?string(" keep ")+v[5]:"")).c_str(),half?(one?"2xT/2":"T"):"T/2",sp,lo,ne,Em/V0,Vm/V0,Ve/V0,Es/V0,Vs/V0,Vx/V0,mn/(-R/2),in/ne/(R/2)); fflush(stdout); } }
