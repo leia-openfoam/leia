@@ -12,7 +12,7 @@ import os, re, sys, collections
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "leiaLevelSet"))
 LIB = {   # part directory -> library
-    "(root)": "leiaCore", "profile": "leiaCore", "narrowBand": "leiaCore",
+    "(root)": "leiaCore", "contactAngle": "leiaCore", "profile": "leiaCore", "narrowBand": "leiaCore",
     "phaseIndicator": "leiaCore", "velocityModel": "leiaCore", "schemes": "leiaCore",
     "sdplsSource": "leiaSdplsSource", "semiLagrangian": "leiaSemiLagrangian",
     "velocityExtension": "leiaVelocityExtension", "redistancer": "leiaRedistancer",

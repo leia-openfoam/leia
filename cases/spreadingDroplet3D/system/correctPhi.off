@@ -1,0 +1,3 @@
+// PIMPLE_CORRECT_PHI_FILE correctPhi.off: no flux correction, also on a dynamic mesh.
+// Not for a mesh that changes: the flux on new faces is then not divergence-free.
+correctPhi          no;

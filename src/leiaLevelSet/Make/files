@@ -30,6 +30,10 @@ profile/tanh.C
 profile/rigidMotionProfileFvPatchScalarField.C
 profile/characteristicProfileFvPatchScalarField.C
 
+contactAngle/wallContactLine.C
+contactAngle/interiorQuadraticLevelSetFvPatchScalarField.C
+contactAngle/contactRegionGNBCFvPatchVectorField.C
+
 velocityModel/velocityModel.C
 velocityModel/prescribedVelocityModels.C
 velocityModel/rotatingFrameVelocity.C
