@@ -1724,3 +1724,117 @@ MEASURED. The 128³ pairTensor diagnostic gives 2301/2270 and
 count criteria. The initial analytic profile is still being
 queried at both writes in this diagnostic. Test the local product
 identity independently next.
+
+## 39. Carry the product correction locally
+
+Before the runs, c7a391a4 plus materialStep. Carry two vectors,
+material position A and initial fitted gradient G. Fit the original
+scalar samples by weighted quadratic least squares, taking the
+gradient in the cell and extending from a full fit by its Hessian
+when a boundary stencil lacks a direction. No derivative of the
+analytical initial condition. Each time step write
+
+    A' = I A,   G' = I G
+    ψ' = I ψ − [I((A − A_c) · (G − G_c)) − (A' − A_c) · (G' − G_c)] / 4.
+
+This is the symmetric estimate of Section 38 applied one step at
+a time. The central moment vanishes for two affine fields under
+quadratic interpolation. It has dimensions of length. The usual
+tensor parent acts where available and the intended generalization
+uses the actual physical point stencil for the three interpolations.
+No new physical boundary conditions for ψ. Do not apply a correction
+at a physical wall. Two tests of the unknown incoming label history
+use only local data. In material continue each wall cell from its
+own old labels by d and H₀ d, where H₀ is its initial fitted Hessian.
+In materialWall extrapolate the missing label data from the nearest
+available center by the same affine rule, then interpolate.
+
+For a general mesh the local extension to an unavailable boundary
+sample uses the vector from the owner to the sample. With reduced
+fit order keep the scalar step unchanged. The method would require
+mapping the auxiliary cell fields and retaining them on restart.
+This differs from the Eulerian gradient in the Hermite scheme of
+Nave et al., https://arxiv.org/abs/0905.3409. The passive G is
+never interpreted as the current spatial gradient.
+
+Predict agreement within 15 centers of the diagnostic pairTensor
+at 32³ and 30 centers at 64³ in deformation. Expect materialWall
+to be better in shear. Reject the same polynomial and sign failures
+as Section 38. Run 32³ first, then 64³ deformation and shear for
+passing arms, eight threads each. Test uniform translation of a
+general quadratic separately before any solver trial.
+
+MEASURED. Both wall variants reproduce 355/115 and 38/90 on
+32³ without using the initial sphere in the step. Polynomial
+defect 1.7 × 10⁻¹⁶. Proceed with both on 64³ as registered.
+
+MEASURED. On 64³ both local updates reproduce 1018/563 and
+135/315, with polynomial defects printed as zero. In shear the
+material and materialWall sums are 5.9947 and 0.869079, 5.99353
+and 0.31969. Both pass. Counts 167/32 and 14/14 versus 165/30
+and 0/6. Prefer the simpler material rule first for arbitrary
+physical faces. Use the other wall rule if shear needs it.
+
+Before an oblique translation unit test at 32³ and 64³ for both
+rules. Use the full quadratic including mixed terms from the unit
+gate. Move by (0.13, −0.09, 0.08) in cell lengths per step for N
+steps with analytic ψ on the outer ghost layer only. Require mean
+and RMS errors below 10⁻¹². Use the same eight threads.
+
+MEASURED. Translation passes. Mean/RMS for material on 32³ and
+64³ are 1.1091/1.3062 and 2.1250/2.5311 in units of 10⁻¹⁴.
+MaterialWall agrees to those digits except for rounding the last
+digit. Test material at 128³ with eight threads before the full
+solver ladder. Expect both sign counts at both writes within 60
+of the analytic diagnostic, reject above the Section 38 limits
+and require the same polynomial test at 128³.
+
+MEASURED. At 128³ material gives 2301/2270 and 489/1045.
+The defect is 2.8 × 10⁻¹⁷. The local formulation reproduces
+all four counts from the diagnostic on every mesh.
+
+## 40. Solver test of materialPair
+
+Before implementation and verification. Use an optional slCorrector
+with the existing cubicLatticeTensorInterpolant reconstruction and
+the usual direct step as default. The point-value scheme supplies
+the original feet. Interpolate the three components each of A and
+G plus their dot product, then evaluate the scalar using the same
+quadratic reconstruction. In exact arithmetic subtracting the
+product of the two interpolated vectors gives the same central
+moment as in Section 39. The seven auxiliary passes are expensive.
+Use them for verification. The material wall rule uses H₀ d.
+Retain wall tensor state for ψ and use no auxiliary data from the
+physical patches. Preserve the existing runaway safety interval.
+This is a kinematic test with one advection per time step. No claim
+for outer iterations or adaptive transfer.
+
+Use new study names under config/slAmr. After the root build require
+the plain deformation control on 32³ and eight ranks to reproduce
+139bad5f at tolerance zero except timing. Then test materialPair in
+translation on four ranks at N = 32, serial and eight ranks, 215
+steps, zero sign errors, shape below 10⁻¹⁰ and differences under
+10⁻¹³. At 32³ in deformation require 542 steps on four and eight
+ranks, counts within 30 of 355/115 and 38/90, and no loss increase
+relative to plain at either write. Require equal steps and signs
+and errors within 10⁻¹⁰ on four and eight ranks. Stop escalation if
+any check fails. Verify the selected correction token, patch names
+and a rank without interface cells. Only then proceed to larger
+jobs. A solver difference larger than the prototype margins would
+invalidate extrapolation from the paired representations.
+
+The first preview stopped before rendering because the non-login
+shell lacked Snakemake. Use the existing Snakemake environment in
+this shell. Repeat the Section 40 preview and control unchanged
+on the source tree of c7a391a4 plus materialPair.
+
+The second preview stopped at a missing PIL import in the named
+environment. The base Miniconda interpreter imports all required
+modules. Use its Snakemake with the existing system MPI and repeat
+the same control. Neither failed preview launched any solver.
+
+MEASURED. The 32³ eight-rank plain control on c7a391a4 plus
+the new corrector completed 542 steps. Every non-timing column
+matches the original CSV at tolerance zero. Translation preview
+passed. Rebuild the committed source and repeat the plain control
+and the Section 40 tests before escalation.

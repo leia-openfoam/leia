@@ -271,6 +271,85 @@ double rationalStep(const double* p,V d,const Stencil& st,int l,int method)
     return high+b*(moment-s*(high-*p))/(1+b*s);
 }
 
+// The only initial data here are the sampled field and center positions.
+// Take the gradient at an interior neighbor and extend with its fitted H
+// over the last half-open layer. No analytic gradient enters the update.
+struct Material
+{
+    V a{},g{};
+    QFit initial{};
+};
+using Map=std::vector<Material>;
+void initMap(int n,const Stencil& st,const Field& p,Map& a)
+{
+    int l=n+2;
+    #pragma omp parallel for
+    for(int i=1;i<=n;i++) for(int j=1;j<=n;j++) for(int k=1;k<=n;k++)
+    {
+        int f=(i*l+j)*l+k;
+        auto inner=[=](int z){return std::min(n-1,std::max(2,z));};
+        int v=(inner(i)*l+inner(j))*l+inner(k);
+        QFit h;
+        for(auto r:st) h.add(r.x,r.w*(p[v+r.index]-p[v]));
+        h.solve();
+        double x=i-inner(i),y=j-inner(j),z=k-inner(k);
+        a[f].a={(i-.5)/n,(j-.5)/n,(k-.5)/n};
+        a[f].g=n*V{h.gx+2*h.a*x+h.xy*y+h.xz*z,
+                   h.gy+2*h.b*y+h.xy*x+h.yz*z,
+                   h.gz+2*h.c*z+h.xz*x+h.yz*y};
+        a[f].initial=h;
+    }
+}
+// Return the signed second central moment of position and material
+// gradient at the same foot, using differences to avoid origin dependence.
+double materialStep(int f,V d,const Map& a,Map& next,int n,bool wall,bool tangential)
+{
+    int l=n+2;
+    const auto& c=a[f];
+    next[f].initial=c.initial;
+    if (wall && !tangential)
+    {
+        auto [x,y,z]=d;
+        auto h=c.initial;
+        next[f].a=c.a+(1./n)*d;
+        next[f].g=c.g+n*V{2*h.a*x+h.xy*y+h.xz*z,
+                          2*h.b*y+h.xy*x+h.yz*z,
+                          2*h.c*z+h.xz*x+h.yz*y};
+        return 0;
+    }
+    V da{},dg{};
+    double m=0,u[3],v[3],w[3];
+    rowWeights(d[0],u); rowWeights(d[1],v); rowWeights(d[2],w);
+    for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) for(int k=-1;k<=1;k++)
+    {
+        double wt=u[i+1]*v[j+1]*w[k+1];
+        int b=f+((i*l+j)*l+k);
+        V r{};
+        if(wall)
+        {
+            auto shift=[=](int z){return z==0 ? -1 : z==n+1 ? 1 : 0;};
+            int x=shift(f/(l*l)+i),y=shift((f/l)%l+j),z=shift(f%l+k);
+            b-=(x*l+y)*l+z;
+            r={double(x),double(y),double(z)};
+        }
+        V x=a[b].a+(-1.)*c.a,y=a[b].g+(-1.)*c.g;
+        if(wall)
+        {
+            auto [i,j,k]=r;
+            auto h=c.initial;
+            x=x+(1./n)*r;
+            y=y+n*V{2*h.a*i+h.xy*j+h.xz*k,
+                    2*h.b*j+h.xy*i+h.yz*k,
+                    2*h.c*k+h.xz*i+h.yz*j};
+        }
+        da=da+wt*x; dg=dg+wt*y;
+        m+=wt*dot(x,y);
+    }
+    next[f].a=c.a+da;
+    next[f].g=c.g+dg;
+    return wall ? 0 : m-dot(da,dg);
+}
+
 int main(int argc,char** argv)
 {
     if (argc==2 && std::string(argv[1])=="symbol") return symbol<4>() && symbol<5>() ? 0 : 1;
@@ -278,9 +357,11 @@ int main(int argc,char** argv)
     int n=atoi(argv[1]), l=n+2;
     std::string flow=argv[2], method=argv[3];
     bool shear=flow=="shear";
+    bool translation=flow=="translate";
+    bool material=method=="material" || method=="materialWall";
     int rational=method=="rationalFit" ? 1 : method=="rationalTensor" ? 2 :
                  method=="rationalFoot" ? 3 : method=="rationalGas" ? 4 : 0;
-    if ((!shear && flow!="deformation") || n<4) return 1;
+    if ((!shear && flow!="deformation" && !(translation && material)) || n<4) return 1;
     Arm arm;
     bool roundTrip=(method=="gasRound" || method=="tensorTrip" || method=="wetTrip" || method=="faceTrip" || method=="momentTrip"
         || method=="varianceFaceTrip" || method=="variancePointTrip" || method=="troughTrip") && !shear;
@@ -294,7 +375,7 @@ int main(int argc,char** argv)
                      (method=="quartic" || method=="quarticSplit") ? 4 : 0;
     const bool single=method=="one" && !shear;
     if (follow) arm=method=="troughSplit" ? trough : gasScale;
-    else if (method=="plain" || rational || labels || split || single || degree) arm=plain;
+    else if (method=="plain" || material || rational || labels || split || single || degree) arm=plain;
     else if (method=="residual") arm=residual;
     else if (method=="spacing") arm=spacing;
     else if (method=="ratio") arm=ratio;
@@ -348,7 +429,56 @@ int main(int argc,char** argv)
         for (auto r:st) t[r.index]+=20;
         err=fabs(rationalStep(t,test,st,l,rational)-(20+poly(test)));
     }
+    if (material)
+    {
+        Map a(p.size()),b(a);
+        for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
+            p[(i*l+j)*l+z]=poly({(i-.5)/n,(j-.5)/n,(z-.5)/n});
+        initMap(n,st,p,a);
+        int f=(2*l+2)*l+2;
+        double v=materialStep(f,test,a,b,n,false,false);
+        err=fabs(product<3>(&p[f],test,l)-.25*v-poly(a[f].a+(1./n)*test));
+        if (fabs(v)>1e-12) return 2;
+    }
     if (!(err<1e-12)) return 2;
+    if (translation)
+    {
+        Map a(p.size()),b(a);
+        initMap(n,st,p,a);
+        V ds{.13,-.09,.08};
+        for (int it=0;it<n;it++)
+        {
+            // Prescribe the translating quadratic only for exterior samples.
+            #pragma omp parallel for
+            for(int i=0;i<l;i++) for(int j=0;j<l;j++) for(int k=0;k<l;k++)
+            {
+                if (i*j*k && i<=n && j<=n && k<=n) continue;
+                V x{(i-.5)/n,(j-.5)/n,(k-.5)/n};
+                p[(i*l+j)*l+k]=poly(x+(double(it)/n)*ds);
+            }
+            #pragma omp parallel for
+            for(int i=1;i<=n;i++) for(int j=1;j<=n;j++) for(int k=1;k<=n;k++)
+            {
+                int f=(i*l+j)*l+k;
+                bool wall=i==1 || i==n || j==1 || j==n || k==1 || k==n;
+                double v=materialStep(f,ds,a,b,n,wall,method=="materialWall");
+                q[f]=product<3>(&p[f],ds,l)-.25*v;
+            }
+            p.swap(q);
+            a.swap(b);
+        }
+        double mean=0,ms=0;
+        for(int i=1;i<=n;i++) for(int j=1;j<=n;j++) for(int k=1;k<=n;k++)
+        {
+            V x{(i-.5)/n,(j-.5)/n,(k-.5)/n};
+            double e=p[(i*l+j)*l+k]-poly(x+ds);
+            mean+=fabs(e); ms+=e*e;
+        }
+        mean/=n*n*n;
+        ms=sqrt(ms/(n*n*n));
+        printf("%d %s steps=%d mean=%.8g rms=%.8g\n",n,argv[3],n,mean,ms);
+        return (mean<1e-12 && ms<1e-12) ? 0 : 6;
+    }
     double vmax=0, S=3/pi;
     auto coord=[=](int i,int j,int z){return V{(i-.5)/n,(j-.5)/n,(z-.5)/n};};
     #pragma omp parallel for reduction(max:vmax)
@@ -382,6 +512,13 @@ int main(int argc,char** argv)
     // Reference-map diagnostic. Interpolate each component with the
     // same scheme and prescribed boundary trajectories. The analytic
     // profile is used only to isolate the error of the transported map.
+    Map oldMap, newMap;
+    if (material)
+    {
+        oldMap.resize(p.size());
+        newMap.resize(p.size());
+        initMap(n,st,p,oldMap);
+    }
     Field direct;
     if (pairMap) direct=p;
     std::array<Field,3> label;
@@ -439,7 +576,13 @@ int main(int argc,char** argv)
             for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
             {
                 int f=(i*l+j)*l+z;
-                if (rational) q[f]=rationalStep(&p[f],d[f],st,l,rational);
+                if (material)
+                {
+                    bool wall=i==1 || i==n || j==1 || j==n || z==1 || z==n;
+                    double v=materialStep(f,d[f],oldMap,newMap,n,wall,method=="materialWall");
+                    q[f]=product<3>(&p[f],d[f],l)-.25*v;
+                }
+                else if (rational) q[f]=rationalStep(&p[f],d[f],st,l,rational);
                 else if (tensorPass) q[f]=product<3>(&p[f],d[f],l);
                 else if (follow && (&p==&gas || &p==&liquid))
                 {
@@ -462,6 +605,7 @@ int main(int argc,char** argv)
                 else if (degree==3) q[f]=product<4>(&p[f],d[f],l);
                 else q[f]=product<5>(&p[f],d[f],l);
             }
+            if (material) oldMap.swap(newMap);
             p.swap(q);
         };
         if (single)

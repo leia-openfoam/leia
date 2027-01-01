@@ -41,6 +41,7 @@ lipschitzConeValueBound.C
 signPreservingValueBound.C
 slCorrector.C
 directCorrector.C
+materialPairCorrector.C
 deferredCorrector.C
 slScheme.C
 foot/slFootIntegrator.C
