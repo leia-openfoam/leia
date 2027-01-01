@@ -55,3 +55,16 @@ The [rational advection work of Xiao and colleagues](https://www.sciencedirect.c
 motivated a separate scalar experiment. The affine denominator
 in Section 37 is our own choice. Its failure in the return test
 does not apply to their algorithm.
+
+## Stability away from a lattice
+
+[Besse and Mehrenberger, Mathematics of Computation 77 (2008)](https://lagrange.oca.eu/images/LAGRANGE/pages_perso/nbesse/pub/NBesse_mathcomp07.pdf#page=23)
+discuss the stability of interpolation on uniform grids and the
+difficulty of extending that analysis to triangulations. Their
+convergence result concerns the Vlasov–Poisson system. It cannot
+certify a point stencil on a polyhedral finite volume mesh. This
+motivates the separate experiment in Sections 49–50. The power
+test measures the evolution of perturbations on the actual cell
+geometry. Even a decreasing perturbation norm does not establish
+accurate phase transport. On one coarse mesh the direct scalar
+lost every initially liquid center upon return.

@@ -2788,3 +2788,254 @@ Use 4184 physical steps as in the frame comparison. Expect
 plain shape at T within 0.0005 of 0.0047 and order above 1.8
 from 64³. Otherwise reject use of this frame control.
 Predict smaller G, L and shape with scalarFit than plain.
+
+MEASURED. 703 steps.
+At t = 1.51607, G/L 245/31, shape 0.06686958, signed error +0.05710775.
+At t = 3.0, G/L 1/6, shape 0.003021226, signed error -0.0006014861.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 2.998937,0,0,0.
+
+Before Projection Deformation at N = 64 on 4 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. Rigid frame 128³ plain at T, 132/137 and shape
+0.0047105. The 64 to 128 order is 2.60. ScalarFit gives
+27/5 and 0.0008051. Four and eight ranks on 64³ shear in
+the solver agree at both writes and match 703 steps.
+
+Before 128³ turning deformation with 4184 physical steps
+and three threads. Expect plain and tensor shape errors at T
+within 0.03 of 1.36 and 1.03 respectively. Check scalarFit
+for lower G, L and shape than plain on the non-retraced
+path at both writes. Expect the symmetric pair to give lower
+shape than scalarFit again. Reject each test independently.
+
+## 49. Frozen operator on the polyhedral shear meshes
+
+Before the first local test, b3b72136 plus astra_poly.py. The
+cumulative product errors of Section 48 involve several passive
+fields. A growing mode in the underlying fit can spoil all of
+them. Read slls-adv-0023, slls-adv-0212 and slls-adv-0238.
+Besse and Mehrenberger study stability on uniform grids. They
+discuss why the argument does not transfer directly to triangular
+meshes (https://lagrange.oca.eu/images/LAGRANGE/pages_perso/nbesse/pub/NBesse_mathcomp07.pdf#page=23).
+Test the actual point-neighbor geometry independently.
+
+Use the 8947-cell plain polyhedral mesh. Reconstruct the centers
+and volumes from the saved geometry. Require total volume within
+10⁻⁸ of one and RMS discrepancy below 10⁻⁶ against the stored
+initial scalar only as a reader check. Solve the anchored weighted
+fit by SVD, linear if rank deficient. Prescribe zero perturbations
+at the physical walls, analytic frozen shear, ±u Δt for the
+displacement and a Courant number of 0.3 from the largest local
+unsigned face flux sum divided by twice the volume. This isolates
+the interior and differs from the solver's feet and patches.
+Use the same random starting vector and 400 powers, recording
+the geometric mean of the last 200 ratios of volume-weighted
+L2 norms, and the total growth.
+
+Test an alternative quadratic interpolant. For each interior
+face add to the interpolation
+
+    max(d · S_f, 0)/V [ψ_j − ψ_i − (g_i+g_j) · (x_j−x_i)/2].
+
+This uses the upwind face contribution with the integrated
+gradient of the segment removed. It vanishes on a quadratic
+when both gradient fits have full order. It reads a point
+stencil and one face exchange, valid on 2D and 3D meshes.
+It is an exploratory test of the source of growth. No solver
+change. Predict growth above 1.01 in at least one direction for
+plain. Expect lower growth with the two gradients. Require
+both directions below 1.005 before escalation. Reject RMS
+quadratic error above 10⁻¹⁰ in full rows. One thread on WSL.
+
+Reader check failed. The signed pyramids from the origin give
+total volume one but RMS error 0.0315990 in ψ. No powers
+were taken. On warped faces a single area vector at a face
+centroid need not reproduce the first moment about a distant
+origin. Repeat using the mean face center of each cell as
+the common apex for its pyramids. Apply the same geometry
+and growth tests. Reject before interpreting any amplification
+if the RMS error remains above 10⁻⁶.
+
+MEASURED. Corrected reader gives RMS 2.33 × 10⁻¹² and
+volume one. On 6565 full interior cells the two directions
+give plain 53.82 and 55.84, Hermite 54.67 and 55.27.
+Quadratic defects below 3 × 10⁻¹⁶. Reject the correction.
+These very large factors require checking the rank of the
+most amplified fits against the solver's decision.
+
+Before the next diagnostic apply the 10⁻¹⁰ pivot test of
+cubicLatticeQuadraticWeightedLeastSquaresReconstruction.C
+in a scaled QR factorization. Expect growth to stay above
+1.01 in at least one direction and the largest interior row
+sum to occur on a minimal 9-neighbor stencil in each direction.
+Check the row sums only as a screen against the power test.
+One thread and the same 8947 cells.
+
+MEASURED. The scaled pivot check changes neither growth factor
+nor any interior order. The worst interior rows have ten
+neighbors, not nine. The pivots are 1.60 × 10⁻⁵ and
+3.32 × 10⁻⁵. None of the 351 or 359 rows above two has
+nine neighbors.
+
+Before the next screen. Extend the point stencil by those of
+the face neighbors, first in cells with up to ten neighbors
+(the cases observed above), then everywhere. The selected
+ten-neighbor test is diagnostic only. Both variants keep
+the anchor, weights and quadratic. Expect plain growth below
+1.1 in both cases and below 1.005 in both directions for
+the full extension. Require full interior quadratic RMS
+below 10⁻¹⁰. On the extended stencil test the face contribution
+again because the supplying gradients have changed. This does
+not yet justify a wider stencil in the solver.
+
+MEASURED. Selective extension alone gives 1.00862 and
+1.00765, full extension 1.02284 and 1.02414. Both fail.
+With the face contribution the two growth estimates for
+selective extension are 0.99609 and 0.99632 and for full
+extension 0.99618 and 0.99665. All defects below 2 × 10⁻¹⁶.
+That the combined change gave decay in both directions
+reopens the route to a compact stable reconstruction.
+
+Before the independent 49911-cell mesh. Require the reader
+checks, growth above 1.01 in at least one direction for
+the original interior and growth below 1.005 in both
+directions for the two extensions with the face term.
+Test the full extension first and the ten-neighbor diagnosis
+second. Reject a positive log gain after 400 powers even
+if the growth estimate passes. Use one thread.
+
+MEASURED. The 49911-cell reader gives unit volume and RMS
+2.27 × 10⁻¹². Original growth 7118 and 7124. Cell 4327
+has ten neighbors and pivot 3.35 × 10⁻¹⁰ in the scaled
+normal equations. Full extension alone gives 1.0182 and
+1.0158. With the face term 0.99753 and 0.99745 and total
+log10 gains −1.13 and −1.14. Selective plus face gives
+0.99765 and 0.99753. Both combinations pass this screen.
+
+Before including physical boundary cells in the powers on
+8947 cells. Full extension, same time step, interior face
+term as above. First use the interior formula without exterior
+information. Second use the difference between the prescribed
+inflow sample and the owner's quadratic evaluated at the face,
+weighted by the same positive d · S_f/V. The perturbation of a
+prescribed inflow sample is zero. Keep the two cases distinct
+from pinning all wall cells. Expect growth above 1.005 with
+no inflow data, below 1.005 and negative log gain with the
+inflow contribution. Require the previous full-row quadratic
+criterion on interior rows.
+
+MEASURED. Including walls without inflow gives 1.10705 and
+1.10750 with the face term. Including the given inflow yields
+0.99823 and 0.99810, log10 gains −0.807 and −0.814.
+Test full extension with the inflow contribution on 49911
+cells. Require both growth estimates below 1.005, negative
+log gain and the same interior quadratic precision. This
+remains a frozen velocity diagnostic.
+
+MEASURED. The 49911-cell full extension with inflow gives
+0.99813 in both directions. Log10 gain −0.821 and −0.822.
+The prior screen passes. The uncorrected extension still
+grows by a factor 1.106 per step with the walls included.
+
+MEASURED for Section 48. At 128³ in the turning frame
+plain and tensor end shapes are 1.35834 and 1.02753.
+ScalarFit reduces 23110/10516 to 14133/6639 and shape from
+0.94472 to 0.51971 at T/2. At T the counts fall from
+28810/15269 to 16981/10882 and shape from 1.35834 to
+0.86545. The pair still has lower shape at both times.
+For 32 to 64 and 64 to 128 the scalarFit shape orders are
+0.42 and 0.55 at T/2 and 0.38 and 0.38 at T. The improvement
+does not remove the slow convergence on this test.
+
+## 50. Transport on the saved polyhedral geometry
+
+Before the trial, b3b72136 plus astra_poly_trial.py and
+astra_poly.py. Extend the frozen test to the full excursion
+and return in shear. Apply the full point and face-neighbor
+extension, both face contributions and the quadratic fit.
+Use RK4 feet, equal pseudo-time steps, analytical inflow
+at the old time and no bounds. Compare the direct scalar,
+the symmetric pair and the projection sharing its boundary
+history. Use G − G₀ = D/R for the prototype sphere instead
+of advecting the redundant vector. At walls apply Section 47.
+This is a diagnostic simplification. In the solver all
+components would use the same interpolator in Sections 47–48.
+
+On the 8947-cell mesh require finite values, weighted RMS
+level-set error below 0.3 and each volume of wrong signs
+below one sphere at both writes. Expect the projection to
+stay stable at return even with the two exterior histories.
+Test the 49911-cell mesh only if this holds and require
+smaller total wrong-sign volume at both writes on refinement.
+One thread on WSL. This is a prerequisite for considering
+any solver extension. No modification of a previous model.
+
+MEASURED. After 236 steps per half, the 8947-cell direct
+arm lost 56 centers at T/2 and all 60 at T, equivalent to
+1.06577 spheres in the center count at T. Reject the
+ladder with that arm. Projection gave 8/47 and 10/38 or
+0.14407/0.83236 and 0.17893/0.67456. The RMS error remained
+below 0.096 in all runs. The gain in stability is not enough.
+
+Before changing the row norm. The local truncation error of a
+quadratic scales as r³, so minimize squared residuals divided
+by r⁶ over the extended stencil (taylor). This downweights
+distant samples. Leave the point values, anchor, face term
+and step unchanged. Test the frozen operator first on the
+same geometry with inflow, requiring both Section 49 growth
+criteria. If passed, require 8947-cell shear to retain some
+liquid at T and meet the previous volume and RMS limits
+with both direct and projected transport. Expect less loss
+in the projected arm at T/2 than the first trial. Reject
+either increased loss or failed stability.
+
+MEASURED. Growth 0.99840 and 0.99843 with face term,
+log10 gains −0.712 and −0.693. Proceed at 8947 cells
+with the preceding shear tests.
+
+MEASURED. Taylor weights gave half-time 0/55 direct and
+0/42 projection. At T the direct estimate has 1/60. Its
+only liquid center is false. Projection gives 9/33 at T,
+missing volume 0.5850. Reject Taylor for failure of direct.
+
+Before a support test. Replace the union of the point
+neighbors of each face neighbor with the union of its face
+neighbors. Keep the point stencil itself, all quadratic rows,
+original weights and the face contribution. This is the
+smallest extension that includes all face pairs, with no
+chosen count. It shortens the reach of the fit and may
+reduce the damping. Require the previous full-order, power
+and log gain tests on the 8947-cell geometry with inflow.
+If passed require the full shear and liquid retention tests
+in Section 50 on the same mesh.
+
+MEASURED. No reduced rows, growth 0.99835 and 0.99826,
+log10 gains −0.779 and −0.783. Test face2 in shear
+as registered.
+
+MEASURED. 1046 steps.
+At t = 1.497592, G/L 1651/558, shape 0.3672763, signed error +0.2515655.
+At t = 3.0, G/L 137/251, shape 0.09139816, signed error -0.02333201.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 2.9996865,0,0,0.
+
+Before Plain Translation at N = 64 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. Face2 near reversal 1/56 direct, 7/44 projection.
+At return the direct estimate again loses all 60. Projection
+gives 10/37 or 0.17893/0.65695. Reject the reduced stencil
+with the same face contribution.
+
+MEASURED for Section 48. Four and eight ranks agree at both
+deformation writes, 1651/558 and 137/251. No safety caps,
+missing initial fits or reduced interior steps through
+t = 2.9996865, the last scheduled counter output. The
+64³ translation check is still running. As of 00:55 CET
+both cluster partitions remain down.
+
+MEASURED. 382 steps.
+At t = 1.6, G/L 0/0, shape 3.204642e-11, signed error +2.469653e-12.
+
+Before Projection Translation at N = 64 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
