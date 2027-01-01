@@ -165,6 +165,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+#include <array>
+#include <algorithm>
 #include <string>
 #include <algorithm>
 using namespace std; typedef vector<double> V; const double PI = M_PI; double R = 0.15, X0 = 0.35; bool hill = false, shear = false, two = false;
@@ -219,7 +221,19 @@ int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"d
     double s=0; for (int m=0;m<27;m++) s+=w[m]*base[id(i+O[m][0],j+O[m][1],k+O[m][2])];
     if (clip) { int a=max(0,min(N,int(x/h+.5))),b=max(0,min(N,int(y/h+.5))),d=max(0,min(N,int(z/h+.5))); double lo=1e300,hi=-1e300; for (int t=0;t<8;t++) { double e=base[id(a+(t>>2),b+((t>>1)&1),d+(t&1))]; lo=min(lo,e); hi=max(hi,e); } s=min(hi,max(lo,s)); } return s; };
   double vm=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 u=vel({C(i),C(j),C(k)}); vm=max(vm,fabs(u.x)+fabs(u.y)+fabs(u.z)); }
-  bool one=getenv("ONEWAY"); double S=two?.35:hill?2.96*R*(getenv("TURNS")?atof(getenv("TURNS")):1):3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=(two?2:1)*4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
+  bool one=getenv("ONEWAY"); double S=two?.35:hill?2.96*R*(getenv("TURNS")?atof(getenv("TURNS")):1):3/PI; const double dur=getenv("DURATION")?atof(getenv("DURATION")):1; if (!hill) S*=dur; const int nd=max(60,int(ceil(60*dur))); // DURATION = f (environment): each half lasts f x the usual time
+  if (!strcmp(v[2],"sheet")) { // exact surface: area A, mean thickness 2V/A and the quantiles (over the area) of the local thickness, the way from the surface to the other side along the inward normal
+    const int na=200, nb=400; double c0[3]={X0,X0+(shear?.25:0),X0}; for (int half=1;half<3;half++) { vector<P3> M(long(na+1)*(nb+1)); auto move=[&](P3 p,double sg){ for (int s=0;s<nd*half;s++) p=rk4(p,sg*S/nd); return p; };
+      #pragma omp parallel for
+      for (int i=0;i<=na;i++) for (int j=0;j<=nb;j++) { double t=PI*i/na,u=2*PI*j/nb; M[long(i)*(nb+1)+j]=move({c0[0]+R*sin(t)*cos(u),c0[1]+R*sin(t)*sin(u),c0[2]+R*cos(t)},1); }
+      vector<array<double,2>> L(long(na)*nb); const double st=5e-4;
+      #pragma omp parallel for schedule(dynamic)
+      for (int i=0;i<na;i++) for (int j=0;j<nb;j++) { P3 a=M[long(i)*(nb+1)+j],b=M[long(i+1)*(nb+1)+j],c=M[long(i+1)*(nb+1)+j+1],e=M[long(i)*(nb+1)+j+1]; P3 d1={c.x-a.x,c.y-a.y,c.z-a.z},d2={e.x-b.x,e.y-b.y,e.z-b.z};
+        P3 nn={.5*(d1.y*d2.z-d1.z*d2.y),.5*(d1.z*d2.x-d1.x*d2.z),.5*(d1.x*d2.y-d1.y*d2.x)}; double ar=sqrt(nn.x*nn.x+nn.y*nn.y+nn.z*nn.z); P3 m={.25*(a.x+b.x+c.x+e.x),.25*(a.y+b.y+c.y+e.y),.25*(a.z+b.z+c.z+e.z)}; L[long(i)*nb+j]={-1,ar}; if (ar<1e-14||i%2||j%2) continue;
+        double sg=0; for (int t=-1;t<2;t+=2) { P3 y=move(ax(m,t*st/ar,nn),-1); if (q(y.x,y.y,y.z)<0) { sg=t; break; } } if (sg==0) { L[long(i)*nb+j][0]=0; continue; } double w=st; while (w<2*R) { w+=st; P3 y=move(ax(m,sg*w/ar,nn),-1); if (q(y.x,y.y,y.z)>=0) break; } L[long(i)*nb+j][0]=w; }
+      double A=0,T=0; for (auto& l:L) { A+=l[1]; if (l[0]>=0) T+=l[1]; } L.erase(remove_if(L.begin(),L.end(),[](const array<double,2>& l){ return l[0]<0; }),L.end()); sort(L.begin(),L.end()); printf("SHEET %s time %.4f area/initial %.3f 2V/A %.5f quantiles 10 25 50 75 90:",flow.empty()?"deformation":flow.c_str(),S*half,A/(4*PI*R*R),8./3*PI*R*R*R/A);
+      double g=0; size_t k=0; for (double f:{.1,.25,.5,.75,.9}) { while (k+1<L.size()&&g+L[k][1]<f*T) g+=L[k++][1]; printf(" %.5f",L[k][0]); } printf("\n"); } return 0; }
+  int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=(two?2:1)*4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
   auto resid=[&](const V& F,long I,const int* off){ double c0=F[I],b[9]={},d=0,e=0; for (int i=0;i<9;i++) { for (int m=0;m<27;m++) b[i]+=Bop[i][m]*(F[I+off[m]]-c0); d+=b[i]*b[i]; }
     for (int m=0;m<27;m++) { double x=O[m][0],y=O[m][1],z=O[m][2]; double P=b[0]*x+b[1]*y+b[2]*z+.5*(b[3]*x*x+b[4]*y*y+b[5]*z*z)+b[6]*x*y+b[7]*x*z+b[8]*y*z, t=F[I+off[m]]-c0-P; e+=t*t; } return sqrt(e/26/(d+1e-300)); };
   const bool err=hyb>0&&getenv("ERR"); const bool jmp=err&&atoi(getenv("ERR"))==2; V cf(jmp?36*G:0); V ep(err?G:0),em(err?G:0),en(err?G:0); // error estimates of psi and of the map, in the units of psi
@@ -240,8 +254,9 @@ int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"d
     return sqrt(mx)>autoS; };
   const int fup=!strcmp(v[2],"up2")?2:!strcmp(v[2],"up1")?1:!strcmp(v[2],"hq")?3:!strcmp(v[2],"hl")?4:0; V CU(fup||!strcmp(v[2],"e12")||!strcmp(v[2],"e8")||!strcmp(v[2],"e3")?9*G:0); // up2: quadratic at the faces, up1: linear at the faces; hq, hl: quadratic, linear at the faces at t + dt/2
   // e12, e8: flux form, upwind face value psi_U + g.d + q H_aa from the quadratic FIT; e12 (q = 1/12): the polynomial keeps the cell mean; e8 (q = 1/8): it keeps the value at the cell centre
+  // weno: the classical advection of the level set method, Hamilton-Jacobi WENO of fifth order with SSP-RK3, velocity at the cell centre, no reinitialisation
   // e3: cell MEANS of psi, e12 face value, the MEAN normal velocity of the face (3 x 3 Gauss points) and the covariance of velocity and psi on the face, h^2/12 sum_b d_b u_a d_b psi: third order for a variable solenoidal velocity
-  const bool e3=!strcmp(v[2],"e3"); V MN; const int eq=e3||!strcmp(v[2],"e12")?1:!strcmp(v[2],"e8")?2:0; const bool eul=!strcmp(v[2],"eul")||eq; V E1(eul?G:0); vector<vector<float>> UF(eul?3:0,vector<float>(eul?G:0)); // UF[a][I]: velocity component a at the face between I and I + e_a
+  const bool e3=!strcmp(v[2],"e3"); V MN; const int eq=e3||!strcmp(v[2],"e12")?1:!strcmp(v[2],"e8")?2:0; const bool weno=!strcmp(v[2],"weno"), eul=!strcmp(v[2],"eul")||weno||eq; V E1(eul?G:0); vector<vector<float>> UF(eul?3:0,vector<float>(eul?G:0)); // UF[a][I]: velocity component a at the face between I and I + e_a
   for (int a=0;a<3&&eul;a++) for (int i=0;i<=N;i++) for (int j=0;j<=N;j++) for (int k=0;k<=N;k++) { P3 u=vel({C(i)+(a==0)*h/2,C(j)+(a==1)*h/2,C(k)+(a==2)*h/2}); UF[a][id(i,j,k)]=a==0?u.x:a==1?u.y:u.z; }
   for (int a=0;a<3&&e3;a++) for (int i=0;i<=N+1;i++) for (int j=0;j<=N+1;j++) for (int k=0;k<=N+1;k++) { const double gx=h*sqrt(.15); double s=0; for (int l=-1;l<2;l++) for (int m=-1;m<2;m++) { double x[3]={C(i),C(j),C(k)}; x[a]+=h/2; x[(a+1)%3]+=l*gx; x[(a+2)%3]+=m*gx; P3 u=vel({x[0],x[1],x[2]}); s+=(l?5:8)*(m?5:8)/324.*(a==0?u.x:a==1?u.y:u.z); } UF[a][id(i,j,k)]=s; }
   for (int half=0;half<2;half++) { double sg=half&&!one?-1:1;
@@ -269,6 +284,12 @@ int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"d
           en[I]=lin(em,d.x,d.y,d.z)+D*rf*gn; double e=lin(ep,d.x,d.y,d.z)+D*rp; hf[I]=e>en[I]; hn[I]=min(e,en[I]); }
         swap(em,en); swap(ep,hn); }
       if (eul) { const long st[3]={long(N+2)*(N+2),N+2,1}; auto rhs=[&](V& A,V& B) { ghosts(A);
+          if (weno) { auto W5=[](double a,double b,double c,double d,double e){ double s1=13./12*pow(a-2*b+c,2)+.25*pow(a-4*b+3*c,2),s2=13./12*pow(b-2*c+d,2)+.25*pow(b-d,2),s3=13./12*pow(c-2*d+e,2)+.25*pow(3*c-4*d+e,2),ep=1e-6*max({a*a,b*b,c*c,d*d,e*e})+1e-99;
+                double x=.1/pow(s1+ep,2),y=.6/pow(s2+ep,2),z=.3/pow(s3+ep,2); return (x*(a/3-7*b/6+11*c/6)+y*(-b/6+5*c/6+d/3)+z*(c/3+5*d/6-e/6))/(x+y+z); };
+            #pragma omp parallel for collapse(2)
+            for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); int x[3]={i,j,k}; P3 u=vel({C(i),C(j),C(k)}); double c[3]={sg*u.x,sg*u.y,sg*u.z},r=0;
+              for (int a=0;a<3;a++) { const int t=c[a]>0?1:-1; auto D=[&](int m){ int p=min(N,max(0,t>0?x[a]+m:x[a]-m-1)); long J=I+(p-x[a])*st[a]; return A[J+st[a]]-A[J]; }; r-=c[a]*W5(D(-3),D(-2),D(-1),D(0),D(1)); } B[I]=r/h; } // D(m): one-sided differences from the upwind side
+            return; }
           if (eq) {
             #pragma omp parallel for collapse(2)
             for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); for (int a=0;a<(e3?9:6);a++) { double t=0; for (int m=0;m<27;m++) t+=Bop[a][m]*(A[I+off[m]]-A[I]); CU[9*I+a]=t; } } }
@@ -341,7 +362,7 @@ int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"d
         ghosts(b); base.swap(b); for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); f[0][I]=C(i); f[1][I]=C(j); f[2][I]=C(k); } } }
     if (e3) { MN=f[0]; lap(-1./24); }
     for (auto& F:f) ghosts(F); if (hyb>0) { ghosts(hp); long cnt=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); if (!err) { double rr=resid(hp,I,off); hf[I]=rr>hyb&&(!mq||rr>Mq(f[0][I],f[1][I],f[2][I])); } cnt+=hf[I]; } printf("tau = %g, map cells %.3f: ",hyb,double(cnt)/N/N/N); } V P(G), E(G);
-    auto exact=[&](P3 p){ if (!hill&&(!half||one)) { const int ne=60*(half+1); for (int s=0;s<ne;s++) p=rk4(p,-S/60); } return q(p.x,p.y,p.z); };
+    auto exact=[&](P3 p){ if (!hill&&(!half||one)) { const int ne=nd*(half+1); for (int s=0;s<ne;s++) p=rk4(p,-S/nd); } return q(p.x,p.y,p.z); };
     #pragma omp parallel for collapse(3)
     for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { long I=id(i,j,k); P[I]=hyb>0?hp[I]:map?Q(f[0][I],f[1][I],f[2][I]):f[0][I]; E[I]=exact({C(i),C(j),C(k)}); }
     // exact sub-cell values at T/2, cached (they do not depend on the method)
