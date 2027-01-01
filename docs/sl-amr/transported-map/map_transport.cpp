@@ -127,6 +127,15 @@
 //   is above 0.006.
 //   RESULT ERR N = 32, T/2 and one-way, as a factor of the map alone: deformation 1.05, 1.32; shear 1.00, 1.00; two 1.00, 1.54 (MISSED 1.5, below 2).
 //   hill EXT 10 periods 0.0006: PASS. The same limits are also read at N = 128 (registered here, before the runs; hill EXT below 0.001).
+//   RESULT ERR, factor of the smaller of psi and map: T/2 and one-way, N = 64: deformation 1.07, 1.00; shear 1.00, 1.00; two 1.54, 1.55 (1.5 MISSED);
+//   N = 128: 1.00 in all six. hill EXT 10 periods < 5e-5 (64, 128): PASS. Reversed T, N = 64: deformation 1.00, shear 0.0157 against 0.0067 of psi
+//   (2.3: FALSIFIED as registered), two 1.6 (MISSED). The factor at T comes from psi, whose error cancels on the way back; the map alone has 0.0157 too.
+//   In the two drops the mesh phase indicator of rule and map is equal (one-way 0.0098), so the cell values agree and the sub-cell read-out differs.
+// KAPPA (extra output line): L2 over the cells at the interface (|psi_exact| < h |grad|) of R (kappa_h(psi) - kappa_h(psi_exact)), both with the same
+//   quadratic fit at the cell centre, only where |kappa_h(psi_exact)| h < 0.25; 'used' is the share of the interface cells that this keeps.
+//   QUESTION: does the switch between two fields inside the stencil make the curvature noisy? PREDICTION (before the runs), N = 64 and 128, T/2 and one-way,
+//   flows deformation, shear, two, hill EXT (2 periods): the L2 of the rule is at most 1.5 x the smaller one of psi and map. FALSIFIED as input for the
+//   surface tension if it is above 3 x that in any row with L2 > 0.02.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
@@ -282,5 +291,10 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
         double w[27],r[3]; weights(T,x-.5,y-.5,z-.5,w); for (int e=0;e<nf;e++) { r[e]=0; for (int m=0;m<27;m++) r[e]+=w[m]*f[e][I+off[m]]; }
         double ps; if (hyb>0&&!hf[I]) { ps=0; for (int m=0;m<27;m++) ps+=w[m]*hp[I+off[m]]; } else ps=map?Q(r[0],r[1],r[2]):r[0]; double ex=half&&!one?q(C(i)+(x-.5)*h,C(j)+(y-.5)*h,C(k)+(z-.5)*h):X[64*((long(i-1)*N+j-1)*N+k-1)+16*A+4*B+D]; M+=(ps<0)!=(ex<0); Z+=(ps<0)-(ex<0); Vx+=(ex<0)*vs; }
       Em+=abs(na-nb)*vs; Vm+=(na-nb)*vs; Ve+=nb*vs; Es+=M*vs; Vs+=Z*vs; }
+    if (getenv("KAPPA")) { double kL=0; long kn=0,ka=0; auto kap=[&](const V& F,long I,double& g){ double b[9]={}; for (int a=0;a<9;a++) for (int m=0;m<27;m++) b[a]+=Bop[a][m]*(F[I+off[m]]-F[I]); double g2=b[0]*b[0]+b[1]*b[1]+b[2]*b[2]; g=sqrt(g2);
+        double H=b[0]*b[0]*b[3]+b[1]*b[1]*b[4]+b[2]*b[2]*b[5]+2*(b[0]*b[1]*b[6]+b[0]*b[2]*b[7]+b[1]*b[2]*b[8]); return ((b[3]+b[4]+b[5])*g2-H)/(g2*g+1e-300)/h; };
+      #pragma omp parallel for collapse(3) reduction(+:kL,kn,ka)
+      for (int i=2;i<N;i++) for (int j=2;j<N;j++) for (int k=2;k<N;k++) { long I=id(i,j,k); double ge,gp,ke=kap(E,I,ge); if (fabs(E[I])>=ge) continue; ka++; if (fabs(ke)*h>=.25) continue; double d=R*(kap(P,I,gp)-ke); kL+=d*d; kn++; }
+      printf("KAPPA %d %s %s L2 %.4f used %.3f of %ld\n",N,half?"2xT/2":"T/2",err?"rule":v[2],sqrt(kL/max(1L,kn)),double(kn)/max(1L,ka),ka); }
     fprintf(stderr,"restarts so far: %d\n",nre); if (autoS>0) printf("s = %g, restarts %d: ",autoS,nre);
     printf("| %d | %s %s%s%s | %s | %ld | %ld | %ld | %.4f | %+.4f | %.3f | %.4f | %+.4f | %.3f | %.2f | %.3f |\n",N,v[2],v[3],remap?(remap>0?" remap ":" chain "):"",(string(remap?v[4]:"")+(c>5?string(" keep ")+v[5]:"")).c_str(),half?(one?"2xT/2":"T"):"T/2",sp,lo,ne,Em/V0,Vm/V0,Ve/V0,Es/V0,Vs/V0,Vx/V0,mn/(-R/2),in/ne/(R/2)); fflush(stdout); } }

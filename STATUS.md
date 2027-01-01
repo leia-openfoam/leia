@@ -19426,3 +19426,19 @@ Lichtenberg of the 5000 granted.
    The rule compares the residual of ONE step of psi with the error that the map has added up. Errors of psi below tau grow unseen. In the sweep only 0.03
    and 0.05 pass the two limiting cases of item 11; 0.02 fails (0.489 in the circulating drop at N = 32, predicted to pass).
    Successor, runs in progress: psi and the map both carry an estimate of their accumulated error, and a cell takes the smaller one; no tau.
+13. MEASURED, the choice WITHOUT tau: psi and the map both add up an estimate of their error along the path (displacement in cells x residual of the fit, for
+   the map times |J^-T grad psi|, plus the residual of each fold); a cell takes the field with the smaller estimate. Es over V0:
+
+   | flow | N | psi T/2 | map T/2 | rule T/2 | psi one-way | map one-way | rule one-way |
+   |---|---|---|---|---|---|---|---|
+   | deformation | 64 | 1.217 | 0.0317 | 0.0338 | 2.664 | 0.174 | 0.174 |
+   | deformation | 128 | 0.373 | 0.0066 | 0.0066 | 1.516 | 0.065 | 0.065 |
+   | shear | 64 | 0.174 | 0.0076 | 0.0076 | 0.598 | 0.032 | 0.032 |
+   | shear | 128 | 0.0425 | 0.0022 | 0.0022 | 0.224 | 0.0084 | 0.0084 |
+   | two drops | 64 | 0.138 | 0.0039 | 0.0060 | 1.097 | 0.0123 | 0.0191 |
+   | two drops | 128 | 0.0264 | 0.0008 | 0.0008 | 0.360 | 0.0025 | 0.0025 |
+
+   Circulating drop, 10 periods (extended velocity): 0.0006 (N = 32), below 5e-5 (N = 64, 128), the same as psi. The registered limit (2 x the smaller one
+   of psi and map) is exceeded in ONE row: shear, reversed, T, N = 64, 0.0157 against 0.0067 of psi, whose error cancels on the way back. The prediction of
+   1.5 is missed in the two drops at N = 64 (1.5 to 1.6) and at N = 32 (1.54). The restart threshold s = 1 is the only number left.
+   NOT TESTED: the curvature at cells where the two fields meet (next), unsteady velocity, merging in a coupled flow, cost, several ranks, walls.
