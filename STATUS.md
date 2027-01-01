@@ -19567,3 +19567,20 @@ Lichtenberg of the 5000 granted.
 32. **The comparison of item 24 is not complete yet** (2027-01-01). The two Eulerian studies reached their time limit of 3 h (jobs 60136551, 60136566): 7 of 18 one-way cases and 9 of 18 reversed cases did not finish. CAUSE: the jobs had 48 cores, and three cases of 16 ranks at once were pinned to the same 16 cores (`bind_rank.sh` starts at the first core for every `srun`); CPU efficiency 33 %.
    The results of finished cases are not affected, their wall clocks are void. Cost of the four jobs: 416 CPUh. The rest runs one case at a time (60140224, 60140225; the guard listed 7 and 9 solves, none over a finished case).
    The first read-out (60136573) printed no result: it did not find the mesh size and refused a third written time just before the end. Corrected; finished cases are read by 60140223, all cases by 60140226.
+33. **PARTIAL RESULTS of item 24, leia's Eulerian solver against the semi-Lagrangian solver, one-way and reversed deformation** (MEASURED 2027-01-01, Lichtenberg, finished cases only, read-out 60140223; 16 Eulerian cases still run). Es (signed volume of the liquid in %):
+
+   | arm, start, N | one-way T/2 | one-way end | reversed T |
+   |---|---|---|---|
+   | semi-Lagrangian, quadratic, 64 | 1.216 (+73) | 2.667 (+126) | 0.174 (-2.0) |
+   | semi-Lagrangian, quadratic, 128 | 0.372 (+17) | 1.517 (+74) | 0.0605 (-1.8) |
+   | semi-Lagrangian, distance, 128 | 0.318 (+10) | 1.262 (+33) | 0.0382 (-0.8) |
+   | Eulerian, limited gradient, quadratic, 64 | 0.499 (-45) | 0.996 (-100) | 0.649 (-49) |
+   | Eulerian, limited gradient, quadratic, 128 | 0.271 (-22) | 0.657 (-64) | 0.366 (-27) |
+   | Eulerian, `leastSquares`, quadratic, 64 | 0.567 (-31) | 0.945 (-86) | 0.735 (-37) |
+   | Eulerian, `leastSquares`, distance, 128 | 0.252 (-14) | 0.580 (-47) | 0.353 (-19) |
+
+   - L1 PASS: 1.216 and 2.667 against 1.217 and 2.664 of the prototype (N = 64, quadratic). The prototype is the solver's transport.
+   - L2 holds where `Gauss linear` has finished (distance, N = 64: 0.482 and 0.931 against 0.486 and 0.931 of the copy). `leastSquares` gives the same rows as `Gauss linear` on these cubes; with the quadratic start it gives 0.567 and 0.945 against 0.571 and 0.945. The copy of linear upwind was correct.
+   - L3: no finished case of the limited gradient deepens the minimum (ratio at most 0.83): holds. It does not have the largest Es at T/2 (N = 64: 0.499 against 0.567): MISSED there.
+   - L4 holds in every finished case: one-way, the Eulerian solver has the smaller Es at N = 32, 64 and 128; reversed, at T, the semi-Lagrangian solver has the smaller one.
+   - Reading: the semi-Lagrangian solver generates liquid (35010 false cells at the end, N = 128, quadratic), the Eulerian solver loses it (286 false cells, 19304 of 29646 lost with the limiter). Neither keeps the sheet.
