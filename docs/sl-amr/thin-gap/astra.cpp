@@ -278,6 +278,7 @@ struct Material
 {
     V a{},g{};
     QFit initial{};
+    V g0{};
 };
 using Map=std::vector<Material>;
 void initMap(int n,const Stencil& st,const Field& p,Map& a)
@@ -298,15 +299,17 @@ void initMap(int n,const Stencil& st,const Field& p,Map& a)
                    h.gy+2*h.b*y+h.xy*x+h.yz*z,
                    h.gz+2*h.c*z+h.xz*x+h.yz*y};
         a[f].initial=h;
+        a[f].g0=a[f].g;
     }
 }
 // Return the signed second central moment of position and material
 // gradient at the same foot, using differences to avoid origin dependence.
-double materialStep(int f,V d,const Map& a,Map& next,int n,bool wall,bool tangential)
+double materialStep(int f,V d,const Map& a,Map& next,int n,bool wall,bool tangential,bool polar=false)
 {
     int l=n+2;
     const auto& c=a[f];
     next[f].initial=c.initial;
+    next[f].g0=c.g0;
     if (wall && !tangential)
     {
         auto [x,y,z]=d;
@@ -317,7 +320,7 @@ double materialStep(int f,V d,const Map& a,Map& next,int n,bool wall,bool tangen
                           2*h.c*z+h.xz*x+h.yz*y};
         return 0;
     }
-    V da{},dg{};
+    V da{},dg{},dx{},dy{};
     double m=0,u[3],v[3],w[3];
     rowWeights(d[0],u); rowWeights(d[1],v); rowWeights(d[2],w);
     for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) for(int k=-1;k<=1;k++)
@@ -343,11 +346,17 @@ double materialStep(int f,V d,const Map& a,Map& next,int n,bool wall,bool tangen
                     2*h.c*k+h.xz*i+h.yz*j};
         }
         da=da+wt*x; dg=dg+wt*y;
+        if (polar)
+        {
+            x=x+(-1./n)*V{double(i),double(j),double(k)};
+            y=y+(a[b].g0+(-1.)*c.g0);
+        }
+        dx=dx+wt*x; dy=dy+wt*y;
         m+=wt*dot(x,y);
     }
     next[f].a=c.a+da;
     next[f].g=c.g+dg;
-    return wall ? 0 : m-dot(da,dg);
+    return wall ? 0 : m-dot(dx,dy);
 }
 
 int main(int argc,char** argv)
@@ -358,7 +367,8 @@ int main(int argc,char** argv)
     std::string flow=argv[2], method=argv[3];
     bool shear=flow=="shear";
     bool translation=flow=="translate";
-    bool material=method=="material" || method=="materialWall";
+    bool polar=method=="polar";
+    bool material=polar || method=="material" || method=="materialWall";
     int rational=method=="rationalFit" ? 1 : method=="rationalTensor" ? 2 :
                  method=="rationalFoot" ? 3 : method=="rationalGas" ? 4 : 0;
     if ((!shear && flow!="deformation" && !(translation && material)) || n<4) return 1;
@@ -436,7 +446,7 @@ int main(int argc,char** argv)
             p[(i*l+j)*l+z]=poly({(i-.5)/n,(j-.5)/n,(z-.5)/n});
         initMap(n,st,p,a);
         int f=(2*l+2)*l+2;
-        double v=materialStep(f,test,a,b,n,false,false);
+        double v=materialStep(f,test,a,b,n,false,false,polar);
         err=fabs(product<3>(&p[f],test,l)-.25*v-poly(a[f].a+(1./n)*test));
         if (fabs(v)>1e-12) return 2;
     }
@@ -461,7 +471,7 @@ int main(int argc,char** argv)
             {
                 int f=(i*l+j)*l+k;
                 bool wall=i==1 || i==n || j==1 || j==n || k==1 || k==n;
-                double v=materialStep(f,ds,a,b,n,wall,method=="materialWall");
+                double v=materialStep(f,ds,a,b,n,wall,method=="materialWall",polar);
                 q[f]=product<3>(&p[f],ds,l)-.25*v;
             }
             p.swap(q);
@@ -579,7 +589,7 @@ int main(int argc,char** argv)
                 if (material)
                 {
                     bool wall=i==1 || i==n || j==1 || j==n || z==1 || z==n;
-                    double v=materialStep(f,d[f],oldMap,newMap,n,wall,method=="materialWall");
+                    double v=materialStep(f,d[f],oldMap,newMap,n,wall,method=="materialWall",polar);
                     q[f]=product<3>(&p[f],d[f],l)-.25*v;
                 }
                 else if (rational) q[f]=rationalStep(&p[f],d[f],st,l,rational);
@@ -728,7 +738,7 @@ int main(int argc,char** argv)
             depth=std::max(depth,-2*p[f]/R);
             if (fabs(ref[f])<1./n) band+=fabs(p[f]-ref[f]);
         }
-        printf("%d %s %s %s steps/half=%d unit=%.2g SPUR=%d LOST=%d exact=%d depth=%.3g below=%d bandSum=%.6g\n",
+        printf("%d %s %s %s steps/half=%d unit=%.2g SPUR=%d LOST=%d exact=%d depth=%.3g below=%d bandSum=%.14g\n",
             n,argv[2],argv[3],sign>0?"half":"end",steps,err,spur,lost,exact,depth,below,band);
         fflush(stdout);
         if (split)

@@ -1838,3 +1838,53 @@ the new corrector completed 542 steps. Every non-timing column
 matches the original CSV at tolerance zero. Translation preview
 passed. Rebuild the committed source and repeat the plain control
 and the Section 40 tests before escalation.
+
+MEASURED. Plain at 00491e21 completed 542 steps on eight ranks
+and reproduced the reference CSV at zero tolerance excluding time
+costs. Translation at 32³ on four ranks completed 215 steps,
+two ranks initially had uniform zero α. Correct model selected.
+G/L = 0/0. Shape 8.458 × 10⁻¹⁰ fails the 10⁻¹⁰ test. Stop this
+version before serial, eight ranks or cluster runs.
+
+## 41. Enforce invariance to a translating material frame
+
+Before the runs, 00491e21 plus polar. The written initial ψ uses
+12 significant digits. The initial gradient and Hessian fits
+can amplify rounding of these samples even in a translation.
+The stored fields in the first wall cell suggest errors around
+10⁻⁹ in the passive gradient. This is a hypothesis, not a proof.
+The scalar correction in Section 39 can be nonzero when A is affine
+but G is not exactly affine. It is unnecessary in a translation.
+
+For C(u,v) = I(u · v) − Iu · Iv, take D = A − x. Replace
+C(A,G) by C(D,G+G₀), with G₀ the initial fitted gradient at x.
+On a quadratic G = H A + b and G₀ = H x + b. Symmetry of H
+cancels the two cross terms and C(x,Hx) = 0 by quadratic
+reproduction. This polarization gives the same answer for a
+quadratic. For any fitted G the correction vanishes if D is
+constant. Use the same physical cell stencil on polyhedra.
+
+Require the translation defects at 32³ and 64³ below 10⁻¹².
+At 32³ then 64³ in deformation and 64³ in shear require identical
+counts to material and differences in band sum below 10⁻⁶.
+Eight threads. Reject otherwise. If successful, implement with
+D carried directly, D_new = I D + d.
+
+MEASURED. Translation 32³ and 64³ mean/RMS 1.1091/1.3062
+and 2.1250/2.5311 × 10⁻¹⁴. At 32³ deformation both counts and
+printed band sums match Section 39. Print more digits in the
+band sum for the Section 41 comparison at 64³. Repeat material
+as the control on the same binary.
+
+MEASURED. Polar and material at 64³ in deformation gave 1018/563
+and 135/315, sums 68.7215734 and 12.4153616. In shear both gave
+167/32 and 14/14, sums 5.99469515 and 0.86907867. Differences
+below 3 × 10⁻¹⁴. All four printed polynomial defects zero.
+
+Before the solver runs. Amend the experimental materialPair class
+of 00491e21 to carry displacement and retain the initial gradient.
+Use suffix Polar. Repeat the Section 40 plain identity run and
+translation gate, then the deformation checks under the same
+conditions. Predict shape below 10⁻¹¹ at 32³ translation and zero
+sign errors. Reject above 10⁻¹⁰ or any sign error. A translation
+pass does not establish uniform accuracy on general meshes.

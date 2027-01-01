@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------*\
     Experimental material-coordinate correction for point-value advection.
     Uses one reconstruction for the scalar, labels and their product.
-    The two vectors are passive scalars component by component. The
+    Store material position as displacement from the current center. The
     transported initial gradient is not the current spatial gradient.
     Intended for a single advection per time step. No outer-loop rewind.
 \*---------------------------------------------------------------------------*/
@@ -16,8 +16,9 @@ namespace Foam
 
 class materialPairCorrector : public directCorrector
 {
-    mutable volVectorField* position_;
+    mutable volVectorField* displacement_;
     mutable volVectorField* gradient_;
+    mutable volVectorField* fixedGradient_;
     mutable volSymmTensorField* initialHessian_;
     mutable boolList wall_;
     mutable label advancedAt_;

@@ -16,7 +16,7 @@ namespace Foam
 namespace
 {
     // Registry ownership keeps the material data when the advection object
-    // is rebuilt after mesh changes. Keep all three or initialise together.
+    // is rebuilt after mesh changes. Keep all four or initialise together.
     template<class FieldType>
     FieldType* materialField
     (
@@ -53,8 +53,9 @@ Foam::materialPairCorrector::materialPairCorrector
 )
 :
     directCorrector(mesh,dict),
-    position_(nullptr),
+    displacement_(nullptr),
     gradient_(nullptr),
+    fixedGradient_(nullptr),
     initialHessian_(nullptr),
     wall_(),
     advancedAt_(-1)
@@ -74,15 +75,17 @@ void Foam::materialPairCorrector::initialise
 ) const
 {
     label found = 0;
-    position_ = materialField<volVectorField>
-        (mesh_, "slMaterialPosition", dimLength, found);
+    displacement_ = materialField<volVectorField>
+        (mesh_, "slMaterialDisplacement", dimLength, found);
     gradient_ = materialField<volVectorField>
         (mesh_, "slMaterialGradient", psi.dimensions()/dimLength, found);
+    fixedGradient_ = materialField<volVectorField>
+        (mesh_, "slFixedGradient", psi.dimensions()/dimLength, found);
     initialHessian_ = materialField<volSymmTensorField>
         (mesh_, "slMaterialHessian", psi.dimensions()/sqr(dimLength), found);
     const label least = returnReduce(found, minOp<label>());
     const label most = returnReduce(found, maxOp<label>());
-    if (least != most || (found != 0 && found != 3))
+    if (least != most || (found != 0 && found != 4))
     {
         FatalErrorInFunction << "Incomplete material state" << exit(FatalError);
     }
@@ -123,7 +126,7 @@ void Foam::materialPairCorrector::initialise
     map.distribute(h);
     map.distribute(full);
 
-    vectorField& a0 = position_->primitiveFieldRef();
+    vectorField& a0 = displacement_->primitiveFieldRef();
     vectorField& g0 = gradient_->primitiveFieldRef();
     symmTensorField& h0 = initialHessian_->primitiveFieldRef();
     label fallback = 0;
@@ -145,10 +148,11 @@ void Foam::materialPairCorrector::initialise
             }
             if (k == c) ++fallback;
         }
-        a0[c] = x[c];
+        a0[c] = Zero;
         h0[c] = h[k];
         g0[c] = g[k] + (h[k] & (x[c]-x[k]));
     }
+    fixedGradient_->primitiveFieldRef() = g0;
     reduce(fallback, sumOp<label>());
     Info<< "materialPair: " << fallback
         << " cells without a complete interior initial fit nearby" << endl;
@@ -167,13 +171,14 @@ void Foam::materialPairCorrector::correct
             << exit(FatalError);
     }
     advancedAt_ = mesh_.time().timeIndex();
-    if (!position_) initialise(psi, recon);
+    if (!displacement_) initialise(psi, recon);
 
-    const vectorField& a = position_->primitiveField();
+    const vectorField& a = displacement_->primitiveField();
     const vectorField& g = gradient_->primitiveField();
-    vectorField an(a.size()), gn(g.size());
+    const vectorField& g0 = fixedGradient_->primitiveField();
+    vectorField an(a.size()), gn(g.size()), sum(g.size());
     // The scratch has no physical face data. Use the same point
-    // reconstruction at the same feet for all seven scalar passes.
+    // reconstruction at the same feet for all ten scalar passes.
     volScalarField scratch
     (
         IOobject("slMaterialSample", mesh_.time().timeName(), mesh_,
@@ -189,8 +194,13 @@ void Foam::materialPairCorrector::correct
         forAll(f,c) f[c] = g[c][i];
         recon.update(scratch);
         forAll(f,c) if (!wall_[c]) gn[c][i] = recon.evaluateRaw(c,feet[c]);
+        forAll(f,c) f[c] = g[c][i]+g0[c][i];
+        recon.update(scratch);
+        forAll(f,c) if (!wall_[c]) sum[c][i] = recon.evaluateRaw(c,feet[c]);
     }
-    forAll(f,c) f[c] = a[c] & g[c];
+    // C(A-x,G+G0) = C(A,G) on quadratic data. A uniform translation
+    // has spatially constant displacement, even with noisy initial G.
+    forAll(f,c) f[c] = a[c] & (g[c]+g0[c]);
     recon.update(scratch);
     scalarField correction(a.size(), Zero);
     forAll(f,c)
@@ -203,7 +213,8 @@ void Foam::materialPairCorrector::correct
         }
         else
         {
-            correction[c] = 0.25*((an[c] & gn[c])-recon.evaluateRaw(c,feet[c]));
+            correction[c] = 0.25*((an[c] & sum[c])-recon.evaluateRaw(c,feet[c]));
+            an[c] += feet[c]-mesh_.C()[c];
         }
     }
 
@@ -230,7 +241,7 @@ void Foam::materialPairCorrector::correct
         values[c] = min(max(raw,r.lo),r.hi);
         if (raw != values[c]) ++tally.nCapped;
     }
-    position_->primitiveFieldRef() = an;
+    displacement_->primitiveFieldRef() = an;
     gradient_->primitiveFieldRef() = gn;
     psi.primitiveFieldRef() = values;
     psi.correctBoundaryConditions();
