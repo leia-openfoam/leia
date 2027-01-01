@@ -239,7 +239,8 @@ int main(int c, char** v) { dist=getenv("PROFILE")&&!strcmp(getenv("PROFILE"),"d
     for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); if (!A[I]) continue; double e=0; for (int a=0;a<3;a++) for (int b=0;b<3;b++) { double g1=(f[a][I+st[b]]-f[a][I-st[b]])/(2*h)-(a==b); e+=g1*g1; } mx=max(mx,e); }
     return sqrt(mx)>autoS; };
   const int fup=!strcmp(v[2],"up2")?2:!strcmp(v[2],"up1")?1:!strcmp(v[2],"hq")?3:!strcmp(v[2],"hl")?4:0; V CU(fup||!strcmp(v[2],"e12")||!strcmp(v[2],"e8")?9*G:0); // up2: quadratic at the faces, up1: linear at the faces; hq, hl: quadratic, linear at the faces at t + dt/2
-  const int eq=!strcmp(v[2],"e12")?1:!strcmp(v[2],"e8")?2:0; const bool eul=!strcmp(v[2],"eul")||eq; // e12, e8: flux form, upwind face value psi_U + g.d + q H_aa from the quadratic FIT; e12 (q = 1/12): the polynomial keeps the cell mean; e8 (q = 1/8): it keeps the value at the cell centre V E1(eul?G:0); vector<vector<float>> UF(eul?3:0,vector<float>(eul?G:0)); // UF[a][I]: velocity component a at the face between I and I + e_a
+  // e12, e8: flux form, upwind face value psi_U + g.d + q H_aa from the quadratic FIT; e12 (q = 1/12): the polynomial keeps the cell mean; e8 (q = 1/8): it keeps the value at the cell centre
+  const int eq=!strcmp(v[2],"e12")?1:!strcmp(v[2],"e8")?2:0; const bool eul=!strcmp(v[2],"eul")||eq; V E1(eul?G:0); vector<vector<float>> UF(eul?3:0,vector<float>(eul?G:0)); // UF[a][I]: velocity component a at the face between I and I + e_a
   for (int a=0;a<3&&eul;a++) for (int i=0;i<=N;i++) for (int j=0;j<=N;j++) for (int k=0;k<=N;k++) { P3 u=vel({C(i)+(a==0)*h/2,C(j)+(a==1)*h/2,C(k)+(a==2)*h/2}); UF[a][id(i,j,k)]=a==0?u.x:a==1?u.y:u.z; }
   for (int half=0;half<2;half++) { double sg=half&&!one?-1:1;
     #pragma omp parallel for collapse(3)
