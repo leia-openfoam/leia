@@ -1635,3 +1635,45 @@ polynomial defect. The return is almost perfect while both
 midpoint counts deteriorate. Reject. The comparison with
 labelTensor contradicts dissipation as the main explanation
 of midpoint loss on this mesh.
+
+## 37. Does a varying denominator help on one stencil?
+
+Before the tests, a30f9c00 plus rationalStep. The rational
+interpolation in https://www.sciencedirect.com/science/article/abs/pii/0010465595001247
+uses additional derivative information. Test a different construction
+from the cell samples alone. Keep the same center, quadratic fits,
+foot, stencil and time law. A rational denominator could represent
+a steep gas profile without a change to the stored ψ.
+
+Let fᵢ = ψᵢ − ψ_c and zᵢ the projection of rᵢ on the fitted gradient
+divided by the largest absolute projection over the stencil and foot.
+Use zero correction for a zero direction. With the original anchored
+weighted quadratic fit P, take e = f − P f, t = z f − P(z f).
+Minimize ‖e + b t‖² + b² ‖e‖² in the same weighted norm. Then
+
+    b = −〈e,t〉 / (‖e‖² + ‖t‖²)
+    ψ_new = ψ_c + I[(1 + b z) f] / (1 + b z_foot).
+
+Set b = 0 for zero denominator. Cauchy gives |b| ≤ 1/2, so the
+denominator stays positive. For quadratic data e vanishes. No
+bound on ψ. On polyhedra use the physical vectors and the same
+quadratic least squares in the active dimensions. On the cube
+test I = P (rationalFit) and I = tensor (rationalTensor). Also
+try the displacement direction in place of the gradient for the
+tensor (rationalFoot) and the gradient version only on all-gas
+stencils (rationalGas). The latter three would use P where the
+tensor is unavailable.
+
+On 32³ expect the tensor gradient arm to improve generation most
+and the gas arm to lose the fewest centers. Reject polynomial
+defect above 10⁻¹², G ≥ 1063, L > 190 at T/2 or L > 112 at T.
+Check passing arms on 64³ for G ≤ 1866 and L ≤ 738 at T/2,
+G ≤ 298 and L ≤ 385 at T. Require Section 16 shear sums for
+any pass. Eight threads for each prototype.
+
+MEASURED. At 32³ rationalFit gave 1078/202 and 76/137.
+RationalTensor gave 683/116 and 41/170. RationalFoot gave
+714/104 and 101/129. RationalGas gave 718/108 and 61/153.
+Defects at most 7.1 × 10⁻¹⁵. The gradient direction on the tensor
+gave the lowest generation. The foot direction had the lowest
+midpoint loss. All four fail the return loss test.

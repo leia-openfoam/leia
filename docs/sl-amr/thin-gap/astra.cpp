@@ -205,6 +205,72 @@ double gasStep(const double* p,V d,const Stencil& st,Arm arm,double h,int l,doub
     return high+frac*(low-high);
 }
 
+// Affine denominator fit. All coordinates here are in units of h.
+// Quadratic fits on the physical point stencil define the two residuals.
+struct QFit
+{
+    double gx=0,gy=0,gz=0,a=0,b=0,c=0,xy=0,xz=0,yz=0;
+    void add(V r,double f)
+    {
+        auto [x,y,z]=r;
+        gx+=x*f;gy+=y*f;gz+=z*f;
+        a+=x*x*f;b+=y*y*f;c+=z*z*f;
+        xy+=x*y*f;xz+=x*z*f;yz+=y*z*f;
+    }
+    void solve()
+    {
+        gx*=3./26;gy*=3./26;gz*=3./26;
+        double t=(a+b+c)*14/54;
+        a=(a-t)/4;b=(b-t)/4;c=(c-t)/4;
+        xy*=3./14;xz*=3./14;yz*=3./14;
+    }
+    double operator()(V r) const
+    {
+        auto [x,y,z]=r;
+        return x*(gx+x*a+y*xy+z*xz)+y*(gy+y*b+z*yz)+z*(gz+z*c);
+    }
+};
+double rationalStep(const double* p,V d,const Stencil& st,int l,int method)
+{
+    QFit q,m;
+    bool wet=*p<0;
+    for (auto r:st)
+    {
+        q.add(r.x,r.w*(p[r.index]-*p));
+        wet|=p[r.index]<0;
+    }
+    q.solve();
+    bool tensor=method!=1;
+    double high=tensor ? product<3>(p,d,l) : *p+q(d);
+    if (method==4 && wet) return high;
+    V v=method==3 ? d : V{q.gx,q.gy,q.gz};
+    double extent=fabs(v[0])+fabs(v[1])+fabs(v[2]);
+    if (extent==0) return high;
+    v=(1./extent)*v;
+    double delta[27]={};
+    for (auto r:st)
+    {
+        double f=dot(v,r.x)*(p[r.index]-*p);
+        m.add(r.x,r.w*f);
+        auto [x,y,z]=r.x;
+        delta[13+int(9*x+3*y+z)]=f;
+    }
+    m.solve();
+    double rho=0,norm=0;
+    for (auto r:st)
+    {
+        auto [x,y,z]=r.x;
+        double e=p[r.index]-*p-q(r.x);
+        double t=delta[13+int(9*x+3*y+z)]-m(r.x);
+        rho+=r.w*e*t;
+        norm+=r.w*(e*e+t*t);
+    }
+    double b=norm>0 ? -rho/norm : 0;
+    double moment=tensor ? product<3>(delta+13,d,3) : m(d);
+    double s=dot(v,d);
+    return high+b*(moment-s*(high-*p))/(1+b*s);
+}
+
 int main(int argc,char** argv)
 {
     if (argc==2 && std::string(argv[1])=="symbol") return symbol<4>() && symbol<5>() ? 0 : 1;
@@ -212,6 +278,8 @@ int main(int argc,char** argv)
     int n=atoi(argv[1]), l=n+2;
     std::string flow=argv[2], method=argv[3];
     bool shear=flow=="shear";
+    int rational=method=="rationalFit" ? 1 : method=="rationalTensor" ? 2 :
+                 method=="rationalFoot" ? 3 : method=="rationalGas" ? 4 : 0;
     if ((!shear && flow!="deformation") || n<4) return 1;
     Arm arm;
     bool roundTrip=(method=="gasRound" || method=="tensorTrip" || method=="wetTrip" || method=="faceTrip" || method=="momentTrip"
@@ -225,7 +293,7 @@ int main(int argc,char** argv)
                      (method=="quartic" || method=="quarticSplit") ? 4 : 0;
     const bool single=method=="one" && !shear;
     if (follow) arm=method=="troughSplit" ? trough : gasScale;
-    else if (method=="plain" || labels || split || single || degree) arm=plain;
+    else if (method=="plain" || rational || labels || split || single || degree) arm=plain;
     else if (method=="residual") arm=residual;
     else if (method=="spacing") arm=spacing;
     else if (method=="ratio") arm=ratio;
@@ -272,6 +340,12 @@ int main(int argc,char** argv)
         *t+=20;
         for (auto r:st) t[r.index]+=20;
         err=fabs(gasStep(t,test,st,arm,1./n,l)-(20+poly(test)));
+    }
+    if (rational)
+    {
+        *t+=20;
+        for (auto r:st) t[r.index]+=20;
+        err=fabs(rationalStep(t,test,st,l,rational)-(20+poly(test)));
     }
     if (!(err<1e-12)) return 2;
     double vmax=0, S=3/pi;
@@ -362,7 +436,8 @@ int main(int argc,char** argv)
             for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
             {
                 int f=(i*l+j)*l+z;
-                if (tensorPass) q[f]=product<3>(&p[f],d[f],l);
+                if (rational) q[f]=rationalStep(&p[f],d[f],st,l,rational);
+                else if (tensorPass) q[f]=product<3>(&p[f],d[f],l);
                 else if (follow && (&p==&gas || &p==&liquid))
                 {
                     // Apply exactly the decisions taken on the total field.
