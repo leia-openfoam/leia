@@ -19442,3 +19442,22 @@ Lichtenberg of the 5000 granted.
    of psi and map) is exceeded in ONE row: shear, reversed, T, N = 64, 0.0157 against 0.0067 of psi, whose error cancels on the way back. The prediction of
    1.5 is missed in the two drops at N = 64 (1.5 to 1.6) and at N = 32 (1.54). The restart threshold s = 1 is the only number left.
    NOT TESTED: the curvature at cells where the two fields meet (next), unsteady velocity, merging in a coupled flow, cost, several ranks, walls.
+14. MEASURED, curvature with the rule of item 13 (L2 of R (kappa_h - kappa_h of the exact field) over the interface cells with |kappa| h < 0.25, one-way runs):
+
+   | flow | N | psi T/2 | map T/2 | rule T/2 | psi one-way | map one-way | rule one-way |
+   |---|---|---|---|---|---|---|---|
+   | shear | 64 | 0.505 | 0.0169 | 0.0169 | 6.00 | 0.061 | 0.061 |
+   | shear | 128 | 0.169 | 0.0108 | 0.0108 | 12.5 | 0.035 | 0.035 |
+   | two drops | 64 | 0.349 | 0.0095 | 0.0458 | 51.9 | 0.160 | 0.421 |
+   | two drops | 128 | 0.316 | 0.0037 | 0.0037 | 23.9 | 0.018 | 0.018 |
+   | deformation | 64 | 19.1 | 0.304 | 0.304 | 68.6 | 12.1 | 12.1 |
+   | deformation | 128 | 41.2 | 0.190 | 0.190 | 94.7 | 13.6 | 13.6 |
+   | circulating drop, 1 and 2 periods | 64 | 0.0035 | 0.820 | 0.0035 | 0.0037 | 0.361 | 0.0037 |
+   | circulating drop, 1 and 2 periods | 128 | 0.0010 | 0.435 | 0.0010 | 0.0008 | 0.251 | 0.0008 |
+
+   The registered limit (3 x the better field) is exceeded in one row: two drops, N = 64, T/2, 4.8 times. In the one-way deformation the curvature does not
+   converge for any arm. The share of cells that |kappa| h < 0.25 keeps is 42 to 100 %.
+15. CAUSE (MEASURED and DERIVED) and correction: at the symmetry plane of the film 32 cells use psi although its error is 12 times the one of the map. The
+   residual of the fit is ZERO for a kink or a cubic that varies along one mesh axis only, because a quadratic passes through any three values. The step
+   estimate now also holds the difference between the quadratics of neighbouring cells at their common face. Two drops, N = 64: the rule equals the map
+   in shape (0.0039, 0.0123) and curvature (0.0095, 0.160); circulating drop, N = 32, 10 periods 0.0006. The other rows at N = 64 and 128 are running.

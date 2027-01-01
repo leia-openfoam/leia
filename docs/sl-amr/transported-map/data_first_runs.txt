@@ -612,3 +612,173 @@ KAPPA 32 T/2 map L2 0.0695 used 0.353 of 1088
 KAPPA 32 2xT/2 map L2 0.0915 used 0.425 of 1752
 tau = 1, map cells 0.917: KAPPA 32 T/2 rule L2 0.0695 used 0.353 of 1088
 tau = 1, map cells 0.486: KAPPA 32 2xT/2 rule L2 0.0903 used 0.425 of 1752
+# KAPPA and 32 reversed, job 60132351
+# 64 deformation one-way psi
+KAPPA 64 T/2 psi L2 19.1320 used 0.523 of 8223
+| 64 | psi lsq | T/2 | 3734 | 738 | 3569 | 0.8328 | +0.6648 | 0.606 | 1.2171 | +0.7320 | 1.002 | 7.49 | 1.207 |
+KAPPA 64 2xT/2 psi L2 68.5925 used 0.422 of 15360
+| 64 | psi lsq | 2xT/2 | 7740 | 2448 | 3574 | 1.1895 | +0.8637 | 0.283 | 2.6642 | +1.2572 | 0.996 | 14.23 | 2.890 |
+# 64 deformation one-way map
+KAPPA 64 T/2 map L2 0.3037 used 0.523 of 8223
+s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 26 | 43 | 3569 | 0.0177 | -0.0009 | 0.606 | 0.0317 | -0.0101 | 1.002 | 0.99 | 0.021 |
+KAPPA 64 2xT/2 map L2 12.0872 used 0.422 of 15360
+s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 198 | 346 | 3574 | 0.0475 | -0.0136 | 0.283 | 0.1738 | -0.0464 | 0.996 | 0.99 | 0.191 |
+# 64 deformation one-way rule
+tau = 1, map cells 0.990: KAPPA 64 T/2 rule L2 0.3037 used 0.523 of 8223
+s = 1, restarts 12: | 64 | map lsq chain -1 keep 4 | T/2 | 26 | 43 | 3569 | 0.0177 | -0.0009 | 0.606 | 0.0338 | -0.0122 | 1.002 | 0.99 | 0.021 |
+tau = 1, map cells 0.998: KAPPA 64 2xT/2 rule L2 12.0872 used 0.422 of 15360
+s = 1, restarts 23: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 198 | 346 | 3574 | 0.0475 | -0.0136 | 0.283 | 0.1738 | -0.0464 | 0.996 | 0.99 | 0.191 |
+# 64 shear one-way psi
+KAPPA 64 T/2 psi L2 0.5047 used 0.835 of 5734
+| 64 | psi lsq | T/2 | 556 | 114 | 3704 | 0.1479 | +0.1099 | 0.873 | 0.1744 | +0.1168 | 1.000 | 1.09 | 0.105 |
+KAPPA 64 2xT/2 psi L2 6.0047 used 0.893 of 11168
+| 64 | psi lsq | 2xT/2 | 1656 | 530 | 3686 | 0.4186 | +0.3553 | 0.616 | 0.5975 | +0.2892 | 1.001 | 1.75 | 0.478 |
+# 64 shear one-way map
+KAPPA 64 T/2 map L2 0.0169 used 0.835 of 5734
+s = 1, restarts 7: | 64 | map lsq chain -1 keep 4 | T/2 | 26 | 24 | 3704 | 0.0073 | +0.0003 | 0.873 | 0.0076 | +0.0001 | 1.000 | 1.00 | 0.004 |
+KAPPA 64 2xT/2 map L2 0.0611 used 0.893 of 11168
+s = 1, restarts 15: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 68 | 62 | 3686 | 0.0235 | +0.0019 | 0.616 | 0.0322 | +0.0007 | 1.001 | 0.99 | 0.017 |
+# 64 shear one-way rule
+tau = 1, map cells 0.993: KAPPA 64 T/2 rule L2 0.0169 used 0.835 of 5734
+s = 1, restarts 7: | 64 | map lsq chain -1 keep 4 | T/2 | 26 | 24 | 3704 | 0.0073 | +0.0003 | 0.873 | 0.0076 | +0.0001 | 1.000 | 1.00 | 0.004 |
+tau = 1, map cells 0.848: KAPPA 64 2xT/2 rule L2 0.0611 used 0.893 of 11168
+s = 1, restarts 15: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 68 | 62 | 3686 | 0.0235 | +0.0019 | 0.616 | 0.0322 | +0.0007 | 1.001 | 0.99 | 0.017 |
+# 64 two one-way psi
+KAPPA 64 T/2 psi L2 0.3489 used 0.652 of 4936
+| 64 | psi lsq | T/2 | 344 | 88 | 3672 | 0.1079 | +0.0052 | 0.892 | 0.1380 | +0.0147 | 1.000 | 1.45 | 0.105 |
+KAPPA 64 2xT/2 psi L2 51.9246 used 0.779 of 8400
+| 64 | psi lsq | 2xT/2 | 2456 | 1944 | 3824 | 0.5227 | -0.1428 | 0.792 | 1.0968 | +0.0833 | 1.010 | 1.71 | 0.668 |
+# 64 two one-way map
+KAPPA 64 T/2 map L2 0.0095 used 0.652 of 4936
+s = 1, restarts 3: | 64 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 3672 | 0.0037 | +0.0014 | 0.892 | 0.0039 | +0.0011 | 1.000 | 0.98 | 0.002 |
+KAPPA 64 2xT/2 map L2 0.1599 used 0.779 of 8400
+s = 1, restarts 6: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 40 | 24 | 3824 | 0.0098 | +0.0030 | 0.792 | 0.0123 | +0.0023 | 1.010 | 0.99 | 0.006 |
+# 64 two one-way rule
+tau = 1, map cells 0.828: KAPPA 64 T/2 rule L2 0.0458 used 0.652 of 4936
+s = 1, restarts 3: | 64 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 3672 | 0.0043 | +0.0009 | 0.892 | 0.0060 | -0.0010 | 1.000 | 0.98 | 0.002 |
+tau = 1, map cells 0.966: KAPPA 64 2xT/2 rule L2 0.4213 used 0.779 of 8400
+s = 1, restarts 6: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 40 | 24 | 3824 | 0.0098 | +0.0030 | 0.792 | 0.0191 | -0.0044 | 1.010 | 0.99 | 0.006 |
+# 64 hill one-way psi
+KAPPA 64 T/2 psi L2 0.0035 used 1.000 of 4280
+| 64 | psi lsq | T/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+KAPPA 64 2xT/2 psi L2 0.0037 used 1.000 of 4280
+| 64 | psi lsq | 2xT/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | -0.0000 | 1.000 | 1.00 | 0.000 |
+# 64 hill one-way map
+KAPPA 64 T/2 map L2 0.8204 used 1.000 of 4280
+s = 1, restarts 17: | 64 | map lsq chain -1 keep 4 | T/2 | 4 | 0 | 8744 | 0.0023 | -0.0010 | 0.988 | 0.0021 | -0.0011 | 1.000 | 1.00 | 0.004 |
+KAPPA 64 2xT/2 map L2 0.3609 used 1.000 of 4280
+s = 1, restarts 34: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 0 | 8744 | 0.0017 | -0.0012 | 0.988 | 0.0027 | +0.0009 | 1.000 | 1.00 | 0.006 |
+# 64 hill one-way rule
+tau = 1, map cells 0.000: KAPPA 64 T/2 rule L2 0.0035 used 1.000 of 4280
+s = 1, restarts 17: | 64 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+tau = 1, map cells 0.000: KAPPA 64 2xT/2 rule L2 0.0037 used 1.000 of 4280
+s = 1, restarts 34: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 0 | 8744 | 0.0000 | +0.0000 | 0.988 | 0.0000 | -0.0000 | 1.000 | 1.00 | 0.000 |
+# 128 deformation one-way psi
+KAPPA 128 T/2 psi L2 41.1590 used 0.755 of 34610
+| 128 | psi lsq | T/2 | 8250 | 2810 | 29584 | 0.3331 | +0.2406 | 0.806 | 0.3730 | +0.1696 | 0.999 | 5.30 | 0.636 |
+KAPPA 128 2xT/2 psi L2 94.7232 used 0.796 of 62268
+| 128 | psi lsq | 2xT/2 | 35008 | 11348 | 29646 | 0.9751 | +0.5879 | 0.692 | 1.5159 | +0.7442 | 0.997 | 13.44 | 1.452 |
+# 128 deformation one-way map
+KAPPA 128 T/2 map L2 0.1896 used 0.755 of 34610
+s = 1, restarts 11: | 128 | map lsq chain -1 keep 4 | T/2 | 70 | 122 | 29584 | 0.0052 | -0.0001 | 0.806 | 0.0066 | -0.0012 | 0.999 | 1.00 | 0.004 |
+KAPPA 128 2xT/2 map L2 13.5518 used 0.796 of 62268
+s = 1, restarts 23: | 128 | map lsq chain -1 keep 4 | 2xT/2 | 584 | 1222 | 29646 | 0.0255 | -0.0091 | 0.692 | 0.0649 | -0.0205 | 0.997 | 1.00 | 0.083 |
+# 128 deformation one-way rule
+tau = 1, map cells 0.993: KAPPA 128 T/2 rule L2 0.1896 used 0.755 of 34610
+s = 1, restarts 11: | 128 | map lsq chain -1 keep 4 | T/2 | 70 | 122 | 29584 | 0.0052 | -0.0001 | 0.806 | 0.0066 | -0.0012 | 0.999 | 1.00 | 0.004 |
+tau = 1, map cells 0.999: KAPPA 128 2xT/2 rule L2 13.5518 used 0.796 of 62268
+s = 1, restarts 23: | 128 | map lsq chain -1 keep 4 | 2xT/2 | 584 | 1222 | 29646 | 0.0255 | -0.0091 | 0.692 | 0.0649 | -0.0205 | 0.997 | 1.00 | 0.083 |
+# 128 shear one-way psi
+KAPPA 128 T/2 psi L2 0.1688 used 0.903 of 21732
+| 128 | psi lsq | T/2 | 1026 | 186 | 29608 | 0.0413 | +0.0309 | 0.967 | 0.0425 | +0.0311 | 1.000 | 1.03 | 0.028 |
+KAPPA 128 2xT/2 psi L2 12.4652 used 0.943 of 40582
+| 128 | psi lsq | 2xT/2 | 4740 | 1922 | 29560 | 0.1881 | +0.0947 | 0.889 | 0.2244 | +0.0934 | 1.000 | 1.02 | 0.119 |
+# 128 shear one-way map
+KAPPA 128 T/2 map L2 0.0108 used 0.903 of 21732
+s = 1, restarts 7: | 128 | map lsq chain -1 keep 4 | T/2 | 30 | 40 | 29608 | 0.0021 | -0.0000 | 0.967 | 0.0022 | +0.0001 | 1.000 | 1.00 | 0.001 |
+KAPPA 128 2xT/2 map L2 0.0345 used 0.943 of 40582
+s = 1, restarts 14: | 128 | map lsq chain -1 keep 4 | 2xT/2 | 158 | 98 | 29560 | 0.0080 | +0.0003 | 0.889 | 0.0084 | +0.0003 | 1.000 | 1.00 | 0.005 |
+# 128 shear one-way rule
+tau = 1, map cells 0.993: KAPPA 128 T/2 rule L2 0.0108 used 0.903 of 21732
+s = 1, restarts 7: | 128 | map lsq chain -1 keep 4 | T/2 | 30 | 40 | 29608 | 0.0021 | -0.0000 | 0.967 | 0.0022 | +0.0001 | 1.000 | 1.00 | 0.001 |
+tau = 1, map cells 0.998: KAPPA 128 2xT/2 rule L2 0.0345 used 0.943 of 40582
+s = 1, restarts 14: | 128 | map lsq chain -1 keep 4 | 2xT/2 | 158 | 98 | 29560 | 0.0080 | +0.0003 | 0.889 | 0.0084 | +0.0003 | 1.000 | 1.00 | 0.005 |
+# 128 two one-way psi
+KAPPA 128 T/2 psi L2 0.3159 used 0.865 of 22072
+| 128 | psi lsq | T/2 | 728 | 152 | 30472 | 0.0221 | +0.0094 | 0.964 | 0.0264 | +0.0157 | 1.000 | 1.09 | 0.024 |
+KAPPA 128 2xT/2 psi L2 23.8582 used 0.905 of 35952
+| 128 | psi lsq | 2xT/2 | 5568 | 7312 | 31672 | 0.2525 | -0.1144 | 0.953 | 0.3597 | -0.0201 | 0.994 | 0.97 | 0.282 |
+# 128 two one-way map
+KAPPA 128 T/2 map L2 0.0037 used 0.865 of 22072
+s = 1, restarts 3: | 128 | map lsq chain -1 keep 4 | T/2 | 24 | 8 | 30472 | 0.0008 | +0.0003 | 0.964 | 0.0008 | +0.0003 | 1.000 | 0.99 | 0.000 |
+KAPPA 128 2xT/2 map L2 0.0180 used 0.905 of 35952
+s = 1, restarts 6: | 128 | map lsq chain -1 keep 4 | 2xT/2 | 56 | 8 | 31672 | 0.0024 | +0.0007 | 0.953 | 0.0025 | +0.0007 | 0.994 | 1.00 | 0.001 |
+# 128 two one-way rule
+tau = 1, map cells 0.970: KAPPA 128 T/2 rule L2 0.0037 used 0.865 of 22072
+s = 1, restarts 3: | 128 | map lsq chain -1 keep 4 | T/2 | 24 | 8 | 30472 | 0.0008 | +0.0003 | 0.964 | 0.0008 | +0.0003 | 1.000 | 0.99 | 0.000 |
+tau = 1, map cells 0.990: KAPPA 128 2xT/2 rule L2 0.0180 used 0.905 of 35952
+s = 1, restarts 6: | 128 | map lsq chain -1 keep 4 | 2xT/2 | 56 | 8 | 31672 | 0.0024 | +0.0007 | 0.953 | 0.0025 | +0.0007 | 0.994 | 1.00 | 0.001 |
+# 128 hill one-way psi
+KAPPA 128 T/2 psi L2 0.0010 used 1.000 of 16424
+| 128 | psi lsq | T/2 | 0 | 0 | 70320 | 0.0002 | +0.0002 | 0.997 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+KAPPA 128 2xT/2 psi L2 0.0008 used 1.000 of 16424
+| 128 | psi lsq | 2xT/2 | 0 | 0 | 70320 | 0.0002 | +0.0002 | 0.997 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+# 128 hill one-way map
+KAPPA 128 T/2 map L2 0.4350 used 1.000 of 16424
+s = 1, restarts 25: | 128 | map lsq chain -1 keep 4 | T/2 | 0 | 16 | 70320 | 0.0003 | -0.0002 | 0.997 | 0.0005 | -0.0005 | 1.000 | 1.00 | 0.001 |
+KAPPA 128 2xT/2 map L2 0.2509 used 1.000 of 16424
+s = 1, restarts 51: | 128 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 24 | 70320 | 0.0003 | -0.0000 | 0.997 | 0.0006 | -0.0004 | 1.000 | 1.00 | 0.001 |
+# 128 hill one-way rule
+tau = 1, map cells 0.000: KAPPA 128 T/2 rule L2 0.0010 used 1.000 of 16424
+s = 1, restarts 25: | 128 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 70320 | 0.0002 | +0.0002 | 0.997 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+tau = 1, map cells 0.000: KAPPA 128 2xT/2 rule L2 0.0008 used 1.000 of 16424
+s = 1, restarts 51: | 128 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 0 | 70320 | 0.0002 | +0.0002 | 0.997 | 0.0000 | +0.0000 | 1.000 | 1.00 | 0.000 |
+# 32 deformation reversed psi
+KAPPA 32 T/2 psi L2 6.3263 used 0.189 of 1928
+| 32 | psi lsq | T/2 | 1063 | 190 | 393 | 1.1440 | +1.0080 | 0.239 | 2.7049 | +1.6434 | 0.998 | 9.44 | 1.854 |
+KAPPA 32 2xT/2 psi L2 0.0000 used 0.000 of 621
+| 32 | psi lsq | T | 99 | 114 | 459 | 0.3304 | -0.1100 | 0.917 | 0.4311 | -0.0538 | 1.000 | 1.06 | 0.385 |
+# 32 deformation reversed map
+KAPPA 32 T/2 map L2 0.3813 used 0.189 of 1928
+s = 1, restarts 12: | 32 | map lsq chain -1 keep 4 | T/2 | 18 | 34 | 393 | 0.0312 | +0.0006 | 0.239 | 0.1186 | -0.0448 | 0.998 | 0.96 | 0.075 |
+KAPPA 32 2xT/2 map L2 0.0000 used 0.000 of 621
+s = 1, restarts 23: | 32 | map lsq chain -1 keep 4 | T | 33 | 80 | 459 | 0.2131 | -0.1235 | 0.917 | 0.2290 | -0.0928 | 1.000 | 0.98 | 0.235 |
+# 32 shear reversed psi
+KAPPA 32 T/2 psi L2 3.7869 used 0.672 of 1574
+| 32 | psi lsq | T/2 | 268 | 50 | 462 | 0.3803 | +0.3457 | 0.570 | 0.6550 | +0.4584 | 0.999 | 1.14 | 0.280 |
+KAPPA 32 2xT/2 psi L2 0.0000 used 0.000 of 632
+| 32 | psi lsq | T | 0 | 26 | 480 | 0.0382 | -0.0158 | 0.915 | 0.0403 | -0.0102 | 0.994 | 0.95 | 0.030 |
+# 32 shear reversed map
+KAPPA 32 T/2 map L2 0.0401 used 0.672 of 1574
+s = 1, restarts 6: | 32 | map lsq chain -1 keep 4 | T/2 | 4 | 8 | 462 | 0.0233 | +0.0038 | 0.570 | 0.0347 | +0.0006 | 0.999 | 0.99 | 0.021 |
+KAPPA 32 2xT/2 map L2 0.0000 used 0.000 of 632
+s = 1, restarts 12: | 32 | map lsq chain -1 keep 4 | T | 10 | 20 | 480 | 0.0625 | +0.0032 | 0.915 | 0.0685 | +0.0082 | 0.994 | 0.98 | 0.038 |
+# 32 two reversed psi
+KAPPA 32 T/2 psi L2 5.7620 used 0.353 of 1088
+| 32 | psi lsq | T/2 | 128 | 160 | 488 | 0.4282 | -0.1473 | 0.798 | 0.6129 | -0.0585 | 1.004 | 1.47 | 0.575 |
+KAPPA 32 2xT/2 psi L2 0.0000 used 0.000 of 832
+| 32 | psi lsq | T | 0 | 16 | 472 | 0.0472 | -0.0303 | 0.874 | 0.0506 | -0.0285 | 1.000 | 0.94 | 0.035 |
+# 32 two reversed map
+KAPPA 32 T/2 map L2 0.0695 used 0.353 of 1088
+s = 1, restarts 2: | 32 | map lsq chain -1 keep 4 | T/2 | 16 | 0 | 488 | 0.0129 | -0.0008 | 0.798 | 0.0171 | +0.0050 | 1.004 | 0.82 | 0.012 |
+KAPPA 32 2xT/2 map L2 0.0000 used 0.000 of 832
+s = 1, restarts 4: | 32 | map lsq chain -1 keep 4 | T | 0 | 0 | 472 | 0.0287 | +0.0097 | 0.874 | 0.0300 | +0.0069 | 1.000 | 0.97 | 0.017 |
+# ERR=2 with KAPPA, laptop: N = 32 two, shear, deformation (one-way); N = 64 two; N = 32 hill EXT 5 and 10 periods
+tau = 1, map cells 0.973: KAPPA 32 T/2 rule L2 0.0695 used 0.353 of 1088
+s = 1, restarts 2: | 32 | map lsq chain -1 keep 4 | T/2 | 16 | 0 | 488 | 0.0129 | -0.0008 | 0.798 | 0.0171 | +0.0050 | 1.004 | 0.82 | 0.012 |
+tau = 1, map cells 0.768: KAPPA 32 2xT/2 rule L2 0.0911 used 0.425 of 1752
+s = 1, restarts 5: | 32 | map lsq chain -1 keep 4 | 2xT/2 | 24 | 16 | 464 | 0.0227 | +0.0132 | 0.368 | 0.0806 | +0.0032 | 1.043 | 0.97 | 0.035 |
+tau = 1, map cells 0.991: KAPPA 32 T/2 rule L2 0.0401 used 0.672 of 1574
+s = 1, restarts 6: | 32 | map lsq chain -1 keep 4 | T/2 | 4 | 8 | 462 | 0.0233 | +0.0038 | 0.570 | 0.0347 | +0.0006 | 0.999 | 0.99 | 0.021 |
+tau = 1, map cells 0.995: KAPPA 32 2xT/2 rule L2 0.1902 used 0.761 of 3302
+s = 1, restarts 13: | 32 | map lsq chain -1 keep 4 | 2xT/2 | 22 | 24 | 456 | 0.0192 | +0.0061 | 0.066 | 0.1400 | +0.0019 | 0.997 | 0.95 | 0.081 |
+tau = 1, map cells 0.995: KAPPA 32 T/2 rule L2 0.3813 used 0.189 of 1928
+s = 1, restarts 12: | 32 | map lsq chain -1 keep 4 | T/2 | 18 | 34 | 393 | 0.0312 | +0.0006 | 0.239 | 0.1186 | -0.0448 | 0.998 | 0.96 | 0.075 |
+tau = 1, map cells 0.326: KAPPA 32 2xT/2 rule L2 12.1370 used 0.136 of 2910
+s = 1, restarts 25: | 32 | map lsq chain -1 keep 4 | 2xT/2 | 60 | 102 | 440 | 0.0462 | +0.0461 | 0.000 | 0.6566 | -0.2106 | 1.000 | 1.01 | 0.419 |
+tau = 1, map cells 0.919: KAPPA 64 T/2 rule L2 0.0095 used 0.652 of 4936
+s = 1, restarts 3: | 64 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 3672 | 0.0037 | +0.0014 | 0.892 | 0.0039 | +0.0011 | 1.000 | 0.98 | 0.002 |
+tau = 1, map cells 0.997: KAPPA 64 2xT/2 rule L2 0.1599 used 0.779 of 8400
+s = 1, restarts 6: | 64 | map lsq chain -1 keep 4 | 2xT/2 | 40 | 24 | 3824 | 0.0098 | +0.0030 | 0.792 | 0.0123 | +0.0023 | 1.010 | 0.99 | 0.006 |
+tau = 1, map cells 0.000: s = 1, restarts 64: | 32 | map lsq chain -1 keep 4 | T/2 | 0 | 0 | 1088 | 0.0000 | +0.0000 | 0.956 | 0.0006 | +0.0003 | 1.001 | 0.98 | 0.003 |
+tau = 1, map cells 0.000: s = 1, restarts 129: | 32 | map lsq chain -1 keep 4 | 2xT/2 | 0 | 0 | 1088 | 0.0000 | +0.0000 | 0.956 | 0.0006 | +0.0006 | 1.001 | 0.98 | 0.003 |

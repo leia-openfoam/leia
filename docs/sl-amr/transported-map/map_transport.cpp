@@ -136,6 +136,17 @@
 //   QUESTION: does the switch between two fields inside the stencil make the curvature noisy? PREDICTION (before the runs), N = 64 and 128, T/2 and one-way,
 //   flows deformation, shear, two, hill EXT (2 periods): the L2 of the rule is at most 1.5 x the smaller one of psi and map. FALSIFIED as input for the
 //   surface tension if it is above 3 x that in any row with L2 > 0.02.
+//   RESULT KAPPA, one-way runs: the rule equals the better field in deformation, shear, hill EXT (N = 64, 128) and two at N = 128. two, N = 64: T/2 0.0458
+//   against 0.0095 (4.8: FALSIFIED as registered), one-way 0.421 against 0.160 (2.6). One-way deformation: 12.1 and 13.6, no convergence for map or rule.
+//   CAUSE (MEASURED, N = 64): 32 cells at the symmetry plane of the film use psi although its error is 12 times that of the map (1.7e-3, 1.4e-4); both
+//   estimates are 5.4e-5. DERIVED: a quadratic fits any three values along one axis exactly, so the residual is ZERO for a kink or a cubic that
+//   varies along one mesh axis only.
+// ERR=2: the step estimate uses sqrt(residual^2 + J^2), J the rms over the faces of the difference between the quadratics of the two cells at the face
+//   centre. In 1D it is h^3 psi''' / 8 for a cubic and O(h) for a kink; it needs the neighbour's coefficients only.
+//   PREDICTION (before the runs): two N = 64, T/2 and one-way: Es and KAPPA of the rule at most 1.5 x the map. All other rows of ERR=1 (Es, KAPPA; N = 32,
+//   64, 128; hill EXT 10 periods) change by less than 10 %. FALSIFIED if two N = 64 stays above 2 x the map or hill EXT N = 32 is above 0.003.
+//   RESULT ERR=2, first rows: two N = 64 equals the map (Es 0.0039, 0.0123; KAPPA 0.0095, 0.160): PASS. hill EXT N = 32, 10 periods 0.0006: PASS.
+//   N = 32 one-way: two 1.20 x the map, shear 1.00, deformation 1.26.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
@@ -201,7 +212,7 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
   bool one=getenv("ONEWAY"); double S=two?.35:hill?2.96*R*(getenv("TURNS")?atof(getenv("TURNS")):1):3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=(two?2:1)*4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
   auto resid=[&](const V& F,long I,const int* off){ double c0=F[I],b[9]={},d=0,e=0; for (int i=0;i<9;i++) { for (int m=0;m<27;m++) b[i]+=Bop[i][m]*(F[I+off[m]]-c0); d+=b[i]*b[i]; }
     for (int m=0;m<27;m++) { double x=O[m][0],y=O[m][1],z=O[m][2]; double P=b[0]*x+b[1]*y+b[2]*z+.5*(b[3]*x*x+b[4]*y*y+b[5]*z*z)+b[6]*x*y+b[7]*x*z+b[8]*y*z, t=F[I+off[m]]-c0-P; e+=t*t; } return sqrt(e/26/(d+1e-300)); };
-  const bool err=hyb>0&&getenv("ERR"); V ep(err?G:0),em(err?G:0),en(err?G:0); // error estimates of psi and of the map, in the units of psi
+  const bool err=hyb>0&&getenv("ERR"); const bool jmp=err&&atoi(getenv("ERR"))==2; V cf(jmp?36*G:0); V ep(err?G:0),em(err?G:0),en(err?G:0); // error estimates of psi and of the map, in the units of psi
   auto rmsr=[&](const V& F,long I,const int* off,double* b){ double c0=F[I],e=0; for (int i=0;i<9;i++) { b[i]=0; for (int m=0;m<27;m++) b[i]+=Bop[i][m]*(F[I+off[m]]-c0); }
     for (int m=0;m<27;m++) { double x=O[m][0],y=O[m][1],z=O[m][2],P=b[0]*x+b[1]*y+b[2]*z+.5*(b[3]*x*x+b[4]*y*y+b[5]*z*z)+b[6]*x*y+b[7]*x*z+b[8]*y*z,t=F[I+off[m]]-c0-P; e+=t*t; } return sqrt(e/26); };
   auto lin=[&](const V& F,double x,double y,double z){ x=min(N+.5,max(.5,x/h+.5)); y=min(N+.5,max(.5,y/h+.5)); z=min(N+.5,max(.5,z/h+.5)); int i=min(N-1,max(1,int(x))),j=min(N-1,max(1,int(y))),k=min(N-1,max(1,int(z)));
@@ -222,9 +233,14 @@ int main(int c, char** v) { hill=getenv("FLOW")&&!strcmp(getenv("FLOW"),"hill");
     for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 p={C(i),C(j),C(k)}, d=taylor?tay(p,-sg*ds):rk4(p,-sg*ds); weights(T,(d.x-p.x)/h,(d.y-p.y)/h,(d.z-p.z)/h,&W[27*((long(i-1)*N+j-1)*N+k-1)]); }
     int off[27]; for (int m=0;m<27;m++) off[m]=(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2];
     for (int s=0;s<n;s++) { if (err) { for (auto& F:f) ghosts(F); ghosts(hp);
+        if (jmp) {
+          #pragma omp parallel for collapse(3)
+          for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); for (int e=0;e<4;e++) { const V& F=e<3?f[e]:hp; double* b=&cf[36*I+9*e]; for (int a=0;a<9;a++) { b[a]=0; for (int m=0;m<27;m++) b[a]+=Bop[a][m]*(F[I+off[m]]-F[I]); } } } }
+        auto jump=[&](const V& F,int e,int i,int j,int k){ long I=id(i,j,k),st[3]={long(N+2)*(N+2),N+2,1}; int x[3]={i,j,k}; double s2=0; int nf2=0; for (int a=0;a<3;a++) for (int t=-1;t<2;t+=2) { if (x[a]+t<1||x[a]+t>N) continue;
+            long L=I+t*st[a]; const double *b=&cf[36*I+9*e],*g1=&cf[36*L+9*e]; double d=F[I]+.5*t*b[a]+.125*b[3+a]-F[L]+.5*t*g1[a]-.125*g1[3+a]; s2+=d*d; nf2++; } return s2/max(1,nf2); };
         #pragma omp parallel for collapse(2) schedule(dynamic,16)
         for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { long I=id(i,j,k); P3 p={C(i),C(j),C(k)},d=taylor?tay(p,-sg*ds):rk4(p,-sg*ds); double D=sqrt(pow(d.x-p.x,2)+pow(d.y-p.y,2)+pow(d.z-p.z,2))/h;
-          double gp[9],J[3][9],rf=0; double rp=rmsr(hp,I,off,gp); for (int a=0;a<3;a++) { double t=rmsr(f[a],I,off,J[a]); rf+=t*t; } rf=sqrt(rf); // J[a][b] = h d f_a / d x_b
+          double gp[9],J[3][9],rf=0; double rp=rmsr(hp,I,off,gp); if (jmp) rp=sqrt(rp*rp+jump(hp,3,i,j,k)); for (int a=0;a<3;a++) { double t=rmsr(f[a],I,off,J[a]); rf+=t*t; if (jmp) rf+=jump(f[a],a,i,j,k); } rf=sqrt(rf); // J[a][b] = h d f_a / d x_b
           double c[3][3]; for (int a=0;a<3;a++) for (int b=0;b<3;b++) { int a1=(a+1)%3,a2=(a+2)%3,b1=(b+1)%3,b2=(b+2)%3; c[a][b]=J[a1][b1]*J[a2][b2]-J[a1][b2]*J[a2][b1]; } double det=J[0][0]*c[0][0]+J[0][1]*c[0][1]+J[0][2]*c[0][2],gn=0;
           for (int a=0;a<3;a++) { double t=(c[a][0]*gp[0]+c[a][1]*gp[1]+c[a][2]*gp[2])/(fabs(det)+1e-300); gn+=t*t; } gn=sqrt(gn);
           en[I]=lin(em,d.x,d.y,d.z)+D*rf*gn; double e=lin(ep,d.x,d.y,d.z)+D*rp; hf[I]=e>en[I]; hn[I]=min(e,en[I]); }
