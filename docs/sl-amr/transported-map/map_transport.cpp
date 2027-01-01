@@ -34,6 +34,10 @@
 //   PREDICTION (before the runs, N = 64, chain -40 keep 4, one-way at 2 x T/2): false volume (Es+Vs)/2 from 0.18 to below 0.09; lost volume
 //   (Es-Vs)/2 at most 0.40 (0.31 without). FALSIFIED if the false volume stays above 0.14. Resolved accuracy: reversed T at most 0.13 (0.117).
 //   Matrix interval x keep (40x8, 100x2, 100x4, 20x8): fewer collapses are better at equal map count (HYPOTHESIS: 100x4 beats 40x4 one-way).
+//   RESULT N = 128 (job 60130684; Es at T/2, T): psi 0.373, 0.061; all maps 0.0023, 0.0047 (order 3.0, 2.9 from N = 64); keep 4 with 40 steps
+//   0.079, 0.078: at T WORSE than psi. A restart counted in steps comes twice as often in flow time on the finer mesh, so psi is sampled twice
+//   as often. PREDICTION for the same flow time for each map as at N = 64 (80 steps), N = 128, keep 4: Es below 0.04 at T/2 and below 0.05 at T.
+//   FALSIFIED (the count of samplings is not the cause) if Es at T stays above 0.07.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
