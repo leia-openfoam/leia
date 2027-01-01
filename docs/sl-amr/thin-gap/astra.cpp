@@ -464,7 +464,7 @@ int main(int argc,char** argv)
         || method=="varianceFaceTrip" || method=="variancePointTrip" || method=="troughTrip") && !shear;
     const bool labelTrip=method=="labelTrip" && !shear;
     const bool pairMap=method=="pairFit" || method=="pairTensor";
-    if (argc==5 && !pairMap && !project) return 1;
+    if (argc==5 && !pairMap && !project && method!="plain") return 1;
     const bool labels=pairMap || labelTrip || method=="labelFit" || method=="labelTensor";
     bool tensorPass=(method=="parentSplit" && !shear) || method=="labelTensor" || method=="pairTensor" || labelTrip;
     const bool follow=(method=="gasSplit" || method=="troughSplit") && !shear;
@@ -826,6 +826,7 @@ int main(int argc,char** argv)
             if (!out) return 7;
             std::vector<const Field*> fields{&ref};
             if (project) fields.insert(fields.end(),{&p,&projection.mapEstimate(),&projection.directDifference()});
+            else if (!pairMap) fields.push_back(&p);
             else fields.insert(fields.end(),{&direct,&label[0],&label[1],&label[2]});
             for (const Field* a:fields)
                 for (int i=1;i<=n;i++) for (int j=1;j<=n;j++)

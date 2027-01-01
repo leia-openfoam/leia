@@ -2604,3 +2604,77 @@ At t = 3.0, G/L 2/14, shape 0.03722472, signed error -0.01102524.
 
 Before Projection Shear at N = 32 on 4 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 374 steps.
+At t = 1.495986, G/L 129/12, shape 0.2662731, signed error +0.2625986.
+At t = 3.0, G/L 0/11, shape 0.01953217, signed error -0.006158868.
+Counts at the final write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
+
+Before Projection Shear at N = 32 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 374 steps.
+At t = 1.495986, G/L 129/12, shape 0.2662731, signed error +0.2625986.
+At t = 3.0, G/L 0/11, shape 0.01953217, signed error -0.006158868.
+Counts at the final write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
+
+Before Plain Deformation at N = 32 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 542 steps.
+At t = 1.49674, G/L 1069/190, shape 1.805884, signed error +1.422109.
+At t = 3.0, G/L 97/112, shape 0.3789331, signed error -0.08423072.
+
+Before Projection Deformation at N = 32 on 4 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+### Physical volume on the prototype ladder
+
+Before rerunning the plain control with optional field output
+at e5cd8bc2 plus astra_physical.py. Use three threads with
+the four-rank deformation trial. Predict exact reproduction of
+1063/190 and 99/112 at 32³ and 3734/738 and 298/385 at 64³.
+Require unit error below 10⁻¹². Repeat the m = 192 and 200-step
+forward quadrature exactly at t = 1.5 on all three grids.
+Require sample count 3706160, equal totals at T/2 and T and
+a difference in excess and missing below 0.001 from the
+projectFlux figures with the solver times on 32³ and 64³.
+Compare to the higher-density rule later.
+
+MEASURED.
+
+    32 deformation plain half steps/half=251 unit=0 SPUR=1063 LOST=190 exact=393 depth=9.44 below=771 bandSum=77.350628317894
+    32 deformation plain end steps/half=251 unit=0 SPUR=99 LOST=112 exact=459 depth=1.06 below=1 bandSum=12.315997774949
+
+MEASURED.
+
+    64 deformation plain half steps/half=505 unit=0 SPUR=3734 LOST=738 exact=3569 depth=7.49 below=3106 bandSum=240.23150040329
+    64 deformation plain end steps/half=505 unit=0 SPUR=298 LOST=385 exact=3743 depth=0.93 below=0 bandSum=19.931979085229
+
+MEASURED. 542 steps.
+At t = 1.49674, G/L 527/124, shape 0.608586, signed error +0.3995339.
+At t = 3.0, G/L 33/72, shape 0.1829555, signed error -0.08014136.
+Counts at the final write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
+
+Before Projection Deformation at N = 32 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. Exact reproduction in both plain controls. Quadrature
+m = 192 and 200 steps has 3706160 samples. The largest change
+in either of the two physical integrals from using t = 1.5
+instead of the nearby solver writes was below 0.00002.
+
+MEASURED. 542 steps.
+At t = 1.49674, G/L 527/124, shape 0.608586, signed error +0.3995339.
+At t = 3.0, G/L 33/72, shape 0.1829555, signed error -0.08014136.
+Counts at the final write (time, missing initial fits, reduced fits, safety caps) 3,0,0,0.
+
+Before Plain Shear at N = 64 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+MEASURED. 703 steps.
+At t = 1.51607, G/L 432/150, shape 0.1464431, signed error +0.07110331.
+At t = 3.0, G/L 4/13, shape 0.005474152, signed error -0.001169056.
+
+Before Projection Shear at N = 64 on 8 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.

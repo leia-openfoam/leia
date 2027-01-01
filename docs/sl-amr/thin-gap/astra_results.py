@@ -5,12 +5,16 @@ python3 astra_results.py LOCAL.csv REMOTE/*.csv > ASTRA-TABLES.md
 python3 astra_results.py --gas LOCAL.csv GAS*.csv PLAIN128*.csv > GAS-TABLES.md
 python3 astra_results.py --trough TROUGH*.csv PLAIN*.csv > TROUGH-TABLES.md
 python3 astra_results.py --pair PAIR*.csv PLAIN*.csv > PAIR-TABLES.md
+python3 astra_results.py --projection [--small] PROJECTION*.csv PLAIN*.csv > PROJECTION-TABLES.md
 All selected inputs are disjoint partial tables. A missing comparison stops the read-out.
 """
 import csv
 import math
 import sys
 from pathlib import Path
+
+
+LEVELS = ((32, 8), (64, 8), (128, 96))
 
 
 def load(paths, arm_name="mixed"):
@@ -21,7 +25,8 @@ def load(paths, arm_name="mixed"):
                 flow = row["flow"][2:]
                 arm = {"cubicLatticeWallTensorKeptInflow": "plain",
                        "residualUpwind": "mixed", "gasResidual": "gas",
-                       "gasTrough": "trough", "materialPair": "pair"}[row["model"]]
+                       "gasTrough": "trough", "materialPair": "pair",
+                       "materialProjection": "projection"}[row["model"]]
                 if arm not in ("plain", arm_name):
                     continue
                 n, ranks = int(row["N"]), int(row["ranks"])
@@ -40,7 +45,12 @@ def load(paths, arm_name="mixed"):
     return rows
 
 
-def check(rows, arm_name="mixed"):
+def check(rows, arm_name="mixed", levels=LEVELS):
+    assert set(int(k[3]) for k in rows) == {n for n, ranks in levels}
+    for n, ranks in levels:
+        for flow in ("deformation", "shear", "translation"):
+            for when in (("T",) if flow == "translation" else ("T/2", "T")):
+                assert (flow, when, arm_name, n, ranks) in rows
     for (flow, when, arm, n, ranks), a in rows.items():
         assert all(map(math.isfinite, a.values()))
         b = rows[flow, when, "plain", n, 8 if n < 128 else 96]
@@ -58,7 +68,7 @@ def check(rows, arm_name="mixed"):
             for field in ("shape", "volume"):
                 tol = 1e-13 if flow == "translation" else 1e-10
                 assert abs(a[field] - c[field]) < tol, (field, a, c)
-    for n, ranks in ((32, 8), (64, 8), (128, 96)):
+    for n, ranks in levels:
         for arm in ("plain", arm_name):
             t = rows["translation", "T", arm, n, ranks]
             assert t["shape"] < 1e-10 and t["generated"] == t["lost"] == 0
@@ -68,18 +78,18 @@ def check(rows, arm_name="mixed"):
             assert abs(t["shape"] - {32: 1.509e-11, 64: 3.204e-11}[n]) < 1e-13
     base = rows["deformation", "T/2", "plain", 64, 8]
     test = rows["deformation", "T/2", arm_name, 64, 8]
-    if arm_name in ("gas", "trough", "pair"):
+    if arm_name in ("gas", "trough", "pair", "projection"):
         assert test["lost"] <= base["lost"]
         assert test["missing"] <= base["missing"]
     assert 2*test["generated"] < base["generated"]
     assert abs(test["volume"]) < abs(base["volume"])
-    if arm_name in ("trough", "pair"):
-        for n, ranks in ((32, 8), (64, 8), (128, 96)):
+    if arm_name in ("trough", "pair", "projection"):
+        for n, ranks in levels:
             a = rows["deformation", "T/2", arm_name, n, ranks]
             b = rows["deformation", "T/2", "plain", n, ranks]
             for key in ("generated", "lost", "excess", "missing"):
                 assert a[key] < b[key], (key, a, b)
-            if arm_name == "pair":
+            if arm_name in ("pair", "projection"):
                 a = rows["deformation", "T", arm_name, n, ranks]
                 b = rows["deformation", "T", "plain", n, ranks]
                 for key in ("generated", "lost"):
@@ -97,11 +107,12 @@ def order(a, b, field):
     return f"{math.log2(x/y) + power:.2f}"
 
 
-def tables(rows, arm_name="mixed"):
+def tables(rows, arm_name="mixed", levels=LEVELS):
     source, model = {"mixed": ("139bad5f", "residualUpwind"),
                      "gas": ("579938c4", "gasResidual"),
                      "trough": ("194a0507", "gasTrough"),
-                     "pair": ("4ebf3b62", "materialPair")}[arm_name]
+                     "pair": ("4ebf3b62", "materialPair"),
+                     "projection": ("ba18d986", "materialProjection")}[arm_name]
     print(f"""# Transport of a quadratic sphere on uniform hexahedra
 
 The solver source is {source}. The plain arm uses
@@ -125,9 +136,13 @@ In deformation, excess and missing liquid integrate the positive and
 negative parts of the local volume fraction error, divided by V₀.
 Their sum gives shape and their difference gives signed volume error.
 The reference column gives the volume of the traced indicator over V₀.""")
-    if arm_name == "pair":
-        print("\nThe pair arm uses the cubicLatticeTensorInterpolant reconstruction "
-              "and materialPair correction. On physical wall stencils the "
+    if levels != LEVELS:
+        print("\n**Incomplete solver ladder.** The 128³ solver results are missing. "
+              "Orders below describe only the 32³ to 64³ interval. "
+              "See ASTRA-LOG.md for the separate prototype tests.")
+    if arm_name in ("pair", "projection"):
+        print(f"\nThe {arm_name} arm uses the cubicLatticeTensorInterpolant reconstruction "
+              f"and {model} correction. On physical wall stencils the "
               "scalar uses the original wall update.")
     if arm_name == "gas":
         print("\nThe plain controls at N = 32 and 64 come from 139bad5f. "
@@ -140,7 +155,7 @@ The reference column gives the volume of the traced indicator over V₀.""")
             orders = []
             for arm in ("plain", arm_name):
                 prev = None
-                for n, ranks in ((32, 8), (64, 8), (128, 96)):
+                for n, ranks in levels:
                     r = rows[flow, when, arm, n, ranks]
                     print(f"| {arm} | {n} | {ranks} | {r['steps']:.0f} | {r['time']:.7g} | "
                           f"{r['exact']:.0f} | {r['generated']:.0f} | {r['lost']:.0f} | "
@@ -160,7 +175,7 @@ The reference column gives the volume of the traced indicator over V₀.""")
             print("|" + "---|"*7)
             for arm in ("plain", arm_name):
                 prev = None
-                for n, ranks in ((32, 8), (64, 8), (128, 96)):
+                for n, ranks in levels:
                     r = rows[flow, when, arm, n, ranks]
                     p = " | ".join(order(prev, r, k) if prev else "–"
                                    for k in ("excess", "missing"))
@@ -172,9 +187,13 @@ The reference column gives the volume of the traced indicator over V₀.""")
 if __name__ == "__main__":
     paths = sys.argv[1:]
     name = "mixed"
-    if paths and paths[0] in ("--gas", "--trough", "--pair"):
+    if paths and paths[0] in ("--gas", "--trough", "--pair", "--projection"):
         name = paths[0][2:]
         paths = paths[1:]
+    levels = LEVELS
+    if paths and paths[0] == "--small":
+        levels = LEVELS[:2]
+        paths = paths[1:]
     data = load(paths, name)
-    check(data, name)
-    tables(data, name)
+    check(data, name, levels)
+    tables(data, name, levels)
