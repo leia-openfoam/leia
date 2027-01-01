@@ -1289,3 +1289,50 @@ counts agree within 5%. The excess was 0.15273 V₀ and the deficit
 This falsifies the no-increase claim on the fine mesh by count.
 The 128³ translation had zero sign errors after 720 steps and
 shape 7.02407 × 10⁻¹³.
+
+MEASURED. The 64³ shear sums were 9.81657 and 0.637943 for
+trough, 9.81319 and 0.621012 for fall. Both pass. Use the
+128³ counts to decide between them.
+
+## 29. Does the one-sided gas response also allow recovery?
+
+Before the run. Repeat just the Section 23 tensor attenuation test
+with the Section 28 trough selection. Its T losses were worse than
+gasScale despite the gain at T/2. Test whether protecting the gas
+on only one side allows the correction to undo that extra loss.
+Expect T/2 L ≤ 540 at N = 64. Use 32³ first, requiring G < 1063
+and L ≤ 190 at T/2 and L ≤ 112 on return. Proceed to 64³ only
+on a pass and reject over 1866/738 at T/2 or 298/385 at T.
+Check the positive quadratic on both meshes. Eight threads.
+
+MEASURED. At 32³ troughTrip gave 658/108 and 126/105. Quadratic
+defect 7.1 × 10⁻¹⁵. Proceed to 64³ as registered.
+
+MEASURED. At 64³ troughTrip gave 1846/486 and 361/431. The
+positive quadratic defect was 7.1 × 10⁻¹⁵. Both T counts fail
+Section 29. Do not select the trip. At t = T/2 on 128³ the
+single-pass trough test of Section 28 gave 4734/2221, reducing
+both counts relative to plain and reducing the losses relative
+to gasScale by 738. Advance this single-pass arm.
+
+## 30. One-sided gas interpolation in the solver
+
+Before the solver runs. Add gasTrough, a new class using the
+gasResidual result only if that departure estimate is above the
+original high-order estimate. This is equivalent to Section 28
+because the residual coefficient is nonnegative. It does not impose
+a range bound and cannot change a sign directly on a stencil that
+contains liquid. In an all-gas stencil a negative P can still give
+a negative result. No user-adjustable settings.
+
+Test the unchanged plain selection against the earlier non-timing
+CSV on 32³ deformation at eight ranks with tolerance zero. Require
+the same numbers. For Trough use the Section 21 four-rank, serial
+and eight-rank translation test at N = 32 with the revised 4 × 10⁻¹³
+expectation and tolerance 10⁻¹³. At N = 32 on four and eight ranks
+require the same counts, errors within 10⁻¹⁰ and T/2 counts within
+30 of 638/120. At 64³ require G ≤ 1866, L ≤ 742, excess and
+missing volume below plain at T/2 and rank agreement. Compare also
+with the other branch's tensor results 2063/548. Expect a larger
+T loss than plain. Reject a claim of improved recovery for L > 380
+or a larger missing volume at T.

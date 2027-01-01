@@ -215,7 +215,7 @@ int main(int argc,char** argv)
     if ((!shear && flow!="deformation") || n<4) return 1;
     Arm arm;
     bool roundTrip=(method=="gasRound" || method=="tensorTrip" || method=="wetTrip" || method=="faceTrip" || method=="momentTrip"
-        || method=="varianceFaceTrip" || method=="variancePointTrip") && !shear;
+        || method=="varianceFaceTrip" || method=="variancePointTrip" || method=="troughTrip") && !shear;
     bool tensorPass=method=="parentSplit" && !shear;
     const bool follow=method=="gasSplit" && !shear;
     const bool split=(tensorPass || follow || method=="split" || method=="cubicSplit" || method=="quarticSplit") && !shear;
@@ -235,7 +235,7 @@ int main(int argc,char** argv)
     else if (method=="gasMoment" || method=="momentTrip") arm=gasMoment;
     else if (method=="gasFace" || method=="faceTrip") arm=gasFace;
     else if (method=="peak") arm=peak;
-    else if (method=="trough") arm=trough;
+    else if (method=="trough" || method=="troughTrip") arm=trough;
     else if (method=="rise") arm=rise;
     else if (method=="fall") arm=fall;
     else if (method=="varianceFace" || method=="varianceFaceTrip") arm=varianceFace;
