@@ -1501,3 +1501,68 @@ gasResidual data, including the orders and gradient norms.
 The four- and eight-rank checks on the two smaller resolutions
 passed in all three flows. The original ASTRA-TABLES.md was
 reproduced byte for byte with the extended reader.
+
+MEASURED for Section 33. At 194a0507 the four new eight-rank
+solver CSVs match 139bad5f in every non-timing column with zero
+tolerance. Step counts 374 and 703 for shear, 215 and 382 for
+translation. The first 64-level read-out files were unavailable
+on the login node despite successful job states. Repeat the
+read-out from those fields locally against the Section 33 criteria.
+Expect shear 432/150 then 4/13, translation 0/0. Check these against
+the cluster read-out as well if its files become available.
+
+The 64-level local read-out stopped at a missing copy of the
+midpoint α field. Transfer α at both writes and repeat the same
+test. The cluster read-out files are now visible.
+
+MEASURED. The 64-level local and remote read-outs are identical.
+All four Section 33 read-outs match 139bad5f after removing the
+study name, including both gradient norms. At 128³ all three
+plain solver CSVs match 139bad5f excluding timing at tolerance
+zero, with 2053, 1362 and 720 steps. All six 96-rank cases
+record the 194a0507 library.
+
+MEASURED for Section 31. At 128³ gasTrough gave 549/102 in shear
+at t = 1.512031 with shape 0.0204386 and signed error +0.014418.
+At T it gave 0/27, shape 0.000852787 and signed error −0.00026712.
+In translation the T shape error was 7.02407 × 10⁻¹³ with 0/0.
+At 32³ shear the four and eight rank checks agreed on the counts
+153/18 and 0/17, shape 0.311332 and 0.0369792 at the two writes.
+
+MEASURED for Section 32 with 66d1b7f7. The 128³ exchange at
+t = 1.501541 was 5213, 1705, 1702, 1111 in the order of the
+other two meshes. At T it was 351, 432, 164, 1282. The net
+differences are −3508/−591 and +81/+1118. The full-field
+reference check is still running.
+
+## 34. Decision at the end of the gas study
+
+MEASURED. The last 96-rank read-outs at 194a0507 give 8238/2808
+and 4730/2217 near T/2, then 632/1162 and 713/2280 at T for plain
+and gasTrough. At t = 1.501541 excess falls from 0.256588 to
+0.155163 V₀ and missing volume from 0.061604 to 0.035804 V₀.
+The fresh controls and the 66d1b7f7 sign comparison agree on all
+twelve count differences over three meshes and two writes.
+
+MEASURED. The reader passes on the matched matrix. TROUGH-TABLES.md
+gives the complete errors and orders. On the 32 to 64 and 64 to 128
+intervals the orders of generated and lost counts times h³ near T/2
+are 1.45 and 1.65 for generation, 0.94 and 0.90 for losses. Shape
+orders are 0.95 and 1.29 near T/2, 0.95 and 1.45 at T. The gradient
+L2 error grows in deformation. Shear shape orders are 1.97 and 1.96
+near T/2, 2.68 and 2.76 at T. The 64³ shear ratios to plain are
+0.544 and 1.052. At N = 32 and 64 all three flows agree on steps
+and sign counts on four and eight ranks, within the registered
+error tolerances. The fine mesh uses 96 ranks only.
+
+The five Section 5 tests pass. On 64³ near T/2 the generated count
+falls by 50.4%, losses by 30.2%, excess by 52.8% and missing volume
+by 56.2%. At T losses rise by 72.6% and missing volume by 81.5%.
+The aggregate gain at maximum deformation is real but limited to
+that comparison. The method still generates liquid. Keep gasTrough
+experimental and leave the default unchanged. See ASTRA-GAS-REPORT.md.
+
+The job list closes with 387.51 allocated CPU hours including the
+201.992 from Section 15. All 136 entries are terminal, including
+the original build, failed runs and cancellations. No job remains
+on the queue.
