@@ -1,0 +1,44 @@
+# STRONGLY DEFORMED BUBBLE WITHOUT A THIN SKIRT, Eo = 25 (245/sigma), N = 64: between case A (Eo 10) and the skirted case B (Eo 125).
+# QUESTION (supervisor, 2027-01-01): a two-phase flow with large deformation that the method handles. STATUS 11.59 item 37 (pre-registered there).
+# ONE CHANGE to p2BubbleBN64: sigma. Density ratio 1000, viscosity ratio 100, Re 35, box 1 x 2 x 1 with slip side walls, t = 3.5.
+study_name: p2BubbleEo25N64
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  END_TIME: ['3.5']
+  SIGMA: ['9.8']
+  NU1: ['0.1']
+  RHO1: ['1']
+  SIDE_WALLS: ['slip']
+  PHASE_INDICATOR: ['detrixheAslam']
+  U_TOLERANCE: ['1e-08']
+  P_RGH_TOLERANCE: ['1e-09']
+  CURVATURE_TRACE: ['tangentialFit']
+  N_CELLS: ['64']
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['1.20']
+  N_OUTER_CORRECTORS: ['2']
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: all
+studies_dir: studies/slAmr

@@ -19604,3 +19604,9 @@ Lichtenberg of the 5000 granted.
    - PREDICTION: the gas volume grows while the gas is one piece. At the first written time where the gas volume is 1 % above its smallest value, the gas cells outside the largest piece are less than 0.1 % of the gas cells, at all four N. FALSIFIED if at two or more N these cells are more than 1 % of the gas cells at that time.
    - NOT TESTED by this: a true coalescence or breakup in the two-phase solver. No such run with a reference exists for the present method.
    - Lichtenberg: all partitions are down (2027-01-01, 23:00; 755 of 900 nodes of `deflt` offline), so the jobs of items 33, 34 and 36 wait.
+37. **A strongly deformed bubble without a thin skirt: PRE-REGISTERED** (2027-01-01; decision of the supervisor to run it). `config/slAmr/p2BubbleEo{25,50}N{48,64,96}.yaml`, clone `leia-p2`, build 86c1f26f (the one of item 30).
+   - ONE CHANGE to the skirted case of item 30: sigma 9.8 and 4.9 for 1.96, so Eo = 25 and 50 for 125. Everything else is the one configuration.
+   - READ-OUT: gas volume over time, rise speed at t = 3, sphericity, pieces of gas, the thinnest part of the gas in cells at t = 3.5.
+   - PASS as a case that shows the method: the largest volume change of the run is at most 1 % at N = 64 and at most 0.5 % at N = 96, one piece of gas, and the rise speeds at t = 3 of N = 64 and 96 differ by at most 1.5 %. FALSIFIED for an Eo: more than 2 % at N = 64.
+   - PREDICTION: Eo 25 passes. Eo 50 stays below the skirted bubble (+9.3 % at N = 64), and I do not predict whether it passes.
+   - There is no published reference for these two cases. Basilisk and interFlow on the same meshes follow only for an Eo that passes.
