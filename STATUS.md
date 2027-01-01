@@ -19533,3 +19533,17 @@ Lichtenberg of the 5000 granted.
    - Only solenoidal flows (deformation, shear, two drops), N = 32, 64, 128, `flux_form3.sbatch`. The circulating drop with the extended velocity is left out: the scheme is derived for a solenoidal velocity.
    - PREDICTIONS: G1 the resolved part, shear at T/2, N = 128: L1 of psi inside the liquid at most 0.005 (`e12` 0.007, linear upwind 0.010). G2 end, N = 128: Es below linear upwind in both flows (deformation 0.618, shear 0.0974). G3 inertness: the rows of `e12` and `eul` at N = 32 equal those of the program before the change.
      FALSIFIED as the better flux if G2 fails in both flows. If G1 holds and the deformation still fails, the remaining error is the damping of sheets that are thinner than the stencil, and no linear face value on this stencil repairs it. Then the flux form is closed in favour of the other candidates.
+30. **RESULTS of item 21, the skirted bubble with the one configuration, N = 48 to 128: the prediction is FALSIFIED, refinement helps** (MEASURED 2027-01-01, Lichtenberg, clone `leia-p2`, build 86c1f26f, jobs up to 60134709; all four runs completed to t = 3.5).
+   Gas volume change in % of the initial volume:
+
+   | N | t = 1.5 | 2 | 2.5 | 3 | 3.49 | smallest value of the run | rise speed at t = 3 |
+   |---|---|---|---|---|---|---|---|
+   | 48 | -0.02 | +3.36 | +6.57 | +9.21 | +11.5 | -0.85 | 0.338 |
+   | 64 | -1.22 | +1.59 | +5.06 | +9.31 | +11.9 | -1.23 | 0.337 |
+   | 96 | -0.87 | -0.20 | +3.20 | +6.54 | +8.40 | -1.22 | 0.350 |
+   | 128 | -0.10 | -0.46 | +2.57 | +4.59 | +5.24 | -0.97 | 0.362 |
+
+   - The registered prediction was +7 to +11 % at t = 3 for N = 96 and 128, falsified below 5 % at N = 128. N = 128 gives 4.59 %: FALSIFIED; N = 96 gives 6.54 %, below the range. N = 48 and 64 are within 1 percentage point of the earlier runs (+9.17, +9.29): that part holds.
+   - Observed order of the volume change at t = 3: none from 48 to 64, 0.87 from 64 to 96, 1.23 from 96 to 128; at t = 3.49: 1.64 from 96 to 128. The coarse pairs show no order, so that the range N = 64 to 128 is stated with each value and no extrapolation is made.
+   - The false gas appears later on a finer mesh (after t = 1.5 at N = 64, after t = 2 at N = 96 and 128). The rise speed at t = 3 is not converged: 0.350 to 0.362 from N = 96 to 128.
+   - ASSESSMENT: the defect is still large where the skirt is a few cells thin. For comparison, Basilisk has 0.05 % at N = 64, t = 3.5 (11.49 item 90). Cost of N = 128: 204 CPUh on 64 ranks, 3 h 12 min.
