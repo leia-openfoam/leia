@@ -8,6 +8,9 @@ L2 error velocity at 0.02 s,3.2933e-07,p2TransAmrN60
 largest L2 error velocity of the run,6.8908e-07,p2TransAmrN80
 largest velocity error of the run after 1 ms,1.6560e-05,p2TransAmrN80
 L2 error velocity at 0.02 s,4.3975e-07,p2TransAmrN80
+largest L2 error velocity of the run,2.5535e-07,p2TransUniN104
+largest velocity error of the run after 1 ms,1.5752e-05,p2TransUniN104
+L2 error velocity at 0.02 s,1.7777e-07,p2TransUniN104
 largest L2 error velocity of the run,3.6716e-07,p2TransUniN60
 largest velocity error of the run after 1 ms,1.7965e-05,p2TransUniN60
 L2 error velocity at 0.02 s,2.7893e-07,p2TransUniN60
@@ -18,3 +21,5 @@ largest velocity at the end (t = 0.2000042295),8.6980e-11,p2StatAmrN80Bin
 largest velocity after 20 ms: smallest and largest,5.212e-11 2.400e-10,p2StatAmrN80Bin
 largest velocity at the end (t = 0.0999869284),3.7759e-11,p2StatUniN80Bin
 largest velocity after 20 ms: smallest and largest,3.773e-11 1.656e-10,p2StatUniN80Bin
+largest velocity at the end (t = 0.099997056),1.6936e-11,p2StatUniN104Bin
+largest velocity after 20 ms: smallest and largest,1.435e-11 8.448e-11,p2StatUniN104Bin

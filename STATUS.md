@@ -18092,6 +18092,12 @@ it stops improving; 9000 CPUh on Lichtenberg available.
    - CONSEQUENCE: the lowest reachable tolerance depends on the mesh and the machine. The sentence of the pre-print "the normalized residual does not fall below 2e-16" holds for the cluster runs at N_f = 60 that it describes, not in general. This supports the decision to keep 1e-9 as the setting of the method. For the next version: the ladder at N_f = 80 ends at 1e-11 on the FE host.
    - ALSO: `p2TransUniN104` had failed at its launch (its config was not on the host). It runs now on the cores 24 to 39; the finishing driver of section 11.55 writes the tables after it.
 
+227. **The recomputation with one configuration is COMPLETE** (2027-01-01; campaigns of sections 11.55 and 11.56; second machine; tables in `docs/sl-amr/sl-amr-article/data/tables-v2`, not yet in `ms.tex`).
+   - COUPLED: the last run, `p2TransUniN104` (2440 steps, 16 ranks), COMPLETED. `finish15.sh now` wrote every block again: 11 of 11 controls PASS bit for bit, no study is open. Kinematic and static: section 11.56.
+   - AGAINST THE PRESENT TABLES. Droplet at rest: shape and pressure-jump errors equal in all printed digits; L2 velocity 4.82e-12, 3.55e-12, 5.25e-12 m/s for 4.94e-12, 4.98e-12, 1.12e-11 (N_f = 60, 80, 104), volume and curvature errors at round-off in both. Translating: L2 error velocity 3.54e-7, 5.64e-7, 8.61e-7 m/s for 3.76e-7, 5.75e-7, 8.54e-7; shape equal, volume within 1 %. Oscillating 10 %: period and decay rates equal in all printed digits. Bubble: equal.
+   - UNCHANGED FINDING: the L2 error velocity of the translating droplet on the adapted mesh is 1.16, 2.22 and 3.37 times the one on the uniform mesh (N_f = 60, 80, 104). The ratio grows with refinement and its cause is open.
+   - THE TOLERANCE LADDER at N_f = 80 ends at 1e-11 on this machine (item 226).
+
 ### 11.51 Linear-solver tolerances and the parasitic currents (2026-12-30)
 
 Order of the supervisor: reduce the tolerances of the linear solvers further, see if the parasitic currents get smaller, and how the other cases change; on Lichtenberg, by a separate agent, at most 1000 CPUh. Clone `leia-tol1` on Lichtenberg (branch `feature/slls-amr`, OpenFOAM v2606), 16 ranks for each run.

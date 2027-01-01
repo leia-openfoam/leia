@@ -7,7 +7,7 @@ slls_trans,max_20ms,7.6574e-06
 slls_trans,L2_20ms,2.0128e-07
 slls_osc10,decay_rate,7.3973
 slls_osc10,peaks,6
-slls_osc05,decay_rate,6.7562
+slls_osc05,decay_rate,6.7528
 slls_osc05,peaks,6
 bas_stat,max_20ms,4.3078e-04
 bas_stat,L2_20ms,5.1157e-05
