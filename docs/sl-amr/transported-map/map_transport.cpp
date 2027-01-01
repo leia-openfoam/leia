@@ -27,6 +27,13 @@
 // FOLD=1 (environment): a full chain (keep c) is folded into ONE long map, sampled at the cells; psi is never sampled.
 //   PREDICTION (before the runs, N = 64, keep 4): one-way 2 x T/2: Es below 0.30 (keep 4 without fold 0.486), SPUR below 400;
 //   reversed: T/2 Es below 0.08, T Es below 0.10. FALSIFIED as the better limit if Es at 2 x T/2 is above 0.486.
+//   RESULT FOLD, N = 64: one-way Es 0.411, SPUR 594; reversed T/2 0.045, T 0.180. Two of the three predictions MISSED; not falsified by the
+//   registered limit (0.486), but no clear gain over keep 4 (T: 0.117). The loss is the sampling of a structure below h, for psi and for xi.
+// CLIP=1 (environment): the SAMPLED psi (base) is read with its quadratic value limited to the range of the 8 cell values around the point.
+//   This acts once for each collapse, not in each step (in each step such bounds failed, STATUS 11.49).
+//   PREDICTION (before the runs, N = 64, chain -40 keep 4, one-way at 2 x T/2): false volume (Es+Vs)/2 from 0.18 to below 0.09; lost volume
+//   (Es-Vs)/2 at most 0.40 (0.31 without). FALSIFIED if the false volume stays above 0.14. Resolved accuracy: reversed T at most 0.13 (0.117).
+//   Matrix interval x keep (40x8, 100x2, 100x4, 20x8): fewer collapses are better at equal map count (HYPOTHESIS: 100x4 beats 40x4 one-way).
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
@@ -67,12 +74,14 @@ int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcm
   long G=long(N+2)*(N+2)*(N+2); int nf=map?3:1; vector<V> f(nf,V(G)), g(nf,V(G)); vector<vector<V>> chain; int keep=c>5?atoi(v[5]):1<<30; V base; // base: psi at the last restart (empty: the analytic q)
   auto C=[&](int i){ return (i-.5)*h; };
   for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { double x=C(i),y=C(j),z=C(k); if (map) { f[0][id(i,j,k)]=x; f[1][id(i,j,k)]=y; f[2][id(i,j,k)]=z; } else f[0][id(i,j,k)]=q(x,y,z); }
+  const bool clip=getenv("CLIP");
   auto Xi=[&](double x,double y,double z){ for (size_t l=chain.size();l-->0;) { int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27],r[3]; weights(T,(x-C(i))/h,(y-C(j))/h,(z-C(k))/h,w);
       for (int e=0;e<3;e++) { r[e]=0; const double* F=chain[l][e].data()+id(i,j,k); for (int m=0;m<27;m++) r[e]+=w[m]*F[(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2]]; } x=r[0]; y=r[1]; z=r[2]; }
     return P3{x,y,z}; };
   auto Q=[&](double x,double y,double z){ P3 p=Xi(x,y,z); x=p.x; y=p.y; z=p.z;
     if (base.empty()) return q(x,y,z); int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27]; weights(T,(x-C(i))/h,(y-C(j))/h,(z-C(k))/h,w);
-    double s=0; for (int m=0;m<27;m++) s+=w[m]*base[id(i+O[m][0],j+O[m][1],k+O[m][2])]; return s; };
+    double s=0; for (int m=0;m<27;m++) s+=w[m]*base[id(i+O[m][0],j+O[m][1],k+O[m][2])];
+    if (clip) { int a=max(0,min(N,int(x/h+.5))),b=max(0,min(N,int(y/h+.5))),d=max(0,min(N,int(z/h+.5))); double lo=1e300,hi=-1e300; for (int t=0;t<8;t++) { double e=base[id(a+(t>>2),b+((t>>1)&1),d+(t&1))]; lo=min(lo,e); hi=max(hi,e); } s=min(hi,max(lo,s)); } return s; };
   double vm=0; for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 u=vel({C(i),C(j),C(k)}); vm=max(vm,fabs(u.x)+fabs(u.y)+fabs(u.z)); }
   bool one=getenv("ONEWAY"); double S=3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
   for (int half=0;half<2;half++) { double sg=half&&!one?-1:1;
