@@ -54,6 +54,11 @@
 //   MAP (3 x 10 numbers), psi = q(xi) cannot fall below -R/2 and the gas values stay exact functions of the map.
 //   PREDICTION (before the runs, N = 64, 40x4, one-way): CLIP: false below 0.12, lost at most 0.18. FOLD: false below 0.10, Es below 0.25.
 //   Each is FALSIFIED as a remedy for the false liquid if its false volume stays above 0.16.
+//   RESULT, one-way 2 x T/2, N = 64, 40x4: CLIP Es 0.220, false 0.063, lost 0.157; FOLD Es 0.200, false 0.079, lost 0.121: both PASS.
+//   FOLD (map quadratic in each cell), Es at T/2 and T: N = 64 0.026, 0.052; N = 128 (80x4) 0.0054, 0.0108 (order 2.3); psi 1.22, 0.175; 0.373, 0.061.
+//   One-way N = 128: Es 0.075, false 0.027, lost 0.048. The unlucky 100x4 still has 0.154 at T and false 0.112 one-way: it depends on the interval.
+// TAYLOR=1 (environment): departure point of the solver, x_d = x - dt v + dt^2/2 (v.grad)v, grad v from the 6 face neighbours (steady velocity only).
+//   PREDICTION (before the runs): N = 64, 40x4, LOCAL FOLD: each Es changes by less than 20 %. FALSIFIED as harmless if one changes by more than 50 %.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
@@ -94,6 +99,8 @@ int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcm
   long G=long(N+2)*(N+2)*(N+2); int nf=map?3:1; vector<V> f(nf,V(G)), g(nf,V(G)); vector<vector<V>> chain; int keep=c>5?atoi(v[5]):1<<30; V base; // base: psi at the last restart (empty: the analytic q)
   auto C=[&](int i){ return (i-.5)*h; };
   for (int i=0;i<N+2;i++) for (int j=0;j<N+2;j++) for (int k=0;k<N+2;k++) { double x=C(i),y=C(j),z=C(k); if (map) { f[0][id(i,j,k)]=x; f[1][id(i,j,k)]=y; f[2][id(i,j,k)]=z; } else f[0][id(i,j,k)]=q(x,y,z); }
+  const bool taylor=getenv("TAYLOR"); auto tay=[&](P3 p,double s){ P3 u=vel(p),a=vel({p.x+h,p.y,p.z}),b=vel({p.x-h,p.y,p.z}),c1=vel({p.x,p.y+h,p.z}),d=vel({p.x,p.y-h,p.z}),e=vel({p.x,p.y,p.z+h}),g1=vel({p.x,p.y,p.z-h});
+    auto A=[&](double P3::*m){ return (u.x*(a.*m-b.*m)+u.y*(c1.*m-d.*m)+u.z*(e.*m-g1.*m))/(2*h); }; P3 q1={A(&P3::x),A(&P3::y),A(&P3::z)}; return ax(ax(p,s,u),.5*s*s,q1); };
   const bool clip=getenv("CLIP");
   auto Xi=[&](double x,double y,double z){ for (size_t l=chain.size();l-->0;) { int i=min(N,max(1,int(x/h)+1)),j=min(N,max(1,int(y/h)+1)),k=min(N,max(1,int(z/h)+1)); double w[27],r[3]; weights(T,(x-C(i))/h,(y-C(j))/h,(z-C(k))/h,w);
       for (int e=0;e<3;e++) { r[e]=0; const double* F=chain[l][e].data()+id(i,j,k); for (int m=0;m<27;m++) r[e]+=w[m]*F[(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2]]; } x=r[0]; y=r[1]; z=r[2]; }
@@ -111,7 +118,7 @@ int main(int c, char** v) { N=atoi(v[1]); bool map=!strcmp(v[2],"map"), T=!strcm
   bool one=getenv("ONEWAY"); double S=3/PI; int n=ceil(S/(.3*h/vm)); double ds=S/n; fprintf(stderr,"steps for each half: %d\n",n); V W(27L*N*N*N); int step=0, K=4; double V0=4./3*PI*R*R*R, vs=h*h*h/(K*K*K);
   for (int half=0;half<2;half++) { double sg=half&&!one?-1:1;
     #pragma omp parallel for collapse(3)
-    for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 p={C(i),C(j),C(k)}, d=rk4(p,-sg*ds); weights(T,(d.x-p.x)/h,(d.y-p.y)/h,(d.z-p.z)/h,&W[27*((long(i-1)*N+j-1)*N+k-1)]); }
+    for (int i=1;i<=N;i++) for (int j=1;j<=N;j++) for (int k=1;k<=N;k++) { P3 p={C(i),C(j),C(k)}, d=taylor?tay(p,-sg*ds):rk4(p,-sg*ds); weights(T,(d.x-p.x)/h,(d.y-p.y)/h,(d.z-p.z)/h,&W[27*((long(i-1)*N+j-1)*N+k-1)]); }
     int off[27]; for (int m=0;m<27;m++) off[m]=(O[m][0]*(N+2)+O[m][1])*(N+2)+O[m][2];
     for (int s=0;s<n;s++) { for (int a=0;a<nf;a++) { ghosts(f[a]); const double* F=f[a].data();
         #pragma omp parallel for collapse(2)
