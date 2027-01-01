@@ -101,6 +101,9 @@
 //   RESULT MAPQ N = 32: hill EXT 10 periods 0.0006 (PASS), one-way 0.532 (map 0.521).
 //   SWEEP at N = 64: tau = 1e-9 (no tau), 0.003, 0.03, 0.1. HYPOTHESIS (before the runs): with r_map the lower end of the window opens, so 0.003 passes
 //   hill EXT (below 0.001; without r_map 0.046). tau = 1e-9 is a test whether tau can be dropped: dropped only if it passes all limits on all meshes.
+//   RESULT MAPQ, tau = 0.03: N = 64 one-way 0.181, T 0.059, hill EXT < 5e-5; N = 128 one-way 0.073, T 0.0144 (limit 0.016); hill plain N = 64 0.225.
+//   PASS of all registered limits. HYPOTHESIS on tau = 0.003: holds at N = 64 (< 5e-5), FAILS at N = 32 (0.562). tau = 1e-9 FAILS in hill EXT (0.309 at
+//   N = 64, 0.562 at N = 32): tau cannot be dropped. tau = 0.1: one-way 0.346 (limit 0.261), FAILS. Of the values run only 0.03 passes everywhere.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).

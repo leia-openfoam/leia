@@ -19403,3 +19403,14 @@ Lichtenberg of the 5000 granted.
 10. CORRECTED RULE: the map carries its own error (the residual of the quadratic of the map in each cell at every fold, added up along the map), and a cell
    uses the map only if the residual of psi is above tau AND above the error of the map. N = 32, circulating drop, 10 periods: 0.0006. N = 64 and 128 and
    a sweep of tau down to zero are running.
+11. MEASURED, corrected rule with tau = 0.03: every registered limit holds on all meshes that were run.
+
+   | case | N = 32 | N = 64 | N = 128 | limit (32, 64, 128) |
+   |---|---|---|---|---|
+   | deformation, one-way 2 x T/2 | 0.532 | 0.181 | 0.073 | -, 0.261, 0.098 |
+   | deformation, T | - | 0.059 | 0.0144 | -, 0.090, 0.016 |
+   | circulating drop, 10 periods | 0.0006 | < 5e-5 | not run | 0.003, 0.001, - |
+
+   The sweep: tau = 0 and 0.003 fail in the circulating drop (0.56 at N = 32; tau = 0 also 0.31 at N = 64), tau = 0.1 fails in the deformation flow (one-way
+   0.346 at N = 64). tau CANNOT be dropped, and 0.03 is the only value of the sweep that passes everywhere. It stays a calibrated number until a derivation
+   or a finer sweep shows how wide the window is. The flows are the ones that chose tau, so this is no independent check.
