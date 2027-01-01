@@ -1,0 +1,289 @@
+%% Flux-form transport of a quadratic level set function (Eulerian solver, no velocity extension).
+%% DRAFT: the derivations only. The results come in when the runs of STATUS.md 11.59 items 24 and 26 are read.
+%% The code names the level set function psi. Build: latexmk -pdf ms.tex
+\documentclass[preprint,3p,11pt]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\makeatletter\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty\def\@oddfoot{}\let\@evenfoot\@oddfoot}\makeatother
+\newcommand{\Interface}{\Sigma}
+\newcommand{\nSigma}{\mathbf{n}_\Sigma}
+\renewcommand{\v}{\mathbf{v}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\ls}{\phi}
+\newcommand{\err}{\delta\ls}
+\newcommand{\Cell}[1]{\Omega_{#1}}
+\newcommand{\Sf}{\mathbf{S}_f}
+\newcommand{\Volflux}{\ensuremath{F_f}}
+\newcommand{\dt}{\Delta t}
+\newcommand{\g}{\mathbf{g}}
+\newcommand{\Hc}{\mathbf{H}}
+\newcommand{\M}{\mathbf{M}}
+\frenchspacing
+\journal{a journal to be chosen}
+\begin{document}
+\begin{frontmatter}
+\title{Flux-form transport of a quadratic level set function in the unstructured Finite Volume method: conservation, order of the face value, and the phase volume}
+\author[tud]{Tomislav Mari\'c}
+\address[tud]{Mathematical Modeling and Analysis, Technische Universit\"at Darmstadt, Germany}
+\begin{abstract}
+A level set function that is transported in flux form conserves its integral over the domain. This draft derives what this conservation does and does not give for the volume of a fluid phase. An error $\err$ of the level set function changes the phase volume by $-\int_{\Interface}\err/\|\nabla\ls\|\,dS$ to first order. The conserved integral does not restrict this surface integral. The draft also derives the face value from a cell-centered quadratic polynomial. A polynomial that keeps the cell average removes the leading phase error of the convective term for a constant velocity. The face value is delivered as an explicit deferred correction of the implicit upwind scheme.
+\end{abstract}
+\end{frontmatter}
+
+\section{Transport equation in flux form}
+\label{sec:flux}
+The flow domain $\Omega\subset\mathbb{R}^3$ contains two incompressible fluid phases that are separated by the interface $\Interface(t)$. The level set function $\ls(\x,t)$ is negative in the phase $\Omega^-(t)$ and positive in the phase $\Omega^+(t)$, so that
+\begin{equation}
+  \Interface(t) = \{\x\in\Omega : \ls(\x,t)=0\}, \qquad
+  \nSigma = \frac{\nabla\ls}{\|\nabla\ls\|},
+  \label{eq:sigma}
+\end{equation}
+where the normal $\nSigma$ points out of $\Omega^-(t)$. The level set function is constant along the trajectories of the velocity $\v$. Because $\nabla\cdot\v=0$, its transport equation can be written in flux form,
+\begin{equation}
+  \partial_t\ls + \v\cdot\nabla\ls = \partial_t\ls + \nabla\cdot(\v\ls) = 0 .
+  \label{eq:transport}
+\end{equation}
+The flux form requires the velocity of the flow. A velocity that is extended from the interface is in general not solenoidal, and the method described here does not use one.
+
+Integrating \cref{eq:transport} over a cell $\Cell{c}$ with the faces $S_f$, $f\in F_c$, gives
+\begin{equation}
+  |\Cell{c}|\,\frac{d\ls_c}{dt} + \sum_{f\in F_c}\Volflux\,\ls_f = 0, \qquad
+  \ls_c := \frac{1}{|\Cell{c}|}\int_{\Cell{c}}\ls\,dV, \qquad
+  \Volflux := \int_{S_f}\v\cdot d\mathbf{S},
+  \label{eq:semidiscrete}
+\end{equation}
+where $\ls_f$ is the average of $\ls$ over the face, weighted with the normal velocity. \Cref{eq:semidiscrete} is still exact. The approximation enters when $\ls_f$ is computed from the values $\ls_c$.
+
+\section{What the flux form conserves}
+\label{sec:conservation}
+The two cells of an internal face use the same $\ls_f$ and the same flux with opposite signs. The sum of \cref{eq:semidiscrete} over all cells therefore contains the boundary faces only,
+\begin{equation}
+  \frac{d}{dt}\sum_{c}|\Cell{c}|\,\ls_c = -\sum_{f\in\partial\Omega}\Volflux\,\ls_f .
+  \label{eq:telescope}
+\end{equation}
+If no fluid crosses the boundary, the sum
+\begin{equation}
+  I_h := \sum_c|\Cell{c}|\,\ls_c
+  \label{eq:integral}
+\end{equation}
+does not change. This holds for every choice of $\ls_f$, and it also holds for the fully discrete equation with an Euler, Crank--Nicolson or BDF2 scheme, up to the tolerance of the linear solver.
+
+Two conditions have to be met. First, the implementation subtracts $\ls_c\sum_f\Volflux$ from the left-hand side of \cref{eq:semidiscrete}, so that a constant $\ls$ stays constant when the discrete divergence is not exactly zero. The sum $I_h$ then changes by the remaining divergence of the flux. Second, the flux has to be the volumetric flux of the pressure equation, whose discrete divergence vanishes up to the tolerance of the solver.
+
+The exact solution conserves $\int_\Omega\ls\,dV$ as well. If $\ls_h=\ls+\err$ denotes the numerical solution, the conservation of $I_h$ is one scalar condition on the error,
+\begin{equation}
+  \int_\Omega\err\,dV = 0 .
+  \label{eq:constraint}
+\end{equation}
+
+\section{Change of the phase volume caused by an error of the level set function}
+\label{sec:volume}
+We now ask what \cref{eq:constraint} implies for the volume of $\Omega^-$. This volume is
+\begin{equation}
+  V = \int_\Omega H(-\ls)\,dV ,
+  \label{eq:volume}
+\end{equation}
+where $H$ is the Heaviside function. The same formula with $\ls_h$ gives the volume $V_h$.
+
+\subsection{Derivation from the displacement of the interface}
+Let $\x_\Sigma$ be a point of the exact interface. The numerical interface crosses the normal line through $\x_\Sigma$ at $\x_\Sigma+s\,\nSigma$, where $s$ is the displacement, positive out of $\Omega^-$. A Taylor series of $\ls_h$ about $\x_\Sigma$ gives
+\begin{equation}
+  0=\ls_h(\x_\Sigma+s\,\nSigma)
+   = \underbrace{\ls(\x_\Sigma)}_{=0} + \err(\x_\Sigma) + s\,\underbrace{\nabla\ls\cdot\nSigma}_{=\|\nabla\ls\|} + \mathcal{O}(s^2) + \mathcal{O}(s\,\|\nabla\err\|) ,
+  \label{eq:taylor}
+\end{equation}
+and therefore
+\begin{equation}
+  s = -\frac{\err}{\|\nabla\ls\|} + \mathcal{O}(\err^2) .
+  \label{eq:displacement}
+\end{equation}
+In \cref{eq:displacement} and below, $\mathcal{O}(\err^2)$ includes the products of $\err$ and $\nabla\err$. The volume between the two surfaces is the integral of $s$ over the interface to first order, so that
+\begin{equation}
+  \boxed{\;V_h - V = -\int_{\Interface}\frac{\err}{\|\nabla\ls\|}\,dS + \mathcal{O}(\err^2)\;}
+  \label{eq:main}
+\end{equation}
+A positive error moves the interface into $\Omega^-$ and reduces its volume.
+
+\subsection{Derivation from the volume integral}
+The same result follows without a construction along normals. Consider the family $\ls_\varepsilon:=\ls+\varepsilon\,\err$ with $\varepsilon\in[0,1]$ and the volume $V(\varepsilon)=\int_\Omega H(-\ls_\varepsilon)\,dV$. Its derivative contains the Dirac distribution $\delta$,
+\begin{equation}
+  \frac{dV}{d\varepsilon} = -\int_\Omega\delta(\ls_\varepsilon)\,\err\,dV
+  = -\int_{\{\ls_\varepsilon=0\}}\frac{\err}{\|\nabla\ls_\varepsilon\|}\,dS ,
+  \label{eq:coarea}
+\end{equation}
+where the second step is the coarea formula. Integration over $\varepsilon$ gives an expression without a remainder,
+\begin{equation}
+  V_h - V = -\int_0^1\int_{\{\ls_\varepsilon=0\}}\frac{\err}{\|\nabla\ls_\varepsilon\|}\,dS\,d\varepsilon ,
+  \label{eq:exact}
+\end{equation}
+provided that $\nabla\ls_\varepsilon\neq\mathbf{0}$ on the surfaces $\{\ls_\varepsilon=0\}$. Replacing the integrand by its value at $\varepsilon=0$ gives \cref{eq:main}.
+
+\subsection{Check with a sphere}
+Let $\ls=(r^2-R^2)/(2R)$ with the distance $r$ from the center, and let $\err=e$ be constant. The numerical interface is a sphere with the radius $\sqrt{R^2-2Re}$, so that
+\begin{equation}
+  V_h - V = \frac{4\pi}{3}\left[(R^2-2Re)^{3/2}-R^3\right] = -4\pi R^2 e + \mathcal{O}(e^2) .
+  \label{eq:sphere}
+\end{equation}
+\Cref{eq:main} gives the same value, because $\|\nabla\ls\|=1$ for $r=R$.
+
+\subsection{The two integrals are independent}
+\Cref{eq:constraint} is an integral of $\err$ over the domain. \Cref{eq:main} is a weighted integral of $\err$ over the interface. One does not follow from the other. In the example of the sphere, take $\err=e$ in a layer around the interface and a constant of the opposite sign in the rest of the domain, chosen such that \cref{eq:constraint} holds. The integral of the level set function is conserved, and the volume still changes by $-4\pi R^2e$ to first order. The flux form therefore does not conserve the phase volume. On a resolved interface the volume error has the order of accuracy of $\ls_h$, because $\|\nabla\ls\|$ is bounded away from zero there. A more accurate face value reduces the volume error in this sense only.
+
+\section{Thin sheets: loss and generation of a phase}
+\label{sec:sheet}
+\Cref{eq:main} requires that the error is small compared with the variation of $\ls$ across the phase. We examine where this fails. Consider a sheet of $\Omega^-$ with the thickness $2a$ and the quadratic profile
+\begin{equation}
+  \ls(y) = m\left(\frac{y^2}{a^2}-1\right) ,
+  \label{eq:sheet}
+\end{equation}
+where $-m$ is the value in the middle of the sheet. An error $\err=e$ that is constant across the sheet changes the thickness to
+\begin{equation}
+  2a_h = 2a\sqrt{1-\frac{e}{m}} , \qquad e\le m ,
+  \label{eq:thickness}
+\end{equation}
+as shown in \cref{fig:sheet}. For $|e|\ll m$ this is the displacement of \cref{eq:displacement} at both sides, because $\|\nabla\ls\|=2m/a$ at the interface. For $e\ge m$ the sheet vanishes.
+
+The opposite case is a region in $\Omega^+$ where $\ls$ has a positive minimum $m$, for example the gap between two parts of an interface, $\ls(y)=m+b\,y^2$ with $b>0$. An error $e<-m$ generates a sheet of $\Omega^-$ with the thickness
+\begin{equation}
+  2a_h = 2\sqrt{\frac{-e-m}{b}} ,
+  \label{eq:newsheet}
+\end{equation}
+where the exact solution has none. The thickness grows with the square root of the error. \Cref{tab:cases} collects the three cases.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=1.05cm,>=stealth]
+  \begin{scope}
+    \draw[->] (-2.3,0)--(2.4,0) node[below] {$y$}; \draw[->] (0,-1.6)--(0,2.1) node[right] {$\ls$};
+    \draw[thick] plot[domain=-1.75:1.75,samples=60] (\x,{1.2*(\x*\x/1.44-1)});
+    \draw[thick,dashed] plot[domain=-1.55:1.55,samples=60] (\x,{1.2*(\x*\x/1.44-1)+0.8});
+    \draw[<->] (-1.2,-0.18)--(1.2,-0.18) node[right=2pt,yshift=-4pt] {$2a$};
+    \draw[<->] (-0.693,0.2)--(0.693,0.2) node[pos=0.78,above] {$2a_h$};
+    \draw[<->] (0.0,-1.2)--(0.0,-0.4) node[midway,right] {$e$};
+    \node[below] at (0,-1.7) {(a) a sheet of $\Omega^-$, $0<e<m$};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm]
+    \draw[->] (-2.3,0)--(2.4,0) node[below] {$y$}; \draw[->] (0,-1.6)--(0,2.1) node[right] {$\ls$};
+    \draw[thick] plot[domain=-1.55:1.55,samples=60] (\x,{0.5+0.6*\x*\x});
+    \draw[thick,dashed] plot[domain=-2:2,samples=60] (\x,{-0.6+0.6*\x*\x});
+    \draw[<->] (-1,-0.18)--(1,-0.18) node[right=2pt,yshift=-4pt] {$2a_h$};
+    \draw[<->] (0.0,0)--(0.0,0.5) node[midway,right] {$m$};
+    \node[below] at (0,-1.7) {(b) a gap in $\Omega^+$, $e<-m$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact level set function (solid) and the function with a constant error $e$ (dashed) along the normal $y$ of a thin region. (a) The sheet of $\Omega^-$ becomes thinner and vanishes for $e\ge m$. (b) A positive minimum $m$ falls below zero, and a sheet of $\Omega^-$ is generated.}
+\label{fig:sheet}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Effect of an error $e$ of the level set function on the phase $\Omega^-$. The value $m>0$ is the distance of the extremum of $\ls$ from zero.}
+\label{tab:cases}
+\begin{tabular}{lll}
+\toprule
+region & condition & effect on $\Omega^-$ \\
+\midrule
+resolved interface & $|e|\ll m$ & displacement $-e/\|\nabla\ls\|$ \\
+sheet of $\Omega^-$, minimum $-m$ & $e\ge m$ & the sheet vanishes \\
+gap in $\Omega^+$, minimum $+m$ & $e<-m$ & a new sheet is generated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A sheet that the mesh does not resolve is a short wave of $\ls$ across the sheet. A face value that damps short waves raises a negative minimum and lowers a positive maximum, so that it causes the second case of \cref{tab:cases}. A face value with little damping and a large phase error moves the short waves to a wrong place, where they can cause the third case. Only a scheme with a discrete maximum principle excludes new minima. The linear and the quadratic face values of \cref{sec:face} do not have this property.
+
+\section{Face value from a quadratic polynomial}
+\label{sec:face}
+\subsection{Polynomial that keeps the cell average}
+Let $\g_c$ and $\Hc_c$ be the gradient and the Hessian of the weighted least-squares fit in the cell $\Cell{c}$ with the centroid $\x_c$. The polynomial
+\begin{equation}
+  P_c(\x) = \ls_c + \g_c\cdot(\x-\x_c) + \tfrac12(\x-\x_c)\cdot\Hc_c\cdot(\x-\x_c) - \frac{1}{2|\Cell{c}|}\,\Hc_c:\M_c , \qquad
+  \M_c := \int_{\Cell{c}}(\x-\x_c)\otimes(\x-\x_c)\,dV ,
+  \label{eq:polynomial}
+\end{equation}
+has the average $\ls_c$ over the cell. The last term is the difference between the average and the value at the centroid. The average of $P_c$ over a planar face $S_f$ with the centroid $\x_f$ and $\mathbf{d}:=\x_f-\x_c$ is
+\begin{equation}
+  \ls_f^{Q} = \ls_c + \g_c\cdot\mathbf{d} + \tfrac12\,\mathbf{d}\cdot\Hc_c\cdot\mathbf{d}
+   + \tfrac12\,\Hc_c:\left(\frac{\M_f}{|S_f|}-\frac{\M_c}{|\Cell{c}|}\right) , \qquad
+  \M_f := \int_{S_f}(\x-\x_f)\otimes(\x-\x_f)\,dS .
+  \label{eq:facevalue}
+\end{equation}
+The cell $c$ in \cref{eq:facevalue} is the upstream cell $U$ of the face, the owner for $\Volflux\ge0$ and the neighbor otherwise. The second moments are computed once from the mesh, and \cref{eq:facevalue} holds for a cell with any number of faces.
+
+For a cube with the edge length $h$ and a face with the normal in the direction $a$, the moments are $\M_c=(h^5/12)\,\mathbf{I}$ and $\M_f=(h^4/12)(\mathbf{I}-\mathbf{e}_a\otimes\mathbf{e}_a)$, and \cref{eq:facevalue} reduces to
+\begin{equation}
+  \ls_f^{Q} = \ls_U \pm \frac{h}{2}\,g_a + \frac{h^2}{12}\,H_{aa} .
+  \label{eq:cubeface}
+\end{equation}
+Without the last term of \cref{eq:polynomial} and with the value at the face centroid in place of the average, the coefficient $1/12$ becomes $1/8$. In one dimension this is the QUICK scheme of \citet{Leonard1979}. Without the Hessian the coefficient is zero and the linear upwind scheme remains.
+
+\subsection{Error of the convective term for a constant velocity}
+We compare the three coefficients in one dimension, with the constant velocity $v>0$, the mesh width $h$, and
+\begin{equation}
+  \ls_{i+1/2} = \ls_i + \tfrac14(\ls_{i+1}-\ls_{i-1}) + q\,(\ls_{i+1}-2\ls_i+\ls_{i-1}) .
+  \label{eq:family}
+\end{equation}
+The Taylor series of the three parts of $\ls_{i+1/2}-\ls_{i-1/2}$ about $x_i$ are
+\begin{align}
+  \ls_i-\ls_{i-1} &= h\ls' - \tfrac12h^2\ls'' + \tfrac16h^3\ls''' - \tfrac1{24}h^4\ls'''' + \mathcal{O}(h^5) , \label{eq:t1}\\
+  \tfrac14\left[(\ls_{i+1}-\ls_{i-1})-(\ls_i-\ls_{i-2})\right] &= \tfrac12h^2\ls'' - \tfrac14h^3\ls''' + \tfrac16h^4\ls'''' + \mathcal{O}(h^5) , \label{eq:t2}\\
+  q\left[(\ls_{i+1}-2\ls_i+\ls_{i-1})-(\ls_i-2\ls_{i-1}+\ls_{i-2})\right] &= q\left(h^3\ls''' - \tfrac12h^4\ls''''\right) + \mathcal{O}(h^5) . \label{eq:t3}
+\end{align}
+Their sum gives
+\begin{equation}
+  \frac{\ls_{i+1/2}-\ls_{i-1/2}}{h} = \ls' + \left(q-\tfrac1{12}\right)h^2\ls''' + \left(\tfrac18-\tfrac q2\right)h^3\ls'''' + \mathcal{O}(h^4) .
+  \label{eq:modified}
+\end{equation}
+The term with $\ls'''$ changes the speed of a wave and is the phase error. The term with $\ls''''$ damps the wave. \Cref{tab:q} lists both coefficients. The phase error of second order vanishes for $q=1/12$, which is the polynomial that keeps the cell average. The leading error is then the damping term, and the convective term is third-order accurate. All three face values are exact for a quadratic $\ls$ that is transported with a constant velocity.
+
+\begin{table}[t]
+\centering
+\caption{Leading coefficients of \cref{eq:modified} for the three face values. The quadratic polynomial keeps either the cell average or the value at the centroid.}
+\label{tab:q}
+\begin{tabular}{lccc}
+\toprule
+face value & $q$ & phase error, $q-1/12$ & damping, $1/8-q/2$ \\
+\midrule
+linear upwind & $0$ & $-1/12$ & $1/8$ \\
+quadratic, cell average & $1/12$ & $0$ & $1/12$ \\
+quadratic, centroid value (QUICK) & $1/8$ & $1/24$ & $1/16$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limits of this result}
+The third order holds for a constant velocity. If the velocity varies along the face, the product $\Volflux\,\ls_f^{Q}$ omits the covariance of the normal velocity and $\ls$ over the face, which is of order $h^2$. The scheme is then formally second-order accurate, with the reduced phase error of the constant part. Third order for a variable velocity requires a quadrature of the product on the face. The damping term remains for every $q$ in \cref{tab:q}, so that none of the face values keeps a sheet that is thinner than the cells.
+
+\section{Explicit deferred correction}
+\label{sec:deferred}
+The quadratic face value couples a cell to the stencils of the fits in its upstream neighbors. To keep the compact matrix of the upwind scheme, the difference between the quadratic and the upwind value is taken from the previous sweep $k$,
+\begin{equation}
+  \frac{|\Cell{c}|}{2\dt}\left(3\ls_c^{k+1}-4\ls_c^{n}+\ls_c^{n-1}\right)
+  + \sum_{f\in F_c}\Volflux\,\ls_U^{k+1}
+  = -\sum_{f\in F_c}\Volflux\left(\ls_f^{Q}-\ls_U\right)^{k} ,
+  \label{eq:deferred}
+\end{equation}
+here with the BDF2 scheme, a constant time step and $\sum_f\Volflux=0$. The matrix has the diagonal dominance of the upwind scheme. When the sweeps converge, $\ls^{k+1}=\ls^{k}$ and \cref{eq:deferred} is the implicit discretization with the quadratic face value. The explicit part is a sum of face fluxes, and \cref{eq:telescope} holds in every sweep. The number of sweeps has to be verified, because a fixed small number leaves a part of the upwind error.
+
+\section{Phase indicator}
+\label{sec:indicator}
+The volume fraction $\alpha_c$ of $\Omega^-$ in the cell $\Cell{c}$ is computed from $\ls_h$ after the transport. It does not satisfy a discrete transport equation of its own. With the wetted fraction $\alpha_f$ of the face that belongs to the same $\ls_h$, the difference
+\begin{equation}
+  r_c := \frac{|\Cell{c}|}{\dt}\left(\alpha_c^{n+1}-\alpha_c^n\right) + \sum_{f\in F_c}\Volflux\,\alpha_f
+  \label{eq:residual}
+\end{equation}
+is in general not zero. The fluxes cancel in the sum over all cells if no fluid crosses the boundary, which gives
+\begin{equation}
+  \sum_c r_c = \frac{V_h^{n+1}-V_h^{n}}{\dt} .
+  \label{eq:sumresidual}
+\end{equation}
+The sum of the cell residuals is the rate at which the phase volume changes. \Cref{eq:main} relates it to the error of the level set function on the interface. Conservation of the phase volume requires $r_c=0$, that is, a second transport equation for $\alpha_c$ and a correction of $\ls_h$ that reproduces it. Coupled level set and Volume-of-Fluid methods follow this path \citep{Sussman2000}. The conservative level set method \citep{Olsson2005} uses a smoothed Heaviside profile in place of $\ls$, so that the conserved integral approximates the phase volume. It needs a recompression step that restores the profile, and it gives up the quadratic level set function from which the curvature is computed here.
+
+\bibliographystyle{elsarticle-num-names}
+\bibliography{refs}
+\end{document}
