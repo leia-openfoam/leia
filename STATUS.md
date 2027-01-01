@@ -19461,3 +19461,8 @@ Lichtenberg of the 5000 granted.
    residual of the fit is ZERO for a kink or a cubic that varies along one mesh axis only, because a quadratic passes through any three values. The step
    estimate now also holds the difference between the quadratics of neighbouring cells at their common face. Two drops, N = 64: the rule equals the map
    in shape (0.0039, 0.0123) and curvature (0.0095, 0.160); circulating drop, N = 32, 10 periods 0.0006. The other rows at N = 64 and 128 are running.
+16. LITERATURE SURVEY: `docs/sl-amr/transported-map/literature-survey.md` (100 entries, each marked with how much was read; the central claims were checked
+   against the saved texts). NOT new: psi from a transported map (Kohno & Nave 2013; Bellotti & Theillard 2019), restart on distortion, composition and fold
+   of short maps (Mercier et al. 2020), a bounded number of maps (Qu et al. 2019), map transport with adaptive meshes and surface tension (Bellotti &
+   Theillard). NOT FOUND in the logged searches: the choice in each cell between transported psi and transported map by error estimates that add up along
+   the path. Narita & Ando 2022 (restart in tiles) could be read as abstract only and must be read before a claim. The pre-print cites none of the map works.

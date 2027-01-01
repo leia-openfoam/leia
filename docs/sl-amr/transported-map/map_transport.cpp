@@ -147,6 +147,10 @@
 //   64, 128; hill EXT 10 periods) change by less than 10 %. FALSIFIED if two N = 64 stays above 2 x the map or hill EXT N = 32 is above 0.003.
 //   RESULT ERR=2, first rows: two N = 64 equals the map (Es 0.0039, 0.0123; KAPPA 0.0095, 0.160): PASS. hill EXT N = 32, 10 periods 0.0006: PASS.
 //   N = 32 one-way: two 1.20 x the map, shear 1.00, deformation 1.26.
+// NUMBER OF STORED MAPS (after the literature survey: Mercier et al. and Qu et al. keep two levels). keep = 1 and 2 against 4 with ERR=2, s = 1, N = 64,
+//   flows deformation, shear, two, hill EXT (10 periods). In parallel each map of the chain is a lookup that can be on another rank, so fewer are better.
+//   PREDICTION (before the runs): keep = 2 has one-way Es at most 1.25 x and keep = 1 at most 2 x the value of keep = 4; hill EXT stays below 0.001.
+//   DECISION RULE: the smallest keep whose Es and KAPPA are at most 1.25 x those of keep = 4 in all rows.
 // CONTROL: psi lsq must give SPUR/LOST 3733/742 (N=64) and 1069/190 (N=32) at T/2 as in the solver, Em near 0.994 and 1.806.
 // PREDICTION (before the first run), map lsq, N=64, T/2: SPUR below 1100 (-70 %), Em below 0.35; at T Em at most 0.153 (the psi value).
 // FALSIFIED as the route if Em(T/2) >= 0.6. Wrong-reason check: LOST must not grow beyond 742 (a sheet that vanishes also has no SPUR).
