@@ -1336,3 +1336,95 @@ missing volume below plain at T/2 and rank agreement. Compare also
 with the other branch's tensor results 2063/548. Expect a larger
 T loss than plain. Reject a claim of improved recovery for L > 380
 or a larger missing volume at T.
+
+MEASURED. Plain N = 32 gave identical non-timing deformation
+metrics at 194a0507 after rebuilding the root.
+
+Before Trough Translation 32, 4 rank(s),  194a0507.
+Expect 215 steps, T shape within 10⁻¹³ of 4.08 × 10⁻¹³ and zero sign errors. Reject a mismatch.
+
+MEASURED. Completed 215 steps.
+At t = 1.6, G/L 0/0, shape 4.079938e-13, signed error -2.820441e-13, V/V₀ 0.07083454.
+
+Before Trough Translation 32, 1 rank(s),  194a0507.
+Expect 215 steps, T shape within 10⁻¹³ of 4.08 × 10⁻¹³ and no sign errors. Reject a mismatch.
+
+MEASURED. Completed 215 steps.
+At t = 1.6, G/L 0/0, shape 4.041045e-13, signed error -2.784354e-13, V/V₀ 0.07083454.
+
+Before Trough Translation 32, 8 rank(s),  194a0507.
+Expect 215 steps, T shape within 10⁻¹³ of 4.08 × 10⁻¹³ and no sign errors. Reject a mismatch.
+
+MEASURED for Section 28 at 4c6e1189 on 32 threads each. Trough
+gave 4734/2221 and 717/2286. Fall gave 4977/2721 and 885/1799.
+Both meet the T/2 test. Trough has the larger margin at 64³
+and the lower midpoint counts at 128³. It costs more on return.
+
+## 31. Three-mesh test for gasTrough
+
+Before solver runs at 194a0507. Use the Section 22 matrix with
+Trough, including both four and eight ranks at N = 64 for all
+three flows. The N = 32 translation and deformation comparisons
+are on the laptop, shear on the cluster. The N = 128 runs use 96
+ranks. Check all four- and eight-rank counts and steps for equality.
+Reject a difference in shape or signed error above 10⁻¹⁰ in the
+reversed flows and 10⁻¹³ for translation. Require translation at
+round-off (below 10⁻¹⁰, zero sign errors) and shear within twice
+the baseline at both writes. Expect 2053, 1362 and 720 steps on
+the fine meshes. Repeat the 128-level plain controls on 96 ranks
+with the same binary and compare at zero tolerance excluding timing.
+Repeat the 64³ plain deformation control on eight ranks.
+
+For deformation at 64³ the thresholds in Section 30 apply. At
+128³ require fewer than 8238 generated and at most 2808 lost.
+Require smaller excess and missing volumes at T/2 on all three
+meshes relative to plain. Check T separately, including the
+prediction that the return will lose more. Measure the gradient
+and the observed orders as in Section 7.
+
+Repeat the Section 24 circle and polyhedral regressions with the
+new binary. Use eight ranks for the circle at 32, 64 and 128.
+Expect equality with the plain CSV excluding timing. For the
+polyhedral runs on 8, 8 and 64 ranks at pins 0.08, 0.04 and
+0.02 expect both arms to diverge again. Repeat plain at 0.04
+to measure the null spread. Reject instability for a completed
+run with T shape below one. Check the patches, mesh sizes and
+corrected schemes before interpreting any failure.
+
+MEASURED. Completed 215 steps.
+At t = 1.6, G/L 0/0, shape 4.046475e-13, signed error -2.783226e-13, V/V₀ 0.07083454.
+
+Before Trough Deformation 32, 4 rank(s),  194a0507.
+Expect 542 steps and T/2 counts within 30 of 638/120. Reject rank dependence.
+
+MEASURED. Completed 542 steps.
+At t = 1.49674, G/L 634/124, shape 0.8963008, signed error +0.7190342, V/V₀ 1.23507.
+At t = 3.0, G/L 89/179, shape 0.5026116, signed error -0.2557222, V/V₀ 0.7442778.
+
+Before Trough Deformation 32, 8 rank(s),  194a0507.
+Expect 542 steps and T/2 counts within 30 of 638/120. Reject rank dependence.
+
+MEASURED. Completed 542 steps.
+At t = 1.49674, G/L 634/124, shape 0.8963008, signed error +0.7190342, V/V₀ 1.23507.
+At t = 3.0, G/L 89/179, shape 0.5026116, signed error -0.2557222, V/V₀ 0.7442778.
+
+MEASURED. Four and eight ranks agree at 32³. No change in
+translation between Gas and Trough. At T/2 the 32³ deformation
+counts are 634/124 on both decompositions, with 89/179 at T.
+
+## 32. Follow the signs that changed
+
+Before the diagnostics. Apply Section 27's split to the one-sided
+response on 32³ and 64³ with eight threads. Verify that the new
+operator replays 638/120 and 1841/524 and that the mean discrepancy
+is below 10⁻¹². Then test 128³ with 32 threads against 4734/2221.
+Expect fewer gas-dominated generated cells than the tensor parent
+on each mesh. Reject otherwise.
+
+Independently compare the solver centers where the two signs differ
+between plain and Trough. Backtrace just those centers from each
+write. Expect both new and recovered losses, with more recovered at
+T/2. Reject a claim of protecting every true liquid center if any
+new loss occurs. Require the net changes to match the difference of
+the separately measured counts at each write. Use 32³ on eight ranks
+first, then 64³ on eight ranks and 128³ on 96 ranks.

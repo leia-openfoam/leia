@@ -217,12 +217,12 @@ int main(int argc,char** argv)
     bool roundTrip=(method=="gasRound" || method=="tensorTrip" || method=="wetTrip" || method=="faceTrip" || method=="momentTrip"
         || method=="varianceFaceTrip" || method=="variancePointTrip" || method=="troughTrip") && !shear;
     bool tensorPass=method=="parentSplit" && !shear;
-    const bool follow=method=="gasSplit" && !shear;
+    const bool follow=(method=="gasSplit" || method=="troughSplit") && !shear;
     const bool split=(tensorPass || follow || method=="split" || method=="cubicSplit" || method=="quarticSplit") && !shear;
     const int degree=(method=="cubic" || method=="cubicSplit") ? 3 :
                      (method=="quartic" || method=="quarticSplit") ? 4 : 0;
     const bool single=method=="one" && !shear;
-    if (follow) arm=gasScale;
+    if (follow) arm=method=="troughSplit" ? trough : gasScale;
     else if (method=="plain" || split || single || degree) arm=plain;
     else if (method=="residual") arm=residual;
     else if (method=="spacing") arm=spacing;
