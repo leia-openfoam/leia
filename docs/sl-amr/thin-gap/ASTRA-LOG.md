@@ -1888,3 +1888,80 @@ translation gate, then the deformation checks under the same
 conditions. Predict shape below 10⁻¹¹ at 32³ translation and zero
 sign errors. Reject above 10⁻¹⁰ or any sign error. A translation
 pass does not establish uniform accuracy on general meshes.
+
+MEASURED. At 4ebf3b62 the plain control passed the zero-tolerance
+test, 542 steps on eight ranks. Translation at 32³ on four ranks
+with the polarized correction completed 215 steps, two ranks
+initially without interface cells. G/L 0/0. Shape 4.19835 × 10⁻¹³,
+signed error −2.94336 × 10⁻¹³. Proceed to the other Section 40
+rank comparisons, stopping on any discrepancy.
+
+Before Translation at 32³ on 1 rank(s), 4ebf3b62. Apply the
+Section 40 predictions and rejection limits with the displacement
+form of Section 41.
+
+MEASURED. 215 steps.
+At t = 1.6, G/L 0/0, shape 4.186983e-13, signed error -3.033581e-13.
+
+Before Translation at 32³ on 8 rank(s), 4ebf3b62. Apply the
+Section 40 predictions and rejection limits with the displacement
+form of Section 41.
+
+MEASURED. 215 steps.
+At t = 1.6, G/L 0/0, shape 4.249068e-13, signed error -3.017793e-13.
+
+Before Deformation at 32³ on 4 rank(s), 4ebf3b62. Apply the
+Section 40 predictions and rejection limits with the displacement
+form of Section 41.
+
+MEASURED. 542 steps.
+At t = 1.49674, G/L 353/117, shape 0.4145989, signed error +0.1602791.
+At t = 3.0, G/L 38/90, shape 0.2233557, signed error -0.1286949.
+
+Before Deformation at 32³ on 8 rank(s), 4ebf3b62. Apply the
+Section 40 predictions and rejection limits with the displacement
+form of Section 41.
+
+MEASURED. 542 steps.
+At t = 1.49674, G/L 353/117, shape 0.4145989, signed error +0.1602791.
+At t = 3.0, G/L 38/90, shape 0.2233557, signed error -0.1286949.
+
+MEASURED. All 32-level rank comparisons passed. In deformation
+the counts and shape errors improved at both writes. The signed
+error at T was more negative than plain despite lower missing
+volume. Check this distinction again on both finer meshes.
+
+## 42. Matched solver matrix for the displacement form
+
+Before the cluster tests at 4ebf3b62. Use one allocation per case,
+with ASTRA_CPU_BIND=cores. Test Pair and Plain at 32, 64 and 128,
+with 8, 8 and 96 ranks. Use the laptop results when already available
+and include Pair on four ranks at 32 and 64 for all three cube
+flows. Match steps and writes and require the Section 40 rank tests.
+Require the same non-timing metrics from the plain controls as in
+Section 31 with compare_metrics_csv.py at zero tolerance.
+
+At 64³ require fewer than half of 3733 generated and at most
+742 lost, and smaller absolute signed error at T/2. Predict counts
+within 50 of 1018/563 at T/2 and 135/315 at T. At 128³ require
+both counts below 8238/2808 and 632/1162 respectively and predict
+agreement within 5% of 2301/2270 and 489/1045. Expect smaller
+missing and excess volumes at T/2 on all three meshes. At T check
+both error volumes separately and reject improved recovery by
+volume if the missing volume increases. Expect smaller shape
+error at both writes. Check the gradient and compute the orders.
+
+For translation require zero sign errors and shape below 10⁻¹⁰.
+For shear require shape within twice the baseline at 64³ both
+times. Expect translation, shear and deformation steps 382, 703,
+1046 at 64 and 720, 1362, 2053 at 128. For the circle use 8 ranks,
+32, 64, 128 and require decreasing shape error or round-off.
+For the polyhedral regression repeat the corrected Section 31
+design with both arms including a plain middle repeat. The two
+passive fields will also see the growth on these stencils. Expect
+failure on each of the three meshes. A completed run through T
+with shape below one overturns the prediction on that mesh.
+
+Stage the two smaller cube resolutions before committing the fine
+grid resources. Estimate cost from the 64³ pace and check remaining
+time. These are passive advections with no capillary observables.

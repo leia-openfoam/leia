@@ -4,6 +4,7 @@
 python3 astra_results.py LOCAL.csv REMOTE/*.csv > ASTRA-TABLES.md
 python3 astra_results.py --gas LOCAL.csv GAS*.csv PLAIN128*.csv > GAS-TABLES.md
 python3 astra_results.py --trough TROUGH*.csv PLAIN*.csv > TROUGH-TABLES.md
+python3 astra_results.py --pair PAIR*.csv PLAIN*.csv > PAIR-TABLES.md
 All selected inputs are disjoint partial tables. A missing comparison stops the read-out.
 """
 import csv
@@ -20,7 +21,7 @@ def load(paths, arm_name="mixed"):
                 flow = row["flow"][2:]
                 arm = {"cubicLatticeWallTensorKeptInflow": "plain",
                        "residualUpwind": "mixed", "gasResidual": "gas",
-                       "gasTrough": "trough"}[row["model"]]
+                       "gasTrough": "trough", "materialPair": "pair"}[row["model"]]
                 if arm not in ("plain", arm_name):
                     continue
                 n, ranks = int(row["N"]), int(row["ranks"])
@@ -67,17 +68,22 @@ def check(rows, arm_name="mixed"):
             assert abs(t["shape"] - {32: 1.509e-11, 64: 3.204e-11}[n]) < 1e-13
     base = rows["deformation", "T/2", "plain", 64, 8]
     test = rows["deformation", "T/2", arm_name, 64, 8]
-    if arm_name in ("gas", "trough"):
+    if arm_name in ("gas", "trough", "pair"):
         assert test["lost"] <= base["lost"]
         assert test["missing"] <= base["missing"]
     assert 2*test["generated"] < base["generated"]
     assert abs(test["volume"]) < abs(base["volume"])
-    if arm_name == "trough":
+    if arm_name in ("trough", "pair"):
         for n, ranks in ((32, 8), (64, 8), (128, 96)):
             a = rows["deformation", "T/2", arm_name, n, ranks]
             b = rows["deformation", "T/2", "plain", n, ranks]
             for key in ("generated", "lost", "excess", "missing"):
                 assert a[key] < b[key], (key, a, b)
+            if arm_name == "pair":
+                a = rows["deformation", "T", arm_name, n, ranks]
+                b = rows["deformation", "T", "plain", n, ranks]
+                for key in ("generated", "lost"):
+                    assert a[key] <= b[key], (key, a, b)
     for when in ("T/2", "T"):
         assert (rows["shear", when, arm_name, 64, 8]["shape"] <=
                 2*rows["shear", when, "plain", 64, 8]["shape"])
@@ -94,7 +100,8 @@ def order(a, b, field):
 def tables(rows, arm_name="mixed"):
     source, model = {"mixed": ("139bad5f", "residualUpwind"),
                      "gas": ("579938c4", "gasResidual"),
-                     "trough": ("194a0507", "gasTrough")}[arm_name]
+                     "trough": ("194a0507", "gasTrough"),
+                     "pair": ("4ebf3b62", "materialPair")}[arm_name]
     print(f"""# Transport of a quadratic sphere on uniform hexahedra
 
 The solver source is {source}. The plain arm uses
@@ -118,6 +125,10 @@ In deformation, excess and missing liquid integrate the positive and
 negative parts of the local volume fraction error, divided by V₀.
 Their sum gives shape and their difference gives signed volume error.
 The reference column gives the volume of the traced indicator over V₀.""")
+    if arm_name == "pair":
+        print("\nThe pair arm uses the cubicLatticeTensorInterpolant reconstruction "
+              "and materialPair correction. On physical wall stencils the "
+              "scalar uses the original wall update.")
     if arm_name == "gas":
         print("\nThe plain controls at N = 32 and 64 come from 139bad5f. "
               "At N = 128 both arms use 579938c4.")
@@ -161,7 +172,7 @@ The reference column gives the volume of the traced indicator over V₀.""")
 if __name__ == "__main__":
     paths = sys.argv[1:]
     name = "mixed"
-    if paths and paths[0] in ("--gas", "--trough"):
+    if paths and paths[0] in ("--gas", "--trough", "--pair"):
         name = paths[0][2:]
         paths = paths[1:]
     data = load(paths, name)
