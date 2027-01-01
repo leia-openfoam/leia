@@ -960,3 +960,207 @@ the laptop with eight ranks. Require at most 1866 generated and
 the missing volume against 0.11950 V₀ and the T losses against
 380. Increased missing volume or increased return losses would
 leave the stricter interpretation of the new goal open.
+
+MEASURED. At 579938c4 the plain 32³ eight-rank deformation case
+gave identical non-timing CSV entries to 139bad5f at zero tolerance.
+The run took 542 steps.
+
+Before Gas Translation 32, 4 rank(s),  579938c4.
+Expect 215 steps, T relative shape within 10⁻¹³ of 1.509 × 10⁻¹¹ and zero sign errors. Reject any failure.
+
+MEASURED. Completed 215 steps.
+At t = 1.6, G/L 0/0, shape 4.079938e-13, signed error -2.820441e-13, V/V₀ 0.07083454.
+
+The four-rank translation falsifies my prediction of equality with
+plain. Its error is 37 times smaller. This agrees with the parent
+interpolant's 4 × 10⁻¹³ in STATUS 11.49 item 221 on 98c57dab.
+The acceptance test is preservation of round-off. Check 1 and 8
+ranks against 4 at absolute tolerance 10⁻¹³ and verify two ranks
+have no liquid at the initial time.
+
+Before Gas Translation 32, 1 rank(s),  579938c4.
+Expect 215 steps, T shape within 10⁻¹³ of 4.08 × 10⁻¹³ and no sign errors. Reject a mismatch.
+
+MEASURED. Completed 215 steps.
+At t = 1.6, G/L 0/0, shape 4.041045e-13, signed error -2.784354e-13, V/V₀ 0.07083454.
+
+Before Gas Translation 32, 8 rank(s),  579938c4.
+Expect 215 steps, T shape within 10⁻¹³ of 4.08 × 10⁻¹³ and no sign errors. Reject a mismatch.
+
+MEASURED. Completed 215 steps.
+At t = 1.6, G/L 0/0, shape 4.046475e-13, signed error -2.783226e-13, V/V₀ 0.07083454.
+
+Before Gas Deformation 32, 4 rank(s),  579938c4.
+Expect 542 steps and T/2 counts within 30 of 622/132. Reject rank dependence.
+
+MEASURED. Completed 542 steps.
+At t = 1.49674, G/L 622/136, shape 0.8787151, signed error +0.6797283, V/V₀ 1.195764.
+At t = 3.0, G/L 92/175, shape 0.4630293, signed error -0.2224165, V/V₀ 0.7775835.
+
+Before Gas Deformation 32, 8 rank(s),  579938c4.
+Expect 542 steps and T/2 counts within 30 of 622/132. Reject rank dependence.
+
+MEASURED. Completed 542 steps.
+At t = 1.49674, G/L 622/136, shape 0.8787151, signed error +0.6797283, V/V₀ 1.195764.
+At t = 3.0, G/L 92/175, shape 0.4630293, signed error -0.2224165, V/V₀ 0.7775835.
+
+MEASURED. Translation steps and signs matched in serial, four and
+eight ranks. Processors 0 and 1 held uniform zero α initially in
+the four-rank run. Deformation at 32³ gave the same counts, shape
+and signed errors on four and eight ranks. Missing volume fell
+from 0.19189 to 0.09949 at half time. The return still costs
+63 extra centers.
+
+Before Gas Deformation 64, 8 rank(s),  579938c4.
+Expect 1046 steps, G ≤ 1866, L ≤ 742 and missing volume below 0.11950 V₀ at T/2. Reject a failure. Check return losses separately.
+
+MEASURED. Completed 1046 steps.
+At t = 1.497592, G/L 1842/672, shape 0.4491029, signed error +0.3334925, V/V₀ 1.0855.
+At t = 3.0, G/L 332/556, shape 0.2195988, signed error -0.05422592, V/V₀ 0.9457741.
+
+MEASURED. At 64³ the candidate reduced the excess from 0.87444
+to 0.39130 and the deficit from 0.11950 to 0.057805. It generated
+24 fewer centers than the 1866 limit and lost 70 fewer than plain.
+The T loss count increased by 176. Continue the registered checks
+and investigate this failure in the prototype.
+
+## 22. Matched comparisons at 579938c4
+
+Before the cluster runs. Use the same binary source and the same
+time step law as the laptop, core binding on one node. For the
+following gasResidual runs, perform the Section 9 read-out only
+on completion. Reject any failure of the initial field, patch,
+horizon or step count checks. Compare with the plain runs in
+ASTRA-TABLES.md. Recheck plain controls on the new binary.
+
+| Flow | N | Ranks | Prediction and falsifier |
+|---|---|---|---|
+| Deformation | 64 | 4 | Same counts as 8 ranks, absolute differences in shape and signed errors below 10⁻¹⁰ |
+| Translation | 64 | 4, 8 | No sign errors, shape below 10⁻¹⁰, difference below 10⁻¹³ |
+| Shear | 32, 64 | 4, 8 | Same counts, errors within 10⁻¹⁰. Reject more than twice plain shape at either write |
+| Deformation | 128 | 96 | G < 8238 and L ≤ 2808 at T/2. Reject a larger missing volume than 0.061604 V₀. Check T against L = 1162 |
+| Translation | 128 | 96 | No sign errors, shape below 10⁻¹⁰ |
+| Shear | 128 | 96 | Shape below twice plain at both writes |
+
+For the reversed flows expect a decrease in shape error with
+resolution. Compute orders as in Section 7. A failed 128³ test
+rules out a general claim even if 64³ passes.
+
+## 23. Can the liquid return without undoing the gas transport?
+
+Section 20 undoes some of the upwind transport in gas before the
+final step. Instead estimate the attenuation only of the underlying
+tensor interpolation, using forward and backward high-order passes.
+Use gasScale for the final forward step. The controls are gasRound
+and gasScale. Compare an estimate on the whole field (tensorTrip)
+with one that leaves a gas-only stencil uncorrected (wetTrip).
+The latter restricts error compensation to the stencils where
+the high-order interpolation acts alone. As in Section 20, a good
+return without a gain in the turning frame is insufficient.
+On polyhedra these operations apply to the existing quadratic
+reconstruction with the same physical cell stencil.
+
+Before 32³ and 64³ prototype runs, eight threads, 579938c4 plus
+these options. Predict improved recovery over the 175 solver losses
+at 32³ and fewer than 825 generated. Reject for L > 112 at T,
+G ≥ 1063 or L > 190 at T/2. Test 64³ only after that pass. Reject
+G > 1866 or L > 738 at T/2 or L > 385 at T. As with all arms
+reject an all-positive quadratic defect above 10⁻¹².
+
+MEASURED. At 32³ tensorTrip gave 651/120 and 119/97, wetTrip
+649/122 and 118/104. Both positive quadratic defects 7.1 × 10⁻¹⁵.
+The T generated counts exceed the plain value of 99. Run 64³
+as registered.
+
+## 24. Controls and other mesh types, 579938c4
+
+Before the matching 96-rank Plain GB controls, N = 128. Run
+deformation, shear and translation. Expect identical step and sign
+counts to the previous controls, compare all non-timing CSV entries
+at tolerance zero. If any differ, locate the discrepancy before
+using them. The 64³ plain deformation repeat uses eight ranks
+on the laptop and the same check. For circle (2D translation),
+compare the Gas and Plain controls at 32, 64 and 128 with eight
+ranks. Expect all final shape errors below 0.02 and decreasing,
+no bound error in α. Reject divergence or a change of rank count.
+
+For the corrected polyhedral cases, use the same validated axis
+as Section 9. Repeat Plain at pin 0.02 with 64 ranks and at 0.08
+and 0.04 with eight ranks. Repeat the 0.04 case for the null.
+For Gas at the same three pins and ranks expect instability.
+Once a negative sample appears in a contaminated region the
+residual no longer protects it. A completed case with T shape
+error below one overturns the instability prediction on that mesh.
+Corrected Laplacian and snGrad with one non-orthogonal corrector
+are required. The plain divergence prediction fails if it reaches T.
+
+MEASURED for Section 23. At 64³ tensorTrip gave 1878/634 and
+324/317, wetTrip 1892/642 and 336/332. Both lower L at both times
+relative to plain but miss the generation target. Neither improves
+G on return. Do not select either.
+
+## 25. Transport gas with the right first moment
+
+Before the next screen. The previous low-order update U is convex,
+but its first moment is generally different from d. It moves a
+linear field at the wrong speed wherever the residual gives it
+weight. Replace the upwind moment by the face displacement rule
+on a cube, the barycentric average over the center and the face
+neighbors in the direction of the foot. A simplex of neighboring
+centers containing the foot gives the same construction on a
+general mesh. Compare with the full point moment of Section 4,
+which also reproduces a linear function on this mesh for the
+registered time step. There is no change on stencils with liquid.
+
+For each choice test gasScale first, then the high-order trip
+of Section 23 for any arm with 32³ G < 622, L ≤ 190 or 64³
+G < 1836, L ≤ 738. Predict fewer generated cells for the face
+rule because it reads less gas across the sheet. Test at 32³
+first. Require G < 1063, L ≤ 190 and a quadratic defect below
+10⁻¹² to proceed to 64³. Apply the Section 23 limits at 64³.
+For a corrected arm also require G ≤ 298 at T to improve on
+that prototype control. All comparisons use eight threads.
+
+MEASURED. At 32³ gasFace 606/132 and 61/177, gasMoment 612/130
+and 91/175. Both polynomial defects 7.1 × 10⁻¹⁵. Run faceTrip
+and momentTrip on 32³ and both single-pass choices on 64³ as
+registered.
+
+MEASURED. At 32³ faceTrip 631/124 and 109/92, momentTrip
+647/120 and 116/98. At 64³ gasFace 1844/648 and 305/565,
+gasMoment 1817/670 and 330/564. The face rule did not lower
+G at 64³. Run both corrected arms at 64³ as registered.
+
+MEASURED. At 64³ faceTrip 1887/622 and 296/346, momentTrip
+1872/640 and 315/335. Both fail the 1866 limit. FaceTrip
+reduced all four counts against plain but not by enough.
+
+Section 24, partial read-out. On eight ranks the 2D translation
+repeats and gasResidual are identical in all non-timing CSV
+columns at tolerance zero. Steps 98, 148 and 250. Errors and orders
+are those of Section 15. The corrected 0.02 polyhedral runs on
+64 ranks diverged at steps 166 (Gas) and 165 (Plain), the 0.08
+runs on eight ranks at 195 and 191. The 32³ eight-rank Gas shear
+run completed 374 steps with shape errors 0.311464 and 0.040436.
+
+## 26. Use the variance of a linear profile inside a cell
+
+Before the runs, change the normalizing quantity in the gas
+residual. A unit gradient gives variance h²/12 over a cube, the
+second central moment of position projected on any unit vector.
+The corresponding scale on a polyhedron is the second central
+moment in the gradient direction, averaged over active directions
+when the gradient vanishes. This tests a stronger response in
+gas with a scale set by the profile within the cell. The previously
+tested h² used a full center spacing. Use the Section 25 face rule
+(varianceFace) and the original upwind rule (variancePoint). For
+each also test the trip using the pure tensor attenuation estimate
+(varianceFaceTrip, variancePointTrip). No coefficient sweep.
+
+Expect a reduction of G relative to the corresponding h² rule
+and an increase of L at T/2. Test 32³, then 64³ if G < 1063
+and L ≤ 190 at 32³. Use the Section 23 limits at 64³ plus
+G ≤ 298 at T. Reject a positive quadratic defect above 10⁻¹².
+Check the rise in band error at T against the earlier single-stage
+gasScale result. A corrected arm must also pass the non-retraced
+test before solver work.

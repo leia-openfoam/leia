@@ -41,7 +41,7 @@ V trace(V x,double dt,bool shear)
 }
 struct Row {V x; double w; int index;};
 using Stencil = std::array<Row,26>;
-enum Arm {plain,residual,spacing,moment,ratio,slope,mixed,gasFit,gasTensor,gasScale,gasReach};
+enum Arm {plain,residual,spacing,moment,ratio,slope,mixed,gasFit,gasTensor,gasScale,gasReach,gasFace,gasMoment,varianceFace,variancePoint};
 
 // The nine normal equations split by parity. For basis x_i^2 the
 // 3x3 block has diagonal 26/3 and off-diagonal 14/3.
@@ -184,8 +184,20 @@ double gasStep(const double* p,V d,const Stencil& st,Arm arm,double h,int l)
     }
     double slope2=g*g*(gx*gx+gy*gy+gz*gz);
     double frac=rss/(rss+44./3*h*sqrt(h*h+slope2));
-    if (arm==gasScale || arm==gasReach) frac=rss/(rss+44./3*h*h);
+    if (arm>=gasScale) frac=rss/(rss+44./3*h*h);
+    if (arm>=varianceFace) frac=rss/(rss+(44./3)*h*h/12);
     double low=*p+(s>0 ? std::min(1.,sqrt(dot(d,d)))*up/s : 0);
+    if (arm==gasMoment && s>0) low=*p+std::min(1./s,3./13)*up;
+    if (arm==gasFace || arm==varianceFace)
+    {
+        low=*p;
+        int offset=l*l;
+        for (auto v:d)
+        {
+            low+=fabs(v)*(p[v>=0 ? offset : -offset]-*p);
+            offset/=l;
+        }
+    }
     return high+frac*(low-high);
 }
 
@@ -198,7 +210,9 @@ int main(int argc,char** argv)
     bool shear=flow=="shear";
     if ((!shear && flow!="deformation") || n<4) return 1;
     Arm arm;
-    bool roundTrip=method=="gasRound" && !shear;
+    bool roundTrip=(method=="gasRound" || method=="tensorTrip" || method=="wetTrip" || method=="faceTrip" || method=="momentTrip"
+        || method=="varianceFaceTrip" || method=="variancePointTrip") && !shear;
+    bool tensorPass=false;
     const bool split=(method=="split" || method=="cubicSplit" || method=="quarticSplit") && !shear;
     const int degree=(method=="cubic" || method=="cubicSplit") ? 3 :
                      (method=="quartic" || method=="quarticSplit") ? 4 : 0;
@@ -212,6 +226,10 @@ int main(int argc,char** argv)
     else if (method=="mixed") arm=mixed;
     else if (method=="gasFit") arm=gasFit;
     else if (method=="gasTensor") arm=gasTensor;
+    else if (method=="gasMoment" || method=="momentTrip") arm=gasMoment;
+    else if (method=="gasFace" || method=="faceTrip") arm=gasFace;
+    else if (method=="varianceFace" || method=="varianceFaceTrip") arm=varianceFace;
+    else if (method=="variancePoint" || method=="variancePointTrip") arm=variancePoint;
     else if (method=="gasScale" || roundTrip) arm=gasScale;
     else if (method=="gasReach") arm=gasReach;
     else return 1;
@@ -318,7 +336,8 @@ int main(int argc,char** argv)
             for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
             {
                 int f=(i*l+j)*l+z;
-                if (arm>=gasFit) q[f]=gasStep(&p[f],d[f],st,arm,1./n,l);
+                if (tensorPass) q[f]=product<3>(&p[f],d[f],l);
+                else if (arm>=gasFit) q[f]=gasStep(&p[f],d[f],st,arm,1./n,l);
                 else if (!degree) q[f]=step(&p[f],d[f],st,arm,1./n);
                 else if (i<=2 || i>=n-1 || j<=2 || j>=n-1 || z<=2 || z>=n-1)
                     q[f]=product<3>(&p[f],d[f],l);
@@ -381,16 +400,24 @@ int main(int argc,char** argv)
             if (roundTrip)
             {
                 Field old=p;
+                tensorPass=method!="gasRound";
                 advance(p,it);
                 d.swap(opposite);
                 advance(p,it);
                 d.swap(opposite);
+                tensorPass=false;
                 #pragma omp parallel for
                 for (int i=1;i<=n;i++) for (int j=1;j<=n;j++) for (int z=1;z<=n;z++)
                 {
                     int f=(i*l+j)*l+z;
-                    p[f]=(i==1 || i==n || j==1 || j==n || z==1 || z==n) ?
-                        old[f] : 1.5*old[f]-.5*p[f];
+                    bool keep=i==1 || i==n || j==1 || j==n || z==1 || z==n;
+                    if (method=="wetTrip" && !keep)
+                    {
+                        double lo=old[f];
+                        for (auto r:st) lo=std::min(lo,old[f+r.index]);
+                        keep=lo>=0;
+                    }
+                    p[f]=keep ? old[f] : 1.5*old[f]-.5*p[f];
                 }
             }
             advance(p,it);
