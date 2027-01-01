@@ -350,3 +350,4 @@
 {"type": "supersedes", "from": "eulerian-ls-ver-0012", "to": "eulerian-ls-src-0067", "weight": 1.0, "why": "the repeated runs with the correct sign replace the void numbers; the statement at T stays"}
 {"type": "supports", "from": "eulerian-ls-src-0034", "to": "eulerian-ls-src-0035", "weight": 0.8, "why": "the harmful positive entries are off the diagonal, where the split changes nothing"}
 {"type": "confounded_by", "from": "eulerian-ls-src-0052", "to": "eulerian-ls-ver-0016", "weight": 0.5, "why": "the deformation ladder is a demonstration only; without a source it loses 11 % of the volume at N = 203"}
+{"type": "supports", "from": "eulerian-ls-ver-0020", "to": "slls-ver-0082", "weight": 0.7, "why": "a second published case of volume loss in the same flow, with WENO and reinitialization"}

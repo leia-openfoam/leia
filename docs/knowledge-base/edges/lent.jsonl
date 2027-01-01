@@ -2,3 +2,5 @@
 {"type": "supports", "from": "lent-curv-0001", "to": "slls-curv-0042", "weight": 0.4, "why": "The inverse with K is the general form of the spherical correction."}
 {"type": "supports", "from": "lent-cpl-0001", "to": "common-ver-0039", "weight": 0.7, "why": "exact curvature separates the pressure coupling from the curvature error"}
 {"type": "depends_on", "from": "lent-ver-0001", "to": "slls-adv-0223", "weight": 0.5, "why": "it states the ridge of the level set result"}
+{"type": "supports", "from": "lent-curv-0002", "to": "lent-ver-0003", "weight": 0.5, "why": "the open curvature problem is a separate campaign"}
+{"type": "limits", "from": "lent-ver-0002", "to": "common-ver-0074", "weight": 0.4, "why": "by the statement of the supervisor the particles are not the best in volume"}

@@ -293,3 +293,6 @@
 {"type": "confounded_by", "from": "common-visc-0013", "to": "common-visc-0005", "weight": 0.9, "why": "The numbers 36 % and 0.64 come from the arm with the frozen face viscosity."}
 {"type": "limits", "from": "common-clu-0019", "to": "common-clu-0018", "weight": 0.8, "why": "with --cpu-bind=none 48 ranks on a shared node sat on 44 cores, 8 to 17 s per step against 1.0 to 1.1 s with --cpu-bind=cores; the change of the profile waits for the supervisor (replaces the edge same_mechanism)"}
 {"type": "confounded_by", "from": "common-cpl-0007", "to": "common-cpl-0016", "weight": 0.3, "why": "the study ran on 4 ranks before commit 28d13f0"}
+{"type": "remedy_for", "from": "common-ver-0074", "to": "eulerian-ls-ver-0020", "weight": 0.9, "why": "the particles reduce the loss from 80 % to 2.6 % in the same flow and mesh"}
+{"type": "supports", "from": "common-ver-0075", "to": "common-ver-0074", "weight": 0.5, "why": "the method was built against this loss"}
+{"type": "supports", "from": "common-ver-0076", "to": "slls-adv-0044", "weight": 0.4, "why": "a gain in filaments below the resolution is also reported for other level set methods"}

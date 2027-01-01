@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-12-04
+date: 2027-01-01
 ---
 # State: Eulerian level set
 
@@ -21,6 +21,7 @@ The Eulerian line transports psi with finite-volume fluxes. It controls |grad ps
 
 ## What holds
 
+- Literature: the classical level set (WENO of fifth order, reinitialized) fails severely in the reversed 3D deformation flow; it loses the sheet. (eulerian-ls-ver-0020)
 - The Eulerian transport without an extension follows its exact |grad psi| at order 2 under pure strain; no noise grows. [E_QRAW_L1(T) 3.30e-3, 8.29e-4, 2.07e-4 at N = 128, 256, 512] (eulerian-ls-adv-0002)
 - projectionBlend is second order against the velocity at the Newton point in the layers that the curvature reads, for q from 0.3 to 1.25. (eulerian-ls-ext-0004)
 - The compact curvature div(grad psi/|grad psi|) reads psi in layers 0 to 2 for cells and 0 to 3 for faces. (eulerian-ls-curv-0001 95%*)
@@ -48,4 +49,4 @@ The Eulerian line transports psi with finite-volume fluxes. It controls |grad ps
 
 ## Parts
 
-- [[state/eulerian-ls-advection|advection]] (15), [[state/eulerian-ls-source-terms|source-terms]] (92), [[state/eulerian-ls-extension|extension]] (83), [[state/eulerian-ls-redistancing|redistancing]] (17), [[state/eulerian-ls-phase-indicator|phase-indicator]] (2), [[state/eulerian-ls-curvature|curvature]] (7), [[state/eulerian-ls-coupling|coupling]] (9), [[state/eulerian-ls-verification|verification]] (19), [[state/eulerian-ls-cost|cost]] (1), [[state/eulerian-ls-process|process]] (10): `kb.py state eulerian-ls/<part>`
+- [[state/eulerian-ls-advection|advection]] (18), [[state/eulerian-ls-source-terms|source-terms]] (92), [[state/eulerian-ls-extension|extension]] (83), [[state/eulerian-ls-redistancing|redistancing]] (17), [[state/eulerian-ls-phase-indicator|phase-indicator]] (2), [[state/eulerian-ls-curvature|curvature]] (7), [[state/eulerian-ls-coupling|coupling]] (9), [[state/eulerian-ls-verification|verification]] (20), [[state/eulerian-ls-cost|cost]] (1), [[state/eulerian-ls-process|process]] (10): `kb.py state eulerian-ls/<part>`

@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-12-31
+date: 2027-01-01
 ---
 # State: Common to every method, surface tension force
 

@@ -5,7 +5,7 @@ kind: index
 status: settled
 part: all
 tags: [index, generated]
-date: 2026-12-04
+date: 2027-01-01
 ---
 # State: Eulerian level set, source terms and gradient control
 

@@ -1447,3 +1447,6 @@
 {"type": "confounded_by", "from": "slls-ext-0101", "to": "eulerian-ls-ver-0001", "weight": 0.5, "why": "The audit of 2026-11-12: the trace velocity changed together with the extension; the verdict holds for this configuration only."}
 {"type": "limits", "from": "slls-amr-0060", "to": "slls-amr-0004", "weight": 0.7, "why": "The question holds for the fixed box only: with a band that follows the interface the adapted translation equals the uniform fine mesh."}
 {"type": "supports", "from": "slls-ind-0015", "to": "slls-ver-0034", "weight": 0.5, "why": "A first partial answer: the corrected start fraction alone changed the band gradient error of the 2D oscillating droplet at N = 200."}
+{"type": "supports", "from": "slls-cpl-0112", "to": "slls-adv-0044", "weight": 0.6, "why": "the same gain in a coupled flow with a thin skirt"}
+{"type": "supports", "from": "slls-ver-0112", "to": "slls-adv-0044", "weight": 1.0, "why": "the semi-Lagrangian solver gains, the Eulerian solver loses in the same flow and mesh"}
+{"type": "limits", "from": "slls-ver-0113", "to": "slls-ver-0112", "weight": 1.0, "why": "the order of the two solvers is the other way round at T of the reversed flow"}
