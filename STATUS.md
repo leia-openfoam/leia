@@ -19475,3 +19475,7 @@ Lichtenberg of the 5000 granted.
    shear flow and of the two drops psi alone stays better (N = 128: 0.0008 and 0.0009 against 0.0048 and 0.0016), because its error cancels.
 19. NEXT: the solver version as a new scheme `referenceMap` of the family `slScheme`, off by default, in its own library. Design, decisions and gates with their
    limits: `docs/sl-amr/transported-map/solver-design.md`. Nothing of it is implemented yet.
+20. LITERATURE SURVEY of the method of the pre-print (no map): `docs/sl-amr/transported-map/literature-survey-quadratic.md` (84 entries; claim check with line
+   numbers in its section 5; the two strongest criticisms were checked against the saved texts). The factor of 10^3 against Basilisk and interFlow compares
+   spheres whose curvature the quadratic fit reproduces exactly; the abstract and the conclusions do not say so. The principle of the common fit is in Valle
+   et al. 2020. No curvature error is measured for a moving interface that is not a sphere. The pre-print was not changed.
