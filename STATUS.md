@@ -19473,3 +19473,5 @@ Lichtenberg of the 5000 granted.
 18. MEASURED, the corrected estimate of item 15 in every flow at N = 64 and 128: at T/2 and one-way, shape and curvature equal those of the map in the deformation
    flow, the shear flow and the two drops, and those of psi in the circulating drop (10 periods, Es below 5e-5). PASS as registered. At T of the reversed
    shear flow and of the two drops psi alone stays better (N = 128: 0.0008 and 0.0009 against 0.0048 and 0.0016), because its error cancels.
+19. NEXT: the solver version as a new scheme `referenceMap` of the family `slScheme`, off by default, in its own library. Design, decisions and gates with their
+   limits: `docs/sl-amr/transported-map/solver-design.md`. Nothing of it is implemented yet.
