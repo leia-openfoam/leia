@@ -2332,3 +2332,124 @@ At t = 3.0, G/L 45/18, shape 0.05586957, signed error +0.02025094.
 
 Before Plain Shear at N = 64 on 8 ranks, 4ebf3b62.
 Apply the Section 42 hypotheses and falsifiers on WSL.
+
+MEASURED. 703 steps.
+At t = 1.51607, G/L 432/150, shape 0.1464431, signed error +0.07110331.
+At t = 3.0, G/L 4/13, shape 0.005474152, signed error -0.001169056.
+
+Before Pair Shear at N = 64 on 8 ranks, 4ebf3b62.
+Apply the Section 42 hypotheses and falsifiers on WSL.
+
+MEASURED. 703 steps.
+At t = 1.51607, G/L 176/30, shape 0.04726093, signed error +0.03690633.
+At t = 3.0, G/L 519/13, shape 0.09563148, signed error +0.090739.
+
+MEASURED. The 4ebf3b62 four-rank deformation matched all
+eight-rank counts and steps at 64³. At 32³ both ranks in shear
+agreed. At 64³ on eight ranks the Section 42 comparison stopped
+on return shape 0.0956315 > 2 × 0.00547415, a factor 17.47
+over plain. Reject materialPair as built. Do not spend the
+remaining ladder on a failed configuration. Stop the waiter
+for the canceled four-rank shear trial and run the registered
+Section 46 diagnostic on the idle machine with three threads.
+
+Before project in 64³ shear. Apply Section 46 on three threads.
+
+MEASURED. Raw prototype comparison, before normalization by the discrete initial volume.
+
+    64 half project G/L 1698 37 nearWall 788 outsideBand 1455 shape 0.1487787 signed 0.1381478
+    64 half direct G/L 1899 57 nearWall 789 outsideBand 1614 shape 0.1781161 signed 0.1597875
+    64 half pair G/L 167 32 nearWall 0 outsideBand 0 shape 0.0469202 signed 0.0361782
+    64 half mapped G/L 327 33 nearWall 0 outsideBand 238 shape 0.0290786 signed 0.0178547
+    Outside-band generation by z quartile [   0    0    0 1455] negative direct 1455 negative mapped 0
+    64 end project G/L 18 13 nearWall 0 outsideBand 2 shape 0.0046146 signed -0.0001076
+    64 end direct G/L 25 21 nearWall 0 outsideBand 0 shape 0.0079365 signed -0.001263
+    64 end pair G/L 14 14 nearWall 0 outsideBand 0 shape 0.0044771 signed -0.0002654
+    64 end mapped G/L 248 22 nearWall 0 outsideBand 227 shape 0.0365645 signed 0.0317789
+    Outside-band generation by z quartile [0 2 0 0] negative direct 0 negative mapped 2
+
+Before projectWall in 64³ shear. Apply Section 46 on three threads.
+
+Before locating the 4ebf3b62 T errors in shear on 32³ and
+64³, eight ranks, both arms. Use exact T sphere samples and
+count the error by height and within two layers of the walls.
+Expect more than half of the 519 false centers to lie outside
+the exact band and in the bottom quarter, the outflow end
+during the return. Reject either comparison independently.
+Require all G counts to match the read-out.
+
+MEASURED. Raw prototype comparison, before normalization by the discrete initial volume.
+
+    64 half project G/L 244 31 nearWall 0 outsideBand 0 shape 0.0664652 signed 0.056295
+    64 half direct G/L 279 54 nearWall 0 outsideBand 0 shape 0.0788791 signed 0.0605679
+    64 half pair G/L 165 30 nearWall 0 outsideBand 0 shape 0.0477115 signed 0.0369701
+    64 half mapped G/L 66 20 nearWall 0 outsideBand 0 shape 0.0246435 signed 0.0148134
+    Outside-band generation by z quartile [0 0 0 0] negative direct 0 negative mapped 0
+    64 end project G/L 0 6 nearWall 0 outsideBand 0 shape 0.0027069 signed -0.0006138
+    64 end direct G/L 2 12 nearWall 0 outsideBand 0 shape 0.0052145 signed -0.0019288
+    64 end pair G/L 0 6 nearWall 0 outsideBand 0 shape 0.0027176 signed -0.0006301
+    64 end mapped G/L 0 2 nearWall 0 outsideBand 0 shape 0.0013657 signed 0.0006686
+    Outside-band generation by z quartile [0 0 0 0] negative direct 0 negative mapped 0
+
+MEASURED. On the solver all G counts repeat. At 32³ and
+64³, 40 of 45 and 505 of 519 false centers in shear at T are
+outside the reference band. None lies in the two outer layers.
+The counts by height from bottom to top are (4,23,18,0) and
+(14,146,359,0). Reject the predicted location at the bottom.
+In the control neither of the two or four errors lies outside
+the band. The reverse flow may carry errors at the former
+outflow back into the domain. This is a hypothesis.
+
+The 64³ prototype gives 1455 outside-band false centers near
+the top at T/2. All have negative B. With tangential transport
+there are none, and the total falls from 1698 to 244. The
+shape test passes at 0.06647 and 0.002707. Band sums 8.04581
+and 0.318603. The solver and the prototype disagree on the
+size of the wall effect for P at T. The solver evolves separate
+boundary samples, so test any wall treatment in the solver.
+
+## 47. Transport of wall data on physical faces
+
+Before the tests. 6ac02022 plus wallFlux. Retain all scalar
+updates, including the quadratic wall step. Replace the extension
+for the two auxiliary wall vectors by the first-order finite
+volume transport of D and G − G₀ on the neighboring cells.
+For the departure vector d, use max(d · S_f, 0)/V times the
+neighbor difference on each internal or processor face and
+zero difference at the physical boundary. Add d and H₀d
+respectively as before. This uses the physical geometry in
+2D and 3D without assuming an ordering of wall points. No
+choice of a boundary layer count. Use this rule only at cells
+that read samples on the physical boundary.
+
+Test projectFlux at 32³ in translation, shear and deformation
+with eight threads. Require translation mean and RMS below
+10⁻¹², counts within 10 of projectWall in shear, no more
+than 10 false centers outside the band at T, the Section 43
+limits in deformation and agreement with 526/120 and 33/72
+to within ten cells. Repeat on 64³ if these hold, expecting
+1649/558 and 137/253 in deformation. Require the Section 46
+shear shape and sign limits. Reject a wall rule that gives
+back the outside-band generation.
+
+MEASURED. Translation 1.1091 and 1.3062 × 10⁻¹⁴. Shear 129/14
+and 0/11, three and zero outside-band false centers. Shape
+0.25746 and 0.01838. Deformation 526/120 and 33/72, missing
+0.49235 and 0.15052. Continue at 64³ as registered.
+
+MEASURED. Translation 2.1250 and 2.5311 × 10⁻¹⁴. At 64³
+shear gives 244/31 and 1/6, shape 0.06647 and 0.002775,
+band sums 8.04583 and 0.35375, no outside-band generation.
+Deformation gives 1649/558 and 137/253. Physical excess and
+missing over the sphere volume are 0.24270 and 0.24913 at T/2,
+0.02845 and 0.06168 at T. The 64³ tests hold.
+
+Before 128³ translation, shear and deformation on eight
+threads. Repeat the translation criterion of Section 47.
+In shear require shape below 0.075 and 0.0016 and fewer than
+50 false centers outside the band at both writes. In deformation
+require G < 8238 and L ≤ 2808 at T/2, G ≤ 632 and L ≤ 1162
+at T. Predict lower generation and loss at both writes than
+the plain prototype. Treat the m = 192 physical quadrature
+as preliminary until checking the plain control and refining
+the quadrature. Test 128³ before progressing to the solver.

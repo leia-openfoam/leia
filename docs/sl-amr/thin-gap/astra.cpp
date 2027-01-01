@@ -420,6 +420,27 @@ public:
     }
 };
 
+// Finite-volume upwind transport of the two residuals at walls only.
+// On a polyhedron the positive part of d.Sf/V weights each face.
+// No exterior residual is prescribed. Use its owner on boundary faces.
+void wallFlux(int f,V d,const Map& a,Map& next,int n)
+{
+    int l=n+2;
+    int ds[3]={l*l,l,1}, index[3]={f/(l*l),(f/l)%l,f%l};
+    for(int k=0;k<3;k++)
+    {
+        int side=d[k]>0 ? 1 : -1;
+        if(index[k]+side<1 || index[k]+side>n) continue;
+        int j=f+side*ds[k];
+        V shift{};
+        shift[k]=double(side)/n;
+        V diff=a[j].a+(-1.)*(a[f].a+shift);
+        V dg=(a[j].g+(-1.)*a[j].g0)+(-1.)*(a[f].g+(-1.)*a[f].g0);
+        next[f].a=next[f].a+fabs(d[k])*diff;
+        next[f].g=next[f].g+fabs(d[k])*dg;
+    }
+}
+
 int main(int argc,char** argv)
 {
     if (argc==2 && std::string(argv[1])=="symbol") return symbol<4>() && symbol<5>() ? 0 : 1;
@@ -428,7 +449,8 @@ int main(int argc,char** argv)
     std::string flow=argv[2], method=argv[3];
     bool shear=flow=="shear";
     bool translation=flow=="translate";
-    bool project=method=="project" || method=="projectWall";
+    bool flux=method=="projectFlux";
+    bool project=flux || method=="project" || method=="projectWall";
     bool tangential=method=="materialWall" || method=="projectWall";
     Projection projection(n,project && n>=4);
     bool polar=project || method=="polar";
@@ -538,6 +560,7 @@ int main(int argc,char** argv)
                 int f=(i*l+j)*l+k;
                 bool wall=i==1 || i==n || j==1 || j==n || k==1 || k==n;
                 double v=materialStep(f,ds,a,b,n,wall,tangential,polar);
+                if (flux && wall) wallFlux(f,ds,a,b,n);
                 q[f]=product<3>(&p[f],ds,l)-.25*v;
             }
             p.swap(q);
@@ -657,6 +680,7 @@ int main(int argc,char** argv)
                 {
                     bool wall=i==1 || i==n || j==1 || j==n || z==1 || z==n;
                     double v=materialStep(f,d[f],oldMap,newMap,n,wall,tangential,polar);
+                    if (flux && wall) wallFlux(f,d[f],oldMap,newMap,n);
                     q[f]=product<3>(&p[f],d[f],l)-.25*v;
                 }
                 else if (rational) q[f]=rationalStep(&p[f],d[f],st,l,rational);
