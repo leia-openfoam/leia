@@ -19560,7 +19560,7 @@ Lichtenberg of the 5000 granted.
 
    - G1 HOLDS at the precision of the output (L1 inside the liquid 0.005, limit 0.005, `e12` 0.007, linear upwind 0.010). G2 holds in the shear (0.0892 against 0.0974) and FAILS in the deformation (0.738 against 0.618). G3 PASS: `e12`, `eul` and `psi` at N = 32 are byte-identical to the program before the change.
    - Liquid volume, deformation, end, N = 128: -44 % (`e3`), -44 % (linear upwind), +74 % (present step); false cells 4353, 2748, 35008 of 29646 exact ones.
-   - Order of Es of `e3`, shear at T/2: 2.1 from N = 32 to 64, 2.6 from 64 to 128. Deformation, end: 0.05 and 0.5.
+   - Order of Es of `e3`, shear at T/2: 2.1 from N = 32 to 64, 2.6 from 64 to 128. Deformation, end: -0.03 and 0.51.
    - The printed integral of psi changes by 1e-8 to 2e-3 because it is taken from the values at the cell centres after the conversion from the means. The integral of the means was not printed, so that its conservation is DERIVED for `e3` and measured only for `e12` and `e8`.
    - DECISION RULE of item 29: G1 holds and the deformation fails, so that the flux form is closed as the repair of the thin sheets. CORRECTION of the reason registered there: "the remaining error is the damping" is not supported. Linear upwind has the larger leading damping coefficient (1/8 against 1/12) and the smaller error in the deformation. The expansions in h do not describe a sheet thinner than a few cells; the cause is not separated further.
    - What remains of the idea: for a resolved interface the complete flux is the most accurate of the flux forms (Es 1.8 times smaller than linear upwind in the shear and 2.6 times in the two-drop flow, T/2, N = 128).
