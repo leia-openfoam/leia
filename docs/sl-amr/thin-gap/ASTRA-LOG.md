@@ -1965,3 +1965,121 @@ with shape below one overturns the prediction on that mesh.
 Stage the two smaller cube resolutions before committing the fine
 grid resources. Estimate cost from the 64³ pace and check remaining
 time. These are passive advections with no capillary observables.
+
+The cluster build 60145270 was pending with PartitionDown on
+the short queue at 23:40 CET. The longer partition gave estimates
+of 07:18 CET. Move the 64³ eight-rank deformation trial to WSL
+using the same 4ebf3b62 binary. Before this run apply Section 42
+unchanged. No concurrent local solver.
+
+MEASURED on 4ebf3b62 at 64³ on eight ranks. 1046 steps, 377 s
+of solver wall time. At 1.497592, 1020 generated and 575 lost of
+3569 exact, shape 0.20542524 and signed +0.05770768. Excess and
+missing are 0.13156646 and 0.07385878. At T, 135 generated and
+315 lost of 3743 exact, shape 0.10427761 and signed −0.03940204.
+Excess and missing are 0.03243779 and 0.07183983. Both errors
+fall compared with Section 31 at both times. The absolute signed
+error at T grows from 0.03435. Gradient L1/L2 fall to 1.498/2.130
+and 0.210/0.420. The fraction bound error is zero. Measured liquid
+is 0.809715 of the initial discrete volume at maximum extension.
+The predictions for both pairs of counts hold.
+
+Move the remaining Section 42 coarse and middle cube runs to WSL.
+Use one solver at a time and the existing binary. Each run below
+uses the Section 42 predictions and rejection limits.
+
+Before Plain Deformation at N = 64 on 8 ranks, 4ebf3b62.
+Apply the Section 42 hypotheses and falsifiers on WSL.
+
+MEASURED. 1046 steps.
+At t = 1.497592, G/L 3733/742, shape 0.993938, signed error +0.7549391.
+At t = 3.0, G/L 298/380, shape 0.1531769, signed error -0.03434798.
+
+Before Pair Deformation at N = 64 on 4 ranks, 4ebf3b62.
+Apply the Section 42 hypotheses and falsifiers on WSL.
+
+Before reading the 4ebf3b62 eight-rank controls. Check the 32³
+plain counts against 1069/190 and 97/112. Compare changed signs
+at 32³ and 64³ for both writes with astra_exchange.py. Expect some
+new false positives and new losses even as both totals decrease.
+Require removals minus additions and recoveries minus new losses
+to agree with the matched count differences exactly. Reject a
+claim of only repairing existing mistakes if there is any new one.
+This is a read of completed runs during the four-rank trial.
+
+MEASURED. Plain agrees at 32³. Plain at 64³ matched every old
+non-timing column at zero tolerance. At 1.497592, 3733 − 2832 +
+119 = 1020 generated. The loss is 742 − 418 + 251 = 575. The
+correction changes both signs. The decrease is a net effect.
+
+| N | t | Removed false | Added false | Recovered | Newly lost |
+|---|---|---|---|---|---|
+| 32 | 1.49674 | 777 | 61 | 114 | 41 |
+| 32 | 3 | 72 | 13 | 34 | 12 |
+| 64 | 1.497592 | 2832 | 119 | 418 | 251 |
+| 64 | 3 | 223 | 60 | 124 | 59 |
+
+### Independent integration of the phase volume
+
+Before the diagnostic, d3a5993e plus astra_volume.cpp and
+astra_volume.py. Address the open question slls-ver-0106 on
+the matched 4ebf3b62 eight-rank fields. Count the volume of
+the initial sphere arriving in each cell. The velocity is
+divergence free. Trace equally weighted midpoints initially
+inside the sphere forward by RK4 in pseudo-time s to each
+actual write, using the identity at T. Divide each histogram
+by the number of samples. Compare to α h³ / (4πR³/3) using
+the positive and negative parts of their difference. Do not
+apply the seven-point indicator to the reference. These are
+integrals of cell averages and still miss subcell cancellation.
+
+Start with m = 96, 192 samples per diameter of the initial
+bounding cube and 100 steps. Reject initial volume error over
+0.2%, samples outside the domain or a changing total count.
+Check 32 and 64 together. Expect both excess and shape errors
+to decrease relative to plain at both writes. The missing
+volume relative to the unthinned reference may instead rise
+at maximum stretch. Check it separately. Require a consistent
+sign of each change under quadrature refinement. If either
+change is smaller than the difference between refinements,
+withhold a conclusion until a finer calculation. Check the
+time discretization separately. Three threads on WSL while
+the four-rank run advances.
+
+MEASURED at m = 96. 463400 samples, initial ratio 1.000331.
+At 32³ missing rises 0.51394 to 0.56480 halfway, falls
+0.23902 to 0.19140 at T. At 64³ it rises 0.27274 to
+0.29588 and falls 0.09614 to 0.07609. Excess and shape
+fall in all four comparisons. Run m = 192 as registered.
+Test whether both midpoint increases survive refinement.
+
+MEASURED at m = 192 and 100 steps. Initial ratio 1.0000503
+with 3706160 samples. The midpoint increases are 0.05074 and
+0.02493, larger than either arm's refinement change. At T the
+decreases are 0.04765 and 0.02032. Repeat m = 192 with 200
+steps. Expect changes below 0.001 in each integral and the
+same direction. Reject otherwise.
+
+MEASURED with 200 steps. All changes below 0.000004.
+The decreases in lost center counts do not imply a decrease
+in the integral of missing liquid. The physical comparison
+overturns that interpretation. These are quadrature estimates.
+The denominator here is the analytic initial volume.
+
+| N | t | Method | V/V₀ | Excess | Missing | Shape |
+|---|---|---|---|---|---|---|
+| 32 | 1.49674 | plain | 1.86142 | 1.37552 | 0.51409 | 1.88961 |
+| 32 | 1.49674 | pair | 0.64954 | 0.21438 | 0.56484 | 0.77922 |
+| 32 | 3 | plain | 0.87952 | 0.11845 | 0.23893 | 0.35738 |
+| 32 | 3 | pair | 0.83681 | 0.02810 | 0.19128 | 0.21938 |
+| 64 | 1.497592 | plain | 1.49212 | 0.75942 | 0.26730 | 1.02672 |
+| 64 | 1.497592 | pair | 0.80175 | 0.09397 | 0.29222 | 0.38620 |
+| 64 | 3 | plain | 0.95615 | 0.05223 | 0.09608 | 0.14831 |
+| 64 | 3 | pair | 0.95115 | 0.02691 | 0.07576 | 0.10267 |
+
+Reproduce with astra_volume.cpp and arguments
+`192 200 studies/astra-q192-200 32 1.49674 64 1.497592 128 1.501541`,
+then astra_volume.py with the resulting binary file for each
+available mesh and both case directories. There is no 128³ solver
+comparison yet. Require a separate refinement check for its finer
+bins. Both cluster partitions remain down at 23:48 CET.
