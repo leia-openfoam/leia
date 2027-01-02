@@ -385,7 +385,7 @@ public:
     }
 
     template<class Foot>
-    void project(Field& p,Foot foot,const Stencil& st)
+    void project(Field& p,Foot foot,const Stencil& st,const Map* reference=nullptr)
     {
         #pragma omp parallel for
         for(int i=1;i<=n;i++) for(int j=1;j<=n;j++) for(int k=1;k<=n;k++)
@@ -403,6 +403,7 @@ public:
             V grad{};
             for(auto r:st) grad=grad+(r.w*(mapped[f+r.index]-mapped[f]))*r.x;
             grad=(3.*n/26)*grad;
+            if(reference) grad=grad+(-1.)*(*reference)[f].g;
             double a=directOffset[f];
             double value=a+(mapped[f]-a)/(1+dot(grad,grad));
             pairOffset[f]=p[f]-value;
@@ -450,7 +451,8 @@ int main(int argc,char** argv)
     std::string flow=argv[2], method=argv[3];
     bool shear=flow=="shear";
     bool translation=flow=="translate";
-    bool flux=method=="projectFlux";
+    bool relative=method=="projectDisp";
+    bool flux=method=="projectFlux" || relative;
     bool project=flux || method=="project" || method=="projectWall";
     bool tangential=method=="materialWall" || method=="projectWall";
     Projection projection(n,project && n>=4);
@@ -566,7 +568,7 @@ int main(int argc,char** argv)
             }
             p.swap(q);
             a.swap(b);
-            if (project) projection.project(p,[&](int){return ds;},st);
+            if (project) projection.project(p,[&](int){return ds;},st,relative ? &a : nullptr);
         }
         double mean=0,ms=0;
         for(int i=1;i<=n;i++) for(int j=1;j<=n;j++) for(int k=1;k<=n;k++)
@@ -810,7 +812,7 @@ int main(int argc,char** argv)
             }
             if (project) projection.restore(p);
             advance(p,it);
-            if (project) projection.project(p,[&](int f){return d[f];},st);
+            if (project) projection.project(p,[&](int f){return d[f];},st,relative ? &oldMap : nullptr);
             if (split)
             {
                 advance(gas,it);

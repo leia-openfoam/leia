@@ -120,7 +120,7 @@ int main(int argc,char** argv)
 {
     if(argc!=5 && argc!=6) return 1;
     const int axis=argc==6 ? atoi(argv[5]) : -1;
-    if(axis < -1 || axis>2) return 1;
+    if(axis < -1 || axis>8) return 1;
     const int n=atoi(argv[1]),l=n+2;
     const std::string flow=argv[2], prefix=argv[4];
     std::string method=argv[3];
@@ -142,6 +142,13 @@ int main(int argc,char** argv)
     auto id=[=](int i,int j,int k){return (i*l+j)*l+k;};
     auto coord=[=](int i,int j,int k){return V{(i-.5)/n,(j-.5)/n,(k-.5)/n};};
     const int stride[3]={l*l,l,1};
+    const int first[6]={0,0,0,1,1,2}, second[6]={0,1,2,1,2,2};
+    auto label=[&](V x)
+    {
+        if(axis<0) return profile(x,shear);
+        return axis<3 ? x[axis] : x[first[axis-3]]*x[second[axis-3]];
+    };
+    if(axis>2 && kind!=Tensor) return 1;
     const V centre=shear ? V{.35,.75,.25} : V{.35,.35,.35};
     std::vector<Jet> a(l*l*l),b(a);
     std::vector<V> d(a.size());
@@ -159,11 +166,11 @@ int main(int argc,char** argv)
         a[f]={profile(x,shear),(1./(R*n))*(x+(-1.)*centre)};
         if(axis>=0)
         {
-            a[f]={x[axis],V{}};
-            a[f].g[axis]=1./n;
+            a[f]={label(x),V{}};
+            if(axis<3) a[f].g[axis]=1./n;
         }
         for(int r=0;r<200;r++) x=trace(x,-S/200,shear);
-        ref[f]=axis<0 ? profile(x,shear) : x[axis];
+        ref[f]=label(x);
     }
     const int steps=std::ceil(n*S*vmax/.3);
     std::vector<V> inlet(shear ? (steps+1)*l*l : 0);
@@ -189,7 +196,7 @@ int main(int argc,char** argv)
             V x=coord(i,j,k);
             d[f]=n*(trace(x,-sign*S/steps,shear)+(-1.)*x);
             if(trip) backward[f]=n*(trace(x,sign*S/steps,false)+(-1.)*x);
-            if(sign<0) ref[f]=axis<0 ? profile(x,shear) : x[axis];
+            if(sign<0) ref[f]=label(x);
         }
         auto advance = [&](int it,const std::vector<V>& d)
         {
@@ -212,7 +219,7 @@ int main(int argc,char** argv)
                 {
                     V x=inlet[((sign>0 ? it : steps-it)*l+i)*l+j];
                     if(sign<0) x[2]+=(n+1.)/n;
-                    a[id(i,j,sign>0?0:n+1)].p=axis<0 ? profile(x,true) : x[axis];
+                    a[id(i,j,sign>0?0:n+1)].p=label(x);
                 }
             }
             #pragma omp parallel for

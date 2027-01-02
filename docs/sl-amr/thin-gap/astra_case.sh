@@ -10,16 +10,33 @@ arm=$1
 flow=$2
 size=$3
 np=$4
-idx=$(case $size in 32) echo 00000;; 64) echo 00001;; 128) echo 00002;; *) exit 1;; esac)
+idx=$(case $size in 32|48) echo 00000;; 64) echo 00001;; 128) echo 00002;; *) exit 1;; esac)
 study=astra$arm$flow
 name=${study}${np}${5:-}
 case_name=3D${flow,,}
 if [[ $flow == Circle ]]; then case_name=2Dtranslation; fi
 if [[ $flow == Poly ]]; then case_name=3Dshear; fi
 dir="$PWD/studies/slAmr/$name/${case_name}_$idx"
+config="config/slAmr/$study.yaml"
+if [[ $size == 48 ]]; then
+    # The intermediate point is a separate study, preserving all original
+    # indices (including the cluster's 128 case). Change only the cell count.
+    case "$flow" in Deformation|Translation|Shear) ;; *) exit 1;; esac
+    name=${name}N48
+    dir="$PWD/studies/slAmr/$name/${case_name}_$idx"
+    test ! -e "$dir" || exit 1
+    base=48
+    if [[ $arm == Amr* ]]; then base=12; fi
+    mkdir -p studies
+    mid="studies/$name-48.yaml"
+    test ! -e "$mid" || exit 1
+    sed -e "s/^  N_CELLS:.*/  N_CELLS: ['$base']/" "$config" > "$mid"
+    grep -Fq "  N_CELLS: ['$base']" "$mid"
+    config="$mid"
+fi
 test ! -e "$dir" || { echo "Refusing to overwrite $dir"; exit 1; }
 args=(--workflow-profile profiles/local --cores "$np" --jobs 1 --resources "tasks=$np"
-      --configfile "config/slAmr/$study.yaml" --config "study_name=$name" "np=$np")
+      --configfile "$config" --config "study_name=$name" "np=$np")
 if [[ $np == 1 ]]; then
     args+=(mode=serial)
     target="$dir/leiaSemiLagrangeLevelSetFoam.csv"
@@ -56,7 +73,7 @@ if [[ $flow == Poly ]]; then
     # The 3Dshear template hardcodes orthogonal schemes for hexes.
     # Change only the generated dictionaries before meshing.
     snakemake "$dir/case_params.json" "${args[@]}" > "$file.render" 2>&1
-    pin=$(case $size in 32) echo 0.08;; 64) echo 0.04;; 128) echo 0.02;; esac)
+    pin=$(case $size in 32|48) echo 0.08;; 64) echo 0.04;; 128) echo 0.02;; esac)
     test "$(awk '$1=="maxCellSize"{sub(/;/,"",$2);print $2}' "$dir/system/meshDict")" = "$pin"
     sed -i 's/\<orthogonal;/corrected;/g' "$dir/system/fvSchemes"
     sed -i 's/nNonOrthogonalCorrectors 0;/nNonOrthogonalCorrectors 1;/' "$dir/system/fvSolution"

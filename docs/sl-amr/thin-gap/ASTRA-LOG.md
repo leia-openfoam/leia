@@ -4232,3 +4232,290 @@ stretch gives 571/114, E/M 0.46190/0.47256, compared
 with point 526/120 and 0.37291/0.49230. Quad gives
 500/118 but 0.35917/0.53894. At return point gives
 33/72, cell 33/75 and quad 33/114. Reject both.
+
+## 60. Excess even when all center signs are correct
+
+Before comparing the indicator with the transported
+material bins. Use the same frozen arrays already
+available, Plain and projectFlux on 32³ to 128³. Compare
+the traced ψ at each exact center with the same indicator
+and the 384-per-diameter forward quadrature. This gives
+the error of this read-out for that field, not a lower
+bound over arbitrary fields with the right sign. Partition
+excess and missing volumes between cells with correct and
+wrong signs. Count separately excess in bins with no
+forward samples. Empty bins can include thin slivers.
+Check their sensitivity at 192 per diameter.
+
+Expect traced ψ to miss more than 0.20 of the sphere at
+64³ and T/2. Reject a strictly positive excess if its
+magnitude does not exceed the difference between the
+quadratures. Expect wrong-sign cells to contribute the
+majority of Plain excess at 64³ but less than half of
+Projection missing. Reject on the respective opposite
+inequalities. Use one WSL core.
+
+MEASURED for Section 60. At 64³ the exact center field
+gives V/V₀ 0.74461, excess 0.00329, missing 0.25868.
+The excess changes by 0.00116 under refinement. At
+32³ and 128³ the corresponding excesses are 0.00391
+and 0.00878. The last is smaller than the difference
+between rules, so its sign is unresolved by this test.
+At 64³ the wrong centers account for 0.60381 of
+0.75716 excess with Plain and 0.09152 of 0.24773
+missing with projection. Both predictions hold.
+Projection puts 0.07763 in empty bins, down from
+0.40112. These two estimates were 0.08384 and 0.41384
+on the coarser quadrature. Correcting all sign errors
+alone would still leave phase-indicator error.
+
+## 61. Tensor of material moments
+
+Before reading 32³. Section 44 uses only the trace
+of the signed covariance S between A and G, divided
+by two. Read slls-adv-0055 and eulerian-ls-ext-0015.
+Using J = ∂A/∂x, fit a material displacement to a
+spatial displacement in the two length metrics.
+The matrix F = JJᵀ (I+JJᵀ)⁻¹ keeps the directions
+with large stretch in the direct estimate and the
+others in the map. Test M + S:F. For a rigid rotation
+F is I/2 and the rule is the symmetric pair. Compare
+the normal part of S, tangential part and the scalar
+weight n·F n in the initial normal n. Fit J with the
+same anchored point gradient. For this diagnostic use
+the initial sphere relation G = (A−c)/R and transport
+the six independent products of the labels. On cubes
+the same physical quantity follows from the covariance
+of A and the advected G. No preferred coordinate axes.
+
+Require mean trace defect below 10⁻¹² and the same
+scalarFit control. Predict a smaller physical loss
+in the strongly stretched part and improved return.
+Reject on any Section 57 limit, especially greater
+missing or total error than scalarFit. Three threads
+on WSL, 8e5ddb2b plus astra_moment.py and the label
+products in astra_jet.cpp.
+
+MEASURED. Trace defect below 2.4 × 10⁻¹⁴. Tensor
+509/150 at half and 35/90 at T, missing 0.57992 and
+0.19048. Normal and unitNormal miss still more.
+Tangent gives 367/95, 52/117, missing 0.49873 and
+0.21885. Reject all. Tangent alone improves both
+midpoint counts over scalarFit.
+
+Before reusing these same fields, distinguish separation
+of normal moments from the displacement metric. Apply
+the graph to the tangent block only, using the map for
+the normal variance. Conversely constrain only normal
+variance, retaining the direct tangential term. Use
+F or the scalarFit weight, no new gain. Expect smaller
+generation for the first choice, lower missing for the
+second. Require all Section 61 limits. One thread.
+
+MEASURED. Tangent with the scalar weight gives 315/105,
+35/48. Total physical errors 0.66817 and 0.14373
+improve but midpoint missing is 0.53229. Normal with F
+gives 511/102, 45/144 with return missing 0.29593.
+Reject both as well as tangent with F and normal with
+the scalar, which worsen the same respective measures.
+
+Before a test of direction-averaged sensitivity. The
+two tangent directions are equivalent in the initial
+sphere. Use the mean squared stretch in each subspace
+for its metric (radial) or project F onto the two
+subspaces (separate). For the normal use n·F n with
+scalarFit tangent (linearNormal), and for the tangent
+use mean squared tangential stretch with scalarFit
+normal (linearTangent). Compare retaining only that
+weighted tangential correction (curvature). This tests
+whether averaged tangential stretch recovers liquid
+while keeping the smaller tangent count. Expect stronger
+midpoint preservation for radial than separate. Require
+all Section 61 limits. One thread on the saved fields.
+
+MEASURED. Radial improves on separate for midpoint
+missing, 0.47762 versus 0.54781. Both worsen the return.
+LinearNormal gives 481/110 then 33/88 and worsens
+missing by 0.00120 and 0.02238. LinearTangent gives
+546/112 then 35/79 with increased total error at both
+writes. Curvature 339/95 then 40/62, but missing 0.51564
+at midpoint exceeds Plain. Reject these variants.
+
+## 62. Intermediate cubic resolution during the cluster outage
+
+Before a separate 48³ prototype. The 128³ solver ladder
+is blocked by the cluster outage. The local memory limit
+does not allow the full 128³ solver field set. Add an
+independent intermediate point between 32 and 64 to
+measure sensitivity to resolution. This cannot replace
+the requested 128³ solver result. The spacings give
+ratios 1.5 and 1.3333. Use h = 1/48 on static cubes
+and as the finest level on base 12 in blastAMR.
+The former tests the projection. The latter tests how
+the fraction of coarse mesh changes under refinement.
+
+Prototype first with three WSL threads. Use the same
+source as Section 48, 8e5ddb2b. Expect projection to
+reduce generation and loss relative to plain at both
+times and to give decreasing volume of each error on
+the 32–48–64 deformation ladder. Require unit defect
+below 10⁻¹², translation RMS below 10⁻¹⁰ and shear
+shape within twice Plain for each write. Use the same
+quadrature at both endpoints as the earlier scripts.
+
+Before prototype translate projectFlux at 48, use Section 62 limits.
+
+MEASURED. 48 projectFlux steps=48 mean=1.6302244e-14 rms=1.9352137e-14
+
+Before prototype deformation plain at 48, use Section 62 limits.
+
+MEASURED. 48 deformation plain half steps/half=379 unit=0 SPUR=2406 LOST=466 exact=1437 bandSum=143.2136524726
+MEASURED. 48 deformation plain end steps/half=379 unit=0 SPUR=184 LOST=228 exact=1556 bandSum=16.447881928804
+
+Before prototype deformation projectFlux at 48, use Section 62 limits.
+
+MEASURED. 48 deformation projectFlux half steps/half=379 unit=1.1e-16 SPUR=1207 LOST=282 exact=1437 bandSum=65.032995876254
+MEASURED. 48 deformation projectFlux end steps/half=379 unit=1.1e-16 SPUR=76 LOST=136 exact=1556 bandSum=10.079933689418
+
+Before prototype shear plain at 48, use Section 62 limits.
+
+MEASURED. 48 shear plain half steps/half=249 unit=0 SPUR=330 LOST=114 exact=1551 bandSum=16.774036057713
+MEASURED. 48 shear plain end steps/half=249 unit=0 SPUR=12 LOST=18 exact=1572 bandSum=0.77962082543166
+
+Before prototype shear projectFlux at 48, use Section 62 limits.
+
+MEASURED. 48 shear projectFlux half steps/half=249 unit=1.1e-16 SPUR=170 LOST=24 exact=1551 bandSum=7.8621686523706
+MEASURED. 48 shear projectFlux end steps/half=249 unit=1.1e-16 SPUR=6 LOST=9 exact=1572 bandSum=0.4567381309578
+
+Before the indicator check. At 48 the midpoint fraction
+1207/2406 is 50.17%, slightly above one half. The strict
+half limit applies to 64. Require the projected shear
+shape below twice Plain in both writes, and both errors
+in the traced volume fraction to fall in deformation.
+Use the seven-sample plane with the same exterior
+convention in both arms. One thread.
+
+MEASURED for Section 62. At 48 the seven-sample
+deformation shape is 1.32628 to 0.47533, 0.21475
+to 0.12161. Both signed parts decrease. Shear
+0.25910 to 0.11660 and 0.01169 to 0.00626. All
+unit limits pass. Projected sign volumes fall in
+each interval.
+
+## 63. What could any local interpolation between B and M achieve?
+
+Before the 32³ to 128³ diagnostic. Both members of
+the pair can already have a wrong sign. Partition the
+errors of the reported projection by whether the two
+signs agreed. Where the signs agree, no convex weight
+can repair the sign. Where they disagree, identify
+which estimate is correct by the exact traced field
+only for the diagnostic. Expect most residual generated
+centers at 64³ to be disagreements with B negative
+and most losses to be common to B and M. Reject the
+first finding if fewer than half of projected generated
+centers meet both conditions, the second if fewer than
+half the lost centers have common errors. Use the
+existing 8e5ddb2b projectFlux fields on one WSL core.
+
+MEASURED. Both predictions hold. At 64³ the projection
+inherits 1255 false signs from B where M is correct and
+8 from M where B is correct. Of 558 losses, 326 occur
+in both fields. The counts common to both put a limit
+on any correction between them. Endpoint and midpoint
+differ substantially.
+
+| N | Write | Generated in both | Generated in projection | Lost in both | Lost in projection |
+|---|---|---|---|---|---|
+| 32 | half | 160 | 526 | 58 | 120 |
+| 64 | half | 386 | 1649 | 326 | 558 |
+| 128 | half | 444 | 3920 | 1359 | 2201 |
+| 32 | end | 15 | 33 | 18 | 72 |
+| 64 | end | 41 | 137 | 65 | 253 |
+| 128 | end | 210 | 522 | 317 | 856 |
+
+## 64. Is the uncertainty shared by the two fields?
+
+Before tests on 32³. If both estimates have the same
+foot error, a position perturbation acts on both. The
+least-squares scalar correction is then (M−B) divided
+by 1+|∇(M−B)|². With independent errors the gradient
+contribution is |∇M|²+|∇B|². Each keeps the stencil,
+and the first has the same cost as Section 48. A third
+comparison uses displacement rather than position in
+the sensitivity, subtracting G from JᵀG. For diagnosis
+also read the determinant error of the incompressible
+map and the mean squared gradient of D. The last three
+use the saved labelTensor diagnostic and so ignore the
+change in wall treatment in Section 47.
+
+I expect a greater weight on M near return to reduce
+both errors there in the shared case. At extension I
+expect fewer false centers than point. Require smaller
+total physical error at both times and no increased
+physical loss against Plain. Also require no increase
+of either sign count against Plain. Compare with
+Section 48 separately, including any extra losses.
+Use one WSL core with the 384-per-diameter quadrature.
+
+MEASURED. Shared 466/114 and 23/123 lowers generation
+but misses 0.52567 and 0.27478. Reject. Independent
+returns 45/120 and missing 0.24441. Displacement
+and determinant miss 0.51974 and 0.64251 halfway.
+Only rmsD passes against Plain with 639/114 then
+41/59, missing 0.47303 and 0.13131. It generates
+113 more centers at maximum stretch than point.
+
+Before rmsD at 64³ require fewer than 1867 generated,
+no increase in missing volume or counts relative to
+Plain and lower absolute total at both writes. Expect
+lower missing than point with increased generation.
+The other rows are diagnostic only.
+
+MEASURED. Reject rmsD at 64³ for 1920/544 at
+midpoint and 97/295 at return. Displacement at this
+size gives 1696/516 and 98/184, but failed at 32³.
+The scalar fit of M differs from JᵀG in the nonlinear
+region. Test the same metric using ∇M−G directly, and
+its rigid-rotation invariant magnitude difference.
+Either uses the already fitted gradient and the carried
+G in the solver. Expect fewer false signs than the
+previous displacement arm at 32³. Require all Section
+64 controls before refinement. Same archives.
+
+MEASURED. ScalarDisplacement passes at 32³ with
+550/112 and 39/49, physical missing 0.48478 and
+0.10786. Magnitude fails at maximum stretch, missing
+0.56065. Before 64³ require the rmsD tests on
+scalarDisplacement. Expect smaller midpoint G than
+1696, falling loss and better return than point.
+
+MEASURED. At 64³ the midpoint prediction fails,
+1783/542, E/M 0.26727/0.24412. Counts meet the
+thresholds. At return 101/195, E/M 0.01953/0.05627.
+This exchanges increased generation at maximum stretch
+for smaller losses and improved return. It is not a
+replacement for the point projection so far.
+
+Before changing the actual step in the prototype only.
+Use the transported passive G, already available, in
+the single change ∇M−G. Check the polynomial defect
+and translation at 32³ as before. Require reproduction
+of both deformation count pairs from Section 64 and
+shear shape no larger than twice Plain. Reject if
+shear fails. If passed proceed to 64³ with the same
+requirements. Use three WSL threads.
+
+MEASURED. Translation RMS 1.31 × 10⁻¹⁴. Both
+deformation counts repeat. Shear 127/12 then 2/6,
+shape 0.26198 and 0.01331, below twice the plain
+solver measures. Proceed to 64 as registered. Require
+shear shape below 0.29288 and 0.010948.
+
+MEASURED. At 64³ displacement gradient gives
+translation RMS 2.53 × 10⁻¹⁴. Deformation 1783/542
+then 101/195 as predicted. Shear 251/36 then 2/2,
+shape 0.067735 and 0.001755. It improves return and
+slightly reduces loss versus the point projection but
+generates 134 more false liquid centers at maximum
+stretch. Keep the point projection as primary.
