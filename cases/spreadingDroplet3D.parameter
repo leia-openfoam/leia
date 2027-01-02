@@ -2,7 +2,8 @@
 // Box, droplet and liquid of Asghar, Fricke, Bothe, Maric, "Numerical wetting simulations using the plicRDF-isoAdvector
 // unstructured Volume-of-Fluid (VOF) method", doi 10.1016/j.camwa.2024.12.015 (arXiv 2302.02629), Section 4: a half sphere of
 // R = 1 mm on the wall of a box of 5 x 5 x 4 mm, water with 75 % glycerol (rho 1194.9, nu 2.51e-5, sigma 0.0635), no gravity.
-// The gas is air (default.parameter); the values of the paper for the gas are not checked yet.
+// The paper gives no properties of the gas: air of default.parameter is an assumption. Its wall is no-slip (numerical slip)
+// and its meshes have 10, 16, 20 and 40 cells for R, so its spreading speed is no reference for the GNBC; its final cap is.
 //
 // The cap has the volume V = pi R^3 (1 - c)^2 (2 + c)/3 with c = cos(theta). Started as the half sphere, the final cap has
 //   theta = 50:  R 1.8101 mm, wetted radius 1.3866 mm, height 0.6466 mm
