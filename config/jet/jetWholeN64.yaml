@@ -18,6 +18,9 @@
 # Early breakup of a thread below the cell size is accepted.
 #
 # TIME STEP: fraction 1 of the capillary limit sqrt((rho1 + rho2) h^3/(2 pi sigma)), 2 outer iterations.
+# ADDED BEFORE THE RUN (2027-01-02), after N = 32: the breakup is at 12.80 T (whole) against 13.14 T (quarter), a difference of
+# 0.35 T. PREDICTION: below 0.17 T at N = 64 (the error of the symmetry planes falls with the mesh). FALSIFIED above 0.26 T: the
+# symmetry planes then change the result, and the pre-print has to use the whole section.
 study_name: jetWholeN64
 case: capillaryJet3D
 mesh: hex
