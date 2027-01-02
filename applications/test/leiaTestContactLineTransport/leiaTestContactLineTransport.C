@@ -59,7 +59,7 @@ Usage
 
 int main(int argc, char *argv[])
 {
-    argList::addOption("flow", "word", "pamm | oscillating | vortex");
+    argList::addOption("flow", "word", "pamm | oscillating | oscillating90 | vortex");
     argList::addOption("CFL", "number", "largest |v| dt/h (default 0.5)");
     #include "setRootCase.H"
     #include "createTime.H"
@@ -78,9 +78,10 @@ int main(int argc, char *argv[])
     {
         v0 = -0.2; c1 = 0.1; c2 = -2; R = 0.4; angle0 = 30; xc = 0; T = 3;
     }
-    else if (flow == "oscillating")
+    else if (flow == "oscillating" || flow == "oscillating90")
     {
         c1 = 0.5; c2 = 0.2; R = 0.5; angle0 = radToDeg(Foam::acos(0.1)); xc = 0; T = 10;
+        if (flow == "oscillating90") { c2 = 0; angle0 = 90; }   // the angle stays 90
         g = [pi](scalar t) { return Foam::cos(pi*t); };
         S = [pi](scalar t) { return Foam::sin(pi*t)/pi; };
     }
@@ -155,7 +156,7 @@ int main(int argc, char *argv[])
         scalar worst = 0;
         for (label i = 1; i <= 10; ++i)
         {
-            const scalar s = S(0.1*i*T + (flow == "oscillating" ? 0.05*T : 0));
+            const scalar s = S(0.1*i*T + (flow.starts_with("oscillating") ? 0.05*T : 0));
             const scalar x1 =
                 (xc - R*Foam::sin(degToRad(angle0)))*Foam::exp(c1*s)
               + v0/c1*(Foam::exp(c1*s) - 1);

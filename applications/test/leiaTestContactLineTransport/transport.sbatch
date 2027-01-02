@@ -20,7 +20,7 @@ export LEIA_BLASTAMR_DIR="${LEIA_BLASTAMR_DIR:-$HOME/OpenFOAM/blastAMR-v2606-fix
 source "$HOME/OpenFOAM/OpenFOAM-v2606/etc/bashrc"
 . "$ROOT/etc/leia-env.sh" || exit 1
 ls -la --time-style=full-iso "$FOAM_USER_APPBIN/leiaTestContactLineTransport" || exit 1
-A=cubicLatticeWallTensorInteriorStart; B=${A}PointAcceleration
+A=cubicLatticeWallTensorInteriorStart; B=${A}PointAcceleration; C=${B}BehindWall
 CASES=("pamm 50 $A" "pamm 100 $A" "pamm 200 $A"
        "oscillating 32 $A" "oscillating 64 $A" "oscillating 128 $A" "oscillating 256 $A"
        "oscillating 32 $B" "oscillating 64 $B" "oscillating 128 $B" "oscillating 256 $B"
@@ -30,9 +30,13 @@ CASES=("pamm 50 $A" "pamm 100 $A" "pamm 200 $A"
        "pamm 50 $A beyond" "pamm 100 $A beyond" "pamm 200 $A beyond"
        "vortex 40 $A beyond" "vortex 80 $A beyond" "vortex 160 $A beyond"
        "oscillating 32 $B beyond" "oscillating 64 $B beyond" "oscillating 128 $B beyond"
-       "vortex 40 $A beyond 1")
+       "vortex 40 $A beyond 1"
+       # item 42: 30 and 31 half and twice the time step, 32 to 34 wall points behind the wall, 35 to 38 an angle of 90 degrees
+       "oscillating 32 $B beyond 16 0.14" "oscillating 32 $B beyond 16 0.56"
+       "oscillating 32 $C beyond" "oscillating 64 $C beyond" "pamm 100 $C beyond"
+       "oscillating90 32 $B none" "oscillating90 64 $B none" "oscillating90 32 $B beyond" "oscillating90 64 $B beyond")
 NP=$SLURM_NTASKS; EXT=none
-read -r FLOW N REC EXT1 NP1 <<< "${CASES[$SLURM_ARRAY_TASK_ID]}"          # N cells per unit length
+read -r FLOW N REC EXT1 NP1 CFL1 <<< "${CASES[$SLURM_ARRAY_TASK_ID]}"          # N cells per unit length
 EXT=${EXT1:-$EXT}; NP=${NP1:-$NP}
 case $EXT in
     none)   VE='type none;' ;;
@@ -43,11 +47,12 @@ esac
 OPEN='(0 4 7 3)(2 6 5 1)(4 5 6 7)'; WALLS=''; CFL=0.5
 case $FLOW in
     pamm)        X0=-1.6; X1=0.6; Z=0.4; NX=$((N*22/10)); NZ=$((N*4/10)) ;;
-    oscillating) X0=-1; X1=1; Z=1; NX=$((2*N)); NZ=$N; CFL=0.28 ;;   # time step 0.2 h/c1, as in the paper
+    oscillating*) X0=-1; X1=1; Z=1; NX=$((2*N)); NZ=$N; CFL=0.28 ;;   # time step 0.2 h/c1, as in the paper
     vortex)      X0=0; X1=1; Z=1; NX=$N; NZ=$N; WALLS="walls { type wall; faces ($OPEN); }"; OPEN='' ;;
 esac
+CFL=${CFL1:-$CFL}
 Y=$(python3 -c "print(repr(4/$N))")
-d=runs/gnbc-transport-$SLURM_ARRAY_JOB_ID/$FLOW-$N-$([ "$REC" = "$B" ] && echo B || echo A)-$EXT-np$NP; mkdir -p "$d/system" "$d/constant"; cd "$d" || exit 1
+d=runs/gnbc-transport-$SLURM_ARRAY_JOB_ID/$FLOW-$N-$(case $REC in $A) echo A;; $B) echo B;; *) echo C;; esac)-$EXT-np$NP-CFL$CFL; mkdir -p "$d/system" "$d/constant"; cd "$d" || exit 1
 for f in blockMeshDict controlDict fvSchemes fvSolution decomposeParDict; do
     printf 'FoamFile { version 2.0; format ascii; class dictionary; object %s; }\n' $f > system/$f; done
 cat >> system/blockMeshDict <<DICT

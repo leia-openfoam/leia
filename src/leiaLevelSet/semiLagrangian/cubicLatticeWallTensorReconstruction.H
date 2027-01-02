@@ -200,6 +200,13 @@ protected:
             return false;
         }
 
+        //- true: a boundary point whose departure point lies behind its wall takes
+        //  the interpolant of its cell there. Default: the boundary datum.
+        virtual bool evaluatesBehindWall() const
+        {
+            return false;
+        }
+
         virtual void prepareInitialFaceValues(const volScalarField& psi)
         {}
 

@@ -708,7 +708,7 @@ void Foam::cubicLatticeWallTensorReconstruction::advanceBoundary
             if (!owned) { continue; }
             bool inside;
             const vector xi = departure(c, xp, inside);
-            if (inside)
+            if (inside || evaluatesBehindWall())
             {
                 nv[c][k] = tensorValue(c, xi);
                 ++nAdvectedPoints_;
