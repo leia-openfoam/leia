@@ -47,6 +47,7 @@ Usage
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
+#include "IStringStream.H"
 #include "slAdvection.H"
 #include "slReconstruction.H"
 #include "unitConversion.H"
@@ -216,9 +217,10 @@ int main(int argc, char *argv[])
         mesh, dimensionedScalar(dimLength, Zero), types
     );
     {
-        dictionary d;
-        d.add("type", "interiorQuadraticLevelSet");
-        d.add("value", scalarField(mesh.boundary()[wall].size(), Zero));
+        const dictionary d
+        (
+            IStringStream("type interiorQuadraticLevelSet; value uniform 0;")()
+        );
         psi.boundaryFieldRef().set
         (
             wall, fvPatchScalarField::New(mesh.boundary()[wall], psi.internalField(), d)

@@ -31,6 +31,7 @@ Usage
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
+#include "IStringStream.H"
 #include "slReconstruction.H"
 #include "unitConversion.H"
 #include "wallContactLine.H"
@@ -78,9 +79,10 @@ int main(int argc, char *argv[])
         const fvPatch& wp = mesh.boundary()[wall];
         if (quadratic)
         {
-            dictionary d;
-            d.add("type", "interiorQuadraticLevelSet");
-            d.add("value", scalarField(wp.size(), Zero));
+            const dictionary d
+            (
+                IStringStream("type interiorQuadraticLevelSet; value uniform 0;")()
+            );
             psi.boundaryFieldRef().set
             (
                 wall, fvPatchScalarField::New(wp, psi.internalField(), d)
@@ -146,13 +148,14 @@ int main(int argc, char *argv[])
                 mesh, dimensionedVector(dimVelocity, Zero),
                 zeroGradientFvPatchVectorField::typeName
             );
-            dictionary d;
-            d.add("type", "contactRegionGNBC");
+            dictionary d
+            (
+                IStringStream("type contactRegionGNBC; value uniform (0 0 0);")()
+            );
             d.add("theta", thetaE);
             d.add("slipLength", L);
             d.add("contactWidth", L);
             d.add("sigmaByEta", sigmaByEta);
-            d.add("value", vectorField(wp.size(), Zero));
             U.boundaryFieldRef().set
             (
                 wall, fvPatchVectorField::New(wp, U.internalField(), d)

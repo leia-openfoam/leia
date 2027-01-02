@@ -43,9 +43,15 @@ run capSerial "$ROOT" $C 1 alpha.water N_CELLS=30 END_TIME=0.002 &
 run capRanks  "$ROOT" $C 4 alpha.water N_CELLS=30 END_TIME=0.002 &
 run capToday  "$ROOT" $C 4 alpha.water N_CELLS=30 END_TIME=0.002 VE_TRACE_LOCATOR=gradientLineStiffExact &
 wait
+# 3. ranks, moving: the half sphere that spreads to 50 degrees. At rest the velocity is round-off and its relative difference says nothing.
+M="contactAngle/spread50N60"
+run spreadSerial "$ROOT" $M 1 alpha.water N_CELLS=30 END_TIME=0.002 &
+run spreadRanks  "$ROOT" $M 4 alpha.water N_CELLS=30 END_TIME=0.002 &
+run spreadToday  "$ROOT" $M 4 alpha.water N_CELLS=30 END_TIME=0.002 VE_TRACE_LOCATOR=gradientLineStiffExact &
+wait
 csv() { echo "$W/$1"/*_00000/$2.csv; }
 echo "--- identity"; "$PY" workflow/scripts/compare_metrics_csv.py "$(csv identityOld $SOLVER)" "$(csv identityNew $SOLVER)" --tol 0 --skip ELAPSED_CPU_TIME,ELAPSED_CLOCK_TIME | tail -4
 echo "--- serial against 4 ranks"
-for f in $SOLVER dropletOnWall; do "$PY" workflow/scripts/compare_metrics_csv.py "$(csv capSerial $f)" "$(csv capRanks $f)" --tol 1e-6 --skip ELAPSED_CPU_TIME,ELAPSED_CLOCK_TIME | tail -6; done
-for c in capRanks capToday; do echo "--- $c"; f=$(csv $c dropletOnWall); head -2 "$f"; tail -1 "$f"; grep -E '^closestPointTrace: [0-9]|^forceConjugate|^contactRegion' "$W/$c"/*_00000/log | tail -3; done
+for k in cap spread; do for f in $SOLVER dropletOnWall; do echo "$k $f"; "$PY" workflow/scripts/compare_metrics_csv.py "$(csv ${k}Serial $f)" "$(csv ${k}Ranks $f)" --tol 1e-6 --skip ELAPSED_CPU_TIME,ELAPSED_CLOCK_TIME | tail -6; done; done
+for c in capRanks capToday spreadRanks spreadToday; do echo "--- $c"; f=$(csv $c dropletOnWall); head -2 "$f"; tail -1 "$f"; grep -E '^closestPointTrace: [0-9]|^forceConjugate|^contactRegion' "$W/$c"/*_00000/log | tail -3; done
 rm -rf "$W"/*/*_00000/processor*
