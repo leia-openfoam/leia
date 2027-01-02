@@ -68,6 +68,18 @@ if [[ $arm == Amr* ]]; then
     #includeFunc writeCellVolumes
     }' "$dir/system/fobjects"
     grep -q 'includeFunc writeCellCentres' "$dir/system/fobjects"
+    if [[ ${5:-} == M4 ]]; then
+        # The solver can write psi and alpha alone on the clipped last step.
+        # Save its actual cell geometry even when runTime.writeTime() is false.
+        stop=3
+        if [[ $flow == Translation ]]; then stop=1.6; fi
+        for field in CellCentres CellVolumes; do
+            sed -i "/^functions$/ {n;a\\
+    final$field { type write$field; libs (fieldFunctionObjects); timeStart $stop; executeControl timeStep; writeControl timeStep; }
+    }" "$dir/system/fobjects"
+        done
+        grep 'finalCell' "$dir/system/fobjects"
+    fi
 fi
 if [[ $flow == Poly ]]; then
     # The 3Dshear template hardcodes orthogonal schemes for hexes.

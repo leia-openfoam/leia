@@ -112,7 +112,10 @@ def data(case):
         error = q[ok[index]&np.isfinite(q)&band[fine]]
         assert error.size
         fixed = 0.
-        if corr=="materialProjection":
+        if corr=="materialProjection" and not (grid[0]/"slProjectedFixedGradient").exists():
+            assert t==end and geom==name
+            fixed = float("nan")
+        elif corr=="materialProjection":
             g0 = np.concatenate([read_list(p/"slProjectedFixedGradient",vector=True) for p in grid])
             fixed = np.sqrt((v@np.sum((g0-(x-center)/radius)**2,axis=1))/v.sum())
         v0 = 4*np.pi*radius**3/3

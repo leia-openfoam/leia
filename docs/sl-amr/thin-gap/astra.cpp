@@ -452,7 +452,9 @@ int main(int argc,char** argv)
     bool shear=flow=="shear";
     bool translation=flow=="translate";
     bool relative=method=="projectDisp";
-    bool flux=method=="projectFlux" || relative;
+    bool positive=method=="projectPositive", negative=method=="projectNegative";
+    if ((positive || negative) && (argc!=5 || flow!="deformation")) return 1;
+    bool flux=method=="projectFlux" || relative || positive || negative;
     bool project=flux || method=="project" || method=="projectWall";
     bool tangential=method=="materialWall" || method=="projectWall";
     Projection projection(n,project && n>=4);
@@ -591,6 +593,10 @@ int main(int argc,char** argv)
         V a=coord(i,j,z), v=velocity(a,shear);
         vmax=std::max(vmax,fabs(v[0])+fabs(v[1])+fabs(v[2]));
         p[f]=profile(a,shear);
+        // Keep the full exact signs. The two split runs supply B and M
+        // only. Recombine with the full weight in astra_provenance.py.
+        if (positive) p[f]=std::max(0.,p[f]);
+        if (negative) p[f]=std::min(0.,p[f]);
         for (int it=0;it<200;it++) a=trace(a,-S/200,shear);
         ref[f]=profile(a,shear);
     }

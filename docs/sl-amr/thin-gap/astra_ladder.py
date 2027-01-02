@@ -25,6 +25,13 @@ def read(path):
 def measurements(adaptive, flow, arm, n, ranks):
     if adaptive:
         file = f"astra-m-{arm}-{flow}{n}r{ranks}M3.csv"
+        # M4 adds end-time C and V without changing the stepping law.
+        final = file.replace("M3.csv", "M4.csv")
+        if (root/final).is_file():
+            file = final
+        elif flow == "Shear" and arm == "Projection" and n == 64:
+            # The M3 write omitted C,V and the mesh changed on its last step.
+            return {}
     else:
         file = f"astra-{arm}{flow}{n}r{ranks}Flux.csv"
     if not (root/file).exists():
@@ -122,6 +129,44 @@ def output(adaptive, flow, partial):
     print()
 
 
+def physical(adaptive, partial):
+    print("##", "blastAMR" if adaptive else "Uniform", "forward quadrature\n")
+    print("Liquid and the positive (excess) and negative (missing) parts of the")
+    print("cellwise volume discrepancy are fractions of the initial sphere volume.")
+    print("The last columns subtract the coarser estimates from the finer ones.")
+    print("At N = 32 and 64 use 96 and 192 samples per diameter and 100 and")
+    print("200 RK4 steps. At 48 use 144 and 288 with 150 and 300 steps to")
+    print("align the sampling lattice with the cell faces at return.\n")
+    print("| N | t | Arm | Liquid | Excess | Missing | Shape | Δ excess | Δ missing |")
+    print("|" + "---|"*9)
+    for n in sizes:
+        tables = []
+        for m in ((144, 288) if n == 48 else (96, 192)):
+            name = (f"astra-amr-volume-{n}-{m}-{100*m//96}.csv" if adaptive else
+                    f"astra-flux-vol-{n}-{m}.csv")
+            if not (root/name).exists() and partial:
+                break
+            tables.append(read(root/name))
+        if len(tables) != 2:
+            continue
+        a, b = tables
+        assert len(a) == len(b)
+        for x, y in zip(a, b):
+            assert x["study"] == y["study"]
+            assert int(y["samples"]) == (12508816 if n == 48 else 3706160)
+            assert int(y.get("finest", y.get("N"))) == n
+            t = y.get("time", y.get("t"))
+            assert t == x.get("time", x.get("t"))
+            arm = next(op for op in (*arms, "Tensor") if op in y["study"])
+            liquid = float(y.get("volume", y.get("liquid")))
+            e, m = float(y["excess"]), float(y["missing"])
+            assert abs(liquid-1-e+m) < 1e-10
+            print(f"| {n} | {float(t):.7g} | {arm} | {liquid:.6f} | {e:.6f} | "
+                  f"{m:.6f} | {e+m:.6f} | {e-float(x['excess']):+.6f} | "
+                  f"{m-float(x['missing']):+.6f} |")
+    print()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--partial", action="store_true", help="omit unpaired resolutions")
@@ -140,7 +185,7 @@ use complete fine stencils in the reference shell. Seconds accumulate
 from startup. Each time is the actual solver write nearest the target.
 
 Orders use log(error ratio) divided by log(resolution ratio).
-A dash means at least one error vanished. Translation is at roundoff.
+A dash means at least one error vanished. No order is fitted to translation.
 Rank differences are projection on four ranks minus eight.
 The resolution ratios are 1.5 and 4/3. These short intervals
 measure sensitivity, without establishing an asymptotic order.
@@ -148,3 +193,4 @@ measure sensitivity, without establishing an asymptotic order.
     for adaptive in (False, True):
         for flow in flows:
             output(adaptive, flow, args.partial)
+        physical(adaptive, args.partial)

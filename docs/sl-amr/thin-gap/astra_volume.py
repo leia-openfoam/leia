@@ -16,7 +16,7 @@ from astra_measure import G, scripts, solver
 
 
 def readout(file, cases):
-    when = {32: "1.49674", 64: "1.497592", 128: "1.501541"}
+    when = {32: "1.49674", 48: "1.516747", 64: "1.497592", 128: "1.501541"}
     n = int(file.stem.split("-")[-1])
     counts = np.fromfile(file, dtype=np.uint64).reshape((2, n**3))
     total = int(counts[0].sum())

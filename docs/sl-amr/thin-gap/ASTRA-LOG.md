@@ -4644,3 +4644,390 @@ Full graph cost reduces missing to 0.48616 but
 gives 554/124 then 32/67. Independent costs give
 523/120 and 526/122 with missing 0.49670 and
 0.49416. All fail at least one midpoint test.
+
+MEASURED for Section 54. On four ranks at base 16
+the solver completed 1046 steps, three ranks initially
+without liquid. Both writes match eight ranks in time,
+cell count, G/L (1688/630, 164/289), shape and signed
+to every written digit. Last counts 2.9996865,0,0,0.
+1973 s on four ranks. I changed the case driver while
+the launched workflow ran. After reconstruction the
+shell reported a parse error as it resumed reading the
+driver. The solver reached End. The reconstruction
+marker, CSV, counters and 78929523 binary were present.
+I ran astra_amr.py on the completed processor fields.
+Both current drivers pass bash -n. Leave them fixed
+throughout the remaining launches.
+
+## 68. Uniform and adaptive solver checks
+
+Before the 48³ uniform and 32,64 adaptive shear
+pairs, then the 48 adaptive ladder. Use b8ead83d
+drivers and the 78929523 binary, WSL eight ranks,
+one solver at a time. Monitor aggregate process RSS
+and stop conservatively above 10400000 KiB.
+The intermediate case changes only the base cell
+count. In blastAMR keep corrected Laplacians and
+snGrad and one nonorthogonal corrector. Require
+matched steps, writes and projected translation
+relative shape below 10⁻¹⁰ with zero sign errors.
+Require both deformation sign volumes, shape and
+absolute midpoint signed error below Plain, and
+shear shape below twice Plain at both writes.
+Reject any cap or phase bound violation above
+10⁻¹². The half-generation threshold applies to 64.
+Use Sections 62 and 65 for time and order checks.
+Static results immediately below use the original
+discrete volume normalization. Use astra_ladder.py
+for a common analytical volume.
+
+Before Plain Translation at finest 48 on 8 ranks, FluxN48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. Plain translation 48 on eight ranks reached
+End and reconstruction during an app update that
+interrupted the sequence. Read the resulting fields with
+astra_measure.py. At t = 1.6 after 298 steps, G/L 0/0,
+relative shape 6.81020 × 10⁻¹¹ and signed +1.08499 × 10⁻¹¹,
+bound error zero. Restart only the outstanding arms of
+Section 68. No active solver. Cluster partitions still
+down at 03:03 CET.
+
+Before Projection Translation at finest 48 on 8 ranks, FluxN48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 298 steps.
+At t = 1.6, 221184 cells, fine all. G/L 0/0, shape 6.827357e-11, signed +1.146524e-11.
+Last scheduled projection counters 1.6,0,0,0.
+Matched steps and write time True
+
+Before Plain Deformation at finest 48 on 8 ranks, FluxN48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 795 steps.
+At t = 1.516747, 110592 cells, fine all. G/L 2396/470, shape 1.351966, signed +1.036253.
+At t = 3.0, 110592 cells, fine all. G/L 182/229, shape 0.2172839, signed -0.05205324.
+
+Before Projection Deformation at finest 48 on 8 ranks, FluxN48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 795 steps.
+At t = 1.516747, 110592 cells, fine all. G/L 1198/286, shape 0.4877073, signed +0.3524193.
+At t = 3.0, 110592 cells, fine all. G/L 76/136, shape 0.1231938, signed -0.04121402.
+Last scheduled projection counters 3,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+Before Plain Shear at finest 48 on 8 ranks, FluxN48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 538 steps.
+At t = 1.492855, 110592 cells, fine all. G/L 328/113, shape 0.2618064, signed +0.1364171.
+At t = 3.0, 110592 cells, fine all. G/L 12/18, shape 0.01279217, signed -0.003002502.
+
+Before Projection Shear at finest 48 on 8 ranks, FluxN48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 538 steps.
+At t = 1.492855, 110592 cells, fine all. G/L 165/23, shape 0.1180204, signed +0.1060389.
+At t = 3.0, 110592 cells, fine all. G/L 6/9, shape 0.006805339, signed -0.001666092.
+Last scheduled projection counters 3,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+Before AmrPlain Shear at finest 32 on 8 ranks, M3.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 374 steps.
+At t = 1.49598590322, 32768 cells, fine 32768. G/L 222/72, shape 0.5329225, signed +0.3888238.
+Shape/reference 0.7593046, coarse band 0, finest sign volumes 222.000/72.000.
+At t = 3.0, 32712 cells, fine 32704. G/L 2/14, shape 0.03573892, signed -0.01058479.
+Shape/reference 0.03722438, coarse band 0, finest sign volumes 2.000/14.000.
+
+Before AmrProjection Shear at finest 32 on 8 ranks, M3.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 374 steps.
+At t = 1.49598590322, 32768 cells, fine 32768. G/L 133/12, shape 0.2544339, signed +0.2509056.
+Shape/reference 0.3625159, coarse band 0, finest sign volumes 133.000/12.000.
+At t = 3.0, 32712 cells, fine 32704. G/L 0/11, shape 0.01885491, signed -0.006162739.
+Shape/reference 0.0196386, coarse band 0, finest sign volumes 0.000/11.000.
+Last scheduled projection counters 3,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+Before AmrPlain Shear at finest 64 on 8 ranks, M3.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 703 steps.
+At t = 1.51606938166, 235523 cells, fine 231720. G/L 429/150, shape 0.1436491, signed +0.06881617.
+Shape/reference 0.1560873, coarse band 0, finest sign volumes 429.000/150.000.
+At t = 3.0, 190331 cells, fine 180072. G/L 4/16, shape 0.005986463, signed -0.001181292.
+Shape/reference 0.006046165, coarse band 0, finest sign volumes 4.000/16.000.
+
+Before AmrProjection Shear at finest 64 on 8 ranks, M3.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED for Section 68. All uniform 48 checks pass,
+including exact halving 2396 to 1198. Translation
+relative shape 6.8274 × 10⁻¹¹ is close to Plain
+6.8102 × 10⁻¹¹ on this intermediate grid. The 32
+adaptive shear pair passes.
+
+At 64 adaptive shear the Projection case on eight
+ranks completed 703 steps with seven ranks initially
+without liquid. At 1.51606938166 there were 235012
+cells and 237/53 sign errors. Shape 0.0681672, signed
++0.0543329. At T the solver wrote E_GEOM_ALPHA
+9.03498391505 × 10⁻⁵ and E_VOL_ALPHA_SIGNED
+−1.45300299889 × 10⁻⁶. Relative shape 0.00645468,
+greater than Plain 0.00604617 but within twice it.
+Counters at t=2.998937 all zero. The reader refused
+the inferred T geometry because local field sizes
+changed since that scheduled write. There are no
+valid T sign counts from this run. Both cluster
+partitions down at 03:46 CET.
+
+## 69. Write the final cell geometry on adaptive cubes
+
+Before the repeat. Add two output-only function objects
+to write C and V from the last step. Keep the existing
+ones at scheduled writes. Use the same binary and M4
+suffix, no change to the physics or timing. Measure
+the fixed-gradient diagnostic only when that field is
+written at the same time as the geometry.
+Start on four ranks, 64 adaptive Projection shear,
+then eight. Require 703 steps, identical writes,
+237/53 near T/2 and T relative shape within 10⁻¹⁰
+of 0.00645467940054. Require true final geometry,
+rank-identical counts and Section 68 tests. If the
+output attempt fails, keep integrated errors from
+the CSV and distinguish sign counts at the previous
+scheduled time explicitly. Do not mix the meshes.
+
+Before the four-rank M4 shear arm. Use Section 69 and
+the 78929523 binary, WSL.
+
+Before AmrProjection Shear at finest 64 on 4 ranks, M4.
+Use the Section 62 criteria and 78929523 binary.
+
+## 70. Attribution of the projection to the two initial phases
+
+Before the 32³ prototype. Section 10 split the initial ψ
+into its positive and negative parts. For the projection
+the displacement and wall weights depend on the feet,
+and B and M evolve linearly in the initial ψ for that
+displacement. The weight 1/(1+|∇M|²) is nonlinear.
+Restore B and P before each advance. Thus only the
+weight at readout needs to be held fixed. Apply the
+weight of the unsplit M to the independently advanced
+B and M of each initial part. Require mean absolute
+defect below 10⁻¹² for B, M and the sum, and reproduce
+the full counts (526/120 then 33/72). The split fields
+individually have no phase meaning.
+
+Expect fewer false centers dominated by the negative
+gas contribution than Tensor in Section 27. In centers
+rescued relative to the direct field, expect a positive
+mean change from the gas that exceeds the magnitude
+of the mean change from liquid at maximum stretch.
+Reject these two hypotheses separately. Use the same
+test at 64³ then 128³ after the sum checks, with
+1649/558 then 137/253 and 3920/2201 then 522/856.
+Use b8ead83d plus split output options and
+astra_provenance.py on three WSL threads alongside
+the four-rank run.
+
+Before projectPositive at 32³. Apply Section 70.
+
+MEASURED. Positive at 32³ completed. Component signs have no independent phase meaning.
+
+Before projectNegative at 32³. Apply Section 70.
+
+MEASURED. Negative at 32³ completed. Component signs have no independent phase meaning.
+
+Before the frozen projection attribution at 32³. Require Section 70.
+
+MEASURED. At 32³ all defects below 4.5 × 10⁻¹⁵.
+Projection reproduces the counts. Dominant gas at
+maximum stretch 648 to 464, with 174 of the 192
+removed centers gas dominated. Ten new G and ten
+new L relative to B. Mean change from gas +0.09907
+and liquid +0.00176 in removed G. At T only two
+remaining G are gas dominated. Proceed to 64³.
+
+Before projectPositive at 64³. Apply Section 70.
+
+MEASURED. Positive at 64³ completed. Component signs have no independent phase meaning.
+
+Before projectNegative at 64³. Apply Section 70.
+
+MEASURED. Negative at 64³ completed. Component signs have no independent phase meaning.
+
+Before the frozen projection attribution at 64³. Require Section 70.
+
+MEASURED. At 64³ defects below 4.0 × 10⁻¹⁵.
+At half, B has 1848 dominant gas out of 2065 G
+and M has 227 out of 444. Projection gives
+1649/558 including 1463 gas dominated and 352
+with nonnegative liquid contribution. Of 424 G
+removed, 343 are gas dominated. Mean changes
++0.0390062 and +0.00078955. Eight new G, four L
+recovered, 22 new L. At T the 137/253 include
+13 dominant gas, 138 G removed, 13 new G,
+378 L recovered and 12 new L. Proceed to 128³.
+
+Before projectPositive at 128³. Apply Section 70.
+
+## 71. Independent quadrature at the intermediate resolution
+
+Before 48³, compare the written α with forward tracers
+at the paired uniform write 1.516747 and T. Apply
+Sections 42 and 54 with the same 96 and 192 per
+diameter. Use astra_volume at 8acb8951 and the current
+reader with the additional time. Expect both excess
+and missing to fall against Plain at each time and
+the signs of those improvements to be unchanged by
+quadrature refinement. Reject otherwise. Repeat for
+the adaptive pair only after checking the actual write.
+One WSL thread, concurrently with three prototype
+threads and four solver ranks.
+
+Before 96 points per diameter, use Section 71 with 100 RK steps.
+m=96 steps=100 samples=463400 initial volume ratio=1.000330955
+
+Before the matched uniform readout for 96. Apply Section 71.
+MEASURED. astraPlainDeformation8FluxN48 1.516747 E/M 1.046842/0.371879.
+MEASURED. astraPlainDeformation8FluxN48 3 E/M 0.102385/0.171025.
+MEASURED. astraProjectionDeformation8FluxN48 1.516747 E/M 0.333821/0.330727.
+MEASURED. astraProjectionDeformation8FluxN48 3 E/M 0.067706/0.125696.
+
+Before 192 points per diameter, use Section 71 with 200 RK steps.
+m=192 steps=200 samples=3706160 initial volume ratio=1.000050327
+
+Before the matched uniform readout for 192. Apply Section 71.
+MEASURED. astraPlainDeformation8FluxN48 1.516747 E/M 1.043776/0.368813.
+MEASURED. astraPlainDeformation8FluxN48 3 E/M 0.086023/0.154662.
+MEASURED. astraProjectionDeformation8FluxN48 1.516747 E/M 0.331728/0.328633.
+MEASURED. astraProjectionDeformation8FluxN48 3 E/M 0.048789/0.106780.
+
+MEASURED. Both errors decrease for both sampling
+densities. At T the change between sampling densities
+for each part reaches 0.01892 at 48³, larger than
+at 32³ and 64³. The initial sampling width is
+0.3/m so the sampled box has 6⅔ or 13⅓ samples
+per cell. This leaves an alternating occupancy even
+for cells completely inside the initial sphere.
+
+Before the alignment test, same uniform fields and
+one WSL core. Set m to 144 then 288 for exactly ten
+and twenty samples per cell with 150 then 300 RK
+steps. Expect a smaller change at return, below
+0.002 in each volume and both improvements to
+persist. Reject if either comparison fails.
+
+Before 144 points per diameter, use Section 71 with 150 RK steps.
+m=144 steps=150 samples=1563792 initial volume ratio=1.000213906
+
+Before the matched uniform readout for 144. Apply Section 71.
+MEASURED. astraPlainDeformation8FluxN48 1.516747 E/M 1.044688/0.369725.
+MEASURED. astraPlainDeformation8FluxN48 3 E/M 0.070911/0.139551.
+MEASURED. astraProjectionDeformation8FluxN48 1.516747 E/M 0.332712/0.329618.
+MEASURED. astraProjectionDeformation8FluxN48 3 E/M 0.031627/0.089617.
+
+Before 288 points per diameter, use Section 71 with 300 RK steps.
+m=288 steps=300 samples=12508816 initial volume ratio=1.000092381
+
+Before the matched uniform readout for 288. Apply Section 71.
+MEASURED. astraPlainDeformation8FluxN48 1.516747 E/M 1.043766/0.368803.
+MEASURED. astraPlainDeformation8FluxN48 3 E/M 0.070897/0.139537.
+MEASURED. astraProjectionDeformation8FluxN48 1.516747 E/M 0.331452/0.328357.
+MEASURED. astraProjectionDeformation8FluxN48 3 E/M 0.031558/0.089548.
+
+MEASURED for Section 71. With aligned samples the
+return discrepancy falls below 0.000070 in both arms
+for each part. At half it is at most 0.001261. Both
+improvements persist. Use 144 and 288 per diameter
+for 48³ in the table and on its adaptive counterpart.
+For 32 and 64 keep 96 and 192 per diameter, both of
+which give an integral number of samples per cell.
+
+Before the b8ead83d ladder reader with forward tables.
+Require all six matched uniform pairs of reversed
+flows plus translation at three resolutions, same
+steps and times per pair. Require positive successive
+orders for projected G and L volumes in deformation.
+Compare the physical table against Section 71.
+One thread alongside the split and four-rank run.
+
+MEASURED. Uniform pairs agree in steps and times.
+Observed orders on 32–48 and 48–64 in deformation
+are 0.97 and 1.89 in projected generated volume,
+0.94 and 0.68 in lost volume. At T the orders are
+0.94 and 0.95 generated, 1.43 and 0.87 lost.
+The gradient RMS does not converge in this range.
+The T/2 order from 48 to 64 is −0.53 and at T the
+orders are −0.44 and −0.35. The physical table
+matches both aligned quadratures at 48³.
+
+## 72. Which interpolation must change?
+
+Before reading the two controls in Section 44. The
+original normal estimate used JᵀG. Keep precisely the
+selected point fit of M in the denominator instead.
+Using the same archived feet and fields, cross the
+direct scalar from the original fit and Tensor with
+each material map. Use the analytical composition only
+as a diagnostic. The common wall history in production
+makes this an attribution test. It addresses
+slls-adv-0055 and whether one could retain the
+original value fit altogether.
+
+Expect changing the direct scalar to account for the
+larger reduction in G on both 32³ and 64³. Falsify
+if changing the map alone reduces G more. Require
+the same 526/120 and 1649/558 from Tensor in both
+passes. Require the Section 43 gates including
+missing volume and G ≤ 1866 on 64³ before considering
+a simpler alternative. One thread on the stored
+fields, b8ead83d plus astra_parents.py.
+
+MEASURED. Positive at 128³ completed. Component signs have no independent phase meaning.
+
+Before projectNegative at 128³. Apply Section 70.
+
+MEASURED. The direct interpolant accounts for the
+larger change. Keeping the original value interpolation
+in both passes gives 3010/740 and more physical missing
+than Plain at 64³. Using Tensor only for the material
+labels still fails on both counts of performance,
+generation and physical missing. Using it only for B
+satisfies the criteria against Plain. Both Tensor passes
+give the best midpoint of these four controls. Keep the
+common operator, which also gives the covariance identity.
+
+| N | B | A | G/L half | E/M half | G/L end | E/M end |
+|---|---|---|---|---|---|---|
+| 32 | Fit | Fit | 873/192 | 1.09020/0.53957 | 46/58 | 0.05089/0.13079 |
+| 32 | Fit | Tensor | 830/186 | 0.97958/0.55368 | 70/55 | 0.07649/0.12815 |
+| 32 | Tensor | Fit | 539/126 | 0.42339/0.49562 | 27/83 | 0.03326/0.17985 |
+| 32 | Tensor | Tensor | 526/120 | 0.37291/0.49230 | 33/72 | 0.03262/0.15050 |
+| 64 | Fit | Fit | 3010/740 | 0.57541/0.27252 | 96/209 | 0.02267/0.05661 |
+| 64 | Fit | Tensor | 2854/726 | 0.53940/0.27553 | 147/208 | 0.02742/0.05448 |
+| 64 | Tensor | Fit | 1712/578 | 0.26092/0.24901 | 124/243 | 0.02513/0.06327 |
+| 64 | Tensor | Tensor | 1649/558 | 0.24130/0.24773 | 137/253 | 0.02843/0.06166 |
+
+MEASURED. Negative at 128³ completed. Component signs have no independent phase meaning.
+
+Before the frozen projection attribution at 128³. Require Section 70.
+
+MEASURED for Section 70. At 128³ all mean defects
+below 3.6 × 10⁻¹⁵, counts 3920/2201 and 522/856.
+At half the dominant gas counts for direct and
+projection are 3734 and 2842. Projection removes
+1148 G including 752 gas dominated, adds two G,
+recovers 12 L and adds 122 L. Mean change in removed
+G is +0.0289052 from gas, +0.0002715 from liquid.
+At T only two remaining G are gas dominated. Both
+predictions hold on all three grids. Dominant gas
+still accounts for most midpoint G after the correction.
