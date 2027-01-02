@@ -127,7 +127,8 @@ The curvature of a static sphere is exact, and so is the level-set function of a
 air do not grow for \SI{0.2}{s}, and their size follows the tolerance of the pressure solver down to $\SI{e-13}{m/s}$. The velocity error of a translating droplet stays below
 $\SI{e-6}{m/s}$ in the $L_2$ norm. At the same cell size, both errors are smaller than those of Basilisk and interFlow by a factor of about
 $10^3$ or more. For an oscillating droplet, the adapted mesh gives the decay rate of the uniform mesh within $0.1\,\%$ with $24$ to $40\,\%$ of its
-cells. A rising bubble meets the rise velocity of a benchmark within $1.4\,\%$ and keeps its volume within $0.1\,\%$. The implementation is
+cells. A rising bubble meets the rise velocity of a benchmark within $1.4\,\%$ and keeps its volume within $0.1\,\%$. In a reversed deformation flow, the method loses less liquid than published
+level-set methods that transport only the level-set function, but it generates liquid where a sheet is thinner than a few cells. Future work addresses such sheets. The implementation is
 available at \url{https://github.com/leia-openfoam/leia}.
 \end{abstract}
 
@@ -2101,7 +2102,7 @@ $\Omega = [0,1]^3$ by a flow that is reversed in time,
 $\v(\x, t) = \v_0(\x)\cos(\pi t/T)$ with $T = 3$ and $\Co = 0.3$. We transport the
 quadratic function of \cref{eq:quadratic-sphere} and expect a second-order convergent shape
 error (\cref{sec:properties}). The shear flow, with
-$\x_0 = (0.35, 0.75, 0.25)$, and the deformation flow \citep{enright2002}, with
+$\x_0 = (0.35, 0.75, 0.25)$, and the deformation flow \citep{leveque1996,enright2002}, with
 $\x_0 = (0.35, 0.35, 0.35)$, are
 \begin{align}
   \v_0 &= \Bigl(\sin(2\pi y)\sin^2(\pi x),\ -\sin(2\pi x)\sin^2(\pi y),\
@@ -2162,13 +2163,95 @@ of the error that the reversal does not cancel, and we report both instants.
 The transport is exact for a quadratic interface in rigid motion, because the fit reproduces a
 quadratic $\ls$. In a flow that is nonlinear in $\x$, the transported $\ls$ is no longer
 quadratic, each interpolation removes a part of its higher-order content, and this loss
-accumulates where the liquid forms a sheet that is a few cells thick. For the deformation flow
-with the returning motion of the frame of \citet{BotheMaric2026}, which prevents the cancellation
-of errors on the return path, $\Eg(T)$ is $2.55$, $1.95$, $1.38$ and $0.99$ for
-$N \in (32, 64, 128, 256)$, an observed order of approximately $0.5$, whereas the errors that
-\citet[table 6]{BotheMaric2026} report for the geometric Volume-of-Fluid method plicRDF,
-normalized by the initial volume, are $0.74$, $0.38$, $0.14$ and $0.016$. Our errors are computed with the exact $\ls$ prescribed where the flow enters the unit cube. In a domain that is wider by one quarter of the edge length on four sides, where the flow enters without this data, $\Eg(T)$ is larger by factors of $1.6$ and $1.2$ for $N = 32$ and $N = 64$. The computed liquid volume at $T$ in the unit cube exceeds the initial volume by $94\,\%$, $64\,\%$ and $37\,\%$ for $N \in (32, 64, 128)$.
+accumulates where the liquid forms a sheet that is a few cells thick.
 
+% Comparison of the deformation flow with published results (supervisor, 2027-01-02).
+\paragraph{Comparison with published results}
+The reversed deformation flow is a common test for the transport of an interface, so that our errors can be compared directly with published ones. \Cref{tab:deformation-volume-literature}
+lists the change of the liquid volume relative to the initial volume, with its sign, and \cref{tab:deformation-shape-literature} the shape error at $T$ of geometric Volume-of-Fluid methods. The
+time step and the treatment of $\ls$ differ between the publications, and two of them use other periods. The comparison therefore shows the magnitude and the sign of the errors, and it is not a ranking.
+
+At $T$ and at comparable $N$, the present method loses less liquid than the published methods that transport only the values of $\ls$. At $N = 64$, it loses $3.4\,\%$, whereas the level-set method of \citet[table 8.4]{griebel2016} loses $86.8\,\%$, and the WENO
+scheme with reinitialization of \citet[table 1]{nave2010} loses $66.3\,\%$ at $N = 50$ and $9.0\,\%$ at $N = 100$. Its loss is comparable with that of methods that carry additional information, such as the particle level set of \citet[section 3.5]{enright2002} with $2.6\,\%$ at $N = 100$
+and the gradient-augmented method with $2.9\,\%$ at $N = 100$. The coupling of $\ls$ with a volume fraction is more accurate, with a loss of $0.7\,\%$ at $N = 128$, where the present method loses $1.9\,\%$.
+
+However, the state at $T/2$ shows a different result. The present method generates liquid in the thin sheet, $94$, $51$ and $10\,\%$ of the initial volume at $N = 32$, $64$ and $128$, and the reversal removes most of this error. These values come from the volume fractions of the
+solver, which do not contain sheets thinner than a cell. With $4^3$ sampling points per cell, the gain is $73\,\%$ at $N = 64$ and $17\,\%$ at $N = 128$. At $N = 256$, the volume at $T/2$ is within $1\,\%$ of the initial volume. Only few publications report the volume at $T/2$. The
+level-set solution of \citet{enright2002} loses $49\,\%$ there, and \citet[table 8]{he2026} find losses for the linear, the quadratic and the cubic interpolation, but a gain of $15.1\,\%$ for a scheme with error compensation. A sheet thinner than a few cells is thus a difficulty of every method in
+\cref{tab:deformation-volume-literature} that transports only the values of $\ls$, and the sign of the error depends on the scheme. In the present method, the gain has a simple cause. The update of a cell is a weighted sum of the values in its stencil, and a sum that is exact for the
+quadratic function $|\x - \xd|^2$, which vanishes at the departure point $\xd$ and is positive elsewhere, has at least one negative weight unless $\xd$ is a cell center. Large positive values of $\ls$ in the gas then enter with a negative weight and can change the sign of $\ls$ next to a thin sheet.
+
+\paragraph{Comparison with isoAdvector without the cancellation of errors}
+\citet{BotheMaric2026} show that the reversal hides a part of the transport error, and they propose tests that avoid it. A superposed motion of the frame, one full revolution about the axis through the center of the domain parallel to $z$ during the time $T$, changes the path of every material point of the liquid. The interface still returns to the
+initial sphere, but no material point returns along its own path, so that the second half does not undo the errors of the first half. We apply this transformation to the deformation flow (their Frame A) and compare the present method directly with isoAdvector \citep{scheufler2019} for the two reconstruction schemes plicRDF and isoAlpha,
+with the errors that \citet[table 6]{BotheMaric2026} report. A repetition of their runs with plicRDF at $N \in (32, 64, 128)$ gave the printed values.
+
+\Cref{tab:deformation-shape-literature} shows that the two flows lead to opposite conclusions on coarse meshes. In the reversed flow, the shape error of the present method at $N = 32$ and $N = 64$ is smaller than that of plicRDF, by factors of $0.67$ and $0.70$, and at $N = 128$ and $N = 256$, it is larger by factors of $1.2$ and
+$2.3$. Without retracing, it is larger on every mesh, by factors of $3.4$, $5.2$, $10$ and $62$. The transformation increases the error of plicRDF by factors between $1.3$ and $2.7$, and the error of the present method by factors between $6.7$ and $56$. The present method converges with an order of approximately $0.5$, whereas the
+least-squares orders of plicRDF and isoAlpha are $1.8$ \citep[table 6]{BotheMaric2026}. The liquid volume at $T$ exceeds the exact volume by $98$, $65$, $37$ and $19\,\%$ for the present method at $N \in (32, 64, 128, 256)$, whereas isoAdvector conserves it up to round-off. The advantage of the present method in the reversed flow on coarse meshes is
+therefore a result of the cancellation, and a geometric Volume-of-Fluid method is the better choice for sheets that are thinner than a few cells.
+
+For the present method, the exact $\ls$ is prescribed where the flow of the moving frame enters the unit cube. In a domain that is wider by one quarter of the edge length on four sides, where the flow enters without this data, $\Eg(T)$ is larger by factors of $1.6$ and $1.2$ for $N = 32$ and $N = 64$.
+
+\begin{table}[tb]\centering\caption{Reversed deformation flow (\cref{eq:deformation}): change of the liquid volume in percent of the initial volume at the largest deformation ($T/2$) and after the reversal ($T$), with $N$ cells per unit length. Positive values are generated liquid. The WENO schemes include a reinitialization, and the particle level set of \citet{he2026} uses $216$ particles per cell. A dash
+  marks a value that is not reported. \citet{nave2010} use $T = 2.5$, and \citet{he2026} use $T = 10$ with the velocity multiplied by $0.25$. For the present method, the values are computed from the volume fractions of the solver with the start of \cref{eq:quadratic-sphere} and $\Co = 0.3$, at the output time
+  closest to $T/2$.}\label{tab:deformation-volume-literature}\footnotesize
+\setlength{\tabcolsep}{3pt}
+% BEGIN GENERATED TABLE deformation_volume_literature (data/tables/deformation_volume_literature.tex)
+% Generated by workflow/scripts/make_sl_amr_deformation_literature.py; do not edit.
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+method & source & $N$ & $T/2$ & $T$ \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{values of $\ls$ only}} \\
+present method & this work & $32$/$64$/$128$/$256$ & $+93.8$/$+50.7$/$+9.7$/$-1.0$ & $-8.4$/$-3.4$/$-1.9$/$-1.0$ \\
+WENO & \citep[sec. 3.5]{enright2002} & $100$ & $-49.0$ & $-80.0$ \\
+WENO & \citep[tab. 1]{nave2010} & $50$/$100$/$200$ & --- & $-66.3$/$-9.0$/$-1.3$ \\
+level set & \citep[tab. 8.4]{griebel2016} & $32$/$64$/$128$/$256$ & --- & $-100$/$-86.8$/$-25.5$/$-6.0$ \\
+semi-Lagrangian & \citep[sec. 7.5]{min2007} & $256$/$512$ & --- & $-3.5$/$-0.9$ \\
+semi-Lagrangian & \citep[tab. 11]{bellotti2019} & $128$/$256$/$512$ & --- & $-24.6$/$-10.3$/$-1.9$ \\
+semi-Lagrangian, quadratic & \citep[tab. 8]{he2026} & $50$ & $-99.0$ & $-100$ \\
+semi-Lagrangian, cubic & \citep[tab. 8]{he2026} & $50$ & $-9.2$ & $-20.9$ \\
+semi-Lagrangian, BFECC & \citep[tab. 8]{he2026} & $50$ & $+15.1$ & --- \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{additional information: particles, gradients, a map or a volume fraction}} \\
+particle level set & \citep[sec. 3.5]{enright2002} & $100$ & $+1.9$ & $-2.6$ \\
+particle level set & \citep[tab. 8]{he2026} & $50$ & $-9.9$ & $-3.7$ \\
+gradient-augmented level set & \citep[tab. 1]{nave2010} & $50$/$100$/$200$ & --- & $-6.4$/$-2.9$/$-1.3$ \\
+level set and reference map & \citep[tab. 11]{bellotti2019} & $128$/$256$/$512$ & --- & $-11.1$/$-1.1$/$-0.1$ \\
+level set and volume fraction & \citep[tab. 8.4]{griebel2016} & $32$/$64$/$128$/$256$ & --- & $-14.2$/$-4.8$/$-0.7$/$-0.3$ \\
+particle flow map & \citep[tab. 8]{he2026} & $50$ & $-0.3$ & $0.0$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE deformation_volume_literature
+\end{table}
+
+\begin{table}[tb]\centering\caption{Deformation flow with $T = 3$, reversed and with the returning motion of the frame of \citet{BotheMaric2026}, in which no material point returns along its own path: shape error $\Eg(T)$ (\cref{eq:Eg}) with the observed orders between consecutive meshes. The errors
+  of isoAdvector are the values of \citet[table 6]{BotheMaric2026}, and those of UFVFC-Swartz the values of \citet[table 5]{maric2020}, divided by the initial volume $4\pi R^3/3$. For the present method, $\Eg$ is relative to the volume of the exact $\ls$ on the mesh, which is smaller than $4\pi R^3/3$ by $4\,\%$ at $N = 32$ and by at most $1\,\%$ on
+  the other meshes. The Courant number is $0.3$ for the present method, $0.2$ at the interface for isoAdvector and $0.5$ for UFVFC-Swartz.}\label{tab:deformation-shape-literature}\footnotesize
+\setlength{\tabcolsep}{4pt}
+% BEGIN GENERATED TABLE deformation_shape_literature (data/tables/deformation_shape_literature.tex)
+% Generated by workflow/scripts/make_sl_amr_deformation_literature.py; do not edit.
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+method & $N = 32$ & $N = 64$ & $\mathcal{O}$ & $N = 128$ & $\mathcal{O}$ & $N = 256$ & $\mathcal{O}$ \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{reversed flow}} \\
+present method & $3.79\times10^{-1}$ & $1.53\times10^{-1}$ & $1.31$ & $5.81\times10^{-2}$ & $1.40$ & $1.75\times10^{-2}$ & $1.73$ \\
+isoAdvector-plicRDF \citep{BotheMaric2026} & $5.62\times10^{-1}$ & $2.19\times10^{-1}$ & $1.36$ & $4.95\times10^{-2}$ & $2.14$ & $7.63\times10^{-3}$ & $2.70$ \\
+isoAdvector-isoAlpha \citep{BotheMaric2026} & $6.44\times10^{-1}$ & $2.34\times10^{-1}$ & $1.46$ & $3.79\times10^{-2}$ & $2.62$ & $8.69\times10^{-3}$ & $2.13$ \\
+UFVFC-Swartz \citep{maric2020} & $4.15\times10^{-1}$ & $1.10\times10^{-1}$ & $1.91$ & $2.18\times10^{-2}$ & $2.34$ & --- & --- \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{flow with the returning motion of the frame, no retracing}} \\
+present method & $2.55\times10^{0}$ & $1.95\times10^{0}$ & $0.38$ & $1.38\times10^{0}$ & $0.50$ & $9.87\times10^{-1}$ & $0.49$ \\
+isoAdvector-plicRDF \citep{BotheMaric2026} & $7.45\times10^{-1}$ & $3.77\times10^{-1}$ & $0.98$ & $1.36\times10^{-1}$ & $1.47$ & $1.58\times10^{-2}$ & $3.10$ \\
+isoAdvector-isoAlpha \citep{BotheMaric2026} & $7.03\times10^{-1}$ & $3.03\times10^{-1}$ & $1.21$ & $1.21\times10^{-1}$ & $1.32$ & $1.66\times10^{-2}$ & $2.87$ \\
+\bottomrule
+\end{tabular}
+% END GENERATED TABLE deformation_shape_literature
+\end{table}
+
+\paragraph{Influence of the time step}
 \Cref{tab:kinematic-cfl} shows how the two errors depend on the time step. Between $\Co = 0.3$ and $\Co = 0.9$, the shape error at $T/2$ changes by at most $17\,\%$ in the shear flow and by at most $8.3\,\%$ in the deformation flow, and the observed orders change by
 at most $0.11$. The shape error at $T$ grows by factors of $2.3$ to $4.7$ in the shear flow and of $2.0$ to $2.5$ in the deformation flow, and the volume error of the deformation flow at $T$ and $N = 128$ grows from $1.9\,\%$ to $3.7\,\%$. The part of the error that the
 reversal does not cancel therefore grows with the time step. A small error at $T$ that was obtained with a small time step does not show how accurately the interface is transported to its largest deformation, and errors of reversed flows are comparable only at equal Courant numbers.
@@ -2725,6 +2808,9 @@ force pass through one fit along the interface. A translating droplet keeps its 
 errors of Basilisk and interFlow at the same cell size are larger by a factor of about $10^3$ or more, in the configurations of \cref{sec:comparison}. The decay rate of an oscillating droplet approaches the linear viscous theory with first
 order, and the adapted mesh gives the decay rate of the uniform mesh within $0.1\,\%$ with $24$ to $40\,\%$ of its cells. A rising bubble meets the rise velocity of the benchmark within $1.4\,\%$ and keeps its volume within $0.1\,\%$ on
 the finest mesh, although the method does not enforce the conservation of the volume. All coupled cases use the same configuration, whose lengths are counted in cells and whose time step follows from the fluids and the mesh.
+
+The comparison with published results of the reversed deformation flow shows the limit of the method. After the reversal, the volume loss of $1.9\,\%$ at $N = 128$ is smaller than that of published methods that transport only the level-set function. At the largest deformation, however, the
+method generates liquid where the sheet is thinner than a few cells. If the motion of the frame of \citet{BotheMaric2026} prevents the cancellation of these errors, the shape error is larger than that of isoAdvector-plicRDF on every mesh. The results of this work therefore hold for interfaces that the mesh resolves.
 
 \paragraph{Outlook}
 The next step is the momentum equation. The oscillating droplet and the rising bubble have the largest errors of the coupled cases, and Basilisk is closer to the reference in both. The decay rate converges with first order, which points to the first-order upwind scheme for the momentum. In future work, we replace it by a second-order scheme and examine the limit of the decay rate for a vanishing cell size.
