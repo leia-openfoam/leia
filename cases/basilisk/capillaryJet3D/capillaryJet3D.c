@@ -6,7 +6,11 @@ x = +-1/2, y = -1/2, z = -1/2, outflow with p = 0 at y = 1/2 and z = 1/2. Unifor
 runs, no adaptation. Shape, start velocity (Rayleigh's mode in the liquid, the decaying mode in the gas, leiaSetJetVelocity)
 and physical data are those of cases/capillaryJet3D. Time step: the limit of tension.h and CFL 0.5, as released.
 
-  ./capillaryJet3D <N> <end time in T> <TOLERANCE>
+  ./capillaryJet3D <N> <end time in T> <TOLERANCE> [liquidFunction]
+
+liquidFunction: the gas starts with the function of the liquid, I_0(k r) and I_1(k r), as in the paper (u = grad(phi) in the whole domain).
+PRE-REGISTERED before its first run (2027-01-02), N = 64, all else equal: if the start velocity of the gas causes the later breakup, the
+breakup moves from 12.45 T to 12.20 T or earlier. FALSIFIED if it moves by less than 0.1 T.
 
 QUESTION. Our jet breaks at 13.14, 12.95, 12.85, 12.75 T (quarter, N = 32, 48, 64, 96), the paper (adaptive, up to 2^10 cells) at 12.1 T.
 PRE-REGISTERED before the first run (2027-01-02): if the uniform mesh causes the delay, Basilisk at N = 64 breaks between 12.55
@@ -29,6 +33,7 @@ Compile: CC99='mpicc -std=c99 -D_GNU_SOURCE=1' qcc -D_MPI=1 -disable-dimensions 
 #define KW pi
 
 double TS, TENDS, tout = 0.;
+bool liquidFunction = false;
 
 static double besselI (int n, double x)
 {
@@ -61,6 +66,7 @@ int main (int argc, char * argv[])
   init_grid (atoi (argv[1]));
   TENDS = atof (argv[2]);
   TOLERANCE = atof (argv[3]);
+  liquidFunction = argc > 4 && !strcmp (argv[4], "liquidFunction");
   rho1 = 1., rho2 = 1.2/998.;
   mu1 = sqrt (R0/238.34), mu2 = mu1*1.8e-5/1.003e-3;
   f.sigma = 1.;
@@ -75,13 +81,13 @@ event init (t = 0)
   double Bl = EPS*R0*c/besselI(1,a), Bg = EPS*R0*c/besselK(1,a);
   foreach() {
     double yy = y + 0.5, zz = z + 0.5, r = sqrt (yy*yy + zz*zz);
-    bool liquid = r < R0*(1. + EPS*sin(KW*x));
+    bool liquid = liquidFunction || r < R0*(1. + EPS*sin(KW*x));
     double us = liquid ? Bl*besselI(0,KW*r)*cos(KW*x) : - Bg*besselK(0,KW*r)*cos(KW*x);
     double ur = liquid ? Bl*besselI(1,KW*r)*sin(KW*x) :   Bg*besselK(1,KW*r)*sin(KW*x);
     u.x[] = us, u.y[] = ur*yy/r, u.z[] = ur*zz/r;
   }
   if (pid() == 0)
-    fprintf (stderr, "ranks %d cells %ld nu %.7g Rayleigh*T %.5f\n", npe(), (long) grid->tn, mu1, c*TS);
+    fprintf (stderr, "ranks %d cells %ld nu %.7g Rayleigh*T %.5f liquidFunction %d\n", npe(), (long) grid->tn, mu1, c*TS, liquidFunction);
 }
 
 event record (i++; i < 100000000)
