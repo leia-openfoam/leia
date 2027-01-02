@@ -188,6 +188,17 @@ protected:
     //  patch; LEFT: x goes on in the cell `cell` of the world rank `rank`
     walkEnd walk(tracer& t, const bool oneRank, label& rank, label& cell) const;
 
+    //- A line met a patch that is no processor patch: x is on the patch, `to`
+    //  the end of the segment behind it. True if the line has found a point of
+    //  the interface all the same (x), false: the cell has no point. Base: false
+    virtual bool beyondPatch(tracer& t, const scalar maxLength) const
+    {
+        return false;
+    }
+
+    //- Follow the line behind the patch on the quadratic of its last cell
+    bool continueBeyondPatch(tracer& t, const scalar maxLength) const;
+
     //- The lines of these cells: fills points_, normals_, inBand_ and state_
     //  of these cells and counts all cells. Needs prepare(). Collective
     void trace(const volScalarField& psi, const labelUList& cells);

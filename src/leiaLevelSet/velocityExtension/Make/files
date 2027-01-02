@@ -27,6 +27,7 @@ closestPointTrace/lineCellGroup.C
 closestPointTrace/gradientLineLocator.C
 closestPointTrace/exactGradientLineLocator.C
 closestPointTrace/stiffExactGradientLineLocator.C
+closestPointTrace/beyondPatchGradientLineLocator.C
 closestPointTrace/movedPointGradientLineLocator.C
 closestPointTrace/tracePointSampler.C
 closestPointTrace/cellPointTraceSampler.C

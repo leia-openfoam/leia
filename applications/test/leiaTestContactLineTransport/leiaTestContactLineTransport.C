@@ -33,6 +33,12 @@ Description
     1/R. One line "RESULT" at the end. The exit code is 1 if the reference
     check fails or the contact line is lost.
 
+    EXTENSION. With an entry levelSet.velocityExtension of a model that acts on
+    the trace, the step is that of the two-phase solver with two outer
+    iterations: psi^n is advected, the phase indicator and the flux of the new
+    time are set, and psi^n is advected again. Only the velocity ON the
+    interface moves the interface, so the reference stays the same.
+
     The patch "open" (pamm, oscillating) gets the exact psi as inflow data.
 
 Usage
@@ -45,6 +51,9 @@ Usage
 #include "slReconstruction.H"
 #include "unitConversion.H"
 #include "wallContactLine.H"
+#include "velocityExtension.H"
+#include "phaseIndicator.H"
+#include "narrowBand.H"
 #include <functional>
 
 int main(int argc, char *argv[])
@@ -101,7 +110,7 @@ int main(int argc, char *argv[])
     const scalar zc = -R*Foam::cos(degToRad(angle0));
     auto exact = [&](point x, const scalar s)
     {
-        const label n = max(label(1), label(Foam::ceil(mag(s)/0.005)));
+        const label n = max(label(1), label(std::ceil(mag(s)/0.005)));
         const scalar ds = -s/n;
         for (label i = 0; i < n; ++i)
         {
@@ -228,7 +237,7 @@ int main(int argc, char *argv[])
     psi.correctBoundaryConditions();
 
     const scalar Umax = gMax(mag(U0.primitiveField())());
-    const label nSteps = label(Foam::ceil(T*Umax/(CFL*h)));
+    const label nSteps = label(std::ceil(T*Umax/(CFL*h)));
     runTime.setDeltaT(T/nSteps, false);
     runTime.setEndTime(T);
     Info<< "flow " << flow << ", R/h " << R/h << ", " << nSteps
@@ -239,6 +248,34 @@ int main(int argc, char *argv[])
     (
         slReconstruction::New(mesh, word("cubicLatticeHessianConvex"))
     );
+
+    // what the samplers of the extension read
+    IOdictionary transportProperties
+    (
+        IOobject
+        (
+            "transportProperties", runTime.constant(), mesh,
+            IOobject::NO_READ, IOobject::NO_WRITE
+        )
+    );
+    transportProperties.add("phases", wordList({"water", "air"}));
+    autoPtr<velocityExtension> ext(velocityExtension::New(mesh));
+    const bool extends = ext->actsOnTrace();
+    const surfaceScalarField phi0("phi0", phi);
+    volScalarField alpha
+    (
+        IOobject("alpha.water", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+        mesh, dimensionedScalar(dimless, Zero), zeroGradientFvPatchScalarField::typeName
+    );
+    autoPtr<narrowBand> band(narrowBand::New(mesh, psi));
+    autoPtr<phaseIndicator> indicator(phaseIndicator::New(mesh));
+    auto setAlpha = [&]()
+    {
+        band->calc();
+        indicator->calcPhaseIndicator(alpha, psi);
+        alpha.correctBoundaryConditions();
+    };
+    if (extends) { setAlpha(); }
 
     scalar sumX = 0, sumA = 0, sumK = 0;
     label nA = 0, nK = 0, nLost = 0;
@@ -251,7 +288,29 @@ int main(int argc, char *argv[])
         Uold == g(tOld)*U0;
         U == g(t)*U0;
         setOpen(s);
-        slAdv->advect(psi, U, Uold);
+        if (!extends) { slAdv->advect(psi, U, Uold); }
+        else
+        {
+            const volScalarField psiN("psiN", psi);
+            slAdv->storeOldLevel();
+            for (label pass = 0; pass < 2; ++pass)
+            {
+                if (pass)
+                {
+                    psi.correctBoundaryConditions();
+                    setAlpha();
+                    ext->newLevelSet(psi);
+                    psi == psiN;
+                    slAdv->restoreOldLevel();
+                }
+                phi == (pass ? g(t) : g(tOld))*phi0;
+                tmp<volVectorField> tNew, tOldU;
+                ext->extendTrace(psi, U, Uold, tNew, tOldU);
+                slAdv->advect(psi, tNew(), tOldU());
+            }
+            psi.correctBoundaryConditions();
+            setAlpha();
+        }
         psi.correctBoundaryConditions();
 
         // every rank holds the whole line: no reduction
@@ -301,6 +360,7 @@ int main(int argc, char *argv[])
 
     if (lineLost) { Info<< "FAILED: no contact line" << endl; return 1; }
     Info<< "RESULT " << flow << " " << slAdv->transportReconstruction().type()
+        << " extension " << (extends ? ext->type() : word("none"))
         << " R/h " << R/h << " steps " << nSteps
         << " position/R " << Foam::sqrt(sumX/nA)/R
         << " angle_deg " << Foam::sqrt(sumA/nA)

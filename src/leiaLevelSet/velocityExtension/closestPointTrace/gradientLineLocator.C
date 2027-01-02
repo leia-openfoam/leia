@@ -279,6 +279,38 @@ bool Foam::gradientLineLocator::advance
 }
 
 
+bool Foam::gradientLineLocator::continueBeyondPatch
+(
+    tracer& t,
+    const scalar maxLength
+) const
+{
+    const lineCells& v = group_[t.at];
+    const label k = t.cell;
+    if (v.order[k] < 2) { return false; }
+
+    // a safety cap: a step is half a cell, and a value is read from the
+    // interface at most a few cells behind the patch
+    for (label i = 0; i < 200; ++i)
+    {
+        t.x = t.to;
+        if (t.last) { return true; }
+        ++t.steps;
+        vector k1, step;
+        if (!slope(v, k, t.x, k1)) { return false; }
+        const vector d(t.x - v.C[k]);
+        const scalar P = v.psi[k] + (v.g[k] & d) + 0.5*(d & (v.H[k] & d));
+        if (!advance(v, k, t.x, P, k1, step, t.last)) { return false; }
+        // next to a minimum of |psi| the steps vanish: no interface there
+        if (!t.last && mag(step) < 1e-3*v.size[k]) { return false; }
+        t.to = t.x + step;
+        t.length += mag(step);
+        if (t.length > maxLength) { return false; }
+    }
+    return false;
+}
+
+
 Foam::gradientLineLocator::walkEnd Foam::gradientLineLocator::walk
 (
     tracer& t,
@@ -431,7 +463,14 @@ void Foam::gradientLineLocator::trace
             }
             label rank = -1, cell = -1;
             const walkEnd w = walk(t, false, rank, cell);
-            if (w == PATCH) { finish(t, AT_PATCH, answers, ends); return; }
+            if (w == PATCH)
+            {
+                finish
+                (
+                    t, beyondPatch(t, maxLength) ? FOUND : AT_PATCH, answers, ends
+                );
+                return;
+            }
             if (w == LEFT)
             {
                 DynamicList<scalar>& o = out[rank];

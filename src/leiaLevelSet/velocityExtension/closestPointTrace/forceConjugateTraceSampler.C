@@ -113,6 +113,18 @@ void Foam::forceConjugateTraceSampler::sample
         const auto& phi = mesh_.lookupObject<surfaceScalarField>(fluxName_);
         const volVectorField Uphi(leiaReconstruct(phi));
         cellPointTraceSampler::sample(Uphi, at, points, u, have);
+
+        // a point behind a wall (locator ...BeyondPatch) lies in no cell: no
+        // velocity there, and no data point of the fit
+        label n0 = 0;
+        forAll(cells_, i)
+        {
+            const label c = cells_[i];
+            if (!have[c]) { at[c] = false; ++nLost; continue; }
+            cells_[n0] = c; N[n0] = N[i]; corr_[n0] = corr_[i];
+            ++n0;
+        }
+        cells_.setSize(n0); N.setSize(n0); corr_.setSize(n0);
         forAll(cells_, i)
         {
             corr_[i] -= ((N[i] & u[cells_[i]])/magSqr(N[i]))*N[i];

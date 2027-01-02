@@ -56,15 +56,6 @@ Foam::interiorQuadraticLevelSetFvPatchScalarField::interiorQuadraticLevelSetFvPa
 
 Foam::interiorQuadraticLevelSetFvPatchScalarField::interiorQuadraticLevelSetFvPatchScalarField
 (
-    const interiorQuadraticLevelSetFvPatchScalarField& ptf
-)
-:
-    fixedValueFvPatchScalarField(ptf)
-{}
-
-
-Foam::interiorQuadraticLevelSetFvPatchScalarField::interiorQuadraticLevelSetFvPatchScalarField
-(
     const interiorQuadraticLevelSetFvPatchScalarField& ptf,
     const DimensionedField<scalar, volMesh>& iF
 )

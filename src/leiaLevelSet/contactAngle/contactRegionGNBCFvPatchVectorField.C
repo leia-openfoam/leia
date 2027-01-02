@@ -97,22 +97,6 @@ Foam::contactRegionGNBCFvPatchVectorField::contactRegionGNBCFvPatchVectorField
 
 Foam::contactRegionGNBCFvPatchVectorField::contactRegionGNBCFvPatchVectorField
 (
-    const contactRegionGNBCFvPatchVectorField& ptf
-)
-:
-    directionMixedFvPatchVectorField(ptf),
-    theta_(ptf.theta_),
-    lambda_(ptf.lambda_),
-    eps_(ptf.eps_),
-    Uw_(ptf.Uw_),
-    psiName_(ptf.psiName_),
-    sigmaByEta_(ptf.sigmaByEta_),
-    reported_(ptf.reported_)
-{}
-
-
-Foam::contactRegionGNBCFvPatchVectorField::contactRegionGNBCFvPatchVectorField
-(
     const contactRegionGNBCFvPatchVectorField& ptf,
     const DimensionedField<vector, volMesh>& iF
 )

@@ -64,19 +64,9 @@ public:
 
     interiorQuadraticLevelSetFvPatchScalarField
     (
-        const interiorQuadraticLevelSetFvPatchScalarField&
-    );
-
-    interiorQuadraticLevelSetFvPatchScalarField
-    (
         const interiorQuadraticLevelSetFvPatchScalarField&,
         const DimensionedField<scalar, volMesh>&
     );
-
-    virtual tmp<fvPatchField<scalar>> clone() const
-    {
-        return fvPatchField<scalar>::Clone(*this);
-    }
 
     virtual tmp<fvPatchField<scalar>> clone
     (

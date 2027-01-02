@@ -109,19 +109,9 @@ public:
 
     contactRegionGNBCFvPatchVectorField
     (
-        const contactRegionGNBCFvPatchVectorField&
-    );
-
-    contactRegionGNBCFvPatchVectorField
-    (
         const contactRegionGNBCFvPatchVectorField&,
         const DimensionedField<vector, volMesh>&
     );
-
-    virtual tmp<fvPatchField<vector>> clone() const
-    {
-        return fvPatchField<vector>::Clone(*this);
-    }
 
     virtual tmp<fvPatchField<vector>> clone
     (
