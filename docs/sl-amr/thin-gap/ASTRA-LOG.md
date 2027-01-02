@@ -4519,3 +4519,128 @@ shape 0.067735 and 0.001755. It improves return and
 slightly reduces loss versus the point projection but
 generates 134 more false liquid centers at maximum
 stretch. Keep the point projection as primary.
+
+## 65. Paired cubic solver ladder
+
+Before reading the paired CSV files. Put indicators in
+units of the initial analytical sphere volume to avoid
+changing denominators between meshes. Keep the error
+relative to the remaining volume for translation.
+Match time within 10⁻⁹ and match step count for each
+pair. Expect lower volume of each sign error for
+deformation and lower shear shape on 32 and 64.
+Reject if changing units alters those conclusions.
+Check projection on four ranks minus eight where
+available. Require identical sign counts and shape
+and signed differences below 10⁻¹⁰ in magnitude.
+Use 9f71a521 plus astra_ladder.py, WSL one thread.
+
+MEASURED. The preview gives the same conclusions. At 64³
+uniform, signed midpoint 0.74751 to 0.24909 in physical
+sphere units. Shear shape 0.14500 to 0.06621. All uniform
+rank differences in G and L vanish. Differences of shape
+and signed below 2 × 10⁻¹⁵. Adaptive translation differences
+at 32 below 5 × 10⁻¹⁶.
+
+## 66. Relative uncertainty from the two point fits
+
+Before 32³. The projected estimate still takes 1255
+wrong signs from B at 64³. Strong stretch can be smooth
+in M but give oscillations in B. Treat a poor quadratic
+fit to B as evidence against that estimate. Unlike
+slls-amr-0032, use the residual only to compare the
+two estimates at one cell, without changing resolution.
+Test weights in B + (M−B)/(1+w). For w use the ratio
+of local energy in M to that in B, or this ratio
+times |∇M|². The energies are variation about the center,
+remainder after the linear part, residual after the full
+quadratic and squared slope. Also normalize each remainder
+by the variation before using the graph. Use the existing
+weighted point fit, fallback to ratio one for a zero
+denominator. All rules are invariant under rotation of
+the physical coordinates on the same stencil. No field
+averaging. Check the gradient against Section 44.
+Require lower G, no more L, and no greater missing and
+total error at both writes than point projection. Predict
+that the relative quadratic residual gives the lowest
+midpoint G among graph variants. One WSL core, 9f71a521
+plus astra_smooth.py.
+
+MEASURED. The relative residual gives the most false
+signs in the graph family, 622/116. Unnormalized
+residual gives 380/109 and 40/39, missing 0.56419
+and 0.09297. The graph with that residual gives
+510/122 then 29/39, missing 0.50324 and 0.09109.
+Curvature graph has the smallest midpoint G at
+390/130 but misses 0.55169. Every graph with G
+below 526 exceeds 0.49230 missing. Reject all.
+
+Before a separate check at 64³. Reopen residualGraph
+as a control because it does meet the original limits
+at 32³ against Plain. At 64³ the physical margin in
+missing volume is 0.01650. Expect the gain to use it
+up, and to reduce the return losses. Require reduction
+in G against point at half and no increase in L or
+physical missing against Plain on either write.
+Use the same diagnostic program and report the full
+set as controls. WSL one thread.
+
+MEASURED. Contrary to expectation residualGraph
+passes the comparison to Plain with 1483/574 and
+86/163, physical excess/missing 0.19483/0.25601
+and 0.01755/0.04436. Its midpoint loss exceeds the
+current point estimate by 16 centers and 0.00828
+volume. At half all other rules with fewer G than
+point exceed the Plain missing volume.
+
+Before 128³ deformation and 32³ and 64³ shear.
+Require the same comparison against Plain. At shear
+use the traced indicator and allow twice Plain
+shape. Test for inconsistency if deformations on
+all three grids do not pass. Use one WSL core.
+Shear here uses the same interior diagnostic for
+both phases. Boundary-sensitive changes need a
+subsequent full step test.
+
+MEASURED. At 128³ residualGraph gives 3286/2339
+and 305/657. Excess/missing 0.08698/0.11616 and
+0.00846/0.02288, passing the comparison with Plain.
+Shear shape 0.23942/0.01634 at 32³ and
+0.06642/0.002565 at 64³. This is a credible alternative
+against Plain. It still increases physical loss over
+the point projection at maximum stretch on all three
+grids. Keep it as a control.
+
+## 67. Correlation between scalar residuals
+
+Before 32³. ResidualGraph treats the errors of the
+two estimates as independent. They use the same feet
+and have correlated fit errors. Let r_B and r_M be
+residual vectors from the quadratic fit divided by
+the square root of the sum of stencil weights, in the
+same weighted norm. Let q = |∇M|², d = B−M. For
+ψ = M + b d minimize
+
+    ||b r_B + (1−b) r_M||² + d² [b² + q (1−b)²].
+
+The first term favors a combination with small
+unresolved variation and the second is the point
+projection cost multiplied by q. Compare the same
+expression with √q r_M instead of r_M and with the
+cross term omitted as controls. If the denominator
+vanishes choose the point solution. No sign constraints,
+no limiting, no extrapolated scalar from outside the
+same stencil. Both residuals vanish on common quadratic
+data. Check a factor of eight on both residuals and d
+leaves b unchanged. Predict that correlation lowers
+the physical loss of residualGraph and maintains its
+improved return. Reject if either time has strictly
+greater G or L, physical missing or total error than
+point. Use one WSL core, Section 66 fields.
+
+MEASURED. Rescaling check passes. Full unit cost
+544/124 then 33/69, midpoint missing 0.49522.
+Full graph cost reduces missing to 0.48616 but
+gives 554/124 then 32/67. Independent costs give
+523/120 and 526/122 with missing 0.49670 and
+0.49416. All fail at least one midpoint test.
