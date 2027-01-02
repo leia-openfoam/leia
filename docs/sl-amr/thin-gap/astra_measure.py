@@ -55,7 +55,7 @@ def measure(case):
     assert tokens["PROFILE"] == "quadraticSphere" and recon == tokens["SL_RECONSTRUCTION"]
     correction = tokens.get("SL_CORRECTION")
     if correction in ("materialPair", "materialProjection"):
-        assert recon in ("cubicLatticeTensorInterpolant", "quadraticFaceJump")
+        assert recon == "cubicLatticeTensorInterpolant"
         assert re.search(r"^\s*correction\s+"+correction+";", fs, re.M)
         recon = correction
     boundary = (case/"constant/polyMesh/boundary").read_text()

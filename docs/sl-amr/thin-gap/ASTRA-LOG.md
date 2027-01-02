@@ -3544,3 +3544,149 @@ T shape at most 0.012930, bounded fractions and agreement
 within 10⁻¹⁰ in final shape across decompositions. Check
 the initial number of liquid centers on each rank. On
 failure keep the result and isolate the cause.
+
+Before Plain Circle at level 32 on 8 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+MEASURED. astraPlainCircle8J1 2Dtranslation_00000 COMPLETED 98 steps on 8 ranks, 1024 cells, 76 initial liquid centers.
+At t = 0.2514716289 shape/reference 1.8543044378 signed/reference 0.0032048636227 bound 0.
+At t = 0.5 shape/reference 0.0129298649852 signed/reference 0.0109041179603 bound 0.
+Zero-tolerance comparison passed except timing.
+
+Before Jump Circle at level 32 on 4 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+MEASURED. astraJumpCircle4J1 2Dtranslation_00000 COMPLETED 98 steps on 4 ranks, 1024 cells, 76 initial liquid centers.
+At t = 0.2514716289 shape/reference 1.84722767515 signed/reference -0.00386483258139 bound 0.
+At t = 0.5 shape/reference 0.00690733503733 signed/reference -0.00667865687014 bound 0.
+Face counts (total, tensor, jump, incomplete) 1024,0,1024,0.
+Projection counters through last scheduled write 0.5,0,0,0.
+Initial liquid counts [38, 0, 0, 38]
+
+MEASURED. The rebuilt library identifies eaa2f942.
+The control matches and the four-rank run finishes
+with the two empty domains, 1024 jump fits and no
+missing, reduced or capped steps. Continue with the
+registered 32² checks.
+
+Before Jump Circle at level 32 on 1 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+MEASURED. astraJumpCircle1J1 2Dtranslation_00000 COMPLETED 98 steps on 1 ranks, 1024 cells, 76 initial liquid centers.
+At t = 0.2514716289 shape/reference 1.84722767515 signed/reference -0.00386483258139 bound 0.
+At t = 0.5 shape/reference 0.00690733503733 signed/reference -0.00667865687014 bound 0.
+Face counts (total, tensor, jump, incomplete) 1024,0,1024,0.
+Projection counters through last scheduled write 0.5,0,0,0.
+
+Before Jump Circle at level 32 on 8 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+MEASURED. astraJumpCircle8J1 2Dtranslation_00000 COMPLETED 98 steps on 8 ranks, 1024 cells, 76 initial liquid centers.
+At t = 0.2514716289 shape/reference 1.84722767515 signed/reference -0.00386483258139 bound 0.
+At t = 0.5 shape/reference 0.00690733503733 signed/reference -0.00667865687014 bound 0.
+Face counts (total, tensor, jump, incomplete) 1024,0,1024,0.
+Projection counters through last scheduled write 0.5,0,0,0.
+
+Before Face Circle at level 32 on 4 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+MEASURED. astraFaceCircle4J1 2Dtranslation_00000 COMPLETED 98 steps on 4 ranks, 1024 cells, 76 initial liquid centers.
+At t = 0.2514716289 shape/reference 1.84722767515 signed/reference -0.00386483258139 bound 0.
+At t = 0.5 shape/reference 0.00690733503733 signed/reference -0.00667865687014 bound 0.
+Face counts (total, tensor, jump, incomplete) 1024,0,1024,0.
+Initial liquid counts [38, 0, 0, 38]
+
+Before Face Circle at level 32 on 1 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+MEASURED. astraFaceCircle1J1 2Dtranslation_00000 COMPLETED 98 steps on 1 ranks, 1024 cells, 76 initial liquid centers.
+At t = 0.2514716289 shape/reference 1.84722767515 signed/reference -0.00386483258139 bound 0.
+At t = 0.5 shape/reference 0.00690733503733 signed/reference -0.00667865687014 bound 0.
+Face counts (total, tensor, jump, incomplete) 1024,0,1024,0.
+
+Before Face Circle at level 32 on 8 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+MEASURED. astraFaceCircle8J1 2Dtranslation_00000 COMPLETED 98 steps on 8 ranks, 1024 cells, 76 initial liquid centers.
+At t = 0.2514716289 shape/reference 1.84722767515 signed/reference -0.00386483258139 bound 0.
+At t = 0.5 shape/reference 0.00690733503733 signed/reference -0.00667865687014 bound 0.
+Face counts (total, tensor, jump, incomplete) 1024,0,1024,0.
+
+MEASURED. The 32² final 0.00690733503733 repeats
+on all three decompositions in both arms. Proceed.
+
+Before the first matched 8947-cell shear. Use the same
+geometry files as Plain Flux, reconstruct initial fields
+from the templates and compare points, faces, owner and
+neighbour after each run. Face then Jump on four ranks.
+Require both to reach T without divergence, identical
+steps and times, no missing or reduced jump fits and
+bounded volume fractions. Expect projection to decrease
+shape at return relative to Face and stay below one,
+in contrast to Section 52. Check the initial distribution
+by rank. Require no safety cap. On a pass test serial
+and eight ranks with Jump. Reject a difference in final
+shape or signed error above 10⁻⁹. As in Section 52
+use corrected schemes and one non-orthogonal corrector.
+
+Before Face Poly at level 32 on 4 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+MEASURED. astraFacePoly4J1 3Dshear_00000 COMPLETED 512 steps on 4 ranks, 8947 cells, 60 initial liquid centers.
+Pin 0.08, corrected schemes and one non-orthogonal corrector.
+At t = 1.49299606995 shape/reference 0.998698033538 signed/reference -0.351393788927 bound 0.
+At t = 3 shape/reference 0.947101518154 signed/reference -0.94593398684 bound 0.
+Face counts (total, tensor, jump, incomplete) 8947,0,8947,0.
+Initial liquid counts [60, 0, 0, 0]
+
+Before Jump Poly at level 32 on 4 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+MEASURED. astraJumpPoly4J1 3Dshear_00000 COMPLETED 512 steps on 4 ranks, 8947 cells, 60 initial liquid centers.
+Pin 0.08, corrected schemes and one non-orthogonal corrector.
+At t = 1.49299606995 shape/reference 0.899044242217 signed/reference -0.21442694618 bound 0.
+At t = 3 shape/reference 0.573615655783 signed/reference -0.379703799238 bound 0.
+Face counts (total, tensor, jump, incomplete) 8947,0,8947,0.
+Projection counters through last scheduled write 3,366,0,0.
+Initial liquid counts [60, 0, 0, 0]
+
+MEASURED. After 512 steps shape at T falls from
+0.947102 to 0.573616. All 8947 cells use the full
+quadratic jump. No cap or reduced cell step. The first
+projection counter is 366. In materialProjectionCorrector
+this counts cells without a complete *interior neighbour*
+when extending the initial gradient. Those cells retain
+their own initial quadratic fit, which in this run uses
+cell centers only and is itself full rank. Check the
+same count on the other decompositions and the errors
+on the saved matched fields. Continue with the serial
+and eight-rank tests. Require the previous rank limits
+and both last counters zero.
+
+Before Jump Poly at level 32 on 1 ranks, eaa2f942, WSL J1.
+Apply the Section 53 tests and the latest prediction for this arm.
+
+STOPPED by scope change at 01:21 CET. The serial case
+was interrupted and the two scheduled checks after it
+never launched. No result from any of those three.
+The supervisor requested cubic cells and the repository's
+blastAMR only. This supersedes the earlier requests for
+other mesh families. Retire the optional face jump from
+the active library and leave its work at eaa2f942 for
+reproducibility. Do not select or develop it further.
+Return to the material projection tested on cubes.
+
+## 54. Transfer of the material fields on cubic cells
+
+Before rebuilding the cube implementation. Expect sources
+and case defaults identical to ba18d986, the projection
+constructor available and no active face jump registration.
+Abort on a source mismatch. Use blastAMRgraded with
+interfaceStencil, quadraticFit and the adaptation interval
+of the repository's amrDeformationGuard5B16B32. Retain
+the velocity, wall and indicator settings of the matched
+uniform thin-liquid studies. Start with a transfer test
+in the prototype. Read slls-amr-0026, 0027, 0035 and 0036.
+A coarse band alone cannot explain the uniform error.
+It can add a separate error by transferring ψ and its
+auxiliary fields with different orders.

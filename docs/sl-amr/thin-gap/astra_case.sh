@@ -46,18 +46,6 @@ if [[ $flow == Poly ]]; then
     grep 'nNonOrthogonalCorrectors 1;' "$dir/system/fvSolution"
     grep 'Gauss linear corrected;' "$dir/system/fvSchemes"
     grep -E 'default +corrected;' "$dir/system/fvSchemes"
-    # Optionally share geometry across rank counts. The field step
-    # always starts from the fresh template in this case.
-    if [[ -n ${ASTRA_POLY_BASE:-} ]]; then
-        sourcePath="$ASTRA_POLY_BASE/${case_name}_$idx"
-        cmp "$sourcePath/system/meshDict" "$dir/system/meshDict"
-        test -f "$sourcePath/constant/polyMesh/owner"
-        test ! -e "$dir/constant/polyMesh" && test ! -e "$dir/0" || exit 1
-        cp -r "$dir/0.org" "$dir/0"
-        find "$dir/0" -type f -name '*.template' -delete
-        cp -r "$sourcePath/constant/polyMesh" "$dir/constant/"
-        touch "$dir/constant/polyMesh/owner"
-    fi
 fi
 snakemake "$target" "${args[@]}" > "$file.workflow" 2>&1 || { tail -24 "$file.workflow"; exit 1; }
 workflow/scripts/foam_log_state.sh "$dir/log.leiaSemiLagrangeLevelSetFoam"
