@@ -121,7 +121,7 @@ An error of the curvature of a fluid interface is an error of the surface-tensio
 zero level set of a function $\ls$, and an accurate curvature commonly requires a reinitialization that restores $\ls$ as a signed distance. We
 propose a semi-Lagrangian level-set method for the unstructured finite volume method that needs no reinitialization. One quadratic polynomial per
 cell, fitted by least squares to the $26$ point neighbors, transports $\ls$ and also gives the curvature. On cubic cells, the fit is a single fixed
-matrix. In the two-phase flow solver in \OF{}, a second fit along the interface supplies both the velocity that transports $\ls$ and the curvature of the
+matrix. In the two-phase flow solver in \OF{}, a velocity extension transports $\ls$ with the velocity of the interface, which preserves $\|\gradls\|$ along the characteristics. A second fit along the interface supplies both this velocity and the curvature of the
 force-balanced surface-tension force, and a band of the finest cells follows the interface. All coupled cases use one configuration.
 The curvature of a static sphere is exact, and so is the level-set function of a sphere in translation, also through an outflow boundary. The parasitic currents of a water droplet at rest in
 air do not grow for \SI{0.2}{s}, and their size follows the tolerance of the pressure solver down to $\SI{e-13}{m/s}$. The velocity error of a translating droplet stays below
@@ -191,7 +191,8 @@ itself. \citet{adalsteinsson1999} constructed an extension of the velocity of th
 signed distance, and \citet{fricke2022} have added a source term that preserves $\|\gradls\|$ on
 the interface. For the continuous equations, \citet{BotheFrickeSoga2024} prove that a class
 of such modifications does not change the zero level set, and \citet{BotheSoga2026} prove
-that the velocity extension method provides the local signed distance.
+that the velocity extension method preserves $\|\gradls\|$ along the characteristics near the interface, so that an initial signed distance remains one there.
+\citet{BotheMaricSoga2026} add a source term that drives $\|\gradls\|$ to a prescribed value, and they analyze the width of the neighborhood of the interface in which the initial data determine the solution.
 
 Semi-Lagrangian schemes follow the characteristics of the transport equation backward in
 time and interpolate the transported function at the departure point
@@ -1510,7 +1511,20 @@ Seven parts differ from \texttt{interFoam}. The first three belong to the level-
 \subsection{Velocity extension}\label{sec:interface-velocity}
 
 The transport of \cref{sec:transport} needs one velocity per cell, and only the velocity on the
-interface moves the interface. Level-set methods therefore use a \emph{velocity extension}
+interface moves the interface. This section defines the velocity that the cells next to the interface take, and \cref{sec:common-fit} describes how its values on the interface are computed.
+
+\paragraph{Why the velocity of the flow is not sufficient}
+The transport with the velocity $\v$ of the flow changes the gradient of $\ls$. Along a characteristic of \cref{eq:transport},
+\begin{equation}
+  \frac{\mathrm{d}\|\gradls\|}{\mathrm{d}t} = -\bigl(\nSigma\cdot(\nabla\v)\,\nSigma\bigr)\,\|\gradls\|,
+  \qquad \nSigma = \frac{\gradls}{\|\gradls\|},
+  \label{eq:gradient-rate}
+\end{equation}
+so that a strain rate $\nSigma\cdot(\nabla\v)\,\nSigma$ that keeps its sign changes $\|\gradls\|$ exponentially in time. The flow around a rising bubble has such a strain, and the quadratic fit then has to approximate a $\ls$ whose gradient changes
+strongly within its stencil. In addition, the derivative of the tangential velocity along $\nSigma$ jumps at the interface if the viscosities differ, and the transport passes this kink on to $\ls$ in the cells from which the curvature is computed. Without a remedy, a reinitialization would have to restore $\ls$.
+
+\paragraph{Definition}
+Level-set methods therefore use a \emph{velocity extension}
 \citep{adalsteinsson1999,BotheSoga2026}, which extends the velocity of the interface as a constant in the direction of
 the interface normal,
 \begin{equation}
@@ -1518,13 +1532,71 @@ the interface normal,
   \v_\mathrm{ext} = \v \ \ \text{on}\ \Interface(t),
   \label{eq:extension}
 \end{equation}
-where $\nSigma = \gradls/\|\gradls\|$ is evaluated on every level set of $\ls$. The transport with
-$\v_\mathrm{ext}$ moves the interface with $\v$ and changes $\|\gradls\|$ along a characteristic with the rate
-$-\|\gradls\|\,\nSigma\cdot(\nabla\v_\mathrm{ext})\,\nSigma$, which vanishes by \cref{eq:extension}. Hence, the
-velocity extension preserves $\|\gradls\|$ along the characteristics and removes the kink of the velocity at the interface.
+where $\nSigma$ is evaluated on every level set of $\ls$. The transport with $\v_\mathrm{ext}$ moves the interface with $\v$, and the right-hand side of \cref{eq:gradient-rate} vanishes by \cref{eq:extension}. Hence, the
+velocity extension preserves $\|\gradls\|$ along the characteristics and removes the kink of the velocity at the interface. It does not turn $\ls$ into a signed distance. An initial $\ls$ that is no signed distance, such as the quadratic one that we use, keeps
+its own values of $\|\gradls\|$. These are properties of the continuous equation near the interface \citep{BotheSoga2026}, and the width of the neighborhood in which they hold can decrease in time \citep{BotheMaricSoga2026}. We do not use the source term of \citet{BotheMaricSoga2026}, which drives $\|\gradls\|$ to a prescribed value, because
+the method does not need a signed distance.
 
+Only the transport of $\ls$ uses $\v_\mathrm{ext}$. The mass flux, the convective term and the pressure equation use the face fluxes $F_f$ of the flow.
+
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}[scale=1.0, >={Stealth[length=1.7mm,width=1.3mm]}, line cap=round, line join=round,
+      ttl/.style={font=\small, anchor=base},
+      lab/.style={inner sep=1.2pt, fill=white, fill opacity=0.85, text opacity=1, font=\small}]
+    % (a) ls = y (1 + k x), k = 0.3: level sets y = s/(1+kx), lines of the gradient (x+1/k)^2 - y^2 = const
+    \begin{scope}
+      \pgfmathsetmacro{\k}{0.3}\pgfmathsetmacro{\c}{1/\k}\pgfmathsetmacro{\xx}{2.0}\pgfmathsetmacro{\xy}{2.6}
+      \pgfmathsetmacro{\C}{(\xx+\c)^2-\xy^2}\pgfmathsetmacro{\xe}{sqrt(\C)-\c}
+      \fill[liqfill] (-0.9,-0.9) rectangle (5.1,0);
+      \begin{scope}
+        \clip (-0.9,-0.9) rectangle (5.1,3.3);
+        \foreach \s in {1.1,2.2,3.3,4.4} \draw[black!35, thin, domain=-0.9:5.1, samples=50] plot (\x,{\s/(1+\k*\x)});
+      \end{scope}
+      \draw[liqline, line width=1.1pt] (-0.9,0) -- (5.1,0);
+      \draw[act, line width=0.9pt, domain=0:\xy, samples=40, variable=\y] plot ({sqrt(\C+\y*\y)-\c},\y);
+      \draw[thin, densely dashed] (\xx,\xy) -- (\xx,0);
+      \fill (\xx,\xy) circle (1.5pt);
+      \node[lab, anchor=south] at (\xx-0.05,\xy+0.06) {$\xc$};
+      \draw[->, liqline, line width=0.9pt] (\xx,\xy) -- ++(1.0,0.35) node[lab, anchor=west] {$\v_\mathrm{ext}(\xc)$};
+      \draw[->, liqline, line width=0.9pt] (\xe,0) -- ++(1.0,0.35);
+      \fill[act] (\xe,0) circle (2pt);
+      \draw[fill=white] (\xx,0) circle (1.8pt);
+      \node[lab, text=act, fill=none, anchor=north] at (\xe,-0.08) {$\x_\mathrm{ext}(\xc)$};
+      \node[lab, fill=none, anchor=north west] at (\xx+0.25,-0.1) {closest point};
+      \node[lab, anchor=west] at (3.55,2.28) {$\ls = \mathrm{const.}$};
+      \node[lab, fill=none, anchor=south east] at (5.1,0.03) {$\ls = 0$};
+      \node[fill=none, anchor=south west, inner sep=2pt] at (-0.88,-0.88) {\small $\Omega^-$};
+      \node[lab, anchor=west] at (-0.85,0.45) {$\Omega^+$};
+      \node[ttl] at (2.1,-1.5) {(a) extension point of a cell center};
+    \end{scope}
+    % (b) normal velocity at the new time level along the normal
+    \begin{scope}[xshift=7.3cm]
+      \draw[->, line width=0.6pt] (-0.6,-0.5) -- (5.6,-0.5) node[anchor=south east, inner sep=3pt, ] {\small along $\nSigma$};
+      \draw[->, line width=0.6pt] (-0.6,-0.5) -- (-0.6,3.5) node[anchor=west, inner sep=4pt] {\small normal velocity at $\tnn$};
+      \draw[line width=0.9pt, domain=-0.5:5.1, samples=50] plot (\x,{3.6*exp(-0.26*(\x+0.9))});
+      \pgfmathsetmacro{\ya}{3.6*exp(-0.26*1.9)}\pgfmathsetmacro{\yb}{3.6*exp(-0.26*3.9)}
+      \draw[thin, densely dashed] (1,-0.5) -- (1,\ya); \draw[thin, densely dashed] (3,-0.5) -- (3,\yb);
+      \draw[liqline, line width=1.1pt] (-0.5,\yb) -- (5.1,\yb);
+      \draw[fill=white] (1,\ya) circle (1.9pt); \fill[act] (3,\yb) circle (2pt);
+      \node[lab, fill=none, anchor=south west] at (1.03,\ya) {read at $\x_\mathrm{ext}$: error};
+      \node[lab, text=liqline, fill=none, anchor=south] at (4.5,\yb+0.03) {$\v_\mathrm{ext}\cdot\nSigma$};
+      \node[lab, fill=none, anchor=north] at (4.35,0.84) {$\v\cdot\nSigma$};
+      \draw[<->, thin] (1,0.35) -- (3,0.35) node[midway, lab] {$\dt\,u_n$};
+      \node[fill=none, anchor=north, inner sep=3pt] at (1,-0.5) {\small $\Interface(\tn)$};
+      \node[fill=none, anchor=north, inner sep=3pt] at (3,-0.5) {\small $\Interface(\tnn)$};
+      \node[ttl] at (2.4,-1.5) {(b) position at the new time level};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Velocity extension. (a) The cell center $\xc$ takes the velocity of the point $\x_\mathrm{ext}(\xc)$ (orange dot), in which the line of $\gradls$ through $\xc$ (orange) meets the interface (blue). The gray curves are level sets of $\ls$, here of a quadratic $\ls$ that is no signed distance, so that the line is
+    curved and $\x_\mathrm{ext}(\xc)$ differs from the point of the interface closest to $\xc$ (open dot). (b) Normal velocity of the flow at $\tnn$ along the normal (black). During the step, the interface moves by $\dt\,u_n$. The extended velocity (blue) takes the value at the new position of the interface (orange dot). The value
+    at the old position (open dot) has an error of first order in $\dt$.}
+  \label{fig:extension}
+\end{figure}
+
+\paragraph{The extension point of a cell}
 The solution of \cref{eq:extension} is constant along the lines of $\gradls$, so that the center $\xc$ takes the velocity
-of the point $\x_\mathrm{ext}(\xc)$ in which the line through $\xc$ meets the interface,
+of the point $\x_\mathrm{ext}(\xc)$ in which the line through $\xc$ meets the interface (\cref{fig:extension}a),
 \begin{equation}
   \v_\mathrm{ext}(\xc) = \v\bigl(\x_\mathrm{ext}(\xc)\bigr).
   \label{eq:extended-velocity}
@@ -1546,13 +1618,15 @@ the sign $\varsigma$ of $\ls(\x_0)$, the line in the direction of the interface 
   \frac{1 - \mathrm{e}^{-\varsigma\lambda_i\tau}}{\varsigma\lambda_i}\;\mathbf{e}_i, \qquad \tau \ge 0,
   \label{eq:exact-line}
 \end{equation}
-where the fraction is $\tau$ for $\lambda_i = 0$. The two choices give the same errors, and on the finest mesh of the rising bubble (\cref{sec:bubble}), the run with \cref{eq:exact-line} takes less than a fifth of the time. The point moves from cell to cell through the faces, also across process boundaries, so that no global search is needed. A cell whose line
-ends at a wall or at an extremum of $\ls$ has no such point, and the transport uses the velocity $\v_c$ there.
+where the fraction is $\tau$ for $\lambda_i = 0$. The two choices give the same errors, and on the finest mesh of the rising bubble (\cref{sec:bubble}), the run with \cref{eq:exact-line} takes less than a fifth of the time. The point moves from cell to cell through the faces, also across process boundaries, so that no global search is needed.
+
+Every cell of the mesh sends out its line, so that the extension has no band and no width that a user has to choose. A cell whose line
+ends at a wall or at an extremum of $\ls$ has no extension point, and the transport uses the velocity $\v_c$ there. The extension points depend only on $\ls^n$, so that they are computed once per time step and used in all its outer iterations.
 
 \paragraph{The velocity at the new time level}
 The departure point \labelcref{eq:departure} uses the velocities at $\tn$ and at $\tnn$, and during the step, the interface moves by
 $\dt\,u_n$ with its normal speed $u_n := \v\cdot\nSigma$. If both velocities are read at $\x_\mathrm{ext}(\xc)$, which lies on the interface at $\tn$, the new velocity is
-read at the distance $\dt\,u_n$ from the new interface. A Taylor expansion shows that every step then displaces the interface by $-\frac{1}{2}\dt^2 u_n\,\partial u_n/\partial n$
+read at the distance $\dt\,u_n$ from the new interface (\cref{fig:extension}b). A Taylor expansion shows that every step then displaces the interface by $-\frac{1}{2}\dt^2 u_n\,\partial u_n/\partial n$
 along $\nSigma$, so that the volume $V$ of $\Omega^-$ changes with the rate
 \begin{equation}
   \frac{\mathrm{d}V}{\mathrm{d}t} = -\frac{\dt}{2}\oint_{\Interface} u_n\,\frac{\partial u_n}{\partial n}\,\mathrm{d}S .
@@ -2750,6 +2824,16 @@ Near the axis, our contour lies about $0.4$ cells below that of Basilisk and $0.
     \bottomrule
   \end{tabular}
 \end{table}
+
+% STATUS 11.59 item 44 (branch research/thin-sheet-transport): ParB, config/noExtension, N = 60 (droplets) and N = 32 (bubble A); with extension p2Osc10UniN60.
+\subsection{Influence of the velocity extension}\label{sec:no-extension}
+
+To show what the velocity extension contributes, we repeat three cases with the cell velocity $\v_c$ in place of $\v_\mathrm{ext}$, with the same time step and the same number of outer iterations. The common fit of \cref{sec:common-fit} exists only together with the extension, so that the curvature has to change as well.
+We use the curvature of the quadratic fit at the cell center, moved to the interface with the formula for parallel surfaces. The comparison therefore shows the effect of both changes together.
+
+The droplet at rest remains at rest, with a largest velocity of $\SI{3.3e-9}{m/s}$ at \SI{0.1}{s} on the mesh with $N_f = 60$, although this velocity grows after \SI{0.06}{s}. The other two cases fail. For the oscillating droplet with the amplitude of $10\,\%$ and $N_f = 60$, the five extremes of the second mode that
+follow the start are $1.018$, $0.993$, $1.014$, $1.020$ and $1.023$ times the initial amplitude, so that the droplet gains energy where the theory gives a decay. With the extension, they are $0.917$, $0.936$, $0.857$, $0.868$ and $0.802$, and the volume error at \SI{0.025}{s} is smaller than $0.01\,\%$ instead of $0.35\,\%$. The rising bubble on the mesh
+with $N = 32$ loses $36\,\%$ of its gas until $t = 3$, whereas the largest volume error with the extension is $0.7\,\%$ (\cref{tab:bubble}). We explain the loss of gas with the strain in \cref{eq:gradient-rate}, which we have not isolated in a separate test. All two-phase results of this work therefore use the velocity extension.
 
 \subsection{Comparison with Basilisk and interFlow}\label{sec:comparison}
 
