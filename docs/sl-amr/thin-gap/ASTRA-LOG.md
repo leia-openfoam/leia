@@ -5031,3 +5031,308 @@ G is +0.0289052 from gas, +0.0002715 from liquid.
 At T only two remaining G are gas dominated. Both
 predictions hold on all three grids. Dominant gas
 still accounts for most midpoint G after the correction.
+
+MEASURED. 703 steps.
+At t = 1.51606938166, 235012 cells, fine 231136. G/L 237/53, shape 0.06816717, signed +0.05433285.
+Shape/reference 0.07406957, coarse band 0, finest sign volumes 237.000/53.000.
+At t = 3.0, 190401 cells, fine 180152. G/L 16/21, shape 0.006390944, signed -0.0001027789.
+Shape/reference 0.006454679, coarse band 0, finest sign volumes 16.000/21.000.
+Last scheduled projection counters 2.998937,0,0,0.
+
+MEASURED for Section 69. The 4-rank readout immediately
+above has true geometry at T. Its relative shape differs
+from the M3 eight-rank CSV by 10⁻¹³. At T the candidate
+generates 16 and loses 21 centers against 4 and 16 for
+Plain at the same finest resolution. The integrated
+shape meets the factor-two shear requirement yet the
+return sign counts worsen. Keep that exception.
+
+Before eight-rank M4 at 64 adaptive shear. Require
+16/21 with true end geometry together with the other
+Section 69 checks. Then run the adaptive 48 pairs
+using the M4 writers for both methods. Check Section
+68. Complete the missing eight-rank Plain 32 controls
+and Projection deformation on 32 with M3. Require the
+same counts as on four ranks and integrated indicators
+within 10⁻¹⁰. Use drivers 03878ba4, WSL, binary
+78929523, one solver at a time.
+
+Before AmrProjection Shear at finest 64 on 8 ranks, M4.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 703 steps.
+At t = 1.51606938166, 235012 cells, fine 231136. G/L 237/53, shape 0.06816717, signed +0.05433285.
+Shape/reference 0.07406957, coarse band 0, finest sign volumes 237.000/53.000.
+At t = 3.0, 190401 cells, fine 180152. G/L 16/21, shape 0.006390944, signed -0.0001027789.
+Shape/reference 0.006454679, coarse band 0, finest sign volumes 16.000/21.000.
+Last scheduled projection counters 2.998937,0,0,0.
+
+Before AmrPlain Deformation at finest 48 on 8 ranks, M4N48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 795 steps.
+At t = 1.51674685793, 109346 cells, fine 109168. G/L 2426/472, shape 1.343505, signed +1.026153.
+Shape/reference 2.045402, coarse band 0, finest sign volumes 2426.000/472.000.
+At t = 3.0, 99763 cells, fine 98216. G/L 179/239, shape 0.2123286, signed -0.05557431.
+Shape/reference 0.21611, coarse band 0, finest sign volumes 179.000/239.000.
+
+Before AmrProjection Deformation at finest 48 on 8 ranks, M4N48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 795 steps.
+At t = 1.51674685793, 109857 cells, fine 109752. G/L 1213/308, shape 0.4880192, signed +0.3492397.
+Shape/reference 0.7429784, coarse band 0, finest sign volumes 1213.000/308.000.
+At t = 3.0, 99854 cells, fine 98320. G/L 72/146, shape 0.1190697, signed -0.04506356.
+Shape/reference 0.1211902, coarse band 0, finest sign volumes 72.000/146.000.
+Last scheduled projection counters 3,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+Before AmrPlain Shear at finest 48 on 8 ranks, M4N48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 538 steps.
+At t = 1.49285542166, 108590 cells, fine 108304. G/L 341/112, shape 0.2604794, signed +0.1372371.
+Shape/reference 0.3018579, coarse band 0, finest sign volumes 341.000/112.000.
+At t = 3.0, 93218 cells, fine 90736. G/L 11/21, shape 0.0130717, signed -0.002208966.
+Shape/reference 0.013303, coarse band 0, finest sign volumes 11.000/21.000.
+
+Before AmrProjection Shear at finest 48 on 8 ranks, M4N48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 538 steps.
+At t = 1.49285542166, 108520 cells, fine 108224. G/L 168/27, shape 0.1189296, signed +0.1068573.
+Shape/reference 0.1378222, coarse band 0, finest sign volumes 168.000/27.000.
+At t = 3.0, 93225 cells, fine 90744. G/L 17/12, shape 0.01043824, signed -0.0003163768.
+Shape/reference 0.01062295, coarse band 0, finest sign volumes 17.000/12.000.
+Last scheduled projection counters 3,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+Before AmrPlain Translation at finest 48 on 8 ranks, M4N48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 298 steps.
+At t = 1.6, 151380 cells, fine 144864. G/L 0/0, shape 1.631863e-12, signed -1.523724e-12.
+Shape/reference 2.290491e-11, coarse band 0, finest sign volumes 0.000/0.000.
+
+Before AmrProjection Translation at finest 48 on 8 ranks, M4N48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 298 steps.
+At t = 1.6, 151380 cells, fine 144864. G/L 0/0, shape 1.320045e-12, signed -1.320062e-12.
+Shape/reference 1.852821e-11, coarse band 0, finest sign volumes 0.000/0.000.
+Last scheduled projection counters 1.6,0,0,0.
+Matched steps and write time True
+
+Before AmrPlain Translation at finest 32 on 8 ranks, M3.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 215 steps.
+At t = 1.6, 56016 cells, fine 54784. G/L 0/0, shape 5.385772e-14, signed -5.386052e-14.
+Shape/reference 7.919603e-13, coarse band 0, finest sign volumes 0.000/0.000.
+
+Before AmrPlain Deformation at finest 32 on 8 ranks, M3.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 542 steps.
+At t = 1.49674085388, 32768 cells, fine 32768. G/L 1069/190, shape 1.734396, signed +1.365813.
+Shape/reference 3.499532, coarse band 0, finest sign volumes 1069.000/190.000.
+At t = 3.0, 32768 cells, fine 32768. G/L 97/112, shape 0.3639326, signed -0.08089635.
+Shape/reference 0.3789331, coarse band 0, finest sign volumes 97.000/112.000.
+
+Before AmrProjection Deformation at finest 32 on 8 ranks, M3.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 542 steps.
+At t = 1.49674085388, 32768 cells, fine 32768. G/L 527/124, shape 0.5844944, signed +0.3837178.
+Shape/reference 1.179348, coarse band 0, finest sign volumes 527.000/124.000.
+At t = 3.0, 32768 cells, fine 32768. G/L 33/72, shape 0.175713, signed -0.07696887.
+Shape/reference 0.1829555, coarse band 0, finest sign volumes 33.000/72.000.
+Last scheduled projection counters 3,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+MEASURED for Sections 68 and 69. The 64 M4 shear
+outputs on eight and four ranks have the same counts
+and both errors within 1.4 × 10⁻¹². The N48 adaptive
+deformation pair matches timing and also halves G
+exactly, 2426 to 1213, with L 472 to 308. M4 adaptive
+translation gives 0/0 and relative shape 1.85282 × 10⁻¹¹.
+At 32 the additional eight-rank runs match four ranks.
+
+## 73. Complete the rank comparison
+
+Before adaptive shear at 32 and all six uniform and
+adaptive Projection tests at 48 on four ranks, same
+M3 or M4 output schedule as the eight-rank counterparts.
+Use 03878ba4 drivers and 78929523 binary. WSL. Expect
+identical steps, counts and time and integrated errors
+within 10⁻¹⁰ everywhere including translation relative
+shape. Check translation specifically against 0/0
+and 6.8274 × 10⁻¹¹ on the uniform grid. Reject on
+any discrepancy above those limits or a nonzero cap.
+
+Before AmrProjection Shear at finest 32 on 4 ranks, M3.
+Use the Section 62 criteria and 78929523 binary.
+
+Before the independent physical volume check of the
+eight-rank M4 48 adaptive deformation solutions.
+Their write 1.51674685793 agrees with the uniform
+folder time within 1.5 × 10⁻⁷. Read the same 144 and
+288 sample histograms with astra_amr_volume.py.
+Expect no increase in missing volume and a reduction
+in excess for both quadratures at both times against
+Plain. Require full single coverage of all the bins.
+Use one thread alongside the four-rank run.
+
+Before adaptive readout with 144 samples per diameter. Apply Section 71.
+MEASURED. astraAmrPlainDeformation8M4N48 1.51674685793 E/M 1.055280/0.372286.
+MEASURED. astraAmrPlainDeformation8M4N48 3.0 E/M 0.068599/0.141670.
+MEASURED. astraAmrProjectionDeformation8M4N48 1.51674685793 E/M 0.337908/0.331827.
+MEASURED. astraAmrProjectionDeformation8M4N48 3.0 E/M 0.028819/0.091380.
+
+Before adaptive readout with 288 samples per diameter. Apply Section 71.
+MEASURED. astraAmrPlainDeformation8M4N48 1.51674685793 E/M 1.054377/0.371382.
+MEASURED. astraAmrPlainDeformation8M4N48 3.0 E/M 0.068585/0.141657.
+MEASURED. astraAmrProjectionDeformation8M4N48 1.51674685793 E/M 0.336686/0.330605.
+MEASURED. astraAmrProjectionDeformation8M4N48 3.0 E/M 0.028756/0.091317.
+
+MEASURED. Both paired signs of the improvement hold
+after quadrature refinement. The midpoint improvement
+in missing volume is 0.04078, larger than the change
+between quadratures in either arm. All bins covered.
+
+## 74. Where are the new sign errors in adaptive shear?
+
+Before the diagnostic on all three resolutions at T.
+Use the paired eight-rank M3 and M4 outputs and check
+the four-rank M4 64 projection separately. Read
+slls-adv-0198 and Section 47. A wrong sign from the
+wall can survive even with a small integrated error.
+Alternatively small errors at the true sphere can
+make a few centers cross zero. Predict that all
+additional false liquid is in fine cells and less
+than one cell width from the sphere at T. Reject if
+any G is farther away, on a coarser level or in
+the first two cells at a wall. Count coincidence with
+the static wrong centers. Require the counts already
+measured. Use 03878ba4 plus astra_amr_signs.py on
+one thread.
+
+MEASURED. 374 steps.
+At t = 1.49598590322, 32768 cells, fine 32768. G/L 133/12, shape 0.2544339, signed +0.2509056.
+Shape/reference 0.3625159, coarse band 0, finest sign volumes 133.000/12.000.
+At t = 3.0, 32712 cells, fine 32704. G/L 0/11, shape 0.01885491, signed -0.006162739.
+Shape/reference 0.0196386, coarse band 0, finest sign volumes 0.000/11.000.
+Last scheduled projection counters 3,0,0,0.
+
+Before Projection Translation at finest 48 on 4 ranks, FluxN48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. All shear errors at T lie within one finest
+cell width of the exact surface, none on wall or
+coarse cells. At 48 the 17 adaptive projected G
+include 4 of the 6 uniform G and have mean absolute
+distance 0.06629 h. At 64 the 16 G per decomposition
+include none of the single uniform G. Their mean
+absolute distance is 0.03895 h and RMS 0.04648 h.
+The 21 L have RMS distance 0.03614 h and include
+4 of the 6 uniform L. The 32 counts and locations
+agree with their respective uniform arms. The shear
+regression is local to the interface at return.
+
+## 75. Which adaptive field changes the sign at return?
+
+Before the 32³ diagnostic. Test the identities G₀ = ∇Q(x),
+G = ∇Q(x+D), M = Q(x+D) from the fitted and transported
+quadratic on the same complete fine stencils for the
+uniform and adaptive runs. Measure the RMS mismatch
+in |ψ_exact| < h. Compare recomposing the map with the
+original quadratic and swapping B or M for the uniform
+field at the same coordinate, strictly as diagnostics.
+The 64-grid second write here precedes T. Use its own
+exact solution and geometry. No projection data are
+inferred at the forced write.
+
+Expect the point formula to reproduce the reported ψ
+with RMS below 10⁻⁸ and the fully refined deformation
+at 32 to agree with uniform to 10⁻⁸. If both hold, on
+48 and 64 predict G₀ or G mismatch above 10⁻⁵ on the
+adaptive shear shell near T, a larger change in M
+than B there and fewer G when replacing M by its
+uniform counterpart. Test these separately. Replacing
+M by Q(x+D) tests whether the stored positions alone
+suffice. If that still leaves excess G, do not infer
+that repairing gradient transfer alone would solve
+the problem. 03878ba4 plus astra_closure.py, one WSL
+thread alongside four-rank runs.
+
+MEASURED. At 32³ all projection identities close below
+10⁻¹³ for the actual B and M. The deformation differences
+in ψ are below 3 × 10⁻¹¹ h. G₀ shell RMS at shear
+midpoint is 0.07855 and M changes by 0.30373 h, B by
+0.00394 h. Using the uniform M removes four additional
+G at the midpoint. At return the two counts already
+agree. Proceed to 48 and 64 as registered.
+
+MEASURED. 298 steps.
+At t = 1.6, 221184 cells, fine all. G/L 0/0, shape 6.835915e-11, signed +1.147105e-11.
+Last scheduled projection counters 1.6,0,0,0.
+
+Before Projection Deformation at finest 48 on 4 ranks, FluxN48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. All B and M readouts agree to within
+4 × 10⁻¹³ RMS on the shell. Adaptive shear G₀ RMS
+at the second scheduled write is 0.06621 at 48 and
+0.06757 at 64. Change relative to uniform in M vs B
+is 0.1102 h vs 0.0250 h and 0.1038 h vs 0.0140 h.
+Use all complete fine stencils to count signs below.
+The last two columns replace only the field named.
+Q(A) uses the adaptive displacement stored in D.
+
+| N | Flow | t | Adaptive G/L | Q(A) | B from uniform | M from uniform |
+|---|---|---|---|---|---|---|
+| 48 | deformation | 1.516747 | 1213/308 | 1202/296 | 1211/302 | 1208/294 |
+| 48 | deformation | 3 | 72/146 | 72/141 | 84/142 | 70/140 |
+| 64 | deformation | 1.497592 | 1688/630 | 1661/588 | 1701/604 | 1646/584 |
+| 64 | deformation | 2.9996865 | 166/282 | 152/285 | 176/260 | 156/276 |
+| 48 | shear | 1.492855 | 168/27 | 158/25 | 181/27 | 162/23 |
+| 48 | shear | 3 | 17/12 | 7/16 | 18/14 | 11/12 |
+| 64 | shear | 1.516070 | 237/53 | 241/33 | 240/56 | 245/31 |
+| 64 | shear | 2.998937 | 28/17 | 18/14 | 29/17 | 7/10 |
+
+The change in M explains most additional G near
+return in shear. Restoring Q(A) leaves 18 instead of
+the 7 with the uniform M on 64. A repair of the
+fixed gradient could address part of the change.
+The transported labels also differ across the meshes.
+The diagnostic requires the original sphere and is
+excluded as an update.
+
+## 76. Spatial distribution of the physical volume errors
+
+Before plotting the midpoint of the three adaptive
+64 arms. Separate positive and negative volume errors
+cell by cell against the 192-per-diameter forward
+reference. Integrate along z, distributing a coarse
+cell uniformly across its projected footprint. Require
+each map integral to agree with the corresponding
+Section 54 number within 10⁻¹⁰ in units of V₀ and
+identical color limits. This avoids hiding local
+excess by compensating losses farther along a column.
+Use one thread alongside four ranks.
+
+MEASURED. All six integrals match within 2 × 10⁻¹⁶.
+Small values are difficult to resolve on a single
+linear scale. Before the final plot use an identical
+square-root normalization with labels in physical
+units of finest cell width. Require unchanged sums
+and a visible distinction between both signs.
+
+MEASURED. All six integrals are unchanged. The plot
+in data/figures/astra-amr-volume.png shows reduced
+excess at the folded rim in particular. The three
+missing-volume maps share a band of error near the
+thinned part of the sheet.
