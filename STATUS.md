@@ -19683,5 +19683,17 @@ Lichtenberg of the 5000 granted.
    - RESULT, BUBBLES WITHOUT EXTENSION FAIL (MEASURED, N = 48, FE host, f0cd99e6). Gas volume at t = 0.75, `ParB` against `Par`: bubble A -2.24 | -2.23 %, Eo 25 -2.74 | -2.77 %, Eo 50 -2.75 | -2.78 %. The loss does not depend on the time step: MY HYPOTHESIS OF AN ERROR PER STEP IS FALSIFIED. Later, `ParB`: A -26.5 % at t = 1.79, Eo 25 -19.7 % at 1.34, Eo 50 -17.5 % at 1.26 (stopped by me).
      The transport already uses the velocity from the projected face fluxes (`SL_TRACE_VELOCITY projectedFlux`), so a divergence of the cell velocity is not the cause. Same sign of failure as section 11.49 (case B, N = 32: gradient error 2.7 against 1.3, volume error 16.8 %). HYPOTHESIS: the strain of the flow around the bubble changes |grad psi| at the interface until the fit does not resolve psi; the extension prevents this.
      The criterion "volume error of at most 1 %" FAILS for every arm without extension at N = 48.
-   - RESULT SO FAR, DROPLETS WITHOUT EXTENSION: at rest `ParB` 7.6e-11 m/s at 27.6 ms with the full step (my prediction of an instability does not hold so far); `Par` translating 1.2e-9 m/s at 3.5 ms. They continue.
-   - CONTROL: `p2BubbleEo25N64` (with extension) runs to the end for the comparison; `ParBBubbleAN32` gives the order of the loss.
+   - DROPLET IN TRANSLATION WITHOUT EXTENSION: `Par` 1.1e-9 m/s at 11.5 ms, still running.
+   - RESULT, THE OSCILLATING DROPLET WITHOUT EXTENSION GAINS ENERGY (MEASURED 2027-01-02, N = 60, t = 25 ms, FE host, f0cd99e6, `workflow/scripts/oscillation_extremes.py`). Size of the extremes of the second mode against the start, one value for each half period:
+
+     | arm | extremes 1 to 5 | decay rate with / without the start, 1/s | volume at the end |
+     |---|---|---|---|
+     | `Par`, no extension, small step | 1.024, 1.006, 1.031, 1.048, 1.052 | -2.34 / -2.24 | +0.342 % |
+     | `ParB`, no extension, full step | 1.018, 0.993, 1.014, 1.020, 1.023 | -0.94 / -0.86 | +0.348 % |
+     | with extension (`p2Osc10UniN60`, same evaluation) | 0.917, 0.936, 0.857, 0.868, 0.802 | 9.23 / 8.17 | +0.001 % |
+
+     Theory 5.24 1/s. The evaluation gives 8.2 for the run of the pre-print, whose table has 8.2. The prediction (2.5 to 5 1/s) is FALSIFIED: the decay rate of December (4.27 1/s at N = 60) does not hold for this curvature in the present solver. NOT SEPARATED: which of the later changes (added-mass momentum, pressure coefficient, tolerances, amplitude) makes the difference.
+   - RESULT, AT REST WITHOUT EXTENSION: `ParB` stays below 1e-10 m/s until 60 ms, then grows by a factor of about 2.5 every 10 ms to 3.3e-9 m/s at 100 ms. The registered limit of 1e-6 m/s holds, so the prediction of an instability at the full step is falsified as registered, but the velocity does grow.
+   - RESULT, BUBBLE A, N = 32, `ParB`: gas volume -36.0 % at t = 3.0 (with extension at most 0.7 %).
+   - VERDICT: NO ARM WITHOUT EXTENSION IS ACCEPTED. `Par` and `ParB` fail the decay rate and the bubble volume; `Cell` over-damps (December) and was not repeated to the end.
+   - CONTROL: `p2BubbleEo25N64` (with extension) runs to the end for the comparison.
