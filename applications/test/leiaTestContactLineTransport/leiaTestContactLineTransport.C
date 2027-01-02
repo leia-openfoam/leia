@@ -68,7 +68,7 @@ int main(int argc, char *argv[])
     const scalar CFL = args.getOrDefault<scalar>("CFL", 0.5);
     const scalar pi = constant::mathematical::pi;
 
-    scalar v0 = 0, c1 = 0, c2 = 0, R, angle0, xc, T;
+    scalar v0 = 0, c1 = 0, c2 = 0, R = 0, angle0 = 0, xc = 0, T = 0;
     std::function<vector(const vector&)> vel;
     std::function<scalar(scalar)> g = [](scalar) { return scalar(1); };
     std::function<scalar(scalar)> S = [](scalar t) { return t; };

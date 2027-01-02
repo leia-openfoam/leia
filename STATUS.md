@@ -19624,7 +19624,7 @@ Lichtenberg of the 5000 granted.
      (c) `vortex`: a nonlinear flow tangential to all walls, h = 1/40, 1/80, 1/160 (R/h = 8, 16, 32). PASS: order between the two finest meshes at least 1.8 for the angle and at least 0.9 for the curvature.
      A failure in (a) points to the time integration or to the inflow data, in (c) alone to the spatial error of the wall treatment.
    - STEP 3, dynamic: 90 degrees at rest, then the caps of 50 and 110 degrees at rest, then the spreading from 90 to 50 and 110. Read-out of the spreading: final height, wetted radius and volume against the exact cap. The law (2.32) is checked on the withdrawing tape of the JFM paper (Ca = 0.04, theta_e = 90: 87.71 degrees). The criteria of step 3 are written before these runs.
-   - STATE: the code is written and NOT compiled; the partitions of Lichtenberg are down.
+   - STATE (2027-01-02 05:30): compiled and linked at c17843a (login node, v2606, Allwmake rc 0, no unresolved symbol), NOT run; the partitions of Lichtenberg are down. `wallContactLine` stops on a cyclic patch, where the patch value is not the value of the cell behind the face.
 39. **The mesh has to resolve the wall shear stress, not the slip length** (STATEMENT OF THE SUPERVISOR, 2027-01-01, also given on 2026-12-08 for another project; checked here, `docs/sl-amr/transported-map/slip_length_check.py`).
    - CORRECTION: I wrote that a slip length of 1.2 to 2 cells is "barely resolved". That is the wrong criterion.
    - DERIVED. Discrete Navier slip with the half-cell gradient: v_wall = lambda v_c/(lambda + h/2). Lambda is a coefficient. The error is that of the one-sided wall gradient, O(h) times the second derivative of the velocity, for every lambda/h; lambda/h -> 0 gives no-slip.

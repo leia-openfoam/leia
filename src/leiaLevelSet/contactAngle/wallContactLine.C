@@ -5,6 +5,7 @@ License
 
 #include "wallContactLine.H"
 #include "calculatedFvPatchFields.H"
+#include "processorFvPatch.H"
 #include "unitConversion.H"
 
 Foam::wallContactLine::wallContactLine
@@ -25,6 +26,18 @@ Foam::wallContactLine::wallContactLine
     const labelUList& fc = patch.faceCells();
     const vectorField nw(patch.nf());
     const vectorField& Cf = patch.Cf();
+
+    // The stencil reads the cell behind a coupled face from the patch value, which
+    // only a processor patch stores; a cyclic patch stores the interpolated value.
+    for (const fvPatch& pp : mesh.boundary())
+    {
+        if (pp.coupled() && !isA<processorFvPatch>(pp))
+        {
+            FatalErrorInFunction
+                << "patch " << pp.name() << " of type " << pp.type()
+                << ": only processor patches are supported" << exit(FatalError);
+        }
+    }
 
     auto scratch = [&](const char* name)
     {
