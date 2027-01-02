@@ -34,7 +34,9 @@
 # consumers read the first word and the exit code.
 #
 # Usage:
-#   foam_log_state.sh <log> [--stall SECONDS]
+#   foam_log_state.sh <log> [--stall SECONDS] [--diagnose]
+#   --diagnose writes the first failure block to stderr only after a
+#   DIVERGED classification. The classification and exit status stay the same.
 #   foam_log_state.sh <log> --wait [--poll SECONDS]   # block until not RUNNING
 #
 # The patterns are EXACTLY the Snakefile classifier's; if one changes, change
@@ -45,12 +47,13 @@ set -u
 DIVERGED_RE='sigFpe::sigHandler|sigSegv::sigHandler|Floating point exception \(core dumped\)|Segmentation fault \(core dumped\)|FOAM FATAL'
 LAUNCHFAIL_RE='Unable to create step|not enough slots|More processors requested than permitted|Unable to satisfy cpu bind|CPU binding outside|srun: error: Unable to|error: Task launch|mpirun.*(error|Error)'
 
-LOG=${1:?usage: foam_log_state.sh <log> [--stall S] [--wait [--poll S]]}
+LOG=${1:?usage: foam_log_state.sh <log> [--stall S] [--diagnose] [--wait [--poll S]]}
 shift
-STALL=900; WAIT=0; POLL=30
+STALL=900; WAIT=0; POLL=30; DIAGNOSE=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --stall) STALL=$2; shift 2;;
+        --diagnose) DIAGNOSE=1; shift;;
         --wait)  WAIT=1; shift;;
         --poll)  POLL=$2; shift 2;;
         *) echo "unknown option $1" >&2; exit 64;;
@@ -73,7 +76,11 @@ classify() {
         echo "LAUNCH_FAILURE steps=$steps age=$age nprocs=$nprocs"; return 4
     fi
     if grep -qE "$DIVERGED_RE" "$LOG"; then
-        echo "DIVERGED steps=$steps age=$age nprocs=$nprocs"; return 3
+        echo "DIVERGED steps=$steps age=$age nprocs=$nprocs"
+        if [ "$DIAGNOSE" -eq 1 ]; then
+            grep -m1 -A12 -E "$DIVERGED_RE" "$LOG" >&2
+        fi
+        return 3
     fi
     if [ "$age" -gt "$STALL" ]; then
         echo "STALLED steps=$steps age=$age nprocs=$nprocs"; return 2
