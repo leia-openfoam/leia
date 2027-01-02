@@ -60,6 +60,9 @@ public:
     //- The value of the interior quadratic on every wall face.
     const scalarField& wallValue() const { return w_; }
 
+    //- The gradient of the wall value along the wall, on every wall face.
+    const vectorField& wallGradient() const { return gt_; }
+
     label size() const { return X_.size(); }
 
     //- Nearest point of the contact line, or -1 without a contact line.

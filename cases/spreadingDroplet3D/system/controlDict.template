@@ -17,6 +17,9 @@ FoamFile
 
 application     leiaSemiLagrangianLevelSetTwoPhaseFoam;
 
+// the wall conditions of U and psi, for the tools that do not link the library (leiaSetTimeStep, decomposePar)
+libs            ("libleiaCore.so");
+
 startFrom       startTime;
 startTime       0;
 
@@ -73,8 +76,18 @@ maxCo           @!MAX_CO!@;      // inert with adjustTimeStep no (kept for refer
 maxAlphaCo      @!MAX_CO!@;      // inert
 maxDeltaT       @!MAX_DELTA_T!@; // inert; deltaT above IS this value
 
-// Parasitic-current metrics (max|U|, mean|U|) + the Laplace jump are written every
-// step to leiaSemiLagrangianLevelSetTwoPhaseFoam.csv by the solver (probe-free,
-// mesh-robust); that CSV is what the study aggregates. No function objects needed.
+// max|U|, volume and the other droplet metrics: leiaSemiLagrangianLevelSetTwoPhaseFoam.csv, every step, by the solver.
+// Contact line, free angle, height and wall shear stress: dropletOnWall.csv every step, wallProfile_<time>.csv at the write times.
+functions
+{
+    dropletOnWall
+    {
+        type            dropletOnWall;
+        libs            ("libleiaCore.so");
+        patch           bottom;
+        writeControl    runTime;        // the profiles; the CSV has every step
+        writeInterval   0.001;
+    }
+}
 
 // ************************************************************************* //

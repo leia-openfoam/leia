@@ -1,0 +1,48 @@
+# DROPLET ON A WALL, the cap of 50 degrees at rest, N = 80, CONTROL with the lines that end at the wall. Research branch only. STATUS 11.59 items 38 (step 3), 39, 40, 41; the criteria are in item 41.
+# The one configuration, with the CR-GNBC for the wall velocity and the free angle from psi.
+# Exact cap: wetted radius 1.38662 mm, height 0.64659 mm.
+study_name: rest50TodayN80
+case: spreadingDroplet3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 1440
+setfields_args: "-alphaName alpha.water"
+axes_override:
+  N_CELLS: ['80']
+  END_TIME: ['0.02']
+  WRITE_INTERVAL: ['0.005']
+  WRITE_FORMAT: ['binary']
+  CONTACT_ANGLE: ['50']
+  DROPLET_RADIUS: ['0.001810109725']
+  DROPLET_CENTRE_Z: ['-0.001163516103']
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['0']
+  CAPILLARY_DT_COEFF: ['0.010861']
+  PROFILE: ['quadraticSphere']
+  DYNAMIC_MESH: ['staticMesh']
+  U_TOLERANCE: ['1e-08']
+  P_RGH_TOLERANCE: ['1e-09']
+  N_OUTER_CORRECTORS: ['2']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  CURVATURE_TRACE: ['tangentialFit']
+  FACE_CURVATURE_SOURCE: ['registered']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/contactAngle
