@@ -1,0 +1,65 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// LIQUID JET: half a wavelength, x in [-1/2, 1/2] (times DOMAIN_LENGTH = @!DOMAIN_LENGTH!@), the axis of the jet is y = z = 0.
+// The cross-section comes from section.@!JET_SECTION!@:
+//   quarter  y, z in [0, 1]: a quarter of the jet, the domain of the paper; yMin and zMin are symmetry planes.
+//   full     y, z in [-1, 1]: the whole jet, the same distance from the axis to the outflow, four times the cells.
+// Cubic cells, N_CELLS per unit length. One patch for each side: interiorQuadraticLevelSet needs one normal per patch.
+#include "section.@!JET_SECTION!@"
+
+scale   1;
+
+n_cells @!N_CELLS_BASE!@;       // = N_CELLS = @!N_CELLS!@ on a uniform mesh
+domain  @!DOMAIN_LENGTH!@;
+n_cross #eval{ $crossLengths*$n_cells };
+xl      #eval{ -0.5*$domain };
+xh      #eval{ 0.5*$domain };
+cl      #eval{ $crossMin*$domain };
+ch      $domain;
+
+vertices
+(
+    ($xl $cl $cl)
+    ($xh $cl $cl)
+    ($xh $ch $cl)
+    ($xl $ch $cl)
+    ($xl $cl $ch)
+    ($xh $cl $ch)
+    ($xh $ch $ch)
+    ($xl $ch $ch)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) ($n_cells $n_cross $n_cross) simpleGrading (1 1 1)
+);
+
+edges ();
+
+boundary
+(
+    xMin { type wall;            faces ( (0 4 7 3) ); }
+    xMax { type wall;            faces ( (2 6 5 1) ); }
+    yMin { type $lowSideType;    faces ( (1 5 4 0) ); }
+    zMin { type $lowSideType;    faces ( (0 3 2 1) ); }
+    yMax { type patch;           faces ( (3 7 6 2) ); }
+    zMax { type patch;           faces ( (4 5 6 7) ); }
+);
+
+mergePatchPairs ();
+
+// ************************************************************************* //

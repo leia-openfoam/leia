@@ -1,0 +1,46 @@
+// CAPILLARY BREAKUP OF A LIQUID JET, 3D: S. Popinet, J. Comput. Phys. 228 (2009) 5838-5866, section 6.5, La = 238.34.
+// Problem data only, in the units of the paper: length 1 = half a wavelength, rho = 1, sigma = 1. No gravity.
+//
+// Radius r(x) = r0 (1 + eps sin(k x)), x in [-1/2, 1/2], r0 = 0.2, k = pi, eps = 0.02: k r0 = 0.6283.
+// Time scale        T = sqrt(rho r0^3/sigma) = 0.0894427191
+// Laplace number    La = sigma r0/(rho nu^2) = 238.34       ->  NU1 = sqrt(0.2/238.34) = 0.02896786783
+// Gas               rho_g/rho = 1.2/998                     ->  RHO2 = 0.00120240481
+//                   mu_g/mu = 1.8e-5/1.003e-3               ->  NU2 = mu_g/rho_g = 0.4323519257
+// End of the run    15.4 T = 1.377417874; breakup in the paper at 12.1 T.
+// Growth rates (in 1/T): Rayleigh, inviscid 0.33755; Weber, viscous, long waves 0.3094.
+//
+// JET_SECTION quarter: the domain of the paper (a quarter of the jet, cross-section 1 x 1, symmetry at the two planes through
+// the axis, outflow with p = 0 at the two others). full: the whole cross-section 2 x 2 with outflow on all four sides.
+// JET_GAS_VELOCITY: header of leiaSetJetVelocity. PSI_SYMMETRY_VALUE: 0.org/psi.template.
+// SHAPE_INTERVAL = 0.05 T: the interval of the fields psi and alpha.water for the read-out.
+values
+{
+    solver ( leiaSemiLagrangianLevelSetTwoPhaseFoam );
+
+    DOMAIN_LENGTH ( 1 );
+    CAPILLARY_REF_LENGTH ( 1 );
+    // the capillary limit from RHO1, RHO2, SIGMA and h; TIME_STEP_RULE smallestLimit computes the same step and its fraction
+    CAPILLARY_DT_COEFF ( capillaryWaveLimit );
+    MAX_CO ( 0.1 );
+
+    N_CELLS ( 32 48 64 96 );
+    END_TIME ( 1.377417874 );
+    WRITE_INTERVAL ( 0.344354468 );
+    WRITE_FORMAT ( binary );
+    SHAPE_INTERVAL ( 0.004472135955 );
+
+    JET_SECTION ( quarter );
+    JET_GAS_VELOCITY ( decaying );
+    PSI_SYMMETRY_VALUE ( interiorQuadraticLevelSet );
+    JET_RADIUS ( 0.2 );
+    JET_AMPLITUDE ( 0.02 );
+    JET_WAVE_NUMBER ( 3.141592653589793 );
+
+    PROFILE ( quadraticPerturbedCylinder );
+
+    RHO1 ( 1 );
+    NU1 ( 0.02896786783 );
+    RHO2 ( 0.00120240481 );
+    NU2 ( 0.4323519257 );
+    SIGMA ( 1 );
+}

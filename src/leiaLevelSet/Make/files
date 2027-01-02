@@ -26,6 +26,7 @@ profile/profile.C
 profile/signedDistance.C
 profile/quadraticSphere.C
 profile/quadraticEllipsoid.C
+profile/quadraticPerturbedCylinder.C
 profile/tanh.C
 profile/rigidMotionProfileFvPatchScalarField.C
 profile/characteristicProfileFvPatchScalarField.C

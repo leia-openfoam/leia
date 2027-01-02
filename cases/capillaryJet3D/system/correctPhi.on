@@ -1,0 +1,2 @@
+// PIMPLE_CORRECT_PHI_FILE correctPhi.on: the flux correction also on a static mesh.
+correctPhi          yes;

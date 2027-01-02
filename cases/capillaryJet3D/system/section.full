@@ -1,0 +1,7 @@
+// JET_SECTION full. Included by blockMeshDict and by the files of 0.org. yMin and zMin are outflow, as yMax and zMax.
+crossMin        -1;
+crossLengths    2;
+lowSideType     patch;
+lowSideU        { type zeroGradient; }
+lowSideP        { type fixedValue; value uniform 0; }
+lowSidePsi      { type zeroGradient; }

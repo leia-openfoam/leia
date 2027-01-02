@@ -1,0 +1,38 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Water and air in the units r0 = 0.2, rho = 1, sigma = 1 (cases/capillaryJet3D.parameter).
+
+phases (water air);
+
+water
+{
+    transportModel  Newtonian;
+    nu              @!NU1!@;
+    rho             @!RHO1!@;
+}
+
+air
+{
+    transportModel  Newtonian;
+    nu              @!NU2!@;
+    rho             @!RHO2!@;
+}
+
+sigma           @!SIGMA!@;
+
+// ************************************************************************* //

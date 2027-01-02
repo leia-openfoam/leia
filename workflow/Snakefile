@@ -254,6 +254,11 @@ if os.path.isfile(_tmpl_fvsol) and "@!END_REFERENCE!@" in open(_tmpl_fvsol).read
     _preprocess.append(" ".join(filter(None, [
         f"python3 {REPO}/workflow/scripts/write_end_reference.py", SETFIELDS_ARGS])))
 
+# The start velocity of a liquid jet (2027-01-02), for a case that has
+# system/jetVelocity.template. Before leiaSetTimeStep, which reads the velocity.
+if os.path.isfile(os.path.join(REPO, "cases", CASE, "system", "jetVelocity.template")):
+    _preprocess.append("leiaSetJetVelocity")
+
 # The constant time step from the mesh, the fluids and the velocity (2026-12-27, STATUS 11.49
 # item 115), for a case that has system/timeStepRule.template. TIME_STEP_RULE none (the
 # default) leaves controlDict as rendered.

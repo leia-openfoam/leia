@@ -1,0 +1,7 @@
+// JET_SECTION quarter. Included by blockMeshDict and by the files of 0.org. yMin and zMin are symmetry planes through the axis.
+crossMin        0;
+crossLengths    1;
+lowSideType     wall;
+lowSideU        { type slip; }
+lowSideP        { type zeroGradient; }
+lowSidePsi      { type @!PSI_SYMMETRY_VALUE!@; value uniform 0; }
