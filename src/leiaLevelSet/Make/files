@@ -33,6 +33,7 @@ profile/characteristicProfileFvPatchScalarField.C
 
 contactAngle/wallContactLine.C
 contactAngle/interiorQuadraticLevelSetFvPatchScalarField.C
+contactAngle/symmetryPlaneLevelSetFvPatchScalarField.C
 contactAngle/contactRegionGNBCFvPatchVectorField.C
 contactAngle/dropletOnWall.C
 

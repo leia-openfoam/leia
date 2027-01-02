@@ -18,7 +18,7 @@ FoamFile
 // The cross-section comes from section.@!JET_SECTION!@:
 //   quarter  y, z in [0, 1]: a quarter of the jet, the domain of the paper; yMin and zMin are symmetry planes.
 //   full     y, z in [-1, 1]: the whole jet, the same distance from the axis to the outflow, four times the cells.
-// Cubic cells, N_CELLS per unit length. One patch for each side: interiorQuadraticLevelSet needs one normal per patch.
+// Cubic cells, N_CELLS per unit length. One patch for each side.
 #include "section.@!JET_SECTION!@"
 
 scale   1;

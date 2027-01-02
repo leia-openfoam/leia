@@ -31,7 +31,7 @@ values
 
     JET_SECTION ( quarter );
     JET_GAS_VELOCITY ( decaying );
-    PSI_SYMMETRY_VALUE ( interiorQuadraticLevelSet );
+    PSI_SYMMETRY_VALUE ( symmetryPlaneLevelSet );
     JET_RADIUS ( 0.2 );
     JET_AMPLITUDE ( 0.02 );
     JET_WAVE_NUMBER ( 3.141592653589793 );

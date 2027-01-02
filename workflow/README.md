@@ -1146,3 +1146,19 @@ of that day; `tables/davof_advection_*Smoke*`): the plane at N = 20, Co 0.2, 20 
 ten-step run had 6.4e-13); the plicRDF comparator carries no face fractions (-1).
 The sphere numbers are in the smoke tables and in `docs/davof/README.md`.
 
+## Capillary breakup of a liquid jet: `config/jet/*.yaml`
+
+`cases/capillaryJet3D` is the case of S. Popinet, J. Comput. Phys. 228 (2009), section 6.5 (La = 238.34): half a wavelength of a
+perturbed jet, a quarter of it (`JET_SECTION quarter`) or the whole cross-section (`full`). The start shape is the profile
+`quadraticPerturbedCylinder`; the start velocity comes from `leiaSetJetVelocity`, which the workflow calls for every case with
+`system/jetVelocity.template`. The planes of symmetry are slip walls, one patch each, and psi has
+`symmetryPlaneLevelSet` there, the parabola even about the plane. With zeroGradient the curvature in the cells at the two planes
+through the axis is 34 % of 1/r0 too high at the start; with interiorQuadraticLevelSet it is exact at the start, but the interface
+does not stay normal to the plane and the growth of the jet is wrong.
+
+- `jetQuarterN{32,48,64,96}{Full,Small}`: the ladder; Full = the capillary time step with 2 outer iterations, Small = 0.2323 of it
+  with 3. `jetWholeN{32,64}{Full,Small}`: the whole cross-section. `jetQuarterN{32,64}Extension`: control with velocity extension.
+  `jetGate*`: short gates. The predictions are in the header of every file.
+- `capillary_jet_table.py` runs after the solver in every case: `jetHistory.csv`, `jetSummary.csv`, `jetProfiles.npz`. Uniform
+  meshes only. `capillary_jet_start_check.py`: volume, patches and curvature of the start state against the exact values.
+- `plot_capillary_jet.py --out DIR LABEL=CASE ...`: radii against Rayleigh and Weber, volume and velocity, the interface.

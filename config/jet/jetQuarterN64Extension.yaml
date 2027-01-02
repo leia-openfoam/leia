@@ -35,7 +35,7 @@ axes_override:
   N_CELLS: ['64']
   JET_SECTION: ['quarter']
   JET_GAS_VELOCITY: ['decaying']
-  PSI_SYMMETRY_VALUE: ['interiorQuadraticLevelSet']
+  PSI_SYMMETRY_VALUE: ['symmetryPlaneLevelSet']
   ADVECTION: ['semiLagrangian']
   SL_SCHEME: ['pointValue']
   SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']

@@ -22,9 +22,9 @@ internalField   uniform 0;
 
 boundaryField
 {
-    // A symmetry plane is a slip wall. The quadratic fit takes the value of a wall face as data. zeroGradient gives it the
-    // value of the cell centre, which is wrong by psi_nn h^2/8: an error of order one in the second derivative across the
-    // plane. interiorQuadraticLevelSet gives the quadratic through the first three cells.
+    // A symmetry plane is a slip wall. The quadratic fit takes the value of a wall face as data, and only this value tells it
+    // that psi is even about the plane: symmetryPlaneLevelSet (its header has the measurements). zeroGradient: a third too much
+    // second derivative across the plane. interiorQuadraticLevelSet: the interface does not stay normal to the plane.
     "(xMin|xMax)"   { type @!PSI_SYMMETRY_VALUE!@; value uniform 0; }
     "(yMin|zMin)"   { $lowSidePsi; }
     "(yMax|zMax)"   { type zeroGradient; }

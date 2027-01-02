@@ -48,7 +48,7 @@ def deformation(runs, out):
         for name, style in (("RAYLEIGH", ":"), ("WEBER", "--")):
             x.plot(t, np.exp(float(s[name])*t), style, color=MUTED, lw=1.6, label=name.capitalize())
         x.axvline(12.1, color="#898781", lw=1)
-        x.annotate("breakup,\nPopinet", (12.1, 1.15), xytext=(4, 0), textcoords="offset points", fontsize=9, color=MUTED)
+        x.text(12.25, 0.86, "breakup in the paper", fontsize=9, color=MUTED, bbox=dict(facecolor="white", edgecolor="none", pad=1))
         for (label, case), col in zip(runs, BLUES[-len(runs):]):
             rows = table(os.path.join(case, "jetHistory.csv"))
             y = column(rows, key)
@@ -130,7 +130,7 @@ def surface(case, out):
         col = np.clip(shade[:, None]*np.array([0.45, 0.68, 0.95]) + 0.12*shade[:, None]**6, 0, 1)
         ax.add_collection3d(Poly3DCollection(tri, facecolors=col, edgecolors=col, linewidths=0.15))
         ax.set_xlim(-0.5, 1.5); ax.set_ylim(-0.5, 0.5); ax.set_zlim(-0.5, 0.5)
-        ax.set_box_aspect((2, 1, 1), zoom=1.75); ax.view_init(22, -62); ax.set_axis_off()
+        ax.set_box_aspect((2, 1, 1), zoom=1.2); ax.view_init(22, -62); ax.set_axis_off()
         ax.set_title(r"$t/T_\sigma$ = %.2f" % float(d[f"snap{m}_t"]), fontsize=11.5, y=0.86)
     fig.subplots_adjust(0, 0, 1, 1, 0, 0); fig.savefig(out, dpi=200, facecolor="white"); plt.close(fig)
 

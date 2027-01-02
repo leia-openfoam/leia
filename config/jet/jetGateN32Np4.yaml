@@ -33,7 +33,7 @@ axes_override:
   N_CELLS: ['32']
   JET_SECTION: ['quarter']
   JET_GAS_VELOCITY: ['decaying']
-  PSI_SYMMETRY_VALUE: ['interiorQuadraticLevelSet']
+  PSI_SYMMETRY_VALUE: ['symmetryPlaneLevelSet']
   ADVECTION: ['semiLagrangian']
   SL_SCHEME: ['pointValue']
   SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
@@ -74,7 +74,7 @@ axes_override:
   TIME_STEP_CAPILLARY_FACTOR: ['0.2323']
   N_OUTER_CORRECTORS: ['3']
   END_TIME: ['0.1']
-  WRITE_INTERVAL: ['0.05']
+  WRITE_INTERVAL: ['0.01']
 collapse_other_axes: true
 export_slides: false
 keep_fields: all

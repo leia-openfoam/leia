@@ -23,7 +23,7 @@ study_name: jetWholeN32Small
 case: capillaryJet3D
 mesh: hex
 mode: parallel
-np: 12
+np: 4
 solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
 theme: sl-amr
 solve_runtime: 2880
@@ -33,7 +33,7 @@ axes_override:
   N_CELLS: ['32']
   JET_SECTION: ['full']
   JET_GAS_VELOCITY: ['decaying']
-  PSI_SYMMETRY_VALUE: ['interiorQuadraticLevelSet']
+  PSI_SYMMETRY_VALUE: ['symmetryPlaneLevelSet']
   ADVECTION: ['semiLagrangian']
   SL_SCHEME: ['pointValue']
   SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
