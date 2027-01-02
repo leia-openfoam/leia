@@ -48,7 +48,7 @@ def deformation(runs, out):
         for name, style in (("RAYLEIGH", ":"), ("WEBER", "--")):
             x.plot(t, np.exp(float(s[name])*t), style, color=MUTED, lw=1.6, label=name.capitalize())
         x.axvline(12.1, color="#898781", lw=1)
-        x.text(12.25, 0.86, "breakup in the paper", fontsize=9, color=MUTED, bbox=dict(facecolor="white", edgecolor="none", pad=1))
+        x.text(12.25, 0.86, "paper: 12.1", fontsize=9, color=MUTED, bbox=dict(facecolor="white", edgecolor="none", pad=1))
         for (label, case), col in zip(runs, BLUES[-len(runs):]):
             rows = table(os.path.join(case, "jetHistory.csv"))
             y = column(rows, key)

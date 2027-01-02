@@ -1,9 +1,8 @@
 # CAPILLARY BREAKUP OF A LIQUID JET, 3D (cases/capillaryJet3D; Popinet, J. Comput. Phys. 228 (2009), section 6.5, La = 238.34).
-# Quarter of the jet (the domain of the paper), uniform mesh, N = 64 cells per unit length.
+# The whole cross-section 2 x 2, N = 64: control of the two symmetry planes through the axis.
 #
-# METHOD: quadratic semi-Lagrangian level set WITHOUT velocity extension, no reinitialisation, no filter, no clipping; the
-# curvature of the fit at the cell centre, moved to the interface (cellCentreInverse), interpolated to the faces. Reason for this
-# curvature: without extension the foot-point curvature damps an oscillating droplet 4 to 8 times too much, this one does not.
+# METHOD: the one configuration of the pre-print (tokens of config/slAmr/p2Osc10UniN60.yaml): quadratic semi-Lagrangian level set
+# with the velocity extension from the closest points of the interface, no reinitialisation, no filter, no clipping.
 #
 # PREDICTIONS, written before the first run (2027-01-02). T = sqrt(rho r0^3/sigma); read-out capillary_jet_table.py.
 #   1 growth rate of (r_max - r0)/(r0 eps) over 2 <= t/T <= 6 at N = 64 within 3 % of Weber, 0.3094/T. Weber's equation is a
@@ -19,7 +18,7 @@
 # Early breakup of a thread below the cell size is accepted.
 #
 # TIME STEP: fraction 1 of the capillary limit sqrt((rho1 + rho2) h^3/(2 pi sigma)), 2 outer iterations.
-study_name: jetQuarterN64Full
+study_name: jetWholeN64
 case: capillaryJet3D
 mesh: hex
 mode: parallel
@@ -31,7 +30,7 @@ setfields_args: "-alphaName alpha.water"
 post_solve: "python3 {REPO}/workflow/scripts/capillary_jet_table.py ."
 axes_override:
   N_CELLS: ['64']
-  JET_SECTION: ['quarter']
+  JET_SECTION: ['full']
   JET_GAS_VELOCITY: ['decaying']
   PSI_SYMMETRY_VALUE: ['symmetryPlaneLevelSet']
   ADVECTION: ['semiLagrangian']
@@ -49,11 +48,11 @@ axes_override:
   PSI_FILTER: ['none']
   PHASE_INDICATOR: ['detrixheAslam']
   SURFACE_TENSION_FORCE: ['reconstructedCurvature']
-  GEOMETRY_FIT: ['none']
-  CURVATURE_EXTENSION: ['cellCentreInverse']
-  CURVATURE_TRACE: ['none']
-  FACE_CURVATURE_SOURCE: ['model']
-  VELOCITY_EXTENSION: ['none']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  CURVATURE_TRACE: ['tangentialFit']
+  FACE_CURVATURE_SOURCE: ['registered']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
   PRESSURE_FACE_COEFFICIENT: ['meanDensity']
   ADDED_MASS_MOMENTUM: ['true']
   MASS_FLUX: ['rhoLENT']
@@ -70,6 +69,10 @@ axes_override:
   U_TOLERANCE: ['1e-08']
   P_RGH_TOLERANCE: ['1e-09']
   DYNAMIC_MESH: ['staticMesh']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
   TIME_STEP_RULE: ['smallestLimit']
   TIME_STEP_CAPILLARY_FACTOR: ['1']
   N_OUTER_CORRECTORS: ['2']

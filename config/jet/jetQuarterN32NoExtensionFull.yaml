@@ -1,9 +1,8 @@
 # CAPILLARY BREAKUP OF A LIQUID JET, 3D (cases/capillaryJet3D; Popinet, J. Comput. Phys. 228 (2009), section 6.5, La = 238.34).
-# Quarter of the jet (the domain of the paper), uniform mesh, N = 32 cells per unit length.
+# Quarter of the jet, N = 32.
 #
-# METHOD: quadratic semi-Lagrangian level set WITHOUT velocity extension, no reinitialisation, no filter, no clipping; the
-# curvature of the fit at the cell centre, moved to the interface (cellCentreInverse), interpolated to the faces. Reason for this
-# curvature: without extension the foot-point curvature damps an oscillating droplet 4 to 8 times too much, this one does not.
+# METHOD: the configuration of the pre-print WITHOUT its velocity extension, and with the curvature of the fit at the cell
+# centre moved to the interface (cellCentreInverse), because the foot-point curvature without extension damps too much.
 #
 # PREDICTIONS, written before the first run (2027-01-02). T = sqrt(rho r0^3/sigma); read-out capillary_jet_table.py.
 #   1 growth rate of (r_max - r0)/(r0 eps) over 2 <= t/T <= 6 at N = 64 within 3 % of Weber, 0.3094/T. Weber's equation is a
@@ -19,7 +18,8 @@
 # Early breakup of a thread below the cell size is accepted.
 #
 # TIME STEP: fraction 1 of the capillary limit sqrt((rho1 + rho2) h^3/(2 pi sigma)), 2 outer iterations.
-study_name: jetQuarterN32Full
+# CONTROL, not the method of the pre-print (decision of the supervisor, 2027-01-02: velocity extension in all two-phase cases).
+study_name: jetQuarterN32NoExtensionFull
 case: capillaryJet3D
 mesh: hex
 mode: parallel

@@ -1156,9 +1156,11 @@ perturbed jet, a quarter of it (`JET_SECTION quarter`) or the whole cross-sectio
 through the axis is 34 % of 1/r0 too high at the start; with interiorQuadraticLevelSet it is exact at the start, but the interface
 does not stay normal to the plane and the growth of the jet is wrong.
 
-- `jetQuarterN{32,48,64,96}{Full,Small}`: the ladder; Full = the capillary time step with 2 outer iterations, Small = 0.2323 of it
-  with 3. `jetWholeN{32,64}{Full,Small}`: the whole cross-section. `jetQuarterN{32,64}Extension`: control with velocity extension.
-  `jetGate*`: short gates. The predictions are in the header of every file.
+- `jetQuarterN{32,48,64,96}`: the ladder with the method of the pre-print (velocity extension, capillary time step, 2 outer
+  iterations). `jetWholeN{32,64}`: the whole cross-section. `*NoExtension{Full,Small}`: controls without extension, at the
+  capillary time step with 2 outer iterations and at 0.2323 of it with 3. `jetGateN32Np{1,4}`: gates. The predictions are in the
+  header of every file.
 - `capillary_jet_table.py` runs after the solver in every case: `jetHistory.csv`, `jetSummary.csv`, `jetProfiles.npz`. Uniform
   meshes only. `capillary_jet_start_check.py`: volume, patches and curvature of the start state against the exact values.
 - `plot_capillary_jet.py --out DIR LABEL=CASE ...`: radii against Rayleigh and Weber, volume and velocity, the interface.
+- `capillary_jet_extension_counters.py`: cells without a closest point over time, beside the neck radius and the pieces.
