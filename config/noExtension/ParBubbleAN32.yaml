@@ -1,0 +1,35 @@
+# NO VELOCITY EXTENSION (supervisor, 2027-01-02), arm Par, written by workflow/scripts/make_no_extension_configs.py.
+# Base: config/slAmr/p2BubbleAN32.yaml. Predictions and criteria: STATUS 11.59 item 44.
+study_name: ParBubbleAN32
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 8
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  TIME_STEP_CAPILLARY_FACTOR: ['0.2323']
+  PHASE_INDICATOR: ['detrixheAslam']
+  U_TOLERANCE: ['1e-08']
+  P_RGH_TOLERANCE: ['1e-09']
+  CURVATURE_TRACE: ['none']
+  N_CELLS: ['32']
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['0.76']
+  N_OUTER_CORRECTORS: ['3']
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['none']
+  CURVATURE_EXTENSION: ['cellCentreInverse']
+  FACE_CURVATURE_SOURCE: ['model']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['none']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/noExtension

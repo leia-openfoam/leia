@@ -1,0 +1,40 @@
+# NO VELOCITY EXTENSION (supervisor, 2027-01-02), arm Par, written by workflow/scripts/make_no_extension_configs.py.
+# Base: config/slAmr/p2BubbleEo25N64.yaml. Predictions and criteria: STATUS 11.59 item 44.
+study_name: ParBubbleEo25N64
+case: risingBubble3D
+mesh: hex
+mode: parallel
+np: 16
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+setfields_args: "-alphaName alpha.gas"
+axes_override:
+  TIME_STEP_CAPILLARY_FACTOR: ['0.2323']
+  END_TIME: ['3.5']
+  SIGMA: ['9.8']
+  NU1: ['0.1']
+  RHO1: ['1']
+  SIDE_WALLS: ['slip']
+  PHASE_INDICATOR: ['detrixheAslam']
+  U_TOLERANCE: ['1e-08']
+  P_RGH_TOLERANCE: ['1e-09']
+  CURVATURE_TRACE: ['none']
+  N_CELLS: ['64']
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_REFERENCE_SPEED: ['1.20']
+  N_OUTER_CORRECTORS: ['3']
+  PROFILE: ['quadraticSphere']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  GEOMETRY_FIT: ['none']
+  CURVATURE_EXTENSION: ['cellCentreInverse']
+  FACE_CURVATURE_SOURCE: ['model']
+  SOURCE_SCHEME: ['explicit']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  VELOCITY_EXTENSION: ['none']
+  ADDED_MASS_MOMENTUM: ['true']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/noExtension
