@@ -35,6 +35,23 @@ file="studies/$name-$size"
 snakemake "$target" "${args[@]}" -n > "$file.preview" 2>&1 || { tail -25 "$file.preview"; exit 1; }
 grep -E '^(solve|reconstruct|total) ' "$file.preview" | tail -3
 test "${DRY:-no}" != yes || exit 0
+if [[ $arm == Amr* ]]; then
+    # The base size is one quarter of the finest N on two levels.
+    # Retain processor fields and write geometry at the scheduled times.
+    snakemake "$dir/case_params.json" "${args[@]}" > "$file.render" 2>&1
+    grep -q 'blastAMRgraded' "$dir/constant/dynamicMeshDict"
+    grep -Eq 'maxRefinement +2;' "$dir/constant/dynamicMeshDict.blastAMRgraded"
+    sed -i 's/\<orthogonal;/corrected;/g' "$dir/system/fvSchemes"
+    sed -i 's/nNonOrthogonalCorrectors 0;/nNonOrthogonalCorrectors 1;/' "$dir/system/fvSolution"
+    grep 'nNonOrthogonalCorrectors 1;' "$dir/system/fvSolution"
+    grep 'Gauss linear corrected;' "$dir/system/fvSchemes"
+    grep -E 'default +corrected;' "$dir/system/fvSchemes"
+    sed -i '/^functions$/ {n;a\
+    #includeFunc writeCellCentres\
+    #includeFunc writeCellVolumes
+    }' "$dir/system/fobjects"
+    grep -q 'includeFunc writeCellCentres' "$dir/system/fobjects"
+fi
 if [[ $flow == Poly ]]; then
     # The 3Dshear template hardcodes orthogonal schemes for hexes.
     # Change only the generated dictionaries before meshing.

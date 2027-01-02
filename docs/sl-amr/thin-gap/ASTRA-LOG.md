@@ -3690,3 +3690,160 @@ in the prototype. Read slls-amr-0026, 0027, 0035 and 0036.
 A coarse band alone cannot explain the uniform error.
 It can add a separate error by transferring ψ and its
 auxiliary fields with different orders.
+
+MEASURED. Root build of 78929523, same solver sources
+as ba18d986, one projection symbol and no jump symbol.
+Reading the current method and travelAmrDeformationB16B32
+shows a closer control than the older Guard5 study.
+Use its interfaceStencilAndWallsTravel, adaptation every
+step, five guard layers, two levels and balancing. This
+retains the current defaults and the actual reconstruction
+of the uniform control. No dynamic case has run yet.
+
+Before astra_transfer.py on one WSL thread. Uniformly
+split cubic parents of side 1/N into eight at N = 16,
+32 and 64. Use a constant displacement, then a unit
+simple shear. Both leave ψ quadratic. Give ψ the exact
+quadraticFit transfer and compare the other fields
+copied from the parent against their first-order Taylor
+increments, exact here. At a fixed oblique foot, the
+tensor operator must give direct RMS below 10⁻¹².
+The copied G₀ should err as h but produce no covariance
+error in translation. In shear expect a nonzero spurious
+pair correction of order two for copy and RMS below
+10⁻¹² for Taylor. Reject this mechanism if copy gives
+round-off in shear or measured order outside 1.8–2.2.
+This describes one transfer event inside a fine patch.
+The adaptive run decides whether this error matters.
+
+MEASURED. One WSL thread on the 78929523 tree plus
+astra_transfer.py. Translation is exact through the
+three grids. Copying G₀ gives component RMS 0.10417,
+0.05208, 0.02604. With simple shear the pair error is
+6.5704 × 10⁻⁴, 1.6426 × 10⁻⁴, 4.1065 × 10⁻⁵, order
+2.00 in each interval. This flips 6, 12 and 17 center
+signs. Transferring the affine increments leaves none
+and the RMS below 6 × 10⁻¹⁶. Test the actual registered
+fields in blastAMR before extending any transfer model.
+
+Before building the dependency. The default v2606 blastAMR
+library is absent on WSL. Use a private export of the
+installed source at e0c8e00 under ignored studies in
+this clone. Confine all library and utility output to that
+export. Require amrDynamicFvMesh, amrDynamicMesh, amrIndicators
+and amrLoadPolicies for the active version with no missing
+dynamic dependency. Six build threads.
+
+MEASURED. All four requested libraries built with v2606
+from e0c8e00. No missing dynamic dependencies.
+
+Before the first blastAMR translation on WSL with four
+ranks at base 8, finest 32, binary 78929523 and the new
+astraAmr configs. The travel band and two refinement levels
+should preserve the quadratic to round-off. Check the
+Plain arm before the projection. Require completion,
+32 or finer-equivalent spacing 1/32 in the liquid band,
+bounded α, G/L both zero and final shape below 10⁻¹⁰.
+If this fails, inspect the control before attributing any
+error to the new scalar. Corrected Laplacians and snGrad,
+one non-orthogonal corrector throughout. Read the actual
+mesh centers and volumes at each scheduled output. For
+all dynamic comparisons require the same step count and
+physical times or report the mismatch separately.
+
+VOID M1. foam_log_state reported a fatal setup error at
+step zero, unknown adaptiveFvMesh. My launcher passed
+an undefined library path. The case is archived as
+_VOID_missingLibraryPath_20270102. The optional diagnostic
+in foam_log_state prints the first failure block on request
+with the same classification and exit status.
+
+Before Plain translation M2, base 8, four ranks. Correct
+the launch environment and require the blastAMR library
+to exist before Snakemake. ldd -r found no missing symbols.
+Use the same criteria as M1.
+
+MEASURED. Plain M2 fails with a floating point exception
+before the first step. The initial error call precedes
+the first mesh adaptation. The translating sphere at
+the end has center (2.1,0.5,0.5), radius 0.15. The last
+base-cell layer at N = 8 has x = 1.9375, at least
+0.1625 from the center. Before interpreting the failure,
+expect no liquid center and a zero indicator integral in
+the end reference at base 8. Check the stored end reference
+and the corresponding finished base-32 and base-64 controls.
+A nonzero end volume at 8 refutes this explanation.
+Also check the physical patch names and the initial sphere.
+
+VOID M2. Six patches matched. Eight initial centers,
+none at the end on the base mesh. alphaEnd is uniform
+zero, versus nonzero on the 32 and 64 static controls.
+A relative error is undefined at start. Keep the same
+two-level mesh and speed. Use the existing characteristic
+reference at the report times instead, as in deformation.
+The rigid velocity is constant so the exact foot is x − Ut.
+The time-zero comparison is now the sphere at t = 0.
+This alters the report, not any transport parameter.
+
+Before Plain M3 at the same size, require 0/0 and fine
+band cells as before. Compare the final reference directly
+against x − UT. Use shape against the remaining volume
+and also measure against the initial sphere. The prediction
+is still relative shape below 10⁻¹⁰. On all ranks use the
+same diagnostics at writes only.
+
+MEASURED. Plain M3 on four ranks, 215 steps, two
+initially empty domains. Final 56016 cells, 54784 finest,
+36 exact centers and G/L 0/0. All centers in the band
+are finest. Relative shape 7.9280 × 10⁻¹³ and signed
+−5.3914 × 10⁻¹⁴ V₀, α bound error zero. Pass.
+
+Before Projection at the same translation settings on
+four ranks. Require the previous checks and 215 steps.
+Expect the copied fixed gradient to differ from the
+exact affine gradient, but the covariance to vanish for
+the uniform displacement. Measure G₀ RMS across all cells.
+Reject if relative shape exceeds 10⁻¹⁰, cap activity
+occurs or wrong signs appear.
+
+MEASURED. Four ranks, 215 steps, same cell counts and
+two empty ranks initially. Projection G/L 0/0, shape
+relative to remaining liquid 7.6592 × 10⁻¹³. Final
+G₀ RMS 0.027621, last counters all zero. Translation
+cannot detect the loss of affine gradient information.
+
+Before the first adaptive deformation matrix at base 8,
+finest 32. Use the same binary as M3 with four ranks.
+Compare Plain, Tensor alone and Projection. Require
+all arms to reach T and report both writes. At T/2
+expect Projection below 0.6 times the plain generated
+volume with no increase of the lost volume, smaller
+signed and shape errors. At T require both sign volumes
+no larger than Plain. Count sign errors by number and
+volume in finest cells, since adaptive counts alone
+can mislead. Reject any cap. Record the time and step
+matches separately. Also test translation M3, serial and
+eight ranks, same size and criteria as on four, requiring
+equal steps, G/L and shape within 10⁻¹³ for the three
+decompositions. These five cases run one at a time.
+
+Before Plain Deformation at finest 32 on 4 ranks, M3.
+Use Section 54 and the last stated limits with the 78929523 binary.
+
+MEASURED. 542 steps.
+At t = 1.49674085388, 32768 cells, fine 32768. G/L 1069/190, finest volumes 1069.000/190.000.
+Shape 1.734396, signed +1.365813 in V₀, shape/reference 3.499532, G₀ RMS 0.
+At t = 3.0, 32768 cells, fine 32768. G/L 97/112, finest volumes 97.000/112.000.
+Shape 0.3639326, signed -0.08089635 in V₀, shape/reference 0.3789331, G₀ RMS 0.
+
+Before Tensor Deformation at finest 32 on 4 ranks, M3.
+Use Section 54 and the last stated limits with the 78929523 binary.
+
+MEASURED. 542 steps.
+At t = 1.49674085388, 32768 cells, fine 32768. G/L 706/114, finest volumes 706.000/114.000.
+Shape 0.865951, signed +0.7022572 in V₀, shape/reference 1.74725, G₀ RMS 0.
+At t = 3.0, 32768 cells, fine 32768. G/L 67/163, finest volumes 67.000/163.000.
+Shape 0.4030303, signed -0.2464797 in V₀, shape/reference 0.4196424, G₀ RMS 0.
+
+Before Projection Deformation at finest 32 on 4 ranks, M3.
+Use Section 54 and the last stated limits with the 78929523 binary.
