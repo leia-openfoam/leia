@@ -3847,3 +3847,388 @@ Shape 0.4030303, signed -0.2464797 in V₀, shape/reference 0.4196424, G₀ RMS 
 
 Before Projection Deformation at finest 32 on 4 ranks, M3.
 Use Section 54 and the last stated limits with the 78929523 binary.
+
+MEASURED. 542 steps.
+At t = 1.49674085388, 32768 cells, fine 32768. G/L 527/124, finest volumes 527.000/124.000.
+Shape 0.5844944, signed +0.3837178 in V₀, shape/reference 1.179348, G₀ RMS 3.962e-12.
+At t = 3.0, 32768 cells, fine 32768. G/L 33/72, finest volumes 33.000/72.000.
+Shape 0.175713, signed -0.07696887 in V₀, shape/reference 0.1829555, G₀ RMS 3.962e-12.
+Last scheduled projection counters 3,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+Before Projection Translation at finest 32 on 8 ranks, M3.
+Use Section 54 and the last stated limits with the 78929523 binary.
+
+MEASURED. 215 steps.
+At t = 1.6, 56016 cells, fine 54784. G/L 0/0, finest volumes 0.000/0.000.
+Shape 5.250277e-14, signed -5.251075e-14 in V₀, shape/reference 7.720363e-13, G₀ RMS 0.027621.
+Last scheduled projection counters 1.6,0,0,0.
+
+Before Projection Translation at finest 32 on 1 ranks, M3.
+Use Section 54 and the last stated limits with the 78929523 binary.
+
+MEASURED. 215 steps.
+At t = 1.6, 56016 cells, fine 54784. G/L 0/0, finest volumes 0.000/0.000.
+Shape 5.357314e-14, signed -5.356142e-14 in V₀, shape/reference 7.877757e-13, G₀ RMS 0.027621.
+Last scheduled projection counters 1.6,0,0,0.
+
+MEASURED. The 32³ adaptive deformation has every cell
+at the finest level at both writes. It reproduces
+the uniform G/L, 1069/190 to 527/124 and 97/112 to
+33/72. Tensor without the projection misses the return
+loss threshold. Serial, four and eight ranks in translation
+agree with 215 steps, no false signs and shape/reference
+between 7.66 and 7.88 × 10⁻¹³. At 01:30 CET both cluster
+partitions still reported down.
+
+Before base 16 deformation, finest 64, eight ranks,
+a0687309 drivers and binary 78929523. Use M3 with
+Plain then Projection. This is the first opportunity
+for a coarse region at maximum deformation. Expect
+the sign-change stencil at the sheet to remain fine.
+Require projected G in finest-cell volumes below half
+of Plain at T/2, L no larger, smaller signed and shape
+errors and both sign volumes at T no larger. In addition
+report the G/L counts, step and time matches, gradient
+errors, coarse band cells, G₀ RMS and actual cell counts.
+Check the trend from the base-8 mesh using physical
+volumes. If the adaptive time sequences differ, report
+the exact sign measures separately and reserve a matched
+check on common physical times. Use Tensor alone as
+the third control and require the projection to improve
+its shape at both writes. No safety caps. Use the same
+two levels and travel band as in translation, corrected
+schemes and one non-orthogonal corrector.
+
+Before Plain Deformation at finest 64 on 8 ranks, M3.
+Use Section 54 and the last stated limits with the 78929523 binary.
+
+MEASURED. Plain M3 reached 1046 steps. At 1.49759219944
+the mesh has 250433 cells, 248760 finest. G/L 3708/804,
+all on finest cells. V/V₀ 1.472424, signed +0.727813 V₀,
+shape 0.976504 V₀, band entirely fine. At T the CSV
+reports shape/reference 0.155390 and signed/reference
+−0.037638. The forced write at t = 3 contains only ψ
+and α. No C or V. The first read stopped there.
+
+Before verifying the geometry. The scheduled write
+2.9996865 is one short step before T. Check the size
+of every local ψ and the RMS change over the last step.
+Require the integrated α with those volumes to agree
+with the final CSV volume inferred from reference and
+signed error to 10⁻⁹ V₀, and RMS change below 0.005.
+Reject use of those coordinates upon any failure.
+Keep the actual T fields distinct from the penultimate
+scheduled output. Inspect the mesh update law.
+
+MEASURED. Plain local sizes agree on all eight ranks.
+Local ψ changes have RMS 0.000145 to 0.000299. The
+integrated α differs from the CSV by 3.64 × 10⁻¹² V₀.
+For the forced end write only, infer unchanged indexing
+on this evidence. Mark the coordinates by their actual
+time. Report G₀ only at its scheduled time. Repeat these
+checks automatically when final geometry is absent.
+
+## 55. Transport a spatial derivative through a quadratic spline
+
+Before the symbol test. Read slls-adv-0001, slls-adv-0048,
+Nave, Rosales and Seibold, Section 5.4 and Theorem 6
+(https://arxiv.org/pdf/0905.3409#page=14). Their proof
+covers a constant velocity in one dimension. The present
+question is whether a piecewise quadratic can use the
+same endpoint information on the cubic stencil. Store
+h∇ψ. Match the two values and slopes by a C¹ spline with
+a knot halfway along an edge. On the first half, for
+positive displacement s in cell units, the value is
+
+    ψ₀ + sg₀ + s²[2(ψ₁−ψ₀) − (3g₀+g₁)/2].
+
+As controls take a single quadratic with second derivative
+g₁−g₀ (mean) and the standard cubic Hermite. In higher
+dimensions sum directional defects to a tensor linear or
+quadratic baseline. Differentiate the resulting interpolant.
+This is a candidate for reducing the number of fields and
+the phase error of the direct estimate. No altered foot,
+stencil radius or initial level set. Cube prototype only.
+
+Use 40000 seeded waves per dimension up to a total
+Courant number 0.3. Reject for any sampled spectral radius
+above 1 + 10⁻¹⁰ or Frobenius norm of the 256-step product
+above 10. Expect mean to fail on large wave numbers,
+spline and cubic to pass in 1D and spline with quadratic
+transverse interpolation to pass in 3D. A pass only
+supports a kinematic test. One thread on WSL with the
+a0687309 tree plus astra_jet_symbol.py.
+
+MEASURED. Spline passes in dimensions 1 to 3 with
+sampled 256-step norms at most 2.28. Cubic also passes
+(up to 2.67). Mean reaches norms of 97 in 1D and
+209 in 3D. Eight sampled 3D waves grow for mean with
+transverse quadratics. Reject mean in all dimensions.
+
+Before finishing the read for Section 54 at 64 finest.
+Apply the checked final geometry inference, require
+G/L near 298/380 to within 25% at T. The initial result
+at 1.49759219944 must be unchanged. For the other arms
+require all the same tests as before the plain run.
+
+MEASURED. Plain repeats the first row. Final 286/408,
+shape 0.153862, signed −0.037268 in V₀. Continue with
+the two pre-registered other arms of Section 54.
+
+Before Projection Deformation at finest 64 on 8 ranks, M3.
+Use Section 54 and the last stated limits with the 78929523 binary.
+
+MEASURED. 1046 steps.
+At t = 1.49759219944, 246065 cells, fine 243768. G/L 1688/630, finest volumes 1688.000/630.000.
+Shape 0.3729005, signed +0.2443787 in V₀, shape/reference 0.5007992, G₀ RMS 0.048749.
+At t = 3.0, 205409 cells, fine 197304. G/L 164/289, finest volumes 164.000/289.000.
+Shape 0.09545314, signed -0.03216718 in V₀, shape/reference 0.0964013, G₀ RMS 0.030615.
+Last scheduled projection counters 2.9996865,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+Before Tensor Deformation at finest 64 on 8 ranks, M3.
+Use Section 54 and the last stated limits with the 78929523 binary.
+
+MEASURED. 1046 steps.
+At t = 1.49759219944, 246114 cells, fine 243824. G/L 2033/578, finest volumes 2033.000/578.000.
+Shape 0.4859012, signed +0.3776895 in V₀, shape/reference 0.6525572, G₀ RMS 0.
+At t = 3.0, 206851 cells, fine 198952. G/L 299/666, finest volumes 299.000/666.000.
+Shape 0.2126335, signed -0.102029 in V₀, shape/reference 0.2147456, G₀ RMS 0.
+
+MEASURED. Four bands of evidence need separation.
+The two M3 eight-rank deformation arms have equal step
+counts and write times. Projection passes the tests
+against Plain. At the midpoint it loses 52 more centers
+than Tensor but generates 345 fewer. At T it lowers
+both Tensor errors. Shape improves at both writes.
+G₀ is no longer exact, RMS 0.04875 at maximum stretch.
+Last projection counts apply through t = 2.9996865.
+The reported 78929523 timings are 787 s Plain and
+1436 s Projection on eight ranks. Both cluster queues
+were still down at 02:10 CET.
+
+Before repeating Projection on four ranks at base 16,
+finest 64. Use a0687309 drivers with the end-geometry
+checks above, WSL. Require the same 1046 steps, times,
+G/L and shape and signed error within 10⁻¹⁰ of eight
+ranks at both writes. Reject otherwise and separate
+changes of refinement from changes of interpolation.
+Require no missing, reduced or capped counts through
+the last scheduled output.
+
+Before Projection Deformation at finest 64 on 4 ranks, M3.
+Use Section 54 and the last stated limits with the 78929523 binary.
+
+Before the independent forward quadrature of the six
+adaptive deformation fields. Use astra_amr_volume.py
+with 96 and 192 per diameter, the actual writes of
+Section 48. Require full single coverage of the fine
+grid by adaptive cubes, identical histogram sums and
+agreement of the inferred final α volumes as above.
+The 32³ adaptive results should reproduce the uniform
+excess and missing fractions to 10⁻⁵. At 64³ require
+smaller excess and missing relative to Plain at both
+writes and drops exceeding the change with quadrature.
+Compare with Tensor separately. One WSL core.
+
+Before the first trajectory of Section 55. On cubes use
+the same traced feet, initial quadratic, steps and exterior
+values as astra.cpp. On a wall cell differentiate the
+parent tensor interpolant. In interior cells differentiate
+the two-piece parabolas including cross terms. Apply the
+chain rule with the centered difference of the actual
+foot displacements. Test exactness for a mixed quadratic
+in several directions before each arm, requiring RMS
+below 10⁻¹². The initial gradient is exact in this
+diagnostic. Compare with the direct tensor and cubic
+Hermite controls. Require 708/110 and 67/163 at 32³
+for the tensor code and the physical histogram of the
+exact T/2. Reject a mismatch. Two WSL threads.
+
+At 32³ expect the spline to reduce generation and
+improve on the tensor return. Reject any increase above
+the Plain losses 190/112, excess or missing, or more
+than 1063/97 generated. Compare separately with the
+projection of Section 48. Advance only passing quadratic
+variants to 64³ for the same checks and fewer than
+1867 generated at midpoint. The cubic is diagnostic.
+
+MEASURED. Tensor reproduces the four counts,
+RMS polynomial defect 2.84 × 10⁻¹⁶. Proceed with
+spline and cubic, then both with transverse linear
+interpolation as a control for the cross terms.
+Expect smaller return loss with the transverse
+quadratic. Use the Section 55 rejection limits.
+
+MEASURED. Reject all four 32³ scalar jets on return
+loss. Polynomial RMS below 3.2 × 10⁻¹⁶. The quadratic
+spline reduces generation at maximum stretch, but it
+loses over twice as many centers at return as Plain.
+Quadratic transverse factors reduce return loss as
+predicted. Fractions below use forward material points.
+
+| Edge and transverse factors | Half G/L | Half E/M | Return G/L | Return E/M |
+|---|---|---|---|---|
+| Spline quadratic | 163/130 | .11264/.58137 | 84/271 | .12060/.61993 |
+| Cubic quadratic | 114/126 | .05857/.58318 | 107/233 | .15052/.56056 |
+| Spline linear | 168/182 | .11967/.67577 | 72/329 | .11243/.74767 |
+| Cubic linear | 103/158 | .07570/.66427 | 82/307 | .13566/.69344 |
+
+The cubic here is an edge correction. The mixed terms
+and exterior updates differ from the method of Nave et al.
+
+
+MEASURED for Section 54. Forward quadrature at 32 finest
+reproduces the uniform fractions within 10⁻⁵. At 64 finest
+the new 192 rule with 3706160 samples gives the following
+fractions of the sphere. The largest quadrature change is
+0.00533, below the smallest decrease of 0.01713 relative
+to Plain. All fine bins belong to exactly one cube.
+
+| Estimate | T/2 excess | T/2 missing | T excess | T missing |
+|---|---|---|---|---|
+| Plain | .74856 | .27613 | .05181 | .09892 |
+| Tensor | .36170 | .23940 | .05021 | .16208 |
+| Projection | .24799 | .25900 | .02700 | .06900 |
+
+## 56. Change the length scale of the projection
+
+Before reading the saved tensor estimates and the new
+spline and tensor fields on 32³. Section 44 uses a unit
+cost on ψ. Rescaling ψ changes it. In the least-squares
+projection replace the scalar displacement by the normal
+length δψ/|G| at the initial material point. This changes
+the map weight to |G|²/(|G|² + |∇M|²), exactly invariant
+to rescaling. Compare also the present normal lengths
+for the direct field and the symmetric estimate. Where
+both gradients vanish use the symmetric estimate. This
+acts only on the two estimates at the current cell.
+Read slls-adv-0048 and eulerian-ls-src-0012.
+
+Expect identical results for an eightfold scaling, mean
+defect below 10⁻¹², except for the original control.
+Expect the reference gradient to decrease physical
+loss in the sheet relative to Section 44. Reject on
+the Section 55 counts or physical losses against Plain
+and if the total absolute volume error fails to decrease
+at either time against scalarFit. Use the same graph
+readouts to test whether spline and direct estimates
+can help each other. No initial G in that test, so
+reference there is simply the pair. One thread.
+
+MEASURED. Rescaling defect zero for the three new rules.
+Reference on material labels gives 452/120 and 33/110,
+but missing volume increases from 0.49237 to 0.50009
+and from 0.15051 to 0.23345. Present and pullback
+miss 0.58093 and 0.56558 halfway through. Reject.
+The scalar spline with tensor returns with at least
+189 lost among the four comparisons. Reject.
+
+## 57. Apply the spatial jet to the labels
+
+Before 32³. The composition Q(A) has a second source of
+smoothing through the curvature of Q. A spatial jet
+carried by each smooth label A can reduce the phase
+error of that estimate. Test it separately from the
+direct Q. The departure, derivative update and quadratic
+spline are exactly Section 55. Retain the tensor direct
+field, evaluate the analytic composition as in Section 43
+only in this diagnostic. Use the same graph rules from
+Section 44. Expect the tensor check on the three labels
+to reproduce the scalarFit control. Predict a smaller
+midpoint loss and smaller total error at both writes
+using spline for the labels. Reject any failure against
+Plain by the previous tests. To justify the additional
+data require smaller total error at both times and no
+increase in missing volume relative to scalarFit. WSL
+three threads, same RMS polynomial limit 10⁻¹².
+
+MEASURED. Tensor label check gives scalarFit 526/120
+and 33/72, same E/M to six decimals. Proceed with
+the registered spline variant. The scalar output of
+each individual label counts negative coordinates,
+which do not classify phase. Use only its RMS.
+
+MEASURED. The spline map alone cuts 202/163 to 108/69
+at T/2. It also worsens return from 51/33 to 78/107.
+Projection gives 529/106, 49/121, E/M 0.42124/0.50063
+and 0.06879/0.29081. Reject. RMS in the second and
+third coordinates drops by more than half in the stretch
+and doubles at return. This is a different balance of
+errors than the tensor labels.
+
+## 58. Is the gradient error reversible?
+
+Before the symbol. Section 36 eliminated the return loss
+on the labels and increased midpoint errors. The spline
+now has much lower phase error, so examine the same
+backward and forward correction on the value and gradient.
+Read slls-adv-0056. In the symbol the reversed shift is
+the conjugate with each derivative component reflected.
+Check the full product F(1.5 I − 0.5 B F) by Section 55,
+one thread. Expect the spline to pass in one dimension
+and growth from cross terms to limit it in 3D. Reject
+any failed arm before transport.
+
+MEASURED. With transverse quadratic factors spline passes
+in all three dimensions, 256-step norms 2.84, 5.17,
+5.67. Cubic also passes. Reject linear transverse factors,
+with growth norm 11.9 in two dimensions.
+
+Before testing the spline correction on 32³. TensorTrip
+on the labels must reproduce Section 36, 224/213 and
+3/0 after analytic composition. Then run splineTrip on
+the scalar, followed by the same step on the labels.
+For the scalar require lower or equal counts and both
+volume errors relative to Plain at both writes. Expect
+reduced loss at T relative to uncorrected spline on the
+labels and fewer than 100 missed at T/2. Test scalarFit
+against Section 57 including the missing volume checks.
+Require no change to wall data in the backward correction.
+Three WSL threads.
+
+MEASURED. TensorTrip reproduces both label controls to
+the center. Apply the registered spline comparisons.
+
+MEASURED. Correcting the spline gives 206/71 and
+46/231 on ψ directly, still unacceptable return loss.
+The map alone gives 109/65 then 76/67, so both label
+predictions hold. With scalarFit it gives 542/110
+and 51/90 with missing 0.50285 and 0.20087. Reject
+relative to the cheaper tensor projection. Do not
+advance the spline.
+
+## 59. Which part of the fitted paraboloid matters?
+
+Before read-out at 32³. Keep B and M exactly as in
+projectFlux. Read slls-curv-0014, 0072 and 0086. The
+graph used so far ignores curvature even though the
+point fit supplies a Hessian. Two alternatives are
+available without an extra field or change in stencil.
+
+* Cell uses the mean square gradient over the actual
+  cube. It adds h² tr(HᵀH)/12 to the squared gradient.
+* Quad minimizes |d|² + (B − Q(x+d))² over displacement
+  d with Q the fitted paraboloid. If λ = B − Q(x+d)
+  then (I − λH)d = λg. Find the scalar root on the
+  interval from zero on which I − λH is positive
+  semidefinite. At a singular endpoint the remaining
+  length can be in the null direction. Read out B − λ.
+
+Check mixed quadratic derivatives, the plane, stationary
+point and agreement of point with the saved projection
+to 10⁻¹² mean error. Expect cell to decrease lost at
+the expense of generated, and quad to reduce total
+physical error. Require a smaller total at both times,
+no more missing than point, and the earlier limits
+against Plain. Reject either rule on any failure. WSL
+one thread and the m = 384 quadrature at exact T/2.
+
+MEASURED. All four unit tests pass. Cell at maximum
+stretch gives 571/114, E/M 0.46190/0.47256, compared
+with point 526/120 and 0.37291/0.49230. Quad gives
+500/118 but 0.35917/0.53894. At return point gives
+33/72, cell 33/75 and quad 33/114. Reject both.

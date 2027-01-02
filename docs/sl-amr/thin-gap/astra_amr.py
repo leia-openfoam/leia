@@ -66,11 +66,25 @@ def data(case):
         t = float(row["TIME"])
         assert abs(float(name)-t)<1e-4 and abs(t-target)<(1e-6 if target==end else 1/np.sqrt(n))
         paths = [p/name for p in proc]
-        cells = [read_list(p/"C",vector=True) for p in paths]
+        # The solver can force psi and alpha at T after the last scheduled
+        # runTime.write(). Check agreement before inferring the geometry.
+        scheduled = [a for a in times if (proc[0]/a/"C").exists() and (proc[0]/a/"V").exists()]
+        geom = max((a for a in scheduled if float(a)<=float(name)),key=float)
+        grid = [p/geom for p in proc]
+        cells = [read_list(p/"C",vector=True) for p in grid]
         def scalar(key):
             return np.concatenate([read_scalar(p/key,len(x)) for p,x in zip(paths,cells)])
         x = np.concatenate(cells)
-        v,psi,alpha = (scalar(key) for key in ("V","psi","alpha"))
+        v = np.concatenate([read_scalar(p/"V",len(x)) for p,x in zip(grid,cells)])
+        psi,alpha = scalar("psi"),scalar("alpha")
+        if geom!=name:
+            assert t==end and 0<end-float(geom)<.01
+            for old,new,xp in zip(grid,paths,cells):
+                a,b = (read_scalar(p/"psi",len(xp)) for p in (old,new))
+                assert a.shape==b.shape==(len(xp),)
+                assert np.mean((a-b)**2)**.5<.005
+            reference = float(row["E_GEOM_ALPHA"])/float(row["E_GEOM_ALPHA_REL"])
+            assert abs(v@alpha-reference-float(row["E_VOL_ALPHA_SIGNED"]))<1e-9*4*np.pi*radius**3/3
         assert abs(v.sum()-(2 if translate else 1)) < 1.e-8
         level = np.rint(2-np.log2(n*np.cbrt(v))).astype(int)
         assert np.isin(level,[0,1,2]).all() and (level==2).any()
@@ -99,11 +113,11 @@ def data(case):
         assert error.size
         fixed = 0.
         if corr=="materialProjection":
-            g0 = np.concatenate([read_list(p/"slProjectedFixedGradient",vector=True) for p in paths])
+            g0 = np.concatenate([read_list(p/"slProjectedFixedGradient",vector=True) for p in grid])
             fixed = np.sqrt((v@np.sum((g0-(x-center)/radius)**2,axis=1))/v.sum())
         v0 = 4*np.pi*radius**3/3
         yield dict(study=case.parent.name,flow=flow,finest=n,ranks=ranks,
-                   steps=steps,time=t,cells=len(v),fine=int(fine.sum()),
+                   steps=steps,time=t,meshTime=geom,cells=len(v),fine=int(fine.sum()),
                    exact=int((exact<0).sum()),generated=int(sp.sum()),lost=int(ls.sum()),
                    genFine=v[sp].sum()*n**3,lostFine=v[ls].sum()*n**3,
                    coarseBand=int((band&~fine).sum()),liquid=(v@alpha)/v0,
