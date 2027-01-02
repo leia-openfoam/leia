@@ -1,0 +1,87 @@
+# CAPILLARY BREAKUP OF A LIQUID JET, 3D (cases/capillaryJet3D; Popinet, J. Comput. Phys. 228 (2009), section 6.5, La = 238.34).
+# Quarter of the jet (the domain of the paper), uniform mesh, N = 128 cells per unit length.
+#
+# METHOD: the one configuration of the pre-print (tokens of config/slAmr/p2Osc10UniN60.yaml): quadratic semi-Lagrangian level set
+# with the velocity extension from the closest points of the interface, no reinitialisation, no filter, no clipping.
+#
+# PREDICTIONS, written before the first run (2027-01-02). T = sqrt(rho r0^3/sigma); read-out capillary_jet_table.py.
+#   1 growth rate of (r_max - r0)/(r0 eps) over 2 <= t/T <= 6 at N = 64 within 3 % of Weber, 0.3094/T. Weber's equation is a
+#     long-wave approximation: the exact viscous root of the linear problem is 0.3026/T, 2.2 % lower, so a converged run is
+#     expected BELOW Weber. Both are reported.
+#   2 breakup within 5 % of 12.1 T (the paper) at the finest mesh, and closer to it with every finer mesh. A thread thinner than
+#     about 1.4 h is not seen by the mesh, so a coarse mesh breaks early.
+#   3 after the breakup one large drop and one satellite per wavelength.
+#   4 liquid volume within 0.5 % of the start value until the breakup at N = 64.
+# THE CASE IS FALSIFIED for the method if one of these happens: the growth rate at N = 64 is off by more than 3 %, or it does not
+# approach the exact viscous value with N; the breakup time does not approach 12.1 T; the volume changes by more than 0.5 % at
+# N = 64 before the breakup; liquid is GENERATED: the volume grows, or pieces appear away from the axis (nOffAxis > 0).
+# Early breakup of a thread below the cell size is accepted.
+#
+# EXTRA PREDICTION for N = 128, written 2027-01-02 before the run, with the runs N = 32 to 96 known (13.14, 12.95, 12.85, 12.75 T) and
+# Basilisk at N = 32, 64, 128 (12.26, 12.45, 12.55 T): breakup between 12.60 and 12.75 T, mean growth rate within 0.2 % of the exact
+# viscous root, one satellite. The two solvers AGREE at N = 128 if their breakup times differ by at most 0.15 T (1.2 %, three output
+# intervals). FALSIFIED if our breakup is later than 12.75 T.
+#
+# TIME STEP: fraction 1 of the capillary limit sqrt((rho1 + rho2) h^3/(2 pi sigma)), 2 outer iterations.
+study_name: jetQuarterN128
+case: capillaryJet3D
+mesh: hex
+mode: parallel
+np: 48
+solver: leiaSemiLagrangianLevelSetTwoPhaseFoam
+theme: sl-amr
+solve_runtime: 2880
+setfields_args: "-alphaName alpha.water"
+post_solve: "python3 {REPO}/workflow/scripts/capillary_jet_table.py ."
+axes_override:
+  N_CELLS: ['128']
+  JET_SECTION: ['quarter']
+  JET_GAS_VELOCITY: ['decaying']
+  PSI_SYMMETRY_VALUE: ['symmetryPlaneLevelSet']
+  ADVECTION: ['semiLagrangian']
+  SL_SCHEME: ['pointValue']
+  SL_RECONSTRUCTION: ['cubicLatticeWallTensorInteriorStart']
+  SL_FOOT_INTEGRATOR: ['taylorCellGradient']
+  SL_STENCIL: ['point']
+  SL_STENCIL_BOUNDARY_FACES: ['inflowOnly']
+  SL_LIMITER: ['none']
+  SL_VALUE_BOUND: ['none']
+  SL_CLIP: ['false']
+  SL_SOURCE: ['none']
+  SDPLS_SOURCE: ['noSource']
+  SOURCE_SCHEME: ['explicit']
+  PSI_FILTER: ['none']
+  PHASE_INDICATOR: ['detrixheAslam']
+  SURFACE_TENSION_FORCE: ['reconstructedCurvature']
+  GEOMETRY_FIT: ['cubicLatticeHessianConvex']
+  CURVATURE_EXTENSION: ['cellFootPointEvaluatedFace']
+  CURVATURE_TRACE: ['tangentialFit']
+  FACE_CURVATURE_SOURCE: ['registered']
+  VELOCITY_EXTENSION: ['movingClosestPointTrace']
+  PRESSURE_FACE_COEFFICIENT: ['meanDensity']
+  ADDED_MASS_MOMENTUM: ['true']
+  MASS_FLUX: ['rhoLENT']
+  MASS_FLUX_ALPHAF_SOURCE: ['donorPlane']
+  MASS_FLUX_ALPHAF_TIME_LEVEL: ['new']
+  MASS_FLUX_BOUND_RHO: ['true']
+  MASS_FLUX_PROJECT: ['false']
+  MOMENTUM_DDT_SCHEME: ['backward']
+  RHO_DDT_SCHEME: ['backward']
+  MOMENTUM_DIV_SCHEME: ['upwind']
+  VISCOSITY_FACE_MODEL: ['geo_lin']
+  PSI_OUTER_CORRECTORS: ['yes']
+  CAPILLARY_FORCE_CENTRING: ['endStep']
+  U_TOLERANCE: ['1e-08']
+  P_RGH_TOLERANCE: ['1e-09']
+  DYNAMIC_MESH: ['staticMesh']
+  VE_TRACE_LOCATOR: ['gradientLineStiffExact']
+  VE_TRACE_LAYERS: ['1000']
+  VE_TRACE_SAMPLER: ['forceConjugate']
+  VE_TRACE_PROJECTION: ['fullVector']
+  TIME_STEP_RULE: ['smallestLimit']
+  TIME_STEP_CAPILLARY_FACTOR: ['1']
+  N_OUTER_CORRECTORS: ['2']
+collapse_other_axes: true
+export_slides: false
+keep_fields: last
+studies_dir: studies/jet
