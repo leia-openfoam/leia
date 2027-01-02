@@ -151,4 +151,5 @@ one. Newest month at the bottom.
 
 ## 2027-01
 
+- 2027-01-02 · [[state/slls-amr]] · DECIDED (supervisor): the pre-print has no contact line content; wetting comes in a subsequent publication. Order of the outlook: wetting next, then irregular hexahedral meshes for complex geometries and a lower cost with blastAMR and load balancing on hexahedral meshes, and multiphase flows in parallel.
 - 2027-01-02 · [[cases/stationary-droplet]] · DECIDED (supervisor): the pre-print keeps the velocity extension in all two-phase cases, the capillary jet included, and describes it. This replaces the order of the same day "All using QSLLS method, no velocity extension". Reason: without the extension the oscillating droplet gains amplitude at N = 60 (extremes 1.018 to 1.023 of the start) and bubble A loses 36 % of its gas at N = 32, and no arm without it passes both (STATUS 11.59 item 44, branch `research/thin-sheet-transport`).

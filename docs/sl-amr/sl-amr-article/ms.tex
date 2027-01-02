@@ -128,7 +128,7 @@ air do not grow for \SI{0.2}{s}, and their size follows the tolerance of the pre
 $\SI{e-6}{m/s}$ in the $L_2$ norm. At the same cell size, both errors are smaller than those of Basilisk and interFlow by a factor of about
 $10^3$ or more. For an oscillating droplet, the adapted mesh gives the decay rate of the uniform mesh within $0.1\,\%$ with $24$ to $40\,\%$ of its
 cells. A rising bubble meets the rise velocity of a benchmark within $1.4\,\%$ and keeps its volume within $0.1\,\%$. A liquid jet breaks up into drops without a special treatment of the topology, with a growth rate within $0.1\,\%$ of the linear theory and a breakup time $5\,\%$ later than published. In a reversed deformation flow, the method loses less liquid than published
-level-set methods that transport only the level-set function, but it generates liquid where a sheet is thinner than a few cells. Future work addresses such sheets. The implementation is
+level-set methods that transport only the level-set function, but it generates liquid where a sheet is thinner than a few cells, so that the results hold for interfaces that the mesh resolves. The implementation is
 available at \url{https://github.com/leia-openfoam/leia}.
 \end{abstract}
 
@@ -224,8 +224,7 @@ However, the semi-Lagrangian level-set methods above use the index structure of 
 or a tree-based grid, or they store the gradient as an additional unknown, and
 \citet{strain1999tree} and \citet{min2007} kept the reinitialization. The unstructured
 finite volume method stores one value of $\ls$ per cell, and a cell at the domain boundary
-has neighbors on one side only. These boundary cells must also transport an interface that
-touches a wall at a contact line. On an adapted mesh, the stencil of a cell at a change of the cell
+has neighbors on one side only. On an adapted mesh, the stencil of a cell at a change of the cell
 size holds cells of two sizes, and every mesh change creates cells without a value. Can such
 cell-centered values be transported on a compact stencil without amplification, up to the
 domain boundary and across a change of the cell size? Does the curvature of the transported
@@ -263,8 +262,8 @@ follow from this statement:
 
 For the sake of conciseness, this work covers meshes of cubes, static and adapted, for
 Courant numbers below one in the analysis and at most $0.9$ in the runs. The unit-cube
-operator and the wall treatment require cubic cells, and their formulation for general
-unstructured meshes is future work. The method is implemented in the module \texttt{leia} \citep{leia_repo} for \OF{}
+operator and the wall treatment require cubic cells, and their formulation for irregular
+hexahedral meshes is future work. The method is implemented in the module \texttt{leia} \citep{leia_repo} for \OF{}
 v2606 \citep{weller1998,openfoam_v2606}.
 
 In \cref{sec:model} we state the mathematical model, and in \cref{sec:overview} we give an
@@ -2825,6 +2824,10 @@ Near the axis, our contour lies about $0.4$ cells below that of Basilisk and $0.
   \end{tabular}
 \end{table}
 
+% STATUS 11.59 items 37, 44 and 46: p2BubbleEo25N64, p2BubbleEo50N64 (one change to the benchmark case B: sigma).
+The volume error increases with the deformation of the bubble. We have repeated the case at the same Reynolds number with the density ratio $1000$, the viscosity ratio $100$, free-slip side walls and a smaller surface tension, on the mesh with $N = 64$ until $t = 3.5$. For $\mathrm{Eo} = 25$, the largest volume error is $1.3\,\%$. For $\mathrm{Eo} = 50$, the gas first loses $0.9\,\%$ and then gains volume, up to $4.1\,\%$ at the end.
+We have not examined the cause of this gain.
+
 % Jet: STATUS 11.59 item 46, branch work/jet-breakup (config/jet, cases/capillaryJet3D, cases/basilisk/capillaryJet3D).
 \subsection{Capillary breakup of a liquid jet}\label{sec:jet}
 
@@ -2941,33 +2944,22 @@ rising bubble & rise velocity at $t = 3$, error (\si{\percent}) & $-1.33$ & $-0.
 % from the tables of sec_verification.tex; no number here that is not in a table.
 \section{Conclusions and outlook}\label{sec:conclusions}
 
-In this work, one compact quadratic polynomial per cell transports the level-set function and gives the curvature of the interface. This has three
-practical consequences. A quadratic level-set function replaces the signed distance, so that there is no reinitialization equation to solve and no parameter of it to choose. The
+In this work, one compact quadratic polynomial per cell transports the level-set function and gives the curvature of the interface. A quadratic level-set function can therefore replace the signed distance, and the method has no reinitialization equation to solve and no parameter of it to choose. The
 transport reads only the point neighbors of a cell, and on cubic cells, its fit is one fixed matrix for all interior cells. For a velocity along a mesh axis, we prove
-that it amplifies no Fourier mode up to the Courant number one. Finally, the interpolant of a wall cell and the fit across a change of the cell size also reproduce a quadratic level-set function.
+that it amplifies no Fourier mode up to the Courant number one. The interpolant of a wall cell and the fit across a change of the cell size also reproduce a quadratic level-set function, so that the same method covers the interior, the walls and the adapted mesh.
 
-The tests show these benefits in the order of increasing complexity. The curvature of a static sphere is exact, and that of a static ellipsoid converges with orders between
-$1.6$ and $3.7$. The level-set function of a sphere in translation is exact, also through the outflow boundary, and the errors of a rigid rotation and of a shear flow through the boundary decrease with second order
-in the time step and in space, respectively. A water droplet at rest in air keeps its parasitic currents at the level of the pressure tolerance for \SI{0.2}{s}, down to $\SI{e-13}{m/s}$ for a tolerance of $10^{-13}$, because the extended velocity and the curvature of the surface-tension
-force pass through one fit along the interface. A translating droplet keeps its velocity error below $\SI{e-6}{m/s}$ in the $L_2$ norm over $2.5$ radii on three meshes. In both cases, the
-errors of Basilisk and interFlow at the same cell size are larger by a factor of about $10^3$ or more, in the configurations of \cref{sec:comparison}. The decay rate of an oscillating droplet approaches the linear viscous theory with first
-order, and the adapted mesh gives the decay rate of the uniform mesh within $0.1\,\%$ with $24$ to $40\,\%$ of its cells. A rising bubble meets the rise velocity of the benchmark within $1.4\,\%$ and keeps its volume within $0.1\,\%$ on
-the finest mesh, although the method does not enforce the conservation of the volume. The capillary breakup of a liquid jet shows a change of the topology. On the finest mesh, the growth rate of the disturbance agrees with the linear viscous theory within $0.1\,\%$ and the volume changes by $0.016\,\%$ before the breakup, which is $5.4\,\%$ later than in the reference. All coupled cases use the same configuration, whose lengths are counted in cells and whose time step follows from the fluids and the mesh.
+In the two-phase flow solver, the velocity extension and the common fit along the interface connect this transport with the surface-tension force. A water droplet at rest in air keeps its parasitic currents at the level of the pressure tolerance for \SI{0.2}{s}, down to $\SI{e-13}{m/s}$ for a tolerance of $10^{-13}$, and
+a translating droplet keeps its velocity error below $\SI{e-6}{m/s}$ in the $L_2$ norm. At the same cell size, the errors of Basilisk and interFlow are larger by a factor of about $10^3$ or more in both cases, in the configurations of \cref{sec:comparison}. The decay rate of an oscillating droplet approaches the linear viscous theory, and the adapted mesh gives the decay rate of the uniform mesh within $0.1\,\%$ with $24$ to $40\,\%$ of its cells.
+A rising bubble meets the rise velocity of the benchmark within $1.4\,\%$ and keeps its volume within $0.1\,\%$ on the finest mesh, although the method does not enforce the conservation of the volume. A liquid jet breaks up into drops without a special treatment of the topology, and the growth rate of its disturbance agrees with the linear viscous theory within $0.1\,\%$ on the finest mesh.
+All these cases use one configuration, whose lengths are counted in cells and whose time step follows from the fluids and the mesh.
 
-The comparison with published results of the reversed deformation flow shows the limit of the method. After the reversal, the volume loss of $1.9\,\%$ at $N = 128$ is smaller than that of published methods that transport only the level-set function. At the largest deformation, however, the
-method generates liquid where the sheet is thinner than a few cells. If the motion of the frame of \citet{BotheMaric2026} prevents the cancellation of these errors, the shape error is larger than that of isoAdvector-plicRDF on every mesh. The results of this work therefore hold for interfaces that the mesh resolves.
+These results hold for interfaces that the mesh resolves. In the reversed deformation flow, the method loses less liquid at the end than published methods that transport only the level-set function, but it generates liquid while the sheet is thinner than a few cells (\cref{sec:shear}).
 
 \paragraph{Outlook}
-The next step is the momentum equation. The oscillating droplet and the rising bubble have the largest errors of the coupled cases, and Basilisk is closer to the reference in both. The decay rate converges with first order, which points to the first-order upwind scheme for the momentum. In future work, we replace it by a second-order scheme and examine the limit of the decay rate for a vanishing cell size.
+The next extension of the method is wetting. The wall treatment already transports the values of $\ls$ on the domain boundary as unknowns, and we will build on it in a subsequent publication.
 
-Three further questions remain for the coupled method. The velocity error of the translating droplet on the adapted meshes, although small, increases with refinement and with time, and its cause in the air away from the
-droplet is open. The bubble is computed on uniform meshes, so that a coupled case with a large deformation on an adapted mesh is still missing, and bubbles with thin rims at the density ratio $1000$ have a volume error that is still large. For $N = 64$, it is at most $1.3\,\%$ for $\mathrm{Eo} = 25$, and for $\mathrm{Eo} = 50$, the gas gains $4.1\,\%$ until $t = 3.5$.
-The bound along a mesh axis is a proof, but the statements for other directions, for the walls and for the common fit are numerical evaluations, and a sharp capillary time step for the coupled method is missing.
-
-The unit-cube operator and the wall treatment require cubic cells, and the guard of the band is a measured value. Coarsening raises the error at the end of a reversed deformation flow. Where the flow
-enters without a prescribed value of $\ls$, the interface must start several cells away from that boundary, and the curvature of a wall cell uses the least-squares fit, which is not
-exact there. In future work, we develop a coarsening that keeps the fine-scale information of the level-set function under strain, evaluate the curvature of the wall cells with the tensor
-interpolant, and formulate the wall treatment for general unstructured cells and for a prescribed contact angle. In future work, we also address thin liquid sheets by reducing the number of interpolations along a path, which lowered the shape error at $N = 128$ to $0.28$ of the present value in a prototype with departure points carried over at most four cells.
+We also plan to extend the scheme from cubic to irregular hexahedral meshes, which enables simulations in geometrically complex domains. The least-squares fit does not require cubic cells, but its matrix then differs from cell to cell, and the interpolant of the wall cells has to be formulated for cells of a general shape. On hexahedral meshes, we
+will furthermore improve the computational efficiency in combination with the adaptive mesh refinement and the dynamic load balancing of blastAMR \citep{blastamr}. In parallel, we are extending the method from two-phase to multiphase flows.
 
 \section*{Acknowledgements}
 Kohei Soga is supported by JSPS KAKENHI 22K03391 and partially by JSPS KAKENHI 26H02003.
