@@ -5336,3 +5336,362 @@ in data/figures/astra-amr-volume.png shows reduced
 excess at the folded rim in particular. The three
 missing-volume maps share a band of error near the
 thinned part of the sheet.
+
+MEASURED. 795 steps.
+At t = 1.516747, 110592 cells, fine all. G/L 1198/286, shape 0.4877073, signed +0.3524193.
+At t = 3.0, 110592 cells, fine all. G/L 76/136, shape 0.1231938, signed -0.04121402.
+Last scheduled projection counters 3,0,0,0.
+
+Before Projection Shear at finest 48 on 4 ranks, FluxN48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 538 steps.
+At t = 1.492855, 110592 cells, fine all. G/L 165/23, shape 0.1180204, signed +0.1060389.
+At t = 3.0, 110592 cells, fine all. G/L 6/9, shape 0.006805339, signed -0.001666092.
+Last scheduled projection counters 3,0,0,0.
+
+Before AmrProjection Deformation at finest 48 on 4 ranks, M4N48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 795 steps.
+At t = 1.51674685793, 109857 cells, fine 109752. G/L 1213/308, shape 0.4880192, signed +0.3492397.
+Shape/reference 0.7429784, coarse band 0, finest sign volumes 1213.000/308.000.
+At t = 3.0, 99854 cells, fine 98320. G/L 72/146, shape 0.1190697, signed -0.04506356.
+Shape/reference 0.1211902, coarse band 0, finest sign volumes 72.000/146.000.
+Last scheduled projection counters 3,0,0,0.
+
+Before AmrProjection Shear at finest 48 on 4 ranks, M4N48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 538 steps.
+At t = 1.49285542166, 108520 cells, fine 108224. G/L 168/27, shape 0.1189296, signed +0.1068573.
+Shape/reference 0.1378222, coarse band 0, finest sign volumes 168.000/27.000.
+At t = 3.0, 93225 cells, fine 90744. G/L 17/12, shape 0.01043824, signed -0.0003163768.
+Shape/reference 0.01062295, coarse band 0, finest sign volumes 17.000/12.000.
+Last scheduled projection counters 3,0,0,0.
+
+Before AmrProjection Translation at finest 48 on 4 ranks, M4N48.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 298 steps.
+At t = 1.6, 151380 cells, fine 144864. G/L 0/0, shape 1.319609e-12, signed -1.319617e-12.
+Shape/reference 1.85221e-11, coarse band 0, finest sign volumes 0.000/0.000.
+Last scheduled projection counters 1.6,0,0,0.
+
+Before the partial integral and order table. Require
+the predictions registered in Sections 65 and 73.
+Check all available pairs now including the 48
+uniform and adaptive runs just completed. Require
+positive observed orders for adaptive deformation
+G and L volumes in both intervals, expect at least
+one negative order in the gradient errors. Use the
+03878ba4 ladder reader, one thread.
+
+MEASURED. Four and eight ranks agree in all sign
+counts, times and steps checked through 05:36 CET.
+The 48 uniform relative translation shape differs by
+8.56 × 10⁻¹⁴. Adaptive midpoint G orders are 0.94,
+1.85 and L orders 0.76, 0.51. At T, 1.08 and 0.14
+for G, 1.26 and 0.63 for L. Adaptive deformation
+RMS gradient orders are +0.03 and −0.53 at half,
+−0.44 and −0.48 at T. Both cluster queues remain
+down at 05:34 CET.
+
+## 77. Adaptive translation on the finest local mesh
+
+Before the 64 translation controls on base 16. Use
+M4 on eight ranks Plain and Projection, then repeat
+Projection on four only if the eight-rank arm passes.
+Keep the same WSL memory stop as Section 68. With
+driver 03878ba4, binary 78929523, require 382 steps,
+zero G and L, relative shape below 10⁻¹⁰ and matching
+ranks within the limits of Section 73. Also require
+no cap or reduced fit through the scheduled output.
+The translating sphere center at T lies outside
+the domain so use only the fluid remaining in the
+box to normalize relative shape.
+
+Before AmrPlain Translation at finest 64 on 8 ranks, M4.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 382 steps.
+At t = 1.6, 290628 cells, fine 273248. G/L 0/0, shape 6.80998e-07, signed +3.052561e-07.
+Shape/reference 9.393368e-06, coarse band 0, finest sign volumes 0.000/0.000.
+
+MEASURED. Plain fails the 64 adaptive relative shape
+requirement despite 0/0. At t = 1.09976378631 error
+1.51 × 10⁻¹³ grows to 1.60 × 10⁻⁶ at 1.19820128631
+and 2.27 × 10⁻⁵ at 1.30132628631. At T the error
+is 9.39337 × 10⁻⁶ and the gradient RMS 1.56136 × 10⁻⁵.
+Last geometry available. The process stopped after
+measurement on the accuracy assertion.
+
+Before running Projection on eight ranks in isolation.
+The Plain baseline has a detectable loss of exactness
+at 64. Keep the 10⁻¹⁰ roundoff test and Section 77.
+Compare both times of onset and the error at T against
+the new measured baseline separately. Do not attribute
+a loss of exactness to Projection without this control.
+
+Before AmrProjection Translation at finest 64 on 8 ranks, M4.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 382 steps.
+At t = 1.6, 290628 cells, fine 273248. G/L 0/0, shape 5.661048e-07, signed +4.453153e-07.
+Shape/reference 7.808584e-06, coarse band 0, finest sign volumes 0.000/0.000.
+Last scheduled projection counters 1.6,0,0,0.
+
+MEASURED. The 64 projection arm also fails the
+roundoff gate. Relative shape 1.52 × 10⁻¹³ at
+1.09976, 1.02 × 10⁻⁶ at 1.19820, 2.00 × 10⁻⁵ at
+1.30133 and 7.81 × 10⁻⁶ at T. No wrong signs.
+The time of the first observed change is the same
+as Plain. No cap or reduced fit on the last record.
+
+## 78. Is the translation error caused by mesh redistribution?
+
+Before a control at 64 finest, base 16. The jump in
+both arms suggests a shared mesh change. Compare the
+otherwise identical eight-rank Plain translation with
+AMR_BALANCE no, as in the repository balancing study.
+If a redistribution causes the loss of exactness,
+the relative shape error here should be below 10⁻¹⁰.
+Otherwise reject this as a necessary cause and inspect
+the spatial errors and cell-level changes. Same M4
+outputs and 78929523 binary, WSL. Preserve the 382
+step and zero G/L checks. This is an attribution
+experiment after a failed gate.
+
+Before AmrFixedPlain Translation at finest 64 on 8 ranks, M4.
+Use the Section 62 criteria and 78929523 binary.
+
+MEASURED. 382 steps.
+At t = 1.6, 290628 cells, fine 273248. G/L 0/0, shape 6.80998e-07, signed +3.052561e-07.
+Shape/reference 9.393368e-06, coarse band 0, finest sign volumes 0.000/0.000.
+
+MEASURED. Plain without balancing also gives 382
+steps, 290628 cells, G/L 0/0 and relative shape
+9.393368 × 10⁻⁶. The no-balancing dictionary was
+verified. Redistribution is unnecessary to produce
+the error. Reject that attribution.
+
+Before a diagnostic of decomposition dependence.
+The planned confirmation in Section 77 was conditional
+on a pass. Neither arm passed, so now test whether
+MPI changes the common failure. Repeat 64 adaptive
+translation on four ranks with Projection, same
+M4 configuration. If the common defect is independent
+of rank, expect 382 steps, no sign errors and
+relative shape at T within 10⁻¹⁰ of 7.80858392315
+× 10⁻⁶. Keep the failed roundoff assertion in the
+measurement program. Expect it to terminate after
+recording the results.
+
+Before AmrProjection Translation at finest 64 on 4 ranks, M4.
+Use the Section 62 criteria and 78929523 binary.
+
+Before reading the saved 8-rank fields. On the two
+last scheduled writes compute the L2 error against
+the analytic translating sphere and check whether
+D deviates from −Ut. On a correct translation D is
+constant. A detectable error would implicate the
+feet or transfer of the labels. If D and both scalar
+offsets are below 10⁻¹⁰ RMS but ψ is not, the error
+is present without a material correction. Expect that
+case and require the first write above 10⁻¹⁰ at the
+same time for balanced and fixed decompositions.
+One thread, 028c2cfc plus astra_translation.py.
+
+MEASURED. Plain and no-balancing have the same onset
+and the same volume-weighted error in each region
+checked. At T the RMS ψ error in the outlet layer
+is 1.33 × 10⁻⁵ in Plain, compared with 3.15 × 10⁻¹¹
+at the inlet. In Projection displacement discrepancy
+vanishes to written precision and both scalar offsets
+are below 10⁻¹⁴ RMS. Its ψ error in the exact band
+is 2.31 × 10⁻⁷. The projection correction is inactive
+to roundoff, while ψ loses exactness.
+
+## 79. Quadratic transfer on an outflow wall
+
+Before the cube unit problem. Read slls-wall-0035
+and the existing quadraticFitInteriorExtended source.
+In a single wall cell the lack of samples outside the
+box makes the normal curvature unavailable. The
+ordinary transfer uses zero Hessian after order
+reduction. A complete interior face neighbor can
+extend its quadratic to the wall cell. A cell at the
+intersection of two walls can lack such a neighbor.
+Use the anchored weighted point fit of Q in the last
+parent cell and its face neighbors at a planar
+outflow, an edge and a corner. Predict second order
+child RMS with quadraticFit and roundoff (<10⁻¹²)
+with extension at one face, unchanged error at
+edges and corners. Reject otherwise. One WSL core
+alongside the four rank diagnostic. Use 028c2cfc
+plus astra_wall_transfer.py.
+
+MEASURED. One full face neighbor at the planar wall,
+none at the edge and corner. Child RMS at the wall
+0.007188, 0.003195 and 0.001797 for finest 32, 48
+and 64 (order two) becomes less than 2 × 10⁻¹⁶.
+At 64 the edge and corner retain errors of 0.001706
+and 0.001536. This confirms the local mechanism but
+does not show that the full translation recovers.
+
+Before the solver comparison. Change only the
+SL_MESH_TRANSFER token from quadraticFit to the
+repository quadraticFitInteriorExtended, retaining
+balance, travel band and all other settings. Use
+identical eight-rank Plain and Projection controls
+on 64 M4. Require the previous checks and 382 steps.
+Predict cell counts unchanged and final relative
+shape below 10⁻¹⁰ in both arms. Reject on any
+failure and inspect the time of first deviation.
+This is a test of the existing transfer model. Keep
+the main ladder with the original transfer.
+
+Before launching those two controls, retain the last
+seven scheduled outputs instead of two. This changes
+only the retention of files. It permits a direct check
+of whether the outlet cell size changes between t ≈
+1.10 and 1.20. Expect a level increase on the wall
+during this interval and no such increase between 1.3
+and 1.6. Reject if the stored geometry disagrees.
+The paired main cases show only the two last meshes.
+
+Before validating the reproduction recipe. Require
+56 distinct cases in the fresh-clone plan from
+astra_reproduce.py including the two adaptive Tensor
+controls. Check all referenced configs exist, all
+flows are cubic and all tasks use at most eight
+ranks. This step only prints commands.
+
+MEASURED. The reader prints 56 unique commands,
+including Tensor at 32 on four ranks and 64 on
+eight. Config names and cubic case selections
+verified. No solver launched by the recipe.
+
+MEASURED. 382 steps.
+At t = 1.6, 290628 cells, fine 273248. G/L 0/0, shape 5.661047e-07, signed +4.453153e-07.
+Shape/reference 7.808584e-06, coarse band 0, finest sign volumes 0.000/0.000.
+Last scheduled projection counters 1.6,0,0,0.
+
+MEASURED for Section 78. The same 382 steps and 0/0
+with the same final cell counts on four ranks, relative
+shape 7.808584 × 10⁻⁶ and the same roundoff failure.
+
+Before launching the eight-rank WallPlain and
+WallProjection cases. Apply Section 79, including
+the final cell geometry checks and 78929523 binary.
+
+Before AmrWallPlain Translation at finest 64 on 8 ranks, M4.
+Use the Section 79 criteria and 78929523 binary.
+
+MEASURED. 382 steps.
+At t = 1.6, 290628 cells, fine 273248. G/L 0/0, shape 3.486746e-14, signed -3.487935e-14.
+Shape/reference 4.809455e-13, coarse band 0, finest sign volumes 0.000/0.000.
+
+Before AmrWallProjection Translation at finest 64 on 8 ranks, M4.
+Use the Section 79 criteria and 78929523 binary.
+
+MEASURED. 382 steps.
+At t = 1.6, 290628 cells, fine 273248. G/L 0/0, shape 2.197865e-14, signed -2.199516e-14.
+Shape/reference 3.031632e-13, coarse band 0, finest sign volumes 0.000/0.000.
+Last scheduled projection counters 1.6,0,0,0.
+Matched steps and write time True
+
+MEASURED. The repository extension restores the
+64 translation relative shape to 4.80945 × 10⁻¹³
+in Plain and 3.03163 × 10⁻¹³ in Projection, both
+0/0 with 382 steps and 290628 cells. Gradient RMS
+5.59 × 10⁻¹³ and 6.66 × 10⁻¹³. This is a separate
+control. Both cluster queues remain down at 06:20.
+
+Before the four-rank M4 64 WallProjection and the
+32 and 48 M4 WallPlain and WallProjection on eight
+ranks. Require zero G/L and relative shape under
+10⁻¹⁰ in all five, 215 and 298 steps on 32 and 48,
+382 on 64 and errors within 10⁻¹⁰ of eight ranks.
+The 48 arithmetic floor may be higher in both arms
+than at 32 or 64. Use Section 79's predictor of
+a wall-transfer error. No gain or setting depends
+on N. Use the same binary as above.
+
+Before AmrWallProjection Translation at finest 64 on 4 ranks, M4.
+Use the Section 79 criteria and 78929523 binary.
+
+Before the retained output check for Section 79.
+Require that the combined area of the outflow cells
+is the patch area, and their widths are multiples
+of h in {1,2,4}. Check the predicted level change
+with both eight-rank Wall cases. Compare the same
+two most recent writes as the main study and the
+earlier five. Expect less than 10⁻¹⁰ RMS near the
+interface after the wall fix. One thread.
+
+MEASURED for Section 79. Both seven-write wall records
+have outlets of width 2h at 1.001326 and h from
+1.0997638 through T. The change is earlier than
+predicted. The area check passes. The transfer with
+the extended fit has band RMS below 2.2 × 10⁻¹²
+throughout. The jump in the main indicator is visible
+one recorded interval after this wall change in the
+control. The cases have different transfer settings,
+so the timing is evidence for a mechanism and not
+a direct measurement of the first erroneous cell.
+
+Before regenerating the full 32–48–64 tables for the
+original quadraticFit transfer. Use astra_reproduce.py
+--read on existing data. The recipe skips measurement
+files already present. Require all 18 arm pairs, all
+30 projection rank comparisons, and the same elevated
+64 adaptive translation relative shape with no other
+failed bound, rank or step check. Require the paired
+forward comparisons of Sections 54 and 71 and a
+nonzero adaptive shear regression at T. One core.
+
+MEASURED. The reader produced 60 comparison rows,
+30 rank rows, the expected physical comparisons
+and the 64 exceptions in adaptive shear and
+translation. Before a final consistency check add
+assertions on each paired stage and decomposition
+to the nonpartial reader. Require all existing
+numbers unchanged, all shapes and signed errors
+within rank tolerances, no increase in G or L
+or either forward volume error for deformation
+and the registered shear bound. Keep the 64
+adaptive translation failure visible. One thread.
+
+MEASURED. All assertions passed on the completed
+measurements. Regeneration removed only a trailing
+blank line. The failed adaptive relative translation
+test remains in the table.
+
+## 80. Does a common transfer setting pass at finest 64?
+
+Before the 64 deformation and shear pairs. Test the
+same repository transfer as in the two translation
+controls from Section 79. Both arms use M4 for true
+end geometry, two refinement levels, the existing
+travel band, quadraticFitInteriorExtended, balance
+on, corrected Laplacians and snGrad and one non-
+orthogonal corrector. Keep every other transport
+setting fixed. Require 1046 and 703 steps respectively
+and identical write times between arms, zero caps,
+less than half the deformation G near T/2, no more
+L, lower absolute signed and shape errors there,
+both G and L no higher on return and shear shape
+within twice Plain at both writes. Expect little
+change in deformation relative to Section 54, but
+a change larger than 5% in either midpoint count
+would refute this expectation. Check both cases
+against the existing baseline and the paired control.
+For the deformation comparison verify the original
+eight-rank forward integrals to 10⁻¹⁰ if the fields
+match, otherwise calculate the new independent
+integrals directly and require both excess and
+missing to fall. This is a one-resolution check
+of the alternative transfer. Do not mix it into
+the earlier ladder. Use 78929523 binary, WSL,
+at most eight ranks and one solver.

@@ -26,9 +26,12 @@ def data(case):
     n = 4*int(tokens["N_CELLS"])
     assert tokens["DYNAMIC_MESH"]=="blastAMRgraded" and int(tokens["AMR_MAX_LEVEL"])==2
     assert tokens["SL_REFINEMENT_BAND"]=="interfaceStencilAndWallsTravel"
-    assert tokens["SL_MESH_TRANSFER"]=="quadraticFit" and tokens["PROFILE"]=="quadraticSphere"
+    transfer = ("quadraticFitInteriorExtended" if case.parent.name.startswith("astraAmrWall")
+                else "quadraticFit")
+    assert tokens["SL_MESH_TRANSFER"]==transfer and tokens["PROFILE"]=="quadraticSphere"
     fs = (case/"system/fvSolution").read_text()
     schemes = (case/"system/fvSchemes").read_text()
+    assert re.search(r"^\s*meshTransfer\s+"+transfer+";", fs, re.M)
     assert re.search(r"nNonOrthogonalCorrectors\s+1;",fs)
     assert "Gauss linear corrected;" in schemes and re.search(r"default\s+corrected;",schemes)
     assert not re.search(r"\borthogonal;",schemes)

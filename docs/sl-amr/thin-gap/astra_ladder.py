@@ -93,11 +93,27 @@ def output(adaptive, flow, partial):
         for stage, a in cases["Plain", rank].items():
             b = cases["Projection", rank][stage]
             assert a["steps"] == b["steps"] and abs(a["time"]-b["time"]) < 1e-9, (a, b)
+            if not partial:
+                if flow == "Deformation":
+                    assert all(b[k] < a[k] for k in ("Gvol", "Lvol", "shape"))
+                    if stage == "half":
+                        assert abs(b["signed"]) < abs(a["signed"])
+                        if n == 64:
+                            assert 2*b["Gvol"] < a["Gvol"]
+                elif flow == "Shear":
+                    assert b["shape"] <= 2*a["shape"]
+                else:
+                    assert a["G"] == a["L"] == b["G"] == b["L"] == 0
+                assert cases["Projection", 4] and cases["Projection", 8]
             for arm, r in zip(arms, (a, b)):
                 rows[stage, arm, n] = r
             if cases["Projection", 4] and cases["Projection", 8]:
                 x = cases["Projection", 4][stage]
                 y = cases["Projection", 8][stage]
+                if not partial:
+                    assert all(x[k] == y[k] for k in ("steps","G","L","cells","fine"))
+                    assert all(abs(x[k]-y[k]) < 1e-10 for k in
+                               ("time","shape","signed","relative"))
                 checks.append((n, stage, x, y))
     if not rows:
         return
@@ -151,6 +167,13 @@ def physical(adaptive, partial):
             continue
         a, b = tables
         assert len(a) == len(b)
+        for table in (a, b):
+            for op in arms:
+                assert sum(op in r["study"] for r in table) == 2
+            for y in (r for r in table if "Projection" in r["study"]):
+                x = next(r for r in table if r["study"] == y["study"].replace("Projection","Plain")
+                         and r.get("time",r.get("t")) == y.get("time",y.get("t")))
+                assert all(float(y[k]) < float(x[k]) for k in ("excess","missing"))
         for x, y in zip(a, b):
             assert x["study"] == y["study"]
             assert int(y["samples"]) == (12508816 if n == 48 else 3706160)
@@ -164,7 +187,8 @@ def physical(adaptive, partial):
             print(f"| {n} | {float(t):.7g} | {arm} | {liquid:.6f} | {e:.6f} | "
                   f"{m:.6f} | {e+m:.6f} | {e-float(x['excess']):+.6f} | "
                   f"{m-float(x['missing']):+.6f} |")
-    print()
+    if not adaptive:
+        print()
 
 
 if __name__ == "__main__":
