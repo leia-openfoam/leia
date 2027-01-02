@@ -5695,3 +5695,215 @@ missing to fall. This is a one-resolution check
 of the alternative transfer. Do not mix it into
 the earlier ladder. Use 78929523 binary, WSL,
 at most eight ranks and one solver.
+
+MEASURED. 382 steps.
+At t = 1.6, 290628 cells, fine 273248. G/L 0/0, shape 3.873434e-14, signed -3.871393e-14.
+Shape/reference 5.342833e-13, coarse band 0, finest sign volumes 0.000/0.000.
+Last scheduled projection counters 1.6,0,0,0.
+
+Before AmrWallPlain Translation at finest 32 on 8 ranks, M4.
+Use the Section 79 criteria and 78929523 binary.
+
+MEASURED. 215 steps.
+At t = 1.6, 56016 cells, fine 54784. G/L 0/0, shape 5.385772e-14, signed -5.386052e-14.
+Shape/reference 7.919603e-13, coarse band 0, finest sign volumes 0.000/0.000.
+
+Before AmrWallProjection Translation at finest 32 on 8 ranks, M4.
+Use the Section 79 criteria and 78929523 binary.
+
+MEASURED. 215 steps.
+At t = 1.6, 56016 cells, fine 54784. G/L 0/0, shape 5.250277e-14, signed -5.251075e-14.
+Shape/reference 7.720363e-13, coarse band 0, finest sign volumes 0.000/0.000.
+Last scheduled projection counters 1.6,0,0,0.
+Matched steps and write time True
+
+Before AmrWallPlain Translation at finest 48 on 8 ranks, M4N48.
+Use the Section 79 criteria and 78929523 binary.
+
+MEASURED. 298 steps.
+At t = 1.6, 151380 cells, fine 144864. G/L 0/0, shape 1.631863e-12, signed -1.523724e-12.
+Shape/reference 2.290491e-11, coarse band 0, finest sign volumes 0.000/0.000.
+
+Before AmrWallProjection Translation at finest 48 on 8 ranks, M4N48.
+Use the Section 79 criteria and 78929523 binary.
+
+MEASURED. 298 steps.
+At t = 1.6, 151380 cells, fine 144864. G/L 0/0, shape 1.320045e-12, signed -1.320062e-12.
+Shape/reference 1.852821e-11, coarse band 0, finest sign volumes 0.000/0.000.
+Last scheduled projection counters 1.6,0,0,0.
+Matched steps and write time True
+
+MEASURED for Section 79. All five additional checks
+completed with G/L 0/0 and relative shape within
+10⁻¹⁰. The 48 projected relative shape 1.852821 ×
+10⁻¹¹ agrees with the earlier transfer.
+
+Before launching the two pairs in Section 80. Use
+a50c4547 drivers and settings with the same binary.
+Prioritize deformation during the remaining time.
+
+Before AmrWallPlain Deformation at finest 64 on 8 ranks, M4.
+Use the Section 79 criteria and 78929523 binary.
+
+The shared M4 runner references Section 79 for
+the extended transfer. The non-translation criteria
+for each of these four runs are Section 80. The
+translation limit applies only to translation.
+
+MEASURED. 1046 steps.
+At t = 1.49759219944, 250433 cells, fine 248760. G/L 3708/804, shape 0.9765044, signed +0.7278135.
+Shape/reference 1.311429, coarse band 0, finest sign volumes 3708.000/804.000.
+At t = 3.0, 205332 cells, fine 197216. G/L 286/408, shape 0.1538617, signed -0.03726751.
+Shape/reference 0.1553901, coarse band 0, finest sign volumes 286.000/408.000.
+
+Before AmrWallProjection Deformation at finest 64 on 8 ranks, M4.
+Use the Section 79 criteria and 78929523 binary.
+
+### An analytical check while the two Section 80 pairs run
+
+DERIVED. Consider cubic samples in units h, a constant
+foot displacement (d,0,0) with d = 1/4, r = R/h = 9.6,
+s = x − d, z₀ = r + 0.26 + z/4. Use exact old data
+B = P = Q(A), G = A/r and Q(A) = (|A|² − r²)/(2r).
+Compare A = (s − k y², 4y, z₀) and A = (s, 4y, z₀ + k s²).
+Both maps have determinant one. Throughout [−1,1]³
+their third coordinate exceeds r. The gas is exact
+everywhere in the departure cube. No boundary or mesh
+transfer is involved. These local profiles test a sign
+guarantee under strong strain, without assuming that
+the prescribed reversed flow produces them.
+
+Before the unit check using astra_gas_stencil.py with
+the unpenalized ridge_fit_deformation.py operator.
+At k = 0 both steps must be exact. At k = 20 expect
+the original fit to generate liquid in both examples.
+The mixed moment coefficient 7/13 predicts a bias
+−7kd/(13r) for the first. In the second the pure
+fourth power predicts −3k²d²(1−d²)/(2r) for both
+interpolants. Tensor should be exact in the first
+example. The mapped values should be exact in both
+examples because A is quadratic. In the second case
+the fitted gradient should give a negative projected
+value even with this exact map. Require every predicted
+sign, the mapped values on all 27 centers, the direct
+bias and the fitted gradient to absolute 10⁻¹⁰.
+A discrepancy rejects the corresponding derivation.
+Use one thread between solves or after they finish.
+Source a50c4547 plus this unit script.
+
+MEASURED for the gas stencil check between the two
+deformation and shear pairs. All assertions passed.
+The table reports ψ/h. The two examples give a
+counterexample to a local sign guarantee for the
+original and the selected transport. This test is
+independent of how often the state can occur.
+
+| Map | Exact | Fit | Tensor | M | Projection |
+|---|---|---|---|---|---|
+| Affine | 0.263521 | 0.263521 | 0.263521 | 0.263521 | 0.263521 |
+| Transverse | 0.263521 | −0.016928 | 0.263521 | 0.263521 | 0.263521 |
+| Aligned | 0.263521 | −3.398589 | −3.398589 | 0.263521 | −0.556670 |
+
+In the last row B is negative enough that M + B |∇M|²
+is negative. This is the numerator of the projected
+value. Even perfect material positions would leave
+the error in this example. The example uses a local
+map on an interior stencil, with no assertion of a
+global periodic or wall-compatible extension.
+
+MEASURED. 1046 steps.
+At t = 1.49759219944, 246065 cells, fine 243768. G/L 1688/630, shape 0.3729005, signed +0.2443787.
+Shape/reference 0.5007992, coarse band 0, finest sign volumes 1688.000/630.000.
+At t = 3.0, 205409 cells, fine 197304. G/L 164/289, shape 0.09545314, signed -0.03216718.
+Shape/reference 0.0964013, coarse band 0, finest sign volumes 164.000/289.000.
+Last scheduled projection counters 2.9996865,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+Before AmrWallPlain Shear at finest 64 on 8 ranks, M4.
+Use the Section 79 criteria and 78929523 binary.
+
+MEASURED. 703 steps.
+At t = 1.51606938166, 235523 cells, fine 231720. G/L 429/150, shape 0.1436491, signed +0.06881617.
+Shape/reference 0.1560873, coarse band 0, finest sign volumes 429.000/150.000.
+At t = 3.0, 190331 cells, fine 180072. G/L 4/16, shape 0.005986463, signed -0.001181292.
+Shape/reference 0.006046165, coarse band 0, finest sign volumes 4.000/16.000.
+
+Before AmrWallProjection Shear at finest 64 on 8 ranks, M4.
+Use the Section 79 criteria and 78929523 binary.
+
+MEASURED. 703 steps.
+At t = 1.51606938166, 235012 cells, fine 231136. G/L 237/53, shape 0.06816717, signed +0.05433285.
+Shape/reference 0.07406957, coarse band 0, finest sign volumes 237.000/53.000.
+At t = 3.0, 190401 cells, fine 180152. G/L 16/21, shape 0.006390944, signed -0.0001027789.
+Shape/reference 0.006454679, coarse band 0, finest sign volumes 16.000/21.000.
+Last scheduled projection counters 2.998937,0,0,0.
+Matched steps and write time True
+Matched steps and write time True
+
+Before the final Section 80 comparison. Use the same
+time-matched 1.497592 and 3.0 bins, 192 samples per
+diameter and 200 forward steps on 1/64. Use one core.
+Require the independent integrals and steps as above,
+the same time labels for both methods and directly
+written final geometry. Require the paired settings
+in each run to differ only in SL_RECONSTRUCTION and
+SL_CORRECTION. Require the original 56 commands from
+astra_reproduce.py unchanged and 12 distinct cubic
+commands from the new --wall option, including the
+single diagnostic with balancing off. Test the reader
+on the completed cases. Any mismatch invalidates the
+corresponding comparison. No further solves.
+
+MEASURED for Section 80. The original 56 commands were
+byte-identical and the 12 additional commands were distinct.
+All paired token and geometry checks passed for the three
+eight-rank cases with the extended wall fit. The deformation
+sign counts did not change from the original transfer at
+either write. Among 3,706,160 forward samples the volume,
+excess and missing estimates matched the original transfer
+exactly in all four comparisons. Both independent errors
+fall at both writes. Near T/2, excess fell from 0.7485557
+to 0.2479876, missing from 0.2761313 to 0.2589980.
+At return the corresponding pairs were 0.0518125 to
+0.0269982 and 0.0989156 to 0.0690009. These comparisons
+use C and V from the actual last step. The 64 deformation
+wall times were 842 and 1442 seconds. Summed process RSS
+samples in the four-run sequence peaked at 5,362,068 KiB.
+
+Shear G/L was 429/150 to 237/53 near T/2 and 4/16
+to 16/21 at T. Both shape criteria passed, with the
+same increase at T as before. The shear wall times were
+727 and 1137 seconds. Relative translation shape was
+4.8095 × 10⁻¹³ and 3.0316 × 10⁻¹³ with 0/0 wrong
+signs in both arms. Extended transfer restores the 64
+translation accuracy without affecting the measured
+deformation errors. The evidence for that combination
+in the two reversed flows is limited to 1/64, eight ranks.
+
+Decision. Retain the optional correction for study on
+cubes. The unmodified original value fit with projection
+failed Section 72. The two-token candidate improves
+both deformation counts against Plain but the all-gas
+example and the measured excess rule out a no-generation
+claim. Leave the default unchanged. The solver comparison
+at 128³ remains open. At 07:51 CET all three Lichtenberg
+partitions still reported down. The study ledger had no
+active jobs and 387.51 of the authorized 5000 CPU hours
+allocated, including failed and cancelled jobs.
+
+Before closing the report. Require byte-identical output
+from the cached 32, 48, 64 table reader, the 16 wall
+measurements and four independent volume rows from the
+cached --wall reader, all local report links to resolve,
+the solver, libraries and cases unchanged from ba18d986,
+and a clean diff check. Use one thread, no new solver
+or prototype study.
+
+MEASURED. The cached main table is byte-identical.
+All 16 wall measurements and all four forward rows
+read back. All 13 local report links resolve. There
+are no source differences from ba18d986 under src,
+cases or applications. The whitespace check passed.
+All four queued solves in Section 80 finished, with
+no process left to monitor.
