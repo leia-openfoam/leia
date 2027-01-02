@@ -3081,7 +3081,7 @@ as in Sections 49–50.
 
 MEASURED. 382 steps.
 At t = 1.6, G/L 0/0, shape 4.412547e-13, signed error +2.039531e-13.
-Counts at the final write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
 
 Before Projection Translation at N = 64 on 4 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
@@ -3299,3 +3299,248 @@ second exchange of derivatives. The projection lost 23/25
 and 46/62 in the two runs with jump. The coarser radius
 is only about three cell widths. This test establishes
 neither asymptotic accuracy nor the solver response.
+
+MEASURED. 382 steps.
+At t = 1.6, G/L 0/0, shape 4.365083e-13, signed error +1.902011e-13.
+Counts at the last scheduled write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
+
+Before the joint table, use all Section 48 plain and
+projection CSV files from 32³ and 64³ including serial
+translation. Require exact agreement of the G/L counts
+on four and eight ranks, flow times and total steps
+across arms, and the Section 48 shape and volume checks.
+Require no excess or missing discrete volume regression
+at maximum stretch against the corresponding traced
+reference. Do not extrapolate a third solver mesh.
+
+MEASURED. All 19 input files pass the comparison.
+See [PROJECTION-TABLES.md](PROJECTION-TABLES.md).
+The 64³ sphere translated at 4.37 and 4.41 × 10⁻¹³ on
+four and eight ranks, zero G/L and no reduced or capped
+updates. This is a two-mesh solver result. The cluster
+reported deflt and deflt_short down at 01:07 CET.
+
+## 52. Regressions of the original materialProjection implementation
+
+Before the WSL controls on eight ranks. Use ba18d986, the
+same binary as Section 48. Expect a translated circle at
+round-off or falling shape error and unchanged plain CSV
+except timing. For polyhedral shear expect divergence as
+in Section 31 on each pin 0.08, 0.04 and 0.02. Completion
+with shape below one at T overturns it. Repeat the middle
+plain mesh as a null. Compare all common CSV rows at zero
+tolerance except elapsed time. Check cell counts, patch
+names and liquid at startup before interpreting failure.
+The initial sphere has center (0.35,0.75,0.25), radius
+0.15. Its closest wall is 0.10 away. Corrected Laplacians
+and snGrad and one non-orthogonal corrector throughout the
+polyhedral runs. No other solver runs concurrently.
+
+Before Plain Circle at level 32 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraPlainCircle8Flux 2Dtranslation_00000 COMPLETED 98 steps on 8 ranks, 1024 cells, 76 initial liquid centers.
+At t = 0.2514716289 shape/reference 1.8543044378 signed/reference 0.0032048636227 bound 0.
+At t = 0.5 shape/reference 0.0129298649852 signed/reference 0.0109041179603 bound 0.
+
+Before Projection Circle at level 32 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraProjectionCircle8Flux 2Dtranslation_00000 COMPLETED 98 steps on 8 ranks, 1024 cells, 76 initial liquid centers.
+At t = 0.2514716289 shape/reference 1.8543044378 signed/reference 0.0032048636227 bound 0.
+At t = 0.5 shape/reference 0.0129298649852 signed/reference 0.0109041179603 bound 0.
+
+Before Plain Circle at level 64 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraPlainCircle8Flux 2Dtranslation_00001 COMPLETED 148 steps on 8 ranks, 4096 cells, 284 initial liquid centers.
+At t = 0.251326286314 shape/reference 1.83880539452 signed/reference 0.000103827817161 bound 0.
+At t = 0.499763786314 shape/reference 0.00267957134035 signed/reference 0.00039722299104 bound 0.
+At t = 0.5 shape/reference 0.000771610516419 signed/reference 0.000398410819178 bound 0.
+
+Before Projection Circle at level 64 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraProjectionCircle8Flux 2Dtranslation_00001 COMPLETED 148 steps on 8 ranks, 4096 cells, 284 initial liquid centers.
+At t = 0.251326286314 shape/reference 1.83880539452 signed/reference 0.000103827817161 bound 0.
+At t = 0.499763786314 shape/reference 0.00267957134036 signed/reference 0.000397222991039 bound 0.
+At t = 0.5 shape/reference 0.000771610516419 signed/reference 0.000398410819177 bound 0.
+
+Before Plain Circle at level 128 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraPlainCircle8Flux 2Dtranslation_00002 COMPLETED 250 steps on 8 ranks, 16384 cells, 1160 initial liquid centers.
+At t = 0.249411576347 shape/reference 1.8445061628 signed/reference -9.98378172497e-07 bound 0.
+At t = 0.5 shape/reference 9.08560011817e-06 signed/reference 5.81477949668e-06 bound 0.
+
+Before Projection Circle at level 128 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraProjectionCircle8Flux 2Dtranslation_00002 COMPLETED 250 steps on 8 ranks, 16384 cells, 1160 initial liquid centers.
+At t = 0.249411576347 shape/reference 1.8445061628 signed/reference -9.98378172497e-07 bound 0.
+At t = 0.5 shape/reference 9.08560011851e-06 signed/reference 5.81477949521e-06 bound 0.
+
+Before Plain Poly at level 32 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraPlainPoly8Flux 3Dshear_00000 DIVERGED 191 steps on 8 ranks, 8947 cells, 60 initial liquid centers.
+Pin 0.08, corrected schemes and one non-orthogonal corrector.
+Last CSV time 0.
+
+Before Projection Poly at level 32 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraProjectionPoly8Flux 3Dshear_00000 DIVERGED 89 steps on 8 ranks, 8947 cells, 60 initial liquid centers.
+Pin 0.08, corrected schemes and one non-orthogonal corrector.
+Last CSV time 0.
+
+Before Plain Poly at level 64 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraPlainPoly8Flux 3Dshear_00001 DIVERGED 177 steps on 8 ranks, 49911 cells, 434 initial liquid centers.
+Pin 0.04, corrected schemes and one non-orthogonal corrector.
+Last CSV time 0.
+
+Before Plain Poly at level 64 on eight ranks, ba18d986, WSL FluxNull.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraPlainPoly8FluxNull 3Dshear_00001 DIVERGED 177 steps on 8 ranks, 49911 cells, 434 initial liquid centers.
+Pin 0.04, corrected schemes and one non-orthogonal corrector.
+Last CSV time 0.
+
+Before Projection Poly at level 64 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraProjectionPoly8Flux 3Dshear_00001 DIVERGED 52 steps on 8 ranks, 49911 cells, 434 initial liquid centers.
+Pin 0.04, corrected schemes and one non-orthogonal corrector.
+Last CSV time 0.
+
+Before Plain Poly at level 128 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraPlainPoly8Flux 3Dshear_00002 DIVERGED 161 steps on 8 ranks, 347073 cells, 3527 initial liquid centers.
+Pin 0.02, corrected schemes and one non-orthogonal corrector.
+Last CSV time 0.
+
+Before Projection Poly at level 128 on eight ranks, ba18d986, WSL Flux.
+Apply the Section 48 regression prediction and rejection limits.
+
+MEASURED. astraProjectionPoly8Flux 3Dshear_00002 DIVERGED 39 steps on 8 ranks, 347073 cells, 3527 initial liquid centers.
+Pin 0.02, corrected schemes and one non-orthogonal corrector.
+Last CSV time 0.
+
+MEASURED. Plain and projection at T in 2D translation
+are 0.012930, 0.00077161 and 0.0000090856. Shape orders
+4.07 and 6.41 over 32–64 and 64–128. These are final
+translation errors alone. Do not interpret the intermediate
+2D shape against the end reference. The three plain CSVs
+match the previous controls except for timing.
+
+The 49911-cell null has identical CSV metrics with zero
+tolerance and timing excluded but contains only t = 0.
+The two meshes differ in some coordinates at the last
+recorded digit and in face and vertex numbering. Both
+fail at step 177. No completed mesh-noise estimate here.
+Every polyhedral arm failed, each projection earlier than
+plain. All six physical patches occur in the initial
+fields. A different residual is necessary on these cells.
+
+## 53. Test the face jumps in the solver
+
+Before a two-dimensional unit test with d2fc2225 plus
+astra_circle.py. Use square cells and a uniform x velocity
+with no imposed inflow trace. At a constant step 0.3h
+the departure is exterior to the first cell ring. The
+quadratic least squares on the union of point and two
+face hops must extrapolate there. Expect a first step
+exact to 10⁻¹² RMS and no wrong signs after half a box,
+RMS below 10⁻⁷ at 32². Also report growth for random
+perturbations over 400 steps. Failure to propagate a
+quadratic indicates an unstable extrapolation. Stop the
+square-cell change on failure.
+
+MEASURED. After 53 steps at 32², RMS 6.16 × 10⁻¹⁴ and
+zero wrong signs, but the power growth is 1.07762 per
+step with log10 gain 12.21. This may leave too little
+precision at 128². Before 64² and 128², expect rising
+RMS. Reject the square-cell change for any sign error,
+RMS above 10⁻⁷ or growth above 1.005 on the finest grid.
+One thread, constant speed, no prescribed face value.
+
+MEASURED. RMS 4.18 × 10⁻¹³ and 1.24 × 10⁻¹⁰, zero
+wrong signs. Growth still 1.07696 at 128². Reject
+extrapolation through an unconstrained inflow.
+
+Before using the actual zeroGradient data. For an incoming
+displacement use the owner value at the face instead of
+ignoring the inflow. This is the same residual as Section
+51 for a prescribed value, evaluated with the value given
+by the other patch condition. It should suppress inlet
+growth but bias the profile near that face. Check 32²
+first. Require growth below 1.005, negative total log gain,
+no new remote liquid and no more than 1% wrong signs
+relative to the true circle. Require quadratic exactness
+only in rows with complete inflow data. If passed repeat
+64² and 128² with the same requirements.
+
+MEASURED. Reject patch. At 32² growth is 1.03211,
+log gain 4.704 and RMS 0.60028. Zero sign errors.
+
+Before changing where to sample the extension. A
+zero-gradient patch supplies the nearest interior
+value along the normal. For the square translation,
+evaluating at zero normal displacement freezes the
+inlet column. Exact data on an inflow still supplies
+the Section 51 residual. Test a frozen inlet and
+prescribed data separately. Expect no exponential
+growth for either. Require growth below 1.005 and
+total amplification below ten for the frozen case
+where the repeated same value can fill all columns.
+Keep the earlier sign test. Measure the error of
+extension by signs since the exact quadratic exterior
+is inconsistent with the zero-gradient datum.
+
+MEASURED. At 32² frozen gives growth 1.00000 with
+log gain −0.111, zero sign errors, RMS 0.60581 as
+expected with constant exterior values. Prescribed
+perturbations give growth 0.91481 with log gain −14.26.
+The exact quadratic control omits the prescribed trace
+residual in the trajectory since it vanishes on the
+exact field. It checks consistency only.
+
+Before both refinements repeat the two power tests,
+checking the frozen extension signs over half a domain.
+Expect no growing mode and no sign errors. Apply the
+same rejection limits as at 32².
+
+MEASURED. No wrong signs. Growth with frozen extension
+1.00012 and 1.00100, total log10 gains −0.176 and −0.206.
+RMS 0.60993 and 0.60089 against the inconsistent global
+quadratic. With prescribed trace perturbations, growth
+0.88591 and 0.99429. This is a fixed-speed unit check.
+
+Before the first build. Add quadraticFaceJump as an optional
+reconstruction only. On a complete tensor cell keep the
+existing value, including wall tensors. On all other cells
+use the compact two-hop fit and incoming face difference
+of Section 51. Where no inflow trace exists remove the
+outward normal component of the displacement. The same
+geometry rule applies to 2D and 3D. A failed scaled QR
+pivot returns the parent fit and counts it. Expect none.
+Require the root build to export the class and unchanged
+plain metrics to the last digit on the small control.
+Use Face for this reconstruction alone and Jump with
+materialProjection. Leave the solver, existing classes
+and case defaults unchanged.
+
+MEASURED. First build succeeded and exported the face
+reconstruction. The committed build must show the same
+and stamp the new revision. Then use an eight-rank plain
+32² circle control and compare against Section 52 with
+zero tolerance except timing. For the new reconstruction
+first run 32² on four ranks, then serial and eight ranks.
+Test Jump and Face. Require 98 steps, no incomplete fits,
+T shape at most 0.012930, bounded fractions and agreement
+within 10⁻¹⁰ in final shape across decompositions. Check
+the initial number of liquid centers on each rank. On
+failure keep the result and isolate the cause.
