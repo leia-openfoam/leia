@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import sparse
-from astra_poly import geometry, fits, support
+from astra_poly import geometry, fits, support, internal
 import sl_exact_field as exact
 
 
@@ -18,8 +18,8 @@ def sphere(x):
     return (np.sum((x-[.35,.75,.25])**2,axis=1)-.15**2)/.3
 
 
-def propagate(case,arm="extend"):
-    assert arm in ("extend", "taylor", "face2")
+def propagate(case,arm="extend",rule="hermite"):
+    assert arm in ("extend", "taylor", "face2", "near")
     x,vol,i,j,sf,wall,around,face = geometry(case)
     n = len(x)
     around = support(x,i,j,around,arm)
@@ -41,15 +41,7 @@ def propagate(case,arm="extend"):
         own = i[rows]
         nbr = j[rows]
         weight = flow[rows]
-        def scatter(w):
-            a = sparse.csr_matrix((w,(own,nbr)),shape=(n,n))
-            return a - sparse.diags(a@np.ones(n))
-        low = scatter(weight)
-        residual = low.copy()
-        for k,g in enumerate(gradient):
-            w = weight*(x[nbr,k]-x[own,k])/2
-            edge = sparse.csr_matrix((w,(own,nbr)),shape=(n,n))
-            residual -= (edge+sparse.diags(edge@np.ones(n)))@g
+        low,residual = internal(x,own,nbr,weight,d,face[rows],gradient,inlet,rule)
         enter = (j<0) & (flow>0)
         rows = i[enter]
         w = flow[enter]

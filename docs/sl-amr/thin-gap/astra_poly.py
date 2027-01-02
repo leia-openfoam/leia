@@ -90,7 +90,7 @@ def fits(x,vol,around,arm):
     for k, nbr in enumerate(around):
         r = (x[nbr]-x[k])/h[k]
         w = 1/np.linalg.norm(r,axis=1)
-        if arm=="taylor":
+        if arm in ("taylor", "near"):
             w = w**3
         b = basis(r)*w[:,None]
         # Squared diagonals in QR after column scaling equal the
@@ -110,7 +110,14 @@ def fits(x,vol,around,arm):
     def at_foot(d):
         increment = np.einsum("ij,ij->i",basis(d/h[:,None])[row],matrix)
         return sparse.eye(n)+operator(increment)
-    def boundary_values(own,d,w):
+    def boundary_values(own,d,w,target=None):
+        if target is not None:
+            # Accumulate moments by target cell, and source polynomial.
+            # All directed faces connect a single pair on these meshes.
+            pick = sparse.csr_matrix((w,(target,np.arange(len(w)))),shape=(n,len(w)))
+            b = basis(d/h[own,None])
+            return sum((pick.multiply(b[:,k][None,:])@operator(matrix[:,k])[own]
+                        for k in range(9)))
         # Rows for the increment between the owner and the inflow sample.
         # Sum the rows of the patch faces belonging to a single owner.
         avg = np.zeros((n,9))
@@ -142,13 +149,35 @@ def support(x,i,j,around,arm):
     for c,other in zip(i,j):
         if other>=0:
             adj[c].add(other)
-    source = adj if arm=="face2" else around
+    source = adj if arm in ("face2","near") else around
     return [np.array(sorted(set(nbr).union(*(source[k] for k in adj[c]))-{c}))
             if arm!="extendSmall" or len(nbr)<=10 else nbr for c,nbr in enumerate(around)]
 
 
-def test(case, arm="point", boundary="pinned"):
-    assert arm in ("point", "extendSmall", "extend", "taylor", "face2")
+def internal(x,own,nbr,weight,d,face,gradient,inlet,rule):
+    """Residual to the fitted foot. The face points into the source."""
+    n = len(x)
+    w = weight**2*(3-2*weight) if rule=="cubic" else weight
+    def scatter(w):
+        a = sparse.csr_matrix((w,(own,nbr)),shape=(n,n))
+        return a - sparse.diags(a@np.ones(n))
+    low = scatter(weight)
+    residual = scatter(w)
+    if rule in ("swept", "jump"):
+        # Difference of the two polynomial traces at the same position.
+        r = face + (d[own]/2 if rule=="swept" else 0)
+        residual += inlet(nbr,r-x[nbr],w,own)-inlet(own,r-x[own],w)
+    else:
+        assert rule in ("hermite", "cubic")
+        for k,g in enumerate(gradient):
+            delta = w*(x[nbr,k]-x[own,k])/2
+            edge = sparse.csr_matrix((delta,(own,nbr)),shape=(n,n))
+            residual -= (edge+sparse.diags(edge@np.ones(n)))@g
+    return low,residual.tocsr()
+
+
+def test(case, arm="point", boundary="pinned",rule="hermite"):
+    assert arm in ("point", "extendSmall", "extend", "taylor", "face2", "near")
     assert boundary in ("free", "pinned", "inflow")
     x,vol,i,j,sf,wall,around,face = geometry(case)
     around = support(x,i,j,around,arm)
@@ -180,23 +209,14 @@ def test(case, arm="point", boundary="pinned"):
         own = i[rows]
         nbr = j[rows]
         weight = sign*dt*flux[rows]/vol[own]
-        def scatter(w):
-            a = sparse.csr_matrix((w,(own,nbr)),shape=(n,n))
-            return a - sparse.diags(a@np.ones(n))
-        # For a quadratic the trapezoid integrates the directional
-        # derivative exactly between centers, including on skew faces.
-        residual = scatter(weight)
-        for k,g in enumerate(gradient):
-            w = weight*(x[nbr,k]-x[own,k])/2
-            edge = sparse.csr_matrix((w,(own,nbr)),shape=(n,n))
-            residual -= (edge+sparse.diags(edge@np.ones(n)))@g
+        _,residual = internal(x,own,nbr,weight,d,face[rows],gradient,inlet,rule)
         if boundary=="inflow":
             enter = (j<0) & (sign*flux>0)
             rows = i[enter]
             w = sign*dt*flux[enter]/vol[rows]
             inflow = sparse.diags(np.bincount(rows,w,minlength=n))
             residual -= inflow + inlet(rows,face[enter]-x[rows],w)
-        for tag,op in (("plain",direct),("hermite",direct+residual)):
+        for tag,op in (("plain",direct),(rule,direct+residual)):
             err = np.mean(((op@f-basis(x+d))[check])**2)**.5
             assert err < 1.e-10
             growth,total = power(pin@op@pin,vol)

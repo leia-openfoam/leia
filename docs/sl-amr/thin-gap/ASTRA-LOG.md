@@ -3039,3 +3039,263 @@ At t = 1.6, G/L 0/0, shape 3.204642e-11, signed error +2.469653e-12.
 
 Before Projection Translation at N = 64 on 8 ranks, ba18d986.
 Apply the Section 48 hypotheses and falsifiers on WSL.
+
+## 51. How much dissipation does a quadratic face residual need?
+
+Before the tests. Read slls-adv-0023, slls-adv-0041,
+slls-adv-0171 and slls-wall-0030. Use the same frozen and
+full shear tests as Sections 49–50. Version 19e3a06c plus
+changes in astra_poly.py and astra_poly_trial.py. First
+repeat face2 hermite with the refactored code. Require
+0.99835 and 0.99826 within 0.00001 and the same four
+pairs of counts. This control should fail the loss test.
+
+Try two independent changes from the face2 control.
+
+1. Cubic uses the Hermite value basis 3s² − 2s³, s the
+   local displacement flux divided by volume, to weight
+   the same internal residual. This preserves the fitted
+   gradient at the anchor but may leave a growing mode.
+2. Jump replaces the trapezoid residual by the difference
+   of both quadratic fits at the shared face center. Swept
+   moves the evaluation point by half the departure
+   displacement, approximating the center of the swept
+   region. Both differences vanish on every quadratic.
+   Expect less loss than hermite and less growth than
+   cubic, with the largest benefit from swept. Keep the
+   same wall inflow contribution throughout.
+
+Independently test distance weighting on face2 with
+the r⁻⁶ norm of Section 50 (near). First use hermite.
+Run frozen operators with actual inflow on 8947 cells.
+Require full quadratic rows, RMS defect below 10⁻¹⁰ in
+the interior, both growth rates at most 1.005 and both
+400-step log gains negative. Run the shear trajectory
+only on a pass. Require RMS below 0.3, both wrong volumes
+below one sphere and at least one true liquid center at
+both writes with and without projection. Require fewer
+than 44 lost after projection at T/2. Test the 49911-cell
+level only for a pass, requiring falling total wrong-sign
+volume in each arm at each write. Time, ranks and units
+as in Sections 49–50.
+
+MEASURED. 382 steps.
+At t = 1.6, G/L 0/0, shape 4.412547e-13, signed error +2.039531e-13.
+Counts at the final write (time, missing initial fits, reduced fits, safety caps) 1.6,0,0,0.
+
+Before Projection Translation at N = 64 on 4 ranks, ba18d986.
+Apply the Section 48 hypotheses and falsifiers on WSL.
+
+Before power face2 hermite, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+Direction -1 defect 1.1e-16, growth 0.998351, log10 gain -0.779.
+Direction 1 defect 1e-16, growth 0.998256, log10 gain -0.783.
+Pass.
+
+Before trial face2 hermite, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+half face RMS 0.08788, G/L 1/56, volumes 0.01767/0.98708.
+half projection RMS 0.08819, G/L 7/44, volumes 0.12614/0.77918.
+end face RMS 0.09059, G/L 0/60, volumes 0.00000/1.06577.
+end projection RMS 0.08811, G/L 10/37, volumes 0.17893/0.65695.
+Reject.
+
+Before power face2 cubic, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+Direction -1 defect 1.1e-16, growth 1.007870, log10 gain 0.595.
+Direction 1 defect 1.1e-16, growth 1.010401, log10 gain 0.844.
+Reject.
+
+Before power face2 jump, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+Direction -1 defect 1.1e-16, growth 0.998240, log10 gain -0.785.
+Direction 1 defect 1e-16, growth 0.998123, log10 gain -0.788.
+Pass.
+
+Before trial face2 jump, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+half face RMS 0.08767, G/L 19/39, volumes 0.30837/0.68334.
+half projection RMS 0.08768, G/L 18/33, volumes 0.32061/0.58323.
+end face RMS 0.08054, G/L 0/60, volumes 0.00000/1.06577.
+end projection RMS 0.07821, G/L 11/33, volumes 0.19664/0.58498.
+Reject.
+
+Before power face2 swept, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+Direction -1 defect 1.1e-16, growth 0.998239, log10 gain -0.784.
+Direction 1 defect 1.1e-16, growth 0.998124, log10 gain -0.787.
+Pass.
+
+Before trial face2 swept, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+half face RMS 0.08724, G/L 21/39, volumes 0.34438/0.68334.
+half projection RMS 0.08725, G/L 18/34, volumes 0.32061/0.60114.
+end face RMS 0.08012, G/L 0/60, volumes 0.00000/1.06577.
+end projection RMS 0.07780, G/L 10/33, volumes 0.17862/0.58498.
+Reject.
+
+Before power near hermite, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+Direction -1 defect 1.1e-16, growth 1.014089, log10 gain 1.076.
+Direction 1 defect 1.1e-16, growth 1.014193, log10 gain 1.434.
+Reject.
+
+The control reproduces Section 50. The cubic weight allows
+growth. Moving the face point brings little change. Both
+jump variants still lose all 60 direct centers. Near and
+hermite fail the perturbation test.
+
+Before the next 8947-cell powers. In the jump comparison
+the quadratic terms matter. Weight the quadratic fits by
+the Taylor norm. The extra nearby weight may recover
+extrema. Test near with jump then swept, and the same
+two with taylor (larger support). Require Section 51 in
+full. Test taylor on its own because near reduced the
+support and failed to control the hermite residual.
+
+Before power near jump, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+Direction -1 defect 1.1e-16, growth 0.998328, log10 gain -0.696.
+Direction 1 defect 1.1e-16, growth 0.998484, log10 gain -0.673.
+Pass.
+
+Before trial near jump, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+half face RMS 0.06344, G/L 15/29, volumes 0.26653/0.50384.
+half projection RMS 0.06337, G/L 12/23, volumes 0.21592/0.39977.
+end face RMS 0.05643, G/L 2/51, volumes 0.03599/0.90479.
+end projection RMS 0.05463, G/L 8/25, volumes 0.14288/0.44151.
+Pass.
+
+Before power near swept, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+Direction -1 defect 1.1e-16, growth 0.998328, log10 gain -0.696.
+Direction 1 defect 1.1e-16, growth 0.998425, log10 gain -0.679.
+Pass.
+
+Before trial near swept, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+half face RMS 0.06328, G/L 15/28, volumes 0.26653/0.48591.
+half projection RMS 0.06321, G/L 14/23, volumes 0.25187/0.39977.
+end face RMS 0.05619, G/L 2/51, volumes 0.03599/0.90479.
+end projection RMS 0.05445, G/L 8/24, volumes 0.14288/0.42392.
+Pass.
+
+Before power taylor jump, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+Direction -1 defect 1.2e-16, growth 0.998328, log10 gain -0.705.
+Direction 1 defect 1.2e-16, growth 0.998242, log10 gain -0.706.
+Pass.
+
+Before trial taylor jump, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+half face RMS 0.06458, G/L 15/30, volumes 0.26653/0.52187.
+half projection RMS 0.06453, G/L 13/23, volumes 0.23386/0.39977.
+end face RMS 0.05745, G/L 2/51, volumes 0.03599/0.90479.
+end projection RMS 0.05563, G/L 8/26, volumes 0.14288/0.45954.
+Pass.
+
+Before power taylor swept, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+Direction -1 defect 1.2e-16, growth 0.998326, log10 gain -0.706.
+Direction 1 defect 1.2e-16, growth 0.998239, log10 gain -0.706.
+Pass.
+
+Before trial taylor swept, mesh index 0, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 8947 cells.
+half face RMS 0.06439, G/L 15/29, volumes 0.26653/0.50384.
+half projection RMS 0.06432, G/L 14/23, volumes 0.24849/0.39977.
+end face RMS 0.05718, G/L 2/51, volumes 0.03599/0.90479.
+end projection RMS 0.05542, G/L 8/26, volumes 0.14288/0.45954.
+Pass.
+
+Before refinement choose near jump first. It uses fewer
+neighbors than taylor and needs just a single predicted
+value per side per face, independent of the foot. At the
+coarse level it gives the smallest G with the same L at
+maximum shear. Expect falling errors and no amplification
+on the second mesh under Section 51. Require a second
+consistent comparison with the swept point if time allows.
+
+Before power near jump, mesh index 1, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 49911 cells.
+Direction -1 defect 1.1e-16, growth 0.998426, log10 gain -0.689.
+Direction 1 defect 1.1e-16, growth 0.998384, log10 gain -0.692.
+Pass.
+
+Before trial near jump, mesh index 1, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 49911 cells.
+half face RMS 0.02231, G/L 39/70, volumes 0.08827/0.15783.
+half projection RMS 0.02206, G/L 35/46, volumes 0.07921/0.10376.
+end face RMS 0.02117, G/L 21/115, volumes 0.04752/0.25986.
+end projection RMS 0.02025, G/L 30/62, volumes 0.06789/0.14008.
+Pass.
+
+Before near swept at the same second level. Jump gave
+0.18297 and 0.20797 spheres of center error with projection
+versus 0.24610 and 0.30738 direct. I expect the swept point
+to change both projected results by less than 0.03 spheres.
+Keep jump unless swept improves both by more than this.
+Apply Section 51 in addition.
+
+Before power near swept, mesh index 1, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 49911 cells.
+Direction -1 defect 1.1e-16, growth 0.998400, log10 gain -0.691.
+Direction 1 defect 1.1e-16, growth 0.998356, log10 gain -0.695.
+Pass.
+
+Before trial near swept, mesh index 1, WSL one thread.
+Apply the Section 51 limits.
+
+MEASURED. 49911 cells.
+half face RMS 0.02219, G/L 41/68, volumes 0.09279/0.15330.
+half projection RMS 0.02194, G/L 36/45, volumes 0.08148/0.10150.
+end face RMS 0.02105, G/L 21/114, volumes 0.04752/0.25760.
+end projection RMS 0.02014, G/L 29/61, volumes 0.06563/0.13781.
+Pass.
+
+MEASURED. Swept changes the projected sums by less than
+0.005 on the second mesh. Keep jump. This removes the
+additional foot-dependent evaluation and the need for a
+second exchange of derivatives. The projection lost 23/25
+and 46/62 in the two runs with jump. The coarser radius
+is only about three cell widths. This test establishes
+neither asymptotic accuracy nor the solver response.
